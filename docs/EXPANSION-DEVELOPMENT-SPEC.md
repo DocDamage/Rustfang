@@ -9,7 +9,7 @@
 
 ## 1. Naming and originality pass
 
-Two proposed names were changed because they were too close to established branded character/property names:
+Four proposed names have now been revised to avoid brand or character-name conflicts and to strengthen the roster's naming identity:
 
 | Previous working name | Approved working name | Reason |
 |---|---|---|
@@ -18,7 +18,7 @@ Two proposed names were changed because they were too close to established brand
 | Ricochet | **SKIDRIFT** | Replaces a name already used as a motorcycle brand. |
 | Afterburn | **MACHWRAITH** | Replaces a name the user felt lacked impact; the new name better fits a twin-turbine speed fighter. |
 
-The other four names remain **SKIDRIFT**, **WARBRINGER**, **BLACKTOP**, and **MACHWRAITH**. These are ordinary/common-word constructions, but this is not a trademark clearance or legal opinion. Before commercial release, conduct a proper clearance search for all character names, move names, logos, and visual designs in the intended markets. Avoid copying recognizable protected character silhouettes, insignias, catchphrases, or signature visual trade dress.
+The final six-name roster is **TOMBHAUL**, **SKIDRIFT**, **SKYREAVER**, **WARBRINGER**, **BLACKTOP**, and **MACHWRAITH**. These are ordinary/common-word constructions, but this is not a trademark clearance or legal opinion. Before commercial release, conduct a proper clearance search for all character names, move names, logos, and visual designs in the intended markets. Avoid copying recognizable protected character silhouettes, insignias, catchphrases, or signature visual trade dress.
 
 Use the approved names consistently in UI, config IDs, folder names, dialogue, documentation, and future asset identifiers. Prefer stable lowercase IDs: `tombhaul`, `skidrift`, `skyreaver`, `warbringer`, `blacktop`, `machwraith`.
 
