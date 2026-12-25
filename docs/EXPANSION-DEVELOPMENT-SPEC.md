@@ -15,10 +15,12 @@ Two proposed names were changed because they were too close to established brand
 |---|---|---|
 | Grave Digger | **TOMBHAUL** | Avoids the highly recognizable Monster Jam truck name. |
 | Starscreamer | **SKYREAVER** | Avoids the near-match to the Transformers character name Starscream. |
+| Ricochet | **SKIDRIFT** | Replaces a name already used as a motorcycle brand. |
+| Afterburn | **MACHWRAITH** | Replaces a name the user felt lacked impact; the new name better fits a twin-turbine speed fighter. |
 
-The other four names remain **RICOCHET**, **WARBRINGER**, **BLACKTOP**, and **AFTERBURN**. These are ordinary/common-word constructions, but this is not a trademark clearance or legal opinion. Before commercial release, conduct a proper clearance search for all character names, move names, logos, and visual designs in the intended markets. Avoid copying recognizable protected character silhouettes, insignias, catchphrases, or signature visual trade dress.
+The other four names remain **SKIDRIFT**, **WARBRINGER**, **BLACKTOP**, and **MACHWRAITH**. These are ordinary/common-word constructions, but this is not a trademark clearance or legal opinion. Before commercial release, conduct a proper clearance search for all character names, move names, logos, and visual designs in the intended markets. Avoid copying recognizable protected character silhouettes, insignias, catchphrases, or signature visual trade dress.
 
-Use the approved names consistently in UI, config IDs, folder names, dialogue, documentation, and future asset identifiers. Prefer stable lowercase IDs: `tombhaul`, `ricochet`, `skyreaver`, `warbringer`, `blacktop`, `afterburn`.
+Use the approved names consistently in UI, config IDs, folder names, dialogue, documentation, and future asset identifiers. Prefer stable lowercase IDs: `tombhaul`, `skidrift`, `skyreaver`, `warbringer`, `blacktop`, `machwraith`.
 
 ## 2. Repository integration rules
 
@@ -130,7 +132,7 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Rivalries:** Warbringer, Gallows, Hellblock.
 
-### 4.2 RICOCHET — Reverse-trike motorcycle
+### 4.2 SKIDRIFT — Reverse-trike motorcycle
 
 **Role:** Evasive speedster / hit-and-run.  
 **Identity:** Fast repositioning, rebounds, and quick attacks; low durability and weak sustained defense.
@@ -155,7 +157,7 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Robot moves**
 1. `blade_waltz` — **Blade Waltz:** Alternating fast arm-blade strikes; low per-hit damage, combo-friendly.
-2. `ricochet_kick` — **Ricochet Kick:** Wall-assisted kick; requires valid nearby geometry.
+2. `skidrift_kick` — **Skidrift Kick:** Wall-assisted kick; requires valid nearby geometry.
 3. `wheel_guard` — **Wheel Guard:** Timed rotating-wheel parry; successful timing creates a short counter window, not a permanent shield.
 4. `crosscut` — **Crosscut:** Cross-body double slash with moderate knockback.
 5. `afterimage` — **Afterimage:** Short directional dash and visual decoy; decoy has no collision or damage.
@@ -168,7 +170,7 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Animation inventory:** Vehicle lean, wheelie, front-wheel hop, rear-wheel spin, rebound squash, drift transition, smoke, crash tumble. Robot toe-first sprint, lateral steps, blade flourishes, parry spin, rebound kick, dash decoy, fast recovery. Transformation: front assembly to shoulders, rear wheel to back mount, frame unfolds into limbs. Personality: finger-point taunt, impatient tapping, shrug, victory wheel spin.
 
-**Rivalries:** Afterburn, Sawtooth, Hellblock.
+**Rivalries:** Machwraith, Sawtooth, Hellblock.
 
 ### 4.3 SKYREAVER — Atmospheric attack craft
 
@@ -208,7 +210,7 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Animation inventory:** Vehicle wing articulation, hover stabilization, engine pitch, banking, stall recovery, dive, landing skid. Robot hover idle, wing flex, thruster punch recoil, aerial aim, wing fold, gravity slam, grounded stagger. Transformation: nose/cockpit rotate to torso/head, wings split and fold, engine pods move to legs. Personality: wing spread, theatrical bow, dismissive gesture, smug hover, victory pose.
 
-**Rivalries:** Afterburn, Ricochet, Warbringer.
+**Rivalries:** Machwraith, Skidrift, Warbringer.
 
 ### 4.4 WARBRINGER — Main battle tank
 
@@ -288,9 +290,9 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Animation inventory:** Vehicle controlled idle rev, suspension squat, brake pivot, counter-ram, exhaust burst, wheelspin, drift exit. Robot compact guard, feints, short punches, shotgun recoil, parry recoil, low sweep, calm recovery. Transformation: hood/engine to torso, doors to shoulders, exhausts to forearms, chassis to legs. Personality: minimal gestures, slow head turn, dismissive glance, half-smile, understated victory.
 
-**Rivalries:** Hellblock, Ricochet, Warbringer.
+**Rivalries:** Hellblock, Skidrift, Warbringer.
 
-### 4.6 AFTERBURN — Twin-jet cycle
+### 4.6 MACHWRAITH — Twin-jet cycle
 
 **Role:** Momentum fighter / high-speed aerial mobility.  
 **Identity:** Powerful in open spaces and stunt routes; weak in tight interiors and stationary exchanges.
@@ -315,7 +317,7 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Robot moves**
 1. `jet_fist` — **Jet Fist:** Thruster-assisted straight punch; predictable trajectory.
-2. `afterburn_kick` — **Afterburn Kick:** Leaping kick with turbine-assisted landing.
+2. `machwraith_kick` — **Machwraith Kick:** Leaping kick with turbine-assisted landing.
 3. `exhaust_sweep` — **Exhaust Sweep:** Wide rotating exhaust attack; short range, slow recovery.
 4. `sonic_dash` — **Sonic Dash:** Narrow directional dash; limited turning once started.
 5. `skyhook` — **Skyhook:** Rising grab for grounded nearby targets; standard escape applies.
@@ -328,18 +330,18 @@ The numeric bands below are initial tuning targets, not final balance claims. Us
 
 **Animation inventory:** Vehicle turbine spool, front-wheel lift, high-speed lean, airborne steering, jet wash, hard landing, overheat shake. Robot aerodynamic idle, forward sprint, turbine fist, rising kick, exhaust sweep, hover, dive landing, overheat stagger. Transformation: front wheel to chest, frame to torso/legs, turbine pods split and lock vertically to back. Personality: constant movement, excited gestures, impatient rev, celebration, overheat reaction.
 
-**Rivalries:** Ricochet, SKYREAVER, Sawtooth.
+**Rivalries:** Skidrift, SKYREAVER, Sawtooth.
 
 ### 4.7 Initial tuning bands
 
 | Fighter | Armor target | Speed target | Mass target | Role |
 |---|---:|---:|---:|---|
 | TOMBHAUL | 360–390 | 90–110 km/h | 1.35–1.50 | Heavy demolition |
-| RICOCHET | 230–260 | 155–170 km/h | 0.70–0.85 | Speedster |
+| SKIDRIFT | 230–260 | 155–170 km/h | 0.70–0.85 | Speedster |
 | SKYREAVER | 260–300 | 135–155 km/h | 0.90–1.05 | Aerial ranged |
 | WARBRINGER | 380–410 | 85–105 km/h | 1.45–1.60 | Siege tank |
 | BLACKTOP | 290–325 | 140–155 km/h | 1.00–1.15 | Counter fighter |
-| AFTERBURN | 240–275 | 165–180 km/h | 0.75–0.95 | Momentum fighter |
+| MACHWRAITH | 240–275 | 165–180 km/h | 0.75–0.95 | Momentum fighter |
 
 Tune against all existing fighters using seeded bot matches. Treat these ranges as starting hypotheses only.
 
@@ -369,18 +371,18 @@ Create only files that do not already have an equivalent. Reuse current module c
 src/
   config/
     fighters.js
-    kits/{tombhaul,ricochet,skyreaver,warbringer,blacktop,afterburn}.js
-    rigs/{tombhaul,ricochet,skyreaver,warbringer,blacktop,afterburn}.js
+    kits/{tombhaul,skidrift,skyreaver,warbringer,blacktop,machwraith}.js
+    rigs/{tombhaul,skidrift,skyreaver,warbringer,blacktop,machwraith}.js
   vehicles/<fighter>/{build,parts,animation,weapons}.js
   robots/<fighter>/{build,parts,animation,weapons}.js
   transform/rigs/<fighter>.js
   weapons/
     tombhaul/{skull-cannon,hydraulic-crusher,tire-club}.js
-    ricochet/{wheel-blade,magnetic-disc,rear-cannon}.js
+    skidrift/{wheel-blade,magnetic-disc,rear-cannon}.js
     skyreaver/{plasma-cannon,micro-missile,wing-blade}.js
     warbringer/{main-cannon,mine,shoulder-rocket}.js
     blacktop/{rotary-cannon,forearm-shotgun,spike-launcher}.js
-    afterburn/{energy-lance,turbine-jet,micro-missile}.js
+    machwraith/{energy-lance,turbine-jet,micro-missile}.js
   supers/<fighter>-{car,robot}.js
   ultimates/<fighter>-{car,robot}.js
   ai/
@@ -539,11 +541,11 @@ Standard brawl, last machine standing, team battle, environmental chaos, stunt c
 ## 9. Rivalry and personality system
 
 Rivalry pairs:
-- Ricochet vs Afterburn — competing speed addicts.
+- Skidrift vs Machwraith — competing speed addicts.
 - Hellblock vs Blacktop — brute force versus precision.
 - TOMBHAUL vs Warbringer — demolition versus siege doctrine.
-- SKYREAVER vs Afterburn — aerial superiority.
-- Sawtooth vs Ricochet — motorcycle rivalry.
+- SKYREAVER vs Machwraith — aerial superiority.
+- Sawtooth vs Skidrift — motorcycle rivalry.
 - Gallows vs TOMBHAUL — industrial bruisers.
 
 For each pair provide versus intro, first-contact line, combat taunt, reaction to rival super/ultimate, win/defeat lines, and a short rivalry-specific pose or animation. Store dialogue as data with speaker ID, optional target ID, trigger, line ID, animation cue, and cooldown/once-per-match rule. Triggers include intro, first hit, counter, missed ultimate, clash win/loss, low armor, Last Gasp, finisher, victory, defeat.
@@ -557,11 +559,11 @@ Rivalry modifiers may affect target preference, taunt frequency, and pursuit bia
 | Fighter | Tactical priorities |
 |---|---|
 | TOMBHAUL | Close distance, exploit mass/heavy attacks, break structures, punish clusters |
-| RICOCHET | Reposition, isolate targets, use walls, retreat before encirclement |
+| SKIDRIFT | Reposition, isolate targets, use walls, retreat before encirclement |
 | SKYREAVER | Maintain vertical/ranged advantage, mark targets, punish grounded enemies |
 | WARBRINGER | Control lanes, protect frontal armor, deploy mines, avoid flanks |
 | BLACKTOP | Bait attacks, counter commitments, punish overextension |
-| AFTERBURN | Maintain momentum, use open routes, attack during passes, avoid stationary exchanges |
+| MACHWRAITH | Maintain momentum, use open routes, attack during passes, avoid stationary exchanges |
 
 AI must recognize when vehicle or robot form is tactically useful. Vehicle form supports travel, ramming, vehicle weapons, evasion, and pursuit. Robot form supports melee, grabs, climbing, robot weapons, and tight spaces. Transform when benefit outweighs transition risk; do not remain in a form merely because a move is unavailable.
 
@@ -580,11 +582,11 @@ Navigation requirements: use existing route/spatial query conventions. Colosseum
 | Fighter | Sound requirements |
 |---|---|
 | TOMBHAUL | Deep engine, tire thump, hydraulic hiss, piston punch, cannon, suspension slam |
-| RICOCHET | High-rev engine, wheel spin, blade scrape, magnetic disc, rebound |
+| SKIDRIFT | High-rev engine, wheel spin, blade scrape, magnetic disc, rebound |
 | SKYREAVER | Turbine whine, plasma charge, missile lock, wing blade, aerial dive |
 | WARBRINGER | Track rumble, turret movement, cannon, armor impact, mine deployment |
 | BLACKTOP | Muscle engine, gear shifts, shotgun, exhaust burst, tire squeal |
-| AFTERBURN | Twin turbine spool, jet wash, sonic pass, energy lance, overheat warning |
+| MACHWRAITH | Twin turbine spool, jet wash, sonic pass, energy lance, overheat warning |
 
 Colosseum: dynamic crowd, horns, event announcements, gates/chains, weapons, animal calls, chariots/horses, sand, falling stone, underground ambience/lifts.
 
