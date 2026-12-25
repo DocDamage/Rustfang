@@ -91,6 +91,14 @@ Each weapon must define ownership, form compatibility, attach point, collision s
 
 The numeric bands below are initial tuning targets, not final balance claims. Use the existing roster and match telemetry as the comparison baseline. Heavy fighters must not invalidate existing heavy characters; fast fighters must pay for speed with durability, precision, or commitment risk. All new attacks remain subject to the existing combo and ultimate caps.
 
+## 3.5 Twelve-fighter robo-samurai and signature-part requirement
+
+The expansion is built around a 12-character roster: the six existing fighters (HELLBLOCK, SAWTOOTH, PALLBEARER, GALLOWS, GUTTERMAW, GREASE TRAP) plus the six expansion fighters below. All 12 must read as distinct robo-samurai who transform into equally distinctive combat vehicles. This is a silhouette, rig, weapon, animation, and gameplay requirement—not a samurai-themed paint pass.
+
+Preserve the 24 universal garage parts already defined in Stage 6. Add exactly three owner-locked signature parts per fighter, for 36 exclusive signature parts total. The signature layer uses Crest, Relic, and Discipline sockets and must coexist with the shared FRONT, ENGINE, WHEELS, ARMOR, GUNS, and JUNK slots. Signature parts must have unique geometry, physical transformation, behavior, counterplay, and trade-off; no flat stat-only upgrades and no duplicate functions.
+
+The complete 12-character design, all 36 named signature parts, both-form behavior, and implementation gates are specified in [ROBO-SAMURAI-SIGNATURE-PARTS.md](ROBO-SAMURAI-SIGNATURE-PARTS.md). Stage 6 garage requirements are updated to support 60 total parts (24 shared + 36 exclusive). This supersedes any assumption in this expansion document that the six new fighters are the entire roster.
+
 ## 4. New fighter roster
 
 ### 4.1 TOMBHAUL — Monster truck
