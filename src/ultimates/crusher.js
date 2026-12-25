@@ -1,6 +1,5 @@
-// World Crusher, on wheels: up on the springs, blade down, and one long line through whatever is on it. It bends a
-// little
-// toward whoever he picked, so stepping off it works best at the last moment.
+// World Crusher, on wheels: up on the springs, blade down, and one long line through whatever is on it. It bends
+// a little toward whoever he picked, so stepping off it works best at the last moment.
 import { scar } from '../city/scars.js';
 import { seekTarget } from '../combat/targeting.js';
 import { ULTIMATES } from '../config/ultimates.js';
