@@ -1,0 +1,43 @@
+// The public: what they have to say about it, and how each car sends them on.
+const LAUNCH = {
+  hellblock: [['nitro', 1, 1.2], ['launch', 0.8, 0.8]],
+  sawtooth: [['spring', 0.8, 1.2], ['whoosh', 1, 1.2]],
+  pallbearer: [['lid', 0.8, 1.2], ['launch', 0.7, 0.7]],
+  gallows: [['chainOut', 1, 1], ['whooshBig', 0.8, 1]],
+  guttermaw: [['cannon', 0.8, 1.1]],
+  greasetrap: [['sizzle', 1, 1.2], ['lob', 1, 0.8]],
+};
+
+export function hearCrowd(world, cues, spill) {
+  const on = {
+    panic: ({ x, y, z }) => cues.at('scream', x, y + 1.6, z, 0.7),
+    scooped({ by, x, y, z }) {
+      cues.at('yelp', x, y + 1, z);
+      cues.at('punch', x, y + 1, z, 0.45, 1.3);
+      if (by.def.id === 'guttermaw') cues.on('gulp', by, 0.7, 1.3);
+      else if (by.def.id === 'greasetrap') cues.on('sizzle', by, 0.7);
+      else if (by.def.id === 'gallows') cues.on('chain', by, 0.8);
+    },
+    runOver({ x, y, z }) {
+      cues.at('thump', x, y + 1, z, 0.7, 1.2);
+      cues.at('yelp', x, y + 1, z, 0.9);
+      spill(x, y + 1, z, 0.8, false, 0.04);
+    },
+    meatShot({ by, x, y, z }) {
+      for (const [name, level, pitch] of LAUNCH[by.def.id]) cues.on(name, by, level, pitch);
+      cues.at('scream', x, y, z, 1.1, 1.1);
+    },
+    meatBounce({ x, y, z }) {
+      cues.at('ricochet', x, y, z, 0.8, 0.9);
+      cues.at('yelp', x, y, z, 1, 1.1);
+    },
+    splat: ({ x, y, z, hard }) => spill(x, y, z, 1, hard > 25),
+    plop: ({ x, y, z }) => cues.at('splash', x, y, z, 0.35, 1.7),
+    whirlStart: (f) => cues.on('chainOut', f, 1.2),
+  };
+  for (const [name, fn] of Object.entries(on)) world.events.on(name, fn);
+
+  return () => {
+    for (const f of world.fighters) if (f.alive && f.meat.whirl > 0) cues.on('whirl', f, 0.9);
+  };
+}

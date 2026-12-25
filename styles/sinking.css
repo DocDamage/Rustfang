@@ -1,0 +1,73 @@
+/* A block going under: hazard tape, its name, the seconds left, and the way off it. */
+.sinking {
+  position: absolute;
+  left: 50%;
+  top: clamp(64px, 11.5vmin, 120px);
+  display: none;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 20px 13px;
+  background: var(--ink);
+  border-bottom: 7px solid var(--hot);
+  border-image: repeating-linear-gradient(115deg, var(--hot) 0 14px, #17141c 14px 28px) 7;
+  font: 400 clamp(17px, 2.9vmin, 26px) / 1.1 var(--display);
+  white-space: nowrap;
+  transform: translateX(-50%) skewX(-6deg);
+}
+
+.sinking.open {
+  display: flex;
+}
+
+.sinking b {
+  color: var(--hot);
+}
+
+.sinking span {
+  margin-left: 0.4em;
+}
+
+.sinking strong {
+  min-width: 1.25em;
+  font: 400 1.7em / 0.9 var(--display);
+  text-align: right;
+}
+
+.sinking strong:empty,
+.sinking-arrow {
+  display: none;
+}
+
+.sinking.mine {
+  background: #7c1210;
+  font-size: clamp(22px, 4.2vmin, 40px);
+  animation: sinking-pulse 0.5s steps(2, end) infinite;
+}
+
+.sinking.mine b {
+  color: var(--paper);
+}
+
+.sinking.mine .sinking-arrow {
+  display: block;
+  width: 1.3em;
+  height: 1.5em;
+  background: var(--hot);
+  clip-path: polygon(50% 0, 100% 52%, 68% 52%, 68% 100%, 32% 100%, 32% 52%, 0 52%);
+}
+
+.sinking.gone {
+  opacity: 0.85;
+}
+
+@keyframes sinking-pulse {
+  50% {
+    background: #a81b16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sinking.mine {
+    animation: none;
+  }
+}

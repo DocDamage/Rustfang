@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RUSTFANG</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/hud.css">
+  <link rel="stylesheet" href="styles/bars.css">
+  <link rel="stylesheet" href="styles/fight.css">
+  <link rel="stylesheet" href="styles/alerts.css">
+  <link rel="stylesheet" href="styles/sinking.css">
+  <link rel="stylesheet" href="styles/parts.css">
+  <link rel="stylesheet" href="styles/garage.css">
+  <link rel="stylesheet" href="styles/crowd.css">
+  <link rel="stylesheet" href="styles/comic.css">
+  <link rel="stylesheet" href="styles/standings.css">
+  <link rel="stylesheet" href="styles/style-meter.css">
+  <link rel="stylesheet" href="styles/menus.css">
+  <link rel="stylesheet" href="styles/title.css">
+  <link rel="stylesheet" href="styles/build.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="RUSTFANG game view"></canvas>
+  <div id="ui"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

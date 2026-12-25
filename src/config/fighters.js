@@ -1,0 +1,21 @@
+// Per-fighter numbers. Speeds are metres per second (150 km/h = 41.67 m/s); `recharge` is seconds between supers,
+// and `lift` the size of the largest thing the robot can pick up (4 is a bus).
+const kmh = (value) => value / 3.6;
+
+export const FIGHTERS = {
+  hellblock: { name: 'HELLBLOCK', ride: 'Muscle car', armor: 340, mass: 1.0, topSpeed: kmh(150), flipTime: 0.3,
+    recharge: 15, lift: 4, signature: 0xff7a1a },
+  sawtooth: { name: 'SAWTOOTH', ride: 'Motorcycle and sidecar', armor: 244, mass: 0.75, topSpeed: kmh(160),
+    flipTime: 0.2, recharge: 12, lift: 2, signature: 0xf5c518 },
+  pallbearer: { name: 'PALLBEARER', ride: 'Hearse', armor: 276, mass: 1.05, topSpeed: kmh(130), flipTime: 0.35,
+    recharge: 16, lift: 4, signature: 0xefe6cf },
+  gallows: { name: 'GALLOWS', ride: 'Tow truck', armor: 350, mass: 1.2, topSpeed: kmh(115), flipTime: 0.35,
+    recharge: 15, lift: 4, signature: 0x1f86ff },
+  guttermaw: { name: 'GUTTERMAW', ride: 'Street sweeper', armor: 362, mass: 1.3, topSpeed: kmh(105), flipTime: 0.4,
+    recharge: 14, lift: 4, signature: 0xa8e61d },
+  greasetrap: { name: 'GREASE TRAP', ride: 'Food truck', armor: 405, mass: 1.45, topSpeed: kmh(95), flipTime: 0.45,
+    recharge: 20, lift: 4, signature: 0xff3f9e },
+};
+for (const [id, def] of Object.entries(FIGHTERS)) def.id = id;
+
+export const FIGHTER_IDS = Object.keys(FIGHTERS);

@@ -1,0 +1,148 @@
+// The match simulation. It never touches rendering, UI or audio; those listen to its events.
+import { ARENA } from '../config/arena.js';
+import { FIGHTERS } from '../config/fighters.js';
+import { SIM } from '../config/sim.js';
+import { createProps, watchWreckage } from '../city/props.js';
+import { createFerris } from '../city/ferris.js';
+import { createFuel, tickFuel, watchFuel } from '../city/fuel.js';
+import { createRuin, watchKnocks } from '../city/ruin.js';
+import { createSinking } from '../city/sinking.js';
+import { createCrowd, watchPeople } from '../crowd/crowd.js';
+import { tickWater } from '../city/water.js';
+import { separate } from '../combat/crowd.js';
+import { createDummy, stepDummy } from '../combat/dummy.js';
+import { watchRage } from '../ultimates/rage.js';
+import { watchGasp } from '../combat/gasp.js';
+import { watchStyle } from '../combat/style.js';
+import { tickBleed } from '../combat/bleed.js';
+import { tickSalvage } from '../combat/salvage.js';
+import { tickMending } from '../combat/mending.js';
+import { makeTarget } from '../combat/victim.js';
+import { createFires, tickFires } from '../weapons/napalm.js';
+import { createPickups, tickPickups } from '../weapons/pickups.js';
+import { createShots, tickShots } from '../weapons/shots.js';
+import { createFlyers, tickFlyers } from '../supers/flyers.js';
+import { FLYERS } from '../supers/registry.js';
+import { createTyres, tickTyres } from '../combat/tyres.js';
+import { groundAt } from '../physics/queries.js';
+import { isHeldBack, tickBout, watchBout } from './bout.js';
+import { createEvents } from './events.js';
+import { clearCommand, createCommand } from './input/actions.js';
+import { stepFighter } from './fighter-step.js';
+import { createFighter } from './fighter.js';
+import { tickReturns } from './comeback.js';
+import { placeFighter } from './place-fighter.js';
+import { createRng } from './rng.js';
+import { createSlow } from './slow.js';
+import { cityPlan } from './places.js';
+import { tickZones } from './zones.js';
+
+const ground = { y: 0, slopeX: 0, slopeZ: 0 };
+
+export function createWorld(seed = SIM.seed, place = cityPlan()) {
+  const world = {
+    time: 0, tick: 0, place, colliders: null, events: createEvents(), rng: createRng(seed),
+    fighters: [], dummies: [], targets: [], tyres: createTyres(), slow: createSlow(), perches: null,
+    zones: [], shots: createShots(), flyers: createFlyers(), fires: createFires(), pickups: [],
+    hero: null, // the fighter a person is playing: only their near misses slow time down
+    bout: null, // the match being fought, or null while practising
+    props: null, // everything lying about that can be picked up
+    ruin: null, // the towers that can fall and the small buildings that can be driven through
+    sinking: null, // which blocks of the city go under, and when
+    ferris: null, // the big wheel
+    fuel: createFuel(),
+    crowd: null, // the people in the streets
+    /** While set, dummies leave everyone alone. */
+    calm: false,
+  };
+  watchStyle(world);
+  watchBout(world);
+  watchGasp(world);
+  watchRage(world);
+  watchKnocks(world);
+  watchWreckage(world);
+  watchFuel(world);
+  watchPeople(world);
+  setPlace(world, place);
+  return world;
+}
+
+/** Swaps the scenery and its dummies for another place's. Fighters stay, and have to be moved by the caller. */
+export function setPlace(world, place) {
+  Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
+  world.dummies.length = 0;
+  world.targets.length = 0;
+  clearShots(world);
+  world.sinking = createSinking(world);
+  world.ferris = createFerris(world);
+  world.fuel = createFuel();
+  world.ruin = createRuin(world);
+  world.props = createProps(world);
+  world.pickups = createPickups(world);
+  world.crowd = createCrowd(world);
+  if (world.bout) world.targets.push(...world.fighters);
+  else place.homes.slice(0, ARENA.dummies).forEach((home, i) => {
+    world.dummies.push(createDummy(world, i, home));
+  });
+  if (!world.bout) world.targets.push(...world.dummies);
+  world.tyres.forEach((tyre) => {
+    tyre.life = 0;
+  });
+  world.events.emit('place', place);
+}
+
+function clearShots(world) {
+  for (const thing of [...world.shots, ...world.fires, ...world.flyers]) thing.life = 0;
+}
+
+export function addFighter(world, name, spot = world.place.spawn) {
+  const { x, z, yaw } = spot;
+  const y = groundAt(world.colliders, x, z, 200, 0, 0.5, ground).y;
+  const f = makeTarget(createFighter(FIGHTERS[name], x, y, z, yaw), world);
+  world.fighters.push(f);
+  world.hero ??= f;
+  return f;
+}
+
+const waiting = createCommand();
+
+/** Before the bell, fighters may look around and nothing else. */
+function holdBack(cmd) {
+  clearCommand(waiting);
+  waiting.aimYaw = cmd.aimYaw;
+  waiting.aimPitch = cmd.aimPitch;
+  return waiting;
+}
+
+/** Advances every fighter by one tick. `commands[i]` drives `fighters[i]`. */
+export function stepWorld(world, commands) {
+  const dt = SIM.tick;
+  world.time += dt;
+  world.tick += 1;
+  tickBout(world, dt);
+  if (world.bout) tickReturns(world);
+  const held = isHeldBack(world);
+  for (let i = 0; i < world.fighters.length; i++) {
+    stepFighter(world.fighters[i], held ? holdBack(commands[i]) : commands[i], dt, world);
+    if (world.zones.length) tickZones(world.fighters[i], world);
+    tickBleed(world.fighters[i], dt);
+    tickMending(world.fighters[i], dt, world);
+  }
+  for (const d of world.dummies) stepDummy(d, dt, world);
+  tickTyres(dt, world);
+  tickShots(dt, world);
+  tickFlyers(dt, world, FLYERS);
+  tickFires(dt, world);
+  world.props.tick(dt);
+  tickSalvage(world);
+  world.ruin?.tick(dt);
+  world.ferris?.tick(dt);
+  world.sinking?.tick(dt);
+  world.crowd?.tick(dt);
+  tickWater(world, dt);
+  tickFuel(dt, world);
+  tickPickups(dt, world);
+  separate(world);
+}
+
+export { placeFighter };

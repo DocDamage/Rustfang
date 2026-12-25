@@ -1,0 +1,247 @@
+/* Mister Till's back lot: slots and paint on the left, numbers on the right, and the old man talking. */
+.garage {
+  --own: var(--hot);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: "sheet . says" auto "sheet . stats" 1fr "hints hints hints" auto / min(400px, 38vw) 1fr auto;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: var(--edge);
+  visibility: hidden;
+}
+
+#ui[data-phase="garage"] .garage.open {
+  visibility: visible;
+}
+
+.garage-sheet {
+  grid-area: sheet;
+  align-self: start;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  padding: 14px 12px;
+  border-radius: 4px;
+  background: var(--ink);
+  pointer-events: auto;
+}
+
+.garage-sheet header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 10px 6px;
+}
+
+.garage-name {
+  color: var(--own);
+  font: 400 clamp(28px, 4.6vmin, 42px) / 1 var(--display);
+}
+
+.garage-ride,
+.garage-count {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.garage-count {
+  padding: 4px 10px 0;
+}
+
+.garage .menu-row {
+  grid-template-rows: clamp(25px, 3.35vh, 32px);
+}
+
+.garage .menu-heading {
+  padding: 9px 10px 3px;
+  font-size: 15px;
+}
+
+.garage .menu-note {
+  min-height: 56px;
+}
+
+.part-name.locked {
+  opacity: 0.75;
+}
+
+.padlock {
+  display: inline-block;
+  width: 9px;
+  height: 7px;
+  margin-right: 7px;
+  background: currentcolor;
+  box-shadow: 0 -5px 0 -1.5px var(--ink), 0 -5px 0 0.5px currentcolor;
+}
+
+.garage-stats {
+  grid-area: stats;
+  align-self: end;
+  justify-self: end;
+  width: clamp(272px, 17vw, 330px);
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.garage-stats h3 {
+  margin: 0 0 6px;
+  color: var(--dim);
+  font: 400 15px/1 var(--display);
+  letter-spacing: 0.05em;
+}
+
+.garage-stats li {
+  display: grid;
+  grid-template-columns: 8.4em 1fr 5em;
+  white-space: nowrap;
+  align-items: center;
+  height: clamp(16px, 2.2vh, 24px);
+  font-size: clamp(13px, 1.45vh, 16px);
+}
+
+.garage-stats li b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.garage-stats li.up b {
+  color: var(--slime);
+}
+
+.garage-stats li.down b {
+  color: #ff7d6b;
+}
+
+.stat-bar {
+  position: relative;
+  height: 7px;
+  background: #37313f;
+}
+
+.stat-bar i {
+  position: absolute;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  background: var(--slime);
+  transform-origin: left;
+}
+
+.down .stat-bar i {
+  background: #d9503f;
+}
+
+.stat-bar::after {
+  position: absolute;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 100%;
+  background: var(--paper);
+  content: "";
+}
+
+.till-says {
+  grid-area: says;
+  justify-self: end;
+  align-self: start;
+  box-sizing: border-box;
+  max-width: 330px;
+  min-height: 60px;
+  padding: 13px 18px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: #17141c;
+  font: 700 16px/1.35 var(--body);
+  visibility: hidden;
+}
+
+#ui[data-phase="garage"] .till-says.open {
+  visibility: visible;
+}
+
+.garage-hints {
+  grid-area: hints;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  text-shadow: 0 1px 2px #000c;
+}
+
+.garage-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 14px/1 var(--body);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.garage-key:hover {
+  background: var(--line);
+}
+
+.title-garage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: 700 15px/1 var(--body);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.title-garage:hover {
+  color: var(--own);
+}
+
+.spoils {
+  margin: 8px 0 0;
+  color: var(--slime);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .garage-stats {
+    width: 214px;
+  }
+
+  .garage-stats li {
+    grid-template-columns: 92px 1fr 54px;
+    font-size: 12px;
+  }
+
+  .till-says {
+    max-width: 230px;
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 620px) {
+  .garage-stats li:nth-child(n + 3):not(.up, .down) {
+    display: none;
+  }
+
+  .garage .menu-note {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .garage-count {
+    display: none;
+  }
+}

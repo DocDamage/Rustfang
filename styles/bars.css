@@ -1,0 +1,110 @@
+/* Slanted bars: armor, turbo, heat, super and Rage. */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 15px/1 var(--display);
+}
+
+.bar-track {
+  position: relative;
+  box-sizing: border-box;
+  width: clamp(130px, 24vmin, 230px);
+  height: 14px;
+  padding: 3px;
+  background: var(--ink);
+  transform: skewX(-18deg);
+}
+
+.bar-track :is(i, u) {
+  display: block;
+  height: 100%;
+  background: var(--tint, var(--hot));
+  transform-origin: left;
+}
+
+.bar-track u {
+  position: absolute;
+  inset: 3px;
+  height: auto;
+  background: var(--paper);
+  transition: transform 0.45s ease-in 0.35s;
+}
+
+.bar-track u + i {
+  position: relative;
+}
+
+.bar-track.turbo.low i {
+  background: var(--bruise);
+}
+
+.bar-track.heat {
+  --tint: #e8c14a;
+  height: 10px;
+}
+
+.bar-track.heat.hot i {
+  background: var(--danger);
+}
+
+.bar-track.super {
+  --tint: #8f86a0;
+}
+
+.bar-track.super.ready i {
+  background: var(--slime);
+}
+
+.bar-track.rage {
+  --tint: #a83a2a;
+}
+
+.bar-track.rage.ready i {
+  background: var(--hot);
+  animation: seethe 0.36s linear infinite alternate;
+}
+
+@keyframes seethe {
+  to {
+    background: #ffd23a;
+  }
+}
+
+.bar-track.nope {
+  animation: nope 0.24s linear;
+}
+
+@keyframes nope {
+  25% {
+    transform: skewX(-18deg) translateX(-7px);
+  }
+
+  75% {
+    transform: skewX(-18deg) translateX(7px);
+  }
+}
+
+.super-ready,
+.rage-ready {
+  display: none;
+  color: var(--slime);
+  text-shadow: 0 2px 0 #0008;
+}
+
+.rage-ready {
+  color: var(--hot);
+}
+
+.charged .super-ready,
+.raging .rage-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 18px/1 var(--display);
+}
+
+.raging .rage-ready {
+  font-size: 26px;
+  text-transform: uppercase;
+}

@@ -1,0 +1,69 @@
+// Every sound, ready to play. Generated ones are made a few at a time so the title never stutters, and recordings are
+// fetched alongside. A file that is missing or cannot be read is left out, and whatever wanted it stays silent.
+import { CUE_LIST, LOOPS } from '../config/cues.js';
+import { ENGINES, VOICES } from '../config/sound.js';
+import { createRng } from '../core/rng.js';
+import { RECIPES } from './recipes/recipes.js';
+import { RATE } from './synth/kit.js';
+
+const FOLDER = new URL('../../assets/sfx/', import.meta.url);
+const AT_ONCE = 6;
+const SLICE = 5; // milliseconds of making sounds between two pauses for breath
+
+/** Names of all the recordings the game plays. */
+export function recordings() {
+  const names = new Set([...Object.values(CUE_LIST).flatMap(([list]) => list), ...Object.values(LOOPS),
+    ...Object.values(VOICES).map((voice) => voice.gear).filter(Boolean)]);
+  for (const [engine, { loops }] of Object.entries(ENGINES)) {
+    for (const part of [...Object.keys(loops), 'decel']) names.add(`${engine}_${part}_loop`);
+  }
+  return [...names].filter((name) => !RECIPES[name]);
+}
+
+const breath = () => new Promise((done) => { setTimeout(done, 12); });
+
+export function createBank() {
+  const sounds = new Map();
+  const Offline = globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext;
+  const bank = { ready: 0, get: (name) => sounds.get(name) ?? null, load };
+
+  async function make() {
+    let from = performance.now();
+    for (const [name, recipe] of Object.entries(RECIPES)) {
+      const samples = recipe(createRng(name.length * 977 + name.charCodeAt(0)));
+      const buffer = new AudioBuffer({ length: samples.length, numberOfChannels: 1, sampleRate: RATE });
+      buffer.copyToChannel(samples, 0);
+      sounds.set(name, buffer);
+      if (performance.now() - from < SLICE) continue;
+      await breath();
+      from = performance.now();
+    }
+  }
+
+  async function fetchAll() {
+    const reader = new Offline(1, 1, RATE);
+    const names = recordings();
+    let done = 0;
+    const next = async () => {
+      while (names.length) {
+        const name = names.shift();
+        try {
+          const reply = await fetch(new URL(`${name}.ogg`, FOLDER));
+          if (reply.ok) sounds.set(name, await reader.decodeAudioData(await reply.arrayBuffer()));
+        } catch {
+          // Missing or unreadable: silence.
+        }
+        done += 1;
+        bank.ready = done / (done + names.length);
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, next));
+    bank.ready = 1;
+  }
+
+  async function load() {
+    if (!Offline || !globalThis.AudioBuffer) return;
+    await Promise.all([make(), fetchAll()]);
+  }
+  return bank;
+}

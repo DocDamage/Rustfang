@@ -1,0 +1,9 @@
+// What a finisher leaves behind. Each takes over the pieces of the machine and moves them until they
+// are gone.
+import { boxed } from './boxed.js';
+import { cube } from './cube.js';
+import { eaten } from './eaten.js';
+import { served } from './served.js';
+import { halves } from './halves.js';
+
+export const WAYS = { halves, boxed, cube, eaten, served };

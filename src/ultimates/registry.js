@@ -1,0 +1,29 @@
+// Every ultimate: its form, how it starts, what it does during the warning, and what it does after.
+import { BOT, CAR } from '../core/fighter.js';
+import { runBuzzsaw, startBuzzsaw, windBuzzsaw } from './buzzsaw.js';
+import { runDinner, startDinner, windDinner } from './dinner.js';
+import { runSpecial, startSpecial, windSpecial } from './special.js';
+import { runCleaning, startCleaning, windCleaning } from './cleaning.js';
+import { runCuts, startCuts, windCuts } from './cuts.js';
+import { runGrave, startGrave, windGrave } from './grave.js';
+import { runImpound, startImpound, windImpound } from './impound.js';
+import { runProcession, startProcession, windProcession } from './procession.js';
+import { runRound, startRound, windRound } from './round.js';
+import { runWrecking, startWrecking, windWrecking } from './wrecking.js';
+import { runSwallow, startSwallow, windSwallow } from './swallow.js';
+import { runWheels, startWheels, windWheels } from './wheels.js';
+
+export const ULTIMATE_MOVES = {
+  wheels: { form: CAR, start: startWheels, wind: windWheels, run: runWheels },
+  round: { form: BOT, start: startRound, wind: windRound, run: runRound },
+  buzzsaw: { form: CAR, start: startBuzzsaw, wind: windBuzzsaw, run: runBuzzsaw },
+  cuts: { form: BOT, start: startCuts, wind: windCuts, run: runCuts },
+  procession: { form: CAR, start: startProcession, wind: windProcession, run: runProcession },
+  grave: { form: BOT, start: startGrave, wind: windGrave, run: runGrave },
+  impound: { form: CAR, start: startImpound, wind: windImpound, run: runImpound },
+  wrecking: { form: BOT, start: startWrecking, wind: windWrecking, run: runWrecking },
+  cleaning: { form: CAR, start: startCleaning, wind: windCleaning, run: runCleaning },
+  swallow: { form: BOT, start: startSwallow, wind: windSwallow, run: runSwallow },
+  dinner: { form: CAR, start: startDinner, wind: windDinner, run: runDinner },
+  special: { form: BOT, start: startSpecial, wind: windSpecial, run: runSpecial },
+};

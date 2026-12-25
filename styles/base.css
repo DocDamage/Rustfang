@@ -1,0 +1,83 @@
+/* Shared colours, type and the page itself. */
+:root {
+  --ink: #1b1820;
+  --panel: #26222ce6;
+  --line: #4a4452;
+  --paper: #f2ecd8;
+  --dim: #b5ad9d;
+  --hot: #ff7a1a;
+  --slime: #b7cf4a;
+  --bruise: #6d5580;
+  --display: Rustfang, Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Condensed", sans-serif;
+  --body: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --danger: #e02a2a;
+  --edge: clamp(12px, 2.2vmin, 28px);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font: 14px/1.35 var(--body);
+  user-select: none;
+}
+
+#view {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  outline: none;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h2 {
+  font: 400 20px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+
+/* Button icons */
+.icon {
+  --tint: var(--paper);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--tint);
+  color: var(--tint);
+  font: 700 12px/1 var(--body);
+  white-space: nowrap;
+}
+
+.icon-round {
+  padding: 0;
+  border-radius: 50%;
+}
+
+.icon-stick {
+  box-shadow: inset 0 0 0 2px var(--tint), inset 0 0 0 4px var(--ink), inset 0 0 0 5px var(--line);
+}

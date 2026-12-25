@@ -1,0 +1,58 @@
+// Fixed 60 Hz simulation with smooth drawing in between.
+import { SIM } from '../config/sim.js';
+
+const HITCH = 0.08; // seconds; one frame this long among quick ones is something loading, not a slow machine
+
+/**
+ * `tick()` advances the simulation; `draw(alpha, flow, dt)` draws one frame. `flow` is how much simulated time has
+ * passed, which `loop.pace` may slow down, and `dt` is real time.
+ */
+export function createLoop({ before, tick, draw }) {
+  let last = 0;
+  let spare = 0;
+  let frames = 0;
+  let clock = 0;
+  let handle = 0;
+  let earlier = 0;
+  const loop = { fps: 60, running: true, onSecond: null, pace: null };
+
+  function frame(stamp) {
+    handle = requestAnimationFrame(frame);
+    const real = Math.min(0.25, Math.max(0, (stamp - last) / 1000));
+    last = stamp;
+    frames += 1;
+    clock += real;
+    if (real > HITCH && earlier < HITCH) {
+      frames = 0;
+      clock = 0;
+    }
+    earlier = real;
+    if (clock >= 1) {
+      loop.fps = frames / clock;
+      frames = 0;
+      clock = 0;
+      loop.onSecond?.(loop.fps);
+    }
+    const dt = Math.min(real, SIM.tick * SIM.maxCatchUpTicks);
+    before(dt);
+    const flow = loop.running && loop.pace ? dt * loop.pace(dt) : dt;
+    if (loop.running) {
+      spare += flow;
+      let steps = 0;
+      while (spare >= SIM.tick && steps < SIM.maxCatchUpTicks) {
+        tick();
+        spare -= SIM.tick;
+        steps += 1;
+      }
+      if (steps === SIM.maxCatchUpTicks) spare = Math.min(spare, SIM.tick);
+    }
+    draw(Math.min(1, spare / SIM.tick), flow, dt);
+  }
+
+  loop.start = () => {
+    last = performance.now();
+    handle = requestAnimationFrame(frame);
+  };
+  loop.stop = () => cancelAnimationFrame(handle);
+  return loop;
+}

@@ -1,0 +1,41 @@
+// The people of the city, and what each car does with the ones it catches.
+export const CROWD = {
+  count: 84, // in the streets at once
+  spare: 12, // kept back for those who get thrown out of a wreck
+  fewest: 26, // the same once only one block is left
+  lane: [36, 39.2], // metres from the middle of their block, on the pavement
+  out: 49, // how far from the middle of it they run
+  walk: [1.1, 1.9],
+  run: [4.8, 6.4],
+  fear: 15, // somebody at speed scares them from this far off
+  still: 5.5, // and somebody standing about from this far
+  calm: 3.5, // seconds to get over it
+  look: 0.2, // seconds between looks over the shoulder
+  far: 45, // metres from the player at which new ones turn the corner
+  back: [4, 12], // seconds until somebody takes the place of one who has gone
+  scoop: 3.5, // metres a second a car needs to take anybody along
+  stomp: 6, // and a robot, to kick them down the road
+  lie: 7, // seconds they are left lying there
+  tall: 1.8,
+  turbo: 5, // turbo for each one caught or run over
+  blast: 1.3, // how far past the edge of an explosion it still throws people
+};
+
+// `carry` is how many fit on board and `wait` the seconds between two shots. `nose` is how far ahead of its middle a
+// car catches people, and `wide` half the width it sweeps. Damage is in armor points, each time somebody lands.
+export const MEAT = {
+  hellblock: { name: 'Hood Rockets', carry: 4, wait: 1, nose: 2.6, wide: 1.5, damage: 7, speed: 52, knock: [13, 6],
+    stop: 0.05, life: 1.6, radius: 1.5, gravity: 5, spread: 0.075, blast: 2.4, wall: 4, kick: 9 },
+  sawtooth: { name: 'Sidecar Sling', carry: 4, wait: 0.4, nose: 2.2, wide: 1.5, damage: 9, speed: 58, knock: [12, 5],
+    stop: 0.05, life: 3, radius: 1.5, gravity: 9, bounces: 3, turn: 1.5, wall: 2 },
+  pallbearer: { name: 'Express Burial', carry: 4, wait: 0.75, nose: 2.7, wide: 1.5, damage: 13, speed: 36,
+    knock: [11, 7], stop: 0.07, life: 3.4, radius: 1.7, turn: 3, blast: 3, wall: 5 },
+  gallows: { name: 'Meat Flail', carry: 5, wait: 1, nose: 1.5, wide: 3.4, damage: 6, speed: 46, knock: [15, 7],
+    stop: 0.05, life: 1.6, radius: 1.5, gravity: 8, wall: 3, time: 2.2, out: 6.4, rate: 9, again: 0.7, spread: 0.12 },
+  guttermaw: { name: 'People Cannon', carry: 9, wait: 0.17, nose: 2.6, wide: 2.7, damage: 5, speed: 60, knock: [7, 3],
+    stop: 0.03, life: 1.5, radius: 1.5, gravity: 4, spread: 0.03, wall: 2 },
+  greasetrap: { name: 'Deep-Fried Passerby', carry: 4, wait: 0.9, nose: 3, wide: 1.7, damage: 15, speed: 30,
+    knock: [14, 10], stop: 0.08, life: 3.5, radius: 1.6, gravity: 24, blast: 5, wall: 9 },
+};
+export const MEAT_RANGE = 48; // how far away somebody can be aimed at
+export const MEAT_CONE = 0.6; // and how far off the nose, in radians

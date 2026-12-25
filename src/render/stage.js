@@ -1,0 +1,97 @@
+// The renderer, the lights, and quality that steps down by itself when the frame rate drops.
+import {
+  Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
+} from 'three';
+import { LOOK, QUALITY } from '../config/look.js';
+import { installInk } from './ink/chunks.js';
+import { createPage } from './ink/page.js';
+import { SHARED } from './ink/shared.js';
+import { createSky } from './sky.js';
+
+installInk();
+
+export function createStage(canvas) {
+  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.info.autoReset = false;
+  const scene = new Scene();
+  scene.background = new Color(LOOK.haze);
+  scene.fog = new Fog(LOOK.haze, LOOK.fogNear, LOOK.fogFar);
+  const camera = new PerspectiveCamera(68, 1, 0.3, 700);
+  const sky = createSky();
+  const fill = new HemisphereLight(LOOK.skyLight, LOOK.groundLight, LOOK.fillPower);
+  const sun = new DirectionalLight(LOOK.sun, LOOK.sunPower);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(LOOK.shadowSize, LOOK.shadowSize);
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.06;
+  const reach = LOOK.shadowReach;
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 320 });
+  scene.add(sky, fill, sun, sun.target);
+
+  const page = createPage(renderer, scene.fog);
+
+  const quality = { step: QUALITY.startStep, low: 0, high: 0 };
+  let width = 0;
+  let height = 0;
+
+  function applyQuality() {
+    const step = QUALITY.steps[quality.step];
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.ratio / 1.5);
+    renderer.setSize(width, height, false);
+    page.samples = step.samples;
+    sun.castShadow = step.shadows;
+  }
+
+  const stage = {
+    renderer, scene, camera, quality, page,
+    resize() {
+      width = canvas.clientWidth || innerWidth;
+      height = canvas.clientHeight || innerHeight;
+      camera.aspect = width / Math.max(1, height);
+      camera.updateProjectionMatrix();
+      applyQuality();
+    },
+    /** Called once a second with the measured frame rate. */
+    watchFrameRate(fps) {
+      quality.low = fps < QUALITY.lowFps ? quality.low + 1 : 0;
+      quality.high = fps > QUALITY.highFps ? quality.high + 1 : 0;
+      if (quality.low >= QUALITY.dropAfter && quality.step < QUALITY.steps.length - 1) {
+        quality.step += 1;
+      } else if (quality.high >= QUALITY.raiseAfter && quality.step > 0) {
+        quality.step -= 1;
+      } else {
+        return;
+      }
+      quality.low = 0;
+      quality.high = 0;
+      applyQuality();
+    },
+    /** Keeps the sky and the sun's shadow window around the action. */
+    follow(x, y, z) {
+      sky.position.copy(camera.position);
+      const snap = (reach * 2) / LOOK.shadowSize * 8;
+      const sx = Math.round(x / snap) * snap;
+      const sy = Math.round(y / snap) * snap;
+      const sz = Math.round(z / snap) * snap;
+      sun.target.position.set(sx, sy, sz);
+      sun.position.set(sx + 62, sy + 118, sz - 74);
+    },
+    /** Thins the haze, so the arena editor can see from one end to the other. */
+    clearAir(on) {
+      scene.fog.near = on ? LOOK.fogFar : LOOK.fogNear;
+      scene.fog.far = on ? LOOK.fogFar * 3 : LOOK.fogFar;
+    },
+    /** Width of the screen over its height. */
+    get aspect() { return width / Math.max(1, height); },
+    /** With a `panel`, draws only that part of a comic page. */
+    draw(panel = null) {
+      SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      page.draw(scene, camera, panel);
+    },
+  };
+  stage.resize();
+  addEventListener('resize', stage.resize);
+  return stage;
+}

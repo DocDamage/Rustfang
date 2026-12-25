@@ -1,0 +1,100 @@
+// The rows of the settings and button layout pages.
+import { ACTION_LABELS } from '../core/input/actions.js';
+import { rebindPad } from '../core/input/bindings.js';
+import { layoutButton, padButtonFor } from '../core/input/map-pad.js';
+import { PAD_TYPES, padButtonName, padButtonTint } from '../core/input/pad-type.js';
+import { GORE_CHOICES, resetOptions, saveOptions } from '../core/input/options.js';
+import { make } from './dom.js';
+
+const ICON_NAMES = { auto: 'Automatic', xbox: 'Xbox', playstation: 'PlayStation', nintendo: 'Nintendo',
+  generic: 'Numbered' };
+const ICON_CHOICES = ['auto', ...PAD_TYPES];
+const GORE_NAMES = { full: 'Full', reduced: 'Reduced', confetti: 'Confetti' };
+
+// The actions that do something in this stage.
+const LAYOUT = [
+  ['both', 'BOTH FORMS', ['transform', 'jump', 'shield', 'horn', 'taunt', 'board', 'pause']],
+  ['car', 'CAR', ['throttle', 'brake', 'boost', 'lookBack']],
+  ['robot', 'ROBOT', ['light', 'heavy', 'dash', 'aim', 'turnAround']],
+];
+
+export function settingsRows(options, changed) {
+  const save = () => {
+    saveOptions(options);
+    changed();
+  };
+  const toggle = (key, label, on, off, note) => {
+    const flip = () => {
+      options[key] = !options[key];
+      save();
+    };
+    return { label, note, value: () => (options[key] ? on : off), press: flip, adjust: flip };
+  };
+  const slider = (key, label, least = 0.4, most = 2) => ({
+    label,
+    value: () => `${Math.round(options[key] * 100)}%`,
+    adjust(direction) {
+      options[key] = Math.min(most, Math.max(least, Math.round((options[key] + direction * 0.1) * 10) / 10));
+      save();
+    },
+  });
+  const choice = (key, label, choices, names, note) => {
+    const step = (direction) => {
+      options[key] = choices[(choices.indexOf(options[key]) + direction + choices.length) % choices.length];
+      save();
+    };
+    return { label, note, value: () => names[options[key]], press: () => step(1), adjust: step };
+  };
+  return [
+    slider('volume', 'Volume', 0, 1),
+    slider('musicVolume', 'Music', 0, 1),
+    slider('effectVolume', 'Sound effects', 0, 1),
+    choice('gore', 'Gore', GORE_CHOICES, GORE_NAMES, 'Confetti turns every drop into paper.'),
+    toggle('flashes', 'Impact flashes', 'On', 'Off', 'Black, white and red frames on the biggest hits.'),
+    choice('icons', 'Button icons', ICON_CHOICES, ICON_NAMES, 'Automatic matches the controller in your hands.'),
+    toggle('stickSwap', 'Sticks', 'Swapped', 'Standard', 'Trades the left and right sticks.'),
+    toggle('southpaw', 'Shoulders', 'Southpaw', 'Standard', 'Trades the left and right bumpers and triggers.'),
+    toggle('invertY', 'Look up and down', 'Inverted', 'Standard'),
+    slider('carSensitivity', 'Car look speed'),
+    slider('robotSensitivity', 'Robot look speed'),
+    toggle('boostToggle', 'Boost', 'Press to toggle', 'Hold'),
+    toggle('aimToggle', 'Aim', 'Press to toggle', 'Hold'),
+    toggle('aimAssist', 'Aim assist', 'On', 'Off', 'Soft lock and a slower look over targets.'),
+    toggle('rumble', 'Rumble', 'On', 'Off'),
+    {
+      label: 'Restore defaults',
+      note: 'Puts every setting and button back.',
+      press() {
+        resetOptions(options);
+        changed();
+      },
+    },
+  ];
+}
+
+/** `capture(done)` waits for the next controller button and passes it to `done`. */
+export function layoutRows(input, capture, changed) {
+  const { options } = input;
+  const rows = [];
+  for (const [group, heading, actions] of LAYOUT) {
+    rows.push({ heading });
+    for (const action of actions) {
+      rows.push({
+        label: ACTION_LABELS[action],
+        note: 'Press to choose a new button. A button already in use trades places.',
+        value() {
+          const button = padButtonFor(options, group === 'both' ? 'car' : group, action);
+          const node = make('span', 'icon icon-wide', padButtonName(input.padType, button));
+          node.style.setProperty('--tint', padButtonTint(input.padType, button));
+          return node;
+        },
+        press: () => capture((button) => {
+          rebindPad(options.pad, group, action, layoutButton(options, button));
+          saveOptions(options);
+          changed();
+        }, ACTION_LABELS[action]),
+      });
+    }
+  }
+  return rows;
+}

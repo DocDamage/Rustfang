@@ -1,0 +1,17 @@
+// Which super and which ultimate each fighter has in each form. The numbers behind them are in the kits folder.
+export const KITS = {
+  hellblock: { car: 'nitro', robot: 'rush', carUlt: 'wheels', robotUlt: 'round' },
+  sawtooth: { car: 'ripper', robot: 'cyclone', carUlt: 'buzzsaw', robotUlt: 'cuts' },
+  pallbearer: { car: 'casket', robot: 'reaping', carUlt: 'procession', robotUlt: 'grave' },
+  gallows: { car: 'repo', robot: 'whirl', carUlt: 'impound', robotUlt: 'wrecking' },
+  guttermaw: { car: 'returns', robot: 'vortex', carUlt: 'cleaning', robotUlt: 'swallow' },
+  greasetrap: { car: 'cooker', robot: 'greasefire', carUlt: 'dinner', robotUlt: 'special' },
+};
+
+const ULTS = new Set(Object.values(KITS).flatMap((kit) => [kit.carUlt, kit.robotUlt]));
+
+export const isUltimate = (kind) => ULTS.has(kind);
+
+/** `form` is 'car' or 'robot'. */
+export const superOf = (id, form) => KITS[id][form];
+export const ultimateOf = (id, form) => KITS[id][`${form}Ult`];
