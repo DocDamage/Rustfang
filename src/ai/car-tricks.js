@@ -9,10 +9,19 @@ import { wetAhead } from './shore.js';
 const STICK = { neutral: [0, 0], ahead: [0, 1], back: [0, -1], side: [1, 0], air: [0, 0] };
 const TALL = 5; // metres above or below that none of them reach
 
+const HURT = 0.55; // share of armor below which getting away starts to look like a plan
+
+/** Moves that say what they are for in their `chance`: whoever is behind, or not being shot at any longer. */
+function takesChance(chance, wide, f) {
+  if (chance === 'behind') return wide > 2.75 ? 5 : 0;
+  return f.armor < f.def.armor * HURT ? 1.6 : 0.25;
+}
+
 /** How well a move suits somebody `gap` metres off and `off` radians round to the left, from 0 up. */
-function suits(way, [least, most], gap, off) {
+function suits(way, { bot: [least, most], chance }, gap, off, f) {
   if (gap < least || gap > most) return 0;
   const wide = Math.abs(off);
+  if (chance) return takesChance(chance, wide, f);
   if (way === 'back') return 3; // all round
   if (way === 'side') return Math.abs(wide - Math.PI / 2) < 0.5 ? 4 : 0;
   if (way === 'ahead') return wide < 0.22 ? 2 : 0;
@@ -29,7 +38,7 @@ export function carTrick(brain, gap, world) {
   let best = '';
   let most = 0;
   for (const way of f.body.grounded ? ['neutral', 'ahead', 'back', 'side'] : ['air']) {
-    const score = suits(way, set[way].bot, gap, off) * world.rng.range(0.6, 1.4);
+    const score = suits(way, set[way], gap, off, f) * world.rng.range(0.6, 1.4);
     if (score > most) [best, most] = [way, score];
   }
   if (!best || world.rng.next() > brain.level.wits) return false;

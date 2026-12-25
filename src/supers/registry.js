@@ -11,8 +11,10 @@ import { startGreasefire, tickGreasefire } from './greasefire.js';
 import { startReturns, tickReturns } from './returns.js';
 import { startRipper, tickRipper } from './ripper.js';
 import { startVortex, tickVortex } from './vortex.js';
+import { startPinwizard, tickPinwizard } from './pinwizard.js';
 import { startHighway, tickHighway } from './highway.js';
 import { startSixFeet, tickSixFeet } from './sixfeet.js';
+import { startThousandOne, tickThousandOne } from './thousandone.js';
 import { startWhirl, tickWhirl } from './whirl.js';
 import casket from './flyers/casket.js';
 import cortege from './flyers/cortege.js';
@@ -27,6 +29,7 @@ import body from '../crowd/meat/body.js';
 import sling from '../crowd/meat/sling.js';
 import snack from '../crowd/meat/snack.js';
 import tomb from '../crowd/meat/tomb.js';
+import roundtrip from '../crowd/meat/roundtrip.js';
 import tyre from '../crowd/meat/tyre.js';
 
 export const SUPER_MOVES = {
@@ -44,7 +47,9 @@ export const SUPER_MOVES = {
   greasefire: { form: BOT, start: startGreasefire, tick: tickGreasefire },
   highway: { form: CAR, start: startHighway, tick: tickHighway },
   sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
+  pinwizard: { form: CAR, start: startPinwizard, tick: tickPinwizard },
+  thousandone: { form: BOT, start: startThousandOne, tick: tickThousandOne },
 };
 
 export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
-  tyre };
+  tyre, roundtrip };

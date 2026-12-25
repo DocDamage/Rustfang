@@ -75,4 +75,17 @@ export const SIGNATURES = {
       crusher: 'Jacks himself up and bulldozes one straight line', crawl: 'On all fours, and every step lands',
       finisher: 'Says a few words, then buries them' },
   },
+  skidrift: {
+    combos: [
+      { name: 'Blade Waltz', steps: ['lightHeld'], note: 'Round and round. Stop when you are bored' },
+      { name: 'Crosscut', steps: ['heavy', 'heavy'], note: 'Two cuts, from both sides' },
+      { name: 'Wheel Guard', steps: ['light', 'WAIT', 'light'], note: 'Turns a blow away. Open if none comes' },
+      { name: 'Skidrift Kick', steps: ['WALL', 'heavy'], note: 'Off the bricks, heel first' },
+      { name: 'Afterimage', steps: ['light', 'light', 'dash', 'light'], note: 'They hit the picture. You hit them' },
+    ],
+    notes: { meat: 'Out on a magnet and back again. Catch it, and throw it once more',
+      pinwizard: 'Banks off walls, once through everybody', thousandone: 'One more than anybody else. Dash out of it',
+      skidlanes: 'Four straight lines with a skid between them', skidchain: 'Past them, round, and past them again',
+      finisher: 'Takes out their balance, then gives them a push' },
+  },
 };

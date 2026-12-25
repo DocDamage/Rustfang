@@ -25,6 +25,7 @@ export const SHORE = {
 export const BOTS = {
   onPlayer: 2, // most bots that go for the player at once
   mercy: 20, // metres further off somebody seems for every life they have lost
+  lostSight: 45, // and for being lost in smoke (see combat/smoke.js)
   rethink: 0.45, // seconds between changes of plan
   loyal: 3.5, // seconds a bot stays on one target
   brawl: 13, // close enough to fight on foot

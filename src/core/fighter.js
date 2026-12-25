@@ -53,6 +53,7 @@ export function createFighter(def, x, y, z, yaw) {
     backAt: Infinity, // when the next one starts
     rammedAt: NEVER,
     openUntil: NEVER,
+    smokeUntil: NEVER, // hard to make out until then (see combat/smoke.js)
     hurtAt: NEVER,
     wallHits: 0,
     travel: createTravel(), // walls and floors the last blow can still send it through

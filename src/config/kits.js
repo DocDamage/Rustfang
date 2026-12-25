@@ -7,6 +7,7 @@ export const KITS = {
   guttermaw: { car: 'returns', robot: 'vortex', carUlt: 'cleaning', robotUlt: 'swallow' },
   greasetrap: { car: 'cooker', robot: 'greasefire', carUlt: 'dinner', robotUlt: 'special' },
   tombhaul: { car: 'highway', robot: 'sixfeet', carUlt: 'crusher', robotUlt: 'crawl' },
+  skidrift: { car: 'pinwizard', robot: 'thousandone', carUlt: 'skidlanes', robotUlt: 'skidchain' },
 };
 
 const ULTS = new Set(Object.values(KITS).flatMap((kit) => [kit.carUlt, kit.robotUlt]));

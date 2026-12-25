@@ -1,6 +1,7 @@
 // When a bot pulls the trigger: guns whenever somebody is in line, missiles at a sensible distance.
 import { HABITS } from '../config/bots-roster.js';
 import { BOTS, SHORE } from '../config/bots.js';
+import { hidden } from '../combat/smoke.js';
 import { WEAPONS } from '../config/weapons.js';
 import { CAR } from '../core/fighter.js';
 import { ACT } from '../core/input/actions.js';
@@ -17,7 +18,7 @@ import { wetAhead } from './shore.js';
 
 function sees(f, t, world) {
   const { body: a } = f;
-  return clearShot(world, a.x, a.y + 1.8, a.z, t.body.x, chestOf(t), t.body.z);
+  return !hidden(world, t, a.x, a.z) && clearShot(world, a.x, a.y + 1.8, a.z, t.body.x, chestOf(t), t.body.z);
 }
 
 function useMine(brain, world) {

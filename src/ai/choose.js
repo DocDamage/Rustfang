@@ -1,6 +1,7 @@
 // What a bot wants: who to go after, and whether something lying around is worth more right now.
 import { BOTS } from '../config/bots.js';
 import { BOUT } from '../config/bout.js';
+import { hidden } from '../combat/smoke.js';
 import { taste } from './mood.js';
 import { findSpare } from './repairs.js';
 
@@ -24,7 +25,8 @@ export function pickTarget(brain, brains, world) {
     if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2) continue;
     let score = gapOf(f, t) + busy * 14 + (t.armor / t.def.armor) * 16
       + (BOUT.lives - t.lives) * BOTS.mercy;
-    if (t === brain.target) score -= 22;
+    if (hidden(world, t, f.body.x, f.body.z)) score += BOTS.lostSight;
+    else if (t === brain.target) score -= 22;
     if (t === f.credit.by && world.time - f.credit.at < 4) score -= 18;
     score -= taste(brain, t, world);
     if (world.time < t.hurt.safe) score += 10;

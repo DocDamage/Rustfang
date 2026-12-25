@@ -4,6 +4,7 @@ import { shootHood } from './hood.js';
 import { shootSling } from './sling.js';
 import { shootSnack } from './snack.js';
 import { shootTomb } from './tomb.js';
+import { shootRoundTrip } from './roundtrip.js';
 import { shootTyre } from './tyre.js';
 
 export const LAUNCHERS = {
@@ -14,4 +15,5 @@ export const LAUNCHERS = {
   guttermaw: { shoot: shootCannon, auto: true },
   greasetrap: { shoot: shootSnack },
   tombhaul: { shoot: shootTyre },
+  skidrift: { shoot: shootRoundTrip },
 };

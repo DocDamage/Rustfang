@@ -38,6 +38,7 @@ export const COATS = {
   guttermaw: { main: ['tank', 'murk', 'shade'], trim: ['duct', 'bag'] },
   greasetrap: { main: ['shade', 'tin'], trim: ['trim', 'linen'] },
   tombhaul: { main: ['shade', 'wood'], trim: ['bone', 'stone'] },
+  skidrift: { main: ['body', 'spring'], trim: ['gun', 'hide'] },
 };
 
 export const FACTORY = Object.freeze({ main: '', trim: '', pattern: 'none', decal: 'none', grime: 2 });

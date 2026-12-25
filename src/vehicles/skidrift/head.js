@@ -1,6 +1,7 @@
 // A crash helmet with nobody in it. On the trike it rides where a rider would, and looks back over its shoulder.
 import { coils } from '../../parts/fittings.js';
 import { box, loft, plate, rod, row, tube, twin } from '../../parts/pieces.js';
+import { KABUTO } from './armor.js';
 
 const shellRow = (z, w, low, mid, high) => [z, [[-w * 0.82, low], [w * 0.82, low], [w, mid], [w * 0.86, high * 0.72],
   [w * 0.42, high], [-w * 0.42, high], [-w * 0.86, high * 0.72], [-w, mid]]];
@@ -49,12 +50,12 @@ const NECK = [
 ];
 
 export const HEAD_PARTS = [
-  { name: 'helmet', shape: HELMET, car: { p: [0, 1.26, -0.14], r: [0.1, 0, 0] },
-    bone: 'head', bot: { p: [0, 0.18, 0.02] }, delay: 0.12 },
+  { name: 'helmet', shape: [...HELMET, ...KABUTO], car: { p: [0, 1.26, -0.14], r: [0.1, 0, 0] },
+    bone: 'head', bot: { p: [0, 0.3, 0.02] }, delay: 0.12 },
   { name: 'chin', shape: CHIN, gapes: 0.3, car: { p: [0, 1.13, -0.13], r: [0.1, 0, 0] },
-    bone: 'head', bot: { p: [0, 0.05, 0.04] }, delay: 0.13 },
+    bone: 'head', bot: { p: [0, 0.17, 0.04] }, delay: 0.13 },
   { name: 'eyes', shape: EYES, car: { p: [0, 1.255, 0.085], r: [0.1, 0, 0] },
-    bone: 'head', bot: { p: [0, 0.19, 0.245] }, delay: 0.13 },
+    bone: 'head', bot: { p: [0, 0.31, 0.245] }, delay: 0.13 },
   { name: 'neck', shape: NECK, car: { p: [0, 0.96, -0.2] },
-    bone: 'chest', bot: { p: [0, 0.5, 0.04], r: [0.2, 0, 0] }, delay: 0.1 },
+    bone: 'chest', bot: { p: [0, 0.6, 0.05], r: [0.2, 0, 0] }, delay: 0.1 },
 ];

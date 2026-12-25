@@ -3,7 +3,7 @@ import { EFFECTS, SHAKE } from '../config/effects.js';
 import { listen } from './roster/listen.js';
 
 const MUZZLE = { hellblock: 0xff7a1a, sawtooth: 0xf5c518, pallbearer: 0xbff5e6, gallows: 0x1f86ff,
-  guttermaw: 0xa8e61d, greasetrap: 0xffb02e, tombhaul: 0xff7418 };
+  guttermaw: 0xa8e61d, greasetrap: 0xffb02e, tombhaul: 0xff7418, skidrift: 0xc4f4ff };
 const CRUMBS = [0xe0a048, 0xc9822e, 0xffd070];
 
 export function createCrowdEffects(world, kit, { rings, words, feel, gore }) {
