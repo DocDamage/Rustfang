@@ -1,0 +1,233 @@
+/* The fight: armor, weapons, bars, radar, who is left, and alerts. */
+#ui:is([data-phase="title"], [data-phase="garage"], [data-phase="building"], [data-phase="results"]) :is(.radar,
+  .rivals, .feed, .loadout,
+  .count, .edge, .hit-arc, .spectate, .tag, .status, .style, .cue),
+#ui[data-phase="paused"] :is(.count, .hit-arc, .tag, .spectate, .cue),
+#ui[data-mode="practice"] :is(.radar, .rivals, .feed, .count),
+#ui.list-open :is(.radar, .rivals, .feed, .count, .tag, .loadout, .status) {
+  visibility: hidden;
+}
+
+.loadout {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  text-shadow: 0 2px 0 #0008;
+}
+
+.armor-line {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+
+.armor-value {
+  min-width: 1.5em;
+  font: 400 clamp(48px, 9vmin, 88px) / 0.8 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.armor-side {
+  display: grid;
+  gap: 6px;
+  min-width: clamp(190px, 32vmin, 320px);
+}
+
+.armor-side .turbo {
+  flex: 1;
+}
+
+.armor-name {
+  color: var(--own);
+  font: 400 20px/1 var(--display);
+  letter-spacing: 0.03em;
+}
+
+.armor-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lives {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.mending {
+  margin-left: auto;
+  color: #7dffa0;
+  font: 400 15px/1 var(--display);
+  letter-spacing: 0.04em;
+  visibility: hidden;
+}
+
+.mends .mending {
+  visibility: visible;
+}
+
+.bar-track.armor {
+  --tint: var(--own);
+  box-sizing: border-box;
+  width: 100%;
+  height: 20px;
+}
+
+.status.low .armor-value {
+  color: var(--danger);
+}
+
+.status.low .bar-track.armor i {
+  background: var(--danger);
+}
+
+.slots {
+  display: flex;
+  gap: 8px;
+}
+
+.slot {
+  --tint: var(--dim);
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: clamp(58px, 9.4vmin, 86px);
+  height: clamp(38px, 6.2vmin, 56px);
+  background: #1b182099;
+  color: var(--tint);
+  transform: skewX(-10deg);
+}
+
+.slot.full {
+  background: var(--ink);
+}
+
+.slot.on {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.slot svg {
+  display: block;
+  width: clamp(36px, 6vmin, 54px);
+}
+
+.slot b {
+  position: absolute;
+  right: 5px;
+  bottom: 2px;
+  color: var(--paper);
+  font: 400 16px/1 var(--display);
+}
+
+.slot.on b {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.weapon-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font: 400 18px/1 var(--display);
+}
+
+.weapon-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.weapon-key:empty {
+  display: none;
+}
+
+.radar {
+  position: absolute;
+  right: var(--edge);
+  top: var(--edge);
+  width: clamp(116px, 23vmin, 210px);
+  height: clamp(116px, 23vmin, 210px);
+}
+
+.rivals {
+  position: absolute;
+  left: 50%;
+  top: var(--edge);
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  transform: translateX(-50%);
+  text-shadow: 0 2px 0 #0008;
+}
+
+.rivals strong {
+  font: 400 clamp(20px, 3.6vmin, 32px) / 1 var(--display);
+  letter-spacing: 0.03em;
+}
+
+.pips {
+  display: flex;
+  gap: 6px;
+}
+
+.pips > i {
+  display: flex;
+  gap: 3px;
+}
+
+.pips i i,
+.lives i {
+  width: 12px;
+  height: 9px;
+  background: var(--own);
+  box-shadow: 0 0 0 2px var(--ink);
+  transform: skewX(-18deg);
+}
+
+.pips .out,
+.lives .out {
+  background: var(--ink);
+  opacity: 0.65;
+}
+
+.feed {
+  position: absolute;
+  top: calc(var(--edge) + 24px);
+  left: var(--edge);
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  font-size: 15px;
+  text-shadow: 0 1px 2px #000c;
+}
+
+.feed li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  animation: arrive 0.18s ease-out;
+}
+
+.feed b {
+  font: 400 19px/1 var(--display);
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .loadout,
+  .status {
+    zoom: 0.8;
+  }
+}

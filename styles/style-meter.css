@@ -1,0 +1,131 @@
+/* Style meter, and the comic focus lines that close in during slow motion. */
+.style {
+  position: absolute;
+  right: var(--edge);
+  top: calc(var(--shelf) + clamp(64px, 12vmin, 112px));
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  text-shadow: 0 3px 0 #0009;
+}
+
+.style.open {
+  opacity: 1;
+}
+
+#ui:is([data-phase="title"], [data-phase="garage"], [data-phase="building"], [data-phase="paused"], .list-open) .style {
+  visibility: hidden;
+}
+
+.style-rank {
+  font: 400 clamp(22px, 4.4vmin, 42px) / 1 var(--display);
+  letter-spacing: 0.02em;
+  transform: skewX(-8deg);
+}
+
+.style.blazing .style-rank {
+  color: var(--hot);
+  font-size: clamp(28px, 6vmin, 58px);
+}
+
+.style-bar {
+  width: clamp(110px, 19vmin, 180px);
+  height: 9px;
+  padding: 2px;
+  background: var(--ink);
+  transform: skewX(-18deg);
+}
+
+.style-bar i {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+  transform-origin: left;
+}
+
+.style.blazing .style-bar i {
+  background: var(--hot);
+}
+
+.style-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 24px;
+  font: 400 clamp(15px, 2.6vmin, 22px) / 1.1 var(--display);
+}
+
+.style-chain {
+  color: var(--slime);
+  font-size: 1.3em;
+  font-weight: 400;
+}
+
+.kick {
+  animation: bump 0.18s ease-out;
+}
+
+.focus-lines {
+  position: absolute;
+  left: -8%;
+  top: -8%;
+  width: 116%;
+  height: 116%;
+  opacity: 0;
+  transition: opacity 0.12s;
+  will-change: opacity;
+}
+
+.focus-lines.open {
+  opacity: 0.7;
+}
+
+/* Landed stunts */
+.stunt {
+  position: absolute;
+  left: 50%;
+  top: 15vh;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  opacity: 0;
+  text-align: center;
+  text-shadow: 0 4px 0 #000a;
+  transform: translateX(-50%);
+  transition: opacity 0.25s;
+}
+
+.stunt.open {
+  opacity: 1;
+  animation: stunt-in 0.26s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.stunt strong {
+  font: 400 clamp(30px, 6.6vmin, 66px) / 0.95 var(--display);
+  letter-spacing: 0.01em;
+  transform: skewX(-8deg);
+}
+
+.stunt b {
+  color: var(--slime);
+  font: 400 clamp(24px, 4.8vmin, 46px) / 1 var(--display);
+}
+
+.stunt span {
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000c;
+}
+
+@keyframes stunt-in {
+  from {
+    transform: translateX(-50%) scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stunt.open {
+    animation: none;
+  }
+}

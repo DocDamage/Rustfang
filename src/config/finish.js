@@ -1,0 +1,37 @@
+// Dying hard, and killing properly.
+export const GASP = {
+  time: 3, // seconds a fighter burns instead of dying, once a life
+  armor: 45, // what landing a hit gives back
+  shots: 3, // damage a burning fighter's bullets have to add up to; any other hit is enough by itself
+  reel: 0.4, // longest anything can take control away while burning
+  safe: 0.5, // seconds nothing can hurt somebody who has just been saved
+  radius: 7.5,
+  blast: { damage: 20, knock: [30, 14], stop: 0.12, heavy: true, shot: true, kind: 'gasp' },
+};
+
+export const FINISH = {
+  share: 0.15, // armor left at which somebody can be finished
+  reach: 4.8,
+  high: 2.6, // most difference in height
+  hold: 0.2, // seconds the heavy button is held to finish instead of hitting
+  pose: 0.5, // the last blow is held this long, unless its owner moves
+  engine: [40, 9], // speed the engine leaves at
+};
+
+/**
+ * How each fighter does it, always in five beats. `blows` is when each one comes, `place` where the victim is held for
+ * it ([ahead, up]), and `way` what becomes of them.
+ */
+export const EXECUTIONS = {
+  hellblock: { way: 'apart', blows: [0.24, 0.42, 0.6, 0.84, 1.5], place: [[2.5, 0]] },
+  // Two cuts to hold them still, the saw set on top of the head, half way down, and out at the bottom.
+  sawtooth: { way: 'halves', blows: [0.24, 0.46, 0.8, 1.3, 1.8], place: [[2.3, 0]] },
+  // Hooked by the neck, dropped in, lid shut, and two nails.
+  pallbearer: { way: 'boxed', blows: [0.34, 0.72, 1.06, 1.36, 1.72], place: [[2.6, 0], [2.6, 0], [2.4, 0.2]] },
+  // Picked up, folded, folded, folded, and squeezed.
+  gallows: { way: 'cube', blows: [0.32, 0.66, 0.96, 1.26, 1.74], place: [[2.6, 0], [2.4, 1.3]] },
+  // Sucked off their feet, two bites, and the rest in one go.
+  guttermaw: { way: 'eaten', blows: [0.36, 0.72, 1.08, 1.4, 1.8], place: [[3, 0], [2, 1.1], [1.7, 1.3], [1.4, 1.4]] },
+  // Into the furnace, turned, turned again, seasoned, and served.
+  greasetrap: { way: 'served', blows: [0.34, 0.74, 1.12, 1.44, 1.84], place: [[2.8, 0], [1.5, 0.8]] },
+};

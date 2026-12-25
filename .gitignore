@@ -1,0 +1,7 @@
+# Licensed or unconfirmed audio: not ours to hand out. See docs/SOUNDS.md and docs/MUSIC.md.
+assets/sfx/
+assets/music/*.mp3
+
+# Written by OpenGame Studio on this machine.
+game.json
+vendor/

@@ -1,0 +1,15 @@
+// How each car gets rid of its passengers. `shoot` is called with where to start, a unit direction and who it leads to.
+import { shootCannon } from './cannon.js';
+import { shootHood } from './hood.js';
+import { shootSling } from './sling.js';
+import { shootSnack } from './snack.js';
+import { shootTomb } from './tomb.js';
+
+export const LAUNCHERS = {
+  hellblock: { shoot: shootHood },
+  sawtooth: { shoot: shootSling },
+  pallbearer: { shoot: shootTomb },
+  gallows: { whirls: true },
+  guttermaw: { shoot: shootCannon, auto: true },
+  greasetrap: { shoot: shootSnack },
+};

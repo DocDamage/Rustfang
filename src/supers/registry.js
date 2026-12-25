@@ -1,0 +1,43 @@
+// Every super: which form it belongs to, how it starts, and what it does each tick.
+import { BOT, CAR } from '../core/fighter.js';
+import { startCasket, tickCasket } from './casket.js';
+import { startNitro, tickNitro } from './nitro.js';
+import { startRush, tickRush } from './rush.js';
+import { startReaping, tickReaping } from './reaping.js';
+import { startCyclone, tickCyclone } from './cyclone.js';
+import { startRepo, tickRepo } from './repo.js';
+import { startCooker, tickCooker } from './cooker.js';
+import { startGreasefire, tickGreasefire } from './greasefire.js';
+import { startReturns, tickReturns } from './returns.js';
+import { startRipper, tickRipper } from './ripper.js';
+import { startVortex, tickVortex } from './vortex.js';
+import { startWhirl, tickWhirl } from './whirl.js';
+import casket from './flyers/casket.js';
+import cortege from './flyers/cortege.js';
+import ghost from './flyers/ghost.js';
+import cooker from './flyers/cooker.js';
+import dish from './flyers/dish.js';
+import saw from './flyers/saw.js';
+import trash from './flyers/trash.js';
+import trashBall from './flyers/trashBall.js';
+import body from '../crowd/meat/body.js';
+import sling from '../crowd/meat/sling.js';
+import snack from '../crowd/meat/snack.js';
+import tomb from '../crowd/meat/tomb.js';
+
+export const SUPER_MOVES = {
+  nitro: { form: CAR, start: startNitro, tick: tickNitro },
+  rush: { form: BOT, start: startRush, tick: tickRush },
+  ripper: { form: CAR, start: startRipper, tick: tickRipper },
+  cyclone: { form: BOT, start: startCyclone, tick: tickCyclone },
+  casket: { form: CAR, start: startCasket, tick: tickCasket },
+  reaping: { form: BOT, start: startReaping, tick: tickReaping },
+  repo: { form: CAR, start: startRepo, tick: tickRepo },
+  whirl: { form: BOT, start: startWhirl, tick: tickWhirl },
+  returns: { form: CAR, start: startReturns, tick: tickReturns },
+  vortex: { form: BOT, start: startVortex, tick: tickVortex },
+  cooker: { form: CAR, start: startCooker, tick: tickCooker },
+  greasefire: { form: BOT, start: startGreasefire, tick: tickGreasefire },
+};
+
+export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb };

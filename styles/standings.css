@@ -1,0 +1,82 @@
+/* The order everyone finished in. */
+.standings {
+  display: grid;
+  gap: 3px;
+}
+
+.menu-table > .standings {
+  margin-bottom: 14px;
+}
+
+.standings li {
+  display: grid;
+  grid-template-columns: 34px 1fr 64px 66px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #37313f80;
+}
+
+.standings .lives {
+  margin-left: 12px;
+}
+
+.standings .mine {
+  background: #524a5e;
+}
+
+.standings b {
+  white-space: nowrap;
+  color: var(--own);
+  font: 400 21px/1 var(--display);
+  letter-spacing: 0.02em;
+}
+
+.standings .out b {
+  opacity: 0.6;
+}
+
+.rank {
+  font: 400 18px/1 var(--display);
+}
+
+.rank-bar {
+  height: 8px;
+  background: var(--ink);
+}
+
+.rank-bar i {
+  display: block;
+  height: 100%;
+  background: var(--own);
+  transform-origin: left;
+}
+
+.rank-kills {
+  color: var(--paper);
+  font-size: 13px;
+  text-align: right;
+}
+
+.scores {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: min(560px, 92vw);
+  padding: 20px 24px 24px;
+  border-radius: 4px;
+  background: #1b1820f2;
+  visibility: hidden;
+  transform: translate(-50%, -50%);
+}
+
+.scores.open {
+  visibility: visible;
+}
+
+.scores h2 {
+  margin-bottom: 12px;
+  color: var(--hot);
+  font-size: 32px;
+}

@@ -1,0 +1,87 @@
+// Parts lying about: an arm off one of the fighters, a wheel, or something from the garage, exactly as it looked on
+// whoever lost it.
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import { fitKit } from '../../garage/fit.js';
+import { MOUNTS } from '../../garage/mounts.js';
+import { PARTS } from '../../config/parts.js';
+import { lookOf } from '../../vehicles/roster.js';
+import { groupOf } from '../kit/kit-mesh.js';
+import { buildPieces, joinGeometry } from '../shapes.js';
+
+const ONE = new Vector3(1, 1, 1);
+const HALF = Math.PI / 2;
+const matrixAt = (p = [0, 0, 0], r = [0, 0, 0]) => new Matrix4().compose(new Vector3(...p),
+  new Quaternion().setFromEuler(new Euler(...r)), ONE);
+
+/** Where the pieces that hold the others go. Everything ends up standing on y = 0, handle down. */
+const LAYOUT = {
+  front: (piece) => matrixAt([piece.car.p[0], piece.name.includes('inner') ? 0.45 : 0.45, 0], piece.car.r),
+  engine: () => matrixAt(),
+  guns: (piece) => (piece.name.endsWith('L') ? matrixAt([0, 0.5, 0], [-HALF, 0, 0]) : null),
+  junk: () => matrixAt(),
+  wheels: (piece, n) => (n ? null : matrixAt([0, 0.45, 0])),
+  // A pile of plates, not quite straight.
+  armor: (piece, n) => (n > 3 ? null : matrixAt([n * 0.09 - 0.12, 0.45, n * 0.1 - 0.15], [0.1 * n - 0.15, n * 0.12,
+    n * 0.7])),
+};
+
+/** A garage part on its own, joined from the same pieces it was worn as. */
+function partOf(id, from, skins) {
+  const { model } = lookOf(from);
+  const { slot } = PARTS[id];
+  const group = fitKit(from, model.parts, { [slot]: id }).groups.at(-1);
+  const first = model.parts.length + group.from;
+  const places = [];
+  const list = [];
+  let roots = 0;
+  const pieces = groupOf(group, { ...model.colors }, skins);
+  group.list.forEach((piece, i) => {
+    const host = piece.host === undefined || piece.host < first ? null : places[piece.host - first];
+    places[i] = host === null ? LAYOUT[slot](piece, roots) : host && host.clone().multiply(matrixAt(piece.at.p,
+      piece.at.r));
+    if (host === null) roots++;
+    if (!places[i]) return;
+    for (const { geo } of [...pieces[i].solid, ...pieces[i].bright]) list.push(geo.clone().applyMatrix4(places[i]));
+  });
+  return joinGeometry(list);
+}
+
+/** The left arm from the elbow down, stump end up in the air no longer: it is held by the elbow, fist out. */
+function armOf(from, skins) {
+  const { model, style } = lookOf(from);
+  const { fore } = style.rig.arms.L;
+  const up = matrixAt([0, 0, 0], [Math.PI, 0, 0]);
+  const list = [];
+  for (const { bone, axle, bot, shape, side } of model.parts) {
+    if (axle || (bone !== 'foreArmL' && bone !== 'handL')) continue;
+    const at = up.clone().multiply(matrixAt([0, bone === 'handL' ? -fore : 0, 0])).multiply(matrixAt(bot.p, bot.r));
+    list.push(buildPieces(shape.flat(4), model.colors, skins.layerOf, side < 0).applyMatrix4(at));
+  }
+  return joinGeometry(list);
+}
+
+function wheelOf(from, skins) {
+  const { model } = lookOf(from);
+  const part = model.parts.find(({ name }) => name === MOUNTS[from].lostWheels[1][0]);
+  return buildPieces(part.shape.flat(4), model.colors, skins.layerOf, part.side < 0)
+    .applyMatrix4(matrixAt([0, 0.45, 0]));
+}
+
+const keys = new Map(); // kind, then whose it was, to one name
+
+/** The name of what a loose part looks like. Told apart by owner, since everybody's fits differently. */
+export function looseName({ kind, from }) {
+  let owners = keys.get(kind);
+  if (!owners) keys.set(kind, owners = new Map());
+  if (!owners.has(from)) owners.set(from, `${kind}|${from}`);
+  return owners.get(from);
+}
+
+export const isLoose = ({ kind, spec, from }) => Boolean(from) && (Boolean(spec.part) || kind === 'arm'
+  || kind === 'wheel');
+
+export function looseModel(name, skins) {
+  const [kind, from] = name.split('|');
+  if (kind === 'arm') return armOf(from, skins);
+  return kind === 'wheel' ? wheelOf(from, skins) : partOf(kind, from, skins);
+}

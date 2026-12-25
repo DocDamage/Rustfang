@@ -1,0 +1,24 @@
+// Finds a fighter's model and style. Hellblock is always ready; the others load the first time they are picked.
+import { STYLE } from '../robots/styles/hellblock.js';
+import { MODEL } from './hellblock/model.js';
+
+const LOADERS = {
+  sawtooth: () => Promise.all([import('./sawtooth/model.js'), import('../robots/styles/sawtooth.js')]),
+  pallbearer: () => Promise.all([import('./pallbearer/model.js'), import('../robots/styles/pallbearer.js')]),
+  gallows: () => Promise.all([import('./gallows/model.js'), import('../robots/styles/gallows.js')]),
+  guttermaw: () => Promise.all([import('./guttermaw/model.js'), import('../robots/styles/guttermaw.js')]),
+  greasetrap: () => Promise.all([import('./greasetrap/model.js'), import('../robots/styles/greasetrap.js')]),
+};
+
+const ready = new Map([['hellblock', { model: MODEL, style: STYLE }]]);
+
+/** A fighter that is already loaded, or undefined. */
+export const lookOf = (id) => ready.get(id);
+
+export async function loadLook(id) {
+  if (!ready.has(id)) {
+    const [model, style] = await LOADERS[id]();
+    ready.set(id, { model: model.MODEL, style: style.STYLE });
+  }
+  return ready.get(id);
+}

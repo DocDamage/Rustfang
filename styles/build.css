@@ -1,0 +1,254 @@
+/* The arena editor. */
+.build,
+.testing {
+  visibility: hidden;
+}
+
+#ui[data-phase="building"] .build.open {
+  visibility: visible;
+}
+
+#ui[data-phase="playing"][data-testing]:not([data-testing="false"]):not(.list-open) .testing {
+  visibility: visible;
+}
+
+.build {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: "bar bar bar" auto "palette . inspector" minmax(0, 1fr) "hints hints hints" auto / 156px 1fr 250px;
+  gap: 12px;
+  padding: var(--edge);
+}
+
+.build-box {
+  align-self: start;
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: 4px;
+  background: var(--ink);
+  pointer-events: auto;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+.build-bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.build-name {
+  box-sizing: border-box;
+  width: 210px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 20px/1 var(--display);
+  letter-spacing: 0.03em;
+  pointer-events: auto;
+}
+
+.build-name:focus-visible {
+  outline: 2px solid var(--hot);
+}
+
+.build-count {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 6px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000c;
+}
+
+.build-button {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 14px/1 var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.build-button:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.build-button:disabled {
+  color: #7d7684;
+  cursor: default;
+}
+
+.build-button.main {
+  background: var(--hot);
+  color: var(--ink);
+}
+
+.build-button.main:hover {
+  background: #ff9440;
+}
+
+.palette {
+  grid-area: palette;
+  display: grid;
+  gap: 1px;
+  padding: 6px;
+}
+
+.build-kind {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: left;
+  white-space: normal;
+}
+
+.build-kind svg {
+  width: 30px;
+  fill: var(--slime);
+}
+
+.build-kind.on,
+.build-kind.on:hover:not(:disabled) {
+  background: var(--slime);
+  color: var(--ink);
+}
+
+.build-kind.on svg {
+  fill: var(--ink);
+}
+
+.inspector {
+  grid-area: inspector;
+  padding: 14px;
+  visibility: hidden;
+}
+
+.inspector.open {
+  visibility: inherit;
+}
+
+.build-sizes {
+  margin: 8px 0 12px;
+}
+
+.build-sizes li {
+  display: grid;
+  grid-template: "label value" auto "slider slider" auto / 1fr auto;
+  padding: 6px 8px;
+  border-radius: 3px;
+}
+
+.build-sizes li.on {
+  background: #37313f;
+}
+
+.build-sizes b {
+  font-variant-numeric: tabular-nums;
+}
+
+.build-sizes input {
+  grid-area: slider;
+  width: 100%;
+  margin: 5px 0 1px;
+  accent-color: var(--hot);
+  cursor: pointer;
+}
+
+.build-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.build-pair[hidden] {
+  display: none;
+}
+
+.build-pair .build-button {
+  background: var(--line);
+}
+
+.build-pair .build-button:hover {
+  background: #615a6b;
+}
+
+.build-hints {
+  grid-area: hints;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  text-shadow: 0 1px 2px #000c;
+}
+
+.build-notice {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  padding: 10px 18px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--slime);
+  font-weight: 700;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.16s ease-out;
+}
+
+.build-notice.open {
+  opacity: 1;
+}
+
+.testing {
+  position: absolute;
+  top: var(--edge);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: var(--ink);
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+.testing b {
+  color: var(--slime);
+  font: 400 18px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 900px), (max-height: 620px) {
+  .build {
+    grid-template-columns: 128px 1fr 200px;
+    gap: 8px;
+  }
+
+  .build-kind {
+    grid-template-columns: 1fr;
+  }
+
+  .build-kind svg,
+  .build-hints {
+    display: none;
+  }
+}

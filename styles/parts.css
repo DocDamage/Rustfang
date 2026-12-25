@@ -1,0 +1,53 @@
+/* What has been knocked off you, above the armor gauge, and news of parts won and lost. */
+.parts-note {
+  position: absolute;
+  left: clamp(18px, 3vmin, 40px);
+  bottom: clamp(150px, 24vmin, 250px);
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  font: 400 clamp(15px, 2.3vmin, 22px) / 1.1 var(--display);
+}
+
+.parts-lost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 44vw;
+}
+
+.parts-lost b {
+  padding: 5px 11px 6px;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 400;
+  transform: skewX(-8deg);
+}
+
+.parts-lost b.limb {
+  color: #17141c;
+  background: var(--hot);
+}
+
+.parts-hint {
+  display: none;
+  padding: 3px 9px;
+  background: var(--ink);
+  font: 600 clamp(12px, 1.7vmin, 16px) / 1.3 var(--body, sans-serif);
+}
+
+.parts-note.hurt .parts-hint {
+  display: block;
+}
+
+.parts-news {
+  visibility: hidden;
+  padding: 6px 13px 8px;
+  color: #17141c;
+  background: var(--paper);
+  transform: skewX(-8deg);
+}
+
+.parts-news.open {
+  visibility: inherit;
+}

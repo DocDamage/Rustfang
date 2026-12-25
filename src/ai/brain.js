@@ -1,0 +1,152 @@
+// One bot: looks around, makes a plan, and works its controller. It knows nothing a player could not see.
+import { BOTS, LEVEL } from '../config/bots.js';
+import { CAR } from '../core/fighter.js';
+import { pickErrand, pickTarget } from './choose.js';
+import { fetch, wield } from './carry.js';
+import { dodgeUltimate } from './dread.js';
+import { brawl } from './fists.js';
+import { flee } from './flee.js';
+import { closeHands, createHands, openHands, tap } from './hands.js';
+import { leaveRoom } from './indoors.js';
+import { walkTo } from './legs.js';
+import { createMood, feel } from './mood.js';
+import { seizeChance } from './openings.js';
+import { react } from './reflex.js';
+import { createRoute, forget } from './route.js';
+import { dryWay, evacuate, mindTheEdge } from './shore.js';
+import { passTime } from './spare-time.js';
+import { shoot } from './trigger.js';
+import { createSnag, unstick } from './unstick.js';
+import { answerTie } from './ties.js';
+import { charge, driveTo } from './wheel.js';
+
+const NEVER = -100;
+
+export function createBrain(f, level, streets, rng) {
+  f.aimError = LEVEL[level].aim;
+  return {
+    f, level: LEVEL[level], streets, hands: createHands(), route: createRoute(), snag: createSnag(),
+    target: null, targetAt: NEVER, errand: null, shunned: null, shunUntil: NEVER, side: rng.next() < 0.5 ? -1 : 1,
+    planAt: rng.next() * BOTS.rethink, flipAfter: NEVER, footSince: NEVER, hopAfter: NEVER,
+    asideUntil: NEVER, asideYaw: 0, asides: 0, hang: { y: 0, at: 0, until: NEVER, way: 1 }, leapAfter: NEVER,
+    string: '', beat: 0, nextKey: 0, landed: 0, restUntil: NEVER, lookAt: 0, fireAfter: 0, firing: false,
+    threat: { kind: '', time: 0, vx: 0, vz: 0, by: null }, seen: null, seenAt: Infinity, pinned: 0, freeAt: Infinity,
+    fleeAt: Infinity, goAt: Infinity, spot: { x: 0, y: 0, z: 0 }, way: { x: 0, y: 0, z: 0 }, brains: null,
+    grip: { at: NEVER, next: 0 }, tool: { item: null, look: 0, until: 0, use: 0 },
+    chance: { throwAt: NEVER, goAt: 0, wheels: false, mark: null, markAt: 0, graspAt: 0, wreck: null, bold: false,
+      shyAt: 0 },
+    exit: { room: null, last: null, lastAt: NEVER, nx: 0, nz: 0, tried: [], since: 0, dashAfter: 0 },
+      dread: { by: null, at: 0, rolled: false },
+    dare: { by: null, brave: false }, mood: createMood(f), planned: 0, returned: true,
+  };
+}
+
+function plan(brain, world) {
+  if (world.time < brain.planAt) return;
+  brain.planAt = world.time + BOTS.rethink * world.rng.range(0.8, 1.2);
+  feel(brain, world, Math.min(1, world.time - brain.planned));
+  brain.planned = world.time;
+  const loyal = brain.target?.alive && world.time - brain.targetAt < BOTS.loyal;
+  const crowded = brain.target === world.hero && brain.f.credit.by !== world.hero;
+  if (!loyal || crowded || brain.f.gasp.on || brain.target?.gasp.on) pickTarget(brain, brain.brains, world);
+  brain.errand = brain.f.gasp.on ? null : pickErrand(brain, world);
+  if (world.time > brain.shunUntil) brain.shunned = null;
+  if (world.rng.next() < 0.18) brain.side = -brain.side;
+}
+
+function toRobot(brain, world) {
+  if (world.time < brain.flipAfter) return;
+  tap(brain.hands, 'transform');
+  brain.flipAfter = world.time + 0.5;
+  brain.footSince = world.time;
+}
+
+function toCar(brain, world) {
+  if (world.time < brain.flipAfter || brain.string) return;
+  tap(brain.hands, 'transform');
+  brain.flipAfter = world.time + 0.9;
+}
+
+/** Goes to a place at any height, by road where there is one and over the roofs where there is not. */
+function travel(brain, world, goal) {
+  const { f } = brain;
+  const b = f.body;
+  const gap = Math.hypot(goal.x - b.x, goal.z - b.z);
+  const high = goal.y > b.y + 2.5;
+  const onRoof = b.y > 5;
+  const foot = f.form !== CAR;
+  if (foot) {
+    walkTo(brain, world, dryWay(brain, world, goal));
+    if (!high && !f.climb.active && gap > (f.grab.item ? 45 : 24)) toCar(brain, world);
+    return;
+  }
+  driveTo(brain, world, goal.x, goal.z);
+  if (gap < 26 && high) toRobot(brain, world);
+  else if (onRoof && b.grounded && !brain.route.direct) toRobot(brain, world);
+  else if (!brain.route.found && gap < 40) toRobot(brain, world);
+}
+
+function attack(brain, world) {
+  const { f, target: t } = brain;
+  const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
+  const level = Math.abs(t.body.y - f.body.y);
+  if (f.form === CAR) {
+    if (gap < BOTS.ram * 1.6 && charge(brain, world, t)) return;
+    travel(brain, world, t.body);
+    if (gap < BOTS.brawl && level < 5 && f.body.grounded) toRobot(brain, world);
+    return;
+  }
+  if (gap < 45 && level < 8 && !f.climb.active && wield(brain, world, t)) return;
+  if (!brain.string && gap > BOTS.free && gap < 40 && !f.gasp.on && fetch(brain, world, t)) return;
+  const quiet = world.time - Math.max(brain.footSince, f.flip.lastHit);
+  if (gap < BOTS.brawl + 3 && level < 6 && !f.climb.active) {
+    brawl(brain, world, t);
+    if (quiet > BOTS.bored && !brain.string) toCar(brain, world);
+    return;
+  }
+  brain.string = '';
+  travel(brain, world, t.body);
+}
+
+/** A new life starts with a clear head. Grudges are kept. */
+function renew(brain) {
+  Object.assign(brain, { returned: true, target: null, errand: null, string: '', restUntil: NEVER, flipAfter: NEVER,
+    seen: null });
+  Object.assign(brain.mood, { resting: false, fought: 0, goal: null });
+  Object.assign(brain.exit, { room: null, tried: [] });
+  brain.snag = createSnag();
+  forget(brain.route);
+}
+
+/** Fills the bot's command for this tick. */
+export function think(brain, world) {
+  const { f, hands } = brain;
+  openHands(hands, world.time);
+  if (!f.alive) Object.assign(brain, { returned: false, target: null });
+  else if (!brain.returned) renew(brain);
+  if (f.alive && world.bout.phase !== 'countdown') {
+    if (answerTie(brain, world)) {
+      closeHands(hands);
+      return;
+    }
+    plan(brain, world);
+    const goal = brain.errand ?? brain.target?.body;
+    const taken = evacuate(brain, world) || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
+      || seizeChance(brain, world) || leaveRoom(brain, world, goal);
+    if (!taken) {
+      const spare = brain.mood.resting && brain.target && !brain.string && !brain.errand;
+      const place = spare ? passTime(brain, world) : null;
+      if (brain.errand) travel(brain, world, brain.errand);
+      else if (place) travel(brain, world, place);
+      else if (spare) hands.cmd.throttle = 0;
+      else if (brain.target) attack(brain, world);
+    }
+    shoot(brain, world);
+    unstick(brain, world);
+    mindTheEdge(brain, world);
+  }
+  closeHands(hands);
+}
+
+/** After the city changed shape. */
+export const lookAgain = (brain) => forget(brain.route);

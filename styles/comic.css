@@ -1,0 +1,36 @@
+/* What is lettered over the fight: ultimate titles. Everything steps aside while a finisher fills the page. */
+.title-card {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  width: min(74vw, 118vh);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.title-card canvas {
+  display: block;
+  width: 100%;
+}
+
+.title-card:not(.own) {
+  top: 17%;
+  width: min(46vw, 74vh);
+}
+
+.title-card.open {
+  animation: slap 1.5s steps(24) both;
+}
+
+@keyframes slap {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.1) rotate(5deg); }
+  7% { opacity: 1; transform: translate(-50%, -50%) scale(0.93) rotate(-1deg); }
+  12% { transform: translate(-50%, -50%) scale(1.03); }
+  17% { transform: translate(-50%, -50%) scale(1); }
+  82% { opacity: 1; transform: translate(-49.4%, -50%) scale(1.02); }
+  100% { opacity: 0; transform: translate(-14%, -56%) scale(1.1, 0.86) rotate(-3deg); }
+}
+
+#ui.panels :is(.hud, .practice, .prompts, .title-card) {
+  visibility: hidden;
+}

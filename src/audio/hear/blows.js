@@ -1,0 +1,126 @@
+// Punches, rams, shields, finishers and blood.
+import { hearCrowd } from './crowd.js';
+import { hearRoster } from './roster.js';
+
+export function hearBlows(world, cues, mixer, options) {
+  const own = (...fs) => fs.includes(world.hero);
+
+  /** Thick and wet, or paper. */
+  function spill(x, y, z, level, big, delay = 0) {
+    if (options.gore === 'confetti') cues.at('confetti', x, y, z, level, 1, delay);
+    else cues.at(big ? 'splatBig' : 'splat', x, y, z, options.gore === 'reduced' ? level * 0.6 : level, 1, delay);
+  }
+  const inside = (f, level, big, delay) => spill(f.body.x, f.body.y + 2, f.body.z, level, big, delay);
+
+  const on = {
+    hit(h) {
+      const { attacker: a, x, y, z } = h;
+      if (h.shot) {
+        if (h.damage >= 2) cues.at('punch', x, y, z, 0.6);
+        else if (own(a, h.target)) cues.at('clang', x, y, z, 0.18, 1.9);
+        return;
+      }
+      if (a?.form === 'car') {
+        const hard = h.damage > 14 || a.car.boosting;
+        cues.at(hard ? 'ramHard' : 'ram', x, y, z);
+        if (hard) cues.at('thump', x, y, z);
+      } else {
+        cues.at('punch', x, y, z, h.heavy ? 1 : 0.8, h.heavy ? 0.9 : 1.05);
+        if (h.heavy) {
+          cues.at('thump', x, y, z);
+          cues.at('bend', x, y, z);
+        }
+      }
+      if (h.perfect && own(a)) cues.plain('perfect', 0.8, 1.2);
+      if (h.open) cues.at('crunch', x, y, z, 0.8);
+      if (h.heavy && !h.target.isDummy) spill(x, y, z, 0.8, false, 0.03);
+    },
+    wallSlam: ({ x, y, z }) => cues.at('slab', x, y, z, 1, 0.85),
+    groundSlam: ({ x, y, z }) => cues.at('slab', x, y, z, 0.8, 0.9),
+    slam({ x, y, z, power }) {
+      cues.at('boom', x, y, z, 0.5 * power);
+      cues.at('slab', x, y, z, 1, 0.75);
+      cues.at('rubble', x, y, z, 0.8, 1, 0.1);
+    },
+    hurt: (f) => own(f) && cues.plain('thump', 0.35, 1.2),
+    break(f) {
+      cues.on('zap', f, 1, 0.8);
+      cues.on('hop', f);
+    },
+    guard: (f) => cues.on('guard', f),
+    shield: (f) => cues.on('guard', f),
+    blocked: ({ by }) => cues.on('block', by),
+    shattered: ({ by }) => {
+      cues.on('shatter', by);
+      cues.on('zap', by);
+    },
+    parry({ by, perfect }) {
+      cues.on('clang', by, perfect ? 1.2 : 1, perfect ? 1.15 : 1);
+      if (perfect && own(by)) cues.plain('perfect');
+    },
+    reflect: ({ x, y, z }) => cues.at('clang', x, y, z, 1, 1.2),
+    returned: ({ x, y, z }) => cues.at('clang', x, y, z),
+    chase: ({ by }) => cues.on('jets', by),
+    caught: ({ by }) => cues.on('clang', by),
+    grabbed: ({ by }) => cues.on('ram', by, 0.8, 1.1),
+    scoop: (f) => cues.on('servo', f, 1.3, 0.8),
+    struggle: ({ target }) => cues.on('strain', target, 0.7),
+    burstFree: ({ by }) => cues.on('ramHard', by, 0.8),
+    breakOut: (f) => cues.on('hop', f),
+    plunge: ({ by }) => cues.on('whooshBig', by, 1.2, 0.8),
+    clash({ x, y, z, wheels }) {
+      cues.at('gong', x, y, z);
+      if (wheels) cues.at('ramHard', x, y, z);
+      mixer.duck();
+    },
+    clashCue: ({ by, target }) => own(by, target) && cues.plain('go'),
+    clashEnd({ x, y, z, by }) {
+      cues.at('boom', x, y, z, by ? 1 : 0.5);
+      cues.at(by ? 'ramHard' : 'spring', x, y, z);
+    },
+    finish({ by }) {
+      cues.on('sting', by);
+      mixer.duck();
+    },
+    finishBlow({ target, last }) {
+      cues.on('crunch', target);
+      cues.on('punch', target, 1, 0.85);
+      inside(target, 1, last, 0.04);
+    },
+    gasp(f) {
+      cues.on('ignite', f);
+      cues.on('roar', f, 0.8, 1.15);
+    },
+    saved: (f) => cues.on('perfect', f, 1.6, 0.75),
+    gaspBlast({ x, y, z }) {
+      cues.at('boom', x, y, z);
+      cues.at('blast', x, y, z);
+    },
+    tooth({ x, y, z }) {
+      cues.at('tooth', x, y, z);
+      cues.at('bounceAway', x, y, z, 0.7, 1.7, 0.35);
+    },
+    wrecked(d) {
+      cues.on('wreck', d);
+      cues.on('scrap', d, 1, 1, 0.35);
+      cues.on('bounceAway', d, 1, 1, 0.6);
+      if (!d.isDummy) inside(d, 1.1, true, 0.05);
+    },
+    impactFrame: () => cues.plain('freeze'),
+  };
+  for (const [name, fn] of Object.entries(on)) world.events.on(name, fn);
+
+  const roster = hearRoster(world, cues, spill);
+  const crowd = hearCrowd(world, cues, spill);
+
+  /** Locked fists grind for as long as they are locked. */
+  return () => {
+    roster();
+    crowd();
+    for (const f of world.fighters) {
+      if (f.tie.kind !== 'clash' || !f.tie.lead) continue;
+      const strain = Math.min(1, (world.time - f.tie.at) / 1.5);
+      cues.on('strain', f, 0.6 + strain * 0.5, 0.85 + strain * 0.4);
+    }
+  };
+}

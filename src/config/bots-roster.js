@@ -1,0 +1,50 @@
+// How bots play each fighter. `strings` are presses in ai/fists.js form; every list holds the shared ones as well.
+// `reach` is [nearest, furthest] metres at which each big move is worth using, by form.
+const SHARED = ['LLLL', 'LLH', 'LHH', 'DLH', 'LLF', 'LLHF', 'LLHJLLH', 'LLLL'];
+const style = (strings, reach) => ({ strings: [...SHARED, ...strings, ...strings], reach });
+
+export const HABITS = {
+  hellblock: style(['LHLH', 'HDH'], { car: [0, 34], robot: [0, 13], carUlt: [14, 60], robotUlt: [0, 20] }),
+  sawtooth: style(['LLLLLH', 'LLLLLH'], { car: [0, 60], robot: [0, 24], carUlt: [8, 70], robotUlt: [0, 34] }),
+  pallbearer: style(['H.H', 'LLDH'], { car: [0, 70], robot: [0, 7], carUlt: [10, 70], robotUlt: [0, 9] }),
+  gallows: style(['LHH', 'HLLH'], { car: [4, 26], robot: [0, 8], carUlt: [0, 27], robotUlt: [0, 11] }),
+  guttermaw: style(['LLHH', 'LLHH'], { car: [6, 40], robot: [0, 14], carUlt: [6, 45], robotUlt: [0, 24] }),
+  greasetrap: style(['HHH', 'LHJH'], { car: [6, 34], robot: [0, 9], carUlt: [8, 34], robotUlt: [6, 40] }),
+};
+
+/**
+ * What each of them is like. A bot fights for `stay` seconds and then leaves it for `rest` seconds; `spare` says
+ * what it does with those. `weak`, `busy` and `last` are how many metres closer than it is somebody seems for being
+ * nearly wrecked, being in a fight with somebody else, or having hit this bot last. `calm` is the chance to let a blow
+ * go while resting instead of turning round, and `shove` how far from water it thinks of using it.
+ */
+export const NATURES = {
+  // Hit and run.
+  sawtooth: { stay: [4, 6.5], rest: [9, 14], spare: 'ride', weak: 12, busy: 6, last: 0, calm: 0.85, shove: 17 },
+  // Whoever hit him last.
+  hellblock: { stay: [9, 14], rest: [7, 11], spare: 'forage', weak: 6, busy: 0, last: 45, calm: 0.4, shove: 17 },
+  // Watches from a roof, and comes down when it suits him.
+  pallbearer: { stay: [7, 11], rest: [11, 17], spare: 'roof', weak: 18, busy: 0, last: 8, calm: 0.5, shove: 17 },
+  // Everything ends in the water.
+  gallows: { stay: [9, 14], rest: [8, 12], spare: 'shore', weak: 8, busy: 0, last: 14, calm: 0.4, shove: 36 },
+  // Lets others do the work.
+  guttermaw: { stay: [7, 10], rest: [9, 14], spare: 'forage', weak: 52, busy: 26, last: 4, calm: 0.55, shove: 17 },
+  // Never mind the people, look at that building.
+  greasetrap: { stay: [8, 12], rest: [11, 17], spare: 'wreck', weak: 6, busy: 0, last: 18, calm: 0.45, shove: 17 },
+};
+
+export const MOOD = {
+  grudge: 34, // metres closer somebody seems for having spoiled a fight or taken a kill
+  forget: 25, // seconds until half of that is forgotten
+  most: 90,
+  spoiled: 3, // a fight is one in which something landed within this many seconds
+  near: 16, // metres within which time counts as time spent fighting
+  duel: 0.2, // rests are this much shorter between the last two
+  prey: 0.22, // nobody walks away from somebody with less armor than this share
+  hero: 26, // metres from the player within which a rest ends early, when nobody else is after them
+  roof: [7, 34], // heights of a roof worth watching from
+  watch: [14, 34], // and how far from the target it may be
+  wreckFrom: 35, // seconds into the match before anybody starts on a tower
+  heal: 0.8, // share of armor below which health is worth fetching while resting
+  tour: [55, 150], // metres of a ride round the block
+};

@@ -1,0 +1,77 @@
+// Everything a player owns: which parts, and five builds for each fighter. Kept between visits, and never trusted:
+// whatever cannot be read, or makes no sense, is quietly left out.
+import { FIGHTER_IDS } from '../config/fighters.js';
+import { FACTORY } from '../config/paint.js';
+import { PART_IDS, SLOTS, STARTERS } from '../config/parts.js';
+import { tidyParts } from './builds.js';
+import { tidyPaint } from './paint-job.js';
+
+export const LOCKER_KEY = 'rustfang.garage.v1';
+export const BUILDS = 5;
+
+const isPlain = ({ parts, paint }) => SLOTS.every((slot) => !parts[slot])
+  && Object.keys(FACTORY).every((key) => paint[key] === FACTORY[key]);
+
+const listOf = (raw) => (Array.isArray(raw) ? raw : []);
+
+/** A sound copy of whatever was saved. Starting parts are always there. */
+export function tidyLocker(raw) {
+  const owned = new Set([...STARTERS, ...listOf(raw?.owned).filter((id) => PART_IDS.includes(id))]);
+  const fighters = Object.fromEntries(FIGHTER_IDS.map((id) => {
+    const from = raw?.fighters?.[id];
+    const at = Number.isInteger(from?.at) && from.at >= 0 && from.at < BUILDS ? from.at : 0;
+    const saves = Array.from({ length: BUILDS }, (_, i) => {
+      const save = listOf(from?.saves)[i];
+      const parts = tidyParts(save?.parts);
+      for (const slot of SLOTS) if (!owned.has(parts[slot])) parts[slot] = null;
+      return { parts, paint: tidyPaint(save?.paint) };
+    });
+    return [id, { at, saves }];
+  }));
+  return { owned, fighters };
+}
+
+/** `store` has recall(key) and remember(key, value). */
+export function createLocker(store) {
+  const { owned, fighters } = tidyLocker(store.recall(LOCKER_KEY));
+  let keptIn = store.keptIn ?? 'browser';
+
+  /** Untouched builds and starting parts are left out, so that it fits in an address when it has to. */
+  function keep() {
+    const used = Object.entries(fighters).map(([id, { at, saves }]) => (
+      [id, { at, saves: saves.map((save) => (isPlain(save) ? null : save)) }]));
+    keptIn = store.remember(LOCKER_KEY, { owned: [...owned].filter((id) => !STARTERS.includes(id)),
+      fighters: Object.fromEntries(used.filter(([, { at, saves }]) => at || saves.some(Boolean))) });
+  }
+
+  return {
+    has: (id) => id === null || owned.has(id),
+    count: (slot, partsIn) => partsIn(slot).filter((id) => owned.has(id)).length,
+    /** Where it is all kept: 'browser', 'address' or 'page'. */
+    get keptIn() { return keptIn; },
+    get total() { return owned.size; },
+    /** Which of a fighter's builds is in use, from 0. */
+    at: (id) => fighters[id].at,
+    choose(id, at) {
+      fighters[id].at = ((at % BUILDS) + BUILDS) % BUILDS;
+      keep();
+    },
+    /** The build in use: { parts, paint }. */
+    build: (id) => fighters[id].saves[fighters[id].at],
+    /** Keeps a build. Parts nobody has earned yet are left off it. */
+    put(id, { parts, paint }) {
+      const safe = tidyParts(parts);
+      for (const slot of SLOTS) if (!owned.has(safe[slot])) safe[slot] = null;
+      const entry = fighters[id];
+      entry.saves[entry.at] = { parts: safe, paint: tidyPaint(paint) };
+      keep();
+    },
+    /** Returns false for one that was already here. */
+    earn(id) {
+      if (owned.has(id)) return false;
+      owned.add(id);
+      keep();
+      return true;
+    },
+  };
+}

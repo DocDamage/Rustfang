@@ -1,0 +1,96 @@
+// Everyone on stage. Each machine is built once, a little at a time while the title is up, and then kept.
+import { DETAIL } from '../config/look.js';
+import { FIGHTER_IDS } from '../config/fighters.js';
+import { GASP } from '../config/finish.js';
+import { BOT } from '../core/fighter.js';
+import { clamp01 } from '../core/maths.js';
+import { loadLook, lookOf } from '../vehicles/roster.js';
+import { createFighterView } from './fighter-view.js';
+import { forge } from './part-mesh.js';
+
+export function createCast({ scene, page }, world, skins) {
+  const views = new Map();
+  const steps = new Map(); // machines still being built
+  let shown = [];
+  let loading = false;
+
+  /** Every step of putting one machine together, ending with its picture. */
+  function* build(id, f) {
+    const look = lookOf(id);
+    for (const [name, picture] of Object.entries(look.model.decals ?? {})) {
+      skins.add({ [name]: picture });
+      yield;
+    }
+    const mesh = yield* forge(look.model.parts, { ...look.model.colors, owner: id }, skins);
+    yield;
+    views.set(id, createFighterView(f, world, mesh, look));
+  }
+
+  function finish(id, f) {
+    if (!steps.has(id)) steps.set(id, build(id, f));
+    const work = steps.get(id);
+    while (!work.next().done);
+    steps.delete(id);
+  }
+
+  const cast = {
+    get views() { return shown; },
+    viewOf: (f) => shown.find((view) => view.fighter === f),
+    /** Shows the machines of everyone in the world. Their models have to be loaded. */
+    show() {
+      const next = world.fighters.map((f, i) => {
+        const { id, signature } = f.def;
+        if (!views.has(id)) finish(id, f);
+        const view = views.get(id);
+        view.seat(f);
+        view.setPlace(i);
+        view.meet = cast.viewOf;
+        page.setMark(i, signature);
+        return view;
+      });
+      for (const view of shown) if (!next.includes(view)) scene.remove(view.group);
+      for (const view of next) scene.add(view.group);
+      shown = next;
+    },
+    /** Spends a few milliseconds on machines nobody has asked for yet. */
+    prepare(budget) {
+      const id = FIGHTER_IDS.find((name) => !views.has(name));
+      if (!id || loading) return;
+      if (!lookOf(id)) {
+        loading = true;
+        loadLook(id).finally(() => { loading = false; });
+        return;
+      }
+      if (!steps.has(id)) steps.set(id, build(id, world.fighters[0]));
+      const until = performance.now() + budget;
+      const work = steps.get(id);
+      while (performance.now() < until) {
+        if (!work.next().done) continue;
+        steps.delete(id);
+        return;
+      }
+    },
+    /** How many machines are ready to fight, out of how many. */
+    get ready() { return views.size / FIGHTER_IDS.length; },
+    /** Loads the models of a whole line-up. */
+    load: (ids) => Promise.all(ids.map(loadLook)),
+    /** The fewest pieces that still look right from where the camera is. */
+    update(alpha, flow, now, eye) {
+      const isHeld = ({ fighter: f }) => f.alive && f.tie.kind === 'grab' && !f.tie.lead;
+      const order = [...shown].sort((a, b) => isHeld(a) - isHeld(b)); // holders move before what they hold
+      for (const view of order) {
+        const { x, y, z } = view.motion;
+        const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z);
+        view.setDetail(far < DETAIL.from[0] ? 0 : far < DETAIL.from[1] ? 1 : 2);
+        view.update(alpha, flow, now, isHeld(view) ? cast.viewOf(view.fighter.tie.with) : null);
+        const { fighter: f } = view;
+        const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
+        view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
+      }
+      shown.forEach(({ fighter: { alive, gasp } }, i) => {
+        page.setBurn(i, alive && gasp.on ? 2 - clamp01((gasp.until - now) / GASP.time) : 0);
+      });
+    },
+  };
+  return cast;
+}

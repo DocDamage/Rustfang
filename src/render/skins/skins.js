@@ -1,0 +1,79 @@
+// Every painted surface stacked into one array texture, so a whole machine still draws in one call.
+import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
+import { createRng } from '../../core/rng.js';
+import { DECALS, paintDecal } from './decals.js';
+import { SHEET } from './marks.js';
+import { SURFACES } from './metal.js';
+import { STICKERS } from './stickers.js';
+
+const ROOM = 72; // layers set aside, so later fighters can add their own pictures
+
+const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const toScreen = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => toLinear(i / 255));
+const SCREEN = Uint8Array.from({ length: 4096 }, (_, i) => Math.round(toScreen(i / 4095) * 255));
+
+/** Copies a canvas into a layer with colour already multiplied by coverage, so distant copies stay clean. */
+function store(target, offset, pixels) {
+  for (let i = 0; i < pixels.length; i += 4) {
+    const alpha = pixels[i + 3] / 255;
+    if (alpha === 0) continue;
+    for (let k = 0; k < 3; k++) target[offset + i + k] = SCREEN[Math.round(LINEAR[pixels[i + k]] * alpha * 4095)];
+    target[offset + i + 3] = pixels[i + 3];
+  }
+}
+
+/**
+ * `map` is the texture, `layerOf` finds a painted surface or picture by name, and `add` paints more pictures.
+ * Layer 0 is left clear for bare surfaces.
+ */
+export function createSkins() {
+  const el = document.createElement('canvas');
+  el.width = SHEET;
+  el.height = SHEET;
+  const c = el.getContext('2d', { willReadFrequently: true });
+  const layer = SHEET * SHEET * 4;
+  const data = new Uint8Array(layer * ROOM);
+  const painters = new Map();
+  const layers = new Map();
+  const map = new DataArrayTexture(data, SHEET, SHEET, ROOM);
+  map.colorSpace = SRGBColorSpace;
+  map.wrapS = RepeatWrapping;
+  map.wrapT = RepeatWrapping;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.magFilter = LinearFilter;
+  map.anisotropy = 8;
+  map.generateMipmaps = true;
+
+  function draw(name, paint) {
+    if (painters.has(name)) throw new Error(`Two pictures are called ${name}`);
+    const at = layers.size + 1;
+    if (at >= ROOM) throw new Error('No room left for more pictures');
+    c.clearRect(0, 0, SHEET, SHEET);
+    c.save();
+    paint(c, createRng(500 + at));
+    c.restore();
+    store(data, layer * at, c.getImageData(0, 0, SHEET, SHEET).data);
+    painters.set(name, paint);
+    layers.set(name, at);
+    map.addLayerUpdate(at);
+    map.needsUpdate = true;
+  }
+
+  /** `pictures` maps names to { aspect, paint(c, rng, w, h) }. */
+  function add(pictures) {
+    for (const [name, picture] of Object.entries(pictures)) draw(name, (pen, rng) => paintDecal(pen, rng, picture));
+  }
+
+  for (const [name, { paint }] of Object.entries(SURFACES)) draw(name, paint);
+  add(DECALS);
+  add(STICKERS);
+  map.clearLayerUpdates(); // the first upload sends everything at once
+  return {
+    map, add,
+    layerOf(name) {
+      if (!layers.has(name)) throw new Error(`Unknown skin: ${name}`);
+      return layers.get(name);
+    },
+  };
+}
