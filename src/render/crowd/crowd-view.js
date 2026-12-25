@@ -9,7 +9,8 @@ import { BATTER, SEATS } from './passengers.js';
 
 const SEEN = 130; // metres from the camera
 const FLAT = Math.PI / 2;
-const FLYING = { body: 1, sling: 1, snack: 1 }; // the rest arrive in a box
+const FLYING = { body: 1, sling: 1, snack: 1, tyre: 1 }; // the rest arrive in a box
+const ROLL = 15; // how fast a tyre turns, and whoever is in it
 const batter = new Color(BATTER);
 
 export function createCrowdView(scene, world, skins) {
@@ -92,7 +93,8 @@ export function createCrowdView(scene, world, skins) {
     flail(now, s.look);
     const fried = s.kind === 'snack';
     // Head first, except for the ones going round and round.
-    const pitch = fried ? s.age * 7 : s.kind === 'sling' ? s.age * 16 : FLAT - Math.atan2(s.vy, Math.hypot(s.vx, s.vz));
+    const pitch = fried ? s.age * 7 : s.kind === 'tyre' ? s.age * ROLL : s.kind === 'sling' ? s.age * 16
+      : FLAT - Math.atan2(s.vy, Math.hypot(s.vx, s.vz));
     figures.at(s.look, x, y - 0.9, z, Math.atan2(s.vx, s.vz), pitch, s.kind === 'body' ? s.age * 9 : 0, pose,
       fried ? batter : null, fried ? 1.45 : 1.25);
   }

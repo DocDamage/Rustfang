@@ -1,7 +1,7 @@
 // Wheels, exhaust stacks and the jets in their mouths. Same format as nose.js. Axles run along X.
 import { box, lathe, orbit, rod, row, tube } from '../../parts/pieces.js';
 import { drum, tyre } from '../../parts/wheels.js';
-import { band } from './fittings.js';
+import { band } from '../../parts/fittings.js';
 import { sides } from './sides.js';
 
 const UP = Math.PI / 2;

@@ -1,4 +1,9 @@
 // Paint for everything supers and ultimates bring with them.
+
+/** The color everybody is known by. */
+export const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
+  greasetrap: 'pink', tombhaul: 'violet' };
+
 export const SPECTACLE_COLORS = {
   iron: { hex: 0x4a4752, shine: 0.4, wear: 0.8 }, steel: { hex: 0xa3a0a8, shine: 0.75, wear: 0.5 },
   dark: { hex: 0x24202a, shine: 0.1, wear: 0.4 }, yellow: { hex: 0xf5c518, shine: 0.4, wear: 0.4 },
@@ -15,5 +20,7 @@ export const SPECTACLE_COLORS = {
   meat: { hex: 0x7a3a26, shine: 0.3, wear: 0.7 }, bun: { hex: 0xd99a4a, shine: 0.25, wear: 0.3 },
   leaf: { hex: 0x7ac04a, shine: 0.1, wear: 0.2 }, cheese: { hex: 0xffc12e, shine: 0.2, wear: 0 },
   sauce: { hex: 0xd8402a, shine: 0.4, wear: 0 }, flame: { hex: 0xff7a1a, shine: 0, wear: 0 },
+  violet: { hex: 0x8a3ff0, shine: 0.4, wear: 0.4 }, moss: { hex: 0x5f7a3a, shine: 0, wear: 0.4 },
+  soil: { hex: 0x4a3222, shine: 0, wear: 0.5 }, ember: { hex: 0xff7418, shine: 0, wear: 0 },
   skin: { hex: 0xd9a27c, shine: 0, wear: 0.1 }, shadow: { hex: 0x17131c, shine: 0, wear: 0 },
 };

@@ -4,6 +4,8 @@ import { runBuzzsaw, startBuzzsaw, windBuzzsaw } from './buzzsaw.js';
 import { runDinner, startDinner, windDinner } from './dinner.js';
 import { runSpecial, startSpecial, windSpecial } from './special.js';
 import { runCleaning, startCleaning, windCleaning } from './cleaning.js';
+import { runCrawl, startCrawl, windCrawl } from './crawl.js';
+import { runCrusher, startCrusher, windCrusher } from './crusher.js';
 import { runCuts, startCuts, windCuts } from './cuts.js';
 import { runGrave, startGrave, windGrave } from './grave.js';
 import { runImpound, startImpound, windImpound } from './impound.js';
@@ -26,4 +28,6 @@ export const ULTIMATE_MOVES = {
   swallow: { form: BOT, start: startSwallow, wind: windSwallow, run: runSwallow },
   dinner: { form: CAR, start: startDinner, wind: windDinner, run: runDinner },
   special: { form: BOT, start: startSpecial, wind: windSpecial, run: runSpecial },
+  crusher: { form: CAR, start: startCrusher, wind: windCrusher, run: runCrusher },
+  crawl: { form: BOT, start: startCrawl, wind: windCrawl, run: runCrawl },
 };

@@ -15,6 +15,8 @@ export const FIGHTERS = {
     recharge: 14, lift: 4, signature: 0xa8e61d },
   greasetrap: { name: 'GREASE TRAP', ride: 'Food truck', armor: 405, mass: 1.45, topSpeed: kmh(95), flipTime: 0.45,
     recharge: 20, lift: 4, signature: 0xff3f9e },
+  tombhaul: { name: 'TOMBHAUL', ride: 'Monster truck', armor: 390, mass: 1.4, topSpeed: kmh(102), flipTime: 0.4,
+    recharge: 14, lift: 4, signature: 0x8a3ff0 },
 };
 for (const [id, def] of Object.entries(FIGHTERS)) def.id = id;
 

@@ -37,6 +37,7 @@ export const COATS = {
   gallows: { main: ['shade', 'rag'], trim: ['stripe', 'cream'] },
   guttermaw: { main: ['tank', 'murk', 'shade'], trim: ['duct', 'bag'] },
   greasetrap: { main: ['shade', 'tin'], trim: ['trim', 'linen'] },
+  tombhaul: { main: ['shade', 'wood'], trim: ['bone', 'stone'] },
 };
 
 export const FACTORY = Object.freeze({ main: '', trim: '', pattern: 'none', decal: 'none', grime: 2 });

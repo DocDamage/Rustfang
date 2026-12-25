@@ -1,4 +1,5 @@
 // Everything there is to practise. Steps: action names, or plain words in capitals.
+import { CAR_MOVES } from '../config/car-moves.js';
 import { MEAT } from '../config/crowd.js';
 import { KITS } from '../config/kits.js';
 import { SUPERS } from '../config/supers.js';
@@ -50,6 +51,12 @@ function ownMoves(id) {
     { name: ULTIMATES[robotUlt].name, steps: ['ROBOT', 'FULL RAGE', 'ultimate'], note: notes[robotUlt], own: true },
   ];
 }
+
+const WAYS = { neutral: [], ahead: ['STEER AHEAD'], back: ['STEER BACK'], side: ['STEER ASIDE'], air: ['CAR JUMP'] };
+
+/** What a car does with its attack button. Empty for whoever keeps to ramming. */
+export const carMoves = (id) => Object.entries(CAR_MOVES[id] ?? {}).map(([way, { name, note }]) => (
+  { name, steps: [...WAYS[way], 'carMove'], note, own: true }));
 
 /** The big moments: supers, chasing, clashing, dying hard, finishing and the Rage meter. */
 export const bigMoves = (id) => [

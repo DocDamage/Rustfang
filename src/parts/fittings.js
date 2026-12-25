@@ -1,6 +1,6 @@
-// Small fittings used all over Gallows, drawn with as few faces as they can be.
-import { ram } from '../../parts/mechanics.js';
-import { box, lathe, rod, row, tube, twin } from '../../parts/pieces.js';
+// Small fittings for working machinery, drawn with as few faces as they can be.
+import { ram } from './mechanics.js';
+import { box, lathe, rod, row, tube, twin } from './pieces.js';
 
 /** A flat strap round something of this radius. */
 export const band = (color, radius, width, axis = 'z', at = [0, 0, 0], sides = 14) => {

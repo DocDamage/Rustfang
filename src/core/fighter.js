@@ -30,7 +30,8 @@ export function createFighter(def, x, y, z, yaw) {
     body: createBody(x, y, z),
     prev: { x, y, z, yaw, p: 0, pitch: 0, roll: 0, tilt: createTurn() },
     car: { steer: 0, drifting: false, driftAt: NEVER, slip: 0, boosting: false, pitch: 0, roll: 0,
-      spinX: 0, spinY: 0, spinZ: 0, jumped: false, looseGrip: 0, reversing: false },
+      spinX: 0, spinY: 0, spinZ: 0, jumped: false, looseGrip: 0, reversing: false,
+      jack: 0 }, // how far the body is lifted off its wheels
     jump: { charging: false, time: 0, buffer: NEVER, leftGround: NEVER },
     dash: { time: 0, x: 0, z: 0, room: Infinity },
     climb: { active: false, torn: 0, fist: 1, nx: 0, nz: 0, up: 0, side: 0, blockUntil: NEVER, blockX: 0, blockZ: 0,
@@ -79,6 +80,8 @@ export function createFighter(def, x, y, z, yaw) {
     attack: createAttackState(),
     strike: { kind: '', time: 0, damage: 0, hits: [] },
     hold: { target: null, time: 0 },
+    // What a car is doing with its attack button (see the car-moves folder). `free` is when it may do the next.
+    tactic: { on: '', phase: '', time: 0, hits: [], met: false, target: null, way: 1, speed: 0, free: NEVER },
     ram: { target: null, at: NEVER },
     launched: { target: null, at: NEVER },
     chase: createChase(), // whoever was just thrown, and whoever is being followed

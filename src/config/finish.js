@@ -34,4 +34,7 @@ export const EXECUTIONS = {
   guttermaw: { way: 'eaten', blows: [0.36, 0.72, 1.08, 1.4, 1.8], place: [[3, 0], [2, 1.1], [1.7, 1.3], [1.4, 1.4]] },
   // Into the furnace, turned, turned again, seasoned, and served.
   greasetrap: { way: 'served', blows: [0.34, 0.74, 1.12, 1.44, 1.84], place: [[2.8, 0], [1.5, 0.8]] },
+  // Knocked flat, a boot on the chest, a few words, one stamp to get them started, and then all of him.
+  tombhaul: { way: 'buried', blows: [0.34, 0.66, 1.1, 1.4, 1.86],
+    place: [[2.6, 0], [1.6, 0], [1.6, -0.1], [1.6, -0.3]] },
 };

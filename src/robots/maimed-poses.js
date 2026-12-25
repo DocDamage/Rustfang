@@ -11,6 +11,7 @@ const MANNERS = {
   gallows: { bow: 0.9, twist: 1.3, high: 0.75, belly: 0, spin: 0 }, // stamps
   guttermaw: { bow: 0.8, twist: 0.8, high: 0.6, belly: 0.5, spin: 0 }, // already bent double
   greasetrap: { bow: 0.75, twist: 0.45, high: 0.55, belly: 1, spin: 0 }, // leads with the stomach
+  tombhaul: { bow: 0.85, twist: 1.25, high: 0.7, belly: 0, spin: 0 }, // shoulders first
 };
 
 // What the body does. Hands stay where the fighter's own guard has them, except for `swing`, which moves both back.

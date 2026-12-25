@@ -4,13 +4,14 @@ import { BOT, CAR } from '../core/fighter.js';
 import { ACT, wasPressed } from '../core/input/actions.js';
 import { yawOf } from '../core/maths.js';
 import { cancelAttack } from './attack.js';
+import { clutch } from './clutch.js';
 import { heldFoe, isHolding } from './grip.js';
 import { putDown, setFree } from './held.js';
 import { salvage } from './salvage.js';
 import { seekTarget } from './targeting.js';
 import { throwAt } from './thrown.js';
 import { tickFlip } from '../transform/flip.js';
-import { tieUp, untie } from './tie.js';
+import { untie } from './tie.js';
 
 const CARRIED = 2.3; // how high the middle of a held car is
 
@@ -28,20 +29,6 @@ export function findFoe(f, world) {
     bestGap = gap;
   }
   return best;
-}
-
-function seize(f, t, world) {
-  const [vx, vz] = [t.body.vx, t.body.vz];
-  const hit = { from: f, shot: false, heavy: true, pierce: false, vx: Math.sin(f.yaw), vy: 0, vz: Math.cos(f.yaw) };
-  const answer = t.guard ? t.guard(hit) : 'hit';
-  if (answer !== 'hit' && answer !== 'broken') return;
-  t.beHeld(f, GRAB.time);
-  t.grab.safe = world.time + GRAB.time + GRAB.safe;
-  tieUp(f, t, 'grab', GRAB.time, { presses: 0, shook: -100, harmed: false }, world);
-  // Catching something fast drags the catcher along.
-  f.body.vx += vx * 0.35;
-  f.body.vz += vz * 0.35;
-  world.events.emit('grabbed', { by: f, target: t });
 }
 
 /** Too heavy to lift, so it gets a boot instead. */
@@ -76,7 +63,7 @@ export function pressGrab(f, cmd, world) {
   if (!foe && salvage(f, item, world)) return;
   const { x, z } = foe ? foe.body : item;
   if (Math.hypot(x - f.body.x, z - f.body.z) > 0.5) f.yaw = yawOf(x - f.body.x, z - f.body.z);
-  if (foe) seize(f, foe, world);
+  if (foe) clutch(f, foe, GRAB.time, world);
   else if (item.spec.size > f.def.lift) kick(f, item, world);
   else {
     world.props.take(item, f);

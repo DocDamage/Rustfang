@@ -210,9 +210,10 @@ export function createProps(world) {
         gone(item);
       }
     },
-    /** A block has let go: everything standing on it tumbles. */
-    shake(inside) {
+    /** A block has let go: everything standing on it tumbles. `most` is the largest thing that does. */
+    shake(inside, most = Infinity) {
       for (const item of items) {
+        if (item.spec.size > most) continue;
         if ((item.state === 'home' || item.state === 'lying') && inside(item.x, item.z)) {
           send(item, 'loose', rng.range(-4, 4), rng.range(3, 9), rng.range(-4, 4));
         }

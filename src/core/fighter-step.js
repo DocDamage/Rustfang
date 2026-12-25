@@ -16,6 +16,7 @@ import { tickStyle } from '../combat/style.js';
 import { smashOut } from '../combat/travel.js';
 import { GRIPS, slipLoose } from '../combat/tie.js';
 import { driftHurt, overdue, recover, tickVictim } from '../combat/victim.js';
+import { pressCarMove, runCarMove } from '../car-moves/car-moves.js';
 import { tickMeat } from '../crowd/shoot.js';
 import { moveBody } from '../physics/body.js';
 import { tickClimb } from '../robots/climb.js';
@@ -58,10 +59,11 @@ function tickCar(f, cmd, dt, world) {
   tickJump(f, cmd, dt, world);
   const grounded = b.grounded && jumpedBefore === f.marks.jump;
   if (runSuper(f, cmd, dt, world)) b.vy -= DRIVE.gravity * dt;
+  else if (runCarMove(f, cmd, dt, world)) f.jump.charging = false;
   else if (grounded) tickDrive(f, cmd, dt, world.time);
   else tickCarAir(f, cmd, dt, world);
   if (f.state === 'ok' && !isUltimate(f.super.on)) {
-    tickRam(f, world);
+    if (!f.tactic.on) tickRam(f, world);
     if (f.form !== CAR) return; // reared up into a clash
     tickStrike(f, dt, world);
   }
@@ -227,6 +229,7 @@ export function stepFighter(f, order, dt, world) {
   tickMeat(f, cmd, dt, world);
   queueAttacks(f, cmd, world.time);
   tickSuper(f, cmd, dt, world);
+  pressCarMove(f, cmd, world);
   tickShout(f, cmd, world);
   tickArms(f, cmd, dt, world);
   if (f.hitstop > 0) {

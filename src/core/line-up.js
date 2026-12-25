@@ -33,8 +33,17 @@ function lineUp(world) {
   Object.assign(bout, { phase: 'countdown', clock: 0, left: world.fighters.length, winner: null, order: [] });
 }
 
-/** Everyone the first fighter has to beat: one of each of the others. */
-export const rivalsOf = (id) => FIGHTER_IDS.filter((other) => other !== id);
+/** Everyone the first fighter has to beat: a handful of the others, never two of the same. `rng` shuffles them. */
+export function rivalsOf(id, rng = null) {
+  const others = FIGHTER_IDS.filter((other) => other !== id);
+  if (rng) {
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(rng.next() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+  }
+  return others.slice(0, BOUT.rivals);
+}
 
 /**
  * Starts a match in `place` between the fighter already here and one of each of `rivals`. `partsFor` picks what each

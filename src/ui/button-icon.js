@@ -10,10 +10,11 @@ const HELD = { lightHeld: ['light', 'Hold C'] };
 const STRIKES = { light: 'Tap E', heavy: 'Hold E' };
 // Two buttons at once, on a controller.
 const CHORDS = { grab: ['aim', 'light'], ultimate: ['lookBack', 'super'] };
-const CAR_CHORDS = { grab: ['brake', 'gun'] };
+const CAR_CHORDS = { grab: ['brake', 'gun'], carMove: ['brake', 'fire'] };
 const STICKS = { move: ['L', 'WASD'], look: ['R', 'Mouse'] };
 
 function keyLabel(form, action) {
+  if (action === 'carMove') return keyName(KEY_BINDINGS.car.light);
   if (STRIKES[action]) return STRIKES[action];
   const code = KEY_BINDINGS[form]?.[action] ?? KEY_BINDINGS.both[action];
   return code ? keyName(code) : '';
@@ -33,8 +34,8 @@ export function describe(input, form, action) {
   if (!onPad) return { text: keyLabel(form, action), tint: '', stick: false };
   const chord = (form === 'car' && CAR_CHORDS[action]) || CHORDS[action];
   if (chord) {
-    const names = chord.map((name) => padButtonName(input.padType, form === 'car' && name === 'gun'
-      ? padButtonFor(input.options, 'car', 'gun') : chordButton(input, name)));
+    const names = chord.map((name) => padButtonName(input.padType, form === 'car' && name !== 'brake'
+      ? padButtonFor(input.options, 'car', name) : chordButton(input, name)));
     return { text: names.join(' + '), tint: '', stick: false };
   }
   if (HOLDS[action]) {

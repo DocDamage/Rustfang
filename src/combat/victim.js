@@ -17,6 +17,7 @@ import { mayGasp, startGasp } from './gasp.js';
 import { putDown } from './held.js';
 import { releaseHold } from './hold.js';
 import { batter, soakUp } from './loss.js';
+import { shrugsOff } from './brace.js';
 import { startPlunge } from './plunge.js';
 import { receive } from './receive.js';
 import { untie } from './tie.js';
@@ -86,6 +87,8 @@ function drop(f, world) {
   f.jump.charging = false;
   f.strike.time = 0;
   breakUltimate(f);
+  Object.assign(f.tactic, { on: '', phase: '' });
+  f.car.jack = 0;
   f.super.on = '';
   f.slam = false;
   f.line.until = NEVER;
@@ -176,6 +179,7 @@ function takeHit(f, hit, world) {
   f.wallHits = 0;
   f.hitstop = Math.max(f.hitstop, hit.stop);
   if (hit.shattered) stagger(f, SHIELD.broken, world);
+  else if (shrugsOff(f, hit)) world.events.emit('shrugged', { f, by: hit.from });
   else if (!f.super.on || hit.heavy) knock(f, hit, world);
   if (clung && hit.from && !hit.shot) startPlunge(hit.from, f, world);
   if (hit.safe) f.hurt.safe = world.time + hit.safe;

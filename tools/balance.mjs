@@ -36,8 +36,10 @@ if (worker) {
   const per = (key) => (add(key) / all.length).toFixed(2);
   console.log(`${all.length} matches at level ${level}`);
   for (const id of FIGHTER_IDS) {
-    const share = all.filter((m) => m.winner === id).length / all.length;
-    const of = (key) => (all.reduce((n, m) => n + (m[key][id] ?? 0), 0) / all.length).toFixed(1);
+    // Nobody is in every match: only the ones it was in count.
+    const played = all.filter((m) => id in m.lasted);
+    const share = played.filter((m) => m.winner === id).length / played.length;
+    const of = (key) => (played.reduce((n, m) => n + (m[key][id] ?? 0), 0) / played.length).toFixed(1);
     check(`${id} wins between 10% and 25%`, share >= 0.1 && share <= 0.25, `${(share * 100).toFixed(1)}%  dealt ${
       of('dealt')}  taken ${of('taken')}  kills ${of('kills')}  swims ${of('splashed')}  lasted ${of('lasted')} s`);
   }

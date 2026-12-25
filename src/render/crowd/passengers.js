@@ -21,6 +21,9 @@ export const SEATS = {
   // In the frying basket on the roof.
   greasetrap: [seat(0.45, 3.0, 0.2, 0.2, 0.5), seat(-0.45, 3.0, 0.2, 0.2, -0.5), seat(0.4, 3.0, -0.8, 0.2, 2.4),
     seat(-0.4, 3.0, -0.8, 0.2, -2.4)],
+  // In the bed, round the headstone, reading it.
+  tombhaul: [seat(0.5, 2.0, -1.2, 0.2, 2.6), seat(-0.5, 2.0, -1.2, 0.2, -2.6), seat(0.45, 2.0, -2.0, -0.2, 0.6),
+    seat(-0.45, 2.0, -2.0, -0.2, -0.6)],
 };
 
 export const BATTER = 0xe0a048;

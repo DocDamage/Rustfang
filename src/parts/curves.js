@@ -1,5 +1,5 @@
-// Rounded bodywork: the domes and bulging wings of a 1950s truck.
-import { box, loft, plate, row, rod, tube } from '../../parts/pieces.js';
+// Rounded bodywork: domes, arches and bulging wings.
+import { box, loft, plate, row, rod, tube } from './pieces.js';
 
 /** A rounded shoulder from [w, low] up to [0, high]. Smaller `full` makes it squarer. */
 export const dome = (w, low, high, steps = 7, full = 0.68) => Array.from({ length: steps + 1 }, (_, i) => {

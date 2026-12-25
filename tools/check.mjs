@@ -10,6 +10,8 @@ const TEXT = /\.(js|mjs|html|css|md|json)$/;
 const CODE = /\.(js|mjs|html|css)$/;
 // Written by the studio that hosts the project, not by the project itself.
 const SKIP = new Set(['game.json', 'node_modules', 'trailer', 'assets', '.git']);
+// The brief for the expansion, kept as it was handed over.
+const BRIEFS = new Set(['EXPANSION-DEVELOPMENT-SPEC.md']);
 const LEFTOVER = new RegExp(['TO' + 'DO', 'FIX' + 'ME', 'X' + 'XX'].join('|'));
 
 const problems = [];
@@ -17,7 +19,7 @@ const files = [];
 
 function walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (SKIP.has(name) || name.startsWith('.')) continue;
+    if (SKIP.has(name) || BRIEFS.has(name) || name.startsWith('.')) continue;
     const full = path.join(dir, name);
     if (statSync(full).isDirectory()) walk(full);
     else if (TEXT.test(name)) files.push(full);

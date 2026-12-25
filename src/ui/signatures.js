@@ -62,4 +62,17 @@ export const SIGNATURES = {
       dinner: 'Bombards an area with flaming food', special: 'Leaps out of sight. Watch the shadow',
       finisher: 'Cooks them, and serves them' },
   },
+  tombhaul: {
+    combos: [
+      { name: 'Coffin Crusher', steps: ['heavy', 'heavy'], note: 'Both fists, from over his head' },
+      { name: 'Earthquake Stomp', steps: ['heavy', 'heavy', 'heavy'], note: 'Along the ground. Jump over it' },
+      { name: 'Roadkill', steps: ['light', 'light', 'heavy', 'heavy'], note: 'Caught, held up, and put down' },
+      { name: 'Tire Grinder', steps: ['lightHeld'], note: 'Walks into them, tyres turning' },
+      { name: 'Big Finish', steps: ['light', 'heavy', 'HOLD', 'heavy'], note: 'Wind it up. Walls do not stop them' },
+    ],
+    notes: { meat: 'Folded into a tyre and rolled over everybody',
+      highway: 'Nothing in front stops him. Step aside', sixfeet: 'Grabs, lifts, buries. Wide open if he misses',
+      crusher: 'Jacks himself up and bulldozes one straight line', crawl: 'On all fours, and every step lands',
+      finisher: 'Says a few words, then buries them' },
+  },
 };

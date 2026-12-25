@@ -11,6 +11,8 @@ import { startGreasefire, tickGreasefire } from './greasefire.js';
 import { startReturns, tickReturns } from './returns.js';
 import { startRipper, tickRipper } from './ripper.js';
 import { startVortex, tickVortex } from './vortex.js';
+import { startHighway, tickHighway } from './highway.js';
+import { startSixFeet, tickSixFeet } from './sixfeet.js';
 import { startWhirl, tickWhirl } from './whirl.js';
 import casket from './flyers/casket.js';
 import cortege from './flyers/cortege.js';
@@ -18,12 +20,14 @@ import ghost from './flyers/ghost.js';
 import cooker from './flyers/cooker.js';
 import dish from './flyers/dish.js';
 import saw from './flyers/saw.js';
+import skull from './flyers/skull.js';
 import trash from './flyers/trash.js';
 import trashBall from './flyers/trashBall.js';
 import body from '../crowd/meat/body.js';
 import sling from '../crowd/meat/sling.js';
 import snack from '../crowd/meat/snack.js';
 import tomb from '../crowd/meat/tomb.js';
+import tyre from '../crowd/meat/tyre.js';
 
 export const SUPER_MOVES = {
   nitro: { form: CAR, start: startNitro, tick: tickNitro },
@@ -38,6 +42,9 @@ export const SUPER_MOVES = {
   vortex: { form: BOT, start: startVortex, tick: tickVortex },
   cooker: { form: CAR, start: startCooker, tick: tickCooker },
   greasefire: { form: BOT, start: startGreasefire, tick: tickGreasefire },
+  highway: { form: CAR, start: startHighway, tick: tickHighway },
+  sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
 };
 
-export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb };
+export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
+  tyre };

@@ -10,6 +10,7 @@ export const HABITS = {
   gallows: style(['LHH', 'HLLH'], { car: [4, 26], robot: [0, 8], carUlt: [0, 27], robotUlt: [0, 11] }),
   guttermaw: style(['LLHH', 'LLHH'], { car: [6, 40], robot: [0, 14], carUlt: [6, 45], robotUlt: [0, 24] }),
   greasetrap: style(['HHH', 'LHJH'], { car: [6, 34], robot: [0, 9], carUlt: [8, 34], robotUlt: [6, 40] }),
+  tombhaul: style(['HHH', 'LLHH'], { car: [6, 32], robot: [0, 9], carUlt: [5, 34], robotUlt: [0, 18] }),
 };
 
 /**
@@ -29,6 +30,8 @@ export const NATURES = {
   gallows: { stay: [9, 14], rest: [8, 12], spare: 'shore', weak: 8, busy: 0, last: 14, calm: 0.4, shove: 36 },
   // Lets others do the work.
   guttermaw: { stay: [7, 10], rest: [9, 14], spare: 'forage', weak: 52, busy: 26, last: 4, calm: 0.55, shove: 17 },
+  // Whoever is nearest, and whatever is behind them.
+  tombhaul: { stay: [9, 14], rest: [8, 13], spare: 'wreck', weak: 10, busy: 12, last: 22, calm: 0.35, shove: 20 },
   // Never mind the people, look at that building.
   greasetrap: { stay: [8, 12], rest: [11, 17], spare: 'wreck', weak: 6, busy: 0, last: 18, calm: 0.45, shove: 17 },
 };

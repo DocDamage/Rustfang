@@ -4,6 +4,7 @@ import { shootHood } from './hood.js';
 import { shootSling } from './sling.js';
 import { shootSnack } from './snack.js';
 import { shootTomb } from './tomb.js';
+import { shootTyre } from './tyre.js';
 
 export const LAUNCHERS = {
   hellblock: { shoot: shootHood },
@@ -12,4 +13,5 @@ export const LAUNCHERS = {
   gallows: { whirls: true },
   guttermaw: { shoot: shootCannon, auto: true },
   greasetrap: { shoot: shootSnack },
+  tombhaul: { shoot: shootTyre },
 };

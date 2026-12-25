@@ -6,6 +6,7 @@ import { yawOf } from '../core/maths.js';
 import { push, tap } from './hands.js';
 import { patience } from './repairs.js';
 
+const CLOSE = 9; // metres within which a car that is up to something is a worry
 const ARM = 0.15; // seconds a robot's reach takes off its run
 
 /** Seconds until something moving reaches a fighter, or Infinity when it is going elsewhere. */
@@ -33,7 +34,9 @@ function findThreat(brain, world) {
   for (const t of world.fighters) {
     if (t === f || !t.alive || t.state !== 'ok') continue;
     const b = t.body;
-    if (t.form === CAR) {
+    if (t.form === CAR && t.tactic.phase === 'wind' && Math.hypot(b.x - f.body.x, b.z - f.body.z) < CLOSE) {
+      Object.assign(threat, { kind: 'car', time: 0.1, vx: f.body.x - b.x, vz: f.body.z - b.z, by: t });
+    } else if (t.form === CAR) {
       const time = arrival(f, b.x, b.y + 1, b.z, b.vx, 0, b.vz, 2.4);
       if (time < threat.time) Object.assign(threat, { kind: 'car', time, vx: b.vx, vz: b.vz, by: t });
     } else if (t.attack.move && t.attack.target === f && Math.hypot(b.x - f.body.x, b.z - f.body.z) < 9) {

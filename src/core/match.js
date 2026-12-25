@@ -121,9 +121,9 @@ export function createMatch(stage, input, buildOf) {
       booth = next;
     },
     showcase,
-    /** Starts a match in `place` against one of each other fighter. Models load first if they have to. */
+    /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
     async fight(place, level) {
-      const rivals = rivalsOf(player.def.id);
+      const rivals = rivalsOf(player.def.id, world.rng);
       await cast.load(rivals);
       startBout(world, place, rivals, level, () => randomParts(world.rng));
       crew = createCrew(world, world.fighters.slice(1), level);

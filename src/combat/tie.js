@@ -3,7 +3,7 @@
 const NEVER = -100;
 
 /** Every way of having hold of somebody who then stays a robot, or a car, until it is over. */
-export const GRIPS = ['finish', 'round', 'haul', 'whirl'];
+export const GRIPS = ['finish', 'round', 'haul', 'whirl', 'bury'];
 
 export const createTie = () => ({ kind: '', with: null, lead: false, at: NEVER, until: NEVER });
 

@@ -104,7 +104,7 @@ function fell(id, name) {
   const { fighters } = start(5).world;
   const gaps = fighters.flatMap((a, i) => fighters.slice(i + 1).map((b) => Math.hypot(a.body.x - b.body.x,
     a.body.z - b.body.z)));
-  check('six fighters start well apart', fighters.length === Object.keys(FIGHTERS).length && Math.min(...gaps) > 25,
+  check('six fighters start well apart', fighters.length === 6 && Math.min(...gaps) > 25,
     `${Math.min(...gaps).toFixed(0)} m at the closest`);
 }
 

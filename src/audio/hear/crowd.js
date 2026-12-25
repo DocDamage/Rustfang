@@ -6,6 +6,7 @@ const LAUNCH = {
   gallows: [['chainOut', 1, 1], ['whooshBig', 0.8, 1]],
   guttermaw: [['cannon', 0.8, 1.1]],
   greasetrap: [['sizzle', 1, 1.2], ['lob', 1, 0.8]],
+  tombhaul: [['hydraulic', 1, 1.1], ['tyreRoll', 1, 1]],
 };
 
 export function hearCrowd(world, cues, spill) {

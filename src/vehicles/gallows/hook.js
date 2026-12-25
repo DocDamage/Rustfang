@@ -1,6 +1,6 @@
 // What the crane arm ends in: elbow sheaves, pulley head, headache ball and the great hook.
 import { box, lathe, orbit, plate, ring, rod, row, scaled, tube, twin } from '../../parts/pieces.js';
-import { band } from './fittings.js';
+import { band } from '../../parts/fittings.js';
 
 /** A cable sheave with its axle along X. */
 const sheave = (radius, x, z = 0) => [

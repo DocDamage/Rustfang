@@ -3,7 +3,7 @@ import { bookOf } from '../combat/combo-book.js';
 import { TRAVERSAL } from '../config/traversal.js';
 import { buttonIcon, describe } from './button-icon.js';
 import { fill, make } from './dom.js';
-import { bigMoves, combosOf, GRAB_MOVES, travelMoves } from './move-data.js';
+import { bigMoves, carMoves, combosOf, GRAB_MOVES, travelMoves } from './move-data.js';
 
 const lists = new Map();
 
@@ -38,19 +38,25 @@ export function createMoveList(input, events) {
     const steps = make('span', 'steps');
     for (const step of combo.steps) {
       const word = step === step.toUpperCase();
-      steps.append(word ? make('b', 'step-word', step) : buttonIcon(input, 'robot', step));
+      steps.append(word ? make('b', 'step-word', step) : buttonIcon(input, step === 'carMove' ? 'car' : 'robot', step));
     }
     return fill(item, steps, make('strong', '', combo.name), make('small', '', combo.note));
   }
 
   const grid = (moves) => fill(make('ul', 'moves-grid'), ...moves.map(row));
 
+  const onWheels = (id) => {
+    const moves = carMoves(id);
+    return moves.length ? [grid(moves), make('h2', '', 'SPECIAL MOVES')] : [];
+  };
+
   /** Each page starts with the heading at the top of the panel. */
   const pages = [
     (def) => ({ name: `${def.name} COMBOS`, tally: `${tallyOf(def)} of ${combosFor(def).length} landed`,
       parts: [grid(combosFor(def)), make('h2', '', 'GRABBING'), grid(GRAB_MOVES)] }),
     (def) => ({ name: 'BIG MOMENTS', tally: '',
-      parts: [grid(bigMoves(def.id)), make('h2', '', 'GETTING ABOUT'), grid(travelMoves(TRAVERSAL[def.id]))] }),
+      parts: [...onWheels(def.id), grid(bigMoves(def.id)), make('h2', '', 'GETTING ABOUT'),
+        grid(travelMoves(TRAVERSAL[def.id]))] }),
   ];
 
   function draw(def) {

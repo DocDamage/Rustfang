@@ -47,9 +47,15 @@ export function mapPad(pad, options, form, chord, out) {
 
 /** Brake + guns fires whoever is on board. With nobody there, the guns go off as usual. */
 function mapCarChord(out) {
+  mapCarMove(out);
   if (out.brake < 0.5 || !(out.held & ACT.gun)) return;
   out.held |= ACT.grab;
   if (out.pressed & ACT.gun) out.pressed |= ACT.grab;
+}
+
+/** Brake + fire is the car's own attack. A car without one fires as usual. */
+function mapCarMove(out) {
+  if (out.brake > 0.5 && out.pressed & ACT.fire) out.pressed |= ACT.carMove;
 }
 
 function mapRobotChords(out) {

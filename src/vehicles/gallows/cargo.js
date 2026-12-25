@@ -1,6 +1,6 @@
 // Tools of a petty trade: tow sling, chains, cones, wheel clamp, tanks and mud flaps. Same format as nose.js.
 import { box, lathe, plate, ring, rod, row, tube, twin } from '../../parts/pieces.js';
-import { band, chain } from './fittings.js';
+import { band, chain } from '../../parts/fittings.js';
 import { sides } from './sides.js';
 
 /** Rubber belts on a bar, for lifting somebody's pride and joy by its bumper. Hangs from its bar. */

@@ -13,7 +13,7 @@ const STUNTS = { barrel: [0, 0, -1], carspin: [0, 1, 0], carflip: [1, 0, 0], car
 export function createCarMotion() {
   return {
     frame: new Matrix4(), body: new Matrix4(), rolled: 0, steer: 0, slopePitch: 0, slopeRoll: 0,
-    squat: 0, lean: 0, heave: 0, heaveSpeed: 0, lastSpeed: 0, push: 0,
+    squat: 0, lean: 0, heave: 0, heaveSpeed: 0, jack: 0, lastSpeed: 0, push: 0,
   };
 }
 
@@ -45,6 +45,7 @@ export function updateCarMotion(m, f, forward, alpha, dt, now, lean) {
   m.lean += (-f.car.steer * 0.085 * lean * pace * drift * onGround - m.lean) * damp(12, dt);
   m.heaveSpeed += (-m.heave * 260 - m.heaveSpeed * 17) * dt;
   m.heave = clamp(m.heave + m.heaveSpeed * dt, -0.24, 0.2);
+  m.jack += (f.car.jack - m.jack) * damp(f.car.jack < m.jack ? 30 : 13, dt);
   m.rolled += forward * dt;
   m.steer += (-f.car.steer * 0.5 - m.steer) * damp(18, dt);
 
@@ -73,7 +74,7 @@ export function updateCarMotion(m, f, forward, alpha, dt, now, lean) {
 
   const idle = Math.sin(now * 74) * 0.006 * (1 - pace * 0.6);
   m.body.copy(m.frame);
-  m.body.multiply(move.makeTranslation(0, 0.4 + m.heave + hop + idle, 0));
+  m.body.multiply(move.makeTranslation(0, 0.4 + m.heave + m.jack + hop + idle, 0));
   m.body.multiply(turn.makeRotationFromEuler(euler.set(m.squat + nose, 0,
     m.lean + idle * 0.6 + blip + bounce * Math.sin(show * 7.5) * 0.12)));
   m.body.multiply(move.makeTranslation(0, -0.4, 0));

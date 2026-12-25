@@ -10,6 +10,7 @@ import { ultReady } from '../ultimates/ultimate.js';
 import { chestOf, clearShot } from '../weapons/aim.js';
 import { chosen } from '../weapons/arms.js';
 import { gunOf } from '../weapons/guns.js';
+import { carTrick } from './car-tricks.js';
 import { tap } from './hands.js';
 import { firePassengers } from './passengers.js';
 import { wetAhead } from './shore.js';
@@ -72,6 +73,7 @@ export function shoot(brain, world) {
   }
   if (off < 0.6 && undermine(brain, world)) return;
   if (gap < 50 && sees(f, t, world) && firePassengers(brain, gap, off, world)) return;
+  if (f.form === CAR && gap < 40 && sees(f, t, world) && carTrick(brain, gap, world)) return;
   if (off > 0.5 || gap > 80 || !sees(f, t, world)) {
     // Somebody chasing: leave a present behind.
     if (chosen(f)?.id === 'mine' && off > 2 && gap < 22) tap(hands, 'fire');

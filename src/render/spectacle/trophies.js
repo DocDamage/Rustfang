@@ -1,5 +1,6 @@
 // One piece of everybody, small enough to wear.
 import { box, lathe, orbit, plate, ring, rod, row, twin } from '../../parts/pieces.js';
+import { HUES } from './palette.js';
 
 export const TROPHIES = {
   // An exhaust stack that still has some fire in it.
@@ -21,13 +22,15 @@ export const TROPHIES = {
   greasetrap: [lathe('bun', [[0.02, 0.34], [0.26, 0.28], [0.4, 0.12], [0.4, 0.02]], 'y', [0, 0.16, 0]),
     rod('meat', [0.42, 0.42, 0.12, 'y', 18], [0, 0.1, 0]), rod('cheese', [0.4, 0.44, 0.04, 'y', 4], [0, 0.18, 0]),
     rod('pink', [0.4, 0.34, 0.12, 'y', 18], [0, -0.03, 0]), rod('dark', [0.04, 0.04, 0.4, 'y', 8], [0, -0.24, 0])],
+  // Somebody's stone, and it still says so.
+  tombhaul: [plate('stone', [[-0.3, 0], [0.3, 0], [0.3, 0.5], [0.24, 0.66], [0.12, 0.76], [0, 0.8], [-0.12, 0.76],
+    [-0.24, 0.66], [-0.3, 0.5]], [0.14, 0.03, 'z'], [0, -0.1, 0]), box('dark', [0.05, 0.3, 0.02], [0, 0.34, 0.08]),
+    box('dark', [0.2, 0.05, 0.02], [0, 0.4, 0.08]), box('violet', [0.78, 0.12, 0.3], [0, -0.14, 0], { cut: 0.03 }),
+    box('moss', [0.2, 0.05, 0.16], [-0.18, 0.0, 0.02], { cut: 0.02 })],
   gallows: [lathe('blue', [[0.05, 0.3], [0.2, 0.2], [0.26, 0], [0.2, -0.2]], 'y'),
     rod('dark', [0.06, 0.06, 0.4, 'y', 8],
     [0, 0.4, 0])],
 };
-
-const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
-  greasetrap: 'pink' };
 
 /** A metre of somebody, folded. Bands, dents, and whatever was on the outside last. */
 export const scrapCube = (id) => [

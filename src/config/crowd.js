@@ -36,6 +36,9 @@ export const MEAT = {
     stop: 0.03, life: 1.5, radius: 1.5, gravity: 4, spread: 0.03, wall: 2 },
   greasetrap: { name: 'Deep-Fried Passerby', carry: 4, wait: 0.9, nose: 3, wide: 1.7, damage: 15, speed: 30,
     knock: [14, 10], stop: 0.08, life: 3.5, radius: 1.6, gravity: 24, blast: 5, wall: 9 },
+  // `bounces` is how many it goes over before it comes apart.
+  tombhaul: { name: 'Roll Call', carry: 4, wait: 0.9, nose: 3, wide: 1.9, damage: 11, speed: 38, knock: [13, 13],
+    stop: 0.07, life: 2.8, radius: 1.8, gravity: 32, turn: 1.1, bounces: 3, blast: 3.4, wall: 6 },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians
