@@ -61,7 +61,7 @@ function ultimate(id, form, kind, options) {
     ended ? say(ended[0].at - went[0].at) : 'never');
   check(`${id}: ${kind} does up to ${say(most)}`, dealt(ring) > most * 0.45 && dealt(ring) <= most + 0.5,
     say(dealt(ring)));
-  const far = useUltimate(id, { form, gap: 60, ...options, away: true }, 0.6);
+  const far = useUltimate(id, { ...options, form, gap: 60 }, 0.6);
   check(`${id}: ${kind} touches nobody across the map at once`, dealt(far) === 0, say(dealt(far)));
   return ring;
 }

@@ -1,6 +1,7 @@
 // Everything in flight or lying in wait: missiles, bombs, mines and fuel, all from one fixed pool.
 import { ARMS, WEAPONS } from '../config/weapons.js';
 import { gapTo } from '../combat/hits.js';
+import { hidden } from '../combat/smoke.js';
 import { bottomAt } from '../physics/land.js';
 import { castSegment } from '../physics/queries.js';
 import { chestOf } from './aim.js';
@@ -29,9 +30,9 @@ export function launch(world, f, id, from, aim) {
 }
 
 /** Bends the flight toward the target's chest without changing speed. */
-function follow(s, dt) {
+function follow(s, dt, world) {
   const { target: t } = s;
-  if (!s.turn || !t || !t.canBeHit() || s.age < 0.08) return;
+  if (!s.turn || !t || !t.canBeHit() || s.age < 0.08 || hidden(world, t, s.x, s.z)) return;
   const speed = Math.hypot(s.vx, s.vy, s.vz);
   const gap = Math.hypot(t.body.x - s.x, chestOf(t) - s.y, t.body.z - s.z) || 1;
   const ahead = Math.min(0.5, gap / speed) * 0.7;
@@ -95,7 +96,7 @@ function meetTargets(s, world) {
 }
 
 function fly(s, dt, world) {
-  follow(s, dt);
+  follow(s, dt, world);
   if (s.gear.gravity) s.vy -= s.gear.gravity * dt;
   const nx = s.x + s.vx * dt;
   const ny = s.y + s.vy * dt;

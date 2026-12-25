@@ -2,7 +2,7 @@
 
 /** The color everybody is known by. */
 export const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
-  greasetrap: 'pink', tombhaul: 'violet' };
+  greasetrap: 'pink', tombhaul: 'violet', skidrift: 'scarlet' };
 
 export const SPECTACLE_COLORS = {
   iron: { hex: 0x4a4752, shine: 0.4, wear: 0.8 }, steel: { hex: 0xa3a0a8, shine: 0.75, wear: 0.5 },
@@ -21,6 +21,8 @@ export const SPECTACLE_COLORS = {
   leaf: { hex: 0x7ac04a, shine: 0.1, wear: 0.2 }, cheese: { hex: 0xffc12e, shine: 0.2, wear: 0 },
   sauce: { hex: 0xd8402a, shine: 0.4, wear: 0 }, flame: { hex: 0xff7a1a, shine: 0, wear: 0 },
   violet: { hex: 0x8a3ff0, shine: 0.4, wear: 0.4 }, moss: { hex: 0x5f7a3a, shine: 0, wear: 0.4 },
+  scarlet: { hex: 0xde2230, shine: 0.45, wear: 0.4 }, scarletLit: { hex: 0xff3a2e, shine: 0, wear: 0 },
+  live: { hex: 0xc4f4ff, shine: 0, wear: 0 },
   soil: { hex: 0x4a3222, shine: 0, wear: 0.5 }, ember: { hex: 0xff7418, shine: 0, wear: 0 },
   skin: { hex: 0xd9a27c, shine: 0, wear: 0.1 }, shadow: { hex: 0x17131c, shine: 0, wear: 0 },
 };

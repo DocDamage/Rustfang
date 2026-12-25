@@ -1,12 +1,13 @@
 // Picks who an attack should lunge at, so combos connect on a stick without precise aim.
 import { COMBAT } from '../config/combat.js';
+import { hidden } from './smoke.js';
 
 /** Best target around a facing direction, preferring close and straight ahead. */
 export function seekTarget(world, f, dirX, dirZ, range = COMBAT.seekRange) {
   let best = null;
   let bestScore = Infinity;
   for (const t of world.targets) {
-    if (t === f || !t.canBeHit()) continue;
+    if (t === f || !t.canBeHit() || hidden(world, t, f.body.x, f.body.z)) continue;
     const dx = t.body.x - f.body.x;
     const dz = t.body.z - f.body.z;
     const dy = t.body.y - f.body.y;

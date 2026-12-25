@@ -39,6 +39,10 @@ export const MEAT = {
   // `bounces` is how many it goes over before it comes apart.
   tombhaul: { name: 'Roll Call', carry: 4, wait: 0.9, nose: 3, wide: 1.9, damage: 11, speed: 38, knock: [13, 13],
     stop: 0.07, life: 2.8, radius: 1.8, gravity: 32, turn: 1.1, bounces: 3, blast: 3.4, wall: 6 },
+  // `bow` is how far to one side it leaves, `turn` and `home` how sharply it comes round, `past` how far beyond them.
+  skidrift: { name: 'Round Trip', carry: 4, wait: 0.8, nose: 2.2, wide: 1.6, damage: 8, speed: 42, knock: [11, 6],
+    stop: 0.05, life: 3.4, radius: 1.7, bow: 0.55, turn: 1.9, home: 3.6, past: 5, near: 3, range: 26, reach: 1.5,
+    wall: 3 },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians

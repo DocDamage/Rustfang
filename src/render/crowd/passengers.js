@@ -24,6 +24,9 @@ export const SEATS = {
   // In the bed, round the headstone, reading it.
   tombhaul: [seat(0.5, 2.0, -1.2, 0.2, 2.6), seat(-0.5, 2.0, -1.2, 0.2, -2.6), seat(0.45, 2.0, -2.0, -0.2, 0.6),
     seat(-0.45, 2.0, -2.0, -0.2, -0.6)],
+  // Stuck to the clips either side by whatever they had in their pockets, and one on the seat, which is worse.
+  skidrift: [seat(0.72, 1.15, -0.5, 0.2, 1.4), seat(-0.72, 1.15, -0.5, 0.2, -1.4), seat(0.72, 1.45, 0.1, DOWN, 0.4),
+    seat(-0.72, 1.45, 0.1, DOWN, -0.4)],
 };
 
 export const BATTER = 0xe0a048;

@@ -11,6 +11,8 @@ import { runGrave, startGrave, windGrave } from './grave.js';
 import { runImpound, startImpound, windImpound } from './impound.js';
 import { runProcession, startProcession, windProcession } from './procession.js';
 import { runRound, startRound, windRound } from './round.js';
+import { runSkidchain, startSkidchain, windSkidchain } from './skidchain.js';
+import { runSkidlanes, startSkidlanes, windSkidlanes } from './skidlanes.js';
 import { runWrecking, startWrecking, windWrecking } from './wrecking.js';
 import { runSwallow, startSwallow, windSwallow } from './swallow.js';
 import { runWheels, startWheels, windWheels } from './wheels.js';
@@ -30,4 +32,6 @@ export const ULTIMATE_MOVES = {
   special: { form: BOT, start: startSpecial, wind: windSpecial, run: runSpecial },
   crusher: { form: CAR, start: startCrusher, wind: windCrusher, run: runCrusher },
   crawl: { form: BOT, start: startCrawl, wind: windCrawl, run: runCrawl },
+  skidlanes: { form: CAR, start: startSkidlanes, wind: windSkidlanes, run: runSkidlanes },
+  skidchain: { form: BOT, start: startSkidchain, wind: windSkidchain, run: runSkidchain },
 };

@@ -7,8 +7,9 @@ const euler = new Euler(0, 0, 0, 'YXZ');
 const turn = new Matrix4();
 const move = new Matrix4();
 
-// Stunts turn the whole car once: [pitch, yaw, roll].
-const STUNTS = { barrel: [0, 0, -1], carspin: [0, 1, 0], carflip: [1, 0, 0], carback: [-1, 0, 0] };
+// Stunts turn the whole car once: [pitch, yaw, roll, metres off the ground half way].
+const STUNTS = { barrel: [0, 0, -1, 0.7], carspin: [0, 1, 0, 0.7], carflip: [1, 0, 0, 0.7], carback: [-1, 0, 0, 0.7],
+  flatspin: [0, 1, 0, 0] };
 
 export function createCarMotion() {
   return {
@@ -55,7 +56,7 @@ export function updateCarMotion(m, f, forward, alpha, dt, now, lean) {
   const u = (now - at) / time;
   const stunt = u >= 0 && u < 1 ? STUNTS[name] : null;
   const spun = stunt ? (u * 0.4 + smooth(u) * 0.6) * Math.PI * 2 * way : 0;
-  m.frame.makeTranslation(0, PIVOT + (stunt ? Math.sin(u * Math.PI) * 0.7 : 0), 0);
+  m.frame.makeTranslation(0, PIVOT + (stunt ? Math.sin(u * Math.PI) * stunt[3] : 0), 0);
   m.frame.multiply(turn.makeRotationFromEuler(euler.set(pitch, 0, roll)));
   if (stunt) {
     m.frame.multiply(turn.makeRotationFromEuler(euler.set(stunt[0] * spun, stunt[1] * spun, stunt[2] * spun)));

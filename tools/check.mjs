@@ -37,7 +37,7 @@ function importsOf(source) {
 }
 
 function checkFile(file) {
-  const source = readFileSync(file, 'utf8');
+  const source = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
   const lines = source.replace(/\n$/, '').split('\n');
   if (lines.length > MAX_LINES) problems.push(`${show(file)}: ${lines.length} lines (limit ${MAX_LINES})`);
   if (!CODE.test(file)) return;

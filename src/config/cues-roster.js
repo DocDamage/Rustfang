@@ -34,6 +34,15 @@ export const ROSTER_CUES = {
   bigTyre: [['bigTyre'], 0.7, { near: 22, gap: 0.22 }],
   stone: [['stone'], 0.75, { near: 15, vary: 0.12 }],
   chuckle: [['chuckle'], 0.8, { near: 24, gap: 0.8, vary: 0.03 }],
+  // Skidrift
+  zapCut: [['zapCut1', 'zapCut2'], 0.5, { near: 14, gap: 0.04, vary: 0.1 }],
+  arcHum: [['arcHum'], 0.4, { near: 12, gap: 0.3 }],
+  magnetOn: [['magnetOn'], 0.7, { near: 15, gap: 0.1 }],
+  discHum: [['discHum'], 0.55, { near: 15, gap: 0.26 }],
+  bumper: [['bumper'], 0.75, { near: 20, gap: 0.08, vary: 0.05 }],
+  smokePop: [['smokePop'], 0.7, { near: 16, gap: 0.2 }],
+  tailGun: [['tailGun'], 0.7, { near: 18, gap: 0.05 }],
+  gyroDown: [['gyroDown'], 0.7, { near: 18, gap: 0.4, vary: 0.02 }],
   // The public
   scream: [['scream1', 'scream2', 'scream3'], 0.6, { near: 14, gap: 0.12, vary: 0.2 }],
   yelp: [['yelp1', 'yelp2'], 0.5, { near: 11, gap: 0.08, vary: 0.25 }],
