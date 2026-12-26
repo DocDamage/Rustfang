@@ -7,11 +7,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from queue import SimpleQueue
 import secrets
 import shutil
+import signal
 import subprocess
 import threading
 import time
 import webbrowser
 from sdl_input import SDLInput
+from speaker import ControllerSpeaker, SpeakerRouter
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,16 +22,63 @@ def run():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sdl", help="Path to SDL2 dynamic library")
     parser.add_argument("--steam-bridge", help="Compiled rustfang_steam library from authorized Steamworks SDK")
-    parser.add_argument("--steam-manifest", help="Optional published Steam Input action manifest path")
+    parser.add_argument("--steam-manifest", help="Steam Input action manifest path")
+    parser.add_argument("--steam-runtime", help="Official steam_api64.dll or libsteam_api.so (no C++ build needed)")
+    parser.add_argument("--steam-app-id", type=int, help="Your own configured Steam App ID for development")
+    parser.add_argument("--speaker", help="Exact SDL playback endpoint name for first controller")
+    parser.add_argument("--speaker2", help="Exact SDL playback endpoint name for second controller")
+    parser.add_argument("--list-audio", action="store_true", help="List playback endpoints and exit")
     parser.add_argument("--browser", help="Chromium/Chrome/Edge executable")
     parser.add_argument("--port", type=int, default=8765, help="Fixed loopback port preserves local game settings")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
-    if args.steam_bridge:
-        from steam_input import SteamInput
-        backend = SteamInput(args.steam_bridge, args.steam_manifest)
-    else:
-        backend = SDLInput(args.sdl)
+    if args.speaker2 and not args.speaker:
+        parser.error("--speaker2 requires --speaker")
+    if args.speaker and args.speaker == args.speaker2:
+        parser.error("Select two distinct playback endpoint names")
+    if args.steam_runtime and args.steam_bridge:
+        parser.error("Select either --steam-runtime or --steam-bridge")
+    if args.steam_app_id:
+        if not 0 < args.steam_app_id < 2**32:
+            parser.error("Invalid Steam App ID")
+        os.environ["SteamAppId"] = os.environ["SteamGameId"] = str(args.steam_app_id)
+    audio_sdl = SDLInput(args.sdl) if args.list_audio or args.speaker or args.speaker2 else None
+    speakers = []
+    try:
+        if args.list_audio:
+            with_audio = ControllerSpeaker(audio_sdl)
+            try:
+                print("\n".join(with_audio.names()) or "No playback endpoints detected")
+            finally:
+                with_audio.close()
+            return
+        for name in (args.speaker, args.speaker2):
+            if name:
+                speakers.append(ControllerSpeaker(audio_sdl, name))
+        if args.steam_bridge or args.steam_runtime:
+            from steam_input import SteamInput
+            backend = SteamInput(args.steam_bridge, args.steam_manifest, runtime=args.steam_runtime)
+        else:
+            backend = audio_sdl or SDLInput(args.sdl)
+    except Exception:
+        for speaker in speakers:
+            speaker.close()
+        if audio_sdl:
+            audio_sdl.close()
+        raise
+    finally:
+        if args.list_audio and audio_sdl:
+            audio_sdl.close()
+    router = SpeakerRouter(speakers)
+    stopping = False
+
+    def request_stop(signum, frame):
+        nonlocal stopping
+        stopping = True
+
+    # SDL can install its own SIGINT/SIGTERM handlers; restore orderly Python shutdown.
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
     token = secrets.token_urlsafe(32)
     commands = SimpleQueue()
     state = {"pads": [], "last": time.monotonic()}
@@ -79,7 +128,8 @@ def run():
                 if not 0 < n <= 1024:
                     raise ValueError("size")
                 data = json.loads(self.rfile.read(n))
-                if data.get("action") not in ("rumble", "adaptive", "led", "stop", "context"):
+                if data.get("action") not in ("rumble", "adaptive", "led", "stop", "context", "rumbleStop",
+                                              "force", "speaker", "speakerStop"):
                     raise ValueError("action")
                 if commands.qsize() >= 128:
                     raise ValueError("queue")
@@ -112,18 +162,24 @@ def run():
         else:
             webbrowser.open(url)
     try:
-        while True:
-            state["pads"] = backend.snapshot()
+        while not stopping:
+            pads = backend.snapshot()
+            router.update(pads)
+            state["pads"] = pads
+            stale = time.monotonic() - state["last"] > 0.5
             for _ in range(128):
                 if commands.empty():
                     break
                 try:
-                    backend.command(commands.get())
+                    data = commands.get()
+                    if not stale or data.get("action") in ("stop", "rumbleStop", "speakerStop"):
+                        router.command(data)
+                        backend.command(data)
                 except (ValueError, TypeError, KeyError, OverflowError):
                     pass
-            stale = time.monotonic() - state["last"] > 0.5
             if stale and not timed_out:
                 backend.stop_all()
+                router.stop_all()
             timed_out = stale
             time.sleep(0.008)
     except KeyboardInterrupt:
@@ -131,7 +187,10 @@ def run():
     finally:
         server.shutdown()
         server.server_close()
+        router.close()
         backend.close()
+        if audio_sdl and audio_sdl is not backend:
+            audio_sdl.close()
 
 
 if __name__ == "__main__":

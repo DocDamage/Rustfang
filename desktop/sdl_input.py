@@ -2,6 +2,7 @@
 import ctypes as C
 import ctypes.util
 import os
+from wheel_feedback import WheelFeedback
 
 P = C.c_void_p
 I = C.c_int
@@ -33,6 +34,7 @@ class SDLInput:
         self.configure()
         if self.init(0x00002000 | 0x00000200 | 0x00004000) != 0:
             raise RuntimeError("SDL could not initialize controllers")
+        self.wheels = WheelFeedback(self)
 
     def fn(self, name, result, *args, optional=False):
         function = getattr(self.lib, "SDL_" + name, None)
@@ -78,6 +80,7 @@ class SDLInput:
         self.pad_type = f("GameControllerGetType", I, P, optional=True)
 
     def close_device(self, key):
+        self.wheels.clear(key)
         pad, joy = self.devices.pop(key)
         if pad:
             self.rumble(pad, 0, 0, 0)
@@ -116,6 +119,7 @@ class SDLInput:
 
     def snapshot(self):
         self.scan()
+        self.wheels.tick()
         out = []
         for key, (pad, joy) in self.devices.items():
             name = (self.name(joy) or b"Controller").decode("utf-8", "replace")
@@ -137,15 +141,21 @@ class SDLInput:
                     buttons += [float(bool(self.hat(joy, 0) & mask)) for mask in (1, 4, 8, 2)]
             out.append(dict(index=key, id=f"{name} {self.vendor(joy):04x}:{self.product(joy):04x}",
                             connected=True, mapping="standard" if pad else "", axes=axes, buttons=buttons,
-                            gyro=gyro, native=True, adaptive=bool(pad and self.pad_type(pad) == 7)))
+                            gyro=gyro, native=True, adaptive=bool(pad and self.pad_type(pad) == 7),
+                            forceFeedback=self.wheels.probe(joy)))
         return out
 
     def command(self, data):
         key = int(data["index"])
-        pad, _ = self.devices.get(key, (None, None))
+        pad, joy = self.devices.get(key, (None, None))
+        action = data.get("action")
+        if action == "force" and joy:
+            self.wheels.send(key, joy, data.get("torque", 0), data.get("spring", 0))
+            return
+        if action == "stop":
+            self.wheels.clear(key)
         if not pad:
             return
-        action = data.get("action")
         if action == "rumble":
             duration = round(bounded(data.get("duration", 0), 0, 250))
             power = lambda name: round(bounded(data.get(name, 0)) * 65535)
@@ -160,14 +170,15 @@ class SDLInput:
         elif action == "led":
             color = [round(bounded(data.get(c, 0), 0, 255)) for c in ("red", "green", "blue")]
             self.led(pad, *color)
-        elif action == "stop":
+        elif action in ("stop", "rumbleStop"):
             self.rumble(pad, 0, 0, 0)
             self.trigger(pad, 0, 0, 0)
-            if self.pad_type(pad) == 7:
+            if action == "stop" and self.pad_type(pad) == 7:
                 self.clear_adaptive(pad)
-            self.last_effect.pop(key, None)
+                self.last_effect.pop(key, None)
 
     def stop_all(self):
+        self.wheels.stop_all()
         for key in list(self.devices):
             self.command({"index": key, "action": "stop"})
 

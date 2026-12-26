@@ -24,6 +24,11 @@ const DEFAULTS = {
   gyroAim: false,
   adaptiveTriggers: false,
   controllerLED: true,
+  controllerSpeaker: false,
+  speakerVolume: .5,
+  wheelFeedback: false,
+  wheelStrength: .5,
+  wheelInvert: false,
   gyroSensitivity: 1,
   localPlayers: 1,
   lockOn: true,
@@ -54,6 +59,7 @@ export function loadOptions() {
   if (!GORE_CHOICES.includes(options.gore)) options.gore = DEFAULTS.gore;
   options.aimStrength = Math.min(1, Math.max(0, options.aimStrength));
   options.aimSensitivity = Math.min(2, Math.max(0.2, options.aimSensitivity));
+  for (const key of ['speakerVolume', 'wheelStrength']) options[key] = Math.min(1, Math.max(0, options[key]));
   options.rumbleIntensity = Math.min(1, Math.max(0, options.rumbleIntensity));
   options.calibrations = Object.fromEntries(Object.entries(saved.calibrations ?? {})
     .filter(([key]) => key.startsWith('[')).slice(0, 100).map(([key, value]) => [key, cleanCalibration(value)]));

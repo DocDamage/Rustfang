@@ -37,7 +37,10 @@ export function createLocalPlayer(owner, canvas, fighter, world) {
       } else rumble.stop();
       updateLook(look, input, fighter, world, dt);
     },
-    dispose() { owner.pad.locked = false; rumble.stop(); input.pad.device?.vibrationActuator?.reset?.(); },
+    dispose() {
+      owner.pad.locked = false; rumble.stop();
+      input.pad.device?.stopEffects?.(); input.pad.device?.vibrationActuator?.reset?.();
+    },
     flush: () => input.flush(),
     lost: () => input.pad.takeLost(),
     tick: () => input.beginTick(),

@@ -57,6 +57,8 @@ export function controllerRows(input, changed) {
       value: () => Array.from(pad.device?.axes ?? [], (v, i) => i + ':' + v.toFixed(2)).join(' ') || '—' },
     { label: 'Mapped sticks', live: true,
       value: () => [pad.left.x, pad.left.y, pad.right.x, pad.right.y].map((v) => v.toFixed(2)).join(' / ') },
+    { label: 'Native speaker', value: () => pad.device?.speaker ? 'Endpoint ready' : 'Not selected / unavailable' },
+    { label: 'Native force feedback', value: () => pad.device?.forceFeedback ? 'Haptic device found' : 'Unavailable' },
     { label: 'Mapping status', live: true, value: () => pad.mapped ? 'Ready' : 'Unmapped / disconnected',
       note: 'Configure raw axes/buttons with keyboard or mouse, then enable custom mapping.' },
     { label: 'Device-specific gameplay buttons',
