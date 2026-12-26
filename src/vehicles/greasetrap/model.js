@@ -12,10 +12,11 @@ import { SIDE_PARTS } from './sides.js';
 import { SIGN_PARTS } from './sign.js';
 import { TAIL_PARTS } from './tail.js';
 import { TORSO_PARTS } from './torso.js';
+import { ARMOR } from './samurai.js';
 
 export const MODEL = {
   colors: GREASETRAP_COLORS,
   decals: DECALS,
   parts: assemble([FACE_PARTS, SIDE_PARTS, HATCH_PARTS, ROOF_PARTS, SIGN_PARTS, TAIL_PARTS, KITCHEN_PARTS, LIMB_PARTS,
-    TORSO_PARTS, RUNNING_PARTS]),
+    TORSO_PARTS, RUNNING_PARTS, ARMOR]),
 };

@@ -7,6 +7,7 @@ import { FITTING_PARTS } from './fittings.js';
 import { lighten } from './lighten.js';
 import { BONE_PARTS, FOOT_PARTS } from './limbs.js';
 import { SAWTOOTH_COLORS } from './palette.js';
+import { ARMOR, SCABBARD } from './samurai.js';
 import { SAW_PARTS } from './saw.js';
 import { SIDECAR_PARTS } from './sidecar.js';
 import { STEERING_PARTS } from './steering.js';
@@ -31,5 +32,7 @@ export const MODEL = {
   parts: [
     ...assemble([STEERING_PARTS, BIKE_PARTS, ENGINE_PARTS, BIG_WHEELS, FOOT_PARTS], BIKE_LINE),
     ...assemble([SIDECAR_PARTS, FITTING_PARTS, SAW_PARTS, BONE_PARTS], SIDECAR_LINE),
+    ...assemble(ARMOR, BIKE_LINE),
+    ...assemble(SCABBARD, SIDECAR_LINE),
   ].map(lighten),
 };
