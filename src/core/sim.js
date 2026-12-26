@@ -15,6 +15,7 @@ import { createCrowd, watchPeople } from '../crowd/crowd.js';
 import { tickWater } from '../city/water.js';
 import { separate } from '../combat/crowd.js';
 import { createDummy, stepDummy } from '../combat/dummy.js';
+import { watchRivalries } from '../combat/rivalries.js';
 import { watchRage } from '../ultimates/rage.js';
 import { watchGasp } from '../combat/gasp.js';
 import { watchStyle } from '../combat/style.js';
@@ -60,6 +61,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
     calm: false,
   };
   watchShow(world);
+  watchRivalries(world);
   watchCharge(world);
   watchStyle(world);
   watchBout(world);

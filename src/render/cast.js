@@ -23,7 +23,7 @@ export function createCast({ scene, page }, world, skins) {
     }
     const mesh = yield* forge(look.model.parts, { ...look.model.colors, owner: id }, skins);
     yield;
-    views.set(id, createFighterView(f, world, mesh, look));
+    views.set(id, createFighterView(f, world, mesh, look, id));
   }
 
   function finish(id, f) {

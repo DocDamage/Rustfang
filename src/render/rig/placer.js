@@ -35,6 +35,7 @@ export function createPlacer(own, mesh, rig, lostWheels) {
   const wide = { ...rig.flip, bulge: rig.flip.bulge * 1.4 + 0.5, lift: rig.flip.lift + 0.6 };
   let parts = own;
   let kit = null;
+  let paths = [];
   let carHome = [];
   let botHome = [];
   let gearHome = [];
@@ -108,6 +109,13 @@ export function createPlacer(own, mesh, rig, lostWheels) {
       kit = next;
       parts = [...own, ...kit.pieces];
       if (parts.length > bones.length) throw new Error('More pieces than there are bones for');
+      // Adding a signature must not change the rotation or arc of a shared part mid-transformation.
+      let signs = 0;
+      paths = parts.map((part, i) => {
+        if (!part.sign) return i - signs;
+        signs++;
+        return i;
+      });
       habits.follow(parts);
       const up = (part) => (part.axle ? kit.rise : kit.lift);
       carHome = parts.map((part) => part.car && matrixOf({ ...part.car, p: part.car.p.map((v, k) => (
@@ -156,7 +164,7 @@ export function createPlacer(own, mesh, rig, lostWheels) {
             }
             if (gearHome[i] && gear > 0) openGear(i, spin, skeleton, gear);
           }
-          blendPart(local[i], carSide, botSide, t, i, i < own.length ? rig.flip : wide);
+          blendPart(local[i], carSide, botSide, t, paths[i], i < own.length ? rig.flip : wide);
           habits.move(local[i], i, t);
           if (size[i] !== 1) local[i].scale(pos.setScalar(size[i]));
         }

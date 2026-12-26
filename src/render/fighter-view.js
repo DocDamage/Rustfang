@@ -36,12 +36,12 @@ const FLAT = { colliders: createColliders() };
 const createFootTarget = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
 
 /** `mesh` is the finished machine and `look` its { model, style } from the roster. `first` is who is inside it. */
-export function createFighterView(first, world, mesh, { model, style }) {
+export function createFighterView(first, world, mesh, { model, style }, owner = first.def.id) {
   let f = first;
   const { parts } = model;
   const { rig } = style;
   const legs = legScale(rig);
-  const placer = createPlacer(parts, mesh, rig, MOUNTS[f.def.id].lostWheels);
+  const placer = createPlacer(parts, mesh, rig, MOUNTS[owner].lostWheels);
   const { jets, habits } = placer;
   const bones = createSkeleton();
   const base = new Matrix4(); // where the whole machine stands
