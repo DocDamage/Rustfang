@@ -1,8 +1,9 @@
 import { GILDED } from '../gilded.js';
-import { block, pad, ramp, piece } from '../layout-kit.js';
+import { block, pad, ramp } from '../layout-kit.js';
 import { addPiece, addSite, createWorldPlan, setCombatSites } from './plan.js';
-import { gildedLand, roadDistance } from './landscape.js';
-import { addBlock } from '../../physics/colliders.js';
+import { gildedLand } from './landscape.js';
+import { clearance, gardenWalks, highRise, infill, landmark, operaShell,
+  plazaResidence, windTower } from './gilded-city.js';
 
 const DISTRICTS=[
   {name:'Fountain Promenade',x:0,z:0},{name:'Central Skyline',x:-410,z:-410},
@@ -13,32 +14,45 @@ const DISTRICTS=[
 const roads=[
   {path:[[-850,-650],[-410,-650],[0,-650],[430,-650],[830,-650],[830,25],[830,690],
     [0,820],[-700,690],[-850,200],[-850,-650]],width:30},
-  {path:[[-850,0],[-530,0],[0,0],[660,25],[830,25]],width:24},
-  {path:[[0,-940],[0,-650],[0,0],[0,630],[0,820]],width:22},
-  {path:[[-410,-650],[-410,-410],[-530,235],[-700,690]],width:22},
-  {path:[[430,-650],[430,-560],[660,25],[830,690]],width:24},
-  {path:[[-850,-340],[-410,-340],[0,-340],[430,-340],[830,-340]],width:18},
-  {path:[[-850,390],[-530,390],[0,390],[510,390],[830,390]],width:20},
+  // The central square stays drivable. Boulevard traffic skirts its outer colonnades.
+  {path:[[-145,0],[-145,-105],[-105,-145],[0,-145],[105,-145],[145,-105],[145,0],
+    [145,105],[105,145],[0,145],[-105,145],[-145,105],[-145,0]],width:20},
+  {path:[[-850,0],[-530,0],[-145,0]],width:24},
+  {path:[[145,0],[405,0],[480,55],[505,153],[550,184],[765,184],[830,145]],width:24},
+  {path:[[0,-940],[0,-650],[0,-145]],width:22},
+  {path:[[0,145],[0,630],[0,820]],width:22},
+  {path:[[-410,-650],[-410,-563],[-457,-527],[-465,-410],[-465,-304],[-530,0],
+    [-645,92],[-674,235],[-674,390],[-700,690]],width:22},
+  {path:[[430,-650],[430,-448],[513,-340],[660,-160],[740,-135],[830,-135]],width:24},
+  {path:[[-850,-263],[-410,-263],[0,-310],[215,-365],[430,-340],[830,-340]],width:18},
+  {path:[[-850,390],[-530,390],[0,390],[260,390],[367,455],[680,455],[830,390]],width:20},
+  {path:[[-206,-940],[-206,613],[-148,711],[-148,792]],width:14},
+  {path:[[-614,-930],[-614,-47],[-530,0]],width:12},
+  {path:[[202,-935],[202,-364]],width:12},
+  {path:[[610,-933],[610,-220]],width:12},
+  {path:[[202,0],[202,785]],width:12},
+  {path:[[405,0],[405,128],[358,189],[260,390]],width:12},
+  {path:[[750,184],[750,481],[610,612],[610,724]],width:12},
+  {path:[[-850,-871],[830,-871]],width:12},
+  {path:[[-850,165],[-655,165]],width:12},
+  {path:[[-410,0],[-410,478],[-310,578],[0,578]],width:12},
+  {path:[[0,578],[610,578],[725,500]],width:12},
 ];
 function b(p,x,z,w,l,h,style='glass',y=0,r=0){return addPiece(p,block(x,z,w,l,h,style,r,y));}
-function towers(p,d,count=3) {
-  for(let i=-count;i<=count;i++){
+function towers(p,d,count=3){
+  for(const sign of [-1,1])for(let i=-count;i<=count;i++){
     if(!i)continue;
-    const x=d.x+i*54;
-    for(const s of [-1,1]){
-      const z=d.z+s*73,h=25+(Math.abs(i*13+s*7)%8)*11;
-      b(p,x,z,35,39,8,'stone');
-      b(p,x,z,24,28,h,'glass',8);
-      b(p,x,z,15,18,14,'glass',8+h);
-      addSite(p,x+21,z,'planter');
-    }
+    const x=d.x+i*55,z=d.z+sign*(i%2?88:77),h=35+(Math.abs(i*17+sign*7)%9)*9;
+    if(clearance(p,x,z)<25)continue;
+    highRise(p,x,z,37,41,h,Math.abs(i+sign*3)%5);addSite(p,x+21,z,'planter');
   }
 }
 function market(p,d){
   for(let i=-3;i<=3;i++)for(const s of [-1,1]){
     if(!i)continue;
-    b(p,d.x+i*37,d.z+s*55,27,34,8+(i%2+1)*3,'stone');
-    b(p,d.x+i*37,d.z+s*55,23,25,3,'timber',8+(i%2+1)*3);
+    const x=d.x+i*37,z=d.z+s*55,h=8+(i%2+1)*3;
+    b(p,x,z,27,34,h,'stone');b(p,x,z,23,25,3,'timber',h);
+    if(Math.abs(i)!==2)windTower(p,x,z,h+3);
   }
   for(const s of [-1,1])b(p,d.x+s*140,d.z,24,40,14,'stone');
 }
@@ -53,54 +67,23 @@ function mall(p,d){
 }
 function opera(p,d){
   for(const s of [-1,1]){
-    b(p,d.x+s*72,d.z-36,45,60,17,'stone',0,s*18);
-    b(p,d.x+s*72,d.z-36,33,45,12,'glass',17,s*18);
+    operaShell(p,d.x+s*72,d.z-36,s);
     addPiece(p,pad(d.x+s*32,d.z+54,24));
   }
   b(p,d.x,d.z-115,90,23,9,'stone');
-}
-function connectedCity(p,land){
-  // Mixed-use blocks along the city-wide avenues; varied setbacks keep separate driveable streets.
-  let n=0;
-  for(let z=-840;z<=840;z+=112)for(let x=-840;x<=840;x+=112){
-    if(DISTRICTS.some(d=>Math.hypot(x-d.x,z-d.z)<205)||roadDistance(x,z,roads)<43)continue;
-    if([[-25,-25],[-25,25],[25,-25],[25,25],[0,0]].some(([dx,dz])=>
-      land.waterAt(x+dx,z+dz)>-Infinity))continue;
-    const seed=Math.abs(Math.imul(x+812,z+907)),h=22+seed%75;
-    const w=30+seed%14,l=30+Math.floor(seed/17)%18,style=n++%3?'glass':'stone';
-    b(p,x,z,w+8,l+8,7,'stone');
-    b(p,x,z,w,l,h,style,7);
-    if(h>52)b(p,x,z,w*.7,l*.7,10+seed%12,'glass',7+h);
-    if(n%4===0){
-      b(p,x-35,z,14,26,9,'stone');
-      addSite(p,x+30,z,'planter');
-    }
-  }
 }
 export function gildedWorld(){
   const land=gildedLand(),p=createWorldPlan('Gilded Apocalypse','gilded','gilded',
     {minX:-1000,maxX:1000,minZ:-1000,maxZ:1000},land);
   p.districts=DISTRICTS;p.roads=roads;
-  GILDED.pieces.forEach(item=>addPiece(p,item));
+  for(const item of GILDED.pieces){
+    if(item.style==='glass'&&item.h>20)plazaResidence(p,item);
+    else addPiece(p,item);
+  }
   towers(p,DISTRICTS[1]);opera(p,DISTRICTS[2]);market(p,DISTRICTS[3]);mall(p,DISTRICTS[4]);
   towers(p,DISTRICTS[5]);towers(p,DISTRICTS[6],2);
-  connectedCity(p,land);
-  // Original tiered skyline landmark; physical setbacks at every level, no uncollidable fake skyscraper.
-  const cx=-410,cz=-410;
-  let y=0;
-  for(let i=0;i<10;i++){
-    const width=62-i*5,height=32-i*1.8;
-    b(p,cx,cz,width,width,height,i?'glass':'stone',y);y+=height;
-  }
-  b(p,cx,cz,4,4,38,'glass',y);
-  // Palm-lined boulevards, individually solid trunks.
-  for(const d of DISTRICTS)for(let i=0;i<16;i++){
-    const a=i*Math.PI/8,x=d.x+Math.sin(a)*160,z=d.z+Math.cos(a)*160;
-    if(land.waterAt(x,z)>-Infinity||roadDistance(x,z,roads)<17)continue;
-    const y=land.heightAt(x,z);p.trees.push({x,z,y,h:12+i%3,w:4,kind:'palm'});
-    addBlock(p.colliders,{x,z,y0:y,y1:y+10,hx:.42,hz:.42});
-    addSite(p,x+5,z,'planter');
-  }
+  landmark(p,-410,-410);
+  infill(p);gardenWalks(p);
   for(const d of DISTRICTS)for(let i=0;i<12;i++){
     const a=i*Math.PI/6;addSite(p,d.x+Math.sin(a)*102,d.z+Math.cos(a)*102,i%3?'lamp':'bench');
   }

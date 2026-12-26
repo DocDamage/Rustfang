@@ -1,5 +1,9 @@
+import { trinityTower } from './trinity.js';
+import { unitedTower } from './united-tower.js';
 import { TILE } from '../arena/arena-atlas.js';
 export function crownMesh(q,s){
+  if(s.crown.style==='gothic')return trinityTower(q,s);
+  if(s.crown.style==='united')return unitedTower(q,s);
   const {bottom,top,kind}=s.crown,lo=s.base,hi=s.roof;
   const stone=0xdad5c5,trim=0xf0e9d8,dark=0x40494d;
   const hex=kind==='brick'?0x98604b:kind==='stone'||kind==='gothic-belfry'?0x999183:

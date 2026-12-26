@@ -1,5 +1,7 @@
 # Rustfang — playable World Tour and secret-boss arenas
 
+[World Tour render gallery](world-tour/README.md) · [New Haven landmark sources](ELM-LANDMARKS.md)
+
 ## Continuous maps
 
 These maps replace the prior small World Tour districts in the normal stage
@@ -51,10 +53,17 @@ an exact real-world GIS replica.
   vegetation and road markings. Render geometry is released outside reach.
 - `assets/stages/elm-city/`: compressed geographic tiles and source credit.
 
-The wider stages retain the original game's inked visual system. City-sized
-buildings are exterior solid volumes; individual interiors, authentic
-facades, traffic, street furniture fidelity, multilayer bridge underpasses,
-city destruction/sinking and dynamic crowds are not implemented.
+The three maps have distinct skies, mist and ground shading. The original regions
+use terrain-following roads with lane markings, shoulders and animated water.
+Timberfall has 13,572 firs, three steel crossings, 65 collidable gables and detailed
+shorelines and industrial yards. Gilded Apocalypse has stepped towers, an opera
+complex, wind towers, paved courts, palms and lakeside promenades.
+
+The Green has a traced path network and the WWI memorial. Phelps Gate is open
+through the college block. Enter United Church and Beinecke in vehicle form.
+Transform inside to use the gallery stairs. Most other buildings remain solid.
+Citywide measured facades, private interiors, traffic, crowds, city destruction
+and complete bridge underpasses remain outside this implementation.
 Match and practice gameplay are supported; the campaign is unchanged.
 The browser loads the New Haven data once at startup. If source loading
 fails the map is omitted rather than replaced by invented geography.
@@ -71,6 +80,13 @@ From the repository root:
 ```sh
 node tools/check.mjs
 node tools/test-elm-city.mjs
+node tools/test-elm-detail.mjs
+node tools/test-elm-landmarks.mjs
+node tools/test-elm-beinecke.mjs
+node tools/test-elm-sanctuary.mjs
+node tools/test-elm-entries.mjs
+node tools/test-timber-detail.mjs
+node tools/test-gilded.mjs
 node tools/test-world-tour.mjs
 node tools/test-arena.mjs
 node tools/test-city.mjs
@@ -88,6 +104,6 @@ select each map in Practice and standard Match for visual acceptance.
 
 The follow-up [architecture refinement](ELM-CITY-ARCHITECTURE.md) records
 building-specific roof statistics and facade identities, several historic
-landmark treatments, an original public exhibition-hall interpretation,
+landmark treatments, two public interiors based on published plans,
 bridge superstructures, mapped street markings, validation and remaining
 accuracy/visual-testing limits.

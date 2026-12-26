@@ -39,26 +39,35 @@ export function facade(q,a,b,lo,hi,s,detail,normal=1){
   const ordinaryFloors=Number(s.arch?.tags?.['building:levels'])||Math.round((hi-lo)/story);
   const floors=sacred?Math.max(1,Math.min(2,ordinaryFloors)):Math.max(1,Math.min(42,ordinaryFloors));
   const bays=Math.max(1,Math.round(length/(sacred?4.8:bay)));
-  if(!detail){panel(0,1,lo,hi,wall,0,TILE.panel);panel(0,1,hi-.27,hi,trim,.04);return;}
+  if(!detail){
+    panel(0,1,lo,hi,wall);
+    if(length>2.3)for(let j=0;j<floors;j++){
+      const bottom=lo+(hi-lo)*j/floors,step=(hi-lo)/floors;
+      panel(.046,.954,bottom+step*.27,bottom+step*.79,glass,.08);
+    }
+    for(let i=1;i<bays;i++)panel((i-.095)/bays,(i+.095)/bays,lo,hi,wall,.14);
+    panel(0,1,hi-.27,hi,trim,.19);return;
+  }
   for(let j=0;j<floors;j++){
     const low=lo+(hi-lo)*j/floors,high=lo+(hi-lo)*(j+1)/floors;
     for(let i=0;i<bays;i++){
       const u=i/bays,v=(i+1)/bays,w=v-u;
-      panel(u,v,low,high,wall,0,TILE.panel);
+      panel(u,v,low,high,wall);
       if(length*w<1.35||high-low<1.7)continue;
       if(family==='marble'){
         panel(u+w*.075,v-w*.075,low+.14,high-.14,trim,.06);
         panel(u+w*.13,v-w*.13,low+.28,high-.28,0xd9bd84,.08);
         panel(u+w*.19,v-w*.19,low+.4,high-.4,0xe4cc9a,.09,TILE.panel);continue;
       }
+      const pane=[glass,glass,0x454e5c,0x52616b,0x3e5362][(j*39+i*19+s.id)%5]??glass;
       const sill=low+(j===0?.5:.7),lintel=high-.38;
       const a0=u+w*.16,b0=v-w*.16;
       if(isGothic||stone&&j===0){
         arch(a0,b0,sill,lintel,trim,.045,isGothic);
-        arch(a0+w*.055,b0-w*.055,sill+.12,lintel-.14,glass,.07,isGothic);
+        arch(a0+w*.055,b0-w*.055,sill+.12,lintel-.14,pane,.07,isGothic);
       }else{
         panel(a0,b0,sill,lintel,trim,.04);
-        panel(a0+w*.055,b0-w*.055,sill+.12,lintel-.14,glass,.065);
+        panel(a0+w*.055,b0-w*.055,sill+.12,lintel-.14,pane,.065);
       }
       panel(u+w*.48,u+w*.52,sill+.13,lintel-.29,trim,.09);
       if(!isGothic)panel(a0+w*.06,b0-w*.06,(sill+lintel)*.5,(sill+lintel)*.5+.08,trim,.09);

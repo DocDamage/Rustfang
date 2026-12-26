@@ -18,7 +18,7 @@ export function indexPhotoRoofs(areas,structures){
   const lookup=new Map(areas.map(a=>[a.key,a]));
   for(const a of areas)a.roofs=[];
   for(const s of structures){
-    if(s.crown||s.hall||s.church)continue;
+    if(s.crown||s.carillon||s.taft||s.hall||s.church||s.id===1191443)continue;
     for(const [i,rings] of s.polygons.entries()){
       const outer=rings[0],xs=outer.map(p=>p[0]),zs=outer.map(p=>p[1]);
       const x0=Math.floor((Math.min(...xs)+3400)/800),x1=Math.floor((Math.max(...xs)+3400)/800);

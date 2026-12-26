@@ -75,7 +75,12 @@ vec2 inkShadow(vec3 wander) {
 
 bool inkIndoors(vec3 p) {
   for (int i = 0; i < 4; i++) {
-    if (all(greaterThan(p, inkRoomLow[i].xyz)) && all(lessThan(p, inkRoomHigh[i].xyz))) return true;
+    vec4 lo=inkRoomLow[i],hi=inkRoomHigh[i];
+    if (p.y<=lo.y || p.y>=hi.y) continue;
+    vec2 halfSize=(hi.xz-lo.xz)*.5;
+    vec2 offset=p.xz-(lo.xz+halfSize);
+    if (hi.w!=0. || lo.w!=0.) offset=mat2(hi.w,lo.w,-lo.w,hi.w)*offset;
+    if (all(lessThan(abs(offset),halfSize))) return true;
   }
   return false;
 }

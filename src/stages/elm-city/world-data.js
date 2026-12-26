@@ -1,4 +1,6 @@
+import { collegeStreet } from './college-street.js';
 // Loads authoritative New Haven layers once, then supplies fresh simulation plans without network fetches.
+import { mapGreen } from './green.js';
 import { decodeTerrain, loadElmFile, loadElmBytes, openElmCity, terrainHeight } from './load.js';
 import { addFootprint, addSite, createWorldPlan, setCombatSites } from '../world/plan.js';
 import { addBlock } from '../../physics/colliders.js';
@@ -82,13 +84,16 @@ export function elmWorld(){
   p.geo=data;
   for(const {tile} of data.tiles)for(const b of tile.buildings){
     if(b[0]===BEINECKE_ID)addPublicHall(p,b);
-    else if(b[0]===UNITED_ID)addUnitedChurch(p,b);else addFootprint(p,b);
+    else if(b[0]===UNITED_ID)addUnitedChurch(p,b);else if(!collegeStreet(p,b))addFootprint(p,b);
   }
   annotateElm(p,data.architecture,data.osm);
   addChurchCrowns(p);
   bridgeStructures(p);
   elmStreets(p);
+  mapGreen(p);
   for(const [x,z,h] of data.canopy){
+    // One lidar canopy return is the WWI memorial itself.
+    if(p.green&&Math.hypot(x-p.green.x,z-p.green.z)<5.5)continue;
     const y=sourceHeight(x,z);
     if(y<.1||bridgeAt(data.bridges,x,z))continue;
     p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf'});

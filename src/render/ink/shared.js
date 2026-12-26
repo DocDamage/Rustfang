@@ -43,8 +43,8 @@ export function lightRooms(boxes) {
   for (let i = 0; i < ROOMS; i++) {
     const b = boxes[i];
     if (b) {
-      SHARED.inkRoomLow.value[i].set(b.x0, b.y0, b.z0, 0);
-      SHARED.inkRoomHigh.value[i].set(b.x1, b.y1, b.z1, 0);
+      SHARED.inkRoomLow.value[i].set(b.x0, b.y0, b.z0, b.yaw ? Math.sin(b.yaw) : 0);
+      SHARED.inkRoomHigh.value[i].set(b.x1, b.y1, b.z1, b.yaw ? Math.cos(b.yaw) : 0);
     } else {
       SHARED.inkRoomLow.value[i].set(0, 0, 0, 0);
       SHARED.inkRoomHigh.value[i].set(0, -999, 0, 0);

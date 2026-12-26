@@ -52,6 +52,8 @@ function resolveCircle(b, s, ox, oz) {
   const across = acrossOf(s, b.x + ox, b.z + oz);
   const along = alongOf(s, b.x + ox, b.z + oz);
   if (Math.abs(across) > s.hx + b.radius || Math.abs(along) > s.hz + b.radius) return;
+  // The front axle spans several short treads. Test a stair at the same footprint as footingAt.
+  if(s.stairTread&&b.axle>0&&!covers(s,b.x,b.z,b.radius*.45))return;
   // A long car's nose reaches up a slope before its centre does, so ramps are judged at the centre.
   const top = s.rise ? surfaceY(s, b.x, b.z) : s.maxY;
   if (top <= b.y + b.step || s.minY >= b.y + b.height) return;

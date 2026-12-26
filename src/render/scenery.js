@@ -11,7 +11,7 @@ import { createPerchView } from './perch-view.js';
 import { createSkyline } from './skyline.js';
 import { createWeather } from './weather.js';
 import { createWorldView } from './world/world-view.js';
-import { LOOK } from '../config/look.js';
+import { setWorldSky } from './world/horizon.js';
 
 function createCity(place, skins, world) {
   const atlas = createCityAtlas();
@@ -51,8 +51,7 @@ export function createScenery(scene, world, skins, onFurniture, viewOf) {
     /** Draws the world's current place, reusing whatever is already built. */
     show() {
       const { place } = world;
-      if(scene.fog){scene.fog.near=place.kind==='world'?190:LOOK.fogNear;
-        scene.fog.far=place.kind==='world'?650:LOOK.fogFar;}
+      setWorldSky(scene,place.kind==='world'?place.stage.theme:undefined);
       if (!views.has(place.kind)) views.set(place.kind, KINDS[place.kind](place, skins, world));
       const next = views.get(place.kind);
       if (next.furniture) onFurniture(next.furniture);

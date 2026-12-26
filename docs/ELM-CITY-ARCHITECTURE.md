@@ -4,7 +4,7 @@
 
 The previous footprint/extrusion system now uses the same source geometry
 with 17,721 building-specific roof-statistics records, 358 matched OSM
-building identities, 7,719 runtime collision roof profiles, and eleven
+building identities, 7,720 runtime collision roof profiles, and eleven
 original architectural facade families. Source data is preserved in
 `assets/stages/elm-city/architecture.json.gz` with a checksum manifest.
 The scale and locations stay tied to the geographic data. For low-rise
@@ -16,19 +16,18 @@ Named focus includes Center Church, United Church, Trinity Church, Beinecke,
 Harkness Tower, Phelps Hall, Woolsey Hall, City Hall, Union Station, the
 New Haven Free Public Library and Shubert. Several CT footprint polygons
 merge adjacent structures; in those cases the style is applied to the
-merged parent. The three Green churches use lidar-derived upper returns
-to locate and size visible tower heights, with original tier shapes.
+merged parent. The Green church towers use CT surface data and
+historic records. United Church takes its height from the measured HABS elevation.
 Harkness incorporates its documented 216-foot height and mapped outline.
 The facade grammar is an authored game treatment, **not a photogrammetric
 facade survey or a one-for-one reconstruction of every window**.
 
-Beinecke's public exhibition hall is a navigable original interpretation
-of the documented marble enclosure and central glass book tower. Native
-collision walls, an open gameplay portal, roof collision, book tower and
-display cases replace the former solid volume. The portal and furniture
-positions are game design, not a surveyed real building access plan.
-Other buildings remain exterior solid geometry; do not describe them as
-having completed interiors.
+Beinecke's public exhibition hall uses [SOM drawings and photographs](ELM-LANDMARKS.md)
+to register the recessed entry, four corner piers, upper marble grid, two
+staircases, six-tier stack tower, balcony and perimeter displays. The historical
+public exhibition layout is an interpretation. It excludes below-grade rooms
+and current furniture inventories. Public interiors are limited to the
+Beinecke exhibition hall and the United Church sanctuary.
 
 Grand Avenue and Tomlinson bridge works now have distinct steel through
 trusses, measured-outline deck sections, rail collision and, for Tomlinson,
@@ -74,6 +73,8 @@ node tools/check.mjs
 node tools/test-elm-city.mjs
 node tools/test-world-tour.mjs
 node tools/test-elm-detail.mjs
+node tools/test-elm-sanctuary.mjs
+node tools/test-elm-beinecke.mjs
 node tools/test-arena.mjs
 node tools/test-match.mjs
 ```
@@ -132,7 +133,7 @@ solid collision footprint is retained. The portico is not a walkable interior.
 Native tests verify all 63 photo hashes, projected bounds, roof clipping and
 front-edge identification. Exact facade coverage and interior survey coverage
 remain incomplete. Do not treat the remaining generic architectural grammar
-or the original Beinecke hall interpretation as an accurate physical replica.
+or the two public interior interpretations as exact present-day replicas.
 
 ### United Church historic sanctuary
 
@@ -144,13 +145,15 @@ coffered ceiling. Exterior columns, front pediment and a gable roof use
 the historic drawings. The 41 ft 5 in wall elevation is used as a source
 dimension; layout is registered to the modern footprint. Individual details,
 pew sizes, opening tolerances and the curved ceiling are modeled approximations.
-Upper galleries do not yet have a verified accessible staircase network.
-The sanctuary is a historical reconstruction, not a claim about the
-current private rooms or contemporary furnishings.
+The two vestibule stairways now connect to the galleries. The sanctuary
+is a historical interpretation of the public assembly space. Current private
+rooms and contemporary furnishings remain unverified.
 
-The native regression tests check the collision opening, furniture count,
-actual geometry and source hashes. The new full-game Chromium launch timed
-out during graphics initialization; it has not been accepted visually.
+The [landmark source notes](ELM-LANDMARKS.md) link the plan, sections, elevations
+and a 2019 photograph. The dedicated test checks both stair routes, aisle and
+pulpit approaches, and the doorway in collision and rendered geometry.
+The front facade and sanctuary were reviewed in the stage renderer with
+shadows off. This review covers the building and does not constitute a full match.
 
 ### Tower and visual review refinement
 
@@ -158,7 +161,8 @@ Offline CPU renders of the runtime geometry with the orthophoto exposed
 incorrectly continuous tapering on the Green church towers. Center and
 United now use distinct stepped square and octagonal tiers with clock
 faces, belfry openings, cornices and tapered spires; Trinity uses a masonry
-shaft and Gothic belfry. Their lidar-derived top heights are retained.
+shaft and Gothic belfry. United Church now uses the drawn 140 ft 2 in height
+and a square lower belfry beneath the octagonal clock and lantern tiers.
 The review export now includes the actual photographic terrain and roof UVs
 with the same tile files used at runtime. The Blender review is not the
 full game shader and is not a substitute for a GPU playthrough.

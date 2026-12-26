@@ -67,8 +67,10 @@ assert.ok(castSegment(set,churchEntry[0]+dx,cy,churchEntry[1]+dz,
   churchEntry[0]-dx,cy,churchEntry[1]-dz)>=1,'United Church central entry unobstructed');
 const hall=p.structures.find(s=>s.hall);
 assert.ok(hall);assert.ok(hall.hall.furniture.length>=1);
-const e=hall.hall.entry,y=hall.hall.floor+2;
-assert.ok(castSegment(set,e.x,y,e.z,e.x,y+2,e.z)>=1,'gameplay opening unobstructed');
+const e=hall.hall.entry,y=hall.hall.floor+2,axis=hall.hall.frame.yaw;
+const ex=Math.sin(axis)*2,ez=Math.cos(axis)*2;
+assert.equal(castSegment(set,e.x+ex,y,e.z+ez,e.x-ex,y,e.z-ez),1,'plaza entrance unobstructed');
+assert.ok(castSegment(set,e.x,y,e.z,e.x,y+2,e.z)<1,'mezzanine overhang above the lobby');
 const geoOk=g=>{assert.ok(g.attributes.position.count>0);assert.ok(g.attributes.position.array.every(Number.isFinite));
   assert.ok(g.attributes.normal.array.every(Number.isFinite));return g;};
 for(const b of p.bridgeWorks)geoOk(bridgeMesh(b));

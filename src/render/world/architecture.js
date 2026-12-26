@@ -1,3 +1,7 @@
+import { campus,financialCenter } from './green-fronts.js';
+import { taftWall,phelpsGate } from './college-street.js';
+import { harkness } from './harkness.js';
+import { trinityWall } from './trinity.js';
 // Original inked architectural treatment over measured footprint rings; no fabricated footprint positions.
 import { ShapeUtils, Vector2 } from 'three';
 import { TILE } from '../arena/arena-atlas.js';
@@ -44,6 +48,19 @@ export function buildingMesh(structures,detail=true){
   const q=createMeshBuilder();
   for(const s of structures){
     const p=styleOf(s);
+    if(s.gate)phelpsGate(q,s);
+    if(s.taft){
+      for(const [rings,lo,hi,base] of [[s.polygons[0],s.base,s.taft.podium,true],
+        [s.taft.wing,s.taft.podium,s.roof,false]]){
+        roof(q,rings,hi,p[3]);
+        for(const ring of rings){
+          const area=ring.slice(1).reduce((v,b,i)=>v+ring[i][0]*b[1]-b[0]*ring[i][1],0);
+          for(let i=1;i<ring.length;i++)taftWall(q,ring[i-1],ring[i],lo,hi,area>0?1:-1,base);
+        }
+      }
+      continue;
+    }
+    if(s.carillon){harkness(q,s);continue;}
     if(s.crown){crownMesh(q,s);continue;}
     if(s.church){
       unitedChurchMesh(q,s,detail);
@@ -52,7 +69,7 @@ export function buildingMesh(structures,detail=true){
       }
       continue;
     }
-    if(s.hall){hallMesh(q,s);for(const rings of s.polygons)roof(q,rings,s.roof,p[3]);continue;}
+    if(s.hall){hallMesh(q,s,detail);for(const rings of s.polygons)roof(q,rings,s.roof,p[3]);continue;}
     for(const [index,rings] of s.polygons.entries()){
       const profile=s.shapes[index]?.roofProfile;
       roof(q,rings,s.roof,p[3],profile);
@@ -61,8 +78,12 @@ export function buildingMesh(structures,detail=true){
         const normal=(area>0?1:-1)*(ring===rings[0]?1:-1);
         for(let i=1;i<ring.length;i++){
           const a=ring[i-1],b=ring[i],hi=profile?.eave??s.roof;
+          if(s.gate&&(a===s.gate.A||a===s.gate.C))continue;
+          if(s.gate){campus(q,a,b,s.base,hi,normal,detail);continue;}
+          if(s.id===1215373){financialCenter(q,a,b,s.base,hi,normal,detail);continue;}
           if(isCenterFront(s,a,b)){centerChurchFront(q,a,b,s.base,hi,profile);continue;}
-          facade(q,a,b,s.base,hi,s,detail,normal);
+          if(s.id===1191443)trinityWall(q,a,b,s,hi,normal,detail);
+          else facade(q,a,b,s.base,hi,s,detail,normal);
           if(profile){
             const points=[a,b],u=a[0]*profile.nx+a[1]*profile.nz,v=b[0]*profile.nx+b[1]*profile.nz;
             if((u-profile.mid)*(v-profile.mid)<0){
@@ -71,8 +92,11 @@ export function buildingMesh(structures,detail=true){
             }
             for(let k=1;k<points.length;k++){
               const A=points[k-1],B=points[k];
-              q.quad([[A[0],hi,A[1]],[B[0],hi,B[1]],
-                [B[0],roofHeight(profile,...B),B[1]],[A[0],roofHeight(profile,...A),A[1]]],p[0],{uv:TILE.panel});
+              const ya=roofHeight(profile,...A),yb=roofHeight(profile,...B);
+              if(Math.max(ya,yb)<=hi+.001)continue;
+              const v=[[A[0],hi,A[1]],[B[0],hi,B[1]],[B[0],yb,B[1]],[A[0],ya,A[1]]];
+              if(ya<=hi+.001)v.push(v.shift());
+              q.quad(v,s.id===1191443?0x936442:p[0]);
             }
           }
         }

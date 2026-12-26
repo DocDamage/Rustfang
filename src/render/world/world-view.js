@@ -1,3 +1,5 @@
+import { indoorLight } from './exhibition-light.js';
+import { memorialMesh } from './green.js';
 // Bounded streaming of terrain and architecture. Geometry is built only near the camera and freed on departure.
 import { DoubleSide, Group, Mesh, MeshLambertMaterial } from 'three';
 import { createArenaAtlas } from '../arena/arena-atlas.js';
@@ -8,7 +10,9 @@ import { buildingMesh } from './architecture.js';
 import { terrainTile } from './terrain.js';
 import { attachOrthophoto, indexPhotoRoofs } from './orthophoto.js';
 import { bridgeMesh } from './bridge-works.js';
-import { mappedMarkMesh, roadMarkMesh, treeMesh } from './dressing.js';
+import { timberTrees,timberDetail,timberPiece } from './timber-view.js';
+import { gildedDetail,gildedPiece,gildedTrees } from './gilded-view.js';
+import { mappedMarkMesh, treeMesh } from './dressing.js';
 
 const CHUNK=200,REACH=650;
 const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
@@ -26,8 +30,8 @@ function free(root,shared){
 export function createWorldView(place,skins,world){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
-  const content=new Group();root.add(content,zones.root);
-  let plan=null,areas=[],groups=new Map(),resident=new Map(),mark=null;
+  const rooms=[],content=new Group();root.add(content,zones.root);
+  let plan=null,areas=[],groups=new Map(),resident=new Map();
   function groupAt(x,z){
     const k=chunkKey(x,z);
     if(!groups.has(k))groups.set(k,{key:k,x:Math.floor(x/CHUNK)*CHUNK,z:Math.floor(z/CHUNK)*CHUNK,
@@ -35,13 +39,19 @@ export function createWorldView(place,skins,world){
     return groups.get(k);
   }
   function makeGroup(group,detail){
-    const g=new Group();
+    const g=new Group(),theme=plan.stage.theme;
+    const trees=theme==='timber'?timberTrees:theme==='gilded'?gildedTrees:treeMesh;
+    const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:drawPiece;
+    const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
+    const geo=extra?.(group,plan,detail);
+    if(geo)g.add(new Mesh(geo,solid));
+    if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
     if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
-    if(group.trees.length)g.add(new Mesh(treeMesh(group.trees,detail),solid));
+    if(group.trees.length)g.add(new Mesh(trees(group.trees,detail),solid));
     for(const part of group.parts){
-      const geo=drawPiece(part);if(geo)g.add(new Mesh(geo,solid));
+      const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
     }
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     return g;
@@ -49,8 +59,10 @@ export function createWorldView(place,skins,world){
   function show(next){
     if(plan===next)return;
     for(const item of resident.values())free(item.mesh,solid);
-    resident.clear();if(mark){free(mark,solid);mark=null;}content.clear();groups.clear();areas=[];plan=next;
+    resident.clear();content.clear();groups.clear();areas=[];plan=next;
+    rooms.length=0;
     for(const s of plan.structures){
+      if(s.hall||s.church)rooms.push(indoorLight(s));
       const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
     }
     for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
@@ -58,6 +70,7 @@ export function createWorldView(place,skins,world){
     for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
     for(const m of plan.streetMarks??[])groupAt(m.x,m.z).marks.push(m);
     if(plan.geo){
+      if(plan.green)groupAt(plan.green.x,plan.green.z).memorial=plan.green;
       const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));
       for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
         x:-3400+meta.x*800,z:-2700+meta.z*800,w:meta.width,l:meta.height,cover:{meta,bytes},
@@ -65,11 +78,13 @@ export function createWorldView(place,skins,world){
       if(photos.size)indexPhotoRoofs(areas,plan.structures);
     }else{
       const b=plan.colliders.bounds;
+      for(const w of plan.timberWorks??[])groupAt(w.x,w.z);
+      for(const {x,z,rx,rz} of plan.colliders.land.lakes??[]){
+        for(let u=x-rx-12;u<x+rx+12+CHUNK;u+=CHUNK)
+          for(let v=z-rz-12;v<z+rz+12+CHUNK;v+=CHUNK)groupAt(u,v);
+      }
       for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
         areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
-    }
-    if(plan.roads.length&&!plan.geo?.ortho){
-      mark=new Mesh(roadMarkMesh(plan.roads,plan.colliders.land),solid);content.add(mark);
     }
     zones.show(plan.zones);
     update({x:plan.spawn.x,z:plan.spawn.z},[],0,0,-1,true);
@@ -93,5 +108,5 @@ export function createWorldView(place,skins,world){
       content.add(mesh);resident.set(key,{mesh,detail:item.detail});
     }
   }
-  return {root,show,update};
+  return {root,show,update,rooms};
 }
