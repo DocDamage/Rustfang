@@ -1,5 +1,10 @@
 ## I. Integrate existing procedural cues and local media
 
+> **Mandatory update:** Apply [complete voice coverage (L)](07-complete-voice-coverage.md) and
+> [RTX 3060 offline profile (M)](08-rtx3060-local-production.md). Those sections override
+> narrower scope, blanket pack exclusions, hard-coded models and weaker release checks below.
+
+
 **src/audio/voice-remaster.js**. Use URL allowlist, immutable OGG files, no arbitrary URL requests.
 Small bounds for recipe overrides; never decode whole podcasts into RAM. Map private local media
 URLs only if exact path is approved. Missing/corrupt assets use existing originals, warn in dev.

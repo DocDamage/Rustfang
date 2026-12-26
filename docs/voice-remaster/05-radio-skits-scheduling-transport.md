@@ -1,5 +1,9 @@
 ### Multi-speaker radio skits / long-form synthetic remaster assembly
 
+> Apply the mandatory [complete coverage gate (L)](07-complete-voice-coverage.md) and
+> [RTX 3060 offline production profile (M)](08-rtx3060-local-production.md) as well.
+
+
 For long format split on approved phrase boundaries, render every dry segment separately, then
 reassemble exactly original timing (or newly authored timings for ad dialogue).
 Example original two-character ad script, record as separate approved jobs:

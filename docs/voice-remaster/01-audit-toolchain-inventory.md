@@ -1,6 +1,11 @@
 # RUSTFANG — Voice Remaster & Fictional Radio Production
 ## Repository-audited IDE implementation plan
 
+
+> **Mandatory update:** Apply [complete voice coverage (L)](07-complete-voice-coverage.md) and
+> [RTX 3060 offline profile (M)](08-rtx3060-local-production.md). Those sections override
+> narrower scope, blanket pack exclusions, hard-coded models and weaker release checks below.
+
 **Repo:** https://github.com/DocDamage/Rustfang  
 **Branch:** main • **Audited HEAD:** 1635653a2844f4ca3a3e9f01a78d479fef5f1046  
 **Date:** December 25, 2026, US Eastern. Read-only audit. No repository modification performed.

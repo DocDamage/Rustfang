@@ -1,5 +1,10 @@
 ## K. Tests, release gates, and execution order
 
+> **Mandatory update:** Apply [complete voice coverage (L)](07-complete-voice-coverage.md) and
+> [RTX 3060 offline profile (M)](08-rtx3060-local-production.md). Those sections override
+> narrower scope, blanket pack exclusions, hard-coded models and weaker release checks below.
+
+
 **tools/test-voice-runtime.mjs** — Node tests use dependency-injected mock data, not fake release audio.
 ~~~javascript
 import assert from 'node:assert/strict';

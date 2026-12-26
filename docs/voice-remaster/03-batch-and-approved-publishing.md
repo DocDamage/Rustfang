@@ -1,5 +1,10 @@
 ## G. Job manifest, approval boundary and conversion batch
 
+> **Mandatory update:** Apply [complete voice coverage (L)](07-complete-voice-coverage.md) and
+> [RTX 3060 offline profile (M)](08-rtx3060-local-production.md). Those sections override
+> narrower scope, blanket pack exclusions, hard-coded models and weaker release checks below.
+
+
 Private .voice-work/jobs.json is an array. Every job requires id, kind (speech/nonverbal),
 route (qwen/hvc/chatter/performance), provenance, permission ("commercial-approved"), evidence
 (relative local permission/license record) and evidence_sha256, delivery ("recipe", "media", or "radio"), logical

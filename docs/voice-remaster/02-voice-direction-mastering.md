@@ -1,5 +1,9 @@
 ## E. Character and station direction
 
+> Apply the mandatory [complete coverage gate (L)](07-complete-voice-coverage.md) and
+> [RTX 3060 offline production profile (M)](08-rtx3060-local-production.md) as well.
+
+
 Current six voice personas (proposed, not an existing voice catalog): Hellblock grounded street
 brawler; Sawtooth fast sharp wiry; Pallbearer low slow restrained; Gallows weathered sturdy and dry;
 Guttermaw abrupt guttural but intelligible; Grease Trap big expressive furnace-gruff personality.
