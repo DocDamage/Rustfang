@@ -13,3 +13,6 @@ desktop/steam/build/
 
 # Local Steam development identity (never ship).
 steam_appid.txt
+
+# Private voice production models, reviews, candidate takes and receipts.
+.voice-work/

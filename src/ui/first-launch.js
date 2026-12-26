@@ -4,9 +4,21 @@ import { createPadReader } from '../core/input/pad.js';
 import { recall, remember } from '../core/storage.js';
 import { fill, make } from './dom.js';
 
+import { boothLines } from '../audio/voice-lines.js';
+import { clipPlayer, loadRemaster, remasterReady, speechClip } from '../audio/remaster.js';
+import { LESSONS } from './training.js';
+
 const KEY = 'rustfang.admission.v1';
+const booth = new Map(boothLines(LESSONS).map(({ id, text }) => [text, id]));
+const recording = clipPlayer();
+
+export function stopBoothVoice() {
+  recording.stop();
+  globalThis.speechSynthesis?.cancel();
+}
 
 export async function firstLaunch() {
+  loadRemaster();
   if (recall(KEY) === true) return false;
   const options = loadOptions();
   const pad = createPadReader();
@@ -72,11 +84,16 @@ export async function firstLaunch() {
 }
 
 export function speak(options, text) {
+  stopBoothVoice();
+  const volume = options.volume * options.voiceVolume;
+  if (!volume) return;
+  const clip = speechClip(booth.get(text));
+  if (clip) return recording.play(clip, volume);
+  if (remasterReady()) return;
   const engine = globalThis.speechSynthesis;
   if (!engine || !globalThis.SpeechSynthesisUtterance) return;
   const voice = engine.getVoices().find((v) => v.localService && v.lang.startsWith('en'));
-  engine.cancel();
-  if (!voice || !options.voiceVolume || !options.volume) return;
+  if (!voice) return;
   const line = new SpeechSynthesisUtterance(text);
   Object.assign(line, { voice, pitch: 0.76, rate: 1.07, volume: options.voiceVolume * options.volume });
   engine.speak(line);

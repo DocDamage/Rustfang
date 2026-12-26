@@ -126,6 +126,6 @@ export function boothPages(act, nav, level, back) {
       make('p', '', 'Ticket booth • Mister Till'),
       make('p', '', 'Stunts • The Rustfang roster'),
       make('p', '', 'Rendering • Three.js r170, MIT license'),
-      make('p', '', 'Voice • Your device’s local speech engine')), rows: [back] }),
+      make('p', '', 'Voice • Recorded locally for Rustfang')), rows: [back] }),
   };
 }

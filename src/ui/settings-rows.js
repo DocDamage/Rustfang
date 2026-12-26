@@ -31,7 +31,7 @@ const chapters = {
     fov: 'Field of view' },
   Audio: { volume: 'Master', musicVolume: 'Music', album: 'Soundtrack', track: 'Track',
     station: 'Radio', radioVolume: 'Radio level', radioHosts: 'DJ & sponsors',
-    effectVolume: 'Effects', voiceVolume: 'Mister Till' },
+    effectVolume: 'Effects', voiceVolume: 'Speech' },
   Gore: { gore: 'Gore' },
   Comfort: { reducedMotion: 'Reduce motion',
     impactFX: 'Impact effects', comicWords: 'Comic words', comicPanels: 'Finisher panels',
@@ -85,7 +85,7 @@ export function settingsPages(input, act, nav, level) {
         : key === 'station' ? 'Hold the radio key to tune during play. Off restores the score.'
         : key === 'controllerSpeaker' ? 'Requires a selected native audio endpoint.'
         : key === 'wheelFeedback' ? 'Requires a calibrated wheel or HOTAS in the native app.'
-        : key === 'radioHosts' ? 'Station links and fictional ads use a local English voice when available.'
+        : key === 'radioHosts' ? 'Play recorded station links and fictional ads.'
         : key === 'holdUltimate' ? 'Hold Super for half a second to use an Ultimate. Tap for a Super.'
         : key === 'triggerPress' ? 'Lower values let a lighter trigger pull activate a button.'
         : key === 'impactFX' ? 'Adjust hit sparks, shock rings and stars. Zero hides them. Damage stays the same.'
@@ -93,7 +93,7 @@ export function settingsPages(input, act, nav, level) {
         : key === 'comicWords' ? 'Show sound effects as comic lettering when impact effects are enabled.'
         : key === 'reducedMotion' ? 'Stops camera shake, speed zoom, boost blur, speed lines and impact flashes.'
         : key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
-        : key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',
+        : key === 'voiceVolume' ? 'Adjusts Mister Till and radio speech. Captions stay enabled.' : '',
       adjust(dir) {
         const old = source[key];
         if (choices) source[key] = choices[(choices.indexOf(old) + dir + choices.length) % choices.length];

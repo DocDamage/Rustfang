@@ -3,7 +3,7 @@ import { createMatchControls } from './match-controls.js';
 import { ACT, clearCommand, isHeld } from './input/actions.js';
 import { createProfile, watchAwards } from './profile.js';
 import { createHighlights } from '../ui/highlights.js';
-import { speak } from '../ui/first-launch.js';
+import { speak, stopBoothVoice } from '../ui/first-launch.js';
 import { createInput } from './input/input.js';
 import { loadOptions } from './input/options.js';
 import { createArenas } from './arenas.js';
@@ -55,7 +55,7 @@ export function createGame(canvas, uiRoot) {
     configure() {
       stage.configure();
       loop.cap = input.options.cap;
-      if (!input.options.volume || !input.options.voiceVolume) globalThis.speechSynthesis?.cancel();
+      if (!input.options.volume || !input.options.voiceVolume) stopBoothVoice();
     } });
   const controls = createMatchControls(game, act, audio, canvas, uiRoot, setPhase);
   const ui = createUi(uiRoot, input, match, act, audio.radio);
@@ -139,7 +139,7 @@ export function createGame(canvas, uiRoot) {
     input.keys.unlock();
     ui.training.stop();
     match.world.slow.left = 0;
-    globalThis.speechSynthesis?.cancel();
+    stopBoothVoice();
     shop.testing = false;
     input.menu.arrowsOnly = false;
     game.from = 'playing';

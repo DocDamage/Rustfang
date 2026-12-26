@@ -1,4 +1,5 @@
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
+import { BOOTH_QUOTES, BOOTH_TICKETS as NAMES } from '../audio/voice-lines.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
@@ -31,8 +32,6 @@ const BIOS = {
   machwraith: 'Outruns the sound of the starting gun.',
   warbringer: 'The last tank left on the wrong side of town.',
 };
-const NAMES = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings', 'Credits',
-  'Showroom', 'Profiles'];
 const button = (cls, text, run) => {
   const b = make('button', cls, text);
   b.tabIndex = -1;
@@ -53,7 +52,7 @@ export function createTitleScreen(act, input, pause) {
     const svg = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
     if (svg.localName === 'svg') till.append(svg);
   });
-  const quote = make('p', 'quote', 'Step right up!');
+  const quote = make('p', 'quote', BOOTH_QUOTES[0]);
   const stall = fill(make('div', 'stall'), till, make('b', '', 'MISTER TILL'), quote);
   const board = make('div', 'board');
   const help = make('p', 'ticket-help');
@@ -93,8 +92,8 @@ export function createTitleScreen(act, input, pause) {
     idle = 0;
     index = (i + tickets.length) % tickets.length;
     tickets.forEach((node, n) => node.classList.toggle('selected', n === index));
-    quote.textContent = index === 3 ? 'Six tickets. One wish.' : index === 4 && !profile.storyCleared
-      ? 'Beat Story to enter!' : 'Step right up!';
+    quote.textContent = index === 3 ? BOOTH_QUOTES[1] : index === 4 && !profile.storyCleared
+      ? BOOTH_QUOTES[2] : BOOTH_QUOTES[0];
   }
 
   function driverTag() {

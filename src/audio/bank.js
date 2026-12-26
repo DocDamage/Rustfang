@@ -5,6 +5,7 @@ import { ENGINES, VOICES } from '../config/sound.js';
 import { createRng } from '../core/rng.js';
 import { RECIPES } from './recipes/recipes.js';
 import { RATE } from './synth/kit.js';
+import { clipUrl, loadRemaster, mediaClip } from './remaster.js';
 
 const FOLDER = new URL('../../assets/sfx/', import.meta.url);
 const AT_ONCE = 6;
@@ -63,7 +64,22 @@ export function createBank() {
 
   async function load() {
     if (!Offline || !globalThis.AudioBuffer) return;
-    await Promise.all([make(), fetchAll()]);
+    const [manifest] = await Promise.all([loadRemaster(), make(), fetchAll()]);
+    if (!manifest) return;
+    const reader = new Offline(1, 1, RATE);
+    const media = recordings().flatMap((key) => {
+      const clip = mediaClip('assets/sfx/' + key + '.ogg');
+      return clip ? [[key, clip]] : [];
+    });
+    const recipes = [...manifest.recipes].filter(([key]) => RECIPES[key]);
+    await Promise.all([...recipes, ...media].map(async ([key, clip]) => {
+      try {
+        const response = await fetch(clipUrl(clip));
+        if (response.ok) sounds.set(key, await reader.decodeAudioData(await response.arrayBuffer()));
+      } catch {
+        // Keep the installed recipe on a corrupt development asset.
+      }
+    }));
   }
   return bank;
 }
