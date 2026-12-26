@@ -13,10 +13,11 @@ import { RUNNING_PARTS } from './running-gear.js';
 import { thrifty } from './thrift.js';
 import { TRASH_PARTS } from './trash.js';
 import { TRUNK_PARTS } from './trunk.js';
+import { ARMOR } from './samurai.js';
 
 export const MODEL = {
   colors: GUTTERMAW_COLORS,
   decals: DECALS,
   parts: assemble([CAB_PARTS, HEAD_PARTS, TRUNK_PARTS, BRUSH_PARTS, HOPPER_PARTS, FLANK_PARTS, REAR_PARTS,
-    RUNNING_PARTS, TRASH_PARTS, FRAME_PARTS]).map(thrifty),
+    RUNNING_PARTS, TRASH_PARTS, FRAME_PARTS, ARMOR]).map(thrifty),
 };
