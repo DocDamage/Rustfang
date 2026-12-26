@@ -4,6 +4,8 @@ Use [master specification](ROSTER-22-IMPLEMENTATION-PLAN.md) for controls, timin
 stats, integration and tests. All values are initial design targets, not measured balance.
 
 ## 5. SKYHOOK — Mobile tower crane / celestial polearm samurai
+
+**Visual reference:** [SKYHOOK reference sheet](images/roster-22/skyhook-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Vertical reach, platforms and aerial control. Distinct from Gallows, who
 grabs and tows: Skyhook uses its telescopic pole as a staff and creates short-lived
 self-supports rather than pulling opponents. Pale blue, construction orange, dark navy;
@@ -52,6 +54,8 @@ and connected, reserves turbo, folds pole under low ceiling, ordinary path if no
 nothing can ever look up and see him. Outro: tiny horizon, distant voice calling his name.
 
 ## 6. UNDERTOW — Amphibious hovercraft / tidal samurai
+
+**Visual reference:** [UNDERTOW reference sheet](images/roster-22/undertow-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Surface transition and short-range mobility. Teal, deep navy, seafoam; curved
 crest resembling an abstract wave, layered skirt armor and paired curved blades.
 Vehicle: low generic armored hovercraft with segmented flexible-looking skirt panels
@@ -98,6 +102,8 @@ advantage, no prolonged offshore hiding; evaluates slope and target distance.
 everywhere, never letting him find dry rest. Outro: a single wave at the door.
 
 ## 7. LOWBLOW — Hydraulic lowrider / rhythm duelist
+
+**Visual reference:** [LOWBLOW reference sheet](images/roster-22/lowblow-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Vertical feints, timing and parry rhythm; not Skidrift's sustained speed.
 Magenta, midnight burgundy, chrome-style silver, asymmetric mask with a diamond
 kabuto crest and articulated hip plates. Vehicle: original long low coupe, hydraulic
@@ -144,6 +150,8 @@ inputs, leaves after misses, values repair more than heavy duel.
 including Lowblow's own, is now forced to follow a clock. Outro: a dancer unable to stop.
 
 ## 8. GRAVEWORM — Tunnel-borer / subterranean oni samurai
+
+**Visual reference:** [GRAVEWORM reference sheet](images/roster-22/graveworm-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Brief alternate traversal and close-range armor breaking. Bronze/rust,
 black, acid-lime lights; circular drill-faced horned crest, thick segmented shoulder
 plates. Vehicle: fictional compact tracked borer with articulated cutter shield and

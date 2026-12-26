@@ -6,6 +6,8 @@ Each technique uses a unique prefixed ID formed from its fighter ID and slug.
 All damage targets rival machines within the game; no actual equipment engineering.
 
 ## 1. EARTHMOVER — Bulldozer samurai / front-end loader
+
+**Visual reference:** [EARTHMOVER reference sheet](images/roster-22/earthmover-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Terrain control and deliberate displacement. Not Tombhaul's impact specialist
 or Gallows' long-range grabber. Thick asymmetric helmet resembling folded bucket teeth,
 layered square shoulder armor, low wide silhouette, yellow ochre and soot-black panels.
@@ -54,6 +56,8 @@ shoves, abandons blocked paths, saves vault for recovery and never dumps cover o
 and Earthmover must keep grading the next stretch. Comic outro: one sign, one endless horizon.
 
 ## 2. RAILREAPER — Articulated road-train / rail ronin
+
+**Visual reference:** [RAILREAPER reference sheet](images/roster-22/railreaper-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Momentum fencing. Designed for ordinary roads as a fictional rail-less armored
 road-train, not a train that requires real rails. Compact powered nose module and two
 short articulated units; total length bounded to fit normal roads. Crimson pinstripe,
@@ -102,6 +106,8 @@ with momentum, abandons rail route if missing/sinking; no omniscient path shortc
 but the destination clock never advances. Outro: every station says NOW.
 
 ## 3. FROSTBITE — Snowcat / glacial samurai
+
+**Visual reference:** [FROSTBITE reference sheet](images/roster-22/frostbite-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Deliberate surface control, terrain mobility, resource-limited slowing; not
 a passive ice aura. Teal-white layered insulated plates, icicle-shaped segmented crest,
 wide tracked snow groomer with sculpted blade and two turbine vents. Robot: tracks split
@@ -146,6 +152,8 @@ cold zones in Timberfall but operates in every map; never loops movement denial.
 including Frostbite's own next step. Outro: one flake suspended in a comic frame.
 
 ## 4. BACKDRAFT — Armored fire engine / steam guardian
+
+**Visual reference:** [BACKDRAFT reference sheet](images/roster-22/backdraft-reference.png). Use the sheet alongside the mechanical design below.
 **Role:** Midrange pressure and hazard response; industrial rescue fantasy, not a real
 firefighter simulator. Crimson-orange and chalk white, silver tool panels, high cab.
 Robot: tank shell becomes ribbed torso, hose reels become forearm coils, cab becomes

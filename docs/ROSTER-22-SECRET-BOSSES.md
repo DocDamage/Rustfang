@@ -7,6 +7,8 @@ controls, caps, rig integration, save migration and tests. All values are propos
 
 ## 1. IRON TITHE — The creditor / armored bullion transporter
 
+**Visual reference:** [IRON TITHE reference sheet](images/roster-22/iron-tithe-reference.png). Use the sheet alongside the mechanical design below.
+
 **Encounter title:** The Collector of Unpaid Wishes.
 Role: armored rhythm, debt tokens and directional shield geometry. Original occult
 samurai composed of hammered brass armor, black vault plates, embossed invented
@@ -93,6 +95,8 @@ Secret story wish: "I want every debt paid." Till grants it, including the debt 
 Iron Tithe's existence. Ending: nobody owes him anything, and nobody remembers him.
 
 ## 2. PRISMWRIT — The machine that edits the fight
+
+**Visual reference:** [PRISMWRIT reference sheet](images/roster-22/prismwrit-reference.png). Use the sheet alongside the mechanical design below.
 
 **Encounter title:** The Error in the Ticket.
 Role: reactive timing and visible position echoes, not teleportation/time-stop.

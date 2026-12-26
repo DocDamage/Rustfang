@@ -19,6 +19,27 @@ Do not count encounter-only boss variants as selectable fighters.
 | skyhook, undertow, lowblow, graveworm | New regular; [designs B](ROSTER-22-FIGHTERS-B.md) |
 | iron-tithe, prismwrit | Hidden bosses and playable unlocks; [bosses](ROSTER-22-SECRET-BOSSES.md) |
 
+### Visual reference sheets
+
+All ten original 1536 × 1024 PNG concept sheets live in [images/roster-22](images/roster-22/).
+They show both forms, orthographic/multiple views, signature component details, palette,
+and a three-stage transformation concept. They are art direction, not verified CAD or
+rig blueprints: reconcile wheel counts, hinge clearance and parts across views using the
+character dossier as the authoritative mechanical contract.
+
+| Fighter | Reference |
+|---|---|
+| EARTHMOVER | [EARTHMOVER reference sheet](images/roster-22/earthmover-reference.png) |
+| RAILREAPER | [RAILREAPER reference sheet](images/roster-22/railreaper-reference.png) |
+| FROSTBITE | [FROSTBITE reference sheet](images/roster-22/frostbite-reference.png) |
+| BACKDRAFT | [BACKDRAFT reference sheet](images/roster-22/backdraft-reference.png) |
+| SKYHOOK | [SKYHOOK reference sheet](images/roster-22/skyhook-reference.png) |
+| UNDERTOW | [UNDERTOW reference sheet](images/roster-22/undertow-reference.png) |
+| LOWBLOW | [LOWBLOW reference sheet](images/roster-22/lowblow-reference.png) |
+| GRAVEWORM | [GRAVEWORM reference sheet](images/roster-22/graveworm-reference.png) |
+| IRON TITHE (secret boss) | [IRON TITHE reference sheet](images/roster-22/iron-tithe-reference.png) |
+| PRISMWRIT (secret boss) | [PRISMWRIT reference sheet](images/roster-22/prismwrit-reference.png) |
+
 Extend [expansion spec](EXPANSION-DEVELOPMENT-SPEC.md), [robo-samurai identity](ROBO-SAMURAI-SIGNATURE-PARTS.md),
 [Stage 8](STAGE-8.md), and [world tour](Rustfang_World_Tour_Level_Design.md).
 Retain the existing characters, story, arenas and modes. Working names require
