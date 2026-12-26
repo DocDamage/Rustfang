@@ -13,7 +13,7 @@ function actuator(index) {
     effects: ['dual-rumble', 'trigger-rumble'],
     playEffect: (type, e) => effect(index, 'rumble', { low: e.strongMagnitude, high: e.weakMagnitude,
       left: e.leftTrigger, right: e.rightTrigger, duration: e.duration }),
-    reset: () => effect(index, 'stop'),
+    reset: () => effect(index, 'rumbleStop'),
   });
   return actuators.get(index);
 }
@@ -26,6 +26,10 @@ async function poll() {
       vibrationActuator: actuator(p.index), setAdaptive: (left, right) => effect(p.index, 'adaptive', { left, right }),
       setContext: context => effect(p.index, 'context', { context }),
       setLED: (red, green, blue) => effect(p.index, 'led', { red, green, blue }),
+      setForce: (torque, spring) => effect(p.index, 'force', { torque, spring }),
+      playCue: (cue, volume) => effect(p.index, 'speaker', { cue, volume }),
+      stopSpeaker: () => effect(p.index, 'speakerStop'),
+      stopEffects: () => effect(p.index, 'stop'),
     }));
     updated = performance.now();
   } catch { pads = []; }
@@ -38,8 +42,8 @@ export function readGamepads() {
     poll();
     globalThis.addEventListener?.('pagehide', () => {
       running = false;
-      pads.forEach(p => p.vibrationActuator.reset());
+      pads.forEach(p => p.stopEffects());
     }, { once: true });
   }
-  return performance.now() - updated < 300 ? pads : [];
+  return performance.now() - updated < 2000 ? pads : [];
 }

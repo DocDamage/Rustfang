@@ -49,6 +49,7 @@ export function createRumble(input) {
 
   return {
     hit(name, scale = 1) {
+      input.nativeCue?.(name);
       const pattern = RUMBLE[name];
       if (!pattern) return;
       const [low, high, time, trigger] = pattern;

@@ -1,0 +1,175 @@
+"Action Manifest"
+{
+  "configurations" {}
+  "actions"
+  {
+    "Drive"
+    {
+      "title" "#Drive_Title"
+      "StickPadGyro"
+      {
+        "Drive_Move" { "title" "#Drive_Move" "input_mode" "joystick_move" }
+        "Drive_Look" { "title" "#Drive_Look" "input_mode" "joystick_move" }
+      }
+      "AnalogTrigger"
+      {
+        "Drive_LT" "#Drive_LT"
+        "Drive_RT" "#Drive_RT"
+      }
+      "Button"
+      {
+        "Drive_Bottom" "#Drive_Bottom"
+        "Drive_Right" "#Drive_Right"
+        "Drive_Left" "#Drive_Left"
+        "Drive_Top" "#Drive_Top"
+        "Drive_LB" "#Drive_LB"
+        "Drive_RB" "#Drive_RB"
+        "Drive_View" "#Drive_View"
+        "Drive_Menu" "#Drive_Menu"
+        "Drive_L3" "#Drive_L3"
+        "Drive_R3" "#Drive_R3"
+        "Drive_Up" "#Drive_Up"
+        "Drive_Down" "#Drive_Down"
+        "Drive_DLeft" "#Drive_DLeft"
+        "Drive_DRight" "#Drive_DRight"
+        "Drive_Paddle1" "#Drive_Paddle1"
+        "Drive_Paddle2" "#Drive_Paddle2"
+      }
+    }
+    "Robot"
+    {
+      "title" "#Robot_Title"
+      "StickPadGyro"
+      {
+        "Robot_Move" { "title" "#Robot_Move" "input_mode" "joystick_move" }
+        "Robot_Look" { "title" "#Robot_Look" "input_mode" "joystick_move" }
+      }
+      "AnalogTrigger"
+      {
+        "Robot_LT" "#Robot_LT"
+        "Robot_RT" "#Robot_RT"
+      }
+      "Button"
+      {
+        "Robot_Bottom" "#Robot_Bottom"
+        "Robot_Right" "#Robot_Right"
+        "Robot_Left" "#Robot_Left"
+        "Robot_Top" "#Robot_Top"
+        "Robot_LB" "#Robot_LB"
+        "Robot_RB" "#Robot_RB"
+        "Robot_View" "#Robot_View"
+        "Robot_Menu" "#Robot_Menu"
+        "Robot_L3" "#Robot_L3"
+        "Robot_R3" "#Robot_R3"
+        "Robot_Up" "#Robot_Up"
+        "Robot_Down" "#Robot_Down"
+        "Robot_DLeft" "#Robot_DLeft"
+        "Robot_DRight" "#Robot_DRight"
+        "Robot_Paddle1" "#Robot_Paddle1"
+        "Robot_Paddle2" "#Robot_Paddle2"
+      }
+    }
+    "Menu"
+    {
+      "title" "#Menu_Title"
+      "StickPadGyro"
+      {
+        "Menu_Move" { "title" "#Menu_Move" "input_mode" "joystick_move" }
+        "Menu_Look" { "title" "#Menu_Look" "input_mode" "joystick_move" }
+      }
+      "AnalogTrigger"
+      {
+        "Menu_LT" "#Menu_LT"
+        "Menu_RT" "#Menu_RT"
+      }
+      "Button"
+      {
+        "Menu_Bottom" "#Menu_Bottom"
+        "Menu_Right" "#Menu_Right"
+        "Menu_Left" "#Menu_Left"
+        "Menu_Top" "#Menu_Top"
+        "Menu_LB" "#Menu_LB"
+        "Menu_RB" "#Menu_RB"
+        "Menu_View" "#Menu_View"
+        "Menu_Menu" "#Menu_Menu"
+        "Menu_L3" "#Menu_L3"
+        "Menu_R3" "#Menu_R3"
+        "Menu_Up" "#Menu_Up"
+        "Menu_Down" "#Menu_Down"
+        "Menu_DLeft" "#Menu_DLeft"
+        "Menu_DRight" "#Menu_DRight"
+        "Menu_Paddle1" "#Menu_Paddle1"
+        "Menu_Paddle2" "#Menu_Paddle2"
+      }
+    }
+  }
+  "localization"
+  {
+    "english"
+    {
+      "Drive_Title" "Drive / vehicle combat"
+      "Drive_Move" "Move / steering"
+      "Drive_Look" "Camera / aiming"
+      "Drive_LT" "Left trigger / brake / aim"
+      "Drive_RT" "Right trigger / gas / fire"
+      "Drive_Bottom" "Bottom face / jump / confirm"
+      "Drive_Right" "Right face / boost / back"
+      "Drive_Left" "Left face / guns / light attack"
+      "Drive_Top" "Top face / weapon / heavy attack"
+      "Drive_LB" "Left bumper / shield"
+      "Drive_RB" "Right bumper / transform"
+      "Drive_View" "Scoreboard / moves"
+      "Drive_Menu" "Pause"
+      "Drive_L3" "Look back / turn"
+      "Drive_R3" "Super"
+      "Drive_Up" "Horn / radio"
+      "Drive_Down" "Taunt / abilities"
+      "Drive_DLeft" "Previous weapon"
+      "Drive_DRight" "Next weapon / wheel"
+      "Drive_Paddle1" "Rear paddle 1"
+      "Drive_Paddle2" "Rear paddle 2"
+      "Robot_Title" "Robot / traversal"
+      "Robot_Move" "Move / steering"
+      "Robot_Look" "Camera / aiming"
+      "Robot_LT" "Left trigger / brake / aim"
+      "Robot_RT" "Right trigger / gas / fire"
+      "Robot_Bottom" "Bottom face / jump / confirm"
+      "Robot_Right" "Right face / boost / back"
+      "Robot_Left" "Left face / guns / light attack"
+      "Robot_Top" "Top face / weapon / heavy attack"
+      "Robot_LB" "Left bumper / shield"
+      "Robot_RB" "Right bumper / transform"
+      "Robot_View" "Scoreboard / moves"
+      "Robot_Menu" "Pause"
+      "Robot_L3" "Look back / turn"
+      "Robot_R3" "Super"
+      "Robot_Up" "Horn / radio"
+      "Robot_Down" "Taunt / abilities"
+      "Robot_DLeft" "Previous weapon"
+      "Robot_DRight" "Next weapon / wheel"
+      "Robot_Paddle1" "Rear paddle 1"
+      "Robot_Paddle2" "Rear paddle 2"
+      "Menu_Title" "Menus / workshop"
+      "Menu_Move" "Move / steering"
+      "Menu_Look" "Camera / aiming"
+      "Menu_LT" "Left trigger / brake / aim"
+      "Menu_RT" "Right trigger / gas / fire"
+      "Menu_Bottom" "Bottom face / jump / confirm"
+      "Menu_Right" "Right face / boost / back"
+      "Menu_Left" "Left face / guns / light attack"
+      "Menu_Top" "Top face / weapon / heavy attack"
+      "Menu_LB" "Left bumper / shield"
+      "Menu_RB" "Right bumper / transform"
+      "Menu_View" "Scoreboard / moves"
+      "Menu_Menu" "Pause"
+      "Menu_L3" "Look back / turn"
+      "Menu_R3" "Super"
+      "Menu_Up" "Horn / radio"
+      "Menu_Down" "Taunt / abilities"
+      "Menu_DLeft" "Previous weapon"
+      "Menu_DRight" "Next weapon / wheel"
+      "Menu_Paddle1" "Rear paddle 1"
+      "Menu_Paddle2" "Rear paddle 2"
+    }
+  }
+}

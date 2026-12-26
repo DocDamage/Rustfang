@@ -12,8 +12,8 @@
       }
       "AnalogTrigger"
       {
-        "Drive_LT" { "title" "#Drive_LT" }
-        "Drive_RT" { "title" "#Drive_RT" }
+        "Drive_LT" "#Drive_LT"
+        "Drive_RT" "#Drive_RT"
       }
       "Button"
       {
@@ -45,8 +45,8 @@
       }
       "AnalogTrigger"
       {
-        "Robot_LT" { "title" "#Robot_LT" }
-        "Robot_RT" { "title" "#Robot_RT" }
+        "Robot_LT" "#Robot_LT"
+        "Robot_RT" "#Robot_RT"
       }
       "Button"
       {
@@ -78,8 +78,8 @@
       }
       "AnalogTrigger"
       {
-        "Menu_LT" { "title" "#Menu_LT" }
-        "Menu_RT" { "title" "#Menu_RT" }
+        "Menu_LT" "#Menu_LT"
+        "Menu_RT" "#Menu_RT"
       }
       "Button"
       {
