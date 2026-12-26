@@ -7,6 +7,7 @@ import { facade, styleOf } from './facades.js';
 import { hallMesh } from './hall-view.js';
 import { roofHeight } from '../../physics/roof-profile.js';
 import { crownMesh } from './crown-view.js';
+import { isCenterFront, centerChurchFront } from './center-church.js';
 const closed=ring=>ring.slice(0,-1).map(([x,z])=>new Vector2(x,z));
 function clip(points,p,sign){
   const value=a=>sign*(a.x*p.nx+a.y*p.nz-p.mid);
@@ -18,9 +19,10 @@ function clip(points,p,sign){
   }
   return result;
 }
-function roof(q,rings,y,color,profile=null){
+export function roofTriangles(rings,y,profile=null){
+  const result=[];
   const outer=closed(rings[0]),holes=rings.slice(1).map(closed).filter(r=>r.length>2);
-  if(outer.length<3)return;
+  if(outer.length<3)return result;
   const points=[...outer,...holes.flat()];
   for(const [a,b,c] of ShapeUtils.triangulateShape(outer,holes)){
     const A=points[a],B=points[b],C=points[c];
@@ -29,9 +31,13 @@ function roof(q,rings,y,color,profile=null){
     const parts=profile?[clip(tri,profile,1),clip(tri,profile,-1)]:[tri];
     for(const part of parts)for(let j=1;j<part.length-1;j++){
       const v=[part[0],part[j],part[j+1]].map(p=>[p.x,profile?roofHeight(profile,p.x,p.y):y,p.y]);
-      q.quad([...v,v[2]],color,{uv:TILE.panel});
+      result.push(v);
     }
   }
+  return result;
+}
+function roof(q,rings,y,color,profile=null){
+  for(const v of roofTriangles(rings,y,profile))q.quad([...v,v[2]],color,{uv:TILE.panel});
 }
 export function buildingMesh(structures,detail=true){
   const q=createMeshBuilder();
@@ -47,6 +53,7 @@ export function buildingMesh(structures,detail=true){
         const normal=(area>0?1:-1)*(ring===rings[0]?1:-1);
         for(let i=1;i<ring.length;i++){
           const a=ring[i-1],b=ring[i],hi=profile?.eave??s.roof;
+          if(isCenterFront(s,a,b)){centerChurchFront(q,a,b,s.base,hi,profile);continue;}
           facade(q,a,b,s.base,hi,s,detail,normal);
           if(profile){
             const points=[a,b],u=a[0]*profile.nx+a[1]*profile.nz,v=b[0]*profile.nx+b[1]*profile.nz;

@@ -102,3 +102,33 @@ models and public interior references for the remaining buildings, plus
 an actual complete image-based review and in-game traversal on the target
 hardware. Source footprints and original architectural styling do not
 replace that evidence. No claim of a completed digital twin is made.
+
+## 2023 photo-surface pass
+
+The Connecticut statewide orthophoto, acquired March–April 2023 by Dewberry,
+is bundled as 63 WebP tiles aligned with the existing EPSG:6433 geography.
+Source: [CT ECO metadata](https://cteco.uconn.edu/download/metadata/CT_ortho_2023_metadata.htm)
+and [image service](https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer).
+CT ECO is a partnership of UConn CLEAR and CT DEEP. Metadata states no use
+restrictions and notes temporal change. Source resolution is 0.25 ft; this
+game export is 0.5 m/pixel, covering 6.8 × 5.4 km. Each tile is hashed, and may
+be regenerated locally with `python tools/build-elm-ortho.py` (Pillow required).
+
+Terrain and clipped roof triangles share the same north-up photographic
+texture. The game retains its existing ink material pipeline, measured geometry,
+collisions and bounded streaming. When a tile is unloaded, its textures and roof
+geometry are disposed. Existing generated road paint is not drawn over the real
+photograph. Imagery includes baked shadows, and roof shape accuracy is still
+constrained by the extracted geometry. No aerial photo reveals vertical facades
+or floor layouts. This is not an orthophoto-derived full 3D survey.
+
+Center Church's front is now a dedicated four-column portico with a recessed
+brick wall, arched openings, cornice and pediment, based on a genuine HABS
+photograph and modern photo references in the asset reference directory.
+Proportions are estimated from photos, not measured elevations; the original
+solid collision footprint is retained. The portico is not a walkable interior.
+
+Native tests verify all 63 photo hashes, projected bounds, roof clipping and
+front-edge identification. Exact facade coverage and interior survey coverage
+remain incomplete. Do not treat the remaining generic architectural grammar
+or the original Beinecke hall interpretation as an accurate physical replica.

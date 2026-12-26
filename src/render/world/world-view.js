@@ -6,6 +6,7 @@ import { createZoneView } from '../arena/zone-view.js';
 import { inked } from '../ink/shared.js';
 import { buildingMesh } from './architecture.js';
 import { terrainTile } from './terrain.js';
+import { attachOrthophoto, indexPhotoRoofs } from './orthophoto.js';
 import { bridgeMesh } from './bridge-works.js';
 import { mappedMarkMesh, roadMarkMesh, treeMesh } from './dressing.js';
 
@@ -14,10 +15,13 @@ const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
 const distance=(eye,item)=>Math.hypot(Math.max(item.x-eye.x,0,eye.x-item.x-item.w),
   Math.max(item.z-eye.z,0,eye.z-item.z-item.l));
 function free(root,shared){
+  const maps=new Set();
+  root.userData.released=true;
   root.traverse(o=>{
     o.geometry?.dispose();
-    if(o.material&&o.material!==shared){o.material.map?.dispose();o.material.dispose();}
+    if(o.material&&o.material!==shared){if(o.material.map)maps.add(o.material.map);o.material.dispose();}
   });
+  for(const map of maps)map.dispose();
 }
 export function createWorldView(place,skins,world){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
@@ -33,7 +37,7 @@ export function createWorldView(place,skins,world){
   function makeGroup(group,detail){
     const g=new Group();
     if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
-    if(group.marks.length)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
+    if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
     if(group.trees.length)g.add(new Mesh(treeMesh(group.trees,detail),solid));
     for(const part of group.parts){
@@ -54,14 +58,17 @@ export function createWorldView(place,skins,world){
     for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
     for(const m of plan.streetMarks??[])groupAt(m.x,m.z).marks.push(m);
     if(plan.geo){
+      const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));
       for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
-        x:-3400+meta.x*800,z:-2700+meta.z*800,w:meta.width,l:meta.height,cover:{meta,bytes}});
+        x:-3400+meta.x*800,z:-2700+meta.z*800,w:meta.width,l:meta.height,cover:{meta,bytes},
+        photo:photos.get(meta.x+','+meta.z)});
+      if(photos.size)indexPhotoRoofs(areas,plan.structures);
     }else{
       const b=plan.colliders.bounds;
       for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
         areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
     }
-    if(plan.roads.length){
+    if(plan.roads.length&&!plan.geo?.ortho){
       mark=new Mesh(roadMarkMesh(plan.roads,plan.colliders.land),solid);content.add(mark);
     }
     zones.show(plan.zones);
@@ -82,6 +89,7 @@ export function createWorldView(place,skins,world){
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover?4:5):makeGroup(item.area,item.detail);
+      if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail});
     }
   }

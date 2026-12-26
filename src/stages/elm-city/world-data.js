@@ -42,7 +42,8 @@ export async function loadElmWorld(){
   const canopy=await loadElmFile(coverManifest.canopy.file);
   const bridgeProfiles=await loadElmFile('bridge-profiles.json');
   const architecture=await loadElmFile('architecture.json.gz');
-  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,architecture});
+  const ortho=await loadElmFile('ortho-manifest.json');
+  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,architecture,ortho});
 }
 const atTile=(x,z)=>Math.max(0,Math.min(8,Math.floor((x+3400)/800)))+','+
   Math.max(0,Math.min(6,Math.floor((z+2700)/800)));

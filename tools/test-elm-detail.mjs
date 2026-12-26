@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync,writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { setElmData,elmWorld } from '../src/stages/elm-city/world-data.js';
+import { indexPhotoRoofs,photoRoofGeometry } from '../src/render/world/orthophoto.js';
+import { isCenterFront } from '../src/render/world/center-church.js';
 import { buildingMesh } from '../src/render/world/architecture.js';
 import { bridgeMesh } from '../src/render/world/bridge-works.js';
 import { mappedMarkMesh,treeMesh } from '../src/render/world/dressing.js';
@@ -23,6 +25,31 @@ setElmData({manifest:m,coverManifest:c,
   canopy:JSON.parse(gz(c.canopy.file,c.canopy.sha256)),bridgeProfiles:json('bridge-profiles.json'),
   architecture:JSON.parse(gz(a.file,a.sha256))});
 const p=elmWorld(),set=p.colliders;
+const ortho=json('ortho-manifest.json');
+assert.equal(ortho.tiles.length,c.tiles.length);
+assert.deepEqual(ortho.boundsEN,c.boundsEN);
+const areas=ortho.tiles.map(t=>{
+  const match=c.tiles.find(m=>m.x===t.x&&m.z===t.z);
+  assert.ok(match);assert.equal(t.width,match.width);assert.equal(t.height,match.height);
+  assert.equal(t.pixelWidth,t.width*2);assert.equal(t.pixelHeight,t.height*2);
+  assert.equal(createHash('sha256').update(read(t.file)).digest('hex'),t.sha256);
+  assert.deepEqual(t.boundsEN,[287600+t.x*800,207900-t.z*800-t.height,
+    287600+t.x*800+t.width,207900-t.z*800]);
+  return {key:'t'+t.x+','+t.z,x:-3400+t.x*800,z:-2700+t.z*800,w:t.width,l:t.height,photo:t};
+});
+assert.equal(areas.reduce((sum,a)=>sum+a.w*a.l,0),6800*5400);
+indexPhotoRoofs(areas,p.structures);
+let photoTriangles=0;
+for(const area of areas){
+  const g=photoRoofGeometry(area),uv=g.attributes.uv.array;
+  assert.ok(uv.every(n=>Number.isFinite(n)&&n>=-1e-6&&n<=1+1e-6));
+  assert.ok(g.attributes.position.array.every(Number.isFinite));
+  photoTriangles+=g.attributes.position.count/3;g.dispose();
+}
+assert.ok(photoTriangles>30000);
+const center=p.structures.find(s=>s.id===1216457),ring=center.polygons[0][0];
+assert.equal(ring.slice(1).filter((b,i)=>isCenterFront(center,ring[i],b)).length,1);
+console.log('Orthophoto',areas.length,'tiles;',photoTriangles,'clipped roof triangles');
 const named=p.structures.filter(s=>s.arch?.name);
 const roofs=p.structures.flatMap(s=>s.shapes).filter(s=>s.roofProfile);
 assert.ok(named.length>=350);

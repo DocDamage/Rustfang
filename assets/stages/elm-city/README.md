@@ -163,3 +163,10 @@ from lift towers and overhead trusses and supplements omitted pavement
 classification at Tomlinson Bridge. The profile is a gameplay approximation
 of the driveable deck, not an engineering survey. The runtime integrity
 test checks continuous elevations above water along both bridge axes.
+
+### Orthophotography (2023)
+`ortho-manifest.json` and `ortho/*.webp` are 0.5 m/texel exports of the
+Connecticut Statewide Orthoimagery collected in 2023 by Dewberry Engineers,
+provided by CT ECO (UConn CLEAR / CT DEEP).
+[Metadata and use terms](https://cteco.uconn.edu/download/metadata/CT_ortho_2023_metadata.htm).
+The imagery is an aerial snapshot, not a current comprehensive building survey.

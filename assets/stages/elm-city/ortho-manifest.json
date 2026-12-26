@@ -1,0 +1,1022 @@
+{
+  "source": "https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer/exportImage",
+  "year": 2023,
+  "epsg": 6433,
+  "metersPerPixel": 0.5,
+  "boundsEN": [
+    287600,
+    202500,
+    294400,
+    207900
+  ],
+  "tiles": [
+    {
+      "x": 0,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/0-0.webp",
+      "sha256": "bdec3c039443ad5a72da2ea5234b45668d162b1075651a580bd5c08d6bdb0255",
+      "boundsEN": [
+        287600,
+        207100,
+        288400,
+        207900
+      ]
+    },
+    {
+      "x": 0,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/0-1.webp",
+      "sha256": "d40243925314ecff71b0fed67d9aeae4e05c563806b2694ede59c1be6acc647e",
+      "boundsEN": [
+        287600,
+        206300,
+        288400,
+        207100
+      ]
+    },
+    {
+      "x": 0,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/0-2.webp",
+      "sha256": "390ce0650a979a5ffcde651fb3f3323d0cbb9edff1399f7f3edff434e7fde151",
+      "boundsEN": [
+        287600,
+        205500,
+        288400,
+        206300
+      ]
+    },
+    {
+      "x": 0,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/0-3.webp",
+      "sha256": "11f8c195faa5e4373a4c73e182be7af5cc19579f147ea24da15ffaea30981529",
+      "boundsEN": [
+        287600,
+        204700,
+        288400,
+        205500
+      ]
+    },
+    {
+      "x": 0,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/0-4.webp",
+      "sha256": "79724dbfd25330fe5b1fe7cb0e4756f96c451de2e37f11b424060b43cc15244f",
+      "boundsEN": [
+        287600,
+        203900,
+        288400,
+        204700
+      ]
+    },
+    {
+      "x": 0,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/0-5.webp",
+      "sha256": "67ae939e3d2a67f3f83b62417088280bc7f12f62c452af41476dd2f6a6864eec",
+      "boundsEN": [
+        287600,
+        203100,
+        288400,
+        203900
+      ]
+    },
+    {
+      "x": 0,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/0-6.webp",
+      "sha256": "b4293a9b15175912d635d8f3fa97ad232587171d7505f76adc1c47f74a0aa7f8",
+      "boundsEN": [
+        287600,
+        202500,
+        288400,
+        203100
+      ]
+    },
+    {
+      "x": 1,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/1-0.webp",
+      "sha256": "652bb832fbac4ebe10c6e602a8713492967103b0f224e948d3d2d53c017c3672",
+      "boundsEN": [
+        288400,
+        207100,
+        289200,
+        207900
+      ]
+    },
+    {
+      "x": 1,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/1-1.webp",
+      "sha256": "a13fbae781ae38f14b66eccb06a8b77b61eca5a0bf6afe00fd4789b2b510a3c9",
+      "boundsEN": [
+        288400,
+        206300,
+        289200,
+        207100
+      ]
+    },
+    {
+      "x": 1,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/1-2.webp",
+      "sha256": "48e98aba4b88b8e37002c538076330597962778295f37d78582f0bfb6c1f080d",
+      "boundsEN": [
+        288400,
+        205500,
+        289200,
+        206300
+      ]
+    },
+    {
+      "x": 1,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/1-3.webp",
+      "sha256": "d38c3d42457ae29370cb647812e7087a0da6d3a591f2d85123d455ff5b6fd199",
+      "boundsEN": [
+        288400,
+        204700,
+        289200,
+        205500
+      ]
+    },
+    {
+      "x": 1,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/1-4.webp",
+      "sha256": "f53431873f9fbb60c4f5668286c7a0b23046deb553e37e680967d2e2a88f30d4",
+      "boundsEN": [
+        288400,
+        203900,
+        289200,
+        204700
+      ]
+    },
+    {
+      "x": 1,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/1-5.webp",
+      "sha256": "2c553150ae4435ca93b4a7697f625a18d1ba22fd222401eedc647193ad001d9f",
+      "boundsEN": [
+        288400,
+        203100,
+        289200,
+        203900
+      ]
+    },
+    {
+      "x": 1,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/1-6.webp",
+      "sha256": "06cfb7cb15dea15a16160d0b4691b51077762c1eb796050c7f80e28e14a258f4",
+      "boundsEN": [
+        288400,
+        202500,
+        289200,
+        203100
+      ]
+    },
+    {
+      "x": 2,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/2-0.webp",
+      "sha256": "0a38c8ebf6bb7de6c425c3788fbd1d88a9332d9dc6dd09081d0d53f7c9df112c",
+      "boundsEN": [
+        289200,
+        207100,
+        290000,
+        207900
+      ]
+    },
+    {
+      "x": 2,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/2-1.webp",
+      "sha256": "8d4a5a22246962d306f514e4da89328a20a9eb076070141c6a25d4a30a8ec3f3",
+      "boundsEN": [
+        289200,
+        206300,
+        290000,
+        207100
+      ]
+    },
+    {
+      "x": 2,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/2-2.webp",
+      "sha256": "e997d99fc8719c46b471f2d465054ee9bd10346a54e0f761ff1aa0a13cbaae29",
+      "boundsEN": [
+        289200,
+        205500,
+        290000,
+        206300
+      ]
+    },
+    {
+      "x": 2,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/2-3.webp",
+      "sha256": "3ca377a2a287743ed5154ecf23140e466ac6a3e481a3cf4794f96c0a49f5f81e",
+      "boundsEN": [
+        289200,
+        204700,
+        290000,
+        205500
+      ]
+    },
+    {
+      "x": 2,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/2-4.webp",
+      "sha256": "0df9788bdefeb3277ce0d83c547382f012e0f35e4d3dbd14063a466079d7151e",
+      "boundsEN": [
+        289200,
+        203900,
+        290000,
+        204700
+      ]
+    },
+    {
+      "x": 2,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/2-5.webp",
+      "sha256": "c5f01ca4c5e8c94e48035749825fcfb5d74631075b0f0b35475c1551e4b675e5",
+      "boundsEN": [
+        289200,
+        203100,
+        290000,
+        203900
+      ]
+    },
+    {
+      "x": 2,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/2-6.webp",
+      "sha256": "8b238dd09f837f18d9e19754646d1b252f6667ab1b16ab3cbe3da458b194a55d",
+      "boundsEN": [
+        289200,
+        202500,
+        290000,
+        203100
+      ]
+    },
+    {
+      "x": 3,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/3-0.webp",
+      "sha256": "c9caca79f5ff0659bd07a50a279a64171d21746de5d7676123ae90932efa4550",
+      "boundsEN": [
+        290000,
+        207100,
+        290800,
+        207900
+      ]
+    },
+    {
+      "x": 3,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/3-1.webp",
+      "sha256": "f22e18a6649c585d3c23b1d303d52acbeca3f5610d8ff892e9e8d013c895ebee",
+      "boundsEN": [
+        290000,
+        206300,
+        290800,
+        207100
+      ]
+    },
+    {
+      "x": 3,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/3-2.webp",
+      "sha256": "5da402f77a4807464b1d23db99413fd2cf1b2cf71f3d90a5eeb1dcd45e54b400",
+      "boundsEN": [
+        290000,
+        205500,
+        290800,
+        206300
+      ]
+    },
+    {
+      "x": 3,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/3-3.webp",
+      "sha256": "7531c15ceaa4d614002069db3a8b881d437adecf3eb68871f625522d0df73d50",
+      "boundsEN": [
+        290000,
+        204700,
+        290800,
+        205500
+      ]
+    },
+    {
+      "x": 3,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/3-4.webp",
+      "sha256": "e091ec15ecd5bdac06adfa8b682b6d90022e13fc774108fb045b6279c40c672b",
+      "boundsEN": [
+        290000,
+        203900,
+        290800,
+        204700
+      ]
+    },
+    {
+      "x": 3,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/3-5.webp",
+      "sha256": "085fe37fa8cb6756b988971e30e488a53df3c06f231c26feefc8a8839ecb0c26",
+      "boundsEN": [
+        290000,
+        203100,
+        290800,
+        203900
+      ]
+    },
+    {
+      "x": 3,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/3-6.webp",
+      "sha256": "16ffc904d3962f1d1e785152bdc3add24e5b120c985e8211e0b92cd197417114",
+      "boundsEN": [
+        290000,
+        202500,
+        290800,
+        203100
+      ]
+    },
+    {
+      "x": 4,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/4-0.webp",
+      "sha256": "4e63264eb053b8f884c2cc977a1d227ada373e6b06d57c65f44bd4b2aa23f201",
+      "boundsEN": [
+        290800,
+        207100,
+        291600,
+        207900
+      ]
+    },
+    {
+      "x": 4,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/4-1.webp",
+      "sha256": "0ae28827b134b349c1f2033ca5b876592fb4622f08f52ac1aee1b9fbdca8f658",
+      "boundsEN": [
+        290800,
+        206300,
+        291600,
+        207100
+      ]
+    },
+    {
+      "x": 4,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/4-2.webp",
+      "sha256": "c7e7ba4f2433625727481b03da69f7939934f6593f82096f0fc9c14fd6eb2825",
+      "boundsEN": [
+        290800,
+        205500,
+        291600,
+        206300
+      ]
+    },
+    {
+      "x": 4,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/4-3.webp",
+      "sha256": "d1901d1a501a2896cf4b6abef4bbe0c48ef0582cf75acf6ca1c0bd000e76e03f",
+      "boundsEN": [
+        290800,
+        204700,
+        291600,
+        205500
+      ]
+    },
+    {
+      "x": 4,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/4-4.webp",
+      "sha256": "e18fa9b764aadec945673f0a5efde2fde54408c87fa6edce90ac0d7a2f1b7c70",
+      "boundsEN": [
+        290800,
+        203900,
+        291600,
+        204700
+      ]
+    },
+    {
+      "x": 4,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/4-5.webp",
+      "sha256": "7f22a1020e7895d16e0cb237ea487033ab8e216ea7018d2a855ec97a0363aca6",
+      "boundsEN": [
+        290800,
+        203100,
+        291600,
+        203900
+      ]
+    },
+    {
+      "x": 4,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/4-6.webp",
+      "sha256": "f793ce27e2c885f44f1f19f3595bc249db8a27ef0be05b9e4f74e16c5e3d01c9",
+      "boundsEN": [
+        290800,
+        202500,
+        291600,
+        203100
+      ]
+    },
+    {
+      "x": 5,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/5-0.webp",
+      "sha256": "c3d81d7afc67875d0cc35cdb56007cc8f899b144f7b6a9ec20070a82fe73e9ce",
+      "boundsEN": [
+        291600,
+        207100,
+        292400,
+        207900
+      ]
+    },
+    {
+      "x": 5,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/5-1.webp",
+      "sha256": "b8d027a83e19cbf127f2bdfe1c8b27edf91cbfa084424c39674a725de6fd0974",
+      "boundsEN": [
+        291600,
+        206300,
+        292400,
+        207100
+      ]
+    },
+    {
+      "x": 5,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/5-2.webp",
+      "sha256": "5220ff00c71c52d66e74d2595aaf4ad0b0fc09a983a819668c6c73e8d753a497",
+      "boundsEN": [
+        291600,
+        205500,
+        292400,
+        206300
+      ]
+    },
+    {
+      "x": 5,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/5-3.webp",
+      "sha256": "b3557a4250d8b59409e8878b51b3ed2cfb185e91dee8074bca7e916aef469dbe",
+      "boundsEN": [
+        291600,
+        204700,
+        292400,
+        205500
+      ]
+    },
+    {
+      "x": 5,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/5-4.webp",
+      "sha256": "62f146e9563da76f6c7f6cc7ee9b77cb10dcd251c99acddb651a46a165741a22",
+      "boundsEN": [
+        291600,
+        203900,
+        292400,
+        204700
+      ]
+    },
+    {
+      "x": 5,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/5-5.webp",
+      "sha256": "1fc2ecba876cba529215615c2a7b8bbb03151a40329e7d3154b3e235f0ceb811",
+      "boundsEN": [
+        291600,
+        203100,
+        292400,
+        203900
+      ]
+    },
+    {
+      "x": 5,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/5-6.webp",
+      "sha256": "1d9c5ee100c98c1eaefd2f407b13e87bae5e820abbe677a01e8634dffd5731b2",
+      "boundsEN": [
+        291600,
+        202500,
+        292400,
+        203100
+      ]
+    },
+    {
+      "x": 6,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/6-0.webp",
+      "sha256": "f3e24f2bf2db57a4b24926620f4aaa77e0634dfdef0bf1857792f937fb37985f",
+      "boundsEN": [
+        292400,
+        207100,
+        293200,
+        207900
+      ]
+    },
+    {
+      "x": 6,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/6-1.webp",
+      "sha256": "8fc0567182faa01309bf2d5e109140c04e89a407a16d72b025803f6c57e31312",
+      "boundsEN": [
+        292400,
+        206300,
+        293200,
+        207100
+      ]
+    },
+    {
+      "x": 6,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/6-2.webp",
+      "sha256": "28a348f78b7380a63cf83f2dde6d49cd527d8bdf6fef1da288e0add08d094560",
+      "boundsEN": [
+        292400,
+        205500,
+        293200,
+        206300
+      ]
+    },
+    {
+      "x": 6,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/6-3.webp",
+      "sha256": "5934890202b88a144f7b38f7532b4d25f45df3238f382ee7195e0124533f6e52",
+      "boundsEN": [
+        292400,
+        204700,
+        293200,
+        205500
+      ]
+    },
+    {
+      "x": 6,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/6-4.webp",
+      "sha256": "78e6afe60d7176119558cbcf0d32ac48f86d56cf7c2bef8d84cfeff3cebe9c21",
+      "boundsEN": [
+        292400,
+        203900,
+        293200,
+        204700
+      ]
+    },
+    {
+      "x": 6,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/6-5.webp",
+      "sha256": "e314bf108d687eae09292036f8b52636361efe7197db6757ddbfcbc9051b7d2c",
+      "boundsEN": [
+        292400,
+        203100,
+        293200,
+        203900
+      ]
+    },
+    {
+      "x": 6,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/6-6.webp",
+      "sha256": "de724b191b7b5cfb8babfec4fe564283f99fa29b20fe2c275016437fae6c2d0e",
+      "boundsEN": [
+        292400,
+        202500,
+        293200,
+        203100
+      ]
+    },
+    {
+      "x": 7,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/7-0.webp",
+      "sha256": "01e3cc74cb447e529df3104bca50bea5b3fdc693d108bf8b3fb9c1933ea0bc25",
+      "boundsEN": [
+        293200,
+        207100,
+        294000,
+        207900
+      ]
+    },
+    {
+      "x": 7,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/7-1.webp",
+      "sha256": "21acd50c019e23cde6caea8829a2454579881c3d6cd4bb6cc18988a1a80a7bb1",
+      "boundsEN": [
+        293200,
+        206300,
+        294000,
+        207100
+      ]
+    },
+    {
+      "x": 7,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/7-2.webp",
+      "sha256": "9882b060af2f2852b0fa79192cd3068f4d938c572880739d099924f398d4814b",
+      "boundsEN": [
+        293200,
+        205500,
+        294000,
+        206300
+      ]
+    },
+    {
+      "x": 7,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/7-3.webp",
+      "sha256": "dcd1044f684263e57fafda78674846edd47ceecb405155c934503749832550ec",
+      "boundsEN": [
+        293200,
+        204700,
+        294000,
+        205500
+      ]
+    },
+    {
+      "x": 7,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/7-4.webp",
+      "sha256": "35857ef19b751c676954abc4d9d8363398fd2e5e49f51e666d6f38e17e9643a1",
+      "boundsEN": [
+        293200,
+        203900,
+        294000,
+        204700
+      ]
+    },
+    {
+      "x": 7,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "pixelWidth": 1600,
+      "pixelHeight": 1600,
+      "file": "ortho/7-5.webp",
+      "sha256": "298e44afa7fa1faaf65ea31130b71c945f1c99e8168a747c4877e1fee4be8b10",
+      "boundsEN": [
+        293200,
+        203100,
+        294000,
+        203900
+      ]
+    },
+    {
+      "x": 7,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "pixelWidth": 1600,
+      "pixelHeight": 1200,
+      "file": "ortho/7-6.webp",
+      "sha256": "97ce4540fd52842d5619aaedb1e9b7eb45510e2141570b840b92ffe3b2051781",
+      "boundsEN": [
+        293200,
+        202500,
+        294000,
+        203100
+      ]
+    },
+    {
+      "x": 8,
+      "z": 0,
+      "width": 400,
+      "height": 800,
+      "pixelWidth": 800,
+      "pixelHeight": 1600,
+      "file": "ortho/8-0.webp",
+      "sha256": "87fa366cecb6254b8b47d576b2aa50b9b61e5c8d3666af3e00fc8eb3e9fae642",
+      "boundsEN": [
+        294000,
+        207100,
+        294400,
+        207900
+      ]
+    },
+    {
+      "x": 8,
+      "z": 1,
+      "width": 400,
+      "height": 800,
+      "pixelWidth": 800,
+      "pixelHeight": 1600,
+      "file": "ortho/8-1.webp",
+      "sha256": "87dc214baad1c4623649597db1d37655ee931a05e7fa82fe06fc79f8ceef22a8",
+      "boundsEN": [
+        294000,
+        206300,
+        294400,
+        207100
+      ]
+    },
+    {
+      "x": 8,
+      "z": 2,
+      "width": 400,
+      "height": 800,
+      "pixelWidth": 800,
+      "pixelHeight": 1600,
+      "file": "ortho/8-2.webp",
+      "sha256": "c82a037ea65f8ae79c4132e264756323a1e9fe6aba0b6f14a7f43d64745c5f56",
+      "boundsEN": [
+        294000,
+        205500,
+        294400,
+        206300
+      ]
+    },
+    {
+      "x": 8,
+      "z": 3,
+      "width": 400,
+      "height": 800,
+      "pixelWidth": 800,
+      "pixelHeight": 1600,
+      "file": "ortho/8-3.webp",
+      "sha256": "3aef02bd11f542658bab6e1e734b14e1328de7d5b2f425ff08dce6fad77b08c6",
+      "boundsEN": [
+        294000,
+        204700,
+        294400,
+        205500
+      ]
+    },
+    {
+      "x": 8,
+      "z": 4,
+      "width": 400,
+      "height": 800,
+      "pixelWidth": 800,
+      "pixelHeight": 1600,
+      "file": "ortho/8-4.webp",
+      "sha256": "ff49aa3d8d810479a31d58f9ed6c9b2ab36fd70990480ef6e2fc0ffaef23ace1",
+      "boundsEN": [
+        294000,
+        203900,
+        294400,
+        204700
+      ]
+    },
+    {
+      "x": 8,
+      "z": 5,
+      "width": 400,
+      "height": 800,
+      "pixelWidth": 800,
+      "pixelHeight": 1600,
+      "file": "ortho/8-5.webp",
+      "sha256": "628eac7724ba36bec260dfa7d31cbcaff2ec3cf5ffa38fef73b1cc51195a8fa2",
+      "boundsEN": [
+        294000,
+        203100,
+        294400,
+        203900
+      ]
+    },
+    {
+      "x": 8,
+      "z": 6,
+      "width": 400,
+      "height": 600,
+      "pixelWidth": 800,
+      "pixelHeight": 1200,
+      "file": "ortho/8-6.webp",
+      "sha256": "2734e98aa2c25b5df1af78fde646aa46be92b23b29e970725b34305fdec26e08",
+      "boundsEN": [
+        294000,
+        202500,
+        294400,
+        203100
+      ]
+    }
+  ]
+}

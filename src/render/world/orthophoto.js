@@ -1,0 +1,60 @@
+// CT 2023 orthophotography: north-up, one tile texture shared by terrain and clipped roof geometry.
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshLambertMaterial, SRGBColorSpace,
+  TextureLoader, LinearMipmapLinearFilter } from 'three';
+import { inked } from '../ink/shared.js';
+import { roofTriangles } from './architecture.js';
+
+const base=new URL('../../../assets/stages/elm-city/',import.meta.url);
+function clip(poly,axis,edge,sign){
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],u=(a[axis]-edge)*sign,v=(b[axis]-edge)*sign;
+    if(u>=0)out.push(a);
+    if((u>=0)!==(v>=0))out.push(a.map((n,j)=>n+(b[j]-n)*u/(u-v)));
+  }
+  return out;
+}
+export function indexPhotoRoofs(areas,structures){
+  const lookup=new Map(areas.map(a=>[a.key,a]));
+  for(const a of areas)a.roofs=[];
+  for(const s of structures){
+    if(s.crown||s.hall)continue;
+    for(const [i,rings] of s.polygons.entries()){
+      const outer=rings[0],xs=outer.map(p=>p[0]),zs=outer.map(p=>p[1]);
+      const x0=Math.floor((Math.min(...xs)+3400)/800),x1=Math.floor((Math.max(...xs)+3400)/800);
+      const z0=Math.floor((Math.min(...zs)+2700)/800),z1=Math.floor((Math.max(...zs)+2700)/800);
+      for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+        const a=lookup.get('t'+x+','+z);
+        if(a?.photo)a.roofs.push({rings,y:s.roof,profile:s.shapes[i]?.roofProfile});
+      }
+    }
+  }
+}
+export function photoRoofGeometry(area){
+  const {x,z,w,l}=area,positions=[],uv=[];
+  for(const roof of area.roofs??[])for(const tri of roofTriangles(roof.rings,roof.y,roof.profile)){
+    let p=clip(tri,0,x,1);p=clip(p,0,x+w,-1);p=clip(p,2,z,1);p=clip(p,2,z+l,-1);
+    for(let i=1;i<p.length-1;i++)for(const [px,py,pz] of [p[0],p[i],p[i+1]]){
+      positions.push(px,py+.025,pz);uv.push((px-x)/w,(pz-z)/l);
+    }
+  }
+  const geometry=new BufferGeometry();
+  geometry.setAttribute('position',new Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new Float32BufferAttribute(uv,2));
+  geometry.computeVertexNormals();return geometry;
+}
+export function attachOrthophoto(terrain,area){
+  new TextureLoader().load(new URL(area.photo.file,base).href,texture=>{
+    if(terrain.userData.released){texture.dispose();return;}
+    texture.flipY=false;texture.colorSpace=SRGBColorSpace;
+    texture.minFilter=LinearMipmapLinearFilter;texture.anisotropy=4;texture.needsUpdate=true;
+    // Photograph contains the actual water colour, so remove the semantic water tint.
+    terrain.material.map?.dispose();
+    terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.needsUpdate=true;
+    const geo=photoRoofGeometry(area);
+    if(!geo.getAttribute('position').count){geo.dispose();return;}
+    const material=inked(new MeshLambertMaterial({map:texture,polygonOffset:true,
+      polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+    const roof=new Mesh(geo,material);roof.receiveShadow=true;terrain.add(roof);
+  },undefined,()=>console.error('Failed to load CT orthophoto',area.photo.file));
+}
