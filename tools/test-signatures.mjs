@@ -8,6 +8,7 @@ import { PART_IDS, PARTS } from '../src/config/parts.js';
 import { KIT } from '../src/config/paint.js';
 import { SIGN_PARTS, signOf, SOCKETS } from '../src/config/signature.js';
 import { ACT } from '../src/core/input/actions.js';
+import { tickReturns } from '../src/core/comeback.js';
 import { shapeBody } from '../src/core/fighter.js';
 import { fitKit } from '../src/garage/fit.js';
 import { SIGN_MODELS } from '../src/garage/signature.js';
@@ -50,6 +51,12 @@ for (const owner of FIGHTER_IDS) {
     assert.equal(salvage(other.f, broken, other.world), false);
     assert.equal(salvage(f, broken, world), true);
     assert.equal(f.loss.sign[socket], false);
+    const paint = { ...f.paint, main: 'mint' };
+    Object.assign(f, { alive: false, backAt: 0, lives: 2, paint });
+    tickReturns(world);
+    assert.equal(f.signed, socket);
+    assert.equal(f.paint, paint);
+    assert.equal(f.alive, true);
 
     for (const shared of PART_IDS) {
       const kit = fitKit(owner, model.parts, { [PARTS[shared].slot]: shared });

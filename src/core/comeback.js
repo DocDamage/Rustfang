@@ -42,13 +42,13 @@ function placeFor(world, f) {
 function comeBack(world, f) {
   const spot = placeFor(world, f);
   if (!spot) return; // tries again next tick
-  const { kills, lives, rage, body, build, stolen } = f;
+  const { kills, lives, rage, body, build, stolen, paint, signed } = f;
   const { charge } = f.super;
   const best = f.combo.best;
   const [x, z] = spot;
   const yaw = yawOf(-x, -z);
   Object.assign(f, createFighter(f.def, x, BOUT.drop, z, yaw), { kills, lives, rage, build,
-    stolen });
+    stolen, paint, signed });
   Object.assign(body, f.body); // everybody who was looking at the old one still is
   f.body = body;
   placeFighter(world, f, x, BOUT.drop, z, yaw);
