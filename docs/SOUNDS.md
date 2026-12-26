@@ -7,7 +7,9 @@
   tower groans, splats, horns and menu ticks.
 - `src/config/cues.js` says which sounds each moment uses, how loud, and how far it carries.
 - `src/config/sound.js` sets the balance between groups, each fighter's engine and voice, and the music.
-- `node tools/test-audio.mjs` checks that nothing is missing, silent, clipped or unused.
+- `node tools/test-audio.mjs` checks synthesis, cue logic and the engine simulation. It checks the recording
+  inventory when `assets/sfx/` exists. A missing directory skips just that check. A partial pack fails it.
+- `node tools/test-soundtracks.mjs` checks the [bundled soundtracks](MUSIC.md) and playback without local MP3s.
 
 ## The pack
 

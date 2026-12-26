@@ -1,5 +1,11 @@
 // Sounds only one fighter makes: saws, ghosts, chains, a stomach and a kitchen.
 import { crackle, drive, dull, finish, hiss, ring, sheet, street, tone } from '../synth/kit.js';
+import { WARBRINGER } from './warbringer.js';
+import { MACHWRAITH } from './machwraith.js';
+import { BLACKTOP } from './blacktop.js';
+import { SKYREAVER } from './skyreaver.js';
+import { DRIFTER } from './skidrift.js';
+import { HAULER } from './tombhaul.js';
 
 const STEEL = [[1870, 0.8, 0.5], [2790, 0.7, 0.42], [4130, 0.55, 0.3], [6240, 0.4, 0.2]];
 const TOLL = [[98, 1, 2.6], [196, 0.7, 2.1], [236, 0.5, 1.6], [294, 0.4, 1.2], [392, 0.34, 0.9], [523, 0.2, 0.6]];
@@ -153,6 +159,12 @@ export const ROSTER = {
     ring(out, { at: 0.16, modes: [[2093, 0.8, 1], [4190, 0.4, 0.5]] });
     return finish(out, 0.7);
   },
+  ...BLACKTOP,
+  ...WARBRINGER,
+  ...HAULER,
+  ...DRIFTER,
+  ...SKYREAVER,
+  ...MACHWRAITH,
   // The public
   scream1: (rng) => voice(rng, 0.8, [[520, 0], [980, 0.14], [820, 0.5], [420, 0.8]], { rough: 0.2, shake: 11 }),
   scream2: (rng) => voice(rng, 0.95, [[380, 0], [700, 0.2], [760, 0.6], [300, 0.95]], { rough: 0.16, shake: 9 }),

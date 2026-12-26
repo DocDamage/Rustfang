@@ -6,6 +6,9 @@ import { buttonIcon } from './button-icon.js';
 import { classSetter, fill, make } from './dom.js';
 
 const SETS = {
+  tow: [['move', 'Tow arriving']],
+  race: [['throttle', 'Drive'], ['brake', 'Brake'], ['boost', 'Boost'], ['jump', 'Jump'], ['lookBack', 'Look back']],
+  drag: [['move', 'Drag into wall'], ['heavy', 'Throw'], ['light', 'Swing'], ['grab', 'Release']],
   car: [['transform', 'Flip'], ['throttle', 'Drive'], ['boost', 'Boost'], ['jump', 'Jump (hold)'],
     ['shield', 'Shield (dodge if moving)'], ['gun', 'Guns'], ['fire', 'Weapon'], ['super', 'Super']],
   robot: [['transform', 'Flip'], ['light', 'Light'], ['heavy', 'Heavy'], ['dash', 'Dash (hold to slide)'],
@@ -27,6 +30,7 @@ const SETS = {
 function stateOf(f) {
   if (f.swims) return f.form === CAR ? 'float' : 'swim';
   if (f.form === CAR) return f.meat.cargo.length ? 'loaded' : 'car';
+  if (f.tie.drag && f.tie.lead) return 'drag';
   if (isHolding(f)) return f.grab.item?.spec.part ? 'part' : 'full';
   if (f.swing.kind) return 'swing';
   if (f.gear.on) return 'gear';
@@ -42,11 +46,12 @@ export function createPrompts(input) {
   let shown = '';
   let inFight = false;
 
-  function draw(name, f, near) {
-    const form = ['car', 'loaded', 'float'].includes(name) ? 'car' : 'robot';
+  function draw(name, f, near, locked) {
+    const form = ['car', 'loaded', 'float', 'race', 'tow'].includes(name) ? 'car' : 'robot';
     const gear = TRAVERSAL[f.def.id].label;
     const set = near ? [['grab', `Grab ${near}`], ...SETS[name]] : SETS[name];
     root.replaceChildren(...set.flatMap(([action, label]) => {
+      if (locked && action === 'transform') return [];
       const icon = buttonIcon(input, form, action);
       return icon.textContent ? [fill(make('span', 'prompt'), icon, make('span', '', label.replace('GEAR',
       gear)))] : [];
@@ -60,17 +65,18 @@ export function createPrompts(input) {
     /** In a match they fade once it is under way. */
     update(f, world) {
       const { bout } = world;
-      const name = stateOf(f);
+      const locked = Boolean(bout?.rule && bout.rule !== 'hybrid');
+      const name = bout?.rule === 'race' ? 'race' : locked && f.swims && f.form === CAR ? 'tow' : stateOf(f);
       inFight = Boolean(bout);
       const late = bout?.phase === 'ending' || (bout?.phase !== 'countdown' && bout?.clock > EARLY && name !== 'full'
-        && name !== 'part' && !f.swims);
+        && name !== 'part' && name !== 'drag' && !f.swims);
       setFaded(inFight && (!f.alive || late || f.tie.kind === 'clash'));
       const item = name === 'robot' ? world.props.nearest(f) : null;
       const near = !item ? '' : item.spec.size > f.def.lift ? `${item.spec.label} (kick)` : item.spec.label;
-      const key = `${near}/${inFight}/${name}/${f.def.id}/${input.device}/${input.padType}`;
+      const key = `${locked}/${near}/${inFight}/${name}/${f.def.id}/${input.device}/${input.padType}`;
       if (key === shown) return;
       shown = key;
-      draw(name, f, near);
+      draw(name, f, near, locked);
     },
   };
 }

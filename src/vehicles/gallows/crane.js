@@ -2,7 +2,7 @@
 // Boom sections lie along +Z, away from the mast or the shoulder, with +Y uppermost on the truck.
 import { ram } from '../../parts/mechanics.js';
 import { box, lathe, orbit, plate, rod, row, tube, twin } from '../../parts/pieces.js';
-import { band, bar, coils } from './fittings.js';
+import { band, bar, coils } from '../../parts/fittings.js';
 import { BALL, BOOM_TIP, ELBOW, HOOK } from './hook.js';
 
 const UP = Math.PI / 2;

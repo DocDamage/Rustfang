@@ -130,7 +130,9 @@ export function createRain(scene) {
   scene.add(group);
   return {
     /** `roof` is how far away the nearest open air is: 0 when the camera is out in the rain. `land` is what drops. */
-    update(eye, roof, land) {
+    update(eye, roof, land, wet = true) {
+      group.visible = wet;
+      if (!wet) return;
       if (land?.drops) own.landDrop.value.set(land.drops);
       else own.landDrop.value.fill(0);
       own.rainEye.value.copy(eye);
@@ -141,6 +143,5 @@ export function createRain(scene) {
       drops.geometry.instanceCount = Math.round(RAIN.drops * share);
       splashes.geometry.instanceCount = Math.round(RAIN.splashes * share);
     },
-    set on(yes) { group.visible = yes; },
   };
 }

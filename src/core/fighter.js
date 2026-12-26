@@ -4,6 +4,7 @@ import { ROBOT } from '../config/robot.js';
 import { SWIM } from '../config/swim.js';
 import { TURBO } from '../config/turbo.js';
 import { createOutfit } from '../build/dress.js';
+import { tidySign } from '../build/signature.js';
 import { createChase } from '../combat/chase.js';
 import { createGrab } from '../combat/grip.js';
 import { createStunt } from '../combat/stunts.js';
@@ -11,6 +12,7 @@ import { createStyleState } from '../combat/style.js';
 import { createClash, createTie } from '../combat/tie.js';
 import { createTravel } from '../combat/travel.js';
 import { createStore } from '../crowd/store.js';
+import { createSign } from '../signature/state.js';
 import { createLine } from '../traversal/line.js';
 import { createArms } from '../weapons/arms-state.js';
 import { createBody } from '../physics/body.js';
@@ -24,13 +26,16 @@ const NEVER = -100;
 export function createFighter(def, x, y, z, yaw) {
   const f = {
     def,
+    tour: { pressure: 100, tokens: def.id === 'prismwrit' ? 2 : 0, moving: 0, path: [], anchor: 0, credited: 0,
+      ramAfter: 0 },
     form: CAR,
     flip: { p: 0, age: 9, perfectUntil: NEVER, lastPress: NEVER, lastHit: NEVER },
     yaw,
     body: createBody(x, y, z),
     prev: { x, y, z, yaw, p: 0, pitch: 0, roll: 0, tilt: createTurn() },
     car: { steer: 0, drifting: false, driftAt: NEVER, slip: 0, boosting: false, pitch: 0, roll: 0,
-      spinX: 0, spinY: 0, spinZ: 0, jumped: false, looseGrip: 0, reversing: false },
+      spinX: 0, spinY: 0, spinZ: 0, jumped: false, looseGrip: 0, reversing: false,
+      jack: 0 }, // how far the body is lifted off its wheels
     jump: { charging: false, time: 0, buffer: NEVER, leftGround: NEVER },
     dash: { time: 0, x: 0, z: 0, room: Infinity },
     climb: { active: false, torn: 0, fist: 1, nx: 0, nz: 0, up: 0, side: 0, blockUntil: NEVER, blockX: 0, blockZ: 0,
@@ -43,6 +48,7 @@ export function createFighter(def, x, y, z, yaw) {
       countered: NEVER, met: false, spent: false, x: 0, z: 0 },
     shield: { at: NEVER, until: NEVER },
     // Losing control: seconds left of it, when this run of it began and was last seen, and how long to stay down.
+    projectile: null,
     hurt: { time: 0, safe: NEVER, since: NEVER, last: NEVER, down: 0 },
     alive: true,
     state: 'ok', // ok, stagger, air, down, held or dead
@@ -52,6 +58,7 @@ export function createFighter(def, x, y, z, yaw) {
     backAt: Infinity, // when the next one starts
     rammedAt: NEVER,
     openUntil: NEVER,
+    smokeUntil: NEVER, // hard to make out until then (see combat/smoke.js)
     hurtAt: NEVER,
     wallHits: 0,
     travel: createTravel(), // walls and floors the last blow can still send it through
@@ -66,7 +73,7 @@ export function createFighter(def, x, y, z, yaw) {
     style: createStyleState(),
     stunt: createStunt(),
     slam: false, // the next landing throws everyone nearby
-    swims: false,
+    swims: false, towAt: 0,
     riding: null, // where on the falling tower this fighter is standing
     impact: { at: NEVER, speed: 0, nx: 0, nz: 0, shape: null },
     turn: { time: 0, from: 0, to: 0 },
@@ -75,12 +82,18 @@ export function createFighter(def, x, y, z, yaw) {
     gear: { on: false, time: 0, at: NEVER, x: 0, y: 0, z: 0, length: 0, speed: 0, hooked: false },
     line: createLine(), // where a thrown hook is
     ...createOutfit(), // the parts it has on, what they do, and what battle has taken
+    signed: tidySign(def.id), // the socket of the signature part it uses
+    sign: createSign(), // and what it is doing with it
     turbo: { value: TURBO.max, wait: 0 },
     attack: createAttackState(),
     strike: { kind: '', time: 0, damage: 0, hits: [] },
     hold: { target: null, time: 0 },
+    // What a car is doing with its attack button (see the car-moves folder). `free` is when it may do the next.
+    tactic: { on: '', phase: '', time: 0, hits: [], met: false, target: null, way: 1, speed: 0, free: NEVER },
+    turret: null, // which way it looks, for those who have one, while a move is aiming it
     ram: { target: null, at: NEVER },
     launched: { target: null, at: NEVER },
+    lock: { target: null, until: NEVER }, // whoever Skyreaver has pointed out to his missiles
     chase: createChase(), // whoever was just thrown, and whoever is being followed
     grab: createGrab(), // what is in its hands
     meat: createStore(), // who is on board
@@ -89,10 +102,11 @@ export function createFighter(def, x, y, z, yaw) {
     clash: createClash(), // when it last locked fists, and with whom
     tie: createTie(), // whoever this fighter is locked together with
     combo: { hits: 0, damage: 0, timer: 0, log: '', best: 0, name: '' },
+    reaction: null,
     hitstop: 0,
     // Moments the renderer animates from, in simulation time.
     marks: { land: NEVER, landSpeed: 0, vault: NEVER, stick: NEVER, crash: NEVER, crashSpeed: 0,
-      jump: NEVER, leap: 0, dash: NEVER, flip: NEVER, moved: 0, horn: NEVER, taunt: NEVER },
+      jump: NEVER, leap: 0, dash: NEVER, flip: NEVER, moved: 0, horn: NEVER, taunt: NEVER, signed: NEVER },
   };
   shapeBody(f);
   f.body.yaw = yaw;

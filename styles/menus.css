@@ -144,8 +144,8 @@
   top: 50%;
   box-sizing: border-box;
   width: min(1200px, 95vw);
-  max-height: 94vh;
-  overflow: hidden;
+  max-height: none;
+  overflow: visible;
   padding: 22px 26px;
   border-radius: 4px;
   background: #1b1820f2;
@@ -241,6 +241,17 @@
   resize: none;
   user-select: text;
 }
+
+.impact-range {
+  width: clamp(52px, 11vw, 126px);
+  accent-color: var(--hot);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.menu-row.on .impact-range { accent-color: var(--ink); }
+.impact-range + output { display: inline-block; min-width: 4ch; text-align: right; }
+
+input.menu-text { height: auto; font: inherit; color: inherit; }
 
 .menu-text[hidden] {
   display: none;

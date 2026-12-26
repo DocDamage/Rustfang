@@ -25,6 +25,8 @@ uniform vec2 uSize; // pixels
 uniform vec2 uUsed; // share of the picture that was drawn into
 uniform float uPenSize; // pixels per pixel of a 1080 line screen
 uniform float uBoil;
+uniform float uOutline;
+uniform float uBlur;
 uniform float uTime;
 uniform float uTan; // height of the view one metre away, divided by its pixels
 uniform vec2 uClip; // near, far
@@ -91,13 +93,18 @@ void main() {
   vec2 p = at + (wander.rg - 0.5) * ${n(INK.wobble)} * px;
   p = (floor(p * uSize) + 0.5) / uSize; // depths only line up when they are read from the middle of pixels
   vec4 color = texture(tColor, at);
+  if (uBlur > 0.5) {
+    vec2 speed = (at - 0.5 * uUsed) * 0.012;
+    color.rgb = color.rgb * 0.5 + texture(tColor, at - speed).rgb * 0.3
+      + texture(tColor, at - speed * 2.0).rgb * 0.2;
+  }
   vec4 me = textureLod(tInk, p, 0.0);
   float mine = closeness(textureLod(tDepth, p, 0.0).r);
   float far = 1.0 / mine;
   int who = machineOf(me.r);
 
   // One ring of eight looks around this pixel: is anything else there, and does the surface fold or jump?
-  float pen = 0.72 + wander.a * 0.62;
+  float pen = (0.72 + wander.a * 0.62) * uOutline;
   float reach = ${n(INK.outline)} * pen;
   float heavy = reach * ${n(INK.machineLine)};
   float other = 0.0;
@@ -211,4 +218,3 @@ void main() {
   page = vec4(color.rgb, 1.0);
 }
 `;
-

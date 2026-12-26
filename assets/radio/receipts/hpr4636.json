@@ -1,0 +1,20 @@
+{
+  "id": "hpr4636",
+  "title": "7 seconds memory",
+  "creator": "Antoine",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "daily-life",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4636/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4636/hpr4636.opus",
+  "file": "creative-commons/daily-life/hpr4636.opus",
+  "content_flag": "Explicit",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 412.87,
+  "source_duration_seconds": 412.87,
+  "sha256": "e99fd102ea0edd9a4cdff506ad930b2b486f6f39b6d6a6a373b4bb126e91fe18",
+  "bytes": 3407509,
+  "changes": "Original complete publisher Opus file, unedited."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-collection-001-0909-librivox-04",
+  "title": "Closing Number",
+  "creator": "Will M. Cressy",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 001",
+  "kind": "complete spoken-word reading",
+  "category": "comedy",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/coffee_break_collection_001_0909_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_collection_001_0909_librivox/coffeebreak001_closingnumber_cressy_acj_64kb.mp3",
+  "file": "public-domain/comedy/lv-coffee-break-collection-001-0909-librivox-04.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 160.68,
+  "source_duration_seconds": 160.731,
+  "sha256": "507b62fc7467c68ef5c066699332fcc763d86ddba911b7fbf1e986fa41e9db92",
+  "bytes": 964316,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

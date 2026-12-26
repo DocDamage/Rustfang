@@ -10,6 +10,7 @@ import { gesturePose } from './gestures.js';
 import { climbPose } from './hellblock/climb-poses.js';
 import { limp } from './maimed-poses.js';
 import { AT, copyPose, createPose, mixPose } from './pose.js';
+import { transferWeight } from './weight-poses.js';
 import { swimPose } from './swim-pose.js';
 
 const FIDGET_EVERY = 6.5;
@@ -155,14 +156,17 @@ function attackPose(out, entry, rest, a, time, now, { attacks: ATTACKS, maimed }
     mixPose(out, entry, set.wind, 1 - (1 - time / wound) ** 2);
   } else if (time < move.startup) {
     const u = (time - wound) / (move.startup - wound);
-    mixPose(out, set.wind, set.hit, u ** 1.4);
+    mixPose(out, set.wind, set.hit, smooth(u ** 1.25));
   } else if (a.phase !== 'recovery') {
     const u = clamp01((time - move.startup) / Math.min(move.active, 0.3));
     mixPose(out, set.hit, set.follow, set.through ? u : set.landing ? 0 : u * 0.2);
   } else {
     const u = clamp01((time - move.startup - move.active) / move.recovery);
     if (set.through) mixPose(out, set.follow, rest, smooth(u));
-    else if (u < 0.4) mixPose(out, set.landing ?? set.hit, set.follow, smooth(u / 0.4));
+    else if (u < 0.4) {
+      const follow = smooth(u / 0.4);
+      mixPose(out, set.landing ?? set.hit, set.follow, set.landing ? follow : 0.2 + 0.8 * follow);
+    }
     else mixPose(out, set.follow, rest, smooth((u - 0.4) / 0.6));
     if (set.through) for (let i = 0; i < 3; i++) out[AT.spin + i] = set.follow[AT.spin + i];
   }
@@ -203,6 +207,7 @@ export function animateRobot(out, s, f, entry, style) {
     return gesturePose(out, s, f, style) || rate;
   }
   attackPose(out, entry, scratch, f.attack, s.attackTime, s.now, style);
+  if (!f.attack.holding) transferWeight(out, f, s.attackTime);
   if (f.attack.move.standIn && !f.body.grounded) out[AT.plant] = 0;
   return RIG.attackBlend;
 }

@@ -1,24 +1,36 @@
 // Putting oneself back together with whatever is lying about.
-import { putOn, refit } from '../build/dress.js';
+import { repairFrame } from './weight.js';
+import { markSign, putOn, refit } from '../build/dress.js';
 import { LOSS } from '../config/loss.js';
 import { PARTS } from '../config/parts.js';
+import { SIGN_PARTS, SOCKETS } from '../config/signature.js';
 
 const lies = (item, world) => item.spec.spare && (item.state === 'lying' || item.state === 'loose')
   && world.time - (item.bornAt ?? -100) > LOSS.settle;
 
-/** What this fighter could mend with something: 'arm', 'wheel', the slot of a garage part it has lost, or ''. */
+const brokenSign = ({ loss }) => SOCKETS.find((socket) => loss.sign[socket]) ?? '';
+
+/**
+ * What this fighter could mend with something: 'arm', 'wheel', the slot of a garage part it has lost, the socket of a
+ * broken signature part, or ''. A piece of somebody's signature part is good for that very part, and nothing else.
+ */
 export function useFor(f, item) {
-  const { part } = item.spec;
+  const { part, sign } = item.spec;
+  if (sign) {
+    const { owner, socket } = SIGN_PARTS[sign];
+    return owner === f.def.id && f.loss.sign[socket] ? socket : '';
+  }
   if (part && f.lost[PARTS[part].slot]) return PARTS[part].slot;
   const { arm, wheel } = f.loss;
   if (item.kind === 'arm' && arm) return 'arm';
   if (wheel && (item.kind === 'wheel' || item.kind === 'axle' || !arm)) return 'wheel';
-  return arm ? 'arm' : '';
+  return arm ? 'arm' : brokenSign(f);
 }
 
 function bolt(f, item, use, world) {
   const { rng } = world;
   if (item.spec.part && use === PARTS[item.spec.part].slot) putOn(f, item.spec.part);
+  else if (SOCKETS.includes(use)) markSign(f, use, false);
   else {
     f.loss[use] = false;
     // It never quite fits.
@@ -35,6 +47,7 @@ export function salvage(f, item, world) {
   const use = item.spec.spare ? useFor(f, item) : '';
   if (!use) return false;
   bolt(f, item, use, world);
+  repairFrame(f);
   return true;
 }
 
@@ -44,6 +57,7 @@ export function boltOnHeld(f, world) {
   if (!item?.spec.part) return;
   f.grab.item = null;
   const old = putOn(f, item.spec.part);
+  repairFrame(f);
   world.props.use(item);
   if (old) {
     const { x, y, z } = f.body;
@@ -53,7 +67,7 @@ export function boltOnHeld(f, world) {
   world.events.emit('fitted', { by: f, use: PARTS[item.spec.part].slot, part: item.spec.part, item });
 }
 
-const needs = (f) => f.loss.arm || f.loss.wheel || Object.values(f.lost).some(Boolean);
+const needs = (f) => f.loss.arm || f.loss.wheel || brokenSign(f) || Object.values(f.lost).some(Boolean);
 
 /** Everybody who has lost something picks up what they drive or walk over. */
 export function tickSalvage(world) {

@@ -1,7 +1,7 @@
 // The wrecker body: diamond-plate deck, tool lockers, rear wings and tail. Same format as nose.js.
 import { box, lathe, loft, ring, rod, row, tube, twin } from '../../parts/pieces.js';
-import { wing } from './curves.js';
-import { band } from './fittings.js';
+import { wing } from '../../parts/curves.js';
+import { band } from '../../parts/fittings.js';
 
 const UP = Math.PI / 2;
 

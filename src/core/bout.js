@@ -1,7 +1,7 @@
-// A match: everyone against everyone, until only one has any lives left.
-import { BOUT } from '../config/bout.js';
 import { onKill, tickObjectives } from '../modes/objectives.js';
 import { ranking } from '../modes/state.js';
+// A match: everyone against everyone, until only one has any lives left.
+import { BOUT } from '../config/bout.js';
 import { slowTo } from './slow.js';
 
 /** `level` is 0 to 2 and only changes how fast bots react and how well they aim. */
@@ -15,19 +15,28 @@ export const createBout = (level) => ({
 export function watchBout(world) {
   world.events.on('killed', ({ target, by }) => {
     const { bout } = world;
-    if (!bout || ['over', 'ending'].includes(bout.phase)) return;
+    if (!bout || bout.phase === 'over') return;
     if (by) by.kills += 1;
-    target.lives -= 1;
-    target.backAt = world.time + BOUT.back;
     if (bout.mode) {
-      onKill(world, target, by, (winner, reason) => finishMode(world, winner, reason));
-      return;
+      if (bout.phase !== 'fight') return;
+      target.lives--; target.backAt = world.time + BOUT.back;
+      onKill(world, target, by, (winner, reason) => finishMode(world, winner, reason)); return;
     }
+    const mode = world.place?.endless ? 'Endless survival' : world.show?.mode;
+    if (mode !== 'Endless survival' || target === world.hero) target.lives -= 1;
+    if (mode === 'Endless survival' && target !== world.hero) target.lives = BOUT.lives;
+    target.backAt = world.time + BOUT.back;
     if (target.lives > 0) return;
     world.events.emit('out', target);
     bout.order.push(target);
     bout.left -= 1;
-    if (bout.left > 1 || bout.phase === 'ending') return;
+    if (bout.phase === 'ending') return;
+    if (mode === 'Team battle') {
+      const live = world.fighters.filter((f) => f.lives > 0);
+      if (new Set(live.map((f) => world.fighters.indexOf(f) % 2)).size > 1) return;
+      const winningSide = world.fighters.indexOf(live[0]) % 2;
+      bout.crews = new Map(world.fighters.map((f, i) => [f, i % 2 === winningSide ? 1 : 2]));
+    } else if (mode !== 'Endless survival' && bout.left > 1) return;
     bout.phase = 'ending';
     bout.clock = 0;
     bout.winner = world.fighters.find((f) => f.lives > 0) ?? target;
@@ -45,13 +54,13 @@ export function finishMode(world, winner, reason) {
   m.result = reason;
   m.ranking = [winner, ...ranking(world).filter(f => f !== winner)];
   Object.assign(bout, { phase: 'ending', clock: 0, winner });
-  world.events.emit('lastBlow', { target: winner, by: winner });
 }
 export function placeIn(bout, f, count) {
   if (bout.mode?.ranking) {
     if (bout.mode.rules.teams && bout.mode.stats.get(f)?.team === bout.mode.stats.get(bout.winner)?.team) return 1;
     return bout.mode.ranking.indexOf(f) + 1;
   }
+  if (bout.crews) return bout.crews.get(f);
   const out = bout.order.indexOf(f);
   return out < 0 ? 1 : count - out;
 }
@@ -60,9 +69,8 @@ export function tickBout(world, dt) {
   const { bout } = world;
   if (!bout) return;
   bout.clock += dt;
-  if (bout.phase === 'fight' && bout.mode) {
+  if (bout.phase === 'fight' && bout.mode)
     tickObjectives(world, dt, (winner, reason) => finishMode(world, winner, reason));
-  }
   if (bout.phase === 'countdown' && bout.clock >= BOUT.countdown) {
     bout.phase = 'fight';
     bout.clock = 0;

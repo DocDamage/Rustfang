@@ -1,3 +1,7 @@
+import { newBoss } from './bosses.js';
+import { initPatrol } from './patrol.js';
+import { defWith } from '../build/tune.js';
+import { raceCourse, raceGrid } from './circuits.js';
 import { groundAt } from '../physics/queries.js';
 import { wideOpen, wideStreets } from '../ai/wide-route.js';
 import { shapeBody } from '../core/fighter.js';
@@ -50,7 +54,7 @@ export function spawnRules(world, f) {
   if (!s) return;
   const { rules: r } = m;
   s.flips = 0;
-  f.def = FIGHTERS[f.def.id];
+  f.def = defWith(f.def.id, f.tune, f.loss.wheel);
   const scale = r.objective === 'waves' && f !== world.hero
     ? (r.boss ? 2.1 : 1) + (m.wave - 1) * 0.16
     : r.objective === 'juggernaut' && f === world.hero ? 2.4
@@ -62,7 +66,8 @@ export function spawnRules(world, f) {
 }
 export function initMode(world, rules) {
   const fs = world.fighters;
-  const p = points(world, rules.route ?? 6);
+  const fallback = points(world, rules.route ?? 6);
+  const p = ['race', 'convoy', 'patrol'].includes(rules.objective) ? raceCourse(world, rules, fallback) : fallback;
   const c = { x: p.reduce((n, v) => n + v.x, 0) / p.length,
     z: p.reduce((n, v) => n + v.z, 0) / p.length, y: p[0].y };
   const m = { rules, elapsed: 0, scores: {}, stats: new Map(), points: p, center: c, wave: 1,
@@ -73,15 +78,19 @@ export function initMode(world, rules) {
     result: '', waveWait: 0 };
   world.bout.mode = m;
   fs.forEach((f, i) => {
-    const team = rules.objective === 'waves' || rules.objective === 'juggernaut' ? (i === 0 ? 0 : 1)
+    const team = ['waves','juggernaut','patrol'].includes(rules.objective) ? (i === 0 ? 0 : 1)
       : rules.objective === 'convoy' ? (i < 2 ? 0 : 1) : rules.id === 'tag' ? i % 3 : rules.teams ? i % 2 : i;
     const lock = rules.form === 'asymmetric' ? (team ? 'robot' : 'car')
       : ['car', 'robot'].includes(rules.form) ? rules.form : null;
-    m.stats.set(f, { score: 0, team, lock, flips: 0, checkpoint: 0, cargo: 0 });
+    m.stats.set(f, { score: 0, team, lock, flips: 0, checkpoint: 0, cargo: 0, lapAt: 0, bestLap: Infinity, lastLap: 0 });
     f.lives = rules.objective === 'roam' ? 99 : rules.objective === 'waves' && i > 0 ? 1 : rules.lives;
     spawnRules(world, f);
   });
+  if (rules.boss) newBoss(world,m);
+  if (rules.objective === 'patrol') initPatrol(m);
+  if (rules.id === 'sandbox') m.peaceful = true;
   if (rules.objective === 'convoy' && m.convoy) m.convoy.lives = 1;
+  if (rules.objective === 'race') raceGrid(world, m);
   return m;
 }
 export function ranking(world) {

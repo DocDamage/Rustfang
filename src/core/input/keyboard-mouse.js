@@ -18,6 +18,9 @@ export function createKeyboardMouse(target) {
     if (!e.repeat) press(e.code === 'ShiftRight' ? 'ShiftLeft' : e.code);
   });
   addEventListener('keyup', (e) => state.down.delete(e.code === 'ShiftRight' ? 'ShiftLeft' : e.code));
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') state.active = true;
+  });
   target.addEventListener('mousedown', (e) => press(`Mouse${e.button}`));
   addEventListener('mouseup', (e) => state.down.delete(`Mouse${e.button}`));
   addEventListener('contextmenu', (e) => e.preventDefault());

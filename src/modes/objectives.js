@@ -1,3 +1,8 @@
+import { castSegment } from '../physics/queries.js';
+import { PART_IDS } from '../config/parts.js';
+import { putOn } from '../build/dress.js';
+import { nextBoss, tickBoss } from './bosses.js';
+import { patrolKill, tickPatrol } from './patrol.js';
 import { BOUT } from '../config/bout.js';
 import { ACT } from '../core/input/actions.js';
 import { allied, award, distance, forceForm, ranking, record } from './state.js';
@@ -18,6 +23,7 @@ export function onKill(world, target, by, finish) {
     c.carrier = null; c.dropped = { x: target.body.x, y: target.body.y, z: target.body.z };
   }
   s.cargo = 0;
+  if (r.objective === 'patrol') return patrolKill(world,m,target,by,finish);
   if (r.objective === 'roam') { target.lives = 99; return; }
   if (timed.has(r.objective)) {
     if (target.lives <= 0) {
@@ -52,9 +58,11 @@ export function onKill(world, target, by, finish) {
 
 function race(world, m, f, finish) {
   const s = record(world, f), n = m.points.length;
-  if (!near(f.body, m.points[s.checkpoint % n])) return;
+  const gate=m.points[s.checkpoint % n];
+  if (!near(f.body, gate, gate.width ?? 9)) return;
   s.checkpoint++;
   s.score = s.checkpoint;
+  if (s.checkpoint % n === 0) { s.lastLap = m.elapsed-s.lapAt; s.bestLap=Math.min(s.bestLap,s.lastLap); s.lapAt=m.elapsed; }
   if (s.checkpoint >= n * m.rules.goal) finish(f, 'Finish line');
 }
 function core(world, m, f, finish) {
@@ -90,7 +98,9 @@ function ball(world, m, dt, finish) {
     b.vx += (b.x - p.x) / Math.max(1, d) * (speed + 4) * dt * 12;
     b.vz += (b.z - p.z) / Math.max(1, d) * (speed + 4) * dt * 12;
   }
-  b.x += b.vx * dt; b.z += b.vz * dt;
+  const x=b.x+b.vx*dt,z=b.z+b.vz*dt;
+  if (castSegment(world.colliders,b.x,b.y+2,b.z,x,b.y+2,z)<1) {b.vx*=-.65;b.vz*=-.65;}
+  else {b.x=x;b.z=z;}
   b.vx *= Math.pow(0.55, dt); b.vz *= Math.pow(0.55, dt);
   if (distance(b, m.center) > m.ring) {
     Object.assign(b, m.center, { vx: 0, vz: 0 });
@@ -110,6 +120,8 @@ function salvage(world, m, f, finish) {
     s.cargo++;
     s.score += 1;
     if (m.rules.evolve) {
+      const available=PART_IDS.filter(id=>!Object.values(f.fit).includes(id));
+      if (available.length) putOn(f,available[(s.cargo-1)%available.length]);
       f.turbo.value += 10;
       f.armor = Math.min(f.def.armor, f.armor + 50);
       f.super.charge = Math.min(1, f.super.charge + 0.3);
@@ -123,7 +135,7 @@ export function tickObjectives(world, dt, finish) {
   const m = world.bout.mode, r = m.rules;
   m.elapsed += dt;
   if (r.minutes && m.elapsed >= r.minutes * 60) {
-    const winner = ['convoy', 'waves'].includes(r.objective) ? world.fighters[1]
+    const winner = ['convoy', 'waves','patrol'].includes(r.objective) ? world.fighters[1]
       : r.objective === 'juggernaut' ? world.hero : ranking(world)[0];
     return finish(winner, 'Time expired');
   }
@@ -133,8 +145,11 @@ export function tickObjectives(world, dt, finish) {
   }
   if (r.objective === 'waves' && m.waveWait && world.time >= m.waveWait) {
     m.wave++; m.waveWait = 0;
+    if (r.boss) nextBoss(world,m);
     for (const f of world.fighters.slice(1)) { f.lives = 1; f.backAt = world.time; }
   }
+  if (m.boss) tickBoss(world,m);
+  if (m.patrol) tickPatrol(world,m,dt,finish);
   if (r.objective === 'territory') territory(world, m, dt, finish);
   if (r.objective === 'ball') ball(world, m, dt, finish);
   for (const f of active(world)) {
@@ -145,7 +160,7 @@ export function tickObjectives(world, dt, finish) {
       case 'convoy': if (f === m.convoy) race(world, m, f, () => finish(world.hero, 'Convoy delivered')); break;
       case 'core': core(world, m, f, finish); break;
       case 'drift': if (f.car.drifting) s.score += Math.hypot(f.body.vx, f.body.vz) * dt; break;
-      case 'height': s.score += Math.max(0, f.body.y - m.center.y - 4) * dt * 0.25; break;
+      case 'height': if(f.body.grounded) s.score += Math.max(0, f.body.y - m.center.y - 4) * dt * 0.25; break;
       case 'ring': {
         const radius = Math.max(14, m.ring - (r.shrink ? m.elapsed * 0.65 : 0));
         if (distance(f.body, m.center) > radius) f.wreck(null, 'apart');
@@ -173,6 +188,7 @@ export function filterCommand(world, f, cmd) {
   const s = record(world, f);
   if (!s) return cmd;
   const r = world.bout.mode.rules;
+  if (world.bout.mode.boss?.f === f && ['windup','recover'].includes(world.bout.mode.boss.state)) return { ...cmd, moveX:0, moveY:0, throttle:0, brake:1, held:0, pressed:0, released:0 };
   let remove = 0;
   if (s.lock || r.form === 'roulette' || r.form === 'limited' && s.flips >= 1) remove |= ACT.transform;
   if (!r.supers) remove |= ACT.super | ACT.ultimate;
@@ -183,6 +199,7 @@ export function objectiveFor(world, f) {
   const m = world.bout?.mode, s = record(world, f);
   if (!s) return null;
   switch (m.rules.objective) {
+    case 'patrol': return f===world.hero && m.patrol.kind!=='intercept' ? m.patrol.target : null;
     case 'race': return m.points[s.checkpoint % m.points.length];
     case 'convoy': return f === m.convoy ? m.points[s.checkpoint % m.points.length] : null;
     case 'ball': return m.ball;

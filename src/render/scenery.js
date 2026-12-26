@@ -73,8 +73,8 @@ export function createScenery(scene, world, skins, onFurniture, viewOf) {
       perches.update(flow, now, player, motion);
     },
     /** Thins out whatever stands between the camera and the fighter. */
-    clearView(eye, points, dt, now, ridden) {
-      shown.update(eye, points, dt, now, ridden);
+    clearView(eye, points, dt, now, ridden, otherEye) {
+      shown.update(eye, points, dt, now, ridden, otherEye);
       weather.update(eye, shown.rooms ?? NO_ROOMS, dt);
     },
     warmUp: (on) => shown.warmUp?.(on),

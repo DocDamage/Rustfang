@@ -1,5 +1,4 @@
-// Checks the sounds without playing them: every one exists, none is silent or broken, and the logic behind engines and
-// music does what it should. Run: node tools/test-audio.mjs
+// Exercise generated sounds, engines, cues and music logic without playing them. Run: node tools/test-audio.mjs
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { recordings } from '../src/audio/bank.js';
@@ -17,7 +16,7 @@ import { RECIPES } from '../src/audio/recipes/recipes.js';
 import { RATE } from '../src/audio/synth/kit.js';
 import { CUE_LIST, LOOPS } from '../src/config/cues.js';
 import { FIGHTERS } from '../src/config/fighters.js';
-import { ENGINES, MUSIC, VOICES } from '../src/config/sound.js';
+import { ENGINES, VOICES } from '../src/config/sound.js';
 import { createRng } from '../src/core/rng.js';
 import { createCrew } from '../src/ai/crew.js';
 import { rivalsOf, startBout } from '../src/core/line-up.js';
@@ -32,14 +31,17 @@ function check(name, ok, note = '') {
   else failed.push(`${name}${note ? `: ${note}` : ''}`);
 }
 
-// Recordings: every one the game asks for is there, and nothing else was copied.
-const wanted = recordings();
-const present = readdirSync(at('sfx')).map((name) => name.replace(/\.ogg$/, ''));
-const lacking = wanted.filter((name) => !present.includes(name));
-const unused = present.filter((name) => !wanted.includes(name));
-check('every recording is there', !lacking.length, lacking.join(', '));
-check('no recording is unused', !unused.length, unused.join(', '));
-for (const name of MUSIC.tracks) check(`track ${name}`, existsSync(at(`music/${name}.mp3`)));
+// The licensed effects pack is local. An incomplete installation must still fail.
+const wanted = recordings().map((name) => name + '.ogg');
+if (existsSync(at('sfx'))) {
+  const present = readdirSync(at('sfx'));
+  const lacking = wanted.filter((name) => !present.includes(name));
+  const unused = present.filter((name) => !wanted.includes(name));
+  check('every recording is there', !lacking.length, lacking.join(', '));
+  check('no recording is unused', !unused.length, unused.join(', '));
+} else {
+  console.log('Skipping local recording inventory (assets/sfx/ absent).');
+}
 
 // Generated sounds: audible, clean, and never clipping.
 for (const [name, recipe] of Object.entries(RECIPES)) {

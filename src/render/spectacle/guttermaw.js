@@ -1,14 +1,13 @@
 // Guttermaw: what goes in, what comes out, and brushes as wide as the road.
 import { Vector3 } from 'three';
-import { FIGHTER_IDS } from '../../config/fighters.js';
+import { ALL_IDS } from '../../config/fighters.js';
 import { ULTIMATES } from '../../config/ultimates.js';
 import { clamp01, lerp, smooth } from '../../core/maths.js';
 import { box, orbit, plate, ring, rod, row, twin } from '../../parts/pieces.js';
+import { HUES } from './palette.js';
 import { hubcap, TRASH, TRASH_BALL, TRASH_MODELS } from './trash.js';
 
 const { cleaning } = ULTIMATES;
-const CAPS = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
-  greasetrap: 'pink' };
 
 /** A brush two metres across, with the arm it hangs from. */
 const DISC = [
@@ -39,7 +38,7 @@ export const MODELS = {
   trashBall: { count: 4, pieces: TRASH_BALL }, sweepDisc: { count: 14, pieces: DISC },
     sweepArm: { count: 4, pieces: ARM },
   gust: { count: 6, pieces: GUST },
-  ...Object.fromEntries(FIGHTER_IDS.map((id) => [`cap_${id}`, { count: 2, pieces: hubcap(CAPS[id]) }])),
+  ...Object.fromEntries(ALL_IDS.map((id) => [`cap_${id}`, { count: 2, pieces: hubcap(HUES[id]) }])),
 };
 
 const mid = (s, alpha) => [lerp(s.px, s.x, alpha), lerp(s.py, s.y, alpha), lerp(s.pz, s.z, alpha)];

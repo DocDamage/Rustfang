@@ -46,6 +46,8 @@ export function tickSuper(f, cmd, dt, world) {
   if (ultimate) {
     if (ultReady(f)) begin(f, ultimateOf(f.def.id, f.form), world);
     else world.events.emit('notReady', { f, meter: 'rage' });
+  } else if (f.def.id === 'backdraft' && f.tour.pressure < 25) {
+    world.events.emit('notReady', { f, meter: 'pressure' });
   } else if (superReady(f)) begin(f, superOf(f.def.id, f.form), world);
   else world.events.emit('notReady', { f, meter: 'super' });
 }

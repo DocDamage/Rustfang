@@ -7,7 +7,7 @@ import { push, tap } from './hands.js';
 import { forget } from './route.js';
 import { shun } from './shun.js';
 
-const ESCAPE = 0.45; // seconds each attempt lasts
+const ESCAPE = 0.36; // seconds each attempt lasts
 
 export const createSnag = () => ({ x: 0, y: 0, z: 0, since: 0, until: 0, tries: 0, yaw: 0,
   pace: { x: 0, y: 0, z: 0, since: 0 } }); // the middle of whatever it keeps walking up and down
@@ -25,12 +25,15 @@ function begin(brain, world) {
   snag.yaw = f.yaw + Math.PI + world.rng.range(-1, 1);
   forget(brain.route);
   if (f.swing.kind) tap(hands, 'jump'); // lets go
-  else if (f.form === CAR ? snag.tries > 1 : snag.tries === 2) {
-    // Backing out did not help: change shape and go up and over.
-    tap(hands, 'transform');
+  else if (snag.tries >= 2) {
+    // On a ramp, walk back down instead of flipping repeatedly into the lip.
+    const b = f.body;
+    const slope = b.grounded && Math.hypot(b.slopeX, b.slopeZ) > 0.15;
+    if (!slope || f.form === CAR) tap(hands, 'transform');
     brain.flipAfter = world.time + 0.6;
-    snag.yaw = snag.tries > 2 ? world.rng.range(-Math.PI, Math.PI) : yawOf(-f.body.x, -f.body.z);
-  } else if (snag.tries > 2) snag.yaw = world.rng.range(-Math.PI, Math.PI);
+    if (slope) snag.yaw = yawOf(-b.slopeX, -b.slopeZ);
+    else snag.yaw = snag.tries > 2 ? world.rng.range(-Math.PI, Math.PI) : yawOf(-b.x, -b.z);
+  }
   if (snag.tries > 2 && brain.errand) shun(brain, world);
 }
 
@@ -49,6 +52,11 @@ export function unstick(brain, world) {
   const { snag, f, hands } = brain;
   const { cmd } = hands;
   const b = f.body;
+  // Let a signature finish steering. Keep the clock running so a charge into a wall can back out immediately.
+  if (f.sign.on) {
+    snag.until = 0;
+    return false;
+  }
   if (world.time < snag.until) {
     if (f.form === CAR) {
       cmd.throttle = 0;
@@ -57,7 +65,7 @@ export function unstick(brain, world) {
     } else {
       cmd.aimYaw = snag.yaw;
       push(cmd, snag.yaw, 1);
-      if (snag.until - world.time < 0.3 && (b.grounded || f.climb.active)) tap(hands, 'jump');
+      if (snag.until - world.time < 0.28 && (b.grounded || f.climb.active)) tap(hands, 'jump');
     }
     cmd.held &= ~(ACT.boost | ACT.handbrake);
     return true;

@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-005-1104-librivox-02",
+  "title": "The Brouge",
+  "creator": "Saki",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 005 - Love and Relationships",
+  "kind": "complete spoken-word reading",
+  "category": "daily-life",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/coffee_break_005_1104_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_005_1104_librivox/coffeebreak005_brouge_tc_64kb.mp3",
+  "file": "public-domain/daily-life/lv-coffee-break-005-1104-librivox-02.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 676.92,
+  "source_duration_seconds": 676.911,
+  "sha256": "3a722cb7556a04a3a41095dce5bab8efbb5d6a320a1b7ba1f4621872b7cb74a7",
+  "bytes": 4061756,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

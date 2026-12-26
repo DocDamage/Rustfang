@@ -1,90 +1,85 @@
-# Rustfang gameplay mode expansion
+# Rustfang standalone gameplay modes
 
-Open the existing **Game modes / Championships / Custom** button on the title
-screen (X on an Xbox-layout pad, M on keyboard), or open Game modes from pause.
-The original Rustfang Classic fight and practice remain. The up/down title
-selector also cycles through every preset; the modes menu is quicker.
+Open **Game Modes** in the existing ticket booth or the pause menu. The normal
+Quick Match, Practice, Story, Endless, venue rules, garage, radio, and controller
+systems remain available. Choose a fighter, arena and difficulty before starting.
 
-## Standalone playlists
+## Playlists
+- Motor Mayhem: Derby, Death Race, Convoy, Most Wanted, Drift, Rally, Motorball,
+  and Stunt Carnage.
+- Machine Warfare: Steel Cage, Rumble, Horde, Titan Hunt, Vertical Warfare, Core
+  Capture, Ring Out, and Demolition.
+- Hybrid: original Classic and fourteen variants (roulette, limited flips,
+  overclock, asymmetric teams, salvage, territory, champion, attrition, tag,
+  Boss Rush, shrinking ring, extraction and faction rules).
+- World: eight presets, including free driving, robot roam, chaos, Patrol,
+  Conquest, Survival, Sandbox and City Championship.
 
-- Motor Mayhem: eight car-locked modes (derby, race, convoy, wanted, drift,
-  rally, Motorball and stunts).
-- Machine Warfare: eight robot-locked modes (duel, rumble, horde, titan,
-  high-ground, core capture, ring-out and demolition).
-- Rustfang Classic: fourteen hybrid variants plus the original six-machine
-  match, including asymmetrical teams, form rotation, limited flips,
-  overclock, salvage, territory, champion, attrition, tag, boss rush and
-  shrinking ring.
-- Open World: eight presets. Free Cruise and Robot Free Roam have no rivals.
-  Sandbox adds a pause-menu object spawner and access to the arena editor.
+The standalone director controls objectives rather than competing with venue
+rules. Locked forms, team protection, pickups, hazards, destruction and repairs
+are routed through the same simulation as Quick Match.
 
-All presets use the existing machines, scenery, materials, physics, combat,
-controller commands, garage and radio. No new external assets. Objective
-markers are in the existing orange/bone/ink palette, with blue opponents.
-The mode HUD shows the clock, score, checkpoint, wave, cargo or team progress.
+## Content
+- **Boss Rush / Titan:** six eligible roster chassis, five successive encounters
+  in Boss Rush. Bosses have three health-dependent combat phases, armored
+  lives, warning markers, line or area attacks with standard evade/shield
+  interactions and recovery windows. Original chassis assets are reused.
+  Story boss encounters remain independent.
+- **Races:** Foundry Loop, Quarry Run and Slag Switchback use native terrain,
+  barriers, hills, ramps and boost strips. Ordered checkpoints, race grids,
+  lap tracking and checkpoint respawn. Death Race and Rally default to the
+  first two tracks; choose the third in the Race circuit selector.
+- **Patrol:** survey the marked location, eliminate raiders, recover cargo,
+  hold a block, and return to dispatch. The active objective is visible in
+  the world and HUD. The chain uses the selected world's reachable points.
+- **Sandbox:** begins with just the player. Spawn up to five distinct fighters,
+  remove the last fighter, choose passive/hostile AI, restore the player, place
+  up to 24 physical props, clear them or enter the existing arena editor.
+- **Vertical Warfare:** the Vertical Foundry layout includes climbable elevated
+  platforms, launch pads and ramps. Standing high scores points.
+- **Evolution:** collect caches to install actual garage parts within the
+  current match and regain resources. Motorball has collision against solid
+  geometry, not just a distance-based out-of-bounds reset.
 
 ## Championships and custom matches
+Four championships track event positions (10/6/4/3/2/1 points), rival scores,
+persistent bests and titles. A 70% threshold awards an unowned existing garage
+part; the results screen offers the next event. Custom matches retain objective,
+form, arena choices, participants, lives, time, goal, difficulty, teams, pickups,
+supers, repair, hazards, destruction, and parked buses.
 
-Four persistent circuits (Motor, Steel, Rustfang, City) award 10/6/4/3/2/1
-points for finishing positions. A title requires at least 70% of the potential
-total. Completing a championship at that threshold earns an unowned part from
-the shared garage locker while supplies last. The next event is available
-from results. Each circuit retains its results, best score and title count.
-Custom matches remember their settings, including objective, form, arena
-selection, 2–6 competitors, lives, time, goal, difficulty, teams, pickups,
-supers, passive repair, sinking hazards, building destruction and parked buses.
-Some objectives require a particular team structure and enforce it.
-
-## Scope / known limitations
-
-This is the first playable expansion foundation, not a final content pass:
-- Boss and horde encounters reuse existing fighters with tougher armor; there
-  are no bespoke giant boss models or enemy classes yet.
-- Convoy uses an existing machine as the escorted vehicle. Rally and patrol
-  share checkpoint logic and navigation, rather than authored rally stages
-  and dynamically generated patrol missions.
-- Motorball has a simulated contact ball and visible goals; it does not yet
-  model collision with all city props and walls. Open arenas are recommended.
-- Vertical Warfare scores altitude; there are no bespoke aerial arenas.
-- Evolution earns repairs, boost and super charge rather than permanent
-  visual mutations or a new part tree.
-- Tag swaps control/physical fighter states with a live teammate using the
-  scores + transform chord; this does not support local split-screen tagging.
-- Sandbox spawns existing props, and the arena editor builds layouts; a live
-  fighter/enemy spawn editor is not implemented. Open-world territory is
-  match-scoped, not an indefinitely persistent faction simulation.
-- Parked buses can be toggled. The existing game does not provide a general
-  moving traffic simulation to toggle.
-- The championships share a points threshold and existing parts, rather
-  than a separate storyline or a detailed AI season ladder.
+## Scope and limitations
+This expansion uses the game's existing art, rigs and native objects. The
+bosses do not have new giant chassis art or bespoke animated cinematics.
+Patrol is a five-stage mission chain, not an infinite mission generator;
+territory is match-scoped. Sandbox uses native props and an existing arena
+editor, not a full world-building editor. Championship rivals use the actual
+participants of each event, not a fixed simulated season roster. Tag remains
+single-player control transfer; hardware validation is separate.
 
 ## Verification
-
-Run the simulation and regression suite:
+Run:
 ```sh
 node tools/test-modes.mjs
+node tools/test-mode-expansion.mjs
 node tools/test-fight.mjs
 node tools/test-arena.mjs
 node tools/test-brawl.mjs
 node tools/test-combos.mjs
 node tools/test-controller.mjs
 node tools/test-controller-expansion.mjs
+node tools/test-story.mjs
+node tools/test-arena-modes.mjs
 ```
-All 39 presets booted, ran with bot commands, and retained fixed forms where
-required. Objective tests cover race, core, Motorball, successive waves,
-extraction, territory, ring-out, tag, roulette, drift, limited flip, team
-protection and championship persistence. The existing fight (35), arena (20),
-brawl (24) and combo (33) assertions passed, as did the controller suites.
+The mode suite starts every preset and checks real simulation commands; the
+expansion suite checks all five boss waves, the mission chain, authored
+checkpoint order and continuous AI laps on the three tracks, prop collision
+placement/removal and sandbox respawn. These are scripted tests rather than
+manual human playthroughs.
 
-The rendered game was also driven in headless Chromium using Playwright and
-a simulated Xbox controller. It started Derby from the real title menu,
-verified fixed car form, loaded Steel Cage and verified fixed robot form,
-started a custom race, checked the HUD, and completed a race through a scripted
-checkpoint to verify results. No page exceptions in that session. Run
-`tools/test-modes-browser.cjs` with the existing Chromium/Playwright harness and
-an HTTP server at GAME_URL. The scripted run preceded the last sandbox and
-career refinements. Not all presets have been manually played end-to-end on
-every map, controller, or desktop build.
-
-The repository structural checker has a pre-existing 774-line documentation
-file over its 299-line limit; the new source complies with its size rules.
+The Playwright matrix (tools/test-modes-browser.cjs) boots the actual WebGL
+game, navigates through its ticket booth and renders each mode after the
+countdown. Use GAME_URL, CHROMIUM_PATH, and optionally THREE_DIR to point
+to a local Chromium and local Three.js distribution. The test disables
+repeated GPU prewarming after the first real match; it uses the same model
+loading, AI, physics, draw and UI code as normal play.

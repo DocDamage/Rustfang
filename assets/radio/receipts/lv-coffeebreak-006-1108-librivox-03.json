@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak-006-1108-librivox-03",
+  "title": "Canapes",
+  "creator": "Sarah Tyson Heston Rorer",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 006 - Food and Drink",
+  "kind": "complete spoken-word reading",
+  "category": "food",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "source_page": "https://archive.org/details/coffeebreak_006_1108_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak_006_1108_librivox/coffeebreak006_03canapes_bt_64kb.mp3",
+  "file": "public-domain/food/lv-coffeebreak-006-1108-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 857.808,
+  "source_duration_seconds": 857.809,
+  "sha256": "95ef55848861e99eada11eb57a07aa55ffa61a25e7bf7d79c9eb76791e1fdd98",
+  "bytes": 5147084,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

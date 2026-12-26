@@ -1,0 +1,20 @@
+{
+  "id": "hpr4528",
+  "title": "Photography software",
+  "creator": "Henrik Hemrin",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4528/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4528/hpr4528.opus",
+  "file": "creative-commons/hobbies/hpr4528.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 552.065,
+  "source_duration_seconds": 552.065,
+  "sha256": "e940b4941f99cb7c9008d2179055011ddf7242e29f9f2796c234f8482d011a79",
+  "bytes": 4472201,
+  "changes": "Original complete publisher Opus file, unedited."
+}

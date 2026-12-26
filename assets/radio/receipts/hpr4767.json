@@ -1,0 +1,20 @@
+{
+  "id": "hpr4767",
+  "title": "pseudoformats",
+  "creator": "candycanearter",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4767/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4767/hpr4767.opus",
+  "file": "creative-commons/technology/hpr4767.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 388.397,
+  "source_duration_seconds": 388.397,
+  "sha256": "b28f54d925d374cbc9ffd70efda933a69d4f498fda1a44e8924ec20d1dcba238",
+  "bytes": 3173011,
+  "changes": "Original complete publisher Opus file, unedited."
+}

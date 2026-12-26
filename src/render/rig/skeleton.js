@@ -22,7 +22,7 @@ function setLocal(x, y, z, pitch, yaw, roll) {
 
 export function createSkeleton() {
   const bones = {};
-  for (const name of BONES) bones[name] = new Matrix4();
+  for (const name of [...BONES, 'grip']) bones[name] = new Matrix4();
   return bones;
 }
 
@@ -62,10 +62,30 @@ function placeLeg(bones, rig, name, side, foot) {
   bones[`foot${name}`].copy(setLocal(target.x, target.y, target.z, foot.pitch, foot.yaw, 0));
 }
 
+const PALM = -0.24; // from the wrist to the middle of a fist
+const along = new Vector3();
+const across = new Vector3();
+const out = new Vector3();
+
+/** Whatever both hands are holding: halfway between them, upright from the left hand to the right one. */
+function placeGrip({ chest, handL, handR, grip }) {
+  root.set(0, PALM, 0).applyMatrix4(handL);
+  target.set(0, PALM, 0).applyMatrix4(handR);
+  along.subVectors(target, root);
+  if (along.lengthSq() < 0.01) along.set(0, 1, 0).transformDirection(chest);
+  along.normalize();
+  out.set(0, 0, 1).transformDirection(chest);
+  if (Math.abs(out.dot(along)) > 0.95) out.set(0, -1, 0).transformDirection(chest);
+  across.crossVectors(along, out).normalize();
+  out.crossVectors(across, along);
+  grip.makeBasis(across, along, out).setPosition(root.lerp(target, 0.5));
+}
+
 export function solveSkeleton(bones, p, rig, footL, footR) {
   placeTorso(bones, p, rig);
   placeArm(bones, p, rig, 'L', 1, AT.handL, AT.elbowL);
   placeArm(bones, p, rig, 'R', -1, AT.handR, AT.elbowR);
+  placeGrip(bones);
   placeLeg(bones, rig, 'L', 1, footL);
   placeLeg(bones, rig, 'R', -1, footR);
 }

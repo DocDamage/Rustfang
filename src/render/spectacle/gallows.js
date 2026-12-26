@@ -1,6 +1,6 @@
 // Gallows: chains, a corner of somebody's building, and everything he has kept.
 import { Matrix4, Vector3 } from 'three';
-import { FIGHTER_IDS } from '../../config/fighters.js';
+import { ALL_IDS } from '../../config/fighters.js';
 import { ULTIMATES } from '../../config/ultimates.js';
 import { onChain } from '../../crowd/meat/flail.js';
 import { clamp01, smooth } from '../../core/maths.js';
@@ -25,7 +25,7 @@ const LUMP = [
     { turn: [0, 0.2, 0.14] }),
 ];
 
-const names = (prefix, make) => Object.fromEntries(FIGHTER_IDS.map((id) => [`${prefix}_${id}`,
+const names = (prefix, make) => Object.fromEntries(ALL_IDS.map((id) => [`${prefix}_${id}`,
   { count: prefix === 'cube' ? 4 : 3, pieces: make(id) }]));
 
 export const MODELS = {

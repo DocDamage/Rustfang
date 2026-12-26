@@ -1,0 +1,21 @@
+{
+  "id": "lv-nonfiction027-librivox-02",
+  "title": "The Breeze on Beachy Head",
+  "creator": "Richard Jefferies",
+  "reader": "LibriVox volunteer",
+  "series": "Short Nonfiction Collection Vol. 027",
+  "kind": "complete spoken-word reading",
+  "category": "variety",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/nonfiction027_librivox",
+  "source_audio": "https://archive.org/download/nonfiction027_librivox/snf027_breezeonbeachyhead_jefferies_gb_64kb.mp3",
+  "file": "public-domain/variety/lv-nonfiction027-librivox-02.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 1191.408,
+  "source_duration_seconds": 1191.393,
+  "sha256": "ceaeff20536cfa17ca3b1c819f0188d225332051ca6039f33e0c844ed8b215f8",
+  "bytes": 7148684,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

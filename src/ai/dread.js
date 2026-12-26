@@ -3,6 +3,7 @@
 import { ULTIMATES } from '../config/ultimates.js';
 import { isUltimate } from '../config/kits.js';
 import { CAR } from '../core/fighter.js';
+import { allied } from '../core/teams.js';
 import { yawOf } from '../core/maths.js';
 import { push, tap } from './hands.js';
 
@@ -29,7 +30,7 @@ function inTheWay(f, by) {
 
 function menace(f, world) {
   for (const by of world.fighters) {
-    if (by === f || !by.alive || !isUltimate(by.super.on)) continue;
+    if (by === f || !by.alive || !isUltimate(by.super.on) || allied(world, by, f)) continue;
     if (inTheWay(f, by)) return by;
   }
   return null;

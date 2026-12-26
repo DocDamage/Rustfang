@@ -1,5 +1,6 @@
 // Finding what a blow touches and delivering it.
-import { allied } from '../modes/state.js';
+import { transmit } from './weight.js';
+import { allied } from '../core/teams.js';
 import { PARRY, SHIELD } from '../config/evade.js';
 import { FLIP } from '../config/flip.js';
 import { PLAIN } from '../build/tune.js';
@@ -39,13 +40,13 @@ function partsBite(f, t, hit, world) {
 
 /**
  * Lands one blow. `dirX/dirZ` point away from the attacker; `spec.knock` is [away, up]. Returns how it was met.
- * Hit-stop freezes only the two fighters involved, never the match. A `shot` leaves the shooter alone and stays out
+ * Only scripted ultimates hold both fighters. A `shot` leaves the shooter alone and stays out
  * of combos, a `light` one does not even make the target flinch, `free` ignores the damage limit on combos,
  * `pierce` goes through shields, and `exact` does exactly the damage it says. Two heavy blows that meet answer
  * 'clash', and neither lands.
  */
 export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
-  if (allied(attacker, target, world)) return 'missed';
+  if (allied(world, attacker, target)) return 'missed';
   if (blowsMeet(attacker, target, spec, world)) {
     startClash(attacker, target, world);
     return 'clash';
@@ -56,13 +57,12 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
     heavy: Boolean(spec.heavy), stop: spec.stop, time: world.time, down: spec.down, shattered: false,
     soft: Boolean(spec.light),
   };
+  if (!spec.shot && !spec.exact && attacker.attack?.move === spec) transmit(attacker, target, hit);
   const answer = target.guard ? target.guard(hit) : 'hit';
-  if (answer !== 'hit' && answer !== 'broken') {
-    if (!spec.shot && answer === 'blocked') attacker.hitstop = Math.max(attacker.hitstop, 0.09);
-    return answer;
-  }
+  if (answer !== 'hit' && answer !== 'broken') return answer;
   const open = !spec.exact && target.openUntil > world.time;
   let base = spec.damage * power * (open ? PARRY.counter : 1);
+  if (!spec.exact && !spec.shot && spec === attacker.attack?.move) base *= attacker.def.punch ?? 1;
   if (answer === 'broken') {
     if (!spec.exact) base *= SHIELD.leak;
     hit.shattered = true;
@@ -78,9 +78,17 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
   else ({ dealt: hit.damage, perfect } = scoreHit(attacker, base, world.time, spec.free));
   if (open) target.openUntil = -100;
   target.takeHit(hit);
+  if (spec.kind === 'hurl' && !target.isDummy && target.state === 'air') {
+    target.projectile = { by: attacker, until: world.time + 0.8 };
+  }
   if (!spec.shot) partsBite(attacker, target, hit, world);
   if (!spec.shot) {
-    attacker.hitstop = Math.max(attacker.hitstop, spec.stop);
+    if (hit.kind === 'ultimate') attacker.hitstop = Math.max(attacker.hitstop, hit.stop);
+    if (hit.strike && attacker.body.grounded) {
+      const push = hit.heavy ? 1.6 : 0.45;
+      attacker.body.vx -= dirX * push / attacker.def.mass;
+      attacker.body.vz -= dirZ * push / attacker.def.mass;
+    }
     attacker.flip.lastHit = world.time;
   }
   const hard = Math.hypot(hit.vx, hit.vz) >= CHASE.thrown || hit.vy >= CHASE.lifted;
@@ -90,6 +98,8 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
     attacker.launched.at = world.time;
   }
   world.events.emit('hit', {
+    kind: hit.kind,
+    weapon: spec.kind === 'swing' ? attacker.grab?.item : null,
     attacker, target, damage: hit.damage, heavy: hit.heavy, perfect, open, stop: spec.stop, shot: hit.shot,
     x: target.body.x - dirX * 0.6, y: target.body.y + 2.3, z: target.body.z - dirZ * 0.6, dirX, dirZ,
     up: spec.knock[1],

@@ -1,0 +1,23 @@
+{
+  "id": "hpr4690",
+  "title": "Playing Civilization V, Part 14",
+  "creator": "Ahuka",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4690/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4690/hpr4690.opus",
+  "file": "creative-commons/hobbies/hpr4690-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 347.757,
+  "source_duration_seconds": 429.0,
+  "sha256": "7941155bb4d9f92b9b6b89008ea318a1307cbd895f9c690e57470fa788e610d0",
+  "bytes": 1073438,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4690/hpr4690.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 387.75
+}

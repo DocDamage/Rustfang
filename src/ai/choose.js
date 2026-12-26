@@ -1,7 +1,9 @@
 // What a bot wants: who to go after, and whether something lying around is worth more right now.
-import { allied } from '../modes/state.js';
+import { recovery } from '../combat/mending.js';
+import { allied } from '../core/teams.js';
 import { BOTS } from '../config/bots.js';
 import { BOUT } from '../config/bout.js';
+import { hidden } from '../combat/smoke.js';
 import { taste } from './mood.js';
 import { findSpare } from './repairs.js';
 
@@ -19,13 +21,20 @@ export function pickTarget(brain, brains, world) {
   let best = null;
   let bestScore = Infinity;
   for (const t of world.fighters) {
-    if (t === f || allied(f, t, world) || !t.alive) continue;
+    if (t === f || !t.alive) continue;
+    if (allied(world, f, t)) continue;
     const busy = hunters(brains, brain, t);
     // Nobody gang-beats the player, as long as there is somebody else left to fight.
     if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2 && !world.bout.mode?.rules.teams) continue;
     let score = gapOf(f, t) + busy * 14 + (t.armor / t.def.armor) * 16
       + (BOUT.lives - t.lives) * BOTS.mercy;
-    if (t === brain.target) score -= 22;
+    for (const ally of world.fighters) {
+      const zone = ally.sign.zone;
+      if (zone?.kind !== 'banner' || ally === t || !ally.alive) continue;
+      if (Math.hypot(zone.x - t.body.x, zone.z - t.body.z) < zone.reach) score -= 10;
+    }
+    if (hidden(world, t, f.body.x, f.body.z)) score += BOTS.lostSight;
+    else if (t === brain.target) score -= 22;
     if (t === f.credit.by && world.time - f.credit.at < 4) score -= 18;
     score -= taste(brain, t, world);
     if (world.time < t.hurt.safe) score += 10;
@@ -41,16 +50,22 @@ export function pickTarget(brain, brains, world) {
   brain.target = best;
 }
 
+/** Long finite bouts should finish without repeated sightseeing or supply runs. */
+export const pressing = (world) => world.bout.clock >= (world.bout.left === 2 ? BOTS.lastPair : BOTS.longDuel)
+  && !world.place.endless && world.show?.mode !== 'Endless survival';
+
 /** The nearest pickup worth having, or null. */
 export function pickErrand(brain, world) {
   const { f } = brain;
-  const spare = findSpare(brain, world);
+  const urgent = pressing(world);
+  const spare = !urgent && findSpare(brain, world);
   if (spare) return spare;
-  const weak = f.armor / f.def.armor < BOTS.hurt;
-  const unarmed = f.arms.slots.length === 0;
+  const threshold = urgent ? BOTS.critical : brain.mood.nature.repair ?? BOTS.hurt;
+  const weak = f.armor / f.def.armor < threshold;
+  const unarmed = !urgent && f.arms.slots.length === 0;
   if (!weak && !unarmed) return null;
   let best = null;
-  let bestGap = weak ? 150 : BOTS.forage;
+  let bestGap = weak ? 150 * recovery(world) : BOTS.forage;
   for (const p of world.pickups) {
     if (p.wait > 0 || (p.health ? !weak : !unarmed) || brain.shunned === p) continue;
     if (world.sinking && !world.sinking.isSafe(p.x, p.z)) continue;

@@ -1,0 +1,20 @@
+{
+  "id": "hpr4739",
+  "title": "Happy by shower # 3",
+  "creator": "Antoine",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "daily-life",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4739/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4739/hpr4739.opus",
+  "file": "creative-commons/daily-life/hpr4739.opus",
+  "content_flag": "Explicit",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 375.293,
+  "source_duration_seconds": 375.293,
+  "sha256": "5b6939a90771591832bb04f9bef09c30badc81af9471ce997338b186afb4979e",
+  "bytes": 3335480,
+  "changes": "Original complete publisher Opus file, unedited."
+}

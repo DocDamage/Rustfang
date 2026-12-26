@@ -1,3 +1,4 @@
+import { FIGHTERS } from '../config/fighters.js';
 import { MODES, OBJECTIVES, modeById } from '../modes/catalog.js';
 import { CHAMPIONSHIPS } from '../modes/career.js';
 const cycle = (values, value, n) => values[(values.indexOf(value) + n + values.length) % values.length];
@@ -15,11 +16,17 @@ export function modePages(act, nav) {
   });
   const toggle = (label, name, note) => row(label, name, [true, false], note);
   return {
-    sandboxSpawn: () => ({ title: 'SPAWN OBJECT', rows: [
+    sandboxSpawn: () => ({ title: 'SANDBOX TOOLS', rows: [
+      {label:'Spawn fighter',press:()=>nav.open('sandboxRoster')},
+      {label:'Remove last fighter',press:act.sandboxRemove},
+      {label:'AI behavior',value:()=>act.world.bout?.mode?.peaceful?'Passive':'Hostile',adjust:act.sandboxPeace},
+      {label:'Repair and reset player',press:act.reset},
+      {label:'Clear spawned objects',press:act.sandboxClear},
       ...['bus', 'dumpster', 'chunk', 'crates', 'bench', 'cone', 'engine', 'wheel'].map(kind => ({
         label: kind, press: () => act.spawnSandbox(kind),
       })), back,
     ] }),
+    sandboxRoster: () => ({title:'SPAWN FIGHTER',rows:[...act.roster().map(id=>({label:FIGHTERS[id].name,press:()=>act.sandboxAdd(id)})),back]}),
     sandboxBuild: () => ({ title: 'SANDBOX ARENA', rows: [
       { label: 'Open arena editor', press: act.build }, back,
     ] }),
@@ -30,8 +37,10 @@ export function modePages(act, nav) {
       { label: 'Open world', press: () => nav.open('worldModes') },
       { label: 'Championships', press: () => nav.open('championships') },
       { label: 'Custom match creator', press: () => nav.open('customMatch') },
+      { label: 'Fighter', value: act.fighterName, adjust: act.nextFighter },
       { label: 'Difficulty', value: () => r.levelName, adjust: r.nextLevel },
       { label: 'Arena', value: act.arenaName, adjust: act.nextArena },
+      { label: 'Race circuit', value: () => r.circuit, adjust: r.nextCircuit },
       back,
     ] }),
     driverModes: category('driver', 'MOTOR MAYHEM'),
@@ -57,6 +66,7 @@ export function modePages(act, nav) {
       row('Form', 'form', ['hybrid', 'car', 'robot', 'asymmetric', 'roulette', 'limited']),
       row('Objective', 'objective', OBJECTIVES),
       { label: 'Arena', value: act.arenaName, adjust: act.nextArena },
+      { label: 'Race circuit', value: () => r.circuit, adjust: r.nextCircuit },
       { label: 'AI difficulty', value: () => r.levelName, adjust: r.nextLevel },
       row('Competitors including you', 'players', [2, 3, 4, 5, 6]),
       row('Lives', 'lives', Array.from({ length: 10 }, (_, i) => i + 1)),

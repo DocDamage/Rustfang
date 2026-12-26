@@ -48,7 +48,7 @@ function trap(f, world) {
   if (answer !== 'hit' && answer !== 'broken') return null;
   const seconds = round.close + round.punches * round.jabTime + 0.2;
   t.beHeld(f, seconds);
-  if (!t.isDummy && t.form !== BOT) {
+  if (!t.isDummy && t.form !== BOT && world.bout?.rule !== 'car') {
     t.form = BOT;
     t.marks.flip = world.time;
     shapeBody(t);

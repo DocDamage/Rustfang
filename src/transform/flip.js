@@ -111,7 +111,8 @@ export function tickFlip(f, cmd, dt, world) {
   f.flip.age += dt;
   if (formLock(world, f)) return;
   const skipping = f.form === CAR && world.time < f.skipUntil && wasPressed(cmd, ACT.light | ACT.gun);
-  if (skipping || wasPressed(cmd, ACT.transform)) {
+  const locked = world.bout?.rule && world.bout.rule !== 'hybrid';
+  if (!locked && (skipping || wasPressed(cmd, ACT.transform))) {
     f.flip.lastPress = world.time;
     f.flip.age = 0;
     f.hitstop = 0;

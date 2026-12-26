@@ -1,0 +1,20 @@
+{
+  "id": "hpr4666",
+  "title": "How I got into tech",
+  "creator": "Lennart Benschop",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4666/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4666/hpr4666.mp3",
+  "file": "creative-commons/technology/hpr4666.mp3",
+  "content_flag": "Clean",
+  "rights_basis": "Episode page declares CC-BY-SA license; HPR contributor rules require redistribution rights; notes screened for third-party music indicators.",
+  "duration_seconds": 1221.912,
+  "source_duration_seconds": 1221.888,
+  "sha256": "2a13b350bb9faca638afe947f94ad303179e4f774340c3a57b5a580be12bec8b",
+  "bytes": 7331708,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

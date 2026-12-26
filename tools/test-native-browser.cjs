@@ -41,6 +41,7 @@ const { chromium } = require('playwright');
       console.log('PASS', label);
     };
     await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 150000 });
+    await page.getByRole('button', { name: 'Skip to booth' }).click({ timeout: 120000 });
     await check(() => window.__omGame?.game?.input.pad.device?.native, 'native Steam fixture connected in game');
     await page.evaluate(() => {
       const g = __omGame.game;

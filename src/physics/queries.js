@@ -28,6 +28,12 @@ export function groundAt(set, x, z, y, step, foot, out) {
   return out;
 }
 
+/** District starts and pickups can sit on the street under an overpass or hospital walkway. */
+export function spawnHeight(set, x, z) {
+  const ceiling = set.land?.heightAt ? set.land.heightAt(x, z) + 1 : 200;
+  return groundAt(set, x, z, ceiling, 0, 0.5, {}).y;
+}
+
 /** The same, but water holds up whatever comes down on it. `draft` is how deep that floats. */
 export function footingAt(set, x, z, y, step, foot, draft, out) {
   groundAt(set, x, z, y, step, foot, out);

@@ -20,7 +20,8 @@ export function createCareer(locker, store = { recall, remember }) {
     const results = Array.isArray(old.results) ? old.results.slice(0, c.events.length)
       .filter(n => Number.isInteger(n) && n >= 1 && n <= 6) : [];
     return [c.id, { results, best: Number.isFinite(old.best) ? Math.max(0, old.best) : 0,
-      titles: Number.isInteger(old.titles) ? Math.max(0, old.titles) : 0 }];
+      titles: Number.isInteger(old.titles) ? Math.max(0, old.titles) : 0,
+      rivals: Object.fromEntries(Object.entries(old.rivals ?? {}).filter(([id,n]) => typeof id === 'string' && Number.isFinite(n) && n>=0)) }];
   }));
   const keep = () => store.remember(KEY, records);
   const career = {
@@ -33,15 +34,16 @@ export function createCareer(locker, store = { recall, remember }) {
     start(id) {
       if (!records[id]) return null;
       career.active = id;
-      if (!career.current) records[id].results = [];
+      if (!career.current) { records[id].results = []; records[id].rivals = {}; }
       keep();
       return career.current;
     },
-    record(place) {
+    record(place, opponents = []) {
       const id = career.active;
       if (!id || !career.current) return null;
       const c = CHAMPIONSHIPS.find(c => c.id === id), rec = records[id];
       rec.results.push(place);
+      for (const {id,rank} of opponents) rec.rivals[id] = (rec.rivals[id] ?? 0) + pointsFor(rank);
       const points = career.points(id);
       let reward = null;
       if (!career.current) {
@@ -53,7 +55,7 @@ export function createCareer(locker, store = { recall, remember }) {
         }
       }
       keep();
-      return { place, points, next: career.current ? modeById(career.current).name : null, reward };
+      return { place, points, standings: [{id:'You',points}, ...Object.entries(rec.rivals).map(([id,points])=>({id,points}))].sort((a,b)=>b.points-a.points), next: career.current ? modeById(career.current).name : null, reward };
     },
   };
   return career;

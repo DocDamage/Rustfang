@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-collection-001-0909-librivox-01",
+  "title": "Aspects of Game Captaincy",
+  "creator": "P.G. Wodehouse",
+  "reader": "Read by Secrets",
+  "series": "Coffee Break Collection 001",
+  "kind": "complete spoken-word reading",
+  "category": "comedy",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/coffee_break_collection_001_0909_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_collection_001_0909_librivox/coffeebreak001_aspectsofgamecaptaincy_wodehouse_secrets_64kb.mp3",
+  "file": "public-domain/comedy/lv-coffee-break-collection-001-0909-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 258.96,
+  "source_duration_seconds": 258.978,
+  "sha256": "d907ad0c9335be19fbc7c524c5ed53961a42645e71d0a91f637d451ef1f2b8ff",
+  "bytes": 1553996,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

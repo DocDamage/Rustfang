@@ -13,14 +13,14 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
   const pad = createPadReader(getPads);
   const keys = keyboard ? createKeyboardMouse(canvas) : { down: new Set(), pressed: new Set(), fresh: new Set(),
     active: false, mouseX: 0, mouseY: 0, wheel: 0, endFrame() {} };
-  const chord = { ultimate: false };
+  let chord = {};
   let lastForm = '';
   let padRecent = 0;
   const strike = { time: 0, open: false, eager: false };
   const frame = createCommand();
   const toggles = { boost: false, aim: false };
   const input = {
-    pad, keys, options, command: createCommand(), device: 'pad', padType: 'xbox',
+    pad, keys, options, command: createCommand(), device: 'keys', padType: 'xbox',
     look: { x: 0, y: 0, mouseX: 0, mouseY: 0 }, latched: 0, lastHeld: 0, anyPress: false,
     menu: createMenuInput(), wheel: createWeaponWheel(), quick: quickWheel(), stationCount: 0, context: '',
     eager: false, // while set, the keyboard's light and heavy key is heavy at once, for moments that ask for timing
@@ -48,6 +48,13 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
   /** Reads devices once per rendered frame. Presses are latched until a tick uses them. */
   input.poll = (fighter, dt, phase = 'playing') => {
     const form = typeof fighter === 'string' ? fighter : fighter.form;
+    input.otherForm = form === 'car' ? 'robot' : 'car';
+    if (typeof fighter !== 'string') {
+      input.plunging = fighter.tie.kind === 'plunge';
+      input.eager = fighter.tie.kind === 'clash' || input.plunging;
+      input.escaping = fighter.tie.kind === 'grab' && !fighter.tie.lead;
+      input.signs = Boolean(fighter.signed);
+    }
     const context = motionContext(fighter);
     const focused = globalThis.document?.visibilityState !== 'hidden'
       && (typeof globalThis.document?.hasFocus !== 'function' || document.hasFocus());
@@ -67,7 +74,8 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
     lastForm = form;
     clearCommand(frame);
     if (pad.connected && pad.mapped && focused) {
-      mapPad(pad, motionOptions(options, context), form, chord, frame);
+      chord.signs = input.signs;
+      mapPad(pad, motionOptions(options, context), form, chord, frame, dt);
       frame.moveX = pad.left.x;
       frame.moveY = pad.left.y;
     }
@@ -78,6 +86,7 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
       : frame.pressed & ACT.horn ? ACT.horn : ACT.taunt));
     updateQuick(quick, frame, pad.right, dt, phase === 'playing' && options.quickWheels !== false
       && !input.wheel.open && pad.connected && focused && !pad.changed, input.stationCount);
+    input.hornTapped = Boolean(frame.pressed & ACT.horn);
     strike.eager = input.eager;
     if (focused) mapKeys(keys, form, strike, dt, frame);
     applyToggles();
@@ -98,14 +107,22 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
     cmd.throttle = frame.throttle;
     cmd.brake = frame.brake;
     cmd.held = frame.held;
+    cmd.padFire = frame.padFire;
     keys.endFrame();
     return switched || pad.changed;
   };
 
   /** Hands latched presses to one tick, so a quick tap is never lost or doubled. */
+  let repeat = 0;
   input.beginTick = () => {
     const cmd = input.command;
     cmd.pressed = input.latched;
+    const mask = input.escaping ? ACT.transform : input.plunging ? ACT.heavy | ACT.light : 0;
+    if (!options.holdMash || !(cmd.held & mask)) repeat = 0;
+    else if (repeat-- <= 0) {
+      cmd.pressed |= cmd.held & mask;
+      repeat = 6;
+    }
     cmd.released = input.lastHeld & ~cmd.held;
     input.lastHeld = cmd.held | cmd.pressed;
     input.latched = 0;
@@ -116,10 +133,11 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
   input.flush = () => {
     input.latched = 0;
     input.lastHeld = 0;
+    repeat = 0;
     toggles.boost = false;
     toggles.aim = false;
     strike.open = false;
-    chord.ultimate = chord.turn = chord.spent = false;
+    chord = {};
     input.look.mouseX = input.look.mouseY = 0;
     pad.suppress();
     cancelWeaponWheel(input.wheel);

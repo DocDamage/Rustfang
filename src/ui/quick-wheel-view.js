@@ -26,11 +26,13 @@ export function createQuickWheelView(input, radio) {
     const state = input.quick;
     root.hidden = !state.open;
     if (root.hidden) return;
-    const labels = state.kind === 'radio' ? ['Radio off', ...radio.stations.map(s => s.name)]
+    const labels = state.kind === 'radio' ? ['Radio off', ...radio.stations.map(s => s.fm)]
       : ABILITIES.map(a => a.label);
-    if (labels.length === 1) labels.push(radio.unavailable ? 'Install radio pack' : 'Loading stations');
     const key = labels.join('|');
     if (signature !== key) { signature = key; draw(labels, state.kind); }
+    if (state.kind === 'radio') {
+      root.firstElementChild.textContent = state.index < 0 ? 'RADIO' : radio.stations[state.index - 1]?.name ?? 'Off';
+    }
     [...root.children].slice(1).forEach((node, i) => {
       node.style.borderColor = i === state.index ? '#ff7a1a' : '#f2ecd8';
     });

@@ -1,10 +1,12 @@
 // What happens when something is about to hit a fighter: slipped, parried, blocked or taken on the chin.
-import { allied } from '../modes/state.js';
+import { allied } from '../core/teams.js';
 import { EVADE, PARRY, SHIELD } from '../config/evade.js';
 import { TURBO } from '../config/turbo.js';
 import { CAR } from '../core/fighter.js';
 import { yawOf } from '../core/maths.js';
 import { slowTo } from '../core/slow.js';
+import { stringAfterGuard } from './combo-book.js';
+import { meetWithSign } from '../signature/state.js';
 
 function slip(f, world) {
   if (world.time - f.evade.slipAt < 0.4) return;
@@ -26,6 +28,7 @@ function turnAside(f, from, world) {
   f.hitstop = PARRY.freeze;
   if (f === world.hero) slowTo(world, PARRY.slowPace, PARRY.slow);
   if (from) {
+    stringAfterGuard(f, world.time);
     const dx = from.body.x - f.body.x;
     const dz = from.body.z - f.body.z;
     const gap = Math.hypot(dx, dz) || 1;
@@ -41,6 +44,7 @@ function block(f, hit, world) {
   const force = Math.hypot(hit.vx, hit.vz) || 1;
   b.vx += (hit.vx / force) * SHIELD.push;
   b.vz += (hit.vz / force) * SHIELD.push;
+  if (hit.from && !hit.shot) stringAfterGuard(f, world.time);
   world.events.emit('blocked', { by: f, from: hit.from });
 }
 
@@ -49,13 +53,23 @@ function block(f, hit, world) {
  * 'hit'. Only the last two hurt.
  */
 export function receive(f, hit, world) {
-  if (allied(f, hit.from, world)) return 'missed';
+  if (allied(world, f, hit.from)) return 'missed';
   const now = world.time;
   if (now < f.evade.safe) {
     slip(f, world);
     return 'dodged';
   }
+  const met = meetWithSign(f, hit, world);
+  if (met) return met;
   if (!hit.pierce) {
+    const s = f.super;
+    const waits = s.on === 'eightcount' && s.step === 0 || s.on === 'lastcount' && s.wind <= 0 && !s.stuck;
+    if (waits && !hit.shot && hit.from?.reel && !s.answer && s.time > 0) {
+      s.answer = hit.from;
+      hit.from.reel(0.3);
+      world.events.emit('parry', { by: f, perfect: false, from: hit.from });
+      return 'parried';
+    }
     const parries = hit.shot ? now - f.evade.parryAt <= SHIELD.reflect : true;
     if (now < f.evade.parryUntil && parries) {
       turnAside(f, hit.shot ? null : hit.from, world);

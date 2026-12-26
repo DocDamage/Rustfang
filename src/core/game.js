@@ -1,7 +1,10 @@
+import { placeIn } from './bout.js';
 // The game's states: title, playing, building, garage, paused, and the results of a match.
-import { createNativeEffects } from './input/native-effects.js';
+import { createMatchControls } from './match-controls.js';
 import { ACT, clearCommand, isHeld } from './input/actions.js';
-import { PAD } from './input/bindings.js';
+import { createProfile, watchAwards } from './profile.js';
+import { createHighlights } from '../ui/highlights.js';
+import { speak } from '../ui/first-launch.js';
 import { createInput } from './input/input.js';
 import { loadOptions } from './input/options.js';
 import { createArenas } from './arenas.js';
@@ -9,52 +12,65 @@ import { createGarage } from './garage.js';
 import { createLoop } from './loop.js';
 import { createMatch } from './match.js';
 import { createMenuActions } from './menu-actions.js';
-import { placeIn } from './bout.js';
 import { createRounds } from './rounds.js';
 import { recall, remember } from './storage.js';
 import { createWorkshop } from './workshop.js';
+import { createRadioWheel } from '../ui/radio-wheel.js';
 import { createAudio } from '../audio/audio.js';
 import { createLocker } from '../build/locker.js';
 import { watchSpoils } from '../build/spoils.js';
 import { QUALITY } from '../config/look.js';
 import { SHARED } from '../render/ink/shared.js';
 import { createStage } from '../render/stage.js';
-import { createPhotoMode } from '../ui/photo-mode.js';
+import { selection } from '../story/progress.js';
+import { createStory } from '../story/story.js';
 import { createUi } from '../ui/ui.js';
 
 export function createGame(canvas, uiRoot) {
   const input = createInput(canvas, loadOptions());
-  const nativeEffects = createNativeEffects();
-  const stage = createStage(canvas);
+  const stage = createStage(canvas, input.options);
+  const profile = createProfile();
   const locker = createLocker({ recall, remember });
-  const match = createMatch(stage, input, locker.build);
+  const match = createMatch(stage, input, (id) => profile.equip(id, locker.build(id)));
+  const highlights = createHighlights(match.world, canvas);
+  watchAwards(match.world, profile);
   watchSpoils(match.world, locker);
-  // `from` is what a pause goes back to: playing or building.
   const game = { phase: 'title', from: 'playing', match, stage, input, start, pause };
   const audio = createAudio(match.world, match.cast, input, SHARED.inkNeon);
   match.world.calm = true;
   const arenas = createArenas(match);
   const shop = createWorkshop(game, canvas, uiRoot, arenas, { test, menu: () => pause('') });
-  const rounds = createRounds(match, arenas, locker);
-  const garage = createGarage(game, canvas, uiRoot, locker, { test: tryOut, leave: toTitle, fight: () => begin('fight'),
+  const roster = () => selection(profile);
+  const rounds = createRounds(match, arenas, roster, locker);
+  const garage = createGarage(game, canvas, uiRoot, locker, { roster, test: tryOut,
+    leave: toTitle, fight: () => begin('fight'),
     pick: (id) => { rounds.fighter = id; } });
   const act = createMenuActions(game, match, arenas, shop, rounds, { resume, build, test, begin, garage, workOn });
-  act.modeMenu = () => { game.from = 'title'; setPhase('paused'); ui.pause.show('', 'modes'); };
-  const photo = createPhotoMode(stage, input, canvas, uiRoot);
-  act.photo = () => {
-    if (game.phase !== 'paused' || game.from !== 'playing') return;
-    ui.pause.hide();
-    photo.start();
-    setPhase('photo');
-  };
+  const story = act.story = createStory(game, uiRoot, act, profile, locker, setPhase);
+  Object.assign(act, { roster, home: toTitle, locker, profile, highlights, speak: (text) => speak(input.options, text),
+    introActive: () => ui.training.active, train: (intro) => {
+      rounds.endless = false;
+      rounds.arena = rounds.city;
+      return begin('practice', intro);
+    },
+    configure() {
+      stage.configure();
+      loop.cap = input.options.cap;
+      if (!input.options.volume || !input.options.voiceVolume) globalThis.speechSynthesis?.cancel();
+    } });
+  const controls = createMatchControls(game, act, audio, canvas, uiRoot, setPhase);
   const ui = createUi(uiRoot, input, match, act, audio.radio);
+  const tuner = createRadioWheel(uiRoot, input, audio);
   const loop = createLoop({ before, tick: match.tick, draw });
-  loop.pace = match.pace;
+  loop.pace = (dt) => match.pace(dt) * (tuner.open ? 0.18 : 1);
+  act.configure();
+  let loading = false;
 
   function setPhase(phase) {
+    if (phase !== 'playing') tuner.cancel();
     game.phase = phase;
     match.world.calm = phase === 'title' || phase === 'garage';
-    loop.running = phase !== 'paused' && phase !== 'building' && phase !== 'photo';
+    loop.running = !['comic', 'paused', 'building', 'photo'].includes(phase);
     ui.setPhase(phase, garage.testing ? 'garage' : shop.testing);
     input.flush();
     match.local?.flush();
@@ -67,22 +83,30 @@ export function createGame(canvas, uiRoot) {
     if (input.device === 'keys') input.keys.lock();
   }
 
-  async function begin(mode) {
+  async function begin(mode, intro = false) {
+    if (loading) return;
     rounds.mode = mode;
-    rounds.waiting = mode === 'fight' && !rounds.prepare(0);
-    if (rounds.waiting) return;
+    rounds.waiting = mode === 'fight' && rounds.selected === 'classic' && !rounds.prepare(0);
+    if (rounds.waiting) {
+      ui.pause.hide();
+      return;
+    }
+    loading = true;
+    ui.training.stop();
     if (game.phase === 'garage') garage.close();
     garage.testing = false;
     shop.testing = false;
-    await (mode === 'fight' ? rounds.fight() : rounds.practise());
+    await (mode === 'fight' ? rounds.fight() : rounds.practise(intro));
+    if (mode === 'practice') ui.training.start(intro);
+    loading = false;
     play();
+    if (document.hidden) pause('');
   }
 
   function resume() {
     if (game.phase === 'results') return;
-    if (game.from === 'title') { ui.pause.hide(); setPhase('title'); return; }
     if (game.from === 'playing') {
-      if (rounds.stale) begin('fight');
+      if (!story.active && rounds.stale) begin('fight');
       else play();
       return;
     }
@@ -91,9 +115,9 @@ export function createGame(canvas, uiRoot) {
     setPhase('building');
   }
 
-  /** To the garage, from the title, the menus or the yard outside it. */
   async function workOn() {
     if (game.phase === 'garage') return;
+    ui.training.stop();
     const back = garage.testing;
     ui.pause.hide();
     match.rumble.stop();
@@ -104,15 +128,23 @@ export function createGame(canvas, uiRoot) {
     setPhase('garage');
   }
 
-  /** Out of the garage and into the yard, to see what a build is good for. */
   function tryOut() {
     garage.test();
     play();
   }
 
-  /** Shuts up the garage and goes back to the title, wherever its fight is set. */
   function toTitle() {
-    garage.close();
+    story.leave();
+    if (game.phase === 'garage') garage.close();
+    match.rumble.stop();
+    input.keys.unlock();
+    ui.training.stop();
+    match.world.slow.left = 0;
+    globalThis.speechSynthesis?.cancel();
+    shop.testing = false;
+    input.menu.arrowsOnly = false;
+    game.from = 'playing';
+    rounds.waiting = false;
     garage.testing = false;
     arenas.go(rounds.arena);
     ui.pause.hide();
@@ -129,7 +161,6 @@ export function createGame(canvas, uiRoot) {
     input.keys.unlock();
   }
 
-  /** Drives the arena being built. */
   function test() {
     shop.close();
     shop.enter();
@@ -137,7 +168,8 @@ export function createGame(canvas, uiRoot) {
   }
 
   function finish(bout) {
-    rounds.lastCareer = rounds.complete(placeIn(bout, match.player, match.world.fighters.length));
+    if (bout.story) return story.finish(bout);
+    rounds.lastCareer = rounds.complete(placeIn(bout,match.player,match.world.fighters.length), match.world.fighters.filter(f=>f!==match.player).map(f=>({id:f.def.id,rank:placeIn(bout,f,match.world.fighters.length)})));
     match.watch.honour(bout.winner);
     game.from = 'playing';
     setPhase('results');
@@ -156,32 +188,17 @@ export function createGame(canvas, uiRoot) {
     ui.pause.show(message);
   }
 
-  function atTitle() {
-    const { left, right, up, down, held } = input.menu;
+  function atTitle(dt) {
     if (rounds.waiting) {
-      input.latched = 0;
       if (rounds.prepare()) begin('fight');
-      return;
+    } else {
+      rounds.prepare();
+      ui.title.step(dt);
     }
-    if (input.keys.fresh.has('KeyG') || input.menu.button === PAD.Y) {
-      input.latched = 0;
-      workOn();
-      return;
-    }
-    if (input.keys.fresh.has('KeyM') || input.menu.button === PAD.X) { act.modeMenu(); return; }
-    if (left || right) {
-      act.nextFighter(left ? -1 : 1);
-    } else if (up || down) {
-      rounds.nextMode(up ? -1 : 1);
-    } else if (input.menu.confirm && !held) {
-      begin(rounds.mode);
-      return;
-    }
-    rounds.prepare();
     input.latched = 0;
+    clearCommand(input.command);
   }
 
-  /** With the move list held open, the buttons that change weapon turn its page. */
   function turnMoves() {
     const pages = ACT.weaponPrev | ACT.weaponNext;
     if (input.latched & pages) ui.turnMoves(input.latched & ACT.weaponNext ? 1 : -1);
@@ -189,35 +206,17 @@ export function createGame(canvas, uiRoot) {
   }
 
   function before(dt) {
-    const { player } = match;
-    input.eager = player.tie.kind === 'clash' || player.tie.kind === 'plunge';
-    input.stationCount = audio.radio.stations.length;
-    if (input.poll(player, dt, game.phase)) ui.deviceChanged();
-    if (game.phase === 'playing') {
-      if (input.keys.fresh.has('KeyN')) { audio.radio.load(); audio.radio.next(); audio.radio.setEnabled(true); }
-      if (input.keys.fresh.has('KeyM')) audio.radio.setEnabled(!audio.radio.enabled);
-    }
-    if (match.local) match.local.poll(dt, game.phase, input.stationCount);
-    for (const i of [input, match.local?.input].filter(Boolean)) {
-      if (i.quick.kind === 'radio') audio.radio.load();
-      if (i.quick.result === 0) audio.radio.setEnabled(false);
-      else if (i.quick.result !== null && audio.radio.tune(i.quick.result - 1)) audio.radio.setEnabled(true);
-    }
-    const secondPause = match.local?.input.latched & ACT.pause;
-    const wantsPause = (input.latched & ACT.pause) !== 0 || Boolean(secondPause);
-    if (match.local && game.phase !== 'playing') match.local.input.latched = 0;
-    const lost = input.pad.takeLost();
-    const secondLost = match.local?.lost();
-    if (game.phase === 'photo') {
+    const { wantsPause, lost, secondLost } = controls.poll(dt);
+    if (game.phase === 'photo') return controls.photo(dt);
+    if (rounds.waiting && game.phase !== 'title') {
+      if (rounds.prepare()) begin('fight');
       input.latched = 0;
-      if (photo.update(dt)) {
-        photo.exit();
-        setPhase('paused');
-        ui.pause.show('');
-      }
       return;
     }
-    if (game.phase === 'title') atTitle();
+    if (loading) return;
+    if (game.phase === 'playing' && !lost && !secondLost && !wantsPause) tuner.step(match);
+    if (game.phase === 'comic') story.step(dt);
+    else if (game.phase === 'title') atTitle(dt);
     else if (game.phase === 'garage') {
       garage.bench.update(dt);
       input.latched = 0;
@@ -225,8 +224,7 @@ export function createGame(canvas, uiRoot) {
     }
     else if (game.phase === 'building') shop.builder.update(dt);
     else if (game.phase === 'paused' || game.phase === 'results') {
-      if (rounds.waiting && rounds.prepare()) begin('fight');
-      else if (!rounds.waiting) ui.pause.update(wantsPause);
+      ui.pause.update(wantsPause);
       input.latched = 0;
       if (game.phase === 'results') clearCommand(input.command);
     } else if (secondLost) {
@@ -243,29 +241,34 @@ export function createGame(canvas, uiRoot) {
       if (garage.testing) workOn();
       else if (shop.testing) build();
     }
-    nativeEffects.update(input, player, game.phase, dt);
     if (loop.running && game.phase !== 'garage') match.aim(dt);
   }
 
   function draw(alpha, flow, dt) {
-    if (game.phase === 'photo') { photo.draw(); return; }
+    if (game.phase === 'photo') return controls.drawPhoto();
+    if (game.phase === 'comic') return audio.update(dt, game, 1, stage.camera);
     if (game.phase === 'building') shop.builder.draw(dt);
     else if (game.phase === 'paused') {
       if (match.settling()) match.draw(1, 0, dt, false);
     } else {
       const { command } = input;
       match.draw(alpha, flow, dt, game.phase === 'title' || game.phase === 'garage');
+      story.meter();
       ui.update(match, isHeld(command, ACT.aim) && match.isRobot(), isHeld(command, ACT.board), stage.camera, dt);
     }
     audio.update(dt, game, dt > 0 ? flow / dt : 1, stage.camera);
     if (game.phase !== 'playing' || !match.drawSplit()) {
       stage.draw(game.phase === 'building' ? null : match.panels.panel);
     }
+    highlights.capture();
   }
 
   match.world.events.on('boutOver', finish);
 
   function start() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && game.phase === 'playing') pause('');
+    });
     addEventListener('blur', () => {
       if (game.phase === 'playing' || game.phase === 'building') pause('');
     });
@@ -289,6 +292,7 @@ export function createGame(canvas, uiRoot) {
     if (wants.has('fighter')) act.pick(wants.get('fighter'));
     if (arenas.names().includes(wants.get('arena'))) act.pickArena(wants.get('arena'));
     if (wants.get('mode') === 'practice') rounds.mode = 'practice';
+    if (act.modes().includes(wants.get('rules'))) arenas.rules = wants.get('rules');
     if (wants.has('hook')) import('./test-hook.js').then((hook) => hook.installHook(game));
   }
 

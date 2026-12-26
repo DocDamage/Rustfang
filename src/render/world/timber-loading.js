@@ -76,4 +76,3 @@ export function timberLoading(q,{x,z,y},detail){
     if(Math.abs(i*5)>14)slab(q,u,y+.08,i*5,9,.015,.14,0xb7aa78);
   }
 }
-

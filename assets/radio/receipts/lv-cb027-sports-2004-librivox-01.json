@@ -1,0 +1,21 @@
+{
+  "id": "lv-cb027-sports-2004-librivox-01",
+  "title": "01 - Barclay's Bonfire, by Ralph Henry Barbour",
+  "creator": "Ralph Henry Barbour",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 27 - Sports",
+  "kind": "complete spoken-word reading",
+  "category": "sports",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/cb027_sports_2004_librivox",
+  "source_audio": "https://archive.org/download/cb027_sports_2004_librivox/cb027_01_various_64kb.mp3",
+  "file": "public-domain/sports/lv-cb027-sports-2004-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 868.44,
+  "source_duration_seconds": 868.441,
+  "sha256": "980fb4b4a8cfb8593d2ff254bdf13850dec9243c7417ec9104b5933eac952e46",
+  "bytes": 5210876,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

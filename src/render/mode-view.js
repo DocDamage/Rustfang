@@ -8,6 +8,12 @@ export function markersFor(world, f) {
   if (!m) return [];
   const objective = m.rules.objective;
   const goal = objectiveFor(world, f);
+  if (m.boss?.state === 'windup') {
+    const b=m.boss;
+    if (b.spec.shape==='circle') return [{...b.origin,radius:b.spec.range,color:0xff3344}];
+    const dx=b.mark.x-b.origin.x,dz=b.mark.z-b.origin.z,d=Math.max(1,Math.hypot(dx,dz));
+    return Array.from({length:8},(_,i)=>({...b.origin,x:b.origin.x+dx/d*b.spec.range*i/8,z:b.origin.z+dz/d*b.spec.range*i/8,radius:4+b.phase,color:0xff3344}));
+  }
   if (objective === 'ball') return [
     ...m.cores.map((c, i) => ({ ...c.home, radius: 8, color: i ? 0x1f86ff : 0xff7a1a })),
     { ...m.ball, ball: true, color: 0xfff0cc },
@@ -28,7 +34,7 @@ export function markersFor(world, f) {
     ...m.caches.filter(c => c.cooldown <= m.elapsed).map(c => ({ ...c, radius: 5, color: 0xf5c518 })),
     { ...m.center, radius: 10, color: 0xff7a1a },
   ];
-  return goal ? [{ ...goal, radius: 9, color: 0xff7a1a }] : [];
+  return goal ? [{ ...goal, radius: goal.width ?? 9, color: 0xff7a1a }] : [];
 }
 export function createModeView(scene, world) {
   const root = new Group();

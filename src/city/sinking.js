@@ -1,7 +1,7 @@
 // The city goes under, one block at a time. Which goes next is drawn anew every match, but what is left always hangs
 // together, so nobody is ever cut off.
 import { CITY, SINK } from '../config/city.js';
-import { addBlock } from '../physics/colliders.js';
+import { addBlock, removeShape } from '../physics/colliders.js';
 import { BLOCKS, blockAt, joined, middleOf, nextTo } from './grid.js';
 
 const HALF = CITY.cell / 2;
@@ -40,7 +40,7 @@ function nearestOf(blocks, x, z, out) {
 /** Null anywhere but in a city match. */
 export function createSinking(world) {
   const { land } = world.colliders;
-  if (!land || land.heightAt || !world.bout) return null;
+  if (!land || land.heightAt || !world.bout || world.place.sinkOff) return null;
   const order = drawOrder(world.rng);
   const blocks = Array.from({ length: BLOCKS }, (_, i) => ({
     i, ...middleOf(i), name: world.place.plan.blocks[i].name, state: 'up', // up, warned, falling, gone
@@ -54,10 +54,12 @@ export function createSinking(world) {
 
   /** What is left of the street next door is a cliff now. */
   function bareEdges(block) {
+    block.ledges = [];
     for (const { to, dx, dz } of nextTo(block.i)) {
       if (blocks[to].state === 'falling' || blocks[to].state === 'gone') continue;
-      addBlock(world.colliders, { x: block.x + dx * (HALF + LEDGE / 2), z: block.z + dz * (HALF + LEDGE / 2),
-        y0: CITY.roots, y1: 0, hx: dx ? LEDGE / 2 : HALF, hz: dz ? LEDGE / 2 : HALF });
+      block.ledges.push(addBlock(world.colliders, {
+        x: block.x + dx * (HALF + LEDGE / 2), z: block.z + dz * (HALF + LEDGE / 2),
+        y0: CITY.roots, y1: 0, hx: dx ? LEDGE / 2 : HALF, hz: dz ? LEDGE / 2 : HALF }));
     }
   }
 
@@ -84,6 +86,19 @@ export function createSinking(world) {
     bareEdges(block);
     const inside = (x, z) => blockAt(x, z) === block.i;
     const { colliders, perches } = world;
+    if (world.place.endless) {
+      const here = (item) => inside(item.x, item.z);
+      const { sections, towers, hulls } = world.ruin;
+      const local = ({ box: b }) => inside((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2);
+      block.saved = {
+        sections: [...sections.byGroup].filter(([, s]) => local(s)),
+        hulls: hulls.list.filter(local),
+        towers: towers.filter((t) => local(t) && t.phase === 'stand'),
+        curves: colliders.curves.filter(here), zones: world.zones.filter(here),
+        bars: perches.bars.filter(here), ropes: perches.ropes.filter(here),
+        pickups: world.pickups.filter(here).map((p) => ({ p, y: p.y, wait: p.wait })),
+      };
+    }
     colliders.curves = colliders.curves.filter((c) => !inside(c.x, c.z));
     world.zones = world.zones.filter((zone) => !inside(zone.x, zone.z));
     const bars = perches.bars.filter((bar) => !inside(bar.x, bar.z));
@@ -105,6 +120,13 @@ export function createSinking(world) {
   function lower(block, dt) {
     block.speed = Math.min(SINK.fastest, block.speed + SINK.pull * dt);
     const step = block.speed * dt;
+    shift(block, step);
+    if (block.drop < SINK.gone) return;
+    block.state = 'gone';
+    world.events.emit('blockGone', block);
+  }
+
+  function shift(block, step) {
     block.drop += step;
     world.colliders.land.drops[block.i] = block.drop;
     for (const s of world.colliders.list) {
@@ -112,9 +134,33 @@ export function createSinking(world) {
       s.minY -= step;
       s.maxY -= step;
     }
-    if (block.drop < SINK.gone) return;
-    block.state = 'gone';
-    world.events.emit('blockGone', block);
+  }
+
+  // Raise in reverse order so the dry streets stay connected throughout the return trip.
+  function rise(dt) {
+    const block = blocks[order[lost - 1]];
+    if (block.state !== 'gone' && block.state !== 'rising') return;
+    block.state = 'rising';
+    shift(block, -Math.min(block.drop, dt * 5));
+    if (block.drop > 0) return;
+    const { curves, zones, bars, ropes, pickups } = block.saved;
+    for (const shape of block.ledges) removeShape(world.colliders, shape);
+    world.colliders.curves.push(...curves);
+    world.zones.push(...zones);
+    world.perches.bars.push(...bars);
+    world.perches.ropes.push(...ropes);
+    for (const { p, wait, y } of pickups) Object.assign(p, { wait, y });
+    for (const [id, section] of block.saved.sections) world.ruin.sections.byGroup.set(id, section);
+    for (const t of block.saved.towers) t.phase = 'stand';
+    world.ruin.hulls.list.push(...block.saved.hulls);
+    world.props.restock((x, z) => blockAt(x, z) === block.i);
+    Object.assign(block, { state: 'up', at: Infinity, speed: 0, saved: null });
+    world.events.emit('perches', world.perches);
+    world.ruin.shape += 1;
+    lost -= 1;
+    if (lost) return;
+    order.splice(0, order.length, ...drawOrder(world.rng));
+    order.slice(0, -1).forEach((i, n) => { blocks[i].at = clock + (n + 1) * SINK.every; });
   }
 
   return {
@@ -148,6 +194,8 @@ export function createSinking(world) {
       const over = world.bout.phase !== 'fight';
       if (!over) clock += dt;
       if (dying.length) putOut();
+      if (!over && world.place.endless && lost && clock >= SINK.first &&
+        !blocks.some((b) => b.state === 'up' && b.at < Infinity)) rise(dt);
       for (const block of blocks) {
         if (block.state === 'up' && !over && clock >= block.at - SINK.warn) {
           warn(block);

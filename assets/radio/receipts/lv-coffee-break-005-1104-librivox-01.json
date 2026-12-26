@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-005-1104-librivox-01",
+  "title": "Angela, an Inverted Love Story",
+  "creator": "William Schwenk Gilbert",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 005 - Love and Relationships",
+  "kind": "complete spoken-word reading",
+  "category": "daily-life",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/coffee_break_005_1104_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_005_1104_librivox/coffeebreak005_angelainvertedlovestory_as_64kb.mp3",
+  "file": "public-domain/daily-life/lv-coffee-break-005-1104-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 641.184,
+  "source_duration_seconds": 641.176,
+  "sha256": "d04c4d0d24b9412e546b6207a06f136e95960e580c2375bf4b76872ddae4d88e",
+  "bytes": 3847340,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

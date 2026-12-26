@@ -13,6 +13,12 @@ function stab(notes, gap, long) {
 }
 
 export const CUES = {
+  tune(rng) {
+    const out = sheet(0.14);
+    hiss(out, rng, { from: 4200, to: 950, time: 0.13, gain: 0.68, width: 0.46, curve: 1.8 });
+    ring(out, { modes: [[1730, 0.13, 0.06]] });
+    return finish(out, 0.56);
+  },
   tick(rng) {
     const out = sheet(0.07);
     ring(out, { modes: [[1050, 0.7, 0.05]] });

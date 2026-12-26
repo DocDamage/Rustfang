@@ -117,6 +117,7 @@ function assist(look, input, f, world) {
 function onFoot(look, input, f, world, turn, dt) {
   const cmd = input.command;
   const aiming = isHeld(cmd, ACT.aim);
+  look.aiming = aiming;
   if (!aiming || input.options.lockOn === false || !input.options.aimAssist) look.lock = null;
   if (aiming && input.options.aimAssist && input.options.lockOn !== false
       && followLock(look, input, f, world, dt)) return;

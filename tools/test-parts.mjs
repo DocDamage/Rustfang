@@ -52,7 +52,8 @@ for (const id of FIGHTER_IDS) {
     else bare.push(`${id}/${part}`);
   }
 }
-check('all 24 parts bolt onto all six fighters, in both forms', fitted === 144, `${fitted} of 144 ${bare.join(' ')}`);
+check('all 24 parts bolt onto every fighter, in both forms',
+  fitted === FIGHTER_IDS.length * 24, `${fitted} ${bare.join(' ')}`);
 
 // Losing things.
 for (const id of FIGHTER_IDS) {

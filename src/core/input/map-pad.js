@@ -24,7 +24,7 @@ export function padButtonFor(options, form, action) {
  * Fills `out.held` and `out.pressed`. A press needs a fresh physical press, so buttons held through
  * a flip never fire the other form's action by accident.
  */
-export function mapPad(pad, options, form, chord, out) {
+export function mapPad(pad, options, form, chord, out, dt = 0) {
   const fresh = pad.buttons & ~pad.previous;
   const groups = form === 'car' ? ['both', 'car'] : ['both', 'robot'];
   for (const group of groups) {
@@ -38,18 +38,25 @@ export function mapPad(pad, options, form, chord, out) {
     out.throttle = pad.values[slot(options, options.pad.car.throttle)];
     out.brake = pad.values[slot(options, options.pad.car.brake)];
     mapCarChord(out);
+    out.padFire = Boolean(out.held & ACT.fire);
   } else {
     mapRobotChords(out);
   }
-  mapStickClicks(pad, options, form, chord, out);
+  mapStickClicks(pad, options, form, chord, out, dt);
   if (form !== 'car') mapTurn(pad, options, chord, out);
 }
 
 /** Brake + guns fires whoever is on board. With nobody there, the guns go off as usual. */
 function mapCarChord(out) {
+  mapCarMove(out);
   if (out.brake < 0.5 || !(out.held & ACT.gun)) return;
   out.held |= ACT.grab;
   if (out.pressed & ACT.gun) out.pressed |= ACT.grab;
+}
+
+/** Brake + fire is the car's own attack. A car without one fires as usual. */
+function mapCarMove(out) {
+  if (out.brake > 0.5 && out.pressed & ACT.fire) out.pressed |= ACT.carMove;
 }
 
 function mapRobotChords(out) {
@@ -64,7 +71,7 @@ function mapRobotChords(out) {
 
 /** L3 turns a robot around on release, so that L3 + R3 never faces it the wrong way first. */
 function mapTurn(pad, options, chord, out) {
-  const bit = 1 << options.pad.robot.turnAround;
+  const bit = 1 << padButtonFor(options, 'robot', 'turnAround');
   out.pressed &= ~ACT.turnAround;
   if (pad.buttons & bit) chord.turn ||= (pad.previous & bit) === 0;
   else {
@@ -75,17 +82,40 @@ function mapTurn(pad, options, chord, out) {
   if (chord.ultimate && pad.buttons & bit) chord.spent = true;
 }
 
+/** Holding the trigger that brakes and aims makes R3 the signature button at once. It stays one until let go. */
+function mapSignature(pad, options, form, chord, out) {
+  const button = 1 << padButtonFor(options, form, 'super');
+  const partner = 1 << padButtonFor(options, form, form === 'car' ? 'lookBack' : 'turnAround');
+  const down = (pad.buttons & button) !== 0;
+  const fresh = down && (pad.previous & button) === 0;
+  const trigger = (pad.buttons & (1 << padButtonFor(options, form, form === 'car' ? 'brake' : 'aim'))) !== 0;
+  if (chord.signs && fresh && trigger && !(pad.buttons & partner)) {
+    chord.signature = true;
+    out.pressed |= ACT.signature;
+  }
+  if (chord.signature && down) out.held |= ACT.signature;
+}
+
 /** R3 fires the super on release; L3 + R3 is the ultimate and cancels it. */
-function mapStickClicks(pad, options, form, chord, out) {
-  const superBit = 1 << options.pad.both.super;
-  const partnerBit = 1 << (options.pad[form]?.turnAround ?? options.pad.car.lookBack);
+function mapStickClicks(pad, options, form, chord, out, dt) {
+  const superBit = 1 << padButtonFor(options, form, 'super');
+  const partnerBit = 1 << padButtonFor(options, form, form === 'car' ? 'lookBack' : 'turnAround');
+  mapSignature(pad, options, form, chord, out);
   const down = (pad.buttons & superBit) !== 0;
   const partner = (pad.buttons & partnerBit) !== 0;
-  if (down && partner && !chord.ultimate) {
+  if (down && !(pad.previous & superBit)) {
+    chord.armed = true;
+    chord.seconds = 0;
+  } else if (down && chord.armed) chord.seconds += Math.min(0.1, dt);
+  const held = options.holdUltimate && chord.seconds >= 0.5 - 1e-8;
+  if (down && chord.armed && (partner || held) && !chord.ultimate && !chord.signature) {
     chord.ultimate = true;
     out.pressed |= ACT.ultimate;
   }
-  if (chord.ultimate) out.held |= ACT.ultimate;
-  if (!down && pad.previous & superBit && !chord.ultimate) out.pressed |= ACT.super;
+  if (chord.ultimate && (down || partner)) out.held |= ACT.ultimate;
+  if (!down) {
+    if (chord.armed && !chord.ultimate && !chord.signature) out.pressed |= ACT.super;
+    chord.armed = chord.signature = false;
+  }
   if (!down && !partner) chord.ultimate = false;
 }

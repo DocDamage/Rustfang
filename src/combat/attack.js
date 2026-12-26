@@ -1,4 +1,5 @@
 // Runs the current move: wind-up, strike, follow-through, and the next press in the string.
+import { cadence } from './weight.js';
 import { COMBAT } from '../config/combat.js';
 import { ACT, isHeld, wasPressed } from '../core/input/actions.js';
 import { clamp01 } from '../core/maths.js';
@@ -164,12 +165,13 @@ export function tickAttack(f, cmd, dt, world) {
     holdHeavy(f, cmd, dt, world);
     if (a.holding) return false;
   }
-  a.time += dt / f.tune.pace;
   const { move } = a;
+  a.cadence = cadence(f, move, a.phase);
+  a.time += dt / a.cadence;
   if (a.phase === 'startup') {
     lunge(f, dt);
     if (a.time < move.startup) return true;
-    if (move.holdInto && isHeld(cmd, ACT.heavy) && !f.climb.active) {
+    if (move.holdInto && !a.queue.length && isHeld(cmd, ACT.heavy) && !f.climb.active) {
       a.holding = true;
       a.charge = 0;
       a.time = move.startup;

@@ -1,5 +1,6 @@
 // A match: everybody has a few lives, and the last one with any left wins.
 export const BOUT = {
+  rivals: 5, // how many of the others turn up
   lives: 4,
   back: 4, // seconds a wreck waits before its next life
   guard: 3, // seconds nothing can hurt somebody who has just come back

@@ -1,0 +1,53 @@
+.admission {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#26132466 20%, transparent 21%) 0 0 / .94vmin .94vmin,
+    repeating-conic-gradient(from 10deg, #8f2930 0deg 10deg, #75202e 10deg 20deg);
+}
+.admission article {
+  width: min(89vw, 88vh);
+  display: grid;
+  padding: 5vmin;
+  gap: 2.5vmin;
+  font-size: 2.55vmin;
+  transform: rotate(-1deg);
+}
+.admission article b { letter-spacing: .16em; color: #f7da83; }
+.admission article h2 { color: var(--hot); font-size: 8vmin; }
+.admission button { transform: none; }
+.admission button.selected { outline: .45vmin solid #f7da83; }
+.admission small { text-align: center; }
+.hud-off, .lesson[hidden], #ui:not([data-phase="playing"]) .lesson, #ui.list-open .lesson {
+  display: none !important;
+}
+.lesson {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  display: grid;
+  width: min(44vw, 74vh);
+  padding: 1.35vmin 2vmin;
+  color: var(--ink);
+  background: #ffdc85;
+  border: .45vmin solid var(--ink);
+  box-shadow: .5vmin .55vmin var(--ink);
+  transform: translateX(-50%) rotate(-1deg);
+  font: bold 2vmin/1.3 var(--body);
+}
+.lesson b { font: 3vmin/1.2 var(--display); text-transform: uppercase; }
+.lesson button {
+  position: absolute;
+  right: .6vmin;
+  top: .5vmin;
+  padding: .6vmin 1vmin;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: bold 1.9vmin/1 var(--body);
+  cursor: pointer;
+  pointer-events: auto;
+}
+[data-phase="playing"] .moves.open { pointer-events: none; }
+[data-phase="paused"] .moves.open { cursor: pointer; }

@@ -1,0 +1,25 @@
+// Warbringer on tracks. The turret looks for itself, at `aim` radians a second, whatever the hull is doing. `braces`
+// is how squarely a blow has to come from the front to be shrugged off, and `soak` the share of it that is still felt.
+export const SIEGE_CAR = {
+  neutral: { id: 'siege_shot', name: 'Siege Shot', note: 'Stops, aims, fires. The turret turns slower than you do',
+    wind: 0.46, time: 0.05, rest: 0.55, miss: 0.55, wait: 4.2, bot: [10, 44],
+    aim: 2.3, speed: 74, lift: 1.2, gravity: 5, life: 1.4, range: 60, cone: 1.3, damage: 23, splash: 10,
+    radius: 1.6, blast: 5.2, knock: [34, 13], splashKnock: [14, 10], stop: 0.13, kick: 11, wall: 60, muzzle: 2.9 },
+  ahead: { id: 'tracked_charge', name: 'Tracked Charge',
+    note: 'Nothing in front of it stops it. Everything beside it does',
+    wind: 0.28, time: 1.15, rest: 0.25, miss: 0.7, wait: 4.4, bot: [5, 17],
+    pace: 1.1, least: 20, turn: 0.9, reach: 2.1, radius: 2.5, braces: 0.45, soak: 0.6, damage: [13, 21],
+    knock: [34, 12], stop: 0.14, wall: 55 },
+  back: { id: 'minefield', name: 'Minefield', note: 'Three behind him, six at most. Shoot them, jump them, or wait',
+    wind: 0.24, time: 0.05, rest: 0.26, miss: 0.26, wait: 5.5, bot: [0, 13],
+    count: 3, most: 6, fan: 0.75, speed: 9, up: 5, gravity: 30, arm: 0.7, life: 13, trip: 1.7, high: 1.3, damage: 12,
+    blast: 3.4, knock: [10, 17], stop: 0.09, wall: 20 },
+  side: { id: 'suppressing_fire', name: 'Suppressing Fire', note: 'The turret looks that way and holds the trigger',
+    wind: 0.16, time: 1.25, rest: 0.2, miss: 0.2, wait: 3.6, bot: [3, 24],
+    aim: 3.2, rate: 11, range: 34, cone: 0.7, damage: 1.25, spread: 0.022, knock: [2.5, 0], pace: 0.75, turn: 1.2,
+    lane: 1.1 },
+  air: { id: 'fortress_mode', name: 'Fortress Mode', note: 'Digs in. All of it faces front, and none of it the back',
+    wind: 0.22, time: 2.3, rest: 0.3, miss: 0.3, wait: 6, bot: [0, 18],
+    sink: 60, pace: 5, turn: 1, aim: 2.6, braces: 0.25, soak: 0.45, damage: 12, radius: 4.2, knock: [13, 13], stop: 0.1,
+    wall: 30, least: 0.5 },
+};

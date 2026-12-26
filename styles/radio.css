@@ -1,0 +1,98 @@
+.rf-tuner:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: radial-gradient(circle, #161319f0 10%, #17151b9e 56%, #17151be8);
+}
+.rf-dial {
+  position: relative;
+  width: min(86vmin, 710px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--ink) 68%, var(--line) 68% 68.4%, transparent 69% 72%, #17161cf2 73%);
+  box-shadow: 0 0 50px #100e13aa;
+}
+.rf-dial > div {
+  position: absolute;
+  width: 11.6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  color: var(--paper);
+  background: #36303a;
+  border-radius: 50%;
+  font: bold 2.1cqw/1 var(--body);
+}
+.rf-dial svg {
+  width: 50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.85;
+}
+.rf-dial > .tuned {
+  color: var(--ink);
+  background: var(--hot);
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 0 0 0 0.6cqw var(--paper);
+}
+.rf-dial article {
+  position: absolute;
+  inset: 23% 20%;
+  display: flex;
+  flex-flow: column;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5cqw;
+}
+.rf-dial strong {
+  font: 7.4cqw/0.98 var(--display);
+  transform: rotate(-2deg);
+  text-transform: uppercase;
+}
+.rf-dial small, .rf-dial em, .rf-tuner footer {
+  text-transform: uppercase;
+  font: 900 2.2cqw/1.2 var(--body);
+  letter-spacing: 0.14em;
+  color: var(--hot);
+}
+.rf-dial em { color: var(--slime); }
+.rf-dial span {
+  font: bold 3.1cqw/1.2 var(--body);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rf-dial progress { width: 62%; height: 1cqw; accent-color: var(--hot); }
+.rf-dial time { color: var(--dim); font: bold 2.3cqw monospace; }
+.rf-tuner footer {
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.5em 1em;
+  margin-top: 2vmin;
+  font-size: clamp(9px, 1.85vmin, 16px);
+}
+.rf-broadcast {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%) skew(-4deg);
+  text-align: center;
+  background: var(--ink);
+  color: var(--paper);
+  border-left: 0.4em solid var(--hot);
+  max-width: 48vw;
+  padding: 0.46em 1em;
+  white-space: pre-line;
+  font: 700 clamp(11px, 1.8vmin, 17px)/1.26 var(--body);
+}
+.rf-broadcast::first-line { color: var(--hot); text-transform: uppercase; }

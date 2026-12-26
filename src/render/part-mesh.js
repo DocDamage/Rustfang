@@ -66,6 +66,7 @@ function createPartMesh(parts, { geo: solidGeo, coats }, brightGeo, { counts, pa
     },
     /** 0 draws every bolt; higher steps leave out more of the small pieces. */
     setDetail(step) {
+      if (detail === step) return;
       detail = step;
       solidGeo.setDrawRange(0, counts[step]);
       kit.setDetail(step);

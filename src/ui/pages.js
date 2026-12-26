@@ -1,9 +1,10 @@
+import { modePages } from './mode-pages.js';
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
-import { modePages } from './mode-pages.js';
 import { placeIn } from '../core/bout.js';
-import { controllerRows } from './controller-rows.js';
-import { layoutRows, settingsRows } from './settings-rows.js';
+import { profilePages } from './profile-pages.js';
+import { boothPages } from './booth-pages.js';
+import { settingsPages } from './settings-rows.js';
 import { PARTS } from '../config/parts.js';
 import { fill, make } from './dom.js';
 import { drawStandings, placeName } from './standings.js';
@@ -16,8 +17,7 @@ const kept = (spoils = []) => (spoils.length
 export function createPages(input, act, nav) {
   const back = { label: 'Back', press: nav.back };
   const page = (label, name, note) => ({ label, note, press: () => nav.open(name) });
-  const settings = [page('Settings', 'settings'), page('Controller buttons', 'layout'),
-    page('Controller calibration', 'controller')];
+  const settings = [page('Settings', 'settings')];
 
   const fighter = { label: 'Fighter', note: act.fighterNote, value: act.fighterName, adjust: act.nextFighter };
   const { rounds } = act;
@@ -25,13 +25,14 @@ export function createPages(input, act, nav) {
     note: 'How fast bots react and how well they aim. Armor and damage stay the same.' };
   const place = { label: 'Arena', value: act.arenaName, press: () => nav.open('arenas'), adjust: act.nextArena,
     note: 'Left and right to change, or press for the whole list.' };
-  const moves = { label: 'Moves', note: 'Every combo, dodge and signature move.', press: nav.moves };
+  const rules = { label: 'Arena rules', value: act.rules, adjust: act.changeRules,
+    note: 'Last machine standing turns off arena events.' };
+  const moves = { label: 'Move List', note: 'Every combo, dodge and signature move.', press: nav.moves };
 
   const garage = (note) => ({ label: 'Garage', note, press: act.garage });
 
   const modes = page('Game modes / championships / custom', 'modes');
   const mains = {
-    title: () => [modes, { label: 'Return to title', press: act.resume }, ...settings],
     fighting: () => [
       { label: 'Resume', press: act.resume, value: () => (rounds.stale ? 'New match' : '') },
       { label: 'Photo mode', press: act.photo },
@@ -41,15 +42,15 @@ export function createPages(input, act, nav) {
     ],
     results: () => [
       ...(rounds.career.current ? [{ label: 'Next championship event', press: act.nextCareer }] : []),
-      { label: 'Fight again', press: act.fight }, modes, fighter, level, place,
+      { label: 'Rematch', press: act.fight }, modes, fighter, level, place,
       garage('Bolt on whatever you have just won.'),
       { label: 'Practice', note: 'Dummies, and nobody gets wrecked.', press: act.practise },
     ],
     playing: () => [
       { label: 'Resume', press: act.resume },
       { label: 'Photo mode', press: act.photo },
-      { label: 'Start a match', press: act.fight }, modes,
-      fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
+      { label: 'Start a match', note: 'Pick the arena and rules below.', press: act.fight },
+      modes, fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
       { label: 'Build an arena', note: 'Place ramps, loops, half-pipes and more, then drive them.', press: act.build },
       ...settings,
       { label: 'Back to the start', note: 'Puts you back at the starting point.', press: act.reset },
@@ -83,22 +84,31 @@ export function createPages(input, act, nav) {
     ...modePages(act, nav),
     main() {
       const mode = act.mode();
+      if (act.story.active) return { title: 'TICKET HELD', rows: [
+        { label: 'Resume', press: act.resume }, { label: 'Retry checkpoint', press: act.story.retry },
+        moves, ...settings, { label: 'Save and quit', press: act.home },
+      ] };
       const rows = mains[mode]();
-      if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') {
-        rows.splice(1, 0, page('Spawn objects', 'sandboxSpawn'), page('Build your own arena', 'sandboxBuild'));
-      }
+      if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') rows.splice(1,0,page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
+      if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
+      if (mode === 'playing') rows.splice(1, 0, act.introActive()
+        ? { label: 'Restart intro', press: () => act.train(true) }
+        : { label: 'Restart practice', press: act.practise });
+      if (act.introActive()) rows.splice(1, 0, { label: 'Skip intro', press: act.home });
+      if (rows.includes(place) && act.modes().length) rows.splice(rows.indexOf(place) + 1, 0, rules);
       if (mode !== 'results') return { title: mode === 'building' ? 'ARENA EDITOR' : 'PAUSED', rows };
       const { bout, hero, fighters } = act.world;
-      const place = placeIn(bout, hero, fighters.length);
-      const title = bout.mode ? bout.mode.result.toUpperCase()
-        : place === 1 ? 'LAST ONE STANDING' : `WRECKED: ${placeName(place).toUpperCase()}`;
-      return { title, rows,
-        table: fill(make('div'), drawStandings(act.world), ...kept(bout.spoils),
-          ...(rounds.lastCareer ? [make('p', 'spoils', `Championship: ${rounds.lastCareer.points} pts`)] : [])) };
+      const rank = placeIn(bout, hero, fighters.length);
+      const ranked = bout.scored || bout.crews;
+      const result = rank === 1 ? 'LAST ONE STANDING' : 'WRECKED: ' + placeName(rank).toUpperCase();
+      const label = bout.crews ? 'CREW' : 'FINISH';
+      return { title: bout.mode ? bout.mode.result.toUpperCase() : ranked ? label + ' / ' + placeName(rank).toUpperCase() : result, rows,
+        table: fill(make('div', 'report'), act.highlights.page(), drawStandings(act.world),
+          ...kept(bout.spoils), ...(rounds.lastCareer ? [make('p','spoils','Championship: ' + rounds.lastCareer.points + ' pts · ' + rounds.lastCareer.standings.slice(0,5).map(x=>x.id.toUpperCase()+' '+x.points).join(' / '))] : [])) };
     },
-    settings: () => ({ title: 'SETTINGS', rows: [...settingsRows(input.options, nav.changed), back] }),
-    controller: () => ({ title: 'CONTROLLER CALIBRATION', rows: [...controllerRows(input, nav.changed), back] }),
-    layout: () => ({ title: 'CONTROLLER BUTTONS', rows: [...layoutRows(input, nav.capture, nav.changed), back] }),
+    ...settingsPages(input, act, nav, level),
+    ...boothPages(act, nav, level, back),
+    ...profilePages(nav, back),
     arenas: () => ({ title: 'ARENAS',
       rows: [...act.arenas().map((name) => ({ label: name, press: () => act.goTo(name) })), back] }),
     open: () => ({ title: 'OPEN AN ARENA', rows: [

@@ -1,25 +1,51 @@
-// What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
 import { MODES, CUSTOM, modeById, rulesFor } from '../modes/catalog.js';
 import { createCareer } from '../modes/career.js';
+import { circuitNames } from '../modes/circuits.js';
+// What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
+import { chooseRule } from './form-rules.js';
+import { FIGHTER_IDS } from '../config/fighters.js';
+import { LEVEL } from '../config/bots.js';
 import { LEVELS } from '../config/bout.js';
 import { recall, remember } from './storage.js';
 
 const KEY = 'rustfang.round.v1';
 const READY_BUDGET = 28; // milliseconds a frame spent finishing the other machines while the player waits
 
-export function createRounds(match, arenas, locker) {
+export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker) {
   const saved = recall(KEY) ?? {};
   const custom = { ...CUSTOM, ...(recall('rustfang.custom.v1') ?? {}), id: 'custom', name: 'Custom Match' };
   const rounds = {
-    selected: [...MODES.map(m => m.id), 'custom'].includes(saved.selected) ? saved.selected : 'classic',
-    custom, career: createCareer(locker),
+    selected: 'classic', custom, career: createCareer(locker),
+    circuit: 'Selected arena',
     get preset() { return rounds.selected === 'custom' ? custom : modeById(rounds.selected); },
-    select(id) { rounds.selected = id; rounds.mode = 'fight'; },
-    changeCustom(name, value) { custom[name] = value; remember('rustfang.custom.v1', custom); },
+    select(id) { rounds.selected = id; rounds.mode = 'fight'; rounds.endless = false; },
+    nextCircuit(n) { const a = circuitNames(); rounds.circuit = a[(a.indexOf(rounds.circuit)+n+a.length)%a.length]; },
+    changeCustom(name,value) { custom[name]=value; remember('rustfang.custom.v1',custom); },
+    complete(place, opponents) {
+      const result = rounds.careerEvent && rounds.careerEvent === rounds.career.current ? rounds.career.record(place, opponents) : null;
+      rounds.careerEvent = null; return result;
+    },
     mode: saved.mode === 'practice' ? 'practice' : 'fight',
     level: Number.isInteger(saved.level) && LEVELS[saved.level] ? saved.level : 1,
-    arena: arenas.current,
-    fighter: match.player.def.id,
+    rule: saved.rule ?? 'hybrid',
+    city: arenas.current, endless: false,
+    arena: arenas.names().includes(saved.arena) ? saved.arena : arenas.current,
+    fighter: eligible().includes(saved.fighter) ? saved.fighter : match.player.def.id,
+    bots: [1, 2, 3, 4, 5].includes(saved.bots) ? saved.bots : 5,
+    sinking: saved.sinking !== false,
+    keep,
+    restore() {
+      const last = recall(KEY);
+      if (!last?.arena || !arenas.names().includes(last.arena)) return;
+      rounds.arena = last.arena;
+      rounds.rule = last.rule ?? 'hybrid';
+      arenas.rules = arenas.modes(last.arena).includes(last.rules) ? last.rules : 'Brawl';
+      if (eligible().includes(last.fighter)) rounds.fighter = last.fighter;
+      if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
+      rounds.sinking = last.sinking !== false;
+      if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+      match.choose(rounds.fighter);
+    },
     /** Set while a match is waiting for the other machines to be put together. */
     waiting: false,
     get levelName() { return LEVELS[rounds.level]; },
@@ -29,20 +55,20 @@ export function createRounds(match, arenas, locker) {
     get stale() {
       const { bout } = match.world;
       return Boolean(bout) && (bout.level !== rounds.level || rounds.arena !== arenas.current
+        || (!bout.mode && (bout.rule ?? 'hybrid') !== chooseRule(arenas.rules, rounds.rule))
+        || (match.world.show && match.world.show.mode !== arenas.rules)
         || (bout.mode?.rules.id !== 'tag' && rounds.fighter !== match.player.def.id));
     },
-    /** Steps through the three difficulties and practice, for the title. */
-    nextMode(direction) {
-      const ids = [...MODES.map(m => m.id), 'custom', 'practice'];
-      const at = ids.indexOf(rounds.mode === 'practice' ? 'practice' : rounds.selected);
-      const next = ids[(at + direction + ids.length) % ids.length];
-      if (next === 'practice') rounds.mode = 'practice';
-      else rounds.select(next);
-      rounds.career.active = null;
-      keep();
-    },
     nextLevel(direction) {
-      rounds.level = (rounds.level + direction + LEVELS.length) % LEVELS.length;
+      rounds.setLevel((rounds.level + direction + LEVELS.length) % LEVELS.length);
+    },
+    setLevel(index) {
+      rounds.level = index;
+      if (match.world.bout) match.world.bout.level = index;
+      for (const brain of match.crew?.brains ?? []) {
+        brain.level = LEVEL[index];
+        brain.f.aimError = brain.level.aim;
+      }
       keep();
     },
     /** Builds machines while nothing else is going on. Returns true once every one of them is ready. */
@@ -56,28 +82,41 @@ export function createRounds(match, arenas, locker) {
       rounds.careerEvent = rounds.career.current === rounds.selected ? rounds.selected : null;
       keep();
       await match.choose(rounds.fighter);
+      const mode = rounds.selected === 'classic' ? null : rulesFor(rounds.selected, rounds.selected === 'custom' ? custom : {});
+      if (mode?.objective === 'race' && rounds.circuit !== 'Selected arena') rounds.arena = rounds.circuit;
+      else if (mode?.id === 'death-race') rounds.arena='Foundry Loop';
+      else if (mode?.id === 'rally') rounds.arena='Quarry Run';
+      else if (mode?.id === 'vertical') rounds.arena='Vertical Foundry';
+      else if (mode?.group === 'world' && !arenas.isWorld(rounds.arena)) rounds.arena=rounds.city;
       arenas.current = rounds.arena;
-      const rules = rounds.selected === 'classic' ? null : rulesFor(rounds.selected,
-        rounds.selected === 'custom' ? custom : {});
-      await match.fight(arenas.plan(rounds.arena), rounds.level, rules);
-    },
-    complete(place) {
-      const result = rounds.careerEvent && rounds.careerEvent === rounds.career.current
-        ? rounds.career.record(place) : null;
-      rounds.careerEvent = null;
-      return result;
+      const place = arenas.plan(rounds.arena);
+      place.endless = rounds.endless && rounds.arena === rounds.city;
+      place.sinkOff = !rounds.sinking && !place.endless;
+      const rule = place.endless ? 'hybrid' : chooseRule(arenas.rules, rounds.rule);
+      await match.fight(place, rounds.level, rounds.bots, null, rule, mode);
     },
     /** Leaves the match and goes back to the dummies. */
-    async practise() {
+    async practise(intro = false) {
       rounds.mode = 'practice';
       keep();
       await match.choose(rounds.fighter);
-      arenas.go(rounds.arena);
+      if (intro) {
+        const place = arenas.plan(rounds.city);
+        place.homes = place.homes.slice(0, 1);
+        arenas.current = rounds.city;
+        match.go(place);
+      } else arenas.go(rounds.arena);
     },
   };
 
   function keep() {
-    remember(KEY, { mode: rounds.mode, level: rounds.level, selected: rounds.selected });
+    const { mode, level, arena, fighter, bots, sinking, endless } = rounds;
+    if (mode === 'fight' && !endless) {
+      remember(KEY, { mode, level, arena, fighter, bots, sinking, rule: rounds.rule, rules: arenas.rules });
+    } else remember(KEY, { ...recall(KEY), mode, level });
   }
+  if (arenas.modes(rounds.arena).includes(saved.rules)) arenas.rules = saved.rules;
+  if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+  if (rounds.fighter !== match.player.def.id) match.choose(rounds.fighter);
   return rounds;
 }

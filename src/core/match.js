@@ -1,5 +1,9 @@
-// One session, practice or a match: the simulation, everyone's controls, and everything that draws them.
 import { tagPartner } from '../modes/tag.js';
+import { createModeView } from '../render/mode-view.js';
+import { FIGHTERS } from '../config/fighters.js';
+import { spawnRules } from '../modes/state.js';
+import { bossRivals } from '../modes/bosses.js';
+// One session, practice or a match: the simulation, everyone's controls, and everything that draws them.
 import { addFighter, createWorld, placeFighter, setPlace, stepWorld } from './sim.js';
 import { endBout, rivalsOf, startBout } from './line-up.js';
 import { isHeldBack } from './bout.js';
@@ -14,7 +18,6 @@ import { createCameraRig } from '../render/camera-rig.js';
 import { createCast } from '../render/cast.js';
 import { createCrowdView } from '../render/crowd/crowd-view.js';
 import { createFlyingView } from '../render/flying-view.js';
-import { createModeView } from '../render/mode-view.js';
 import { createPanels } from '../render/panels.js';
 import { createShowcase } from '../render/showcase.js';
 import { createScenery } from '../render/scenery.js';
@@ -23,6 +26,7 @@ import { warmUp } from '../render/warm-up.js';
 import { SHOWCASE } from '../config/gestures.js';
 import { loadLook } from '../vehicles/roster.js';
 import { randomParts } from '../build/builds.js';
+import { randomSign } from '../build/signature.js';
 import { dress } from '../build/dress.js';
 import { paceOf } from './slow.js';
 import { createWatch } from './watch.js';
@@ -33,6 +37,9 @@ const SETTLE = 40; // frames the camera gets to settle after a change made from 
 /** `buildOf` returns the parts and paint the player has chosen for a fighter. */
 export function createMatch(stage, input, buildOf) {
   const world = createWorld();
+  world.events.on('arenaStart', ({ id }) => stage.conditions(id));
+  world.events.on('arenaEnd', () => stage.conditions(''));
+  world.events.on('place', () => stage.conditions(''));
   const player = addFighter(world, FIRST);
   let crew = null;
   let local = null;
@@ -46,7 +53,7 @@ export function createMatch(stage, input, buildOf) {
   let buildTime = 0;
   let changed = 0;
   let booth = null; // while somebody is in the garage, what holds the camera
-  const rig = createCameraRig(stage.camera, player);
+  const rig = createCameraRig(stage.camera, player, input.options, world);
   const rumble = createRumble(input);
   const flying = createFlyingView(world.tyres);
   stage.scene.add(flying.root);
@@ -59,10 +66,17 @@ export function createMatch(stage, input, buildOf) {
   const modeView = createModeView(stage.scene, world);
   const watch = createWatch(world, input);
   world.events.on('back', (f) => {
+    if (f === local?.fighter) {
+      local.look.yaw = f.yaw;
+      local.look.turned = f.body.ride.turned;
+      local.look.lock = null;
+      local.rig.snap(f.body);
+    }
     if (f !== player) return;
     face(f.yaw);
     rig.snap(f.body);
   });
+  world.events.on('modeRoster', () => show());
   scenery.show();
   show();
   prepare();
@@ -104,8 +118,13 @@ export function createMatch(stage, input, buildOf) {
 
   const match = {
     world, player, look, rig, scenery, rumble, cast, watch, panels,
-    /** How fast the world runs this frame: slower for the big moments, and not at all during an impact. */
-    pace: (dt) => (effects.impact.on ? 0 : paceOf(world, dt)),
+    /** Reserve cinematic timing for the local driver's execution. */
+    pace(dt) {
+      const pace = paceOf(world, dt);
+      const involved = player.tie.kind === 'finish' || world.time - player.finish.doneAt < 0.6;
+      if (!involved || input.options.reducedMotion) return 1;
+      return effects.impact.on ? 0 : pace;
+    },
     get view() { return cast.viewOf(player); },
     get crew() { return crew; },
     get local() { return local; },
@@ -120,39 +139,65 @@ export function createMatch(stage, input, buildOf) {
       if (other) show();
     },
     /** Puts parts and paint on the player: the ones chosen in the garage, unless told otherwise. */
-    wear(id = player.def.id, { parts, paint } = buildOf(id)) {
-      dress(player, id, parts, paint);
+    wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id)) {
+      player.badges = badges;
+      dress(player, id, parts, paint, sign);
     },
     /** Hands the camera to the garage: { frame(motion, dt) }, or null to have it back. */
     stand(next) {
       booth = next;
     },
     showcase,
-    /** Starts a match in `place` against one of each other fighter. Models load first if they have to. */
-    async fight(place, level, rules = null) {
-      const rivals = rivalsOf(player.def.id).slice(0, rules ? rules.players - 1 : undefined);
+    /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
+    async fight(place, level, bots = 5, story = null, rule = 'hybrid', modeRules = null) {
+      const rivals = story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,modeRules.players-1)
+        : rivalsOf(player.def.id, world.rng).slice(0, modeRules ? modeRules.players-1 : bots);
+      if (modeRules?.boss) await Promise.all(bossRivals(player.def.id,modeRules).map(loadLook));
       await cast.load(rivals);
-      startBout(world, place, rivals, level, () => randomParts(world.rng), rules);
+      startBout(world, place, rivals, level, () => story?.boss ? undefined : randomParts(world.rng),
+        (id) => story?.boss || modeRules?.boss ? '' : randomSign(id, world.rng), rule, modeRules);
+      if (story) {
+        world.bout.story = story;
+        for (const f of world.fighters) f.lives = 1;
+        story.start?.(world);
+      }
       local?.dispose();
-      const useLocal = world.fighters.length > 1 && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
+      const useLocal = !story && world.fighters.length > 1 && !modeRules?.boss && modeRules?.id !== 'sandbox' && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
       local = useLocal ? createLocalPlayer(input, null, world.fighters[1], world) : null;
       crew = createCrew(world, world.fighters.slice(local ? 2 : 1), level);
       commands = local ? [input.command, local.input.command, ...crew.commands] : [input.command, ...crew.commands];
       scenery.show();
       show();
-      prepare();
+      if (!match.skipWarmUp) prepare();
       watch.reset();
       panels.clear();
       face(player.yaw);
-      if(place.kind==='world')rig.snap(player.body);
+      if (place.kind === 'world') rig.snap(player.body);
+    },
+    async spawnSandboxFighter(id) {
+      const m=world.bout?.mode;
+      if (m?.rules.id!=='sandbox' || !FIGHTERS[id] || world.fighters.length>=6 || world.fighters.some(f=>f.def.id===id)) return false;
+      await cast.load([id]);
+      if (world.bout?.mode!==m || world.fighters.length>=6 || world.fighters.some(f=>f.def.id===id)) return false;
+      const b=player.body, yaw=player.yaw, f=addFighter(world,id,{x:b.x+Math.sin(yaw)*14,z:b.z+Math.cos(yaw)*14,yaw:yaw+Math.PI});
+      dress(f,id,randomParts(world.rng)); f.lives=99;
+      m.stats.set(f,{score:0,team:world.fighters.length-1,lock:null,flips:0,checkpoint:0,cargo:0});
+      spawnRules(world,f); world.targets.push(f); world.bout.left=world.fighters.length;
+      crew=createCrew(world,world.fighters.slice(1),world.bout.level);
+      commands=[input.command,...crew.commands]; show(); return true;
+    },
+    removeSandboxFighter() {
+      const m=world.bout?.mode;
+      if(m?.rules.id!=='sandbox'||world.fighters.length<2)return false;
+      const f=world.fighters.pop(); f.halt(); m.stats.delete(f);
+      world.targets.splice(world.targets.indexOf(f),1); world.bout.left=world.fighters.length;
+      if(look.lock===f)look.lock=null;
+      crew=createCrew(world,world.fighters.slice(1),world.bout.level);
+      commands=[input.command,...crew.commands]; show(); return true;
     },
     tick() {
       input.beginTick();
-      if (!local && tagPartner(world, input.command)) {
-        show();
-        face(player.yaw);
-        rig.snap(player.body);
-      }
+      if (!local && tagPartner(world,input.command)) { show(); face(player.yaw); rig.snap(player.body); }
       local?.tick();
       crew?.think();
       stepWorld(world, commands);
@@ -174,7 +219,7 @@ export function createMatch(stage, input, buildOf) {
       panels.clear();
       scenery.show();
       if (!stay) toSpot(place.spawn);
-      if(place.kind==='world')rig.snap(player.body);
+      if (place.kind === 'world') rig.snap(player.body);
       changed = SETTLE;
     },
     toSpot,
@@ -198,13 +243,14 @@ export function createMatch(stage, input, buildOf) {
       modeView.update();
       const now = world.time - (1 - alpha) / 60;
       showcase.update(orbit ? (booth ? 'garage' : 'title') : '', orbit ? dt : flow);
+      stage.page.blurring = !input.options.reducedMotion && input.options.blur && player.car.boosting && !orbit;
       const eye = stage.camera.position;
       cast.update(alpha, flow, now, eye);
       const seen = watch.pick(cast.viewOf(player), cast, dt);
       const { ride } = seen.fighter.body;
       scenery.update(alpha, flow, now, player, seen.motion, eye);
       flying.update(alpha, cast.views.find((view) => view.cable.on)?.cable ?? seen.cable);
-      arms.update(alpha, flow, now, cast.views, eye);
+      arms.update(alpha, flow, now, cast.views, eye, local?.camera.position);
       crowd.update(alpha, now, cast.views, eye);
       if (booth) booth.frame(seen.motion, dt);
       else if (orbit) rig.orbit(seen.motion, dt, performance.now() / 1000);
@@ -212,10 +258,14 @@ export function createMatch(stage, input, buildOf) {
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       panels.release(stage.camera);
-      if (!orbit && !local) panels.update(seen.fighter, dt, stage.camera);
+      if (!orbit && !local && input.options.comicPanels && !input.options.reducedMotion) {
+        panels.update(seen.fighter, dt, stage.camera);
+      } else if (panels.on) panels.clear();
+      world.bout?.story?.draw?.(stage, cast, flow);
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);
-      scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1);
+      scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1,
+        local?.camera.position);
       if (booth) stage.follow(seen.motion.x, 0, seen.motion.z);
       else stage.follow(rig.focus.x, rig.focus.y, rig.focus.z);
       if (!orbit && !watch.winner) rumble.update(dt, steadyRumble());
@@ -233,7 +283,7 @@ export function createMatch(stage, input, buildOf) {
       stage.drawHalf(stage.camera, 0);
       const eye = local.camera.position;
       const seen = cast.viewOf(local.fighter);
-      scenery.clearView(eye, local.rig.points(seen.motion), 0, world.time, -1);
+      scenery.clearView(eye, local.rig.points(seen.motion), 0, world.time, -1, stage.camera.position);
       stage.follow(local.rig.focus.x, local.rig.focus.y, local.rig.focus.z, local.camera);
       stage.drawHalf(local.camera, 1);
       return true;

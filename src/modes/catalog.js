@@ -49,12 +49,12 @@ export const MODES = [
   make('robot-roam', 'Robot Free Roam', 'world', 'roam', 'Explore in robot form.',
     { form: 'robot', players: 1, minutes: 0 }),
   make('chaos', 'Open-World Chaos', 'world', 'roam', 'Unlimited lives and continuous combat.', { minutes: 0 }),
-  make('patrol', 'Patrol', 'world', 'race', 'Visit patrol checkpoints around the district.', { goal: 1, players: 1 }),
+  make('patrol', 'Patrol', 'world', 'patrol', 'Survey, intercept, recover cargo, secure and return.', { goal: 5, players: 3, minutes: 15, teams: true }),
   make('conquest', 'Territory Conquest', 'world', 'territory', 'Claim and hold territory across the city.',
     { teams: true, goal: 120 }),
   make('survival', 'Survival World', 'world', 'waves', 'Endure ten waves of hostile machines.',
     { goal: 10, minutes: 0 }),
-  make('sandbox', 'Sandbox', 'world', 'roam', 'Free play with continuous respawns.', { minutes: 0 }),
+  make('sandbox', 'Sandbox', 'world', 'roam', 'Live roster and object tools, with unlimited respawns.', { minutes: 0, players: 1 }),
   make('city-championship', 'City Championship', 'world', 'territory', 'Win the district control event.', { goal: 90 }),
 ];
 export const modeById = (id) => MODES.find((m) => m.id === id) ?? MODES[0];

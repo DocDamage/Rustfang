@@ -12,7 +12,7 @@ export function openHands(hands, now) {
   cmd.aimYaw = aimYaw;
   cmd.aimPitch = aimPitch;
   hands.taps = 0;
-  for (const name of Object.keys(until)) if (until[name] > now) cmd.held |= ACT[name];
+  for (const name in until) if (until[name] > now) cmd.held |= ACT[name];
 }
 
 export const tap = (hands, name) => {

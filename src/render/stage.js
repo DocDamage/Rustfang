@@ -2,6 +2,8 @@
 import {
   Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
+import { INK } from '../config/ink.js';
+import { adjustQuality, resetQuality } from './quality.js';
 import { LOOK, QUALITY } from '../config/look.js';
 import { installInk } from './ink/chunks.js';
 import { createPage } from './ink/page.js';
@@ -10,7 +12,7 @@ import { createSky } from './sky.js';
 
 installInk();
 
-export function createStage(canvas) {
+export function createStage(canvas, options = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -31,15 +33,16 @@ export function createStage(canvas) {
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 320 });
   scene.add(sky, fill, sun, sun.target);
 
-  const page = createPage(renderer, scene.fog);
+  const page = createPage(renderer, scene.fog, options);
 
-  const quality = { step: QUALITY.startStep, low: 0, high: 0 };
+  const quality = {};
+  resetQuality(quality, options);
   let width = 0;
   let height = 0;
 
   function applyQuality() {
     const step = QUALITY.steps[quality.step];
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.ratio / 1.5);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.ratio * (options.resolution ?? 1) / 1.5);
     renderer.setSize(width, height, false);
     page.samples = step.samples;
     sun.castShadow = step.shadows;
@@ -47,6 +50,13 @@ export function createStage(canvas) {
 
   const stage = {
     renderer, scene, camera, quality, page,
+    configure() {
+      const setting = options.quality + ':' + options.resolution;
+      if (quality.setting === setting) return;
+      quality.setting = setting;
+      resetQuality(quality, options);
+      applyQuality();
+    },
     resize() {
       width = canvas.clientWidth || innerWidth;
       height = canvas.clientHeight || innerHeight;
@@ -56,18 +66,31 @@ export function createStage(canvas) {
     },
     /** Called once a second with the measured frame rate. */
     watchFrameRate(fps) {
-      quality.low = fps < QUALITY.lowFps ? quality.low + 1 : 0;
-      quality.high = fps > QUALITY.highFps ? quality.high + 1 : 0;
-      if (quality.low >= QUALITY.dropAfter && quality.step < QUALITY.steps.length - 1) {
-        quality.step += 1;
-      } else if (quality.high >= QUALITY.raiseAfter && quality.step > 0) {
-        quality.step -= 1;
-      } else {
+      if (adjustQuality(quality, options, fps)) applyQuality();
+    },
+    conditions(event) {
+      const storm = event === 'dirt_storm';
+      const night = event === 'night_race';
+      const midway = event === 'last_ride';
+      if (midway) {
+        scene.fog.near = 20;
+        scene.fog.far = 130;
+        scene.fog.color.setHex(0x3a6569);
+        sky.material.color.setHex(0x50898c);
+        SHARED.inkSun.value.setHex(0xffeab8).multiplyScalar(INK.sunGain);
+        SHARED.inkShadeTint.value.setHex(0x42727c).multiplyScalar(INK.shadeGain);
+        fill.intensity = LOOK.fillPower * 0.87;
+        sun.intensity = LOOK.sunPower * 0.84;
         return;
       }
-      quality.low = 0;
-      quality.high = 0;
-      applyQuality();
+      scene.fog.near = storm ? 5 : night ? 25 : LOOK.fogNear;
+      sky.material.color.setHex(night ? 0x424478 : storm ? 0xdfa561 : 0xffffff);
+      SHARED.inkSun.value.setHex(night ? 0xa4b9ff : INK.sun).multiplyScalar(INK.sunGain * (night ? 0.58 : 1));
+      SHARED.inkShadeTint.value.setHex(night ? 0x424878 : INK.shade).multiplyScalar(INK.shadeGain);
+      scene.fog.far = storm ? 62 : night ? 142 : LOOK.fogFar;
+      scene.fog.color.setHex(storm ? 0xb37649 : night ? 0x272336 : LOOK.haze);
+      fill.intensity = LOOK.fillPower * (night ? 0.45 : 1);
+      sun.intensity = LOOK.sunPower * (night ? 0.32 : 1);
     },
     /** Keeps the sky and the sun's shadow window around the action. */
     follow(x, y, z, eye = camera) {

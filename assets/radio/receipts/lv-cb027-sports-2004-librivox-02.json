@@ -1,0 +1,21 @@
+{
+  "id": "lv-cb027-sports-2004-librivox-02",
+  "title": "02 - Blacktails in the Badlands by Bronson Rumsey",
+  "creator": "Bronson Rumsey",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 27 - Sports",
+  "kind": "complete spoken-word reading",
+  "category": "sports",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/cb027_sports_2004_librivox",
+  "source_audio": "https://archive.org/download/cb027_sports_2004_librivox/cb027_02_various_64kb.mp3",
+  "file": "public-domain/sports/lv-cb027-sports-2004-librivox-02.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 826.704,
+  "source_duration_seconds": 826.697,
+  "sha256": "fe1f4670c5db8e1717044398b7ffa4a36bb53ffb5f6372ae8082a7e500cb9f04",
+  "bytes": 4960460,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

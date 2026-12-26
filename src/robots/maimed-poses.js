@@ -5,12 +5,29 @@ import { AT, copyPose, createPose, pose } from './pose.js';
 
 const PLAIN = { bow: 1, twist: 1, high: 1, belly: 0, spin: 0 };
 const MANNERS = {
+  'till': { bow: 0.86, twist: 0.86, high: 1, belly: 0, spin: -1 },
+  'earthmover': { bow: 1.48, twist: 0.86, high: 1, belly: 0, spin: -1 },
+  'railreaper': { bow: 1.15, twist: 0.66, high: 1, belly: 0, spin: 1 },
+  'frostbite': { bow: 1.17, twist: 0.72, high: 1, belly: 0, spin: -1 },
+  'backdraft': { bow: 1.35, twist: 0.78, high: 1, belly: 0, spin: 1 },
+  'skyhook': { bow: 1, twist: 0.66, high: 1, belly: 0, spin: -1 },
+  'undertow': { bow: 1.06, twist: 0.64, high: 1, belly: 0, spin: 1 },
+  'lowblow': { bow: 0.84, twist: 0.48, high: 1, belly: 0, spin: -1 },
+  'graveworm': { bow: 1.44, twist: 0.82, high: 1, belly: 0, spin: 1 },
+  'iron-tithe': { bow: 1.38, twist: 0.8, high: 1, belly: 0, spin: -1 },
+  'prismwrit': { bow: 0.88, twist: 0.54, high: 1, belly: 0, spin: 1 },
   hellblock: PLAIN,
   sawtooth: { bow: 1.15, twist: 1.2, high: 1.3, belly: 0, spin: 1 }, // all speed, and he shows off
   pallbearer: { bow: 1.35, twist: 0.7, high: 0.9, belly: 0, spin: 0 }, // a very deep bow
   gallows: { bow: 0.9, twist: 1.3, high: 0.75, belly: 0, spin: 0 }, // stamps
   guttermaw: { bow: 0.8, twist: 0.8, high: 0.6, belly: 0.5, spin: 0 }, // already bent double
   greasetrap: { bow: 0.75, twist: 0.45, high: 0.55, belly: 1, spin: 0 }, // leads with the stomach
+  machwraith: { bow: 0.8, twist: 1.6, high: 1.35, belly: 0, spin: 1 },
+  warbringer: { bow: 0.64, twist: 0.91, high: 0.6, belly: 0.1, spin: 0 },
+  tombhaul: { bow: 0.85, twist: 1.25, high: 0.7, belly: 0, spin: 0 }, // shoulders first
+  skidrift: { bow: 1.05, twist: 1.3, high: 1.35, belly: 0, spin: 1 }, // heels first, and once round for the look of it
+  skyreaver: { bow: 1.1, twist: 0.9, high: 1.45, belly: 0, spin: 1 }, // long legs, and would rather not touch anybody
+  blacktop: { bow: 0.8, twist: 0.9, high: 1.1, belly: 0, spin: 1 }, // economical, even now
 };
 
 // What the body does. Hands stay where the fighter's own guard has them, except for `swing`, which moves both back.
@@ -33,7 +50,8 @@ const blows = ({ bow, twist, high, belly, spin }) => ({
     wind: [{ hip: [0.08, -0.12, -0.15], hipRot: [-0.1, -0.35 * twist, 0.06], chest: [0.16, 0.2, 0], head: [0.05, 0.1],
       footL: [0.42, 0, 0, 0], footR: [-0.36, 0.8 * high, 0.35, 0.9], plant: 0, spin: [0, spin * -1.4, 0] }, 0],
     hit: [{ hip: [0.08, -0.05, 0.3], hipRot: [-0.42, 0.25 * twist, 0.08], chest: [-0.2, -0.15, 0], head: [0.3, 0],
-      footL: [0.42, 0, -0.1, 0], footR: [-0.16, 1.6 * high, 1.85, -0.9], plant: 0, spin: [0, 0, 0], jetR: 0.8 }, -0.35],
+      footL: [0.42, 0, -0.1, 0], footR: [-0.16, 1.6 * high, 1.85, -0.9], plant: 0, spin: [0, 0, 0], jetR: 0.8 },
+        -0.35],
     follow: [{ hip: [0.04, -0.3, 0.32], hipRot: [0.05, 0.2 * twist, 0.02], chest: [0.2, 0, 0], head: [0.1, 0],
       footL: [0.42, 0, -0.15, 0], footR: [-0.34, 0.15, 0.95, 0.1], plant: 0 }, -0.1],
   },

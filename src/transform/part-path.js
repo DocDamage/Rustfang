@@ -27,17 +27,20 @@ export function blendPart(out, carMatrix, botMatrix, t, index, look) {
   quatA.setFromRotationMatrix(carMatrix);
   quatB.setFromRotationMatrix(botMatrix);
   const k = smooth(t);
-  const arc = Math.sin(t * Math.PI);
+  // Ease the exit and arrival as well as the translation. The last panel settles before it locks.
+  const lift = Math.sin(t * Math.PI);
+  const arc = lift * lift;
+  const latch = t > 0.68 ? Math.sin((t - 0.68) * (Math.PI / 0.32)) ** 2 : 0;
   posA.lerp(posB, k);
   const reach = Math.hypot(posA.x, posA.z) || 1;
-  const spread = arc * look.bulge;
+  const spread = (arc - latch * 0.10) * look.bulge;
   // A machine that splits down the middle sends each half its own way.
   posA.x += (posA.x / reach) * spread + Math.sign(Math.round(posB.x * 20)) * arc * (look.split ?? 0);
   posA.z += (posA.z / reach) * spread * 0.7;
   posA.y += arc * look.lift * (0.4 + (index % 5) * 0.2);
   quatA.slerp(quatB, k);
   axis.set((index % 3) - 1, 0.4, (index % 2) * 2 - 1).normalize();
-  quatA.multiply(twist.setFromAxisAngle(axis, arc * arc * 0.7));
+  quatA.multiply(twist.setFromAxisAngle(axis, arc * 0.7 - latch * 0.08));
   return out.compose(posA, quatA, ONE);
 }
 

@@ -1,97 +1,232 @@
-// The title: left and right choose a fighter, up and down what to play, and anything else starts it.
-import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
-import { TRAVERSAL } from '../config/traversal.js';
+// The ticket booth and four racks of original comic covers. The right side stays live during selection.
+import { FIGHTERS } from '../config/fighters.js';
+import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
-import { classSetter, fill, make, textSetter } from './dom.js';
+import { fill, make, textSetter } from './dom.js';
 import { lettered } from './lettered.js';
 
-// Each bar runs from the weakest fighter to the strongest.
-const STATS = [
-  ['Armor', (f) => f.armor], ['Speed', (f) => f.topSpeed], ['Flip', (f) => 1 / f.flipTime],
-];
+const BIOS = {
+  'till': 'Six tickets, one winner.',
+  'earthmover': 'A road should outlive its builder.',
+  'railreaper': 'Never once delayed. Never once early.',
+  'frostbite': 'Keeps a winter in the glovebox.',
+  'backdraft': 'First to the fire. Last to leave.',
+  'skyhook': 'Inspects the skyline from above.',
+  'undertow': 'Smells the tide under the asphalt.',
+  'lowblow': 'Moves to a private metronome.',
+  'graveworm': 'Hears the street through a mile of stone.',
+  'iron-tithe': 'Every wish leaves a balance due.',
+  'prismwrit': 'Proofreads yesterday for a living.',
+  hellblock: 'An escaped engine with a score to settle.',
+  sawtooth: 'Brings two wheels and a saw to a fistfight.',
+  pallbearer: 'Always keeps one seat open in the back.',
+  gallows: 'Tows away the losers. Sometimes in pieces.',
+  guttermaw: 'Cleans up the streets one mouthful at a time.',
+  greasetrap: 'Runs a kitchen with a very short menu.',
+  tombhaul: 'Jumps the graveyard fence to collect debts.',
+  skidrift: 'Cuts corners faster than a crooked dealer.',
+  skyreaver: 'Lost the runway. Kept the missiles.',
+  blacktop: 'Collects pink slips and unpaid grudges.',
+  machwraith: 'Outruns the sound of the starting gun.',
+  warbringer: 'The last tank left on the wrong side of town.',
+};
+const NAMES = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings', 'Credits',
+  'Showroom', 'Profiles', 'Game Modes'];
+const button = (cls, text, run) => {
+  const b = make('button', cls, text);
+  b.tabIndex = -1;
+  b.onclick = run;
+  return b;
+};
 
-function range(read) {
-  const all = FIGHTER_IDS.map((id) => read(FIGHTERS[id]));
-  return [Math.min(...all), Math.max(...all)];
-}
-
-export function createTitleScreen(act, input) {
-  const { rounds } = act;
-  const mode = make('b', 'mode-name');
-  const modeNote = make('span', 'mode-note');
-  const step = (text, label, direction) => {
-    const node = make('button', 'pick-arrow', text);
-    node.type = 'button';
-    node.tabIndex = -1;
-    node.setAttribute('aria-label', label);
-    node.addEventListener('click', () => rounds.nextMode(direction));
-    return node;
-  };
-  const press = make('p', 'title-press');
-  const name = make('b', 'pick-name');
-  const ride = make('span', 'pick-ride');
-  const gear = make('span', 'pick-gear');
-  const arrow = (text, label, direction) => {
-    const node = make('button', 'pick-arrow', text);
-    node.type = 'button';
-    node.tabIndex = -1;
-    node.setAttribute('aria-label', label);
-    node.addEventListener('click', () => act.nextFighter(direction));
-    return node;
-  };
-  const bars = STATS.map(([label, read]) => {
-    const bar = make('i');
-    const [least, most] = range(read);
-    return { node: fill(make('div', 'pick-stat'), make('span', '', label), fill(make('div', 'pick-bar'), bar)),
-      set: (f) => { bar.style.transform = `scaleX(${0.25 + 0.75 * ((read(f) - least) / (most - least))})`; } };
+export function createTitleScreen(act, input, pause) {
+  const { rounds, locker, profile } = act;
+  const root = make('section', 'title open');
+  const counter = make('div', 'counter');
+  const fillSign = (name) => fill(make('div', 'sign'), make('span', '', '★'), name, make('span', '', '★'));
+  const sign = fill(make('h1'), lettered('RUSTFANG', '#ff791d', { lean: -0.035, seed: 3 }));
+  const till = make('div', 'till');
+  till.setAttribute('role', 'img');
+  till.setAttribute('aria-label', 'Mister Till at the ticket window');
+  fetch('assets/till.svg').then((res) => res.text()).then((xml) => {
+    const svg = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
+    if (svg.localName === 'svg') till.append(svg);
   });
-  const key = make('span', 'icon icon-wide');
-  const setKey = textSetter(key);
-  const garage = fill(make('button', 'title-garage'), key, make('span', '', 'Garage: parts and paint'));
-  garage.type = 'button';
-  garage.tabIndex = -1;
-  garage.addEventListener('click', act.garage);
-  const card = fill(make('div', 'pick'),
-    fill(make('div', 'pick-top'), arrow('◀', 'Previous fighter', -1), name, arrow('▶', 'Next fighter', 1)),
-    ride, gear, fill(make('div', 'pick-stats'), ...bars.map((bar) => bar.node)), garage);
-  const modes = make('button', 'title-garage', 'Game modes / Championships / Custom (X / M)');
-  modes.type = 'button';
-  modes.addEventListener('click', act.modeMenu);
-  const play = fill(make('div', 'mode'), step('▲', 'Previous mode', -1), fill(make('div'), mode, modeNote, modes),
-    step('▼', 'Next mode', 1));
-  const root = fill(make('section', 'title open'),
-    fill(make('h1'), lettered('RUSTFANG', '#ff7a1a', { lean: -0.03, seed: 3 })),
-    fill(make('div', 'title-choices'), card, play), press,
-    make('p', 'title-note', 'Best with a controller. Keyboard and mouse work too.'));
-  const setName = textSetter(name);
-  const setRide = textSetter(ride);
-  const setGear = textSetter(gear);
-  const setMode = textSetter(mode);
-  const setNote = textSetter(modeNote);
-  const setPress = textSetter(press);
-  const setOpen = classSetter(root, 'open');
-  let shown = null;
+  const quote = make('p', 'quote', 'Step right up!');
+  const stall = fill(make('div', 'stall'), till, make('b', '', 'MISTER TILL'), quote);
+  const board = make('div', 'board');
+  const help = make('p', 'ticket-help');
+  const setHelp = textSetter(help);
+  let index = 0;
+  let picking = false;
+  let idle = 0;
+  let mode;
+  let shown = '';
+  const tickets = NAMES.map((label, i) => {
+    const status = i === 4 && !profile.storyCleared ? 'Locked' : '';
+    const ticket = fill(button('ticket', '', () => punch(i)), make('i', '', String(i + 1).padStart(2, '0')),
+      make('b', '', label), make('small', '', status));
+    ticket.classList.toggle('locked', Boolean(status));
+    ticket.onmouseenter = () => focus(i);
+    return ticket;
+  });
+  fill(board, fillSign('ADMIT ONE'), ...tickets);
+  fill(counter, sign, stall, board, help);
+  const rack = make('div', 'rack');
+  const covers = make('div', 'covers');
+  const chapter = make('h2');
+  const issue = make('span');
+  const bio = make('div', 'bio');
+  const bar = fill(make('div', 'browse'),
+    button('', '◀', () => change(-6)), issue, button('', '▶', () => change(6)));
+  fill(rack, fill(make('div', 'volume'), chapter, bar), covers, bio);
+  const pick = fill(make('div', 'selection'), rack, fill(make('div', 'pick-bar'),
+    button('', 'Back', back), button('accept', 'Choose  ►', accept)));
+  const tip = make('small', 'rack-tip');
+  pick.append(tip);
+  const setTip = textSetter(tip);
+  const splash = make('div', 'spill');
+  const loading = make('strong', 'preparing');
+  fill(root, counter, pick, splash, loading);
+  function focus(i) {
+    idle = 0;
+    index = (i + tickets.length) % tickets.length;
+    tickets.forEach((node, n) => node.classList.toggle('selected', n === index));
+    quote.textContent = index === 3 ? 'Six tickets. One wish.' : index === 4 && !profile.storyCleared
+      ? 'Beat Story to enter!' : 'Step right up!';
+  }
 
+  function driverTag() {
+    try { tickets[9].querySelector('small').textContent = drivers()?.active().name ?? ''; }
+    catch { tickets[9].querySelector('small').textContent = ''; }
+  }
+  driverTag();
+
+  function open(name) {
+    root.classList.add('under');
+    pause.show('', name, () => {
+      pause.hide();
+      root.classList.remove('under');
+      driverTag();
+    });
+  }
+
+  function punch(i) {
+    focus(i);
+    if (tickets[i].classList.contains('locked')) {
+      act.speak(quote.textContent);
+      return;
+    }
+    const ticket = tickets[i];
+    if (!input.options.reducedMotion && input.options.flashes) {
+      const stub = ticket.cloneNode(true);
+      const { x, y, width, height } = ticket.getBoundingClientRect();
+      Object.assign(stub.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
+      stub.classList.add('punched');
+      stub.tabIndex = -1;
+      stub.disabled = true;
+      splash.replaceChildren(stub);
+      splash.animate([{ opacity: 1, clipPath: 'circle(14% at 72% 50%)' },
+        { opacity: 1, clipPath: 'circle(110% at 72% 50%)', offset: 0.45 }, { opacity: 0 }], 360);
+    }
+    if (i === 2) return act.garage();
+    if (i === 9) return open('profiles');
+    if (i === 10) return open('modes');
+    if (i === 8) return location.assign(new URL('showroom.html', location.href));
+    act.speak(NAMES[i]);
+    if (i >= 5) return open(['album', 'settings', 'credits'][i - 5]);
+    mode = i === 3 ? 'story' : i === 1 ? 'training' : 'setup';
+    rounds.select('classic'); rounds.career.active = null;
+    rounds.endless = i === 4;
+    if (rounds.endless) act.pickArena(rounds.city);
+    if (i === 0) rounds.restore();
+    picking = true;
+    chapter.textContent = NAMES[i].toUpperCase();
+    root.classList.add('picking');
+    shown = '';
+    draw();
+  }
+
+  function back() {
+    picking = false;
+    rounds.endless = false;
+    root.classList.remove('picking');
+  }
+  function accept() { open(mode); }
+  function change(delta) {
+    if (Math.abs(delta) === 6) {
+      const ids = act.roster();
+      const at = ids.indexOf(rounds.fighter);
+      const pages = Math.ceil(ids.length / 6);
+      const to = (Math.floor(at / 6) + Math.sign(delta) + pages) % pages;
+      act.pick(ids[Math.min(ids.length - 1, to * 6 + at % 6)]);
+    } else act.nextFighter(delta);
+    draw();
+  }
+
+  function draw() {
+    const f = act.fighter();
+    const ids = act.roster();
+    const at = ids.indexOf(f.id);
+    const page = Math.floor(at / 6);
+    const rackKey = page + '-' + ids.length;
+    if (shown !== rackKey) {
+      shown = rackKey;
+      issue.textContent = 'VOL. ' + (page + 1) + ' / ' + Math.ceil(ids.length / 6);
+      covers.replaceChildren(...ids.slice(page * 6, page * 6 + 6).map((id, n) => {
+        const art = make('img');
+        art.src = 'assets/covers/' + id + '.webp';
+        const cover = fill(button('cover', '', () => { act.pick(id); draw(); accept(); }), art,
+          make('i', '', '#' + String(page * 6 + n + 1).padStart(2, '0')), make('b', '', FIGHTERS[id].name));
+        cover.onmouseenter = () => { act.pick(id); draw(); };
+        return cover;
+      }));
+    }
+    [...covers.children].forEach((node, n) => node.classList.toggle('selected', n === at % 6));
+    const build = 'Build ' + (locker.at(f.id) + 1) + ' / 5';
+    bio.replaceChildren(fill(make('div'), make('b', '', f.name), make('span', '', f.ride + '  •  ' + build)),
+      make('p', '', BIOS[f.id]), make('strong', '', f.armor + ' ARMOR     /     ' + Math.round(f.topSpeed * 3.6)
+        + ' KM/H     /     ' + f.flipTime + 's FLIP'));
+  }
+  focus(0);
   return {
     root,
-    show: setOpen,
+    show(on) {
+      root.classList.toggle('open', on);
+      if (on) {
+        tickets[4].classList.toggle('locked', !profile.storyCleared);
+        tickets[4].querySelector('small').textContent = profile.storyCleared ? '' : 'Locked';
+        root.classList.remove('under');
+        driverTag();
+        back();
+        focus(0);
+      }
+    },
+    step(dt) {
+      const m = input.menu;
+      if (pause.root.classList.contains('open')) return pause.update(false);
+      if (!picking) {
+        if (m.down || m.up || m.left || m.right) focus(index + (m.down || m.right ? 1 : -1));
+        if (input.keys.fresh.has('KeyG') || m.button === PAD.Y) punch(2);
+        else if (m.confirm) punch(index);
+        idle += dt;
+        stall.classList.toggle('idle', idle > 9);
+      } else if (m.back) back();
+      else if (m.confirm) accept();
+      else if (m.button === PAD.LB || m.button === PAD.RB || input.keys.fresh.has('Tab')) {
+        change(m.button === PAD.LB ? -6 : 6);
+      }
+      else if (m.left || m.right || m.up || m.down) change(m.left ? -1 : m.right ? 1 : m.up ? -3 : 3);
+    },
     update() {
-      const fight = rounds.mode === 'fight';
-      setMode(fight ? rounds.preset.name.toUpperCase() : 'PRACTICE');
-      setNote(fight ? rounds.preset.note : 'Dummies, no rivals, and nobody gets wrecked.');
-      setPress(rounds.waiting ? `Building your rivals: ${Math.round(rounds.ready * 100)}%`
-        : input.device === 'pad' ? 'Press ' + padButtonName(input.padType,
-          input.options.menuNintendo && input.pad.type === 'nintendo' ? PAD.B : PAD.A) : 'Press Enter');
-      setKey(input.device === 'pad' ? padButtonName(input.padType, PAD.Y) : 'G');
-      const f = act.fighter();
-      if (f === shown) return;
-      shown = f;
-      setName(f.name);
-      setRide(f.ride);
-      setGear(`Signature move: ${TRAVERSAL[f.id].label}`);
-      card.style.setProperty('--own', `#${f.signature.toString(16).padStart(6, '0')}`);
-      bars.forEach((bar) => bar.set(f));
+      const pad = input.device === 'pad';
+      const confirm = input.options.menuNintendo && input.pad.type === 'nintendo' ? PAD.B : PAD.A;
+      setTip(pad ? [PAD.LB, PAD.RB].map((k) => padButtonName(input.padType, k)).join(' / ') + '   Switch cover page'
+        : 'Tab   /   Switch cover page');
+      setHelp(pad ? 'Stick to browse   /   ' + padButtonName(input.padType, confirm) + ' to punch'
+        : 'Arrows to browse   /   Enter to punch');
+      loading.textContent = rounds.waiting ? 'Building rivals… ' + Math.round(rounds.ready * 100) + '%' : '';
     },
   };
 }

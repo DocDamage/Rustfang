@@ -30,12 +30,40 @@ export const ENGINES = {
 
 // `weight` lowers footsteps, servos and roars; `horn` is what the horn button plays on the road.
 export const VOICES = {
+  'till': { engine: 'truck', pitch: 1.22, weight: 0.85, horn: 'hornTombhaul',
+    gear: 'rollLoop' },
+  'earthmover': { engine: 'truck', pitch: 0.70, weight: 1.48, horn: 'hornTombhaul',
+    gear: 'rollLoop' },
+  'railreaper': { engine: 'van', pitch: 0.98, weight: 1.15, horn: 'hornGallows',
+    gear: 'grindLoop' },
+  'frostbite': { engine: 'van', pitch: 0.97, weight: 1.17, horn: 'hornSkyreaver',
+    gear: 'grindLoop' },
+  'backdraft': { engine: 'truck', pitch: 0.81, weight: 1.35, horn: 'hornWarbringer',
+    gear: 'jetLoop' },
+  'skyhook': { engine: 'van', pitch: 1.11, weight: 1, horn: 'hornSawtooth',
+    gear: '' },
+  'undertow': { engine: 'van', pitch: 1.06, weight: 1.06, horn: 'hornGuttermaw',
+    gear: 'hoverLoop' },
+  'lowblow': { engine: 'muscle_car', pitch: 1.25, weight: 0.84, horn: 'hornBlacktop',
+    gear: 'grindLoop' },
+  'graveworm': { engine: 'truck', pitch: 0.74, weight: 1.44, horn: 'hornGreasetrap',
+    gear: 'rollLoop' },
+  'iron-tithe': { engine: 'truck', pitch: 0.79, weight: 1.38, horn: 'hornPallbearer',
+    gear: 'jetLoop' },
+  'prismwrit': { engine: 'chopper', pitch: 1.21, weight: 0.88, horn: 'hornMachwraith',
+    gear: 'hoverLoop' },
   hellblock: { engine: 'muscle_car', pitch: 1, weight: 1, horn: 'hornHellblock', gear: 'jetLoop' },
   sawtooth: { engine: 'chopper', pitch: 1.08, weight: 1.22, horn: 'hornSawtooth', gear: 'grindLoop' },
   pallbearer: { engine: 'van', pitch: 1.05, weight: 0.94, horn: 'hornPallbearer', gear: 'windLoop' },
   gallows: { engine: 'truck', pitch: 1, weight: 0.88, horn: 'hornGallows', gear: '' },
   guttermaw: { engine: 'truck', pitch: 1.18, weight: 0.84, horn: 'hornGuttermaw', gear: 'hoverLoop' },
   greasetrap: { engine: 'van', pitch: 0.84, weight: 0.78, horn: 'hornGreasetrap', gear: 'rollLoop' },
+  blacktop: { engine: 'muscle_car', pitch: 1.15, weight: 0.67, horn: 'hornBlacktop', gear: 'rollLoop' },
+  tombhaul: { engine: 'muscle_car', pitch: 0.74, weight: 0.8, horn: 'hornTombhaul', gear: 'rollLoop' },
+  skidrift: { engine: 'chopper', pitch: 1.3, weight: 1.3, horn: 'hornSkidrift', gear: 'grindLoop' },
+  skyreaver: { engine: 'chopper', pitch: 1.5, weight: 1.12, horn: 'hornSkyreaver', gear: 'jetLoop' },
+  machwraith: { engine: 'chopper', pitch: 1.34, weight: 1.3, horn: 'hornMachwraith', gear: 'hoverLoop' },
+  warbringer: { engine: 'truck', pitch: 0.82, weight: 0.8, horn: 'hornWarbringer', gear: 'jetLoop' },
 };
 
 export const GEARBOX = {
@@ -55,7 +83,7 @@ export const DRIVING = {
 
 export const AMBIENCE = { street: 0.8, traffic: 0.3, rain: 0.34, roof: 0.7, arena: 0.25, siren: 1.1, sinking: 1.5 };
 
-// The five places for music in assets/music/. A missing file is simply silence.
+// Five adaptive music cues. The track numbers for each cue live in albums.js.
 export const MUSIC = {
   tracks: ['menu', 'match-calm', 'match-heavy', 'boss', 'ending'],
   fade: 1.8, // seconds from one to another

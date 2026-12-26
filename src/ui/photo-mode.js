@@ -13,6 +13,8 @@ export function createPhotoMode(stage, input, canvas, root) {
   function start() {
     saved = { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov,
       aspect: camera.aspect, up: camera.up.clone() };
+    camera.aspect = stage.aspect;
+    camera.updateProjectionMatrix();
     panel.hidden = false;
   }
   function exit() {

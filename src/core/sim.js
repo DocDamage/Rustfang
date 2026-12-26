@@ -1,9 +1,15 @@
-// The match simulation. It never touches rendering, UI or audio; those listen to its events.
-import { filterCommand, watchObjectives } from '../modes/objectives.js';
+import { watchObjectives, filterCommand } from '../modes/objectives.js';
 import { forceForm, formLock } from '../modes/state.js';
+// The match simulation. It never touches rendering, UI or audio; those listen to its events.
+import { directBoss, leaveBoss } from '../story/encounter.js';
+import { updateTour, credit } from '../car-moves/tour-resources.js';
+import { tournament, watchShow, tickShow } from '../arena/venues/director.js';
 import { ARENA } from '../config/arena.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { SIM } from '../config/sim.js';
+import { tickChain } from '../signature/industry.js';
+import { tickFields } from '../signature/fields.js';
+import { watchCharge } from '../signature/resources.js';
 import { createProps, watchWreckage } from '../city/props.js';
 import { createFerris } from '../city/ferris.js';
 import { createFuel, tickFuel, watchFuel } from '../city/fuel.js';
@@ -11,8 +17,10 @@ import { createRuin, watchKnocks } from '../city/ruin.js';
 import { createSinking } from '../city/sinking.js';
 import { createCrowd, watchPeople } from '../crowd/crowd.js';
 import { tickWater } from '../city/water.js';
+import { bodyImpact } from '../combat/body-impact.js';
 import { separate } from '../combat/crowd.js';
 import { createDummy, stepDummy } from '../combat/dummy.js';
+import { watchRivalries } from '../combat/rivalries.js';
 import { watchRage } from '../ultimates/rage.js';
 import { watchGasp } from '../combat/gasp.js';
 import { watchStyle } from '../combat/style.js';
@@ -31,7 +39,7 @@ import { isHeldBack, tickBout, watchBout } from './bout.js';
 import { createEvents } from './events.js';
 import { clearCommand, createCommand } from './input/actions.js';
 import { stepFighter } from './fighter-step.js';
-import { createFighter } from './fighter.js';
+import { BOT, createFighter, shapeBody } from './fighter.js';
 import { tickReturns } from './comeback.js';
 import { placeFighter } from './place-fighter.js';
 import { createRng } from './rng.js';
@@ -57,6 +65,12 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
     /** While set, dummies leave everyone alone. */
     calm: false,
   };
+  watchShow(world);
+  watchRivalries(world);
+  watchCharge(world);
+  world.events.on('parry', ({ by, from }) => {
+    if (from?.def && from !== by) credit(world, by);
+  });
   watchStyle(world);
   watchBout(world);
   watchObjectives(world);
@@ -72,6 +86,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
 
 /** Swaps the scenery and its dummies for another place's. Fighters stay, and have to be moved by the caller. */
 export function setPlace(world, place) {
+  leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
   world.dummies.length = 0;
   world.targets.length = 0;
@@ -84,14 +99,28 @@ export function setPlace(world, place) {
   world.pickups = createPickups(world);
   world.crowd = createCrowd(world);
   if (world.bout) world.targets.push(...world.fighters);
-  else place.homes.slice(0, ARENA.dummies).forEach((home, i) => {
-    world.dummies.push(createDummy(world, i, home));
-  });
-  if (!world.bout) world.targets.push(...world.dummies);
+  else {
+    world.fighters.forEach(resetPractice);
+    place.homes.slice(0, ARENA.dummies).forEach((home, i) => {
+      world.dummies.push(createDummy(world, i, home));
+    });
+    world.targets.push(...world.dummies);
+  }
   world.tyres.forEach((tyre) => {
     tyre.life = 0;
   });
+  world.show = world.bout?.setup ? null : tournament(world);
   world.events.emit('place', place);
+}
+
+// Drop actions and references to actors in the previous venue. The camera follows the same body.
+function resetPractice(f) {
+  const { def, body, yaw, form, build, paint, signed } = f;
+  const fresh = createFighter(def, body.x, body.y, body.z, yaw);
+  Object.assign(body, fresh.body);
+  Object.assign(f, fresh, { body, form, build, paint, signed, kills: 0 });
+  f.flip.p = f.prev.p = form === BOT ? 1 : 0;
+  shapeBody(f);
 }
 
 function clearShots(world) {
@@ -102,8 +131,9 @@ export function addFighter(world, name, spot = world.place.spawn) {
   const { x, z, yaw } = spot;
   const y = groundAt(world.colliders, x, z, 200, 0, 0.5, ground).y;
   const f = makeTarget(createFighter(FIGHTERS[name], x, y, z, yaw), world);
+  // Only the first fighter defaults to the player. Bot-only matches can clear that slot before adding rivals.
+  if (!world.fighters.length) world.hero = f;
   world.fighters.push(f);
-  world.hero ??= f;
   return f;
 }
 
@@ -125,18 +155,22 @@ export function stepWorld(world, commands) {
   tickBout(world, dt);
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);
+  if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
-    const f = world.fighters[i];
-    const lock = formLock(world, f);
+    if (world.encounter?.script && i === 1) continue;
+    const f = world.fighters[i], lock = formLock(world, f);
     if (lock) forceForm(f, lock);
     stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, commands[i]), dt, world);
-    if (lock) forceForm(f, lock);
     if (world.zones.length) tickZones(world.fighters[i], world);
+    updateTour(world.fighters[i], world, dt);
+    tickChain(world.fighters[i], world, dt);
     tickBleed(world.fighters[i], dt);
-    if (world.bout?.mode?.rules.repair !== false) tickMending(f, dt, world);
+    if (world.bout?.mode?.rules.repair !== false) tickMending(world.fighters[i], dt, world);
   }
+  for (const f of world.fighters) if (f.projectile) bodyImpact(f, world);
   for (const d of world.dummies) stepDummy(d, dt, world);
   tickTyres(dt, world);
+  tickFields(world);
   tickShots(dt, world);
   tickFlyers(dt, world, FLYERS);
   tickFires(dt, world);
@@ -144,11 +178,12 @@ export function stepWorld(world, commands) {
   tickSalvage(world);
   world.ruin?.tick(dt);
   world.ferris?.tick(dt);
-  if (world.bout?.mode?.rules.hazards !== false) world.sinking?.tick(dt);
+  world.sinking?.tick(dt);
   world.crowd?.tick(dt);
   tickWater(world, dt);
   tickFuel(dt, world);
   if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);
+  tickShow(world, dt);
   separate(world);
 }
 

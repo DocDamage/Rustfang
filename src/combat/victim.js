@@ -1,5 +1,6 @@
+import { allied } from '../core/teams.js';
 // What a blow does to a fighter: armor lost, thrown, slammed into walls, knocked down, and wrecked.
-import { allied } from '../modes/state.js';
+import { strainFrame } from './weight.js';
 import { COMBAT } from '../config/combat.js';
 import { BOUT } from '../config/bout.js';
 import { HURT, SHIELD } from '../config/evade.js';
@@ -10,6 +11,7 @@ import { approach } from '../core/maths.js';
 import { BOT, CAR } from '../core/fighter.js';
 import { makeWhole } from '../build/dress.js';
 import { leaveWall } from '../robots/climb.js';
+import { stopSignature } from '../signature/state.js';
 import { stopGear } from '../traversal/gear.js';
 import { startTrick } from '../traversal/tricks.js';
 import { cancelAttack } from './attack.js';
@@ -18,6 +20,7 @@ import { mayGasp, startGasp } from './gasp.js';
 import { putDown } from './held.js';
 import { releaseHold } from './hold.js';
 import { batter, soakUp } from './loss.js';
+import { shrugsOff, soaked } from './brace.js';
 import { startPlunge } from './plunge.js';
 import { receive } from './receive.js';
 import { untie } from './tie.js';
@@ -29,9 +32,10 @@ const NEVER = -100;
 /** Lets a fighter be fought. The same few calls work on practice dummies. */
 export function makeTarget(f, world) {
   Object.assign(f, {
-    canBeHit: () => f.alive && f.state !== 'held',
+    canBeHit: () => f.alive && (f.state !== 'held' || world.encounter?.boss === f),
     suffer: (damage, by) => wound(f, damage, by, world),
-    guard: (hit) => receive(f, hit, world),
+    guard: (hit) => world.encounter?.boss === f && world.encounter.guard?.(hit)
+      ? 'blocked' : receive(f, hit, world),
     takeHit: (hit) => takeHit(f, hit, world),
     reel: (seconds, hit) => {
       f.openUntil = world.time + seconds;
@@ -56,8 +60,9 @@ export function makeTarget(f, world) {
 }
 
 export function mend(f) {
-  Object.assign(f, { alive: true, state: 'ok', armor: f.def.armor, fate: null, rammedAt: NEVER, openUntil: NEVER,
-    hurtAt: NEVER, wallHits: 0 });
+  if (f.lock) Object.assign(f.lock, { target: null, until: NEVER });
+  Object.assign(f, { alive: true, projectile: null, reaction: null, state: 'ok', armor: f.def.armor, fate: null,
+    rammedAt: NEVER, openUntil: NEVER, hurtAt: NEVER, wallHits: 0 });
   Object.assign(f.hurt, { time: 0, safe: NEVER, since: NEVER, last: NEVER, down: HURT.down });
   Object.assign(f.credit, { by: null, at: NEVER });
 }
@@ -87,6 +92,9 @@ function drop(f, world) {
   f.jump.charging = false;
   f.strike.time = 0;
   breakUltimate(f);
+  Object.assign(f.tactic, { on: '', phase: '' });
+  f.car.jack = 0;
+  stopSignature(f, world);
   f.super.on = '';
   f.slam = false;
   f.line.until = NEVER;
@@ -128,7 +136,8 @@ export function knock(f, hit, world) {
     b.grounded = false;
     lose(f, 'air', HURT.thrown, world);
   } else {
-    lose(f, 'stagger', f.form === CAR ? HURT.car : hit.heavy ? HURT.heavy : HURT.light, world);
+    const delay = f.form === CAR ? HURT.car : hit.heavy ? HURT.heavy : HURT.light;
+    lose(f, 'stagger', delay * (hit.stun ?? 1), world);
   }
 }
 
@@ -141,7 +150,10 @@ function spikeStanding(f, vy, by, world) {
 
 /** Armor lost without being moved: fire, bullets and falling buildings. */
 export function wound(f, damage, by, world) {
-  if (allied(f, by, world) || !f.alive || damage <= 0) return;
+  if (allied(world,f,by)) return;
+  if (world.bout?.rule === 'race' || !f.alive || damage <= 0) return;
+  const e = world.encounter;
+  if (e?.boss === f) damage = Math.max(0, Math.min(damage, f.armor - (e.gate ?? e.floor)));
   f.hurtAt = world.time;
   if (by && by !== f) Object.assign(f.credit, { by, at: world.time });
   if (f.gasp.on) return; // nothing kills a burning wreck early
@@ -169,15 +181,25 @@ function wreck(f, world, finisher = null, way = 'apart') {
 }
 
 function takeHit(f, hit, world) {
-  if (allied(f, hit.from, world) || soakUp(f, hit, world)) return;
+  if (allied(world,f,hit.from)) return;
+  if (world.bout?.rule === 'race') return;
+  if (world.encounter?.boss === f) {
+    wound(f, hit.damage, hit.from, world);
+    if (f.alive) world.events.emit('hurt', f);
+    return;
+  }
+  if (soakUp(f, hit, world)) return;
   const clung = f.climb.active;
+  hit.damage = soaked(f, hit);
   wound(f, hit.damage, hit.from, world);
+  strainFrame(f, hit, world);
   if (!f.alive || hit.soft) return;
   if (hit.heavy && !f.gasp.on) batter(f, hit, world);
   f.wallHits = 0;
-  f.hitstop = Math.max(f.hitstop, hit.stop);
+  if (hit.kind === 'ultimate') f.hitstop = Math.max(f.hitstop, hit.stop);
   if (hit.shattered) stagger(f, SHIELD.broken, world);
-  else if (!f.super.on || hit.heavy) knock(f, hit, world);
+  else if (shrugsOff(f, hit, world)) world.events.emit('shrugged', { f, by: hit.from });
+  else if (!f.super.on || hit.heavy || f.super.on === 'firingline') knock(f, hit, world);
   if (clung && hit.from && !hit.shot) startPlunge(hit.from, f, world);
   if (hit.safe) f.hurt.safe = world.time + hit.safe;
   world.events.emit('hurt', f);
@@ -201,7 +223,6 @@ export function slamWall(f, world) {
   b.vx += w.nx * w.speed * 0.45;
   b.vz += w.nz * w.speed * 0.45;
   b.vy = Math.max(b.vy, 4);
-  f.hitstop = Math.max(f.hitstop, 0.06);
   world.events.emit('wallSlam', { target: f, damage: dealt, x: b.x - w.nx, y: b.y + 2, z: b.z - w.nz, nx: w.nx,
     nz: w.nz, speed: w.speed });
   wound(f, dealt, by, world);

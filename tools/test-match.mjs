@@ -1,6 +1,11 @@
 // Checks whole fights: how long a kill takes, what flipping is worth, how bots behave, and the falling tower.
+import { pickErrand } from '../src/ai/choose.js';
+import { shoot } from '../src/ai/trigger.js';
+import { unstick } from '../src/ai/unstick.js';
 import { createCrew } from '../src/ai/crew.js';
 import { BOTS } from '../src/config/bots.js';
+import { RAGE } from '../src/config/ultimates.js';
+import { ACT } from '../src/core/input/actions.js';
 import { FIGHTER_IDS } from '../src/config/fighters.js';
 import { rivalsOf, startBout } from '../src/core/line-up.js';
 import { blockPlan } from './fixtures/block.mjs';
@@ -22,6 +27,44 @@ const duels = (only, from) => Array.from({ length: DUELS }, (_, i) => duel(from 
     const won = duels(form, 1).filter((d) => d.won === 'a').length;
     report.check(`staying a ${form} loses to flipping`, won / DUELS < 0.4, `won ${won} of ${DUELS}`);
   }
+}
+
+{
+  const ring = createRing({ gap: 4, ids: ['blacktop', 'hellblock'] });
+  const { world, a, b } = ring;
+  const [counter, brawler] = createCrew(world, [a, b], 1).brains;
+  const pickup = { x: 10, z: 0, y: 0, health: true, wait: 0 };
+  world.pickups.push(pickup);
+  for (const f of [a, b]) f.armor = f.def.armor / 2;
+  report.check('Blacktop breaks for repairs sooner than Hellblock at half armor',
+    pickErrand(counter, world) === pickup && !pickErrand(brawler, world));
+
+  world.bout.clock = BOTS.longDuel;
+  const stays = !pickErrand(counter, world);
+  a.armor = a.def.armor * (BOTS.critical - 0.01);
+  report.check('late duelists only leave for emergency repairs', stays && pickErrand(counter, world) === pickup);
+
+  counter.target = b;
+  a.rage = RAGE.full;
+  ring.wait(0.1);
+  shoot(counter, world);
+  const waited = !(counter.hands.taps & ACT.ultimate);
+  ring.down(1, 'light').wait(0.05);
+  counter.lookAt = world.time;
+  shoot(counter, world);
+  report.check('Blacktop saves the counter ultimate for an incoming attack',
+    waited && Boolean(counter.hands.taps & ACT.ultimate));
+}
+
+{
+  const { world, a } = createRing({ ids: ['warbringer', 'hellblock'] });
+  const [brain] = createCrew(world, [a], 1).brains;
+  Object.assign(a.body, { grounded: true, slopeX: 0, slopeZ: 0.7 });
+  const { x, y, z } = a.body;
+  Object.assign(brain.snag, { x, y, z, tries: 1, since: world.time - 0.5 });
+  brain.hands.cmd.moveY = 1;
+  report.check('a blocked robot walks downhill instead of flipping back into the ramp',
+    unstick(brain, world) && Math.cos(brain.snag.yaw) < -0.99 && !(brain.hands.taps & ACT.transform));
 }
 
 /** One world, match after match, with a bot in the player's place. */

@@ -1,6 +1,6 @@
 // Doors, windows, mirrors and the running boards. The left door ends up as a shield. Same format as nose.js.
 import { box, lathe, loft, plate, rod, row, tube } from '../../parts/pieces.js';
-import { band } from './fittings.js';
+import { band } from '../../parts/fittings.js';
 import { sides } from './sides.js';
 
 const UP = Math.PI / 2;

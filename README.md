@@ -1,13 +1,15 @@
 # RUSTFANG
 
-Car combat drawn like a living comic book, where every machine turns into its own fighting robot. Six fighters, four
-lives each, one rotting city. Last one standing wins.
+Car combat drawn like a living comic book, where every machine turns into its own fighting robot. The roster has
+23 playable fighters, including two secret challengers and the Mister Till reward. Fight one to five rivals.
+In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
 ## The fighters
 
-Photographed in Mister Till's back lot.
+The first six rigs are shown below in both forms. The second rack in the booth holds Tombhaul, Skidrift,
+Skyreaver, Blacktop, Machwraith and Warbringer.
 
 | | On wheels | On foot |
 | --- | --- | --- |
@@ -27,7 +29,7 @@ Photographed in Mister Till's back lot.
 - **Damage changes how you fight.** Lose an arm and your punches become headbutts and boots. Bolt on whatever is
   lying in the road to patch yourself up.
 - **The city sinks.** After ten minutes the blocks start dropping into black water, one a minute. Swim for it.
-- **Mister Till's garage.** 24 parts that show in both forms, plus paint, patterns, decals and five saved builds per
+- **Mister Till's garage.** 24 shared parts and 36 signature parts, plus paint, patterns, decals and five saved builds per
   fighter. Finish a rival to keep one of their parts.
 - **Bots with personalities** who hold grudges, three difficulty levels, a stunt arena, an arena editor and practice.
 
@@ -46,9 +48,28 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-**About the audio:** the recorded sound effects and the music are not in this repository, because they may not be
-shared this way or their rights are not confirmed. The game runs without them, using only the sounds it makes in code.
-[docs/SOUNDS.md](docs/SOUNDS.md) and [assets/music/README.md](assets/music/README.md) say which files go where.
+Choose a soundtrack in **Settings → Audio**. The default changes tracks as the fight heats up.
+You can also loop any of the 60 songs. See [music notes](docs/MUSIC.md) for credits and rights.
+The [recorded sound effects](docs/SOUNDS.md) are separate local assets. The game can run without them.
+
+Hold **M** to preview a station or hold **D-pad up** for the radio wheel. Release to tune. See the
+[Stage 9 guide](docs/STAGE-9.md) for radio controls, media credits and the standalone build.
+
+[Stage 10](docs/STAGE-10.md) covers fighter balance, bot tactics, animation, controller shortcuts and
+the Reduce motion option. See the guide for campaign tests and 1080p results.
+
+[Stage 11](docs/STAGE-11.md) adds **Profiles** at the ticket booth for separate saves and backups.
+Open **Scrapbook** to track challenges and unlock six prize paints. The guide also covers impact
+sounds, close combat framing and the **Hit feedback** setting.
+
+[Stage 12](docs/STAGE-12.md) adds weight to strikes and vehicle impacts, persistent frame damage,
+robot grapples, rear and vehicle finishers, and form restrictions in **Match setup**.
+Adjust **Impact effects** under **Settings → Comfort**. Press **X** near a weakened rival to finish them.
+Your form, approach and steering select the move.
+
+Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
+You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
+Every fighter is available there. Select a portrait, press **T** to transform and pick a move to play it.
 
 ## Controls
 
@@ -73,14 +94,33 @@ Best with a controller. Keyboard and mouse work too.
 | Pause | Menu | Esc |
 
 Practice mode lists every move. Hold the next-weapon button (D-pad right by default) to open the
-weapon wheel; move the right stick and release to select. Tap to cycle as before. Open the pause
+weapon wheel. Move the right stick and release to select. Tap to cycle as before. Open the pause
 menu for controller calibration, individual gameplay profiles, battle presets, garage/editor
 bindings, aim settings and haptic intensity. See [controller support](docs/CONTROLLERS.md).
 
+At the ticket booth, move with the stick or arrows and choose with the bottom face button or Enter.
+Mouse users can click a ticket, cover or menu row. Three confirms start the last Quick Match.
+The bumpers or Tab switch between the two pages of covers. Pick a saved build before the bell.
+
+On first launch, set impact flashes before starting or skipping the seven-part introduction.
+Choose Practice to replay it or try combo trials in the city. Hold View or Tab for the move list.
+Press D-pad up or N to change trials. Settings save as you go. Each section has its own reset.
+
+Win with a fighter to open the Blood Money paint and Final Toll finisher in Scrapbook.
+The double horn rewards a hit with a rival's own arm. Drop a tower on three rivals for the crown.
+Toggle rewards on the fighter's Scrapbook page without changing the original garage build.
+
+## Arenas
+
+Choose **Quick Match** or **Practice**, pick a fighter and open **Arena**. Explore Elm City Armageddon,
+Timberfall and Gilded Apocalypse, or fight in The Unpaid Vault and The Margin. See the
+[level guide](docs/STAGES-IMPLEMENTATION.md) for starting districts and arena details.
+
 ## Where it stands
 
-Six of eight planned stages are done. Still to come are the full menus and settings, then the story, the final boss
-and the endings. The plan is in [docs](docs), and it gives the story away.
+[Stage 7](docs/STAGE-7.md) adds Mister Till's booth, the settings, training and the Scrapbook.
+[Stage 8](docs/STAGE-8.md) covers Story, the final boss and the endings. The story plan contains spoilers.
+Finishing Story will unlock Endless in the city. The arenas also have their own survival rules.
 
 ## For developers
 
@@ -89,20 +129,22 @@ fight run separately from the drawing, so they can be tested without a browser. 
 
 ```
 node tools/check.mjs         # file sizes and imports
+node tools/test-booth.mjs    # controls, progression, setup and returning streets
 node tools/test-parts.mjs    # one of the suites in tools/test-*.mjs
 node tools/test-controller.mjs # controller regression checks (no hardware required)
 node tools/balance.mjs 72    # whole matches between bots, and who wins
 ```
 
-`tools/test-audio.mjs` needs the audio files.
+`node tools/test-audio.mjs` checks generated sounds and cue logic. It also checks the local effects pack when
+`assets/sfx/` is installed. `node tools/test-soundtracks.mjs` verifies all 60 bundled Ogg tracks and playback.
 
-## Licence
-
-The code is under the [MIT licence](LICENSE).
-
-### Modern controllers and optional desktop input
+## Modern controllers and optional desktop input
 
 See [Controller setup](docs/CONTROLLERS.md) for calibration, remapping, steering
 wheel/HOTAS controls, radio and ability wheels, photo mode, local two-player
 battles and the optional native SDL/Steam Input bridge. Browser play needs no
-native installation; to use SDL instead, run `python desktop/launch.py`.
+native installation. For SDL, run `python desktop/launch.py`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE).

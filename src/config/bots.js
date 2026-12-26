@@ -8,11 +8,11 @@ export const LEVEL = [
 
 // Next to the water.
 export const SHORE = {
-  spare: 4.6, // seconds a bot likes to have in hand when it leaves a doomed block
+  spare: 7, // seconds a bot likes to have in hand when it leaves a doomed block
   run: 0.17, // and seconds it allows for every metre, on foot
   drive: 0.1,
   far: 34, // metres from the edge beyond which it is quicker to drive
-  late: 6, // seconds before the end after which nobody sets foot on one any more
+  late: 8, // seconds before the end after which nobody sets foot on one any more
   brake: 0.62, // seconds of driving it looks ahead
   wild: 1.3, // the same during an ultimate
   runUp: 60, // metres of dry land wanted ahead before setting one off in a car
@@ -25,6 +25,7 @@ export const SHORE = {
 export const BOTS = {
   onPlayer: 2, // most bots that go for the player at once
   mercy: 20, // metres further off somebody seems for every life they have lost
+  lostSight: 45, // and for being lost in smoke (see combat/smoke.js)
   rethink: 0.45, // seconds between changes of plan
   loyal: 3.5, // seconds a bot stays on one target
   brawl: 13, // close enough to fight on foot
@@ -32,6 +33,9 @@ export const BOTS = {
   flipAt: 7.5, // turns into a robot this close to a target it is about to hit
   bored: 4.5, // seconds on foot without landing anything before driving again
   hurt: 0.45, // share of armor below which health is worth a detour
+  lastPair: 90, // keep pressure on the last opponent in finite bouts
+  longDuel: 1200, // after twenty minutes, only break off for emergency repairs
+  critical: 0.25,
   forage: 46, // how far a bot goes for a weapon when it has none
   rockets: [16, 75], // distance at which missiles are fired
   fell: [18, 52], // distance from which the tower is shot at, to drop it on a target standing behind it
@@ -52,15 +56,15 @@ export const BOTS = {
   worth: 11, // least damage a swing must do
   lug: 5, // seconds before it throws the thing away
   aside: 1.5, // seconds a bot walks off to one side when it is right above or below what it wants
-  stuck: 0.6, // seconds without getting anywhere before trying something else
+  stuck: 0.5, // seconds without getting anywhere before trying something else
   blocked: 0.25, // seconds on a wall without getting any higher before it tries further along
   shuffle: 0.7, // and for how long
   pace: 3.6, // metres: going up and down on less than this
   pacing: 1.3, // for this many seconds counts as stuck too
-  shutIn: 1.1, // and inside a building, where getting out takes a moment
+  shutIn: 0.75, // and inside a building, where getting out takes a moment
   scavenge: 70, // how far a bot goes for a part when it has lost one
   desperate: 0.55, // and how long it hangs back until then, as a share of the usual
   wary: 0.95, // chance to answer an attack with something missing
   shun: 15, // seconds it leaves a pickup alone that it could not get to
-  stillStuck: 0.25, // the same, once the first try has not helped
+  stillStuck: 0.17, // the same, once the first try has not helped
 };

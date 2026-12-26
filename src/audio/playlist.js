@@ -10,7 +10,7 @@ const STAND_INS = {
 /** What the moment calls for. */
 export function moodOf(phase, from, heat) {
   if (phase === 'title' || phase === 'garage') return 'menu';
-  if (phase === 'results') return 'ending';
+  if (phase === 'comic' || phase === 'results') return 'ending';
   if (phase === 'building' || (phase === 'paused' && from === 'building')) return 'calm';
   if (heat.duel) return 'boss';
   return heat.heavy ? 'heavy' : 'calm';

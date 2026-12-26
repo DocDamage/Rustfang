@@ -1,0 +1,25 @@
+{
+  "count": 217,
+  "podcasts": 45,
+  "readings": 172,
+  "hours": 58.67,
+  "bytes": 1550903806,
+  "stations": {
+    "comedy": 33,
+    "daily-life": 24,
+    "detective": 18,
+    "drama": 6,
+    "food": 7,
+    "history": 7,
+    "hobbies": 14,
+    "horror": 20,
+    "mystery": 7,
+    "nature": 7,
+    "science": 10,
+    "scifi": 16,
+    "sports": 7,
+    "technology": 17,
+    "travel": 7,
+    "variety": 17
+  }
+}

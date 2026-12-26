@@ -68,6 +68,18 @@ export function createWheelView(root, atlas) {
     group.add(mesh);
   }
   for (let i = 0; i < FERRIS.cars; i++) cabins.setColorAt(i, color.setHex(HUES[i % HUES.length]));
+  const prisoner = new Group();
+  const glass = new Mesh(cabinQuads.build(), inked(new MeshLambertMaterial({ color: 0xffc36c, emissive: 0xe87114 })));
+  glass.scale.set(1.01, 1.01, 1.01);
+  prisoner.add(glass);
+  const silhouette = createQuadBuilder();
+  for (const side of [-1, 1]) {
+    const z = FERRIS.car[2] * side * 1.03;
+    silhouette.box({ x0: -0.41, x1: 0.41, y0: -0.6, y1: 0.31, z0: z - 0.1, z1: z + 0.1 }, 0x17131a);
+    silhouette.box({ x0: -0.28, x1: 0.28, y0: 0.31, y1: 0.85, z0: z - 0.1, z1: z + 0.1 }, 0x17131a);
+  }
+  prisoner.add(new Mesh(silhouette.build(), inked(new MeshLambertMaterial({ color: 0x17131a }))));
+  group.add(prisoner);
   root.add(group);
   return {
     /** `state` is the simulated wheel, or null. */
@@ -75,7 +87,10 @@ export function createWheelView(root, atlas) {
       group.visible = Boolean(state);
       if (!state) return;
       wheel.position.set(state.x, FERRIS.axle, state.z);
-      wheel.rotation.z = state.angle;
+      wheel.rotation.set(0, state.yaw ?? 0, state.angle);
+      prisoner.visible = Boolean(state.haunted);
+      const captive = state.cars[0];
+      prisoner.position.set(captive.x, captive.y, captive.z);
       state.cars.forEach((car, i) => cabins.setMatrixAt(i, matrix.makeTranslation(car.x, car.y, car.z)));
       cabins.instanceMatrix.needsUpdate = true;
     },

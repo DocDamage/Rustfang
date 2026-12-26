@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-collection-001-0909-librivox-02",
+  "title": "Beyond Pandora",
+  "creator": "Robert J. Martin",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 001",
+  "kind": "complete spoken-word reading",
+  "category": "comedy",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/coffee_break_collection_001_0909_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_collection_001_0909_librivox/coffeebreak001_beyondpandora_martin_jae_64kb.mp3",
+  "file": "public-domain/comedy/lv-coffee-break-collection-001-0909-librivox-02.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 315.624,
+  "source_duration_seconds": 315.638,
+  "sha256": "74cc5133e4afe67c12a2415e97303ae2d4838409fdc11b1f394fc765e255f604",
+  "bytes": 1893980,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

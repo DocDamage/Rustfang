@@ -2,8 +2,8 @@
 #ui:is([data-phase="title"], [data-phase="garage"], [data-phase="building"], [data-phase="results"]) :is(.hud,
   .practice, .prompts),
 #ui[data-mode="fight"] .practice,
-#ui[data-phase="paused"] :is(.practice, .prompts, .callout, .marker, .reticle),
-#ui.list-open :is(.practice, .callout, .marker, .reticle) {
+#ui[data-phase="paused"] :is(.practice, .prompts, .callout, .contact, .marker, .reticle),
+#ui.list-open :is(.practice, .callout, .contact, .marker, .reticle) {
   visibility: hidden;
 }
 
@@ -103,6 +103,27 @@
 }
 
 .reticle,
+.contact {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  color: var(--paper);
+  font: 400 clamp(20px, 3.3vmin, 34px) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 3px 0 var(--ink), 0 0 5px var(--ink);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+.contact[data-tone="hard"] {
+  color: var(--hot);
+}
+
+.contact[data-tone="gold"] {
+  color: var(--slime);
+}
+
 .marker {
   position: absolute;
   left: 0;

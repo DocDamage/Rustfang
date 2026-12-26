@@ -2,7 +2,7 @@
 // Limb parts are modelled lying down: +Z runs away from the body and +Y faces the front.
 import { fist, ram } from '../../parts/mechanics.js';
 import { box, lathe, loft, ring, rod, row, tube, twin } from '../../parts/pieces.js';
-import { band, coils, limb } from './fittings.js';
+import { band, coils, limb } from '../../parts/fittings.js';
 
 const UP = Math.PI / 2;
 

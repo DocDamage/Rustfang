@@ -72,7 +72,8 @@ export function drawBeam(q, spec, hex = HUE.steel, tile = 'truss', size = null) 
 }
 
 /** A straight ramp: planked slope with arrows, dark sides and a striped top edge. */
-export function drawWedge(q, spec) {
+export function drawWedge(q, spec, rome = false) {
+  const faceHue = rome ? 0xb97c46 : HUE.teal;
   const { hx, hz, y0, y1 } = spec;
   const place = framed(spec);
   const height = (k) => y0 + (y1 - y0) * k;
@@ -86,8 +87,8 @@ export function drawWedge(q, spec) {
       const last = i === rows - 1;
       const arrow = !last && j === (cols - 1) / 2 && i % 2 === 0;
       q.quad([at(x1, i / rows), at(x0, i / rows), at(x0, (i + 1) / rows), at(x1, (i + 1) / rows)],
-        last ? 0xffffff : HUE.teal, { shade: 1 - ((i + j) % 2) * 0.08,
-        uv: TILE[last ? 'hazard' : arrow ? 'arrow' : 'planks'] });
+        last ? 0xffffff : faceHue, { shade: 1 - ((i + j) % 2) * 0.08,
+        uv: TILE[last ? (rome ? 'planks' : 'hazard') : arrow ? 'arrow' : 'planks'] });
     }
   }
   for (const side of [1, -1]) {
@@ -95,7 +96,7 @@ export function drawWedge(q, spec) {
       const [k0, k1] = [i / rows, (i + 1) / rows];
       const low = [place(side * hx, y0, -hz + hz * 2 * k0), place(side * hx, y0, -hz + hz * 2 * k1)];
       const high = [at(side * hx, k0), at(side * hx, k1)];
-      q.quad(side > 0 ? [low[1], low[0], high[0], high[1]] : [low[0], low[1], high[1], high[0]], HUE.teal,
+      q.quad(side > 0 ? [low[1], low[0], high[0], high[1]] : [low[0], low[1], high[1], high[0]], faceHue,
         { shade: i % 2 ? 0.6 : 0.72 });
     }
   }

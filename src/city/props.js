@@ -133,8 +133,26 @@ export function createProps(world) {
     items,
     /** Everything that is not standing where it belongs. */
     awake,
+    restock(inside) {
+      for (const item of items) {
+        if (item.home && inside(item.home.x, item.home.z) && !['held', 'thrown', 'home'].includes(item.state)) {
+          stand(item);
+        }
+      }
+    },
     /** Removes every solid thing, before the place changes. */
     leave: () => items.forEach((item) => item.shape && removeShape(colliders, item.shape)),
+    sandboxPlace(kind,x,y,z,yaw) {
+      if(!PROPS[kind]||items.filter(i=>i.sandbox).length>=24)return null;
+      const item=createItem(kind,{x,y,z,yaw},items.length);
+      item.sandbox=true;items.push(item);stand(item);return item;
+    },
+    sandboxClear() {
+      for(const item of items) if(item.sandbox) {
+        if(item.by?.grab?.item===item) item.by.halt();
+        gone(item);item.home=null;item.sandbox=false;
+      }
+    },
     /** A lump of wall or a torn-off part, thrown clear of whatever it came from. */
     spawn(kind, x, y, z, vx, vy, vz) {
       const spares = items.filter((item) => !item.home);
@@ -212,9 +230,10 @@ export function createProps(world) {
         gone(item);
       }
     },
-    /** A block has let go: everything standing on it tumbles. */
-    shake(inside) {
+    /** A block has let go: everything standing on it tumbles. `most` is the largest thing that does. */
+    shake(inside, most = Infinity) {
       for (const item of items) {
+        if (item.spec.size > most) continue;
         if ((item.state === 'home' || item.state === 'lying') && inside(item.x, item.z)) {
           send(item, 'loose', rng.range(-4, 4), rng.range(3, 9), rng.range(-4, 4));
         }

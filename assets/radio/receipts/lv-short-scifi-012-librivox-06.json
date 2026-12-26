@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-012-librivox-06",
+  "title": "The Nothing Equation",
+  "creator": "Tom Godwin",
+  "reader": "LibriVox volunteer",
+  "series": "Short Science Fiction Collection Vol. 012",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_012_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_012_librivox/nothingequation_godwin_jm_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-012-librivox-06.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 1215.373,
+  "source_duration_seconds": 1215.373,
+  "sha256": "81cc088cc29e57639c865cfe91bf78f0c727ed1341fcc110c23be8ebc5137410",
+  "bytes": 9723462,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

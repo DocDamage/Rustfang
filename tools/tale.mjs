@@ -8,14 +8,16 @@ export function keepTale(world) {
     const id = f?.def?.id;
     if (id) list[id] = (list[id] ?? 0) + n;
   };
+  let started = world.time;
   const on = {
+    fight() { started = world.time; },
     armorLost({ target, by, damage }) {
       bump(tale.taken, target, damage);
       if (by !== target) bump(tale.dealt, by, damage);
     },
     killed({ target, by, finished }) {
       bump(tale.kills, by);
-      tale.end = world.bout.clock;
+      tale.end = world.time - started;
       tale.first ||= world.bout.clock;
       if (finished) tale.finished += 1;
     },

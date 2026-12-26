@@ -93,6 +93,7 @@ export function createAlerts(events, input, heroOf) {
   }
 
   return {
+    groups: { edge: [edge], danger: arcs.map((a) => a.node), tag: [tag], spectate: [spectate], count: [count] },
     nodes: [edge, ...arcs.map((arc) => arc.node), tag, spectate, count],
     update(world, watch, camera, yaw, dt) {
       const { hero, bout } = world;

@@ -1,4 +1,6 @@
 // Everyone in the match in order: on the results screen, and while the scores button is held.
+import { pointsOf } from '../arena/venues/scoring.js';
+import { raceMode, pointMode } from '../config/spectacle.js';
 import { placeIn } from '../core/bout.js';
 import { css, fill, make } from './dom.js';
 import { lifeMarks } from './lives.js';
@@ -10,9 +12,7 @@ export const placeName = (n) => PLACES[n] ?? `${n}th`;
 function ranked({ bout, fighters }) {
   const count = fighters.length;
   return [...fighters].sort((a, b) => (
-    placeIn(bout, a, count) - placeIn(bout, b, count)
-      || (bout.mode?.stats.get(b)?.score ?? 0) - (bout.mode?.stats.get(a)?.score ?? 0)
-      || b.lives - a.lives
+    placeIn(bout, a, count) - placeIn(bout, b, count) || b.lives - a.lives
       || b.armor / b.def.armor - a.armor / a.def.armor));
 }
 
@@ -23,13 +23,17 @@ export function drawStandings(world) {
     const row = make('li', `${f === hero ? 'mine' : ''} ${f.lives > 0 ? '' : 'out'}`);
     row.style.setProperty('--own', css(f.def.signature));
     const place = f.lives > 0 && !over ? '' : placeName(placeIn(bout, f, fighters.length));
+    const { show } = world;
+    let result = f.kills === 1 ? '1 wreck' : f.kills + ' wrecks';
+    if (bout.mode) result = Math.floor(bout.mode.stats.get(f)?.score ?? 0) + ' pts';
+    if (show && pointMode(show.mode)) result = pointsOf(show, f) + ' pts';
+    if (show && raceMode(show.mode)) result = (show.scores.get(f)?.cleared ?? 0) + ' gates';
+    if (show?.mode === 'Team battle') result = 'Crew ' + (fighters.indexOf(f) % 2 + 1);
     const bar = make('i');
     bar.style.transform = `scaleX(${(f.armor / f.def.armor).toFixed(3)})`;
-    const score = bout.mode ? `${Math.floor(bout.mode.stats.get(f)?.score ?? 0)} pts`
-      : f.kills === 1 ? '1 wreck' : `${f.kills} wrecks`;
     return fill(row, make('span', 'rank', place), fill(make('b', '', f.def.name),
-      fill(make('span', 'lives'), ...lifeMarks(f.lives))),
-      fill(make('div', 'rank-bar'), bar), make('span', 'rank-kills', score));
+      fill(make('span', 'lives'), ...lifeMarks(Math.min(10,f.lives)))),
+      fill(make('div', 'rank-bar'), bar), make('span', 'rank-kills', result));
   });
   return fill(make('ul', 'standings'), ...rows);
 }

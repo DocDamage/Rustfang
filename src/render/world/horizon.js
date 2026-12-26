@@ -1,7 +1,7 @@
 // Wrap the whole sky around the camera. The city skyline belongs to the streamed geometry below it.
 import { CanvasTexture, SphereGeometry, SRGBColorSpace, RepeatWrapping } from 'three';
 import { createRng } from '../../core/rng.js';
-import { LOOK } from '../../config/look.js';
+import { LOOK, WORLD_REACH } from '../../config/look.js';
 const W=4096,H=W/2,Y=H/2;
 const palettes={
   elm:{sky:['#18395e','#3d80a6','#80bad0','#fee2ad'],mist:'#d0d4be',
@@ -101,7 +101,7 @@ export function setWorldSky(scene,theme){
   const p=palettes[theme],sky=scene.userData.stageSky;
   const mist=p?.mist??LOOK.haze;
   if(scene.fog){
-    scene.fog.color.set(mist);scene.fog.near=p?190:LOOK.fogNear;scene.fog.far=p?650:LOOK.fogFar;
+    scene.fog.color.set(mist);scene.fog.near=p?190:LOOK.fogNear;scene.fog.far=p?WORLD_REACH:LOOK.fogFar;
   }
   if(!sky)return;
   scene.background.set(mist);

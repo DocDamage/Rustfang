@@ -1,7 +1,9 @@
 // Things to collect: a weapon that changes each time it returns, or armor somewhere exposed.
+import { repairFrame } from '../combat/weight.js';
+import { recovery } from '../combat/mending.js';
 import { PICKUP } from '../config/pickups.js';
 import { WEAPON_IDS } from '../config/weapons.js';
-import { groundAt } from '../physics/queries.js';
+import { groundAt, spawnHeight } from '../physics/queries.js';
 import { carry } from './arms.js';
 
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
@@ -19,7 +21,9 @@ function citySpots(world) {
 /** Spots on open ground around the middle of an arena, unless it names its own as [x, z]. */
 function arenaSpots(world) {
   const { pickups } = world.place;
-  if (pickups) return pickups.map(([x, z], i) => ({ x, y: topAt(world, x, z, 200), z, health: i % 3 === 0 }));
+  if (pickups) return pickups.map(([x, z], i) => ({
+    x, y: spawnHeight(world.colliders, x, z), z, health: i % 3 === 0,
+  }));
   const [near, far] = PICKUP.arenaRing;
   return Array.from({ length: 12 }, (_, i) => {
     const angle = (i / 12) * Math.PI * 2 + 0.2;
@@ -39,8 +43,9 @@ export function createPickups(world) {
 
 function take(p, f, world) {
   if (p.health) {
-    if (f.armor >= f.def.armor) return false;
-    f.armor = Math.min(f.def.armor, f.armor + PICKUP.health);
+    if (f.armor >= f.def.armor && !f.loss.frame) return false;
+    repairFrame(f);
+    f.armor = Math.min(f.def.armor, f.armor + PICKUP.health * recovery(world));
   } else if (!carry(f, p.id)) return false;
   p.wait = p.health ? PICKUP.healthBack : PICKUP.weaponBack;
   world.events.emit('pickup', { by: f, id: p.id, x: p.x, y: p.y, z: p.z });
@@ -57,7 +62,7 @@ export function tickPickups(dt, world) {
     }
     for (const f of world.fighters) {
       const b = f.body;
-      if (!f.alive || Math.abs(b.y - p.y) > PICKUP.height) continue;
+      if (world.encounter?.boss === f || !f.alive || Math.abs(b.y - p.y) > PICKUP.height) continue;
       if (Math.hypot(b.x - p.x, b.z - p.z) < PICKUP.reach && take(p, f, world)) break;
     }
   }

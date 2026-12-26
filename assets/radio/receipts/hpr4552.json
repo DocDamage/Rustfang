@@ -1,0 +1,20 @@
+{
+  "id": "hpr4552",
+  "title": "Printer Conspiracy",
+  "creator": "MrX",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "comedy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4552/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4552/hpr4552.opus",
+  "file": "creative-commons/comedy/hpr4552.opus",
+  "content_flag": "Explicit",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 503.481,
+  "source_duration_seconds": 503.481,
+  "sha256": "ab27dcb6f83e7c1813427e240930ee6c572a2a26ce60cc3a601da8583e0e03dd",
+  "bytes": 4820915,
+  "changes": "Original complete publisher Opus file, unedited."
+}

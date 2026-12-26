@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-012-librivox-05",
+  "title": "The Man who Saw the Future",
+  "creator": "Edmond Hamilton",
+  "reader": "Librivox Public Domain File",
+  "series": "Short Science Fiction Collection Vol. 012",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_012_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_012_librivox/manwhosawthefuture_hamilton_gam_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-012-librivox-05.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 1847.327,
+  "source_duration_seconds": 1847.327,
+  "sha256": "cb0aa15413cdcd0e3e24636ec76930adef766ab5f0d11fdc87bd46f81be7584b",
+  "bytes": 14779107,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

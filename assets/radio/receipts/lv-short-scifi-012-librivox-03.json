@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-012-librivox-03",
+  "title": "The Fourth Invasion",
+  "creator": "Henry Josephs",
+  "reader": "LibriVox volunteer",
+  "series": "Short Science Fiction Collection Vol. 012",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_012_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_012_librivox/fourthinvasion_josephs_ts_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-012-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 573.388,
+  "source_duration_seconds": 573.388,
+  "sha256": "9a0b030db851c92b81f1677a4f9a8821bd0309af6dff3a996071c9cb17fc46b5",
+  "bytes": 4587582,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

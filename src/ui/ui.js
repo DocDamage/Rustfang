@@ -1,9 +1,12 @@
+import { createModeHud } from './mode-hud.js';
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
 import { createWeaponWheelView } from './weapon-wheel-view.js';
 import { createQuickWheelView } from './quick-wheel-view.js';
 import { createSplitStatus } from './split-status.js';
-import { createModeHud } from './mode-hud.js';
+import { preferences } from './preferences.js';
+import { createTraining } from './training.js';
+import { createTicker } from './ticker.js';
 import { createHud } from './hud.js';
 import { createMoveList } from './move-list.js';
 import { createPauseMenu } from './pause-menu.js';
@@ -17,6 +20,8 @@ const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE')
 
 export function createUi(root, input, match, act, radio) {
   const { world } = match;
+  const ticker = createTicker(world);
+  root.append(ticker.root);
   const hud = createHud(world, input);
   const objectives = createModeHud();
   const split = createSplitStatus();
@@ -26,9 +31,14 @@ export function createUi(root, input, match, act, radio) {
   const hideSecond = () => { secondWheel?.hide(); secondQuick?.hide(); };
   const practice = createPracticePanel(input);
   const prompts = createPrompts(input);
-  const moves = createMoveList(input, world.events);
+  const moves = createMoveList(input, world.events, match.player);
   const scores = createScores();
+  const training = createTraining(match, input, act);
+  training.stop();
   const refresh = () => {
+    apply();
+    input.bindingVersion = (input.bindingVersion ?? 0) + 1;
+    act.configure();
     prompts.refresh();
     moves.refresh();
   };
@@ -38,19 +48,23 @@ export function createUi(root, input, match, act, radio) {
       moves.show(open, match.player.def);
     },
     turnMoves: moves.turn });
-  const title = createTitleScreen(act, input);
+  const title = createTitleScreen(act, input, pause);
+  moves.root.onclick = () => moves.turn(1);
   const card = createTitleCard(world, () => (match.watch.away ? match.watch.target : world.hero));
   const wayBack = make('span');
   const setPanels = classSetter(root, 'panels');
-  root.append(card.root, hud.root, objectives.root, practice.root, prompts.root, testNote(wayBack),
-    moves.root, scores.root, pause.root,
-    title.root, wheel.root, quick.root, split.root);
+  root.append(card.root, hud.root, objectives.root, practice.root, prompts.root, testNote(wayBack), moves.root, scores.root, pause.root,
+    training.root, title.root, wheel.root, quick.root, split.root);
+  const apply = preferences(input.options, { ...hud.groups, practice: [practice.root],
+    trials: [training.root],
+    titles: [card.root], events: [ticker.root], prompts: [prompts.root], scores: [scores.root] });
+  apply();
   root.dataset.testing = false;
   root.dataset.phase = 'title';
   const showList = classSetter(root, 'list-open');
 
   return {
-    pause,
+    pause, title, training,
     landed: moves.landed,
     turnMoves: moves.turn,
     showFps: hud.showFps,
@@ -83,7 +97,8 @@ export function createUi(root, input, match, act, radio) {
       if (phase !== 'playing') return;
       card.update(dt);
       objectives.update(world, current.player);
-      setPanels(current.panels.on);
+      ticker.update();
+      setPanels(current.panels.on || current.player.tie.kind === 'finish');
       const { player } = current;
       hud.root.hidden = Boolean(current.local);
       split.update(current, Boolean(current.local));
@@ -107,6 +122,7 @@ export function createUi(root, input, match, act, radio) {
       if (world.bout) scores.show(listOpen, world, dt);
       else {
         practice.update(player);
+        training.update(dt);
         moves.show(listOpen, player.def);
       }
       prompts.update(player, world);

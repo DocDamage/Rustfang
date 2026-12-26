@@ -1,6 +1,7 @@
 // When a bot pulls the trigger: guns whenever somebody is in line, missiles at a sensible distance.
 import { HABITS } from '../config/bots-roster.js';
 import { BOTS, SHORE } from '../config/bots.js';
+import { hidden } from '../combat/smoke.js';
 import { WEAPONS } from '../config/weapons.js';
 import { CAR } from '../core/fighter.js';
 import { ACT } from '../core/input/actions.js';
@@ -10,13 +11,14 @@ import { ultReady } from '../ultimates/ultimate.js';
 import { chestOf, clearShot } from '../weapons/aim.js';
 import { chosen } from '../weapons/arms.js';
 import { gunOf } from '../weapons/guns.js';
+import { carTrick } from './car-tricks.js';
 import { tap } from './hands.js';
 import { firePassengers } from './passengers.js';
 import { wetAhead } from './shore.js';
 
 function sees(f, t, world) {
   const { body: a } = f;
-  return clearShot(world, a.x, a.y + 1.8, a.z, t.body.x, chestOf(t), t.body.z);
+  return !hidden(world, t, a.x, a.z) && clearShot(world, a.x, a.y + 1.8, a.z, t.body.x, chestOf(t), t.body.z);
 }
 
 function useMine(brain, world) {
@@ -66,12 +68,26 @@ export function shoot(brain, world) {
   const gap = Math.hypot(dx, dz);
   const facing = f.form === CAR ? f.yaw : hands.cmd.aimYaw;
   const off = Math.abs(wrapAngle(yawOf(dx, dz) - facing));
+  if (f.def.id === 'blacktop' && gap < 10) {
+    if (f.tactic.on === 'dead_stop' && f.tactic.phase === 'go' && f.tactic.time < 0.5) {
+      tap(hands, 'light');
+      return;
+    }
+    if (f.form !== CAR && f.attack.string === 'G' && f.attack.stringUntil > world.time) {
+      tap(hands, 'heavy');
+      return;
+    }
+  }
   if (useMine(brain, world)) {
     tap(hands, 'fire');
     return;
   }
   if (off < 0.6 && undermine(brain, world)) return;
   if (gap < 50 && sees(f, t, world) && firePassengers(brain, gap, off, world)) return;
+  // Save a clear run for a charged attack or a flip. Never brake to wind up while fleeing or on a detour.
+  const trick = f.form === CAR && gap < 40 && !brain.errand && !brain.mood.resting
+    && !(hands.taps & (ACT.transform | ACT.jump | ACT.shield)) && !f.gasp.on && !(f.car.boosting && off < 0.2);
+  if (trick && off > 0.5 && sees(f, t, world) && carTrick(brain, gap, world)) return;
   if (off > 0.5 || gap > 80 || !sees(f, t, world)) {
     // Somebody chasing: leave a present behind.
     if (chosen(f)?.id === 'mine' && off > 2 && gap < 22) tap(hands, 'fire');
@@ -84,15 +100,18 @@ export function shoot(brain, world) {
   const within = ([least, most]) => gap >= least && gap < most && off < 0.35 && Math.abs(t.body.y - f.body.y) < 4;
   const near = within(f.form === CAR ? reach.car : reach.robot);
   const lined = within(f.form === CAR ? reach.carUlt : reach.robotUlt);
-  if (ultReady(f) && lined && f.body.grounded && t.state === 'ok' && !t.gasp.on && world.time > t.hurt.safe
+  // Blacktop's on-foot counters need an incoming attack, including the ultimate.
+  const waiting = f.def.id === 'blacktop' && f.form !== CAR && !t.attack.move && t.form !== CAR;
+  if (!waiting && ultReady(f) && lined && f.body.grounded && t.state === 'ok' && !t.gasp.on && world.time > t.hurt.safe
     && !(f.form === CAR && wetAhead(world, f.body, f.yaw, SHORE.runUp))) {
     tap(hands, 'ultimate');
     return;
   }
-  if (superReady(f) && near && !f.attack.move && t.state !== 'down' && world.time > t.hurt.safe) {
+  if (!waiting && superReady(f) && near && !f.attack.move && t.state !== 'down' && world.time > t.hurt.safe) {
     tap(hands, 'super');
     return;
   }
+  if (trick && carTrick(brain, gap, world)) return;
   fireChosen(brain, gap, world);
 }
 
