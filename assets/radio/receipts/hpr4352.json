@@ -1,0 +1,23 @@
+{
+  "id": "hpr4352",
+  "title": "Why grandma, what large language models you have.",
+  "creator": "Some Guy On The Internet",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "comedy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4352/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4352/hpr4352.opus",
+  "file": "creative-commons/comedy/hpr4352-speech.opus",
+  "content_flag": "Explicit",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 596.756,
+  "source_duration_seconds": 678.375,
+  "sha256": "2845250d16f673dfe20f1801fc698dbed0fe677df088bb6da8e942b201e67f34",
+  "bytes": 1817629,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4352/hpr4352.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 636.75
+}

@@ -1,0 +1,20 @@
+{
+  "id": "hpr4717",
+  "title": "Visit with a blind Ham operator",
+  "creator": "Archer72",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4717/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4717/hpr4717.opus",
+  "file": "creative-commons/hobbies/hpr4717.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 385.993,
+  "source_duration_seconds": 385.993,
+  "sha256": "cf429e1413478d060a072a7281d91cb90a68cbfeb8084f3e25ab21ac8c3cd4dc",
+  "bytes": 3502303,
+  "changes": "Original complete publisher Opus file, unedited."
+}

@@ -26,6 +26,12 @@ export function restoreKeys(saved) {
     const value = saved?.[k.group + '.' + k.id];
     GROUPS[k.group][k.id] = typeof value === 'string' && allowed.test(value) ? value : k.original;
   }
+  if (saved && !saved['both.radio']) {
+    // Keep old custom layouts that already used M.
+    const used = new Set(KEYS.filter((k) => k.id !== 'radio').map((k) => k.code()));
+    KEY_BINDINGS.both.radio = [...'MLKIOPUY'].map((letter) => 'Key' + letter).find((key) => !used.has(key))
+      ?? 'Numpad8';
+  }
   if (saved && KEYS.some((k) => KEYS.some((o) => k !== o && !compatible(k, o) && k.code() === o.code()))) {
     restoreKeys();
   }

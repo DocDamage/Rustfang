@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-ghohor-004-librivox-04",
+  "title": "The Cask of Amontillado",
+  "creator": "Edgar Allen Poe",
+  "reader": "LibriVox volunteer",
+  "series": "Short Ghost and Horror Collection 004",
+  "kind": "complete spoken-word reading",
+  "category": "horror",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_ghohor_004_librivox",
+  "source_audio": "https://archive.org/download/short_ghohor_004_librivox/ghohor004_caskamontillado_poe_fl_64kb.mp3",
+  "file": "public-domain/horror/lv-short-ghohor-004-librivox-04.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 866.038,
+  "source_duration_seconds": 866.038,
+  "sha256": "51320cd31a68633ebd76af087d411629c4626be031832b789b03df45cbd52793",
+  "bytes": 6928917,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

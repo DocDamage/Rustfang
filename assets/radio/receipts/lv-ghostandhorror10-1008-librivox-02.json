@@ -1,0 +1,21 @@
+{
+  "id": "lv-ghostandhorror10-1008-librivox-02",
+  "title": "Sister Maddelena",
+  "creator": "Ralph Adams Cram",
+  "reader": "LibriVox volunteer",
+  "series": "Short Ghost and Horror Collection 010",
+  "kind": "complete spoken-word reading",
+  "category": "horror",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/ghostandhorror10_1008_librivox",
+  "source_audio": "https://archive.org/download/ghostandhorror10_1008_librivox/02ghohor010_sistermaddelena_cram_gds_64kb.mp3",
+  "file": "public-domain/horror/lv-ghostandhorror10-1008-librivox-02.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 2173.944,
+  "source_duration_seconds": 2173.989,
+  "sha256": "498da7e95fc16f75188b5724c78365824210d5619d8d6189f7dba760b9ce1407",
+  "bytes": 13043900,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

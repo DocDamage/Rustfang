@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rustfang • Character Showroom</title>
+  <link rel="icon" href="fang.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/showroom.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <img src="fang.svg" alt="" width="38" height="38"><strong>Rustfang</strong>
+    <span>Character showroom</span>
+    <a id="back" href="index.html">← Game</a>
+    <button id="clean" title="Toggle clean view (H)">Clean view</button>
+  </header>
+  <main>
+    <section id="stage" aria-label="3D turntable">
+      <canvas id="machine" tabindex="0" aria-label="Drag to orbit, scroll to zoom"></canvas>
+      <div class="identity">
+        <small id="number"></small>
+        <h1></h1>
+        <span id="ride"></span>
+      </div>
+      <div class="camera">
+        <button id="spin" aria-pressed="false" title="Rotate (R)">↻ Spin</button>
+        <button id="out" aria-label="Zoom out">−</button>
+        <button id="in" aria-label="Zoom in">+</button>
+        <button id="home" title="Reset camera">Reset</button>
+      </div>
+      <div id="loading" role="status">Building machine…</div>
+      <div id="transport">
+        <button id="pause" title="Pause / resume (Space)">Pause</button>
+        <button id="speed" title="Cycle playback speed">1×</button>
+        <button id="replay" title="Replay (Enter)">Replay</button>
+        <div><b id="current"></b><progress id="time" value="0"></progress></div>
+      </div>
+      <button id="restore" hidden>Show controls</button>
+    </section>
+    <aside>
+      <button id="flip" title="Transform (T)">Transform <span></span></button>
+      <div class="sub"><h2 id="mode"></h2><button id="loop" aria-pressed="false">Loop</button>
+        <button id="tour" aria-pressed="false">Play all</button></div>
+      <input id="search" type="search" aria-label="Search moves" placeholder="Search moves">
+      <div id="moves"></div>
+    </aside>
+  </main>
+  <nav aria-label="Fighters">
+    <button id="previous" title="Previous fighter (←)" aria-label="Previous fighter">‹</button>
+    <div id="roster"></div>
+    <button id="next" title="Next fighter (→)" aria-label="Next fighter">›</button>
+  </nav>
+  <script type="module" src="src/showroom/main.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 // Each chapter owns its reset and writes changes as the player makes them.
+import { DIAL } from '../config/radio.js';
 import { ALBUMS } from '../config/albums.js';
 import { ACTION_LABELS } from '../core/input/actions.js';
 import { defaultPadBindings, PAD_BINDINGS, rebindPad } from '../core/input/bindings.js';
@@ -16,6 +17,7 @@ const chapters = {
   Video: { quality: 'Quality', resolution: 'Resolution scale', cap: 'Frame cap', outline: 'Ink thickness',
     fov: 'Field of view' },
   Audio: { volume: 'Master', musicVolume: 'Music', album: 'Soundtrack', track: 'Track',
+    station: 'Radio', radioVolume: 'Radio level', radioHosts: 'DJ & sponsors',
     effectVolume: 'Effects', voiceVolume: 'Mister Till' },
   Gore: { gore: 'Gore' },
   Comfort: { shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
@@ -52,13 +54,19 @@ export function settingsPages(input, act, nav, level) {
     return {
       label,
       value() {
+        if (key === 'station') {
+          const s = DIAL.find(({ id }) => id === options.station);
+          return s.index ? s.fm + '  ' + s.name : 'Off';
+        }
         if (key === 'track') {
           const n = options.track;
           return n ? n + ' / ' + ALBUMS[options.album][n - 1][0] : 'Automatic';
         }
         return hud && !source[key] ? 'Hidden' : valueOf(key, source[key]);
       },
-      note: key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
+      note: key === 'station' ? 'Hold the radio key or the taunt button to tune during play. Off restores the score.'
+        : key === 'radioHosts' ? 'Station links and fictional ads use a local English voice when available.'
+        : key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
         : key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',
       adjust(dir) {
         const old = source[key];

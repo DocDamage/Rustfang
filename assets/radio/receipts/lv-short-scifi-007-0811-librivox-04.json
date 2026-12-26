@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-007-0811-librivox-04",
+  "title": "The Bell Tone",
+  "creator": "Edmund H. Leftwich",
+  "reader": "LibriVox volunteer",
+  "series": "Short Science Fiction Collection Vol. 007",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_007_0811_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_007_0811_librivox/belltone_leftwich_jac_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-007-0811-librivox-04.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 696.372,
+  "source_duration_seconds": 696.372,
+  "sha256": "1b44ce32cf1baa82599836deaa4f88da065e220e5bda965d8eddddecc2de5fa8",
+  "bytes": 5571456,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

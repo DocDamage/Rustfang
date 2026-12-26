@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-012-librivox-01",
+  "title": "As Long As You Wish",
+  "creator": "John O'Keefe",
+  "reader": "LibriVox volunteer",
+  "series": "Short Science Fiction Collection Vol. 012",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_012_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_012_librivox/aslongasyouwish_okeefe_jp_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-012-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 635.011,
+  "source_duration_seconds": 635.011,
+  "sha256": "85ba816372238ccbd29b46ec84362520d414c016cc7dd66795e83059b131bdba",
+  "bytes": 5080563,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

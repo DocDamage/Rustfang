@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak003-1001-librivox-03",
+  "title": "Forecasting the Weather",
+  "creator": "Henry William Gibson",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 003 - Nature",
+  "kind": "complete spoken-word reading",
+  "category": "nature",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/coffeebreak003_1001_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak003_1001_librivox/coffeebreak003_forecastingweather_gibson_tg_64kb.mp3",
+  "file": "public-domain/nature/lv-coffeebreak003-1001-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 594.048,
+  "source_duration_seconds": 594.103,
+  "sha256": "285b0539f3b7637160762fad13c1edc3d4e570166ce5eff243741203ea584ea5",
+  "bytes": 3564524,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

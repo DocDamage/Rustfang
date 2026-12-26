@@ -1,0 +1,21 @@
+{
+  "id": "lv-nonfiction027-librivox-01",
+  "title": "Abraham Lincoln: Ten Anecdotes",
+  "creator": "Merwin Roe",
+  "reader": "LibriVox volunteer",
+  "series": "Short Nonfiction Collection Vol. 027",
+  "kind": "complete spoken-word reading",
+  "category": "variety",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/nonfiction027_librivox",
+  "source_audio": "https://archive.org/download/nonfiction027_librivox/snf027_abrahamlincolntenanecdotes_roe_dw_64kb.mp3",
+  "file": "public-domain/variety/lv-nonfiction027-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 1059.288,
+  "source_duration_seconds": 1059.291,
+  "sha256": "0ee3d53ea80a825b20218db1c1cd32ce207568e33b1aece4d66ddd130cb3335e",
+  "bytes": 6355964,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

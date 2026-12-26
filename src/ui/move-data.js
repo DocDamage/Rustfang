@@ -70,6 +70,7 @@ export const bigMoves = (id) => [
 ];
 
 const GEAR_NOTES = {
+  vtol: 'Fire the vertical jets to hover and steer under power',
   rockets: 'Fly on both exhausts while the turbo lasts', skates: 'Skate along walls and rooftops',
   wings: 'The shroud opens: glide, dive and swoop', hook: 'Fires the crane hook and swings you from it',
   hover: 'Blows the vacuum down to hover and bounce', meatball: 'Curl up, leap high, land like a wrecking ball',

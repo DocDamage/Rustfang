@@ -30,7 +30,8 @@ const BIOS = {
   machwraith: 'Outruns the sound of the starting gun.',
   warbringer: 'The last tank left on the wrong side of town.',
 };
-const NAMES = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings', 'Credits'];
+const NAMES = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings', 'Credits',
+  'Showroom'];
 const button = (cls, text, run) => {
   const b = make('button', cls, text);
   b.tabIndex = -1;
@@ -122,6 +123,7 @@ export function createTitleScreen(act, input, pause) {
         { opacity: 1, clipPath: 'circle(110% at 72% 50%)', offset: 0.45 }, { opacity: 0 }], 360);
     }
     if (i === 2) return act.garage();
+    if (i === 8) return location.assign(new URL('showroom.html', location.href));
     act.speak(NAMES[i]);
     if (i >= 5) return open(['album', 'settings', 'credits'][i - 5]);
     mode = i === 3 ? 'story' : i === 1 ? 'training' : 'setup';

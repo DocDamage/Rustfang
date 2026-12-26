@@ -130,6 +130,7 @@ export const CUE_LIST = {
   denied: [['denied'], 0.4, { vary: 0, gap: 0.2 }],
   win: [['win'], 0.75, { vary: 0 }],
   lose: [['lose'], 0.7, { vary: 0 }],
+  tune: [['tune'], 0.57, { vary: 0.24, gap: 0.05 }],
   tick: [['tick'], 0.5, { vary: 0.02 }],
   stamp: [['stamp'], 0.65, { vary: 0.02 }],
   page: [['page'], 0.6, { vary: 0.04 }],

@@ -1,0 +1,23 @@
+{
+  "id": "hpr4488",
+  "title": "Cheap Yellow Display Project Part 2: What is the problem?",
+  "creator": "Trey",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4488/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4488/hpr4488.opus",
+  "file": "creative-commons/hobbies/hpr4488-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 375.757,
+  "source_duration_seconds": 456.573,
+  "sha256": "921c5623b864236bbfc4c1ae9b2f09ebf597be8f0136c311fc931b7c927f6038",
+  "bytes": 1136763,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4488/hpr4488.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 415.75
+}

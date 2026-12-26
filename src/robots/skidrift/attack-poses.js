@@ -105,4 +105,5 @@ const GROUND = strikes(GUARD, {
 const AIR = strikes(pose(LEGS, GUARD), AIR_LIST(at, LEGS, GROUND));
 
 export const ATTACKS = { ...GROUND, ...AIR, airJab: lifted(GROUND.jab, LEGS), airCross: lifted(GROUND.cross, LEGS),
+  blade_waltz_2: GROUND.blade_waltz, blade_waltz_3: GROUND.blade_waltz, blade_waltz_4: GROUND.blade_waltz,
   hoodSmash: GROUND.groundSlam };

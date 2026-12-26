@@ -1,0 +1,21 @@
+{
+  "id": "lv-cb027-sports-2004-librivox-04",
+  "title": "04 - Coursing the Prongbuck by Theodore Roosevelt",
+  "creator": "Theodore Roosevelt",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 27 - Sports",
+  "kind": "complete spoken-word reading",
+  "category": "sports",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/cb027_sports_2004_librivox",
+  "source_audio": "https://archive.org/download/cb027_sports_2004_librivox/cb027_04_various_64kb.mp3",
+  "file": "public-domain/sports/lv-cb027-sports-2004-librivox-04.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 780.696,
+  "source_duration_seconds": 780.696,
+  "sha256": "c62de8532683e463707514ed486508cb75b47859dea1eda0b5bbc16c0dd6f5f7",
+  "bytes": 4684412,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

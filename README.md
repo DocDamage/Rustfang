@@ -51,6 +51,13 @@ Choose a soundtrack in **Settings → Audio**. The default changes tracks as the
 You can also loop any of the 60 songs. See [music notes](docs/MUSIC.md) for credits and rights.
 The [recorded sound effects](docs/SOUNDS.md) are separate local assets. The game can run without them.
 
+Hold **M** or **D-pad down** in play to preview a station. Release to tune. See the
+[Stage 9 guide](docs/STAGE-9.md) for radio controls, media credits and the standalone build.
+
+Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
+You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
+Every fighter is available there. Select a portrait, press **T** to transform and pick a move to play it.
+
 ## Controls
 
 Best with a controller. Keyboard and mouse work too.

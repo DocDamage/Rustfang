@@ -18,7 +18,7 @@ export const KEY_BINDINGS = {
     transform: 'Space', shield: 'KeyQ', jump: 'KeyR', super: 'KeyF', ultimate: 'KeyG',
     board: 'Tab', pause: 'Escape', gun: 'Mouse0', fire: 'Mouse2',
     slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3', horn: 'KeyH', taunt: 'KeyJ',
-    signature: 'KeyZ',
+    signature: 'KeyZ', radio: 'KeyM',
   },
   car: { throttle: 'KeyW', brake: 'KeyS', handbrake: 'KeyV', lookBack: 'KeyC', boost: 'ShiftLeft', light: 'KeyE',
     grab: 'KeyT' },

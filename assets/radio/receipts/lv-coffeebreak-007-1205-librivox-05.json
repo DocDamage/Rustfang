@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak-007-1205-librivox-05",
+  "title": "Hearts And Hands",
+  "creator": "O Henry",
+  "reader": "Recording by Bill Mosley, Bernardo, Texas, USA",
+  "series": "Coffee Break Collection 007 - Travel",
+  "kind": "complete spoken-word reading",
+  "category": "travel",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "source_page": "https://archive.org/details/coffeebreak_007_1205_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak_007_1205_librivox/coffeebreak007_heartsandhands_bm_64kb.mp3",
+  "file": "public-domain/travel/lv-coffeebreak-007-1205-librivox-05.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 493.776,
+  "source_duration_seconds": 493.767,
+  "sha256": "2d362ba601d85c7087fda91a7a3de8c57b8199e9744a3500ddef285d8f17737a",
+  "bytes": 2962892,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

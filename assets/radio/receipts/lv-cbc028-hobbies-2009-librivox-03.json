@@ -1,0 +1,21 @@
+{
+  "id": "lv-cbc028-hobbies-2009-librivox-03",
+  "title": "03 - Birdie by Elizabeth Brightwen",
+  "creator": "Various",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 028 - Hobbies",
+  "kind": "complete spoken-word reading",
+  "category": "hobbies",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/cbc028_hobbies_2009_librivox",
+  "source_audio": "https://archive.org/download/cbc028_hobbies_2009_librivox/cbc028_03_various_64kb.mp3",
+  "file": "public-domain/hobbies/lv-cbc028-hobbies-2009-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 528.096,
+  "source_duration_seconds": 528.091,
+  "sha256": "ccd44505c2a0ab7a12cf2cd8c140778a4adbf2eb94bb7a1062c5a86b7b865577",
+  "bytes": 3168812,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

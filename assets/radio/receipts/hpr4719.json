@@ -1,0 +1,20 @@
+{
+  "id": "hpr4719",
+  "title": "How to use a multimeter, introduction and basic usage",
+  "creator": "number9",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4719/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4719/hpr4719.mp3",
+  "file": "creative-commons/technology/hpr4719.mp3",
+  "content_flag": "Clean",
+  "rights_basis": "Episode page declares CC-BY-SA license; HPR contributor rules require redistribution rights; notes screened for third-party music indicators.",
+  "duration_seconds": 2603.664,
+  "source_duration_seconds": 2603.64,
+  "sha256": "efd9939e0895dd7f625d8c1be6e73b56738ceef250e58e7d3b32ff426797a73d",
+  "bytes": 15622220,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

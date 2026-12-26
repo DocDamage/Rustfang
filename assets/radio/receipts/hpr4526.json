@@ -1,0 +1,23 @@
+{
+  "id": "hpr4526",
+  "title": "Baofeng and SDR++",
+  "creator": "Lee",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4526/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4526/hpr4526.opus",
+  "file": "creative-commons/hobbies/hpr4526-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 572.756,
+  "source_duration_seconds": 654.001,
+  "sha256": "df9ebb7f4ef218b03f1d9161dbfc6a977b175e4db1205e6e74134598669624c4",
+  "bytes": 1776617,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4526/hpr4526.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 612.75
+}

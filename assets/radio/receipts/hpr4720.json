@@ -1,0 +1,23 @@
+{
+  "id": "hpr4720",
+  "title": "Robert A. Heinlein: Earlier Novels",
+  "creator": "Ahuka",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "variety",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4720/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4720/hpr4720.opus",
+  "file": "creative-commons/variety/hpr4720-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 756.756,
+  "source_duration_seconds": 837.964,
+  "sha256": "2206cd5625f506cfae89e606092ba0a79030b1d01e26ac5674d0b9256ba94b02",
+  "bytes": 2299905,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4720/hpr4720.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 796.75
+}

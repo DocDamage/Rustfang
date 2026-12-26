@@ -108,7 +108,7 @@
   width: min(40vw, 74vh);
   height: 82%;
   display: grid;
-  grid-template-rows: 1.2fr repeat(8, 1fr);
+  grid-template-rows: 1.2fr repeat(9, 1fr);
   padding: 1.2vmin 4vmin 3vmin;
   gap: 1.15vmin;
   border: .65vmin solid #25141d;

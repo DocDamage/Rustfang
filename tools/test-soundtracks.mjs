@@ -32,7 +32,7 @@ globalThis.Audio = class {
   pause() { this.paused = true; active.delete(this); }
 };
 globalThis.GainNode = class {
-  gain = {};
+  gain = { setTargetAtTime(value) { this.value = value; } };
   connect(node) { return node; }
   disconnect() {}
 };
@@ -57,6 +57,10 @@ async function expect(phase, n) {
 await expect('title', 2);
 assert.equal(requests.length, 1);
 await expect('playing', 3);
+player.update(0.02, 'playing', '', false, 0);
+assert.equal(player.out.gain.value, 0);
+player.update(0.02, 'playing', '');
+assert.equal(player.out.gain.value, 1);
 heat.heavy = true;
 await expect('playing', 11);
 heat.duel = true;

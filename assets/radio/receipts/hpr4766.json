@@ -1,0 +1,20 @@
+{
+  "id": "hpr4766",
+  "title": "Rant about Audacity 4.0.1",
+  "creator": "Antoine",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4766/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4766/hpr4766.opus",
+  "file": "creative-commons/technology/hpr4766.opus",
+  "content_flag": "Explicit",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 322.015,
+  "source_duration_seconds": 322.015,
+  "sha256": "c5fb02ffb7b532e9572fdc30ff6fee73082e55bcde891b97e9f225d39a677c2f",
+  "bytes": 2822702,
+  "changes": "Original complete publisher Opus file, unedited."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "hpr4788",
+  "title": "Electrical Power Frequency Standards",
+  "creator": "Whiskeyjack",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "science",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4788/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4788/hpr4788.mp3",
+  "file": "creative-commons/science/hpr4788.mp3",
+  "content_flag": "Clean",
+  "rights_basis": "Episode page declares CC-BY-SA license; HPR contributor rules require redistribution rights; notes screened for third-party music indicators.",
+  "duration_seconds": 1931.088,
+  "source_duration_seconds": 1931.064,
+  "sha256": "96f59eccc76a61e04292b5d46d6ecf0c43b3ceaabf5da86843756297dced6f48",
+  "bytes": 11586764,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

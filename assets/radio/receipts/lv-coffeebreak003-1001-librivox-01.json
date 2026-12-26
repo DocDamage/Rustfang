@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak003-1001-librivox-01",
+  "title": "Body Painting of the Orinoco Indians",
+  "creator": "Alexander von Humboldt",
+  "reader": "Read by Mark Smith (www.Tech",
+  "series": "Coffee Break Collection 003 - Nature",
+  "kind": "complete spoken-word reading",
+  "category": "nature",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/coffeebreak003_1001_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak003_1001_librivox/coffeebreak003_bodypaintingorinoco_humboldt_mfs_64kb.mp3",
+  "file": "public-domain/nature/lv-coffeebreak003-1001-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 654.24,
+  "source_duration_seconds": 654.289,
+  "sha256": "e1f5521b67a4fe2e957cc92898fddfc9e4cd9de38b5ae58d4c6dbc327ec692c7",
+  "bytes": 3925676,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

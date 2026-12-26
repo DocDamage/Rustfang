@@ -13,6 +13,7 @@ import { createMenuActions } from './menu-actions.js';
 import { createRounds } from './rounds.js';
 import { recall, remember } from './storage.js';
 import { createWorkshop } from './workshop.js';
+import { createRadioWheel } from '../ui/radio-wheel.js';
 import { createAudio } from '../audio/audio.js';
 import { createLocker } from '../build/locker.js';
 import { watchSpoils } from '../build/spoils.js';
@@ -57,12 +58,14 @@ export function createGame(canvas, uiRoot) {
       if (!input.options.volume || !input.options.voiceVolume) globalThis.speechSynthesis?.cancel();
     } });
   const ui = createUi(uiRoot, input, match, act);
+  const tuner = createRadioWheel(uiRoot, input, audio);
   const loop = createLoop({ before, tick: match.tick, draw });
-  loop.pace = match.pace;
+  loop.pace = (dt) => match.pace(dt) * (tuner.open ? 0.18 : 1);
   act.configure();
   let loading = false;
 
   function setPhase(phase) {
+    if (phase !== 'playing') tuner.cancel();
     game.phase = phase;
     match.world.calm = phase === 'title' || phase === 'garage';
     loop.running = phase !== 'comic' && phase !== 'paused' && phase !== 'building';
@@ -127,7 +130,6 @@ export function createGame(canvas, uiRoot) {
     play();
   }
 
-  /** Shuts up the garage and goes back to the title, wherever its fight is set. */
   function toTitle() {
     story.leave();
     if (game.phase === 'garage') garage.close();
@@ -162,7 +164,6 @@ export function createGame(canvas, uiRoot) {
     play();
   }
 
-  /** The match is over: the camera circles the winner behind the standings. */
   function finish(bout) {
     if (bout.story) return story.finish(bout);
     match.watch.honour(bout.winner);
@@ -195,7 +196,6 @@ export function createGame(canvas, uiRoot) {
     clearCommand(input.command);
   }
 
-  /** With the move list held open, the buttons that change weapon turn its page. */
   function turnMoves() {
     const pages = ACT.weaponPrev | ACT.weaponNext;
     if (input.latched & pages) ui.turnMoves(input.latched & ACT.weaponNext ? 1 : -1);
@@ -217,6 +217,7 @@ export function createGame(canvas, uiRoot) {
       return;
     }
     if (loading) return;
+    if (game.phase === 'playing' && !lost && !wantsPause) tuner.step();
     if (game.phase === 'comic') story.step(dt);
     else if (game.phase === 'title') atTitle(dt);
     else if (game.phase === 'garage') {

@@ -14,6 +14,7 @@ import { hearRoad, watchTyres } from './hear/road.js';
 import { hearRobots, watchSteps } from './hear/robots.js';
 import { hearSinking } from './hear/sinking.js';
 import { createMixer } from './mixer.js';
+import { createRadio } from './radio.js';
 import { createMusic } from './music.js';
 import { createPulse } from './pulse.js';
 import { createVoices } from './voices.js';
@@ -30,6 +31,9 @@ export function createAudio(world, cast, input, neon) {
   const cues = createCues(voices, () => mixer.ctx?.currentTime ?? 0);
   const heat = createHeat(world);
   const music = createMusic(mixer, heat, options);
+  const radio = createRadio(mixer, options);
+  let speechUntil = 0;
+  world.events.on('mutter', ({ time }) => { speechUntil = performance.now() + time * 1000; });
   const engines = createEngines(world, cast, mixer, bank, cues);
   const ambience = createAmbience(world, mixer, bank);
   const pulse = createPulse(mixer, music, options);
@@ -50,7 +54,10 @@ export function createAudio(world, cast, input, neon) {
 
   for (const name of FIRST) addEventListener(name, mixer.wake, { passive: true });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) mixer.ctx?.suspend().catch(() => {});
+    if (document.hidden) {
+      radio.update('paused');
+      mixer.ctx?.suspend().catch(() => {});
+    }
     else if (mixer.ctx) mixer.wake();
   });
 
@@ -63,9 +70,10 @@ export function createAudio(world, cast, input, neon) {
   }
 
   return {
-    mixer, music, heat, bank,
+    mixer, music, heat, bank, radio,
     /** Reads every sound. The game plays on without waiting for it. */
-    load: bank.load,
+    load() { bank.load(); radio.load(); },
+    squelch() { cues.plain('tune', 0.32); },
     /** `game` has the phase and what a pause goes back to; `pace` is how fast the world is running. */
     update(dt, { phase, from, quiet }, pace, camera) {
       if (input.anyPress) mixer.wake(); // controllers send no event of their own
@@ -87,7 +95,9 @@ export function createAudio(world, cast, input, neon) {
       stopped = paused;
       ambience(dt, indoors, paused);
       sinking(dt, paused);
-      music.update(dt, phase, from, quiet);
+      const speaking = performance.now() < speechUntil;
+      radio.update(quiet ? 'quiet' : phase, Boolean(world.encounter), speaking);
+      music.update(dt, phase, from, quiet, radio.live ? 0 : speaking ? 0.25 : 1);
       neon.value = pulse(dt);
     },
   };

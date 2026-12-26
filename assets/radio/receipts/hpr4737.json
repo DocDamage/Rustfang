@@ -1,0 +1,20 @@
+{
+  "id": "hpr4737",
+  "title": "Keep spare parts for Ethernet run",
+  "creator": "Archer72",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4737/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4737/hpr4737.opus",
+  "file": "creative-commons/technology/hpr4737.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 487.783,
+  "source_duration_seconds": 487.783,
+  "sha256": "058e942ef44d6e43a33119b62c15a6b5ebaf98ff1bee1b5551743a4c751c5992",
+  "bytes": 3741474,
+  "changes": "Original complete publisher Opus file, unedited."
+}

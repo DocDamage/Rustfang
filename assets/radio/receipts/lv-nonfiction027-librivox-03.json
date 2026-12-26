@@ -1,0 +1,21 @@
+{
+  "id": "lv-nonfiction027-librivox-03",
+  "title": "The Death of Napoleon",
+  "creator": "Louis Antoine Fauvelet de Bourrienne",
+  "reader": "Read by Mark F. Smith (www.TechSmiths-librivox.blogspot.com)",
+  "series": "Short Nonfiction Collection Vol. 027",
+  "kind": "complete spoken-word reading",
+  "category": "variety",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/nonfiction027_librivox",
+  "source_audio": "https://archive.org/download/nonfiction027_librivox/snf027_deathofnapoleon_bourrienne_mfs_64kb.mp3",
+  "file": "public-domain/variety/lv-nonfiction027-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 2246.304,
+  "source_duration_seconds": 2246.296,
+  "sha256": "4991ae08f3fe7b90702ad8c7bf63b77f96f92b83340dd90855691e5e9d397af3",
+  "bytes": 13478060,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}
