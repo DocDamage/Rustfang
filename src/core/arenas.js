@@ -7,11 +7,11 @@ import { findStage, stageNames, stagePlan } from '../stages/registry.js';
 import { worldByName, worldNames } from '../stages/world/registry.js';
 
 export function createArenas(match) {
-  const city = match.world.place;
+  const city = match.world.place.kind === 'city' ? match.world.place : cityPlan();
   const layouts = createLayouts();
   const arenas = {
     layouts,
-    current: city.name,
+    current: match.world.place.name, city: city.name,
     rules: 'Brawl',
     isWorld: (name) => name === city.name || Boolean(worldByName(name)),
     modes: (name) => VENUES.includes(name) ? (name === GRAND_PRIX ? RACE : ROME) : [],

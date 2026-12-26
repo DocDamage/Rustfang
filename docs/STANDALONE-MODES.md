@@ -80,6 +80,12 @@ manual human playthroughs.
 The Playwright matrix (tools/test-modes-browser.cjs) boots the actual WebGL
 game, navigates through its ticket booth and renders each mode after the
 countdown. Use GAME_URL, CHROMIUM_PATH, and optionally THREE_DIR to point
-to a local Chromium and local Three.js distribution. The test disables
-repeated GPU prewarming after the first real match; it uses the same model
-loading, AI, physics, draw and UI code as normal play.
+to a local Chromium and local Three.js distribution. The test runs with the explicit small-arena hook: it skips unused large map
+preloads, sound downloads and GPU prewarming, and uses low graphics on
+software WebGL. The model loading, AI, physics, draw and UI are the same
+code as normal play. All 39 presets rendered successfully; a follow-up
+run verified Custom Match, rendered boss telegraphs and the next chassis,
+live sandbox spawn/removal, and a race results screen. The simulation
+suite additionally resolves all 39 mode objectives and exercises all eight
+world presets in Meltdown City. Physical controller and full-size Elm City
+render verification remain separate.

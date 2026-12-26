@@ -62,7 +62,8 @@ function race(world, m, f, finish) {
   if (!near(f.body, gate, gate.width ?? 9)) return;
   s.checkpoint++;
   s.score = s.checkpoint;
-  if (s.checkpoint % n === 0) { s.lastLap = m.elapsed-s.lapAt; s.bestLap=Math.min(s.bestLap,s.lastLap); s.lapAt=m.elapsed; }
+  if (s.checkpoint % n === 0) { s.lastLap = m.elapsed-s.lapAt; s.bestLap=Math.min(s.bestLap,s.lastLap);
+    s.lapAt=m.elapsed; }
   if (s.checkpoint >= n * m.rules.goal) finish(f, 'Finish line');
 }
 function core(world, m, f, finish) {
@@ -188,7 +189,8 @@ export function filterCommand(world, f, cmd) {
   const s = record(world, f);
   if (!s) return cmd;
   const r = world.bout.mode.rules;
-  if (world.bout.mode.boss?.f === f && ['windup','recover'].includes(world.bout.mode.boss.state)) return { ...cmd, moveX:0, moveY:0, throttle:0, brake:1, held:0, pressed:0, released:0 };
+  if (world.bout.mode.boss?.f === f && ['windup','recover'].includes(world.bout.mode.boss.state)) return { ...cmd,
+    moveX:0, moveY:0, throttle:0, brake:1, held:0, pressed:0, released:0 };
   let remove = 0;
   if (s.lock || r.form === 'roulette' || r.form === 'limited' && s.flips >= 1) remove |= ACT.transform;
   if (!r.supers) remove |= ACT.super | ACT.ultimate;

@@ -1,3 +1,5 @@
+import { newBoss } from '../modes/bosses.js';
+import { initPatrol } from '../modes/patrol.js';
 import { initMode } from '../modes/state.js';
 // Starting and ending matches: who fights, where they stand, and going back to practice afterwards.
 import { applyForm, chooseRule } from './form-rules.js';
@@ -61,12 +63,18 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
     dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id), undefined, signFor(id));
   }
   setPlace(world, place);
-  world.bout.rule = modeRules ? (['car','robot'].includes(modeRules.form) ? modeRules.form : 'hybrid') : chooseRule(world.show?.mode, rule);
+  world.bout.rule = modeRules ? (['car','robot'].includes(modeRules.form) ? modeRules.form : 'hybrid')
+    : chooseRule(world.show?.mode, rule);
   if (world.bout.rule === 'race') world.pickups.length = 0;
   if (place.plan?.startDistricts?.length) world.bout.stageStarts = world.rng.pick(place.plan.startDistricts);
   lineUp(world);
   for (const f of world.fighters) applyForm(f, world.bout);
-  if (modeRules) { initMode(world, modeRules); if (!modeRules.pickups) world.pickups.length = 0; }
+  if (modeRules) {
+    const m = initMode(world,modeRules);
+    if (modeRules.boss) newBoss(world,m);
+    if (modeRules.objective === 'patrol') initPatrol(m);
+    if (!modeRules.pickups) world.pickups.length = 0;
+  }
   world.events.emit('bout', world.bout);
 }
 

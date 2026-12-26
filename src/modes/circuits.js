@@ -27,7 +27,8 @@ export const CIRCUITS = [
       P('block',57,-44,0,21,17,8), P('block',-45,45,0,24,21,7),
       P('block',-20,-48,0,14,18,6), P('block',15,65,0,20,10,4),
     ] } },
-  { name: 'Slag Switchback', gates: switchback, note: 'Tight switchbacks, industrial islands and two technical straights.',
+  { name: 'Slag Switchback', gates: switchback,
+    note: 'Tight switchbacks, industrial islands and two technical straights.',
     layout: { name: 'Slag Switchback', spawn: [-120,-99,90], pieces: [
       P('block',0,-55,90,12,72,6), P('block',68,16,0,12,39,8),
       P('block',-69,28,0,15,45,6), P('block',0,51,90,12,35,7),
@@ -41,7 +42,7 @@ export const VERTICAL_FOUNDRY = {name:'Vertical Foundry',spawn:[0,-90,0],pieces:
   P('pad',0,12,0,12,8,31),P('bars',0,0,0,18,20,12),P('block',0,-39,0,25,25,7),
 ]};
 export const circuitOf = name => CIRCUITS.find(c => c.name === name);
-export const circuitNames = () => ['Selected arena', ...CIRCUITS.map(c => c.name)];
+export const circuitNames = () => ['Auto circuit', 'Selected arena', ...CIRCUITS.map(c => c.name)];
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 export function roadHeight(world, x, z) {
   const y = floorOf(world.colliders.land,x,z);
@@ -86,7 +87,8 @@ export function connectedRoute(world, count, fallback) {
         spread(streets,indexOf(prev.x,prev.z,streets.cell),far);
         if(far[indexOf(p.x,p.z,streets.cell)]===32767)continue;
       }
-      if (world.colliders.land && floorOf(world.colliders.land,p.x,p.z)<waterAt(world.colliders.land,p.x,p.z)-1) continue;
+      if (world.colliders.land && floorOf(world.colliders.land,p.x,p.z)<waterAt(world.colliders.land,p.x,
+        p.z)-1) continue;
       gates.push(p); break;
     }
   }

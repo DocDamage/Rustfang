@@ -1,4 +1,4 @@
-import { MODES, CUSTOM, modeById, rulesFor } from '../modes/catalog.js';
+import { CUSTOM, modeById, rulesFor } from '../modes/catalog.js';
 import { createCareer } from '../modes/career.js';
 import { circuitNames } from '../modes/circuits.js';
 // What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
@@ -16,19 +16,20 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
   const custom = { ...CUSTOM, ...(recall('rustfang.custom.v1') ?? {}), id: 'custom', name: 'Custom Match' };
   const rounds = {
     selected: 'classic', custom, career: createCareer(locker),
-    circuit: 'Selected arena',
+    circuit: 'Auto circuit',
     get preset() { return rounds.selected === 'custom' ? custom : modeById(rounds.selected); },
     select(id) { rounds.selected = id; rounds.mode = 'fight'; rounds.endless = false; },
     nextCircuit(n) { const a = circuitNames(); rounds.circuit = a[(a.indexOf(rounds.circuit)+n+a.length)%a.length]; },
     changeCustom(name,value) { custom[name]=value; remember('rustfang.custom.v1',custom); },
     complete(place, opponents) {
-      const result = rounds.careerEvent && rounds.careerEvent === rounds.career.current ? rounds.career.record(place, opponents) : null;
+      const result = rounds.careerEvent && rounds.careerEvent === rounds.career.current
+        ? rounds.career.record(place, opponents) : null;
       rounds.careerEvent = null; return result;
     },
     mode: saved.mode === 'practice' ? 'practice' : 'fight',
     level: Number.isInteger(saved.level) && LEVELS[saved.level] ? saved.level : 1,
     rule: saved.rule ?? 'hybrid',
-    city: arenas.current, endless: false,
+    city: arenas.city ?? arenas.current, endless: false,
     arena: arenas.names().includes(saved.arena) ? saved.arena : arenas.current,
     fighter: eligible().includes(saved.fighter) ? saved.fighter : match.player.def.id,
     bots: [1, 2, 3, 4, 5].includes(saved.bots) ? saved.bots : 5,
@@ -82,10 +83,12 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       rounds.careerEvent = rounds.career.current === rounds.selected ? rounds.selected : null;
       keep();
       await match.choose(rounds.fighter);
-      const mode = rounds.selected === 'classic' ? null : rulesFor(rounds.selected, rounds.selected === 'custom' ? custom : {});
-      if (mode?.objective === 'race' && rounds.circuit !== 'Selected arena') rounds.arena = rounds.circuit;
-      else if (mode?.id === 'death-race') rounds.arena='Foundry Loop';
-      else if (mode?.id === 'rally') rounds.arena='Quarry Run';
+      const mode = rounds.selected === 'classic' ? null : rulesFor(rounds.selected, rounds.selected === 'custom'
+        ? custom : {});
+      if (mode?.objective === 'race' && !['Auto circuit','Selected arena'].includes(rounds.circuit))
+        rounds.arena = rounds.circuit;
+      else if (mode?.id === 'death-race' && rounds.circuit === 'Auto circuit') rounds.arena='Foundry Loop';
+      else if (mode?.id === 'rally' && rounds.circuit === 'Auto circuit') rounds.arena='Quarry Run';
       else if (mode?.id === 'vertical') rounds.arena='Vertical Foundry';
       else if (mode?.group === 'world' && !arenas.isWorld(rounds.arena)) rounds.arena=rounds.city;
       arenas.current = rounds.arena;

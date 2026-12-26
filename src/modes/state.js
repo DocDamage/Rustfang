@@ -1,5 +1,3 @@
-import { newBoss } from './bosses.js';
-import { initPatrol } from './patrol.js';
 import { defWith } from '../build/tune.js';
 import { raceCourse, raceGrid } from './circuits.js';
 import { groundAt } from '../physics/queries.js';
@@ -82,12 +80,11 @@ export function initMode(world, rules) {
       : rules.objective === 'convoy' ? (i < 2 ? 0 : 1) : rules.id === 'tag' ? i % 3 : rules.teams ? i % 2 : i;
     const lock = rules.form === 'asymmetric' ? (team ? 'robot' : 'car')
       : ['car', 'robot'].includes(rules.form) ? rules.form : null;
-    m.stats.set(f, { score: 0, team, lock, flips: 0, checkpoint: 0, cargo: 0, lapAt: 0, bestLap: Infinity, lastLap: 0 });
+    m.stats.set(f, { score: 0, team, lock, flips: 0, checkpoint: 0, cargo: 0, lapAt: 0, bestLap: Infinity,
+      lastLap: 0 });
     f.lives = rules.objective === 'roam' ? 99 : rules.objective === 'waves' && i > 0 ? 1 : rules.lives;
     spawnRules(world, f);
   });
-  if (rules.boss) newBoss(world,m);
-  if (rules.objective === 'patrol') initPatrol(m);
   if (rules.id === 'sandbox') m.peaceful = true;
   if (rules.objective === 'convoy' && m.convoy) m.convoy.lives = 1;
   if (rules.objective === 'race') raceGrid(world, m);

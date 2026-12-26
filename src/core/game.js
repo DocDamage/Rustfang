@@ -1,3 +1,5 @@
+import { arenaPlan } from './places.js';
+import { EMPTY_YARD } from '../arena/plaza.js';
 import { placeIn } from './bout.js';
 // The game's states: title, playing, building, garage, paused, and the results of a match.
 import { createMatchControls } from './match-controls.js';
@@ -27,11 +29,15 @@ import { createStory } from '../story/story.js';
 import { createUi } from '../ui/ui.js';
 
 export function createGame(canvas, uiRoot) {
+  const args = new URLSearchParams(location.search);
+  const smallTest = args.has('hook') && args.has('smallArenaTest');
   const input = createInput(canvas, loadOptions());
+  if (smallTest) Object.assign(input.options,{quality:'low',volume:0,resolution:0.75});
   const stage = createStage(canvas, input.options);
   const profile = createProfile();
   const locker = createLocker({ recall, remember });
-  const match = createMatch(stage, input, (id) => profile.equip(id, locker.build(id)));
+  const match = createMatch(stage, input, (id) => profile.equip(id, locker.build(id)), smallTest
+    ? arenaPlan(EMPTY_YARD) : undefined);
   const highlights = createHighlights(match.world, canvas);
   watchAwards(match.world, profile);
   watchSpoils(match.world, locker);
@@ -65,7 +71,6 @@ export function createGame(canvas, uiRoot) {
   loop.pace = (dt) => match.pace(dt) * (tuner.open ? 0.18 : 1);
   act.configure();
   let loading = false;
-
   function setPhase(phase) {
     if (phase !== 'playing') tuner.cancel();
     game.phase = phase;
@@ -75,7 +80,6 @@ export function createGame(canvas, uiRoot) {
     input.flush();
     match.local?.flush();
   }
-
   function play() {
     game.from = 'playing';
     ui.pause.hide();
@@ -102,7 +106,6 @@ export function createGame(canvas, uiRoot) {
     play();
     if (document.hidden) pause('');
   }
-
   function resume() {
     if (game.phase === 'results') return;
     if (game.from === 'playing') {
@@ -127,12 +130,10 @@ export function createGame(canvas, uiRoot) {
     await garage.open(rounds.fighter, back);
     setPhase('garage');
   }
-
   function tryOut() {
     garage.test();
     play();
   }
-
   function toTitle() {
     story.leave();
     if (game.phase === 'garage') garage.close();
@@ -160,16 +161,16 @@ export function createGame(canvas, uiRoot) {
     match.rumble.stop();
     input.keys.unlock();
   }
-
   function test() {
     shop.close();
     shop.enter();
     play();
   }
-
   function finish(bout) {
     if (bout.story) return story.finish(bout);
-    rounds.lastCareer = rounds.complete(placeIn(bout,match.player,match.world.fighters.length), match.world.fighters.filter(f=>f!==match.player).map(f=>({id:f.def.id,rank:placeIn(bout,f,match.world.fighters.length)})));
+    rounds.lastCareer = rounds.complete(placeIn(bout,match.player,match.world.fighters.length),
+      match.world.fighters.filter(f=>f!==match.player).map(f=>({id:f.def.id,rank:placeIn(bout,f,
+      match.world.fighters.length)})));
     match.watch.honour(bout.winner);
     game.from = 'playing';
     setPhase('results');
@@ -177,7 +178,6 @@ export function createGame(canvas, uiRoot) {
     input.keys.unlock();
     ui.pause.show('');
   }
-
   function pause(message) {
     if (game.phase !== 'playing' && game.phase !== 'building') return;
     if (game.phase === 'building') shop.keep();
@@ -187,7 +187,6 @@ export function createGame(canvas, uiRoot) {
     input.keys.unlock();
     ui.pause.show(message);
   }
-
   function atTitle(dt) {
     if (rounds.waiting) {
       if (rounds.prepare()) begin('fight');
@@ -198,13 +197,11 @@ export function createGame(canvas, uiRoot) {
     input.latched = 0;
     clearCommand(input.command);
   }
-
   function turnMoves() {
     const pages = ACT.weaponPrev | ACT.weaponNext;
     if (input.latched & pages) ui.turnMoves(input.latched & ACT.weaponNext ? 1 : -1);
     input.latched &= ~pages;
   }
-
   function before(dt) {
     const { wantsPause, lost, secondLost } = controls.poll(dt);
     if (game.phase === 'photo') return controls.photo(dt);
@@ -243,7 +240,6 @@ export function createGame(canvas, uiRoot) {
     }
     if (loop.running && game.phase !== 'garage') match.aim(dt);
   }
-
   function draw(alpha, flow, dt) {
     if (game.phase === 'photo') return controls.drawPhoto();
     if (game.phase === 'comic') return audio.update(dt, game, 1, stage.camera);
@@ -264,7 +260,6 @@ export function createGame(canvas, uiRoot) {
   }
 
   match.world.events.on('boutOver', finish);
-
   function start() {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && game.phase === 'playing') pause('');
@@ -287,7 +282,7 @@ export function createGame(canvas, uiRoot) {
       match.scenery.weather.rain.thin(QUALITY.steps[stage.quality.step].rain);
     };
     loop.start();
-    audio.load();
+    if (!smallTest) audio.load();
     const wants = new URLSearchParams(location.search);
     if (wants.has('fighter')) act.pick(wants.get('fighter'));
     if (arenas.names().includes(wants.get('arena'))) act.pickArena(wants.get('arena'));

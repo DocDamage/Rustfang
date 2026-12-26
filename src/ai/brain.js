@@ -138,11 +138,13 @@ export function think(brain, world) {
   else if (!brain.returned) renew(brain);
   if (f.alive && world.bout.phase !== 'countdown') {
     const mode = world.bout.mode, dest = objectiveFor(world, f);
-    if (mode?.rules.id === 'sandbox' && mode.peaceful || mode?.patrol && !['intercept','secure'].includes(mode.patrol.kind)) {
+    if (mode?.rules.id === 'sandbox' && mode.peaceful || mode?.patrol && !['intercept',
+      'secure'].includes(mode.patrol.kind)) {
       closeHands(hands); return;
     }
     if (dest && ['race','convoy','core','ball','territory','salvage','extraction'].includes(mode.rules.objective)
-        && (['race','convoy'].includes(mode.rules.objective) || !brain.target?.alive || Math.hypot(f.body.x-dest.x,f.body.z-dest.z)>15)) {
+        && (['race','convoy'].includes(mode.rules.objective) || !brain.target?.alive || Math.hypot(f.body.x-dest.x,
+          f.body.z-dest.z)>15)) {
       travel(brain,world,dest); unstick(brain,world); closeHands(hands); return;
     }
     if (world.bout.rule === 'race') {

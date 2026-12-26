@@ -89,7 +89,8 @@ export function createPages(input, act, nav) {
         moves, ...settings, { label: 'Save and quit', press: act.home },
       ] };
       const rows = mains[mode]();
-      if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') rows.splice(1,0,page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
+      if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') rows.splice(1,0,
+        page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
       if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
       if (mode === 'playing') rows.splice(1, 0, act.introActive()
         ? { label: 'Restart intro', press: () => act.train(true) }
@@ -102,9 +103,12 @@ export function createPages(input, act, nav) {
       const ranked = bout.scored || bout.crews;
       const result = rank === 1 ? 'LAST ONE STANDING' : 'WRECKED: ' + placeName(rank).toUpperCase();
       const label = bout.crews ? 'CREW' : 'FINISH';
-      return { title: bout.mode ? bout.mode.result.toUpperCase() : ranked ? label + ' / ' + placeName(rank).toUpperCase() : result, rows,
+      return { title: bout.mode ? bout.mode.result.toUpperCase() : ranked ? label + ' / '
+        + placeName(rank).toUpperCase() : result, rows,
         table: fill(make('div', 'report'), act.highlights.page(), drawStandings(act.world),
-          ...kept(bout.spoils), ...(rounds.lastCareer ? [make('p','spoils','Championship: ' + rounds.lastCareer.points + ' pts · ' + rounds.lastCareer.standings.slice(0,5).map(x=>x.id.toUpperCase()+' '+x.points).join(' / '))] : [])) };
+          ...kept(bout.spoils), ...(rounds.lastCareer ? [make('p','spoils','Championship: '
+            + rounds.lastCareer.points + ' pts · ' + rounds.lastCareer.standings.slice(0,
+            5).map(x=>x.id.toUpperCase()+' '+x.points).join(' / '))] : [])) };
     },
     ...settingsPages(input, act, nav, level),
     ...boothPages(act, nav, level, back),

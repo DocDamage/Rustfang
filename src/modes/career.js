@@ -21,7 +21,8 @@ export function createCareer(locker, store = { recall, remember }) {
       .filter(n => Number.isInteger(n) && n >= 1 && n <= 6) : [];
     return [c.id, { results, best: Number.isFinite(old.best) ? Math.max(0, old.best) : 0,
       titles: Number.isInteger(old.titles) ? Math.max(0, old.titles) : 0,
-      rivals: Object.fromEntries(Object.entries(old.rivals ?? {}).filter(([id,n]) => typeof id === 'string' && Number.isFinite(n) && n>=0)) }];
+      rivals: Object.fromEntries(Object.entries(old.rivals ?? {}).filter(([id,n]) => typeof id === 'string'
+        && Number.isFinite(n) && n>=0)) }];
   }));
   const keep = () => store.remember(KEY, records);
   const career = {
@@ -55,7 +56,9 @@ export function createCareer(locker, store = { recall, remember }) {
         }
       }
       keep();
-      return { place, points, standings: [{id:'You',points}, ...Object.entries(rec.rivals).map(([id,points])=>({id,points}))].sort((a,b)=>b.points-a.points), next: career.current ? modeById(career.current).name : null, reward };
+      return { place, points, standings: [{id:'You',points}, ...Object.entries(rec.rivals).map(([id,points])=>({id,
+        points}))].sort((a,b)=>b.points-a.points), next: career.current ? modeById(career.current).name : null,
+        reward };
     },
   };
   return career;

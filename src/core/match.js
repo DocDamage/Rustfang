@@ -35,8 +35,8 @@ const FIRST = 'hellblock';
 const SETTLE = 40; // frames the camera gets to settle after a change made from the menu
 
 /** `buildOf` returns the parts and paint the player has chosen for a fighter. */
-export function createMatch(stage, input, buildOf) {
-  const world = createWorld();
+export function createMatch(stage, input, buildOf, testPlace = undefined) {
+  const world = createWorld(undefined,testPlace);
   world.events.on('arenaStart', ({ id }) => stage.conditions(id));
   world.events.on('arenaEnd', () => stage.conditions(''));
   world.events.on('place', () => stage.conditions(''));
@@ -79,7 +79,7 @@ export function createMatch(stage, input, buildOf) {
   world.events.on('modeRoster', () => show());
   scenery.show();
   show();
-  prepare();
+  if (!testPlace) prepare();
 
   /** Has the graphics card look at everything there is before the action starts. */
   function prepare() {
@@ -117,7 +117,7 @@ export function createMatch(stage, input, buildOf) {
   }
 
   const match = {
-    world, player, look, rig, scenery, rumble, cast, watch, panels,
+    world, player, look, rig, scenery, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
     /** Reserve cinematic timing for the local driver's execution. */
     pace(dt) {
       const pace = paceOf(world, dt);
@@ -150,7 +150,8 @@ export function createMatch(stage, input, buildOf) {
     showcase,
     /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
     async fight(place, level, bots = 5, story = null, rule = 'hybrid', modeRules = null) {
-      const rivals = story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,modeRules.players-1)
+      const rivals = story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,
+        modeRules.players-1)
         : rivalsOf(player.def.id, world.rng).slice(0, modeRules ? modeRules.players-1 : bots);
       if (modeRules?.boss) await Promise.all(bossRivals(player.def.id,modeRules).map(loadLook));
       await cast.load(rivals);
@@ -162,7 +163,8 @@ export function createMatch(stage, input, buildOf) {
         story.start?.(world);
       }
       local?.dispose();
-      const useLocal = !story && world.fighters.length > 1 && !modeRules?.boss && modeRules?.id !== 'sandbox' && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
+      const useLocal = !story && world.fighters.length > 1 && !modeRules?.boss && modeRules?.id !== 'sandbox'
+        && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
       local = useLocal ? createLocalPlayer(input, null, world.fighters[1], world) : null;
       crew = createCrew(world, world.fighters.slice(local ? 2 : 1), level);
       commands = local ? [input.command, local.input.command, ...crew.commands] : [input.command, ...crew.commands];
@@ -176,10 +178,12 @@ export function createMatch(stage, input, buildOf) {
     },
     async spawnSandboxFighter(id) {
       const m=world.bout?.mode;
-      if (m?.rules.id!=='sandbox' || !FIGHTERS[id] || world.fighters.length>=6 || world.fighters.some(f=>f.def.id===id)) return false;
+      if (m?.rules.id!=='sandbox' || !FIGHTERS[id] || world.fighters.length>=6
+        || world.fighters.some(f=>f.def.id===id)) return false;
       await cast.load([id]);
       if (world.bout?.mode!==m || world.fighters.length>=6 || world.fighters.some(f=>f.def.id===id)) return false;
-      const b=player.body, yaw=player.yaw, f=addFighter(world,id,{x:b.x+Math.sin(yaw)*14,z:b.z+Math.cos(yaw)*14,yaw:yaw+Math.PI});
+      const b=player.body, yaw=player.yaw, f=addFighter(world,id,{x:b.x+Math.sin(yaw)*14,z:b.z+Math.cos(yaw)*14,
+        yaw:yaw+Math.PI});
       dress(f,id,randomParts(world.rng)); f.lives=99;
       m.stats.set(f,{score:0,team:world.fighters.length-1,lock:null,flips:0,checkpoint:0,cargo:0});
       spawnRules(world,f); world.targets.push(f); world.bout.left=world.fighters.length;

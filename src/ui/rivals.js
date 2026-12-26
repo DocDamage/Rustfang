@@ -58,7 +58,7 @@ export function createRivals(events) {
     root, feed,
     update(world, dt) {
       const { bout, fighters, hero } = world;
-      if (bout && bout !== shown) drawPips(bout, fighters);
+      if (bout && (bout !== shown || marks.length !== fighters.length)) drawPips(bout, fighters);
       const left = fighters.filter((f) => f.lives > 0 && f !== hero && !allied(world, hero, f)).length;
       setCount(left === 1 ? '1 ENEMY LEFT' : `${left} ENEMIES LEFT`);
       for (const mark of marks) {

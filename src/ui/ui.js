@@ -53,7 +53,8 @@ export function createUi(root, input, match, act, radio) {
   const card = createTitleCard(world, () => (match.watch.away ? match.watch.target : world.hero));
   const wayBack = make('span');
   const setPanels = classSetter(root, 'panels');
-  root.append(card.root, hud.root, objectives.root, practice.root, prompts.root, testNote(wayBack), moves.root, scores.root, pause.root,
+  root.append(card.root, hud.root, objectives.root, practice.root, prompts.root, testNote(wayBack), moves.root,
+    scores.root, pause.root,
     training.root, title.root, wheel.root, quick.root, split.root);
   const apply = preferences(input.options, { ...hud.groups, practice: [practice.root],
     trials: [training.root],

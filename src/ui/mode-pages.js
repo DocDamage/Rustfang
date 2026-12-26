@@ -26,7 +26,8 @@ export function modePages(act, nav) {
         label: kind, press: () => act.spawnSandbox(kind),
       })), back,
     ] }),
-    sandboxRoster: () => ({title:'SPAWN FIGHTER',rows:[...act.roster().map(id=>({label:FIGHTERS[id].name,press:()=>act.sandboxAdd(id)})),back]}),
+    sandboxRoster: () => ({title:'SPAWN FIGHTER',rows:[...act.roster().map(id=>({label:FIGHTERS[id].name,
+      press:()=>act.sandboxAdd(id)})),back]}),
     sandboxBuild: () => ({ title: 'SANDBOX ARENA', rows: [
       { label: 'Open arena editor', press: act.build }, back,
     ] }),

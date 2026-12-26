@@ -49,19 +49,21 @@ export const MODES = [
   make('robot-roam', 'Robot Free Roam', 'world', 'roam', 'Explore in robot form.',
     { form: 'robot', players: 1, minutes: 0 }),
   make('chaos', 'Open-World Chaos', 'world', 'roam', 'Unlimited lives and continuous combat.', { minutes: 0 }),
-  make('patrol', 'Patrol', 'world', 'patrol', 'Survey, intercept, recover cargo, secure and return.', { goal: 5, players: 3, minutes: 15, teams: true }),
+  make('patrol', 'Patrol', 'world', 'patrol', 'Survey, intercept, recover cargo, secure and return.', { goal: 5,
+    players: 3, minutes: 15, teams: true }),
   make('conquest', 'Territory Conquest', 'world', 'territory', 'Claim and hold territory across the city.',
     { teams: true, goal: 120 }),
   make('survival', 'Survival World', 'world', 'waves', 'Endure ten waves of hostile machines.',
     { goal: 10, minutes: 0 }),
-  make('sandbox', 'Sandbox', 'world', 'roam', 'Live roster and object tools, with unlimited respawns.', { minutes: 0, players: 1 }),
+  make('sandbox', 'Sandbox', 'world', 'roam', 'Live roster and object tools, with unlimited respawns.',
+    { minutes: 0, players: 1 }),
   make('city-championship', 'City Championship', 'world', 'territory', 'Win the district control event.', { goal: 90 }),
 ];
 export const modeById = (id) => MODES.find((m) => m.id === id) ?? MODES[0];
 export const OBJECTIVES = [...new Set(MODES.map((m) => m.objective))];
 const integer = (n, min, max, fallback) => Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
 export function rulesFor(id, overrides = {}) {
-  const base = modeById(id);
+  const base = id === 'custom' ? CUSTOM : modeById(id);
   const r = { ...base, ...overrides };
   if (!OBJECTIVES.includes(r.objective)) r.objective = base.objective;
   if (!['car', 'robot', 'hybrid', 'asymmetric', 'roulette', 'limited'].includes(r.form)) r.form = base.form;
@@ -70,7 +72,7 @@ export function rulesFor(id, overrides = {}) {
     r.players = Math.max(2, r.players);
   if (r.objective === 'convoy') r.players = Math.max(3, r.players);
   if (r.form === 'asymmetric') r.teams = true;
-  if (['ball', 'core', 'convoy', 'waves', 'juggernaut'].includes(r.objective)) r.teams = true;
+  if (['ball', 'core', 'convoy', 'waves', 'juggernaut', 'patrol'].includes(r.objective)) r.teams = true;
   r.lives = integer(r.lives, 1, 10, 4);
   r.minutes = integer(r.minutes, 0, 60, 5);
   r.goal = integer(r.goal, 1, 200, 3);

@@ -49,7 +49,8 @@ export function tickBoss(world,m) {
       along>=0&&along<spec.range&&Math.abs(x*uz-z*ux)<4+phase;
     if (hit && Math.abs(p.y-o.y)<7 && castSegment(world.colliders,o.x,o.y+3,o.z,p.x,p.y+2,p.z)>=0.98) {
       const d=Math.max(1,Math.hypot(x,z));
-      deliver(world,f,hero,{damage:spec.damage*(1+(phase-1)*.16),knock:[20,8],kind:'blast',shot:true,heavy:true,stop:.08},x/d,z/d);
+      deliver(world,f,hero,{damage:spec.damage*(1+(phase-1)*.16),knock:[20,8],kind:'blast',shot:true,heavy:true,
+        stop:.08},x/d,z/d);
     }
     b.state='recover';b.until=now+2.5-phase*.25; f.openUntil=b.until;
   } else if (b.state==='recover') {
