@@ -62,9 +62,12 @@ function armOf(from, skins) {
 
 function wheelOf(from, skins) {
   const { model } = lookOf(from);
-  const part = model.parts.find(({ name }) => name === MOUNTS[from].lostWheels[1][0]);
-  return buildPieces(part.shape.flat(4), model.colors, skins.layerOf, part.side < 0)
-    .applyMatrix4(matrixAt([0, 0.45, 0]));
+  const { parts } = model;
+  const wheel = parts.find(({ name }) => name === MOUNTS[from].lostWheels[1][0]);
+  // A track unit comes away with its belt and its wheels on it.
+  const all = parts.filter((part) => part === wheel || part.on === wheel.name);
+  return joinGeometry(all.map((part) => buildPieces(part.shape.flat(4), model.colors, skins.layerOf, part.side < 0)
+    .applyMatrix4(matrixAt([0, 0.45, 0]).multiply(part.on ? matrixAt(part.at.p, part.at.r) : matrixAt()))));
 }
 
 const keys = new Map(); // kind, then whose it was, to one name

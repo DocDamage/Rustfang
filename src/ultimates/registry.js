@@ -1,5 +1,6 @@
 // Every ultimate: its form, how it starts, what it does during the warning, and what it does after.
 import { BOT, CAR } from '../core/fighter.js';
+import { opzero, firingline } from './warbringer.js';
 import { runBuzzsaw, startBuzzsaw, windBuzzsaw } from './buzzsaw.js';
 import { runDinner, startDinner, windDinner } from './dinner.js';
 import { runSpecial, startSpecial, windSpecial } from './special.js';
@@ -30,4 +31,6 @@ export const ULTIMATE_MOVES = {
   special: { form: BOT, start: startSpecial, wind: windSpecial, run: runSpecial },
   crusher: { form: CAR, start: startCrusher, wind: windCrusher, run: runCrusher },
   crawl: { form: BOT, start: startCrawl, wind: windCrawl, run: runCrawl },
+  opzero: { form: CAR, ...opzero },
+  firingline: { form: BOT, ...firingline },
 };

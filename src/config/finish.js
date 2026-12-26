@@ -37,4 +37,7 @@ export const EXECUTIONS = {
   // Knocked flat, a boot on the chest, a few words, one stamp to get them started, and then all of him.
   tombhaul: { way: 'buried', blows: [0.34, 0.66, 1.1, 1.4, 1.86],
     place: [[2.6, 0], [1.6, 0], [1.6, -0.1], [1.6, -0.3]] },
+  // Charged, found guilty, put on the ground, held there with the gun, and discharged.
+  warbringer: { way: 'inspected', blows: [0.32, 0.64, 1.0, 1.42, 1.9],
+    place: [[2.7, 0], [2.6, 0], [2.5, 0], [2.4, -0.1]] },
 };

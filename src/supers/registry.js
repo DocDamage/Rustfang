@@ -11,6 +11,11 @@ import { startGreasefire, tickGreasefire } from './greasefire.js';
 import { startReturns, tickReturns } from './returns.js';
 import { startRipper, tickRipper } from './ripper.js';
 import { startVortex, tickVortex } from './vortex.js';
+import { barrage, suppression } from './warbringer.js';
+import conscript from '../crowd/meat/conscript.js';
+import landmine from './flyers/landmine.js';
+import siegeShell from './flyers/siegeShell.js';
+import { heavyRound, podRocket } from './flyers/ordnance.js';
 import { startHighway, tickHighway } from './highway.js';
 import { startSixFeet, tickSixFeet } from './sixfeet.js';
 import { startWhirl, tickWhirl } from './whirl.js';
@@ -42,9 +47,12 @@ export const SUPER_MOVES = {
   vortex: { form: BOT, start: startVortex, tick: tickVortex },
   cooker: { form: CAR, start: startCooker, tick: tickCooker },
   greasefire: { form: BOT, start: startGreasefire, tick: tickGreasefire },
+  barrage: { form: CAR, ...barrage },
+  suppression: { form: BOT, ...suppression },
   highway: { form: CAR, start: startHighway, tick: tickHighway },
   sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
 };
 
 export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
+  conscript, landmine, siegeShell, heavyRound, podRocket,
   tyre };

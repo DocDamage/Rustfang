@@ -82,6 +82,7 @@ export function createFighter(def, x, y, z, yaw) {
     hold: { target: null, time: 0 },
     // What a car is doing with its attack button (see the car-moves folder). `free` is when it may do the next.
     tactic: { on: '', phase: '', time: 0, hits: [], met: false, target: null, way: 1, speed: 0, free: NEVER },
+    turret: null, // which way it looks, for those who have one, while a move is aiming it
     ram: { target: null, at: NEVER },
     launched: { target: null, at: NEVER },
     chase: createChase(), // whoever was just thrown, and whoever is being followed

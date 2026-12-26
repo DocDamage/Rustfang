@@ -8,6 +8,7 @@ const LOADERS = {
   gallows: () => Promise.all([import('./gallows/model.js'), import('../robots/styles/gallows.js')]),
   guttermaw: () => Promise.all([import('./guttermaw/model.js'), import('../robots/styles/guttermaw.js')]),
   greasetrap: () => Promise.all([import('./greasetrap/model.js'), import('../robots/styles/greasetrap.js')]),
+  warbringer: () => Promise.all([import('./warbringer/model.js'), import('../robots/styles/warbringer.js')]),
   tombhaul: () => Promise.all([import('./tombhaul/model.js'), import('../robots/styles/tombhaul.js')]),
 };
 

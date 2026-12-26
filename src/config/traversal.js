@@ -32,6 +32,7 @@ export const TRAVERSAL = {
   guttermaw: { gear: 'hover', dash: 'gust', climb: 1, flips: 1, label: 'Blowback' },
   greasetrap: { gear: 'meatball', dash: 'slam', climb: 0.9, tears: true, flips: 1, label: 'Meatball' },
   tombhaul: { gear: 'meatball', dash: 'slam', climb: 0.92, tears: true, flips: 1, label: 'Loose Wheel' },
+  warbringer: { gear: 'rockets', dash: 'slam', climb: 0.9, tears: true, flips: 1, label: 'Lift Charges' },
 };
 
 // speed in m/s, time in seconds, lift is upward speed at the start, float keeps it level.
