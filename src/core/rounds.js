@@ -1,4 +1,4 @@
-import { VARIANTS } from '../modes/variants.js';
+import { BOSS_VARIANTS } from '../modes/variants.js';
 import { CUSTOM, modeById, rulesFor } from '../modes/catalog.js';
 import { createCareer } from '../modes/career.js';
 import { circuitNames } from '../modes/circuits.js';
@@ -18,7 +18,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
   const rounds = {
     selected: 'classic', custom, career: createCareer(locker),
     circuit: 'Auto circuit', bossTarget:'',
-    nextBossTarget(n) { const ids=['',...VARIANTS.map(v=>v.id).filter(id=>id!==rounds.fighter)];
+    nextBossTarget(n) { const ids=['',...BOSS_VARIANTS.map(v=>v.id).filter(id=>id!==rounds.fighter)];
       rounds.bossTarget=ids[(Math.max(0,ids.indexOf(rounds.bossTarget))+n+ids.length)%ids.length]; },
     get preset() { return rounds.selected === 'custom' ? custom : modeById(rounds.selected); },
     select(id) { rounds.selected = id; rounds.mode = 'fight'; rounds.endless = false; },

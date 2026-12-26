@@ -75,6 +75,51 @@ if the shift is abandoned later. Bank a completed shift from the pause menu to
 finish with a result; losing all lives ends the shift. The original academy patrol
 and championship remain finite.
 
+## Complete cast alternates
+
+In addition to the six boss variants, every other playable chassis has a
+unique alternate with modified armor geometry, original-style accents and
+preserved transformation rigs. Open **Game Modes → Cast alternates** or the
+Scrapbook, then choose one of the three roster groups. Choose an unlocked
+alternate to equip it, and choose it again to restore the original.
+
+The alternate unlocks after winning its listed event **with that chassis**,
+or after three victories with that chassis in competitive matches. Existing
+profile victory totals count toward mastery. Mister Till must still be earned
+by completing the story before its alternate can be unlocked.
+
+| Chassis | Alternate | Event victory |
+| --- | --- | --- |
+| Hellblock | Ash Marauder | Demolition Derby |
+| Sawtooth | Reef Ripper | Wreck Rally |
+| Pallbearer | Black Requiem | War of Attrition |
+| Gallows | Chain Marshal | Convoy Assault |
+| Guttermaw | Sludge Baron | Salvage Extraction |
+| Grease Trap | Inferno Chef | Stunt Carnage |
+| Skidrift | Redline Phantom | Drift Wars |
+| Skyreaver | Storm Kestrel | Vertical Warfare |
+| Blacktop | Midnight Ronin | Death Race |
+| Machwraith | Neon Revenant | Overclock |
+| Railreaper | Iron Express | Most Wanted |
+| Frostbite | Whiteout | Survival World |
+| Backdraft | Crimson Rescue | Patrol |
+| Skyhook | Atlas Rig | Territory Conquest |
+| Undertow | Abyss Corsair | Motorball |
+| Lowblow | Velvet Viper | Steel Cage |
+| Mister Till | Gilded House | Robot Royal Rumble |
+
+All 23 alternates are cosmetic: no alternate changes the base chassis'
+armor points, mass, speed, hitboxes, mechanics, or progression. Only the
+original six bosses are eligible as Titan encounter opponents. The extra
+alternates are roster rewards, not new bosses. The alternate menus use
+short roster pages for controller navigation. Garage paint remains supported.
+
+Run `node tools/test-cast-variants.mjs` to verify every variant's rig,
+geometry, event and mastery awards, profile migration and equip/restore.
+The WebGL test `tools/test-cast-variants-browser.cjs` supports the same
+browser environment as the mode matrix, with optional comma-separated
+CAST_MODELS and optional CAST_CAPTURE screenshot directory.
+
 ## Championships and custom matches
 Four championships track event positions (10/6/4/3/2/1 points), rival scores,
 persistent bests and titles. A 70% threshold awards an unowned existing garage

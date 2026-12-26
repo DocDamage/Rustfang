@@ -1,11 +1,11 @@
-import { VARIANTS, variantOf } from './variants.js';
+import { BOSS_VARIANTS, variantOf } from './variants.js';
 
 export function watchVariantAwards(world, profile) {
   function unlock(id) {
     const rec=profile.records[id], v=variantOf(id);
-    if(!v||!rec||rec.altOwned)return;
+    if(!v||!rec||rec.altOwned||id==='till'&&!profile.storyCleared)return;
     rec.altOwned=true;
-    const message='Boss alternate unlocked: '+v.name;
+    const message=(v.wins?'Chassis alternate unlocked: ':'Boss alternate unlocked: ')+v.name;
     (world.bout.awards ??= []).push(message);
     if(world.bout.mode)world.bout.mode.notice={message,until:world.time+8};
     profile.keep();
@@ -20,7 +20,12 @@ export function watchVariantAwards(world, profile) {
     profile.keep();
   });
   world.events.on('boutOver',bout=>{
-    if(!bout.mode||bout.winner!==world.hero)return;
-    for(const v of VARIANTS)if(v.events.includes(bout.mode.rules.id))unlock(v.id);
+    if(bout.story)return;
+    const id=world.hero.def.id, v=variantOf(id), row=profile.records[id];
+    const won=bout.winner===world.hero;
+    // Profile win totals are recorded before this listener; old earned victories count as well.
+    if(v?.wins && (row.wins>=v.wins || won && v.events.includes(bout.mode?.rules.id)))unlock(id);
+    if(!bout.mode||!won)return;
+    for(const boss of BOSS_VARIANTS)if(boss.events.includes(bout.mode.rules.id))unlock(boss.id);
   });
 }

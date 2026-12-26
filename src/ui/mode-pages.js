@@ -1,4 +1,5 @@
-import { VARIANTS, variantOf } from '../modes/variants.js';
+import { BOSS_VARIANTS, variantOf } from '../modes/variants.js';
+import { CAST_VARIANT_GROUPS } from '../modes/cast-variants.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { MODES, OBJECTIVES, modeById } from '../modes/catalog.js';
 import { CHAMPIONSHIPS } from '../modes/career.js';
@@ -16,6 +17,19 @@ export function modePages(act, nav) {
     adjust: n => r.changeCustom(name, cycle(values, r.custom[name], n)),
   });
   const toggle = (label, name, note) => row(label, name, [true, false], note);
+  const alternateRow = v => ({
+    label:v.name+' / '+FIGHTERS[v.id].name,
+    value:()=>act.profile.records[v.id].altOwned ? act.profile.records[v.id].alt?'Equipped':'Unlocked':'Locked',
+    note:()=>v.wins ? (v.detail+' '+v.route+' with '+FIGHTERS[v.id].name+
+      ' or win three matches with them ('+Math.min(3,act.profile.records[v.id].wins)+'/3).'+
+      (v.id==='till'?' Requires story completion.':'')) : v.route+' — or defeat this boss in battle.',
+    press:()=>{
+      const record=act.profile.records[v.id];
+      if(!record.altOwned||!act.roster().includes(v.id))return nav.say('Win an unlock condition first.');
+      record.alt=!record.alt;act.profile.keep();act.pick(v.id);
+      nav.say(record.alt?'Alternate equipped':'Original equipped');
+    },
+  });
   return {
     sandboxSpawn: () => ({ title: 'SANDBOX TOOLS', rows: [
       {label:'Spawn fighter',press:()=>nav.open('sandboxRoster')},
@@ -37,6 +51,7 @@ export function modePages(act, nav) {
       { label: 'Machine Warfare', note: 'Standalone robot competition.', press: () => nav.open('robotModes') },
       { label: 'Rustfang Classic / Hybrid', press: () => nav.open('hybridModes') },
       { label: 'Open world', press: () => nav.open('worldModes') },
+      { label: 'Cast alternates', press: () => nav.open('castVariants') },
       { label: 'Boss variants & encounters', press: () => nav.open('bossVariants') },
       { label: 'Championships', press: () => nav.open('championships') },
       { label: 'Custom match creator', press: () => nav.open('customMatch') },
@@ -49,17 +64,18 @@ export function modePages(act, nav) {
     bossVariants: () => ({title:'BOSS ALTERNATES',rows:[
       {label:'Titan opponent',value:()=>variantOf(r.bossTarget)?.name??'Automatic',adjust:r.nextBossTarget},
       {label:'Challenge Titan',press:()=>act.startMode('titan')},
-      ...VARIANTS.map(v=>({label:v.name+' / '+FIGHTERS[v.id].name,
-        value:()=>act.profile.records[v.id].altOwned ? act.profile.records[v.id].alt?'Equipped':'Unlocked':'Locked',
-        note:()=>v.route+' — or defeat this boss in battle.',
-        press:()=>{
-          const row=act.profile.records[v.id];
-          if(!row.altOwned)return nav.say('Win an unlock condition first.');
-          row.alt=!row.alt;act.profile.keep();act.pick(v.id);
-          nav.say(row.alt?'Alternate equipped':'Original equipped');
-        }})),
+      ...BOSS_VARIANTS.map(alternateRow),
       {label:'Patrol contracts completed',value:()=>String(act.profile.patrolCompleted)},back,
     ]}),
+    castVariants: () => ({title:'CAST ALTERNATES',rows:[
+      ...CAST_VARIANT_GROUPS.map(group=>({label:group.name,
+        value:()=>group.members.filter(v=>act.profile.records[v.id].altOwned).length+'/'+group.members.length,
+        press:()=>nav.open(group.id),
+      })),back,
+    ]}),
+    ...Object.fromEntries(CAST_VARIANT_GROUPS.map(group=>[group.id,()=>({
+      title:group.name.toUpperCase(),rows:[...group.members.map(alternateRow),back],
+    })])),
     driverModes: category('driver', 'MOTOR MAYHEM'),
     robotModes: category('robot', 'MACHINE WARFARE'),
     hybridModes: category('hybrid', 'RUSTFANG CLASSIC'),

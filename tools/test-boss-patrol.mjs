@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { VARIANTS } from '../src/modes/variants.js';
+import { BOSS_VARIANTS } from '../src/modes/variants.js';
 import { variantLook } from '../src/vehicles/boss-variants.js';
 import { loadLook } from '../src/vehicles/roster.js';
 import { createWorld,addFighter,stepWorld } from '../src/core/sim.js';
@@ -24,7 +24,7 @@ const setup=(id,options={})=>{
  const cmds=w.fighters.map(createCommand),tick=(n=1)=>{for(let i=0;i<n;i++)stepWorld(w,cmds);};
  return {w,h,m:w.bout.mode,profile,tick};
 };
-for(const v of VARIANTS){
+for(const v of BOSS_VARIANTS){
  const base=await loadLook(v.id),alt=variantLook(v.id,base),parts=base.model.parts;
  assert.equal(alt.model.parts.length,parts.length);
  assert.notEqual(alt.model.colors.body.hex,base.model.colors.body.hex);
@@ -41,7 +41,7 @@ for(const v of VARIANTS){
  assert.ok(createProfile().records[v.id].altOwned);
  console.log('PASS geometry/rig, cinematic phases and persistent alternate award:',v.id);
 }
-for(const v of VARIANTS)for(const event of v.events){
+for(const v of BOSS_VARIANTS)for(const event of v.events){
  storage.clear();
  const {w,h,profile,tick}=setup(event,{bossTarget:v.id});
  tick(160);finishMode(w,h,'Test victory');tick(150);

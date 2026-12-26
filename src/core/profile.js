@@ -19,10 +19,12 @@ export function createProfile() {
     crown: raw.crown === true, keep: () => remember(KEY, profile) };
   for (const id of ALL_IDS) {
     const r = raw.records?.[id] ?? {};
-    const wins = count(r.wins);
+    const wins = count(r.wins), v=variantOf(id);
+    const altOwned=Boolean(v && (r.altOwned===true || (v.wins && wins>=v.wins)))
+      && (id!=='till'||profile.storyCleared);
     records[id] = {
       prize: typeof r.prize === 'string' ? r.prize : '',
-      altOwned: Boolean(variantOf(id) && r.altOwned===true), alt: r.altOwned===true && r.alt===true,
+      altOwned, alt: altOwned && r.alt===true,
       wins, kills: count(r.kills), played: count(r.played),
       trials: Array.isArray(r.trials) ? r.trials.filter((v) => typeof v === 'string') : [],
       ending: typeof r.ending === 'string' ? r.ending : '',
