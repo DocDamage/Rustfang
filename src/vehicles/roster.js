@@ -9,6 +9,7 @@ const LOADERS = {
   guttermaw: () => Promise.all([import('./guttermaw/model.js'), import('../robots/styles/guttermaw.js')]),
   greasetrap: () => Promise.all([import('./greasetrap/model.js'), import('../robots/styles/greasetrap.js')]),
   tombhaul: () => Promise.all([import('./tombhaul/model.js'), import('../robots/styles/tombhaul.js')]),
+  blacktop: () => Promise.all([import('./blacktop/model.js'), import('../robots/styles/blacktop.js')]),
 };
 
 const ready = new Map([['hellblock', { model: MODEL, style: STYLE }]]);

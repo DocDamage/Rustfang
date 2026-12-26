@@ -5,9 +5,11 @@ import { GUTTERMAW } from './mounts/guttermaw.js';
 import { HELLBLOCK } from './mounts/hellblock.js';
 import { PALLBEARER } from './mounts/pallbearer.js';
 import { SAWTOOTH } from './mounts/sawtooth.js';
+import { BLACKTOP } from './mounts/blacktop.js';
 import { TOMBHAUL } from './mounts/tombhaul.js';
 
 export const MOUNTS = {
   hellblock: HELLBLOCK, sawtooth: SAWTOOTH, pallbearer: PALLBEARER, gallows: GALLOWS, guttermaw: GUTTERMAW,
+  blacktop: BLACKTOP,
   greasetrap: GREASETRAP, tombhaul: TOMBHAUL,
 };

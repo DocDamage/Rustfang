@@ -12,6 +12,7 @@ export const COMBAT = {
   pause: 0.2, // hanging fire this long after a move could go on counts as a pause
   skipWindow: 0.8, // how long Sawtooth has to press light after going over the top
   jumpTimeout: 0.9, // the same, for strings that go on in the air
+  answer: 0.7, // how long an answer to a blow that was blocked or parried may take
   buffer: 0.12,
   queueSize: 2,
   chargeTime: 0.75,

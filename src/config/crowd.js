@@ -39,6 +39,8 @@ export const MEAT = {
   // `bounces` is how many it goes over before it comes apart.
   tombhaul: { name: 'Roll Call', carry: 4, wait: 0.9, nose: 3, wide: 1.9, damage: 11, speed: 38, knock: [13, 13],
     stop: 0.07, life: 2.8, radius: 1.8, gravity: 32, turn: 1.1, bounces: 3, blast: 3.4, wall: 6 },
+  blacktop: { name: 'Hot Seat', carry: 4, wait: 1, nose: 2.5, wide: 1.25, damage: 10, speed: 48, knock: [14, 6],
+    stop: 0.06, life: 1.3, radius: 1.7, wall: 8, hot: 0.45 },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians

@@ -34,6 +34,8 @@ export const ROSTER_CUES = {
   bigTyre: [['bigTyre'], 0.7, { near: 22, gap: 0.22 }],
   stone: [['stone'], 0.75, { near: 15, vary: 0.12 }],
   chuckle: [['chuckle'], 0.8, { near: 24, gap: 0.8, vary: 0.03 }],
+  coupePop: [['coupePop'], 0.8, { near: 16, gap: 0.1 }],
+  bothBarrels: [['bothBarrels'], 0.95, BIG],
   // The public
   scream: [['scream1', 'scream2', 'scream3'], 0.6, { near: 14, gap: 0.12, vary: 0.2 }],
   yelp: [['yelp1', 'yelp2'], 0.5, { near: 11, gap: 0.08, vary: 0.25 }],

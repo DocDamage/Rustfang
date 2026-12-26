@@ -24,6 +24,8 @@ export const SEATS = {
   // In the bed, round the headstone, reading it.
   tombhaul: [seat(0.5, 2.0, -1.2, 0.2, 2.6), seat(-0.5, 2.0, -1.2, 0.2, -2.6), seat(0.45, 2.0, -2.0, -0.2, 0.6),
     seat(-0.45, 2.0, -2.0, -0.2, -0.6)],
+  blacktop: [seat(0.45, 1.27, -1.3, DOWN, 2.9), seat(-0.45, 1.27, -1.3, DOWN, -2.9),
+    seat(0.3, 1.71, -0.45, DOWN), seat(-0.3, 1.71, -0.45, DOWN)],
 };
 
 export const BATTER = 0xe0a048;

@@ -2,7 +2,7 @@
 
 /** The color everybody is known by. */
 export const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
-  greasetrap: 'pink', tombhaul: 'violet' };
+  greasetrap: 'pink', blacktop: 'brass', tombhaul: 'violet' };
 
 export const SPECTACLE_COLORS = {
   iron: { hex: 0x4a4752, shine: 0.4, wear: 0.8 }, steel: { hex: 0xa3a0a8, shine: 0.75, wear: 0.5 },

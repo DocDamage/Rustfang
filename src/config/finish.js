@@ -37,4 +37,5 @@ export const EXECUTIONS = {
   // Knocked flat, a boot on the chest, a few words, one stamp to get them started, and then all of him.
   tombhaul: { way: 'buried', blows: [0.34, 0.66, 1.1, 1.4, 1.86],
     place: [[2.6, 0], [1.6, 0], [1.6, -0.1], [1.6, -0.3]] },
+  blacktop: { way: 'buckshot', blows: [0.34, 0.76, 1.13, 1.5, 1.91], place: [[2.8, 0], [2.5, 0], [2.1, 0]] },
 };
