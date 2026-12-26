@@ -10,6 +10,7 @@ import { createReading, nearCurve, readCurve } from '../physics/curves.js';
 import { groundAt } from '../physics/queries.js';
 import { createIntro } from './camera-intro.js';
 import { createCombatFrame } from './combat-frame.js';
+import { createVenueCamera } from './venue-camera.js';
 import { keepFacing } from './tilt.js';
 
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
@@ -45,6 +46,7 @@ export function createCameraRig(camera, f, options = {}, scene) {
   const frame = { ...CAMERA.car };
   const focus = new Vector3(f.body.x, f.body.y, f.body.z);
   const intro = createIntro(camera, focus);
+  const venue = createVenueCamera(camera);
   const seen = [new Vector3(), new Vector3(), new Vector3()];
   const tilt = new Quaternion();
   let { turned } = f.body.ride;
@@ -118,13 +120,14 @@ export function createCameraRig(camera, f, options = {}, scene) {
     camera.position.y = Math.max(camera.position.y, floor + CAMERA.minGround * 0.6);
   }
 
-  function shake(now, dt) {
+  function shake(now, dt, world, motion) {
     trauma = Math.max(0, trauma - trauma * damp(CAMERA.shakeDecay, dt) - dt * 0.02);
     if (options.reducedMotion) trauma = 0;
     const power = trauma * trauma * CAMERA.shakeMax * (options.shake ?? 1);
     camera.position.x += Math.sin(now * 71) * power;
     camera.position.y += Math.sin(now * 83 + 1) * power;
     stayAbove();
+    venue.clear(world.colliders, motion, pivot, f.form === CAR, dt);
     camera.lookAt(pivot);
     camera.rotateZ(Math.sin(now * 59) * power * 0.05);
   }
@@ -150,10 +153,14 @@ export function createCameraRig(camera, f, options = {}, scene) {
     update(motion, look, world, dt, now) {
       airTime = f.body.grounded || f.climb.active ? 0 : airTime + dt;
       const cinema = staged(f, world.time) && !options.reducedMotion;
-      const goal = framingFor(f, airTime, world.ruin?.hulls.roomAt(f.body.x, f.body.y, f.body.z),
-        cinema);
+      const room = venue.locate(world.colliders, motion, look, f.form === CAR);
+      const inside = world.ruin?.hulls.roomAt(f.body.x, f.body.y, f.body.z);
+      const goal = framingFor(f, airTime, inside || (room && f.form !== CAR), cinema);
       const k = damp(CAMERA.blend, dt);
-      for (const key of KEYS) frame[key] += (goal[key] - frame[key]) * k;
+      for (const key of KEYS) {
+        const value = room && goal === CAMERA.car ? venue.frame(goal, key) : goal[key];
+        frame[key] += (value - frame[key]) * k;
+      }
       const speed = Math.hypot(f.body.vx, f.body.vz, Math.max(0, f.climb.up));
       rush += ((f.state === 'ok' ? smooth(clamp01((speed - 22) / 36)) : 0) - rush) * damp(6, dt);
       back = look.back ? 1 : 0;
@@ -172,7 +179,7 @@ export function createCameraRig(camera, f, options = {}, scene) {
       }
       clearGround(world, dt);
       intro.blend(dt);
-      shake(now, dt);
+      shake(now, dt, world, motion);
       const fov = frame.fov + rush * CAMERA.speedFov + (options.fov ?? 68) - 68;
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
@@ -181,6 +188,7 @@ export function createCameraRig(camera, f, options = {}, scene) {
     },
     /** Circles somebody else's fight from further back, once the player is out. */
     circle(motion, world, dt, now) {
+      venue.locate(world.colliders, motion, null, f.form === CAR);
       follow(motion, dt);
       const angle = now * 0.16;
       const { watchBack, watchUp } = CAMERA;
@@ -189,7 +197,7 @@ export function createCameraRig(camera, f, options = {}, scene) {
       camera.position.set(focus.x + Math.sin(angle) * watchBack, focus.y + watchUp,
         focus.z + Math.cos(angle) * watchBack);
       clearGround(world, dt);
-      shake(now, dt);
+      shake(now, dt, world, motion);
     },
     /** Before a match: low and in front, looking up at the fighter while it shows off. */
     present(motion, look, dt) {

@@ -133,7 +133,7 @@ export function createRain(scene) {
     update(eye, roof, land, wet = true) {
       group.visible = wet;
       if (!wet) return;
-      if (land) own.landDrop.value.set(land.drops);
+      if (land?.drops) own.landDrop.value.set(land.drops);
       else own.landDrop.value.fill(0);
       own.rainEye.value.copy(eye);
       own.rainShelter.value += (roof - own.rainShelter.value) * 0.2;
@@ -143,6 +143,5 @@ export function createRain(scene) {
       drops.geometry.instanceCount = Math.round(RAIN.drops * share);
       splashes.geometry.instanceCount = Math.round(RAIN.splashes * share);
     },
-    set on(yes) { group.visible = yes; },
   };
 }

@@ -1,0 +1,190 @@
+import { exitFrame } from './exit-signs.js';
+import { WORLD_REACH as REACH } from '../../config/look.js';
+import { pearlHarborMesh } from './q-bridge.js';
+import { hospitalView } from './yale-halls.js';
+import { freewayMesh } from './freeway.js';
+import { satelliteSigns } from './yale-signs.js';
+import { yaleYorkSigns } from './yale-york.js';
+import { unhSportsMesh } from './unh-sports.js';
+import { guides } from './wayfinding.js';
+import { unhEntryMesh,unhEntrySigns } from './unh-entry.js';
+import { fuelMesh } from './fuel.js';
+import { spanMesh } from './south-spans.js';
+import { southSigns } from './south-signs.js';
+import { fleaMesh,fleaSigns } from './flea.js';
+import { venueView } from './venue-view.js';
+import { sundialMesh } from './sundial.js';
+import { edgewoodMesh } from './edgewood.js';
+import { woosterSigns } from './wooster.js';
+import { chapelParkMesh } from './chapel-park.js';
+import { poplarSigns,serviceMesh } from './poplar-view.js';
+import { riverParkMesh } from './river-park.js';
+import { indoorLight } from './exhibition-light.js';
+import { memorialMesh } from './green.js';
+// Bounded streaming of terrain and architecture. Geometry is built only near the camera and freed on departure.
+import { DoubleSide, Group, Mesh, MeshLambertMaterial } from 'three';
+import { createArenaAtlas } from '../arena/arena-atlas.js';
+import { drawPiece } from '../arena/draw-piece.js';
+import { createZoneView } from '../arena/zone-view.js';
+import { inked } from '../ink/shared.js';
+import { buildingMesh } from './architecture.js';
+import { terrainTile } from './terrain.js';
+import { attachOrthophoto, indexPhotoRoofs } from './orthophoto.js';
+import { bridgeMesh } from './bridge-works.js';
+import { timberTrees,timberDetail,timberPiece } from './timber-view.js';
+import { gildedDetail,gildedPiece,gildedTrees } from './gilded-view.js';
+import { mappedMarkMesh, treeMesh } from './dressing.js';
+
+const CHUNK=200;
+const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
+const distance=(eye,item)=>Math.hypot(Math.max(item.x-eye.x,0,eye.x-item.x-item.w),
+  Math.max(item.z-eye.z,0,eye.z-item.z-item.l));
+function free(root,shared){
+  const maps=new Set();
+  root.userData.released=true;
+  root.traverse(o=>{
+    o.geometry?.dispose();
+    if(o.material&&o.material!==shared){if(o.material.map)maps.add(o.material.map);o.material.dispose();}
+  });
+  for(const map of maps)map.dispose();
+}
+export function createWorldView(place,skins,world){
+  const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
+  const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
+  const rooms=[],content=new Group();root.add(content,zones.root);
+  let plan=null,areas=[],groups=new Map(),resident=new Map();
+  function groupAt(x,z){
+    const k=chunkKey(x,z);
+    if(!groups.has(k))groups.set(k,{key:k,x:Math.floor(x/CHUNK)*CHUNK,z:Math.floor(z/CHUNK)*CHUNK,
+      w:CHUNK,l:CHUNK,structures:[],parts:[],trees:[],bridges:[],marks:[]});
+    return groups.get(k);
+  }
+  function makeGroup(group,detail){
+    const g=new Group(),theme=plan.stage.theme;
+    const trees=theme==='timber'?timberTrees:theme==='gilded'?gildedTrees:treeMesh;
+    const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:part=>drawPiece(part);
+    const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
+    const geo=extra?.(group,plan,detail);
+    if(geo)g.add(new Mesh(geo,solid));
+    if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
+    if(group.signs)poplarSigns(g,group.signs,solid,detail);
+    for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
+    if(group.freeway)g.add(new Mesh(freewayMesh(group.freeway,detail),solid));
+    if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
+    for(const s of group.exits??[])g.add(exitFrame(s));
+    for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
+    if(group.junctions)g.add(southSigns(group.junctions,detail));
+    if(group.guides)g.add(guides(group.guides));
+    if(group.unhSports)g.add(new Mesh(unhSportsMesh(group.unhSports,detail),solid));
+    if(group.unhEntry){
+      g.add(new Mesh(unhEntryMesh(group.unhEntry,detail),solid));
+      if(detail)g.add(unhEntrySigns(group.unhEntry));
+    }
+    if(group.flea){
+      g.add(new Mesh(fleaMesh(group.flea,detail),solid));
+      if(detail)g.add(fleaSigns(group.flea));
+    }
+    if(group.sundial)g.add(new Mesh(sundialMesh(group.sundial,detail),solid));
+    if(group.edgewood)g.add(new Mesh(edgewoodMesh(group.edgewood,detail),solid));
+    if(group.chapelPark)g.add(new Mesh(chapelParkMesh(group.chapelPark,detail),solid));
+    if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
+    if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
+    if(detail&&group.structures.length){
+      for(const s of group.structures)if(s.hospital)g.add(hospitalView(s.hospital));
+      for(const s of group.structures)if(s.venue)g.add(venueView(s.venue));
+      for(const s of group.structures)for(const r of s.unhRooms??[])g.add(venueView(r));
+      const care=satelliteSigns(group.structures);
+      if(care)g.add(care);
+      const panels=yaleYorkSigns(group.structures);
+      if(panels)g.add(panels);
+      const signs=woosterSigns(group.structures);
+      if(signs)g.add(signs);
+    }
+    if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
+    if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
+    for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
+    if(group.trees.length)g.add(new Mesh(trees(group.trees,detail),solid));
+    for(const part of group.parts){
+      const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
+    }
+    g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
+    return g;
+  }
+  function show(next){
+    if(plan===next)return;
+    for(const item of resident.values())free(item.mesh,solid);
+    resident.clear();content.clear();groups.clear();areas=[];plan=next;
+    rooms.length=0;
+    for(const s of plan.structures){
+      if(s.fuelRoof||s.unhSport)continue;
+      if(s.venue)rooms.push(s.venue.light);
+      if(s.unhRooms)for(const r of s.unhRooms)rooms.push(r.light);
+      if(s.hospital)rooms.push(...s.hospital.lights);
+      if(s.hall||s.church)rooms.push(indoorLight(s));
+      const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
+    }
+    for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
+    for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
+    for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
+    for(const m of plan.streetMarks??[])groupAt(m.x,m.z).marks.push(m);
+    for(const p of plan.fairHaven?.poles??[])(groupAt(p.x,p.z).poles??=[]).push(p);
+    for(const s of plan.fairHaven?.signs??[])(groupAt(s.x,s.z).signs??=[]).push(s);
+    for(const o of plan.edgewood?.parts??[])(groupAt(o.x,o.z).edgewood??=[]).push(o);
+    for(const s of plan.fuel??[])(groupAt(s.x,s.z).fuel??=[]).push(s);
+    for(const s of plan.interstate?.signs??[])(groupAt(s.x,s.z).exits??=[]).push(s);
+    if(plan.pearlHarbor)groupAt(plan.pearlHarbor.x,plan.pearlHarbor.z).qBridge=plan.pearlHarbor;
+    for(const s of plan.interstate?.sections??[])(groupAt(s.x,s.z).freeway??=[]).push(s);
+    for(const s of plan.corridors?.spans??[])(groupAt(s.x,s.z).spans??=[]).push(s);
+    for(const j of plan.corridors?.junctions??[])if(j.poles.length)(groupAt(j.x,j.z).junctions??=[]).push(j);
+    for(const s of plan.guides??[])(groupAt(s.x,s.z).guides??=[]).push(s);
+    if(plan.unhSports)groupAt(plan.unhSports.x,plan.unhSports.z).unhSports=plan.unhSports;
+    if(plan.unhEntry)groupAt(plan.unhEntry.x,plan.unhEntry.z).unhEntry=plan.unhEntry;
+    if(plan.flea)groupAt(plan.flea.x,plan.flea.z).flea=plan.flea;
+    if(plan.sundial)groupAt(plan.sundial.x,plan.sundial.z).sundial=plan.sundial;
+    if(plan.geo){
+      if(plan.chapelPark)groupAt(plan.chapelPark.x,plan.chapelPark.z).chapelPark=plan.chapelPark;
+      if(plan.riverPark)groupAt(plan.riverPark.x,plan.riverPark.z).riverPark=plan.riverPark;
+      if(plan.green)groupAt(plan.green.x,plan.green.z).memorial=plan.green;
+      const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));
+      for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
+        x:-3400+meta.x*800-(meta.x>=9?400:0),z:-2700+meta.z*800-(meta.z>=7?200:0),w:meta.width,l:meta.height,
+        cover:{meta,bytes},
+        photo:photos.get(meta.x+','+meta.z)});
+      if(photos.size)indexPhotoRoofs(areas,plan.structures);
+    }else{
+      const b=plan.colliders.bounds;
+      for(const w of plan.timberWorks??[])groupAt(w.x,w.z);
+      for(const {x,z,rx,rz} of plan.colliders.land.lakes??[]){
+        for(let u=x-rx-12;u<x+rx+12+CHUNK;u+=CHUNK)
+          for(let v=z-rz-12;v<z+rz+12+CHUNK;v+=CHUNK)groupAt(u,v);
+      }
+      for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
+        areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
+    }
+    zones.show(plan.zones);
+    const start = world?.bout && world.hero ? world.hero.body : plan.spawn;
+    update(start,[],0,0,-1,true);
+  }
+  function update(eye,points,dt,now,ridden,first=false){
+    zones.update(dt,now);
+    const dist=b=>Math.hypot((b.x0+b.x1)*.5-eye.x,(b.z0+b.z1)*.5-eye.z);
+    if(rooms.length>4)rooms.sort((a,b)=>dist(a)-dist(b));
+    const desired=new Map();
+    for(const area of areas)if(distance(eye,area)<REACH)desired.set(area.key,{area,terrain:true});
+    for(const [key,group] of groups)if(distance(eye,group)<REACH)
+      desired.set(key,{area:group,terrain:false,detail:distance(eye,group)<260});
+    for(const [key,item] of resident)if(!desired.has(key)){
+      content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);
+    }
+    const sorted=[...desired].filter(([k,v])=>!resident.has(k)||resident.get(k).detail!==v.detail)
+      .sort((a,b)=>distance(eye,a[1].area)-distance(eye,b[1].area));
+    // First load is complete. Later updates limit new mesh work each frame.
+    for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
+      const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
+      const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover?4:5):makeGroup(item.area,item.detail);
+      if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
+      content.add(mesh);resident.set(key,{mesh,detail:item.detail});
+    }
+  }
+  return {root,show,update,rooms};
+}

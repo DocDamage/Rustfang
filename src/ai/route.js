@@ -1,4 +1,5 @@
 // Finds the way to a goal along the streets and hands out the next point to steer at.
+import { followWide } from './wide-route.js';
 import { STEPS, SIZE, indexOf, lost, middleOf, openNear, spread, straight } from './streets.js';
 
 const AHEAD = 9; // cells looked ahead along the way
@@ -8,6 +9,7 @@ export const createRoute = () => ({ far: new Int16Array(SIZE * SIZE), goal: -2, 
 
 /** Writes the next point toward (x, z) into `route.x, route.z`. */
 export function follow(route, streets, b, x, z, now) {
+  if(streets.wide)return followWide(route,streets,b,x,z,now);
   route.direct = straight(streets, b.x, b.z, x, z);
   if (route.direct) {
     route.x = x;
@@ -62,6 +64,7 @@ function downhill(streets, far, at) {
 /** Forgets the way, after the city has changed. */
 export function forget(route) {
   route.goal = -2;
+  route.path=null;
 }
 
 export { indexOf };

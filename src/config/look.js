@@ -1,4 +1,5 @@
 // The city's paint box and quality steps.
+export const WORLD_REACH = 650;
 export const LOOK = {
   haze: 0xb0a47c,
   fogNear: 90,

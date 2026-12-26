@@ -10,10 +10,11 @@ import { drawPiece } from './draw-piece.js';
 import { dressDeck, makeDeck, surface } from './terrain.js';
 import { createTheatre } from './theatre.js';
 import { createYard } from './yard.js';
+import { createStageSurround } from '../stages/stage-surround.js';
 import { createZoneView } from './zone-view.js';
 import { inked } from '../ink/shared.js';
 
-const keyOf = (piece) => JSON.stringify(piece);
+const keyOf = (part) => JSON.stringify([part.piece, part.style ?? '']);
 
 /** `surround` draws whatever stands round the pieces; for the stunt arena that is the stadium. */
 export function createArenaView(place, skins, world, surround = createYard) {
@@ -28,12 +29,13 @@ export function createArenaView(place, skins, world, surround = createYard) {
   const theatre = createTheatre(world);
   const stadium = surround(atlas);
   const grounds = new Map();
+  const backdrops = new Map();
   let deck;
   root.add(stadium, zones.root, theatre.root);
 
   function make(part) {
     const geometry = drawPiece(part, plan.show);
-    const item = { key: keyOf(part.piece), show: 1, mesh: null, faded: null, themed: !!plan.show };
+    const item = { key: keyOf(part), show: 1, mesh: null, faded: null, themed: !!plan.show };
     if (!geometry) return item;
     const sand = plan.show?.rome && part.piece.k === 'block' && part.piece.y === 7;
     if (sand) {
@@ -61,7 +63,13 @@ export function createArenaView(place, skins, world, surround = createYard) {
     /** Draws a new plan, keeping every piece that is still the same. */
     show(next) {
       plan = next;
-      stadium.visible = !plan.show;
+      stadium.visible = !plan.show && !plan.stage;
+      if (plan.stage && !backdrops.has(plan.stage.id)) {
+        const backdrop = createStageSurround(atlas, plan.stage);
+        backdrops.set(plan.stage.id, backdrop);
+        root.add(backdrop);
+      }
+      for (const [id, backdrop] of backdrops) backdrop.visible = plan.stage?.id === id;
       if (plan.show && !grounds.has(plan.show.rome)) {
         const floor = surface(plan.show.rome);
         grounds.set(plan.show.rome, floor);
@@ -78,7 +86,7 @@ export function createArenaView(place, skins, world, surround = createYard) {
         if (!spare.has(item.key)) spare.set(item.key, []);
         spare.get(item.key).push(item);
       }
-      items = plan.parts.map((part) => spare.get(keyOf(part.piece))?.pop() ?? make(part));
+      items = plan.parts.map((part) => spare.get(keyOf(part))?.pop() ?? make(part));
       for (const left of spare.values()) left.forEach(drop);
       for (const { mesh } of items) {
         if (!mesh) continue;

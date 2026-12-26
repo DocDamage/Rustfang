@@ -40,12 +40,17 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     rules: () => arenas.rules,
     changeRules(dir) {
       arenas.change(rounds.arena, dir);
-      if (!inFight() && !garage.testing) arenas.go(rounds.arena);
+      if (!inFight() && !garage.testing && arenas.current === rounds.arena) arenas.go(rounds.arena);
     },
     arenas: arenas.names,
-    pickArena(name) {
+    // Browsing districts at the booth should not rebuild a whole city on every arrow press.
+    selectArena(name) {
       rounds.arena = name;
       if (!arenas.modes(name).includes(arenas.rules)) arenas.rules = 'Brawl';
+    },
+    browseArena: (direction) => act.selectArena(arenas.beside(rounds.arena, direction)),
+    pickArena(name) {
+      act.selectArena(name);
       if (!inFight() && !garage.testing) arenas.go(name); // the yard stays put until it is left
     },
     nextArena: (direction) => act.pickArena(arenas.beside(rounds.arena, direction)),

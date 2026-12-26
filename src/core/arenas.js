@@ -3,6 +3,8 @@ import { venue, VENUES, GRAND_PRIX } from '../arena/venues.js';
 import { ROME, RACE } from '../config/spectacle.js';
 import { createLayouts, fromText, toText } from '../arena/layouts.js';
 import { arenaPlan, cityPlan } from './places.js';
+import { findStage, stageNames, stagePlan } from '../stages/registry.js';
+import { worldByName, worldNames } from '../stages/world/registry.js';
 
 export function createArenas(match) {
   const city = match.world.place;
@@ -17,12 +19,15 @@ export function createArenas(match) {
       if (!choices.length) return;
       arenas.rules = choices[(choices.indexOf(arenas.rules) + dir + choices.length) % choices.length];
     },
-    names: () => [city.name, ...VENUES, ...layouts.names()],
+    names: () => [...new Set([city.name, ...VENUES, ...worldNames(), ...stageNames(), ...layouts.names()])],
     /** A fresh copy of a place, with nothing broken in it yet. */
     plan(name) {
       if (name === city.name) return cityPlan();
       if (VENUES.includes(name)) return venue(name, arenas.rules);
-      return arenaPlan(layouts.get(name));
+      const world = worldByName(name);
+      if (world) return world();
+      const stage = findStage(name);
+      return stage ? stagePlan(stage) : arenaPlan(layouts.get(name));
     },
     /** Goes to a place by name and puts the player at its start. */
     go(name) {

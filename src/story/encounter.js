@@ -4,9 +4,9 @@ import { rememberPrevious, shapeBody } from '../core/fighter.js';
 import { placeFighter } from '../core/place-fighter.js';
 
 export const SECRET = {
-  'iron-tithe': { armor: 900, thresholds: [1, 0.65, 0.3],
+  'iron-tithe': { arena: 'The Unpaid Vault', armor: 900, thresholds: [1, 0.65, 0.3],
     names: ['Open Account', 'Interest Due', 'Close the Books'] },
-  prismwrit: { armor: 780, thresholds: [1, 0.7, 0.35],
+  prismwrit: { arena: 'The Margin', armor: 780, thresholds: [1, 0.7, 0.35],
     names: ['First Draft', 'Revision', 'Final Copy'] },
 };
 

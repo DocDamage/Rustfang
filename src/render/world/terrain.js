@@ -1,0 +1,80 @@
+import { entryLines } from './unh-drive.js';
+import { unhSportsFinish } from './unh-turf.js';
+import { corridorFinish } from './corridors.js';
+import { fleaFinish } from './flea-ground.js';
+import { edgewoodGround } from './edgewood-ground.js';
+import { woosterFinish } from './wooster-ground.js';
+import { yorkFinish } from './york-ground.js';
+import { chapelParkFinish } from './chapel-park.js';
+import { fairFinish } from './fair-surface.js';
+import { elmWater } from './elm-water.js';
+import { riverParkFinish } from './river-park.js';
+import { shadeGround } from './ground-shade.js';
+import { greenFinish } from './green.js';
+import { BufferGeometry, Color, DataTexture, Float32BufferAttribute, LinearFilter, RGBAFormat, SRGBColorSpace,
+  Mesh, MeshLambertMaterial } from 'three';
+import { inked } from '../ink/shared.js';
+import { timberColor } from './timber-view.js';
+import { paintSurface } from './surface.js';
+
+const CT_COLORS=[0x74856c,0x8e9b71,0x827d72,0x68666a,0x988d76,0x8d877b,
+  0x595961,0x55545b,0xa4a096,0x458a98,0x68636b];
+const water=new Color(0x466f80);
+const sand=new Color(0xc2ae88);
+function tileTexture(info){
+  const {meta,bytes}=info,rgba=new Uint8Array(bytes.length*4);
+  for(let i=0;i<bytes.length;i++){
+    const c=CT_COLORS[bytes[i]]??CT_COLORS[0];
+    const grain=((Math.imul(i+131,1103515245)>>>25)&7)-3;
+    rgba.set([Math.max(0,Math.min(255,(c>>16)+grain)),Math.max(0,Math.min(255,((c>>8)&255)+grain)),
+      Math.max(0,Math.min(255,(c&255)+grain)),255],i*4);
+  }
+  const map=new DataTexture(rgba,meta.width,meta.height,RGBAFormat);
+  map.colorSpace=SRGBColorSpace;map.magFilter=LinearFilter;map.minFilter=LinearFilter;map.needsUpdate=true;
+  return map;
+}
+export function terrainTile(plan,area,step=4){
+  const {x,z,w,l}=area,land=plan.colliders.land,geo=new BufferGeometry();
+  const cols=Math.ceil(w/step)+1,rows=Math.ceil(l/step)+1,vertices=[],colors=[],uv=[],indices=[],waterMask=[];
+  const info=area.cover,map=info?tileTexture(info):null;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const u=c/(cols-1),v=r/(rows-1),px=x+w*u,pz=z+l*v;
+    const floor=land.visualHeightAt?.(px,pz)??land.heightAt(px,pz),wet=land.waterAt?.(px,pz)??-Infinity;
+    const y=Math.max(floor,wet),color=info?new Color(0xffffff):sand.clone();
+    waterMask.push(floor<wet?1:0);
+    if(floor<wet)color.copy(water);
+    else if(!info){
+      if(plan.stage.theme==='timber')color.setHex(timberColor(px,pz,y));
+      color.multiplyScalar(.94+.12*Math.sin(px*.023)*Math.cos(pz*.031));
+    }
+    vertices.push(px,y,pz);colors.push(color.r,color.g,color.b);uv.push(u,v);
+  }
+  for(let r=0;r<rows-1;r++)for(let c=0;c<cols-1;c++){
+    const i=r*cols+c,j=i+cols;indices.push(i,j,i+1,i+1,j,j+1);
+  }
+  geo.setAttribute('position',new Float32BufferAttribute(vertices,3));
+  geo.setAttribute('color',new Float32BufferAttribute(colors,3));
+  geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  const material=new MeshLambertMaterial({vertexColors:true,map});
+  if(!info){
+    geo.setAttribute('wet',new Float32BufferAttribute(waterMask,1));
+    paintSurface(material,area,plan);
+  }
+  if(info)corridorFinish(material,area,plan.corridors,plan.university);
+  if(plan.university)entryLines(material,area);
+  if(info)greenFinish(material,area,plan.green);
+  if(info)fairFinish(material,area,plan.fairHaven);
+  if(info)yorkFinish(material,area,plan.yorkWays);
+  if(info)woosterFinish(material,area,plan.wooster);
+  if(info)riverParkFinish(material,area,plan.riverPark);
+  if(info)chapelParkFinish(material,area,plan.chapelPark);
+  if(info&&typeof document!=='undefined')unhSportsFinish(material,area,plan.unhSports);
+  if(info)fleaFinish(material,area,plan.flea);
+  if(info)edgewoodGround(material,area,plan.edgewood);
+  if(info)elmWater(material,geo,waterMask);
+  shadeGround(material,plan,area);
+  inked(material);
+  const mesh=new Mesh(geo,material);mesh.receiveShadow=true;
+  return mesh;
+}

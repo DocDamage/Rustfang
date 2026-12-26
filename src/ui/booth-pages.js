@@ -15,14 +15,27 @@ export function boothPages(act, nav, level, back) {
     } };
   const bots = { label: 'Rivals', value: () => String(rounds.bots),
     adjust(dir) { rounds.bots = 1 + (rounds.bots - 1 + dir + 5) % 5; } };
+  const arena = { label: 'Arena', value: act.arenaName, press: () => nav.open('destinations'),
+    note: 'Choose from the full list or use left and right to switch arenas.',
+    adjust(dir) {
+      act.browseArena(dir);
+      nav.redraw();
+    } };
+  function destinations() {
+    const rows = act.arenas().map(name => ({
+      label: name, value: () => rounds.arena === name ? 'Selected' : '',
+      press() {
+        act.selectArena(name);
+        nav.back();
+      },
+    }));
+    return { title: 'ARENAS', rows: [...rows, back] };
+  }
   function setup() {
     const rows = [{ label: rounds.endless ? 'Survive' : 'Fight!', press: act.fight, value: act.fighterName },
       build, level, bots];
     if (!rounds.endless) {
-      rows.push({ label: 'Arena', value: act.arenaName, adjust(dir) {
-        act.nextArena(dir);
-        nav.redraw();
-      } });
+      rows.push(arena);
       if (act.modes().length) rows.push({ label: 'Rules', value: act.rules, adjust: act.changeRules });
       rows.push({ label: 'Forms', value: () => FORM_RULES[chooseRule(act.rules(), rounds.rule)],
         note: 'Lock both sides to one form. Race events also offer driving without combat.',
@@ -102,9 +115,9 @@ export function boothPages(act, nav, level, back) {
     return { title: 'STORY', rows: [...rows, back] };
   }
 
-  return { setup, album, story, ...careerPages(act, nav, back),
+  return { setup, destinations, album, story, ...careerPages(act, nav, back),
     training: () => ({ title: 'PRACTICE', rows: [
-      { label: 'City trials', value: act.fighterName, press: () => act.train(false) }, build,
+      { label: 'Start practice', value: act.fighterName, press: act.practise }, arena, build,
       { label: 'Play the two-minute intro', press: () => act.train(true) },
       { label: 'Build an arena', press: act.build }, back] }),
     credits: () => ({ title: 'CREDITS', table: fill(make('div', 'credits'),

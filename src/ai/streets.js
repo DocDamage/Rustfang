@@ -2,6 +2,7 @@
 import { queryArea } from '../physics/colliders.js';
 import { floorOf } from '../physics/land.js';
 import { groundAt } from '../physics/queries.js';
+import { wideOpen, wideStraight, wideStreets } from './wide-route.js';
 
 const CELL = 3;
 const HALF = 51;
@@ -22,12 +23,14 @@ export const indexOf = (x, z, cell = CELL) => cellAt(z, cell) * SIZE + cellAt(x,
 
 /** `shut[i]` is 1 where something stands in the way of a car at street level. */
 export function createStreets(world) {
+  if(world.colliders.bounds)return wideStreets(world.colliders);
   const streets = { shut: new Uint8Array(SIZE * SIZE), queue: new Int32Array(SIZE * SIZE) };
   mapStreets(streets, world);
   return streets;
 }
 
 export function mapStreets(streets, world) {
+  if(streets.wide){streets.cache.clear();return;}
   const set = world.colliders;
   const cell = streets.cell = Math.max(CELL, Math.ceil(set.limit / (HALF - 1)));
   const pad = cell / 2 + 0.7;
@@ -107,6 +110,7 @@ export function spread(streets, goal, far) {
 
 /** True when a straight drive between two points crosses only open cells. */
 export function straight(streets, x0, z0, x1, z1) {
+  if(streets.wide)return wideStraight(streets,x0,z0,x1,z1);
   const gap = Math.hypot(x1 - x0, z1 - z0);
   const steps = Math.ceil(gap / (streets.cell * 0.5));
   for (let i = 1; i <= steps; i++) {
@@ -116,6 +120,7 @@ export function straight(streets, x0, z0, x1, z1) {
   return true;
 }
 
-export const isOpen = (streets, x, z) => !streets.shut[indexOf(x, z, streets.cell)];
+export const isOpen = (streets, x, z) => streets.wide
+  ? wideOpen(streets, x, z) : !streets.shut[indexOf(x, z, streets.cell)];
 export const lost = (steps) => steps === NONE;
 export { STEPS };

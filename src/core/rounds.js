@@ -29,7 +29,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
       if (eligible().includes(last.fighter)) rounds.fighter = last.fighter;
       if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
       rounds.sinking = last.sinking !== false;
-      arenas.go(rounds.arena);
+      if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
       match.choose(rounds.fighter);
     },
     /** Set while a match is waiting for the other machines to be put together. */

@@ -22,6 +22,7 @@ export function createStage(canvas, options = {}) {
   scene.fog = new Fog(LOOK.haze, LOOK.fogNear, LOOK.fogFar);
   const camera = new PerspectiveCamera(68, 1, 0.3, 700);
   const sky = createSky();
+  scene.userData.stageSky = sky;
   const fill = new HemisphereLight(LOOK.skyLight, LOOK.groundLight, LOOK.fillPower);
   const sun = new DirectionalLight(LOOK.sun, LOOK.sunPower);
   sun.castShadow = true;

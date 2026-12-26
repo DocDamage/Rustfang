@@ -40,7 +40,7 @@ function nearestOf(blocks, x, z, out) {
 /** Null anywhere but in a city match. */
 export function createSinking(world) {
   const { land } = world.colliders;
-  if (!land || !world.bout || world.place.sinkOff) return null;
+  if (!land || land.heightAt || !world.bout || world.place.sinkOff) return null;
   const order = drawOrder(world.rng);
   const blocks = Array.from({ length: BLOCKS }, (_, i) => ({
     i, ...middleOf(i), name: world.place.plan.blocks[i].name, state: 'up', // up, warned, falling, gone

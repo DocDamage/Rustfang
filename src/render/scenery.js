@@ -10,6 +10,8 @@ import { createLotView } from './lot/lot-view.js';
 import { createPerchView } from './perch-view.js';
 import { createSkyline } from './skyline.js';
 import { createWeather } from './weather.js';
+import { createWorldView } from './world/world-view.js';
+import { setWorldSky } from './world/horizon.js';
 
 function createCity(place, skins, world) {
   const atlas = createCityAtlas();
@@ -25,7 +27,7 @@ function createCity(place, skins, world) {
 }
 
 const NO_ROOMS = [];
-const KINDS = { city: createCity, arena: createArenaView, lot: createLotView };
+const KINDS = { city: createCity, arena: createArenaView, lot: createLotView, world:createWorldView };
 
 /**
  * `onFurniture` is called with the furniture of each place that has rooms, so effects can listen, and `viewOf` finds a
@@ -49,6 +51,7 @@ export function createScenery(scene, world, skins, onFurniture, viewOf) {
     /** Draws the world's current place, reusing whatever is already built. */
     show() {
       const { place } = world;
+      setWorldSky(scene,place.kind==='world'?place.stage.theme:undefined);
       if (!views.has(place.kind)) views.set(place.kind, KINDS[place.kind](place, skins, world));
       const next = views.get(place.kind);
       if (next.furniture) onFurniture(next.furniture);

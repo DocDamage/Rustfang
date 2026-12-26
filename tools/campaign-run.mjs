@@ -4,8 +4,7 @@ import { createWorld, addFighter, stepWorld } from '../src/core/sim.js';
 import { startBout } from '../src/core/line-up.js';
 import { ACT, createCommand } from '../src/core/input/actions.js';
 import { createCrew } from '../src/ai/crew.js';
-import { cityPlan, arenaPlan } from '../src/core/places.js';
-import { EMPTY_YARD } from '../src/arena/plaza.js';
+import { createArenas } from '../src/core/arenas.js';
 import { TILL, pattern } from '../src/story/till.js';
 import { SECRET, faceBoss } from '../src/story/encounter.js';
 import { habits, itinerary } from '../src/story/progress.js';
@@ -22,6 +21,7 @@ export function clearRoute(id, side = '', limit = 12) {
   const seen = new Set();
   let memory = habits();
   const world = createWorld();
+  const arenas = createArenas({ world });
   const hero = addFighter(world, id);
   // The reward booth can fight in a regular bout but cannot enter Story.
   const reward = id === 'till';
@@ -61,7 +61,7 @@ export function clearRoute(id, side = '', limit = 12) {
   function play(name, index, retry) {
     attempts++;
     const boss = !!side || name === 'till';
-    const place = boss ? arenaPlan(EMPTY_YARD) : cityPlan();
+    const place = arenas.plan(boss ? SECRET[name]?.arena ?? 'Empty yard' : arenas.current);
     place.sinkOff = true;
     if (!boss) place.plan = { ...place.plan, starts: [[0, -20, 0], [0, 20, Math.PI]] };
     startBout(world, place, [name], 0, () => boss ? undefined : randomParts(world.rng),

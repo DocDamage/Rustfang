@@ -102,7 +102,7 @@ export function createStory(game, uiRoot, act, profile, locker, setPhase) {
       if (story.boss) mount(story, await load[story.rival]());
       await match.choose(id);
       match.wear(id, { ...profile.equip(id, locker.build(id)), parts });
-      const name = story.boss ? 'Empty yard' : act.rounds.city;
+      const name = story.boss ? SECRET[story.rival]?.arena ?? 'Empty yard' : act.rounds.city;
       const place = game.arenas.plan(name);
       place.sinkOff = true;
       if (!story.boss) place.plan = { ...place.plan, starts: [[0, -20, 0], [0, 20, Math.PI]] };

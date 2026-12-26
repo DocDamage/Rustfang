@@ -1,7 +1,9 @@
 // Ground height, wall probes and ray casts against the static world.
 import { acrossOf, alongOf, covers, queryArea, surfaceY } from './colliders.js';
 import { CITY } from '../config/city.js';
-import { floorOf } from './land.js';
+import { floorOf, waterAt } from './land.js';
+import { prismRay } from './prisms.js';
+import { roofSlope } from './roof-profile.js';
 
 const near = [];
 
@@ -11,8 +13,8 @@ const near = [];
  */
 export function groundAt(set, x, z, y, step, foot, out) {
   out.y = floorOf(set.land, x, z);
-  out.slopeX = 0;
-  out.slopeZ = 0;
+  out.slopeX = set.land?.heightAt ? (floorOf(set.land,x+.25,z)-floorOf(set.land,x-.25,z))*2 : 0;
+  out.slopeZ = set.land?.heightAt ? (floorOf(set.land,x,z+.25)-floorOf(set.land,x,z-.25))*2 : 0;
   const n = queryArea(set, x - foot, z - foot, x + foot, z + foot, near);
   for (let i = 0; i < n; i++) {
     const s = near[i];
@@ -21,14 +23,21 @@ export function groundAt(set, x, z, y, step, foot, out) {
     out.y = h;
     out.slopeX = s.slopeX;
     out.slopeZ = s.slopeZ;
+    if(s.roofProfile)[out.slopeX,out.slopeZ]=roofSlope(s.roofProfile,x,z);
   }
   return out;
+}
+
+/** District starts and pickups can sit on the street under an overpass or hospital walkway. */
+export function spawnHeight(set, x, z) {
+  const ceiling = set.land?.heightAt ? set.land.heightAt(x, z) + 1 : 200;
+  return groundAt(set, x, z, ceiling, 0, 0.5, {}).y;
 }
 
 /** The same, but water holds up whatever comes down on it. `draft` is how deep that floats. */
 export function footingAt(set, x, z, y, step, foot, draft, out) {
   groundAt(set, x, z, y, step, foot, out);
-  const top = CITY.water - draft;
+  const top = waterAt(set.land,x,z)-draft;
   out.wet = Boolean(set.land) && out.y < top;
   if (out.wet) Object.assign(out, { y: top, slopeX: 0, slopeZ: 0 });
   return out;
@@ -74,6 +83,7 @@ const flat = { minX: 0, minY: 0, minZ: 0, maxX: 0, maxY: 0, maxZ: 0 };
 
 /** Entry time of a segment into a turned block or wedge, or 2 when it misses. */
 function segmentShape(s, ax, ay, az, bx, by, bz) {
+  if(s.rings)return prismRay(s,ax,ay,az,bx,by,bz);
   const x = acrossOf(s, ax, az);
   const z = alongOf(s, ax, az);
   const dx = acrossOf(s, bx, bz) - x;
@@ -88,7 +98,7 @@ function segmentShape(s, ax, ay, az, bx, by, bz) {
   const t = segmentBox(flat, x, ay, z, dx, dy, dz, 0);
   if (t > 1 || !s.rise) return t;
   // Above a wedge's slope there is only air: wait for the line to pass below it.
-  const over = ay + dy * t - (s.minY + (z + dz * t + s.hz) * s.rise);
+  const over = ay + dy * t - ((s.deckY ?? s.minY) + (z + dz * t + s.hz) * s.rise);
   if (over <= 0) return t;
   const sink = dz * s.rise - dy;
   if (sink <= 0) return 2;

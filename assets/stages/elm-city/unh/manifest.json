@@ -1,0 +1,90 @@
+{
+  "boundsEN": [
+    285200,
+    201700,
+    286800,
+    204700
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "unh/buildings.json.gz",
+    "sha256": "7b1bc3f49a6dc486b0a58a688744a6ee11aef23ae107a82933703018c5c636de"
+  },
+  "ground": {
+    "file": "unh/ground.json.gz",
+    "sha256": "1fc552b8526e53f3dbfe31fcae10288c497236eb39d65d904624113241a06837"
+  },
+  "network": {
+    "file": "unh/ways.json.gz",
+    "sha256": "f142dc87097aed4c4b189b51affee88bd769bc6f7211d5c7a914ab241c74dc70"
+  },
+  "photos": [
+    {
+      "x": -3,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "file": "unh/u0-0.webp",
+      "sha256": "123a6141aa8452d13991ba8fcae37cb5b46361853d439895497dfad9bddd455a"
+    },
+    {
+      "x": -3,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "file": "unh/u0-1.webp",
+      "sha256": "5833d9452af197ca6e763707f97d498c1903cddbd4e61234368d0e950e0b3c9c"
+    },
+    {
+      "x": -3,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "file": "unh/u0-2.webp",
+      "sha256": "c72af5f0c29f78791ddfd9ec5713e07c1f30e3a824ef11af6e8b7e3ccb5f8134"
+    },
+    {
+      "x": -3,
+      "z": 7,
+      "width": 800,
+      "height": 800,
+      "file": "unh/u0-3.webp",
+      "sha256": "9f5769e927bc178d182f462e7a5506746cccb934e85068d4f64d606daa3087e5"
+    },
+    {
+      "x": -2,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "file": "unh/u1-0.webp",
+      "sha256": "f9c0ba72842c3e93d78193296c0f936ec9a5167a688daba7b4364e9387e62dea"
+    },
+    {
+      "x": -2,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "file": "unh/u1-1.webp",
+      "sha256": "2cd894484679e98381c06ec9b4aaa9de2878cbefc1a1cf0de3c8e1affa702f66"
+    },
+    {
+      "x": -2,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "file": "unh/u1-2.webp",
+      "sha256": "c54ae44fc1a4af1bdebfe7c6a6418776a5290f33d4e9a07ff8e7f15585b39d45"
+    },
+    {
+      "x": -2,
+      "z": 7,
+      "width": 800,
+      "height": 800,
+      "file": "unh/u1-3.webp",
+      "sha256": "f29cef5709c18142de2cc4139e47c1a2a3d853e35f56417be480fd2108fd30d0"
+    }
+  ],
+  "buildings": 2364,
+  "profiles": 1096,
+  "crowns": 7195
+}
