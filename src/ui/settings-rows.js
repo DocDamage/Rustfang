@@ -1,6 +1,7 @@
 // The rows of the settings and button layout pages.
 import { ACTION_LABELS } from '../core/input/actions.js';
-import { rebindPad } from '../core/input/bindings.js';
+import { PRESETS, presetBindings, rebindPad } from '../core/input/bindings.js';
+import { CONTEXT_LABELS, rebindContext } from '../core/input/context-bindings.js';
 import { layoutButton, padButtonFor } from '../core/input/map-pad.js';
 import { PAD_TYPES, padButtonName, padButtonTint } from '../core/input/pad-type.js';
 import { GORE_CHOICES, resetOptions, saveOptions } from '../core/input/options.js';
@@ -13,9 +14,10 @@ const GORE_NAMES = { full: 'Full', reduced: 'Reduced', confetti: 'Confetti' };
 
 // The actions that do something in this stage.
 const LAYOUT = [
-  ['both', 'BOTH FORMS', ['transform', 'jump', 'shield', 'horn', 'taunt', 'board', 'pause']],
-  ['car', 'CAR', ['throttle', 'brake', 'boost', 'lookBack']],
-  ['robot', 'ROBOT', ['light', 'heavy', 'dash', 'aim', 'turnAround']],
+  ['both', 'BOTH FORMS', ['transform', 'jump', 'shield', 'horn', 'taunt', 'board', 'pause',
+    'super', 'weaponPrev', 'weaponNext']],
+  ['car', 'CAR', ['throttle', 'brake', 'boost', 'lookBack', 'gun', 'fire']],
+  ['robot', 'ROBOT', ['light', 'heavy', 'dash', 'aim', 'turnAround', 'gun']],
 ];
 
 export function settingsRows(options, changed) {
@@ -54,13 +56,22 @@ export function settingsRows(options, changed) {
     choice('icons', 'Button icons', ICON_CHOICES, ICON_NAMES, 'Automatic matches the controller in your hands.'),
     toggle('stickSwap', 'Sticks', 'Swapped', 'Standard', 'Trades the left and right sticks.'),
     toggle('southpaw', 'Shoulders', 'Southpaw', 'Standard', 'Trades the left and right bumpers and triggers.'),
+    toggle('invertX', 'Look left and right', 'Inverted', 'Standard'),
+    toggle('menuNintendo', 'Nintendo menus', 'A confirms', 'Bottom confirms'),
     toggle('invertY', 'Look up and down', 'Inverted', 'Standard'),
     slider('carSensitivity', 'Car look speed'),
     slider('robotSensitivity', 'Robot look speed'),
     toggle('boostToggle', 'Boost', 'Press to toggle', 'Hold'),
     toggle('aimToggle', 'Aim', 'Press to toggle', 'Hold'),
     toggle('aimAssist', 'Aim assist', 'On', 'Off', 'Soft lock and a slower look over targets.'),
+    toggle('lockOn', 'Soft target lock', 'On', 'Off'),
+    slider('aimStrength', 'Aim friction strength', 0, 1),
+    slider('aimSensitivity', 'Aiming sensitivity', 0.2, 2),
+    toggle('cameraRecenter', 'Automatic camera recenter', 'On', 'Off'),
+    toggle('weaponWheel', 'Hold next weapon for wheel', 'On', 'Off'),
     toggle('rumble', 'Rumble', 'On', 'Off'),
+    slider('rumbleIntensity', 'Rumble intensity', 0, 1),
+    toggle('triggerRumble', 'Trigger vibration', 'On', 'Off'),
     {
       label: 'Restore defaults',
       note: 'Puts every setting and button back.',
@@ -75,7 +86,18 @@ export function settingsRows(options, changed) {
 /** `capture(done)` waits for the next controller button and passes it to `done`. */
 export function layoutRows(input, capture, changed) {
   const { options } = input;
-  const rows = [];
+  let preset = -1;
+  const rows = [{
+    label: 'Apply gameplay preset',
+    value: () => preset < 0 ? 'Custom / current' : PRESETS[preset],
+    adjust(by) {
+      preset = (preset + by + PRESETS.length) % PRESETS.length;
+      options.pad = presetBindings(PRESETS[preset]);
+      saveOptions(options);
+      changed();
+    },
+    note: 'Left/right replaces gameplay bindings with a preset. Garage and editor bindings are kept.',
+  }];
   for (const [group, heading, actions] of LAYOUT) {
     rows.push({ heading });
     for (const action of actions) {
@@ -89,12 +111,27 @@ export function layoutRows(input, capture, changed) {
           return node;
         },
         press: () => capture((button) => {
+          if (button < 0) return;
+          preset = -1;
           rebindPad(options.pad, group, action, layoutButton(options, button));
           saveOptions(options);
           changed();
         }, ACTION_LABELS[action]),
       });
     }
+  }
+  for (const [group, layout] of Object.entries(options.contexts)) {
+    rows.push({ heading: group.toUpperCase() });
+    for (const action of Object.keys(layout)) rows.push({
+      label: CONTEXT_LABELS[action],
+      value: () => padButtonName(input.padType, layout[action]),
+      note: 'Navigation buttons and editor zoom triggers remain reserved.',
+      press: () => capture((button) => {
+        if (!rebindContext(options.contexts, group, action, button)) return;
+        saveOptions(options);
+        changed();
+      }, CONTEXT_LABELS[action]),
+    });
   }
   return rows;
 }

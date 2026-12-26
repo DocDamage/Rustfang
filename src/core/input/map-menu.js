@@ -28,7 +28,7 @@ function heldDirection(pad, keys, arrowsOnly) {
   return y > 0 ? 'up' : 'down';
 }
 
-export function mapMenu(menu, pad, keys, dt) {
+export function mapMenu(menu, pad, keys, dt, options = {}) {
   menu.up = false;
   menu.down = false;
   menu.left = false;
@@ -41,7 +41,9 @@ export function mapMenu(menu, pad, keys, dt) {
     menu.wait = direction === menu.held ? NEXT_REPEAT : FIRST_REPEAT;
   }
   menu.held = direction;
-  menu.confirm = (fresh & (1 << PAD.A)) !== 0 || keys.pressed.has('Enter') || keys.pressed.has('Space');
-  menu.back = (fresh & (1 << PAD.B)) !== 0 || keys.pressed.has('Escape') || keys.pressed.has('Backspace');
+  const confirm = options.menuNintendo && pad.type === 'nintendo' ? PAD.B : PAD.A;
+  const back = confirm === PAD.A ? PAD.B : PAD.A;
+  menu.confirm = (fresh & (1 << confirm)) !== 0 || keys.pressed.has('Enter') || keys.pressed.has('Space');
+  menu.back = (fresh & (1 << back)) !== 0 || keys.pressed.has('Escape') || keys.pressed.has('Backspace');
   menu.button = fresh ? 31 - Math.clz32(fresh & -fresh) : -1;
 }

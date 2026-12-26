@@ -1,5 +1,6 @@
 // The garage on screen: the list of slots and paint on the left, what it adds up to on the right, and whatever Mister
 // Till has to say about it.
+import { CONTEXT_BINDINGS } from '../../core/input/context-bindings.js';
 import { PAD } from '../../core/input/bindings.js';
 import { padButtonName, padButtonTint } from '../../core/input/pad-type.js';
 import { PARTS, SLOT_NAMES, SLOTS } from '../../config/parts.js';
@@ -63,9 +64,11 @@ export function createGarageScreen(input, bench) {
   ];
 
   function drawHints() {
-    device = input.device + input.padType;
+    device = input.device + input.padType + JSON.stringify(input.options.contexts?.garage);
     const pad = input.device === 'pad';
     hints.replaceChildren(...KEYS.map(([what, button, , key]) => {
+      button = input.options.contexts?.garage?.[what] ?? button;
+      if (what === 'leave' && input.options.menuNintendo && input.pad.type === 'nintendo') button = PAD.A;
       const icon = make('span', `icon ${pad ? 'icon-round' : 'icon-wide'}`, pad ? padButtonName(input.padType, button)
         : key);
       if (pad) icon.style.setProperty('--tint', padButtonTint(input.padType, button));
@@ -116,11 +119,13 @@ export function createGarageScreen(input, bench) {
     },
     close: () => setOpen(false),
     update() {
-      if (device !== input.device + input.padType) drawHints();
+      if (device !== input.device + input.padType + JSON.stringify(input.options.contexts?.garage)) drawHints();
       setSaying(bench.till.text);
       setTalking(bench.till.text !== '');
       for (const [what, button, key] of KEYS) {
-        const pressed = input.menu.button === button || input.keys.fresh.has(key);
+        const binding = input.options.contexts?.garage?.[what] ?? CONTEXT_BINDINGS.garage[what] ?? button;
+        const pressed = what === 'leave' ? input.menu.back
+          : input.menu.button === binding || input.keys.fresh.has(key);
         if (!pressed) continue;
         bench[what]();
         if (what === 'flip' || what === 'hideous') refresh();

@@ -41,7 +41,7 @@ export function mapPad(pad, options, form, chord, out) {
   } else {
     mapRobotChords(out);
   }
-  mapStickClicks(pad, options, chord, out);
+  mapStickClicks(pad, options, form, chord, out);
   if (form !== 'car') mapTurn(pad, options, chord, out);
 }
 
@@ -65,7 +65,6 @@ function mapRobotChords(out) {
 /** L3 turns a robot around on release, so that L3 + R3 never faces it the wrong way first. */
 function mapTurn(pad, options, chord, out) {
   const bit = 1 << options.pad.robot.turnAround;
-  if (bit !== 1 << options.pad.car.lookBack) return; // moved to a button of its own
   out.pressed &= ~ACT.turnAround;
   if (pad.buttons & bit) chord.turn ||= (pad.previous & bit) === 0;
   else {
@@ -73,13 +72,13 @@ function mapTurn(pad, options, chord, out) {
     chord.turn = false;
     chord.spent = false;
   }
-  if (chord.ultimate) chord.spent = true;
+  if (chord.ultimate && pad.buttons & bit) chord.spent = true;
 }
 
 /** R3 fires the super on release; L3 + R3 is the ultimate and cancels it. */
-function mapStickClicks(pad, options, chord, out) {
+function mapStickClicks(pad, options, form, chord, out) {
   const superBit = 1 << options.pad.both.super;
-  const partnerBit = 1 << options.pad.car.lookBack;
+  const partnerBit = 1 << (options.pad[form]?.turnAround ?? options.pad.car.lookBack);
   const down = (pad.buttons & superBit) !== 0;
   const partner = (pad.buttons & partnerBit) !== 0;
   if (down && partner && !chord.ultimate) {

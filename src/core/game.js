@@ -160,7 +160,7 @@ export function createGame(canvas, uiRoot) {
       act.nextFighter(left ? -1 : 1);
     } else if (up || down) {
       rounds.nextMode(up ? -1 : 1);
-    } else if (input.anyPress && !held) {
+    } else if (input.menu.confirm && !held) {
       begin(rounds.mode);
       return;
     }
@@ -178,7 +178,7 @@ export function createGame(canvas, uiRoot) {
   function before(dt) {
     const { player } = match;
     input.eager = player.tie.kind === 'clash' || player.tie.kind === 'plunge';
-    if (input.poll(player.form, dt)) ui.deviceChanged();
+    if (input.poll(player.form, dt, game.phase)) ui.deviceChanged();
     const wantsPause = (input.latched & ACT.pause) !== 0;
     const lost = input.pad.takeLost();
     if (game.phase === 'title') atTitle();
@@ -225,7 +225,7 @@ export function createGame(canvas, uiRoot) {
 
   function start() {
     addEventListener('blur', () => {
-      if (game.phase === 'playing') pause('');
+      if (game.phase === 'playing' || game.phase === 'building') pause('');
     });
     addEventListener('pagehide', () => shop.keep());
     canvas.addEventListener('mousedown', () => {

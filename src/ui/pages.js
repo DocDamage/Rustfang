@@ -1,6 +1,7 @@
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
 import { placeIn } from '../core/bout.js';
+import { controllerRows } from './controller-rows.js';
 import { layoutRows, settingsRows } from './settings-rows.js';
 import { PARTS } from '../config/parts.js';
 import { fill, make } from './dom.js';
@@ -14,7 +15,8 @@ const kept = (spoils = []) => (spoils.length
 export function createPages(input, act, nav) {
   const back = { label: 'Back', press: nav.back };
   const page = (label, name, note) => ({ label, note, press: () => nav.open(name) });
-  const settings = [page('Settings', 'settings'), page('Controller buttons', 'layout')];
+  const settings = [page('Settings', 'settings'), page('Controller buttons', 'layout'),
+    page('Controller calibration', 'controller')];
 
   const fighter = { label: 'Fighter', note: act.fighterNote, value: act.fighterName, adjust: act.nextFighter };
   const { rounds } = act;
@@ -82,6 +84,7 @@ export function createPages(input, act, nav) {
         table: fill(make('div'), drawStandings(act.world), ...kept(bout.spoils)) };
     },
     settings: () => ({ title: 'SETTINGS', rows: [...settingsRows(input.options, nav.changed), back] }),
+    controller: () => ({ title: 'CONTROLLER CALIBRATION', rows: [...controllerRows(input, nav.changed), back] }),
     layout: () => ({ title: 'CONTROLLER BUTTONS', rows: [...layoutRows(input, nav.capture, nav.changed), back] }),
     arenas: () => ({ title: 'ARENAS',
       rows: [...act.arenas().map((name) => ({ label: name, press: () => act.goTo(name) })), back] }),
@@ -108,3 +111,4 @@ export function createPages(input, act, nav) {
       back] }),
   };
 }
+

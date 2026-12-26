@@ -4,25 +4,28 @@ import { createKeyboardMouse } from './keyboard-mouse.js';
 import { mapKeys } from './map-keys.js';
 import { createMenuInput, mapMenu } from './map-menu.js';
 import { mapPad } from './map-pad.js';
+import { cancelWeaponWheel, createWeaponWheel, updateWeaponWheel } from './weapon-wheel.js';
 import { createPadReader } from './pad.js';
 
 export function createInput(canvas, options) {
   const pad = createPadReader();
   const keys = createKeyboardMouse(canvas);
   const chord = { ultimate: false };
+  let lastForm = '';
+  let padRecent = 0;
   const strike = { time: 0, open: false, eager: false };
   const frame = createCommand();
   const toggles = { boost: false, aim: false };
   const input = {
     pad, keys, options, command: createCommand(), device: 'pad', padType: 'xbox',
     look: { x: 0, y: 0, mouseX: 0, mouseY: 0 }, latched: 0, lastHeld: 0, anyPress: false,
-    menu: createMenuInput(),
+    menu: createMenuInput(), wheel: createWeaponWheel(),
     eager: false, // while set, the keyboard's light and heavy key is heavy at once, for moments that ask for timing
   };
 
   function pickDevice() {
     const before = input.device;
-    if (keys.active) input.device = 'keys';
+    if (keys.active && (keys.pressed.size || padRecent <= 0)) input.device = 'keys';
     else if (pad.connected && pad.rawActive) input.device = 'pad';
     if (pad.connected) input.padType = options.icons === 'auto' ? pad.type : options.icons;
     else if (options.icons !== 'auto') input.padType = options.icons;
@@ -40,23 +43,39 @@ export function createInput(canvas, options) {
   }
 
   /** Reads devices once per rendered frame. Presses are latched until a tick uses them. */
-  input.poll = (form, dt) => {
-    pad.poll(options.stickSwap);
+  input.poll = (form, dt, phase = 'playing') => {
+    const focused = globalThis.document?.visibilityState !== 'hidden'
+      && (typeof globalThis.document?.hasFocus !== 'function' || document.hasFocus());
+    pad.poll(options, focused);
+    if (options.globalPad) {
+      options.activeCalibration = pad.connected ? pad.calibration : null;
+      options.pad = options.activeCalibration?.layout ?? options.globalPad;
+    }
+    if (pad.changed || !focused || lastForm && lastForm !== form) {
+      pad.suppress();
+      input.flush();
+    }
+    lastForm = form;
     clearCommand(frame);
-    if (pad.connected) {
+    if (pad.connected && pad.mapped && focused) {
       mapPad(pad, options, form, chord, frame);
       frame.moveX = pad.left.x;
       frame.moveY = pad.left.y;
     }
+    updateWeaponWheel(input.wheel, frame, pad.right, dt,
+      phase === 'playing' && options.weaponWheel !== false && pad.connected && focused && !pad.changed);
     strike.eager = input.eager;
-    mapKeys(keys, form, strike, dt, frame);
+    if (focused) mapKeys(keys, form, strike, dt, frame);
     applyToggles();
-    input.look.x = pad.right.x;
-    input.look.y = pad.right.y;
-    input.look.mouseX += keys.mouseX;
-    input.look.mouseY += keys.mouseY;
+    input.look.x = (input.wheel.open ? 0 : pad.right.x) * (options.invertX ? -1 : 1);
+    input.look.y = input.wheel.open ? 0 : pad.right.y;
+    input.look.mouseX += focused ? keys.mouseX : 0;
+    input.look.mouseY += focused ? keys.mouseY : 0;
     input.anyPress = (pad.buttons & ~pad.previous) !== 0 || keys.pressed.size > 0;
-    mapMenu(input.menu, pad, keys, dt);
+    if (focused) mapMenu(input.menu, pad, keys, dt, options);
+    else Object.assign(input.menu, { up: false, down: false, left: false, right: false,
+      confirm: false, back: false, button: -1, held: '' });
+    padRecent = pad.rawActive ? 1.5 : Math.max(0, padRecent - dt);
     const switched = pickDevice();
     input.latched |= frame.pressed;
     const cmd = input.command;
@@ -66,7 +85,7 @@ export function createInput(canvas, options) {
     cmd.brake = frame.brake;
     cmd.held = frame.held;
     keys.endFrame();
-    return switched;
+    return switched || pad.changed;
   };
 
   /** Hands latched presses to one tick, so a quick tap is never lost or doubled. */
@@ -86,6 +105,10 @@ export function createInput(canvas, options) {
     toggles.boost = false;
     toggles.aim = false;
     strike.open = false;
+    chord.ultimate = chord.turn = chord.spent = false;
+    input.look.mouseX = input.look.mouseY = 0;
+    pad.suppress();
+    cancelWeaponWheel(input.wheel);
     clearCommand(input.command);
   };
   return input;

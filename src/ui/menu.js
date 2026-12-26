@@ -94,6 +94,12 @@ export function createMenu() {
     },
     index: () => at,
     update(input) {
+      for (let i = 0; i < rows.length; i++) {
+        if (!rows[i].live) continue;
+        const value = nodes[i].querySelector('.menu-value');
+        const next = String(rows[i].value());
+        if (value.textContent !== next) value.textContent = next;
+      }
       const { menu } = input;
       if (menu.up) move(-1);
       if (menu.down) move(1);

@@ -72,7 +72,10 @@ Best with a controller. Keyboard and mouse work too.
 | Garage, from the title | Y | G |
 | Pause | Menu | Esc |
 
-Practice mode lists every move.
+Practice mode lists every move. Hold the next-weapon button (D-pad right by default) to open the
+weapon wheel; move the right stick and release to select. Tap to cycle as before. Open the pause
+menu for controller calibration, individual gameplay profiles, battle presets, garage/editor
+bindings, aim settings and haptic intensity. See [controller support](docs/CONTROLLERS.md).
 
 ## Where it stands
 
@@ -87,6 +90,7 @@ fight run separately from the drawing, so they can be tested without a browser. 
 ```
 node tools/check.mjs         # file sizes and imports
 node tools/test-parts.mjs    # one of the suites in tools/test-*.mjs
+node tools/test-controller.mjs # controller regression checks (no hardware required)
 node tools/balance.mjs 72    # whole matches between bots, and who wins
 ```
 
