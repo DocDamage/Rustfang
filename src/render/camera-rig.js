@@ -21,15 +21,10 @@ const reading = createReading();
 const shadow = new Vector3();
 const KEYS = ['distance', 'height', 'look', 'side', 'fov'];
 
-const STAGED = ['finish', 'round'];
-/** A finisher or a flurry, and the moment after the last blow of one. */
-const staged = (f, now) => STAGED.includes(f.tie.kind)
-  || (f.state === 'ok' && now - Math.max(f.finish.doneAt, f.super.uppedAt) < CAMERA.asideHold);
+const staged = (f, now) => f.tie.kind === 'finish' || now - f.finish.doneAt < CAMERA.asideHold;
 
-function framingFor(f, airTime, indoors, now) {
-  if (f.tie.kind === 'plunge') return CAMERA.plunge;
-  if (f.tie.kind === 'clash') return CAMERA.clash;
-  if (staged(f, now)) return CAMERA.ring;
+function framingFor(f, airTime, indoors, cinema) {
+  if (cinema) return CAMERA.ring;
   if (f.grab.item?.spec.size >= HEAVY) return CAMERA.haul;
   if (f.climb.active) return CAMERA.climb;
   if (indoors) return f.form === CAR ? CAMERA.roomCar : CAMERA.roomRobot;
@@ -39,7 +34,7 @@ function framingFor(f, airTime, indoors, now) {
 
 /** How far to swing round so that two fighters locked together are seen from the side. */
 function sideOn(f, yaw, now) {
-  if (f.tie.kind !== 'clash' && !staged(f, now)) return 0;
+  if (!staged(f, now)) return 0;
   const turns = [1, -1].map((side) => wrapAngle(f.yaw + side * CAMERA.aside - yaw));
   const turn = Math.abs(turns[0]) < Math.abs(turns[1]) ? turns[0] : turns[1];
   return clamp(turn, -CAMERA.asideMost, CAMERA.asideMost);
@@ -154,22 +149,23 @@ export function createCameraRig(camera, f, options = {}, scene) {
     },
     update(motion, look, world, dt, now) {
       airTime = f.body.grounded || f.climb.active ? 0 : airTime + dt;
+      const cinema = staged(f, world.time) && !options.reducedMotion;
       const goal = framingFor(f, airTime, world.ruin?.hulls.roomAt(f.body.x, f.body.y, f.body.z),
-        world.time);
+        cinema);
       const k = damp(CAMERA.blend, dt);
       for (const key of KEYS) frame[key] += (goal[key] - frame[key]) * k;
       const speed = Math.hypot(f.body.vx, f.body.vz, Math.max(0, f.climb.up));
-      rush += (smooth(clamp01((speed - 22) / 36)) - rush) * damp(6, dt);
+      rush += ((f.state === 'ok' ? smooth(clamp01((speed - 22) / 36)) : 0) - rush) * damp(6, dt);
       back = look.back ? 1 : 0;
-      around += (sideOn(f, look.yaw, world.time) - around) * damp(CAMERA.asideRate, dt);
+      const angle = cinema ? sideOn(f, look.yaw, world.time) : 0;
+      around += (angle - around) * damp(CAMERA.asideRate, dt);
       follow(motion, dt);
-      close += ((world.slow.left > 0 ? 1 - world.slow.pace : 0) - close) * damp(CAMERA.slowZoomRate, dt);
+      const beat = cinema && f.tie.kind === 'finish' ? (f.tie.step ?? 0) / 5 : 0;
+      close += (beat - close) * damp(CAMERA.slowZoomRate, dt);
       lean(dt);
-      if (options.reducedMotion) rush = close = 0;
+      if (options.reducedMotion) rush = close = around = 0;
       const distance = (frame.distance + rush * CAMERA.speedPull) * (1 - close * CAMERA.slowZoom);
-      const free = goal === CAMERA.robot || goal === CAMERA.air;
-      const allow = free && speed < 22 && !look.aiming && !look.lock && !back && !f.body.ride.on;
-      const shift = melee?.update(dt, allow, options.reducedMotion);
+      const shift = melee?.update(dt, cinema, options.reducedMotion);
       place(look, (distance + (shift?.distance ?? 0)) * (options.cameraDistance ?? 1), shift);
       if (world.colliders.curves.length) {
         clearCurves(world.colliders);

@@ -34,6 +34,10 @@ export function createPartsNote(events, heroOf) {
   events.on('signWind', ({ by, id }) => {
     if (by === heroOf()) say(SIGN_PARTS[id].name);
   });
+  events.on('buckled', ({ target, frame }) => {
+    if (target !== heroOf()) return;
+    say(['', 'Bent frame', 'Damaged actuators', 'Critical frame damage'][frame] + ' • Find a repair pickup');
+  });
   events.on('torn', ({ target, by, what }) => {
     if (target === heroOf()) say(what === 'arm' ? 'They tore your arm off!' : 'You lost a wheel!');
     else if (by === heroOf()) say(`You tore off ${target.def.name}'s ${what}!`);
@@ -58,6 +62,7 @@ export function createPartsNote(events, heroOf) {
       setNews(left > 0);
       let key = '';
       if (f.alive) {
+        if (f.loss.frame) key += 'frame' + f.loss.frame + ',';
         if (f.loss.arm) key += 'arm,';
         if (f.loss.wheel) key += 'wheel,';
         for (const socket in f.loss.sign) if (f.loss.sign[socket]) key += socket + ',';
@@ -66,7 +71,10 @@ export function createPartsNote(events, heroOf) {
       if (key === shown) return;
       shown = key;
       setHurt(key !== '');
+      hint.textContent = f.loss.frame ? 'Find a repair pickup or fit a spare part'
+        : 'Drive or walk over a loose part to patch yourself up';
       tags.replaceChildren(...key.split(',').filter(Boolean).map((what) => (
+        what.startsWith('frame') ? make('b', 'limb', 'FRAME ' + what.slice(-1) + '/3') :
         make('b', MISSING[what] ? 'limb' : '',
           `NO ${MISSING[what] ?? (SLOT_NAMES[what] ?? SOCKET_NAMES[what]).toUpperCase()}`))));
     },

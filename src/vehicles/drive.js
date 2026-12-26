@@ -1,4 +1,5 @@
 // Car handling on the ground: instant response, and no sliding without the handbrake.
+import { inertia, wearOf } from '../combat/weight.js';
 import { DRIVE } from '../config/drive.js';
 import { LOSS } from '../config/loss.js';
 import { SWIM } from '../config/swim.js';
@@ -21,7 +22,7 @@ function updateBoost(f, cmd, dt) {
 }
 
 function nextSpeed(f, cmd, speed, dt) {
-  const top = f.body.afloat ? SWIM.car : f.def.topSpeed;
+  const top = f.body.afloat ? SWIM.car : f.def.topSpeed * (1 - 0.13 * wearOf(f));
   const { boost, kick, accel: pep } = f.tune;
   if (updateBoost(f, cmd, dt)) return approach(speed, top * TURBO.boostSpeed * boost, TURBO.boostAccel * kick * dt);
   if (cmd.brake > 0 && !f.car.drifting) {
@@ -44,12 +45,13 @@ export function tickDrive(f, cmd, dt, now) {
   const speedNow = b.vx * Math.sin(f.yaw) + b.vz * Math.cos(f.yaw);
   c.drifting = wantsDrift(f, cmd, speedNow);
   if (c.drifting) c.driftAt = now;
-  c.steer += (cmd.moveX - c.steer) * damp(DRIVE.steerResponse, dt);
+  const load = inertia(f);
+  c.steer += (cmd.moveX - c.steer) * damp(DRIVE.steerResponse / load, dt);
 
   const { tune } = f;
   const rate = c.drifting ? DRIVE.driftTurnRate * tune.drift : DRIVE.turnRate * tune.turn;
   const bite = clamp(speedNow / DRIVE.turnFullSpeed, -1, 1);
-  f.yaw -= c.steer * rate * bite * dt;
+  f.yaw -= c.steer * rate * bite * dt * (1 - 0.12 * wearOf(f));
   if (f.loss.wheel) f.yaw += f.loss.side * LOSS.pull * bite * dt;
 
   const sin = Math.sin(f.yaw);
@@ -63,7 +65,7 @@ export function tickDrive(f, cmd, dt, now) {
   const total = Math.hypot(forward, side);
   forward = Math.sign(forward || 1) * Math.sqrt(Math.max(0, total * total - kept * kept));
   side = kept;
-  forward = nextSpeed(f, cmd, forward, dt);
+  forward = nextSpeed(f, cmd, forward, dt / (cmd.throttle || cmd.brake ? load : 1));
   if (c.drifting) forward = approach(forward, 0, DRIVE.driftScrub * dt);
   c.slip = side;
   c.reversing = forward < -1;

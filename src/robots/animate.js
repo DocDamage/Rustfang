@@ -10,6 +10,7 @@ import { gesturePose } from './gestures.js';
 import { climbPose } from './hellblock/climb-poses.js';
 import { limp } from './maimed-poses.js';
 import { AT, copyPose, createPose, mixPose } from './pose.js';
+import { transferWeight } from './weight-poses.js';
 import { swimPose } from './swim-pose.js';
 
 const FIDGET_EVERY = 6.5;
@@ -139,21 +140,6 @@ function airPose(out, s, f, { base: BASE }) {
   }
 }
 
-// Weight shifts before contact. The shoulders catch up as the stance recovers.
-function transferWeight(out, { move, phase }, time, hits) {
-  const wind = clamp01(time / Math.max(0.01, move.startup));
-  const after = clamp01((time - move.startup) / Math.max(0.01, move.active + move.recovery));
-  const load = Math.sin(wind * Math.PI) ** 2;
-  const drive = smooth(wind) * (1 - smooth(after));
-  const weight = (move.heavy ? 1 : 0.55) * (1 + Math.min(hits, 4) * 0.06);
-  const side = Math.sign(out[AT.chest + 1]);
-  out[AT.hip + 1] -= weight * (0.12 * load + 0.06 * drive);
-  out[AT.hip + 2] += weight * (0.15 * drive - 0.06 * load);
-  out[AT.hipRot + 1] += weight * side * 0.08 * load;
-  out[AT.chest] += weight * 0.09 * (drive - load);
-  if (phase === 'recovery') out[AT.head] -= weight * Math.sin(after * Math.PI) * 0.06;
-}
-
 function attackPose(out, entry, rest, a, time, now, { attacks: ATTACKS, maimed }) {
   const { move } = a;
   const set = maimed[move.standIn] ?? ATTACKS[move.id];
@@ -221,7 +207,7 @@ export function animateRobot(out, s, f, entry, style) {
     return gesturePose(out, s, f, style) || rate;
   }
   attackPose(out, entry, scratch, f.attack, s.attackTime, s.now, style);
-  if (f.body.grounded && !f.attack.holding) transferWeight(out, f.attack, s.attackTime, f.combo.hits);
+  if (!f.attack.holding) transferWeight(out, f, s.attackTime);
   if (f.attack.move.standIn && !f.body.grounded) out[AT.plant] = 0;
   return RIG.attackBlend;
 }

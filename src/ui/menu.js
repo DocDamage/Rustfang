@@ -22,7 +22,17 @@ export function createMenu() {
     fill(node, button, value);
     if (row.adjust) fill(node, arrow(row, i, -1, '◀'), arrow(row, i, 1, '▶'));
     node.addEventListener('mousemove', () => focus(i));
-    value.addEventListener('click', () => button.click());
+    if (row.slider) {
+      const bar = make('input', 'impact-range');
+      Object.assign(bar, { type: 'range', min: '0', max: '100', step: '5', ariaLabel: row.label });
+      bar.oninput = () => {
+        focus(i);
+        row.slider(Number(bar.value) / 100);
+        refresh();
+      };
+      bar.onkeydown = (e) => e.stopPropagation();
+      fill(value, bar, make('output'));
+    } else value.addEventListener('click', () => button.click());
     button.addEventListener('click', () => {
       focus(i);
       press();
@@ -47,7 +57,11 @@ export function createMenu() {
     rows.forEach((row, i) => {
       if (!row.value) return;
       const value = row.value();
-      nodes[i].querySelector('.menu-value').replaceChildren(value);
+      const display = nodes[i].querySelector('.menu-value');
+      if (row.slider) {
+        display.firstElementChild.value = parseInt(value, 10);
+        display.lastElementChild.textContent = value;
+      } else display.replaceChildren(value);
     });
     if (rows[at] && !rows[at].heading) drawNote();
   }

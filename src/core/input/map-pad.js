@@ -38,6 +38,7 @@ export function mapPad(pad, options, form, chord, out, dt = 0) {
     out.throttle = pad.values[slot(options, options.pad.car.throttle)];
     out.brake = pad.values[slot(options, options.pad.car.brake)];
     mapCarChord(out);
+    out.padFire = Boolean(out.held & ACT.fire);
   } else {
     mapRobotChords(out);
   }

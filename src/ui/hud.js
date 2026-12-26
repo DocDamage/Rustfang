@@ -116,7 +116,7 @@ export function createHud(world, input) {
     showFps: (value) => setFps(`${Math.round(value)} FPS`),
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;
-      setLines(!input.options.reducedMotion && world.slow.left > 0.1);
+      setLines(!input.options.reducedMotion && player.tie.kind === 'finish' && world.slow.left > 0.1);
       style.update(player);
       stunt.update();
       status.update(seen, Boolean(world.bout));
@@ -125,7 +125,8 @@ export function createHud(world, input) {
       cue.update(player, world);
       drawCallout(player);
       drawContact(camera, watch);
-      drawAim(look, aiming && player.alive, camera);
+      drawAim(look, aiming && player.alive && world.bout?.rule !== 'race', camera);
+      loadout.root.hidden = world.bout?.rule === 'race';
       camera.getWorldDirection(ahead);
       const yaw = Math.atan2(ahead.x, ahead.z);
       alerts.update(world, watch, camera, yaw, dt);

@@ -21,6 +21,7 @@ export function heldMove(f, key) {
 
 /** Share of its running speed a robot keeps with whatever it carries. */
 export function paceWith(f) {
+  if (f.tie.drag) return Math.max(0.36, 0.86 - 0.28 * f.tie.with.def.mass / f.def.mass);
   const size = f.grab.item?.spec.size ?? (heldFoe(f) ? HEAVY - 1 : 0);
   return 1 - (PROP.slow * size) / f.def.mass;
 }

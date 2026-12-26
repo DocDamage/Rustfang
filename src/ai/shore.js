@@ -1,5 +1,6 @@
 // Living next to black water: getting off a block before it goes, staying out of the hole it leaves, climbing back out,
 // and seeing to it that somebody else ends up in there.
+import { inertia } from '../combat/weight.js';
 import { SHORE } from '../config/bots.js';
 import { nextTo } from '../city/grid.js';
 import { CITY } from '../config/city.js';
@@ -39,11 +40,11 @@ function closed(world, from, x, z) {
   const block = world.sinking.at(x, z);
   if (!block || block.state === 'up') return false;
   if (block.state !== 'warned') return true;
-  return block !== from && block.at - world.sinking.clock < SHORE.late;
+  return block !== from && block.at - world.sinking.clock < SHORE.late + 2;
 }
 
 function change(brain, world) {
-  if (world.time < brain.flipAfter) return;
+  if ((world.bout?.rule && world.bout.rule !== 'hybrid') || world.time < brain.flipAfter) return;
   tap(brain.hands, 'transform');
   brain.flipAfter = world.time + 0.8;
 }
@@ -100,9 +101,11 @@ export function evacuate(brain, world) {
   const left = block.at - sinking.clock;
   const car = f.form === CAR;
   // A bot knocked back onto the block late in the warning has already heard the siren.
-  if (left > SHORE.late && world.time < brain.goAt) return false;
+  if (left > SHORE.late * inertia(f) && world.time < brain.goAt) return false;
   // Once on the way, stay on course even if transforming or closing the gap makes the trip look shorter.
-  if (brain.goAt !== LEAVING && left > SHORE.spare + gap * (car ? SHORE.drive : SHORE.run)) return false;
+  // Damaged or heavier frames need longer to turn and accelerate clear of the edge.
+  const travel = (SHORE.spare + gap * (car ? SHORE.drive : SHORE.run)) * inertia(f);
+  if (brain.goAt !== LEAVING && left > travel) return false;
   brain.goAt = LEAVING;
   brain.string = '';
   way.y = 0;
@@ -163,7 +166,7 @@ export function mindTheEdge(brain, world) {
   // Nothing stops a car in the middle of its ultimate, so it has to start turning much earlier.
   const reach = car ? 5 + speed * (f.super.on ? SHORE.wild : SHORE.brake)
     : 2.5 + speed * 0.22 + (leaping ? SHORE.leap : 0);
-  const to = wetAhead(world, b, yaw, reach);
+  const to = wetAhead(world, b, yaw, reach * inertia(f));
   if (!to) return;
   const [dx, dz] = [Math.sign(to.x - from.x), Math.sign(to.z - from.z)];
   hands.taps &= ~(ACT.dash | ACT.jump);

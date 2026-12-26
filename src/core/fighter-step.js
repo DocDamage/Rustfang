@@ -1,4 +1,5 @@
 // One simulation tick for a fighter, in either form.
+import { racingInput } from './form-rules.js';
 import { DRIVE } from '../config/drive.js';
 import { carryRider } from '../city/riders.js';
 import { jumpOut, pressDash, queueAttacks, tickAttack } from '../combat/attack.js';
@@ -65,7 +66,7 @@ function tickCar(f, cmd, dt, world) {
   else if (runCarMove(f, cmd, dt, world) || runSignature(f, cmd, dt, world)) f.jump.charging = false;
   else if (grounded) tickDrive(f, cmd, dt, world.time);
   else tickCarAir(f, cmd, dt, world);
-  if (f.state === 'ok' && !isUltimate(f.super.on)) {
+  if (world.bout?.rule !== 'race' && f.state === 'ok' && !isUltimate(f.super.on)) {
     if (!f.tactic.on && !f.sign.on) tickRam(f, world);
     if (f.form !== CAR) return; // reared up into a clash
     tickStrike(f, dt, world);
@@ -118,10 +119,6 @@ function tickRobot(f, cmd, dt, world) {
   }
   if (f.tie.kind === 'clash') {
     holdClash(f, dt, world);
-    return;
-  }
-  if (f.tie.kind === 'finish') {
-    runFinisher(f, dt, world);
     return;
   }
   if (tickSwing(f, cmd, dt, world)) return;
@@ -194,7 +191,7 @@ function goLimp(cmd) {
 const mayFlip = (f, world) => f.state === 'ok' || (f.state === 'air' && world.time - f.hurt.since > FLIP.recover);
 
 export function stepFighter(f, given, dt, world) {
-  const order = whileSigning(f, given);
+  const order = world.bout?.rule === 'race' ? racingInput(given) : whileSigning(f, given);
   let cmd = order;
   rememberPrevious(f);
   if (!f.alive) return;
@@ -218,7 +215,7 @@ export function stepFighter(f, given, dt, world) {
     if (f.tie.kind) cmd = still;
     tickFlip(f, still, dt, world);
   } else if (mayFlip(f, world)) {
-    if (wasPressed(order, ACT.transform)) recover(f, world);
+    if ((!world.bout?.rule || world.bout.rule === 'hybrid') && wasPressed(order, ACT.transform)) recover(f, world);
     tickFlip(f, order, dt, world);
   } else {
     cmd = goLimp(order);
@@ -230,6 +227,10 @@ export function stepFighter(f, given, dt, world) {
     return;
   }
   pressFinisher(f, cmd, world);
+  if (f.tie.kind === 'finish' && f.tie.lead) {
+    runFinisher(f, dt, world);
+    return;
+  }
   pressGrab(f, cmd, world);
   tickMeat(f, cmd, dt, world);
   queueAttacks(f, cmd, world.time);

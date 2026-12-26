@@ -6,14 +6,14 @@ export function createFeel(world, rig, rumble) {
     /** Something a fighter did or felt. */
     own(f, shake, name) {
       if (f !== world.hero) return;
-      if (shake) rig.shake(shake);
+      if (shake && f.tie.kind === 'finish') rig.shake(shake);
       if (name) rumble.hit(name);
     },
     /** Something at a place, felt less the further away it is. */
     at(x, z, shake, name) {
       const close = near(x, z);
       if (close <= 0) return;
-      if (shake) rig.shake(shake * close);
+      if (shake && world.hero?.tie.kind === 'finish') rig.shake(shake * close);
       if (name && world.hero?.alive) rumble.hit(name, close);
     },
   };

@@ -1,4 +1,5 @@
 // Starting and ending matches: who fights, where they stand, and going back to practice afterwards.
+import { applyForm, chooseRule } from './form-rules.js';
 import { dress } from '../build/dress.js';
 import { BOUT } from '../config/bout.js';
 import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
@@ -49,14 +50,18 @@ export function rivalsOf(id, rng = null) {
  * Starts a match in `place` between the fighter already here and one of each of `rivals`. `partsFor` picks what each
  * of those brings and `signFor` the signature part it uses; without them they come as they are.
  */
-export function startBout(world, place, rivals, level, partsFor = () => undefined, signFor = () => undefined) {
+export function startBout(world, place, rivals, level, partsFor = () => undefined, signFor = () => undefined,
+  rule = 'hybrid') {
   world.fighters.length = 1;
   world.bout = createBout(level);
   for (const id of rivals) {
     dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id), undefined, signFor(id));
   }
   setPlace(world, place);
+  world.bout.rule = chooseRule(world.show?.mode, rule);
+  if (world.bout.rule === 'race') world.pickups.length = 0;
   lineUp(world);
+  for (const f of world.fighters) applyForm(f, world.bout);
   world.events.emit('bout', world.bout);
 }
 

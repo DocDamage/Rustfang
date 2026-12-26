@@ -54,7 +54,7 @@ export function watchChallenges(world, profile) {
   }
 
   events.on('fight', (current) => {
-    bout = current.story || world.fighters.length < 2 ? null : current;
+    bout = current.story || current.rule === 'race' || world.fighters.length < 2 ? null : current;
     if (!bout) return;
     before = progress(profile);
     scores = Object.fromEntries(JOBS.map(([id]) => [id, 0]));

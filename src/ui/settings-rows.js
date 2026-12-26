@@ -21,7 +21,8 @@ const chapters = {
     effectVolume: 'Effects', voiceVolume: 'Mister Till' },
   Gore: { gore: 'Gore' },
   Comfort: { reducedMotion: 'Reduce motion',
-    shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
+    impactFX: 'Impact effects', comicWords: 'Comic words', comicPanels: 'Finisher panels',
+    shake: 'Finisher shake', flashes: 'Finisher flash', blur: 'Boost motion blur',
     palette: 'Colorblind palette', textScale: 'Text size', holdMash: 'Hold instead of mash' },
   HUD: HUD_PARTS,
 };
@@ -54,6 +55,7 @@ export function settingsPages(input, act, nav, level) {
     const step = key === 'fov' ? 2 : key === 'deadzone' ? 0.02 : 0.05;
     return {
       label,
+      slider: key === 'impactFX' ? (v) => { options.impactFX = v; save(); } : null,
       value() {
         if (key === 'station') {
           const s = DIAL.find(({ id }) => id === options.station);
@@ -69,6 +71,9 @@ export function settingsPages(input, act, nav, level) {
         : key === 'radioHosts' ? 'Station links and fictional ads use a local English voice when available.'
         : key === 'holdUltimate' ? 'Hold Super for half a second to use an Ultimate. Tap for a Super.'
         : key === 'triggerPress' ? 'Lower values let a lighter trigger pull activate a button.'
+        : key === 'impactFX' ? 'Adjust hit sparks, shock rings and stars. Zero hides them. Damage stays the same.'
+        : key === 'comicPanels' ? 'Frame finishers as a comic strip. Reduce motion keeps the regular view.'
+        : key === 'comicWords' ? 'Show sound effects as comic lettering when impact effects are enabled.'
         : key === 'reducedMotion' ? 'Stops camera shake, speed zoom, boost blur, speed lines and impact flashes.'
         : key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
         : key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',

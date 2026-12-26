@@ -57,14 +57,14 @@ function plan(brain, world) {
 }
 
 function toRobot(brain, world) {
-  if (world.time < brain.flipAfter) return;
+  if (world.bout?.rule === 'car' || world.time < brain.flipAfter) return;
   tap(brain.hands, 'transform');
   brain.flipAfter = world.time + 0.5;
   brain.footSince = world.time;
 }
 
 function toCar(brain, world) {
-  if (world.time < brain.flipAfter || brain.string) return;
+  if (world.bout?.rule === 'robot' || world.time < brain.flipAfter || brain.string) return;
   tap(brain.hands, 'transform');
   brain.flipAfter = world.time + 0.9;
 }
@@ -136,6 +136,13 @@ export function think(brain, world) {
   if (!f.alive) Object.assign(brain, { returned: false, target: null });
   else if (!brain.returned) renew(brain);
   if (f.alive && world.bout.phase !== 'countdown') {
+    if (world.bout.rule === 'race') {
+      const progress = world.show.scores.get(f);
+      travel(brain, world, world.place.show.course[progress?.checkpoint ?? 0]);
+      unstick(brain, world);
+      closeHands(hands);
+      return;
+    }
     // See a committed attack through. Steering still follows the target during a barrage or a pass.
     if (f.super.on && f.state === 'ok' && !f.tie.kind && brain.target?.alive) {
       const { x, z } = brain.target.body;

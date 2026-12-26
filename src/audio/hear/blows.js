@@ -17,6 +17,12 @@ export function hearBlows(world, cues, mixer, options) {
   const on = {
     hit(h) {
       const { attacker: a, x, y, z } = h;
+      const mass = Math.sqrt(a?.def?.mass ?? 1);
+      if (h.kind === 'body' || h.kind === 'hurl') {
+        cues.at('slab', x, y, z, 0.88, 0.82 / mass);
+        cues.at('bend', x, y, z, 0.58, 0.78, 0.064);
+        return;
+      }
       if (h.shot) {
         if (h.damage >= 2) cues.at('punch', x, y, z, 0.6);
         else if (own(a, h.target) && (world.time < shotAt || world.time - shotAt >= 0.085)) {
@@ -28,15 +34,15 @@ export function hearBlows(world, cues, mixer, options) {
       if (a?.form === 'car') {
         const hard = h.damage > 14 || a.car.boosting;
         cues.at(hard ? 'ramHard' : 'ram', x, y, z);
-        if (hard) cues.at('thump', x, y, z);
+        if (hard) cues.at('thump', x, y, z, 0.92, 0.91 / mass, 0.018);
       } else {
         // Let quick strings rise, then drop into a low impact followed by the metal folding.
         const chain = Math.min(5, Math.max(0, (a?.combo?.hits ?? 1) - 1));
-        const pitch = h.heavy ? (h.damage >= 20 ? 0.78 : 0.9) : 1 + chain * 0.045;
+        const pitch = (h.heavy ? (h.damage >= 20 ? 0.8 : 0.92) : 1 + chain * 0.026) / mass;
         cues.at('punch', x, y, z, h.heavy ? 1 : 0.8, pitch);
         if (h.heavy) {
           cues.at('thump', x, y, z, 0.95, pitch, 0.012);
-          cues.at('bend', x, y, z, 0.8, 1, 0.045);
+          cues.at('bend', x, y, z, 0.62, 0.91 / mass, 0.053);
         }
       }
       if (h.perfect && own(a)) cues.plain('perfect', 0.8, 1.2);
@@ -45,6 +51,10 @@ export function hearBlows(world, cues, mixer, options) {
         if (own(a)) cues.plain('clang', 0.34, 1.48, 0.065);
       }
       if (h.heavy && !h.target.isDummy) spill(x, y, z, 0.8, false, 0.03);
+    },
+    buckled({ target, frame }) {
+      cues.on('crunch', target, 0.52, 1.1 - frame * 0.12, 0.038);
+      cues.on('servo', target, 0.37, 0.74, 0.105);
     },
     wallSlam: ({ x, y, z }) => cues.at('slab', x, y, z, 1, 0.85),
     groundSlam: ({ x, y, z }) => cues.at('slab', x, y, z, 0.8, 0.9),
@@ -96,9 +106,9 @@ export function hearBlows(world, cues, mixer, options) {
       cues.on('sting', by);
       mixer.duck();
     },
-    finishBlow({ target, last }) {
+    finishBlow({ by, target, last }) {
       cues.on('crunch', target);
-      cues.on('punch', target, 1, 0.85);
+      cues.on(by.form === 'car' ? 'ramHard' : 'punch', target, 1, last ? 0.68 : 0.85);
       inside(target, 1, last, 0.04);
     },
     gasp(f) {

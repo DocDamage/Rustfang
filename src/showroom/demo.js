@@ -87,6 +87,8 @@ function prepare(world, f, other, cmd, demo) {
       }
       case 'wall': cmd.moveY = 1; f.body.vz = 18; break;
       case 'bar': f.body.vz = 10; break;
+      case 'rear': cmd.moveX = 1; other.armor = 1; press(cmd, 'finisher'); break;
+      case 'crusher':
       case 'toll':
       case 'finisher': other.armor = 1; press(cmd, 'finisher'); break;
       case 'cargo': f.meat.cargo.push(0, 1, 2); press(cmd, 'grab'); break;
@@ -145,7 +147,7 @@ export function createDemo() {
     world.pickups.length = 0;
     stand(world, hero, form, 0, demo.height || 0, 0);
     const other = world.fighters[1];
-    stand(world, other, demo.grab ? CAR : BOT, demo.gap || 85, 0, Math.PI);
+    stand(world, other, demo.grab || demo.key === 'crusher' ? CAR : BOT, demo.gap || 85, 0, Math.PI);
     hero.super.charge = 1;
     hero.rage = 100;
     hero.tour.tokens = 3;

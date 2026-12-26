@@ -1,5 +1,6 @@
 // The one thing to press right now, big and in the middle: breaking out of a grab, winning a clash, finishing a job.
 import { CLASH } from '../config/clash.js';
+import { routeFor } from '../config/encores.js';
 import { GASP } from '../config/finish.js';
 import { GRAB } from '../config/props.js';
 import { ULTIMATES } from '../config/ultimates.js';
@@ -34,7 +35,8 @@ function cueFor(f, world) {
     return { text: 'BREAK FREE', action: 'transform', part: tie.presses / GRAB.mash, beat: 'mash' };
   }
   if (tie.kind === 'grab') {
-    return { text: 'THROW', action: 'heavy', part: (tie.until - world.time) / GRAB.time, beat: '' };
+    return { text: tie.drag ? 'DRAG / THROW' : 'THROW', action: 'heavy',
+      part: (tie.until - world.time) / GRAB.time, beat: '' };
   }
   if (tie.kind === 'clash') {
     const now = world.time >= tie.cue;
@@ -45,7 +47,10 @@ function cueFor(f, world) {
   if (tie.kind) return null;
   const warning = warned(f, world);
   if (warning) return warning;
-  if (f.finish.target) return { text: 'FINISH IT', action: 'finisher', part: null, beat: 'now' };
+  if (f.finish.target) {
+    const name = routeFor(f, f.finish.target, 0)?.name;
+    return { text: name ?? 'FINISH IT', action: 'finisher', part: null, beat: 'now' };
+  }
   if (f.gasp.on) {
     return { text: 'HIT SOMEBODY!', action: '', part: (f.gasp.until - world.time) / GASP.time, beat: 'danger' };
   }

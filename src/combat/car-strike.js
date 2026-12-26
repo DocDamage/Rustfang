@@ -1,4 +1,5 @@
 // Hits made by the car body: ramming, flip impacts and the car half of flip combos.
+import { ramLoad } from './weight.js';
 import { COMBAT } from '../config/combat.js';
 import { DRIVE } from '../config/drive.js';
 import { HURT } from '../config/evade.js';
@@ -50,10 +51,12 @@ export function tickRam(f, world) {
       startClash(f, target, world);
       return;
     }
-    const fast = clamp01((speed - COMBAT.ramMinSpeed) / (COMBAT.ramFullSpeed - COMBAT.ramMinSpeed));
+    const impact = ramLoad(f, target, dirX, dirZ);
+    if (impact.speed < COMBAT.ramMinSpeed * 0.48) continue;
+    const fast = clamp01((impact.speed - COMBAT.ramMinSpeed) / (COMBAT.ramFullSpeed - COMBAT.ramMinSpeed));
     const weight = lerp(COMBAT.ramMin, COMBAT.ramMax, fast) * f.def.mass;
     ramSpec.damage = Math.min(COMBAT.ramMax, Math.max(COMBAT.ramMin, weight)) * f.tune.ram;
-    ramSpec.knock[0] = speed * 0.86;
+    ramSpec.knock[0] = Math.min(51, impact.speed * impact.transfer * 0.87);
     ramSpec.knock[1] = f.car.boosting ? COMBAT.ramFloor : lerp(4, 11, fast); // low, so more time is spent on the floor
     ramSpec.stop = lerp(0.03, 0.09, fast);
     ramSpec.heavy = f.car.boosting || speed > f.def.topSpeed * 0.8;
@@ -68,8 +71,10 @@ export function tickRam(f, world) {
     f.ram.at = world.time;
     f.combo.log = 'RAM';
     f.combo.name = f.car.boosting ? 'Boosted Ram' : 'Ram';
-    b.vx *= 0.93;
-    b.vz *= 0.93;
+    const loss = Math.min(0.52, (1 - impact.retained) * impact.speed / speed);
+    b.vx *= 1 - loss;
+    b.vz *= 1 - loss;
+    f.reaction = { at: world.time, side: 0, along: -1, power: Math.min(1.25, 0.25 + fast) };
     f.car.looseGrip = Math.max(f.car.looseGrip, DRIVE.hitGrip * 0.02);
   }
 }

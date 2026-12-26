@@ -1,4 +1,5 @@
 // What a blow does to a fighter: armor lost, thrown, slammed into walls, knocked down, and wrecked.
+import { strainFrame } from './weight.js';
 import { COMBAT } from '../config/combat.js';
 import { BOUT } from '../config/bout.js';
 import { HURT, SHIELD } from '../config/evade.js';
@@ -59,8 +60,8 @@ export function makeTarget(f, world) {
 
 export function mend(f) {
   if (f.lock) Object.assign(f.lock, { target: null, until: NEVER });
-  Object.assign(f, { alive: true, state: 'ok', armor: f.def.armor, fate: null, rammedAt: NEVER, openUntil: NEVER,
-    hurtAt: NEVER, wallHits: 0 });
+  Object.assign(f, { alive: true, projectile: null, reaction: null, state: 'ok', armor: f.def.armor, fate: null,
+    rammedAt: NEVER, openUntil: NEVER, hurtAt: NEVER, wallHits: 0 });
   Object.assign(f.hurt, { time: 0, safe: NEVER, since: NEVER, last: NEVER, down: HURT.down });
   Object.assign(f.credit, { by: null, at: NEVER });
 }
@@ -134,7 +135,8 @@ export function knock(f, hit, world) {
     b.grounded = false;
     lose(f, 'air', HURT.thrown, world);
   } else {
-    lose(f, 'stagger', f.form === CAR ? HURT.car : hit.heavy ? HURT.heavy : HURT.light, world);
+    const delay = f.form === CAR ? HURT.car : hit.heavy ? HURT.heavy : HURT.light;
+    lose(f, 'stagger', delay * (hit.stun ?? 1), world);
   }
 }
 
@@ -147,7 +149,7 @@ function spikeStanding(f, vy, by, world) {
 
 /** Armor lost without being moved: fire, bullets and falling buildings. */
 export function wound(f, damage, by, world) {
-  if (!f.alive || damage <= 0) return;
+  if (world.bout?.rule === 'race' || !f.alive || damage <= 0) return;
   const e = world.encounter;
   if (e?.boss === f) damage = Math.max(0, Math.min(damage, f.armor - (e.gate ?? e.floor)));
   f.hurtAt = world.time;
@@ -177,6 +179,7 @@ function wreck(f, world, finisher = null, way = 'apart') {
 }
 
 function takeHit(f, hit, world) {
+  if (world.bout?.rule === 'race') return;
   if (world.encounter?.boss === f) {
     wound(f, hit.damage, hit.from, world);
     if (f.alive) world.events.emit('hurt', f);
@@ -186,10 +189,11 @@ function takeHit(f, hit, world) {
   const clung = f.climb.active;
   hit.damage = soaked(f, hit);
   wound(f, hit.damage, hit.from, world);
+  strainFrame(f, hit, world);
   if (!f.alive || hit.soft) return;
   if (hit.heavy && !f.gasp.on) batter(f, hit, world);
   f.wallHits = 0;
-  f.hitstop = Math.max(f.hitstop, hit.stop);
+  if (hit.kind === 'ultimate') f.hitstop = Math.max(f.hitstop, hit.stop);
   if (hit.shattered) stagger(f, SHIELD.broken, world);
   else if (shrugsOff(f, hit, world)) world.events.emit('shrugged', { f, by: hit.from });
   else if (!f.super.on || hit.heavy || f.super.on === 'firingline') knock(f, hit, world);
@@ -216,7 +220,6 @@ export function slamWall(f, world) {
   b.vx += w.nx * w.speed * 0.45;
   b.vz += w.nz * w.speed * 0.45;
   b.vy = Math.max(b.vy, 4);
-  f.hitstop = Math.max(f.hitstop, 0.06);
   world.events.emit('wallSlam', { target: f, damage: dealt, x: b.x - w.nx, y: b.y + 2, z: b.z - w.nz, nx: w.nx,
     nz: w.nz, speed: w.speed });
   wound(f, dealt, by, world);

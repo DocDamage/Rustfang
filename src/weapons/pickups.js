@@ -1,4 +1,5 @@
 // Things to collect: a weapon that changes each time it returns, or armor somewhere exposed.
+import { repairFrame } from '../combat/weight.js';
 import { recovery } from '../combat/mending.js';
 import { PICKUP } from '../config/pickups.js';
 import { WEAPON_IDS } from '../config/weapons.js';
@@ -40,7 +41,8 @@ export function createPickups(world) {
 
 function take(p, f, world) {
   if (p.health) {
-    if (f.armor >= f.def.armor) return false;
+    if (f.armor >= f.def.armor && !f.loss.frame) return false;
+    repairFrame(f);
     f.armor = Math.min(f.def.armor, f.armor + PICKUP.health * recovery(world));
   } else if (!carry(f, p.id)) return false;
   p.wait = p.health ? PICKUP.healthBack : PICKUP.weaponBack;

@@ -2,6 +2,7 @@
 import { bookOf } from '../combat/combo-book.js';
 import { CAR_MOVES } from '../config/car-moves.js';
 import { FIGHTERS } from '../config/fighters.js';
+import { ENCORES } from '../config/encores.js';
 import { EXECUTIONS } from '../config/finish.js';
 import { signOf, SOCKETS } from '../config/signature.js';
 import { TRAVERSAL } from '../config/traversal.js';
@@ -27,9 +28,13 @@ export function library(id, form) {
   if (!car) {
     add('Headliners', 'finisher', EXECUTIONS[id].name ?? 'Finisher', 'Finisher', big.at(-1).note,
       { gap: 3.3, seconds: 3.6 });
+    add('Headliners', 'rear', ENCORES[id].rear.name, 'Behind or sideways / Finisher',
+      'Take the back of a weakened opponent and wrench an arm free.', { gap: 3.3, seconds: 3.6 });
     add('Headliners', 'toll', 'Final Toll', 'Badge / Finisher', 'Lift the target, then crush them overhead.',
       { gap: 3.3, seconds: 3.6 });
   } else {
+    add('Headliners', 'crusher', ENCORES[id].crusher.name, 'Finisher',
+      'Get close to a weakened opponent and finish the job on wheels.', { gap: 4.4, seconds: 3.6 });
     add('Headliners', 'cargo', big[0].name, 'Passengers / Grab', big[0].note, { gap: 10 });
   }
   for (const socket of SOCKETS) {

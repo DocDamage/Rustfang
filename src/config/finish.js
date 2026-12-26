@@ -77,4 +77,4 @@ export const EXECUTIONS = {
 // Final Toll lifts the victim on alternating blows before the overhead crush.
 const TOLL = { way: 'cube', blows: [0.2, 0.44, 0.66, 1.03, 1.64],
   place: [[2.4, 0], [2.1, 0.45], [2, 0.95], [2.1, 1.6], [2.5, 0]] };
-export const executionOf = (f) => f.badges?.finish ? TOLL : EXECUTIONS[f.def.id];
+export const executionOf = (f) => f.tie?.cut ?? (f.badges?.finish ? TOLL : EXECUTIONS[f.def.id]);

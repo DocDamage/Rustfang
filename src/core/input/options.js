@@ -26,6 +26,7 @@ export const DEFAULTS = {
   gore: 'full', flashes: true, volume: 0.9, musicVolume: 0.7, effectVolume: 1, voiceVolume: 0.7,
   hints: true, cameraDistance: 1, quality: 'auto', resolution: 1, cap: 0, outline: 1, fov: 68,
   reducedMotion: false, holdUltimate: false, triggerPress: 0.35,
+  impactFX: 0.25, comicWords: false, comicPanels: false,
   shake: 1, blur: false, palette: 'standard', textScale: 1, holdMash: false,
 };
 export const CHOICES = {

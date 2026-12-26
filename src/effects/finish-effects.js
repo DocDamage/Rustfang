@@ -53,7 +53,7 @@ export function createFinishEffects(world, kit, { rings, words, feel, gore }, vi
       const side = step % 2 ? 0.3 : -0.3;
       const x = target.body.x - sin * 0.6 + cos * side;
       const z = target.body.z - cos * 0.6 - sin * side;
-      const y = target.body.y + 2.9;
+      const y = target.body.y + (target.form === 'car' ? 1 : 2.9);
       if (!last) {
         rings.star(x, y, z, 3.4, 0.14, EFFECTS.star, rng.range(0, 6));
         sparks(14, x, y, z, sin, 0.4, cos, 14, EFFECTS.spark, 0.3);

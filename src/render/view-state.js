@@ -45,7 +45,7 @@ export function readViewState(s, view, world, alpha, dt, time) {
   s.champion = view.champion ? s.champion + dt : 0;
   const worn = f.armor < f.def.armor * GESTURES.tired && !world.calm ? 0.85 : 0;
   s.tired += (worn - s.tired) * damp(3, dt);
-  s.attackTime = Math.max(0, f.attack.time - (f.hitstop > 0 ? 0 : (1 - alpha) * SIM.tick));
+  s.attackTime = Math.max(0, f.attack.time - (f.hitstop > 0 ? 0 : (1 - alpha) * SIM.tick / (f.attack.cadence ?? 1)));
   s.turning += (clamp(wrapAngle(f.yaw - f.prev.yaw) / SIM.tick, -4, 4) - s.turning) * damp(8, dt);
   const resting = b.grounded && s.speed < 0.5 && !f.attack.move && !f.jump.charging && f.flip.p > 0.99;
   s.idleTime = resting ? s.idleTime + dt : 0;

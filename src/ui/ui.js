@@ -82,7 +82,7 @@ export function createUi(root, input, match, act) {
       if (phase !== 'playing') return;
       card.update(dt);
       ticker.update();
-      setPanels(current.panels.on);
+      setPanels(current.panels.on || current.player.tie.kind === 'finish');
       const { player } = current;
       hud.update(current, aiming, camera, dt);
       if (world.bout) scores.show(listOpen, world, dt);

@@ -48,7 +48,7 @@ export function describe(input, form, action) {
     return { text: names.join(' + '), tint: '', stick: false };
   }
   if (HOLDS[action]) {
-    const held = padButtonFor(input.options, form, HOLDS[action]);
+    const held = padButtonFor(input.options, form, form === 'car' ? 'fire' : HOLDS[action]);
     return { text: `Hold ${padButtonName(input.padType, held)}`, tint: '', stick: false };
   }
   const button = padButtonFor(input.options, form, action);

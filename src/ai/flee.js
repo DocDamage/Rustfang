@@ -16,7 +16,7 @@ export function flee(brain, world) {
     brain.fleeAt = Infinity;
     return false;
   }
-  if (brain.fleeAt === Infinity) brain.fleeAt = world.time + brain.level.react * 2;
+  if (brain.fleeAt === Infinity) brain.fleeAt = world.time + brain.level.react * 1.35;
   if (world.time < brain.fleeAt) return false;
   const { x0, x1, z0, z1 } = danger;
   let best = Infinity;

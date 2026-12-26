@@ -1,4 +1,5 @@
 // What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
+import { chooseRule } from './form-rules.js';
 import { FIGHTER_IDS } from '../config/fighters.js';
 import { LEVEL } from '../config/bots.js';
 import { LEVELS } from '../config/bout.js';
@@ -12,6 +13,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
   const rounds = {
     mode: saved.mode === 'practice' ? 'practice' : 'fight',
     level: Number.isInteger(saved.level) && LEVELS[saved.level] ? saved.level : 1,
+    rule: saved.rule ?? 'hybrid',
     city: arenas.current, endless: false,
     arena: arenas.names().includes(saved.arena) ? saved.arena : arenas.current,
     fighter: eligible().includes(saved.fighter) ? saved.fighter : match.player.def.id,
@@ -22,6 +24,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
       const last = recall(KEY);
       if (!last?.arena || !arenas.names().includes(last.arena)) return;
       rounds.arena = last.arena;
+      rounds.rule = last.rule ?? 'hybrid';
       arenas.rules = arenas.modes(last.arena).includes(last.rules) ? last.rules : 'Brawl';
       if (eligible().includes(last.fighter)) rounds.fighter = last.fighter;
       if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
@@ -38,6 +41,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
     get stale() {
       const { bout } = match.world;
       return Boolean(bout) && (bout.level !== rounds.level || rounds.arena !== arenas.current
+        || (bout.rule ?? 'hybrid') !== chooseRule(arenas.rules, rounds.rule)
         || (match.world.show && match.world.show.mode !== arenas.rules)
         || rounds.fighter !== match.player.def.id);
     },
@@ -67,7 +71,8 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
       const place = arenas.plan(rounds.arena);
       place.endless = rounds.endless && rounds.arena === rounds.city;
       place.sinkOff = !rounds.sinking && !place.endless;
-      await match.fight(place, rounds.level, rounds.bots);
+      const rule = place.endless ? 'hybrid' : chooseRule(arenas.rules, rounds.rule);
+      await match.fight(place, rounds.level, rounds.bots, null, rule);
     },
     /** Leaves the match and goes back to the dummies. */
     async practise(intro = false) {
@@ -86,7 +91,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
   function keep() {
     const { mode, level, arena, fighter, bots, sinking, endless } = rounds;
     if (mode === 'fight' && !endless) {
-      remember(KEY, { mode, level, arena, fighter, bots, sinking, rules: arenas.rules });
+      remember(KEY, { mode, level, arena, fighter, bots, sinking, rule: rounds.rule, rules: arenas.rules });
     } else remember(KEY, { ...recall(KEY), mode, level });
   }
   if (arenas.modes(rounds.arena).includes(saved.rules)) arenas.rules = saved.rules;

@@ -21,7 +21,7 @@ export const KEY_BINDINGS = {
     signature: 'KeyZ', radio: 'KeyM',
   },
   car: { throttle: 'KeyW', brake: 'KeyS', handbrake: 'KeyV', lookBack: 'KeyC', boost: 'ShiftLeft', light: 'KeyE',
-    grab: 'KeyT' },
+    grab: 'KeyT', finisher: 'KeyX' },
   robot: { strike: 'KeyE', light: 'KeyC', grab: 'KeyT', finisher: 'KeyX', dash: 'ShiftLeft' },
 };
 

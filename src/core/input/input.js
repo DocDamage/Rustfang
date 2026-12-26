@@ -72,6 +72,7 @@ export function createInput(canvas, options) {
     cmd.throttle = frame.throttle;
     cmd.brake = frame.brake;
     cmd.held = frame.held;
+    cmd.padFire = frame.padFire;
     keys.endFrame();
     return switched;
   };

@@ -35,7 +35,7 @@ export const GRAB_MOVES = [
   { name: 'Special Delivery', steps: ['HOLDING', 'heavy'], note: 'Throw it. Buses and dumpsters hit hardest' },
   { name: 'Bolt it on', steps: ['HOLDING A PART', 'transform'], note: 'Garage parts, anybody\'s. Yours for the match' },
   { name: 'Patch up', steps: ['ARM OR WHEEL GONE', 'move'], note: 'Go over any loose part. It never quite fits' },
-  { name: 'Grab a car', steps: ['NEAR A CAR', 'grab'], note: 'Swing it like a bat, or throw it through a wall' },
+  { name: 'Grapple', steps: ['NEAR A RIVAL', 'grab'], note: 'Drag a robot into a wall or lift a car. Heavy throws.' },
   { name: 'Break free', steps: ['GRABBED', 'transform', 'transform'], note: 'Hammer it to burst out of their hands' },
 ];
 
@@ -66,7 +66,8 @@ export const bigMoves = (id) => [
   { name: 'Falling fight', steps: ['THEY CLIMB', 'light'], note: 'Pulls you both off. Stay on top, or flip away' },
   { name: 'Clash', steps: ['TWO HEAVIES MEET', 'heavy'], note: 'Wait for the signal, then be first' },
   { name: 'Last Gasp', steps: ['BURNING', 'light'], note: 'Once a match. Hit somebody within 3 seconds to live' },
-  { name: 'Finisher', steps: ['UNDER 15%', 'finisher'], note: SIGNATURES[id].notes.finisher },
+  { name: 'Finisher', steps: ['UNDER 15%', 'finisher'],
+    note: SIGNATURES[id].notes.finisher + ' Hold sideways or get behind them for a different finish.' },
 ];
 
 const GEAR_NOTES = {

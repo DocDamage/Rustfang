@@ -65,7 +65,7 @@ export function batter(f, hit, world) {
   const share = f.armor / f.def.armor;
   if (share < LOSS.below && time - loss.at > LOSS.apart) {
     const left = ['arm', 'wheel'].filter((what) => !loss[`${what}Torn`]);
-    if (left.length && rng.next() < LOSS.tear) {
+    if (left.length && (share < 0.19 || rng.next() < LOSS.tear)) {
       tear(f, rng.pick(left), hit, world);
       return;
     }

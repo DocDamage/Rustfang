@@ -1,4 +1,5 @@
 // The other side of the counter. Pages share the same focus and input rules as pause.
+import { allowedForms, chooseRule, FORM_RULES } from '../core/form-rules.js';
 import { careerLinks, careerPages } from './career-pages.js';
 import { eligible } from '../story/progress.js';
 import { BUILDS } from '../build/locker.js';
@@ -23,6 +24,13 @@ export function boothPages(act, nav, level, back) {
         nav.redraw();
       } });
       if (act.modes().length) rows.push({ label: 'Rules', value: act.rules, adjust: act.changeRules });
+      rows.push({ label: 'Forms', value: () => FORM_RULES[chooseRule(act.rules(), rounds.rule)],
+        note: 'Lock both sides to one form. Race events also offer driving without combat.',
+        adjust(dir) {
+          const rules = allowedForms(act.rules());
+          const index = rules.indexOf(chooseRule(act.rules(), rounds.rule));
+          rounds.rule = rules[(index + dir + rules.length) % rules.length];
+        } });
       if (rounds.arena === rounds.city) rows.push({ label: 'Sinking city', value: () => rounds.sinking ? 'On' : 'Off',
         adjust() { rounds.sinking = !rounds.sinking; } });
     }

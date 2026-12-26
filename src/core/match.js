@@ -102,8 +102,13 @@ export function createMatch(stage, input, buildOf) {
 
   const match = {
     world, player, look, rig, scenery, rumble, cast, watch, panels,
-    /** How fast the world runs this frame: slower for the big moments, and not at all during an impact. */
-    pace: (dt) => (effects.impact.on ? 0 : paceOf(world, dt)),
+    /** Reserve cinematic timing for the local driver's execution. */
+    pace(dt) {
+      const pace = paceOf(world, dt);
+      const involved = player.tie.kind === 'finish' || world.time - player.finish.doneAt < 0.6;
+      if (!involved || input.options.reducedMotion) return 1;
+      return effects.impact.on ? 0 : pace;
+    },
     get view() { return cast.viewOf(player); },
     get crew() { return crew; },
     /** Loads a fighter if needed, then puts the player in it,
@@ -127,11 +132,11 @@ export function createMatch(stage, input, buildOf) {
     },
     showcase,
     /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
-    async fight(place, level, bots = 5, story = null) {
+    async fight(place, level, bots = 5, story = null, rule = 'hybrid') {
       const rivals = story ? [story.rival] : rivalsOf(player.def.id, world.rng).slice(0, bots);
       await cast.load(rivals);
       startBout(world, place, rivals, level, () => story?.boss ? undefined : randomParts(world.rng),
-        (id) => story?.boss ? '' : randomSign(id, world.rng));
+        (id) => story?.boss ? '' : randomSign(id, world.rng), rule);
       if (story) {
         world.bout.story = story;
         for (const f of world.fighters) f.lives = 1;
@@ -203,7 +208,9 @@ export function createMatch(stage, input, buildOf) {
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       panels.release(stage.camera);
-      if (!orbit) panels.update(seen.fighter, dt, stage.camera);
+      if (!orbit && input.options.comicPanels && !input.options.reducedMotion) {
+        panels.update(seen.fighter, dt, stage.camera);
+      } else if (panels.on) panels.clear();
       world.bout?.story?.draw?.(stage, cast, flow);
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);

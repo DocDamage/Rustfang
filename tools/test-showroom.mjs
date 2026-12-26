@@ -14,6 +14,7 @@ const events = new Set();
 const attacks = new Set();
 const actions = { escape: 'burstFree', patch: 'fitted', bolt: 'fitted', chase: 'chase', clash: 'clashEnd',
   plunge: 'plunge', break: 'break', gasp: 'gasp', floor: 'slam', gear: 'gear', burst: 'flip', skyway: 'flip',
+  rear: 'finish', crusher: 'finish',
   super: 'super', ultimate: 'ultimate', finisher: 'finish', toll: 'finish', gun: 'bullet', horn: 'horn',
   dash: 'dash', jump: 'jump', slide: 'slide', flip: 'airFlip', spin: 'flip', drop: 'flip', scoop: 'flip' };
 for (const e of new Set(Object.values(actions))) world.events.on(e, () => events.add(e));

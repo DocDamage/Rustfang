@@ -2,8 +2,9 @@
 import { outsideOval } from '../config/track.js';
 import { BOUT } from '../config/bout.js';
 import { groundAt } from '../physics/queries.js';
-import { createFighter } from './fighter.js';
+import { createFighter, rememberPrevious } from './fighter.js';
 import { yawOf } from './maths.js';
+import { applyForm } from './form-rules.js';
 import { placeFighter } from './place-fighter.js';
 
 const TRIES = 40;
@@ -56,6 +57,7 @@ function comeBack(world, f) {
   Object.assign(body, f.body); // everybody who was looking at the old one still is
   f.body = body;
   placeFighter(world, f, x, BOUT.drop, z, yaw);
+  applyForm(f, world.bout);
   f.body.grounded = false;
   f.super.charge = charge;
   f.combo.best = best;
@@ -63,6 +65,26 @@ function comeBack(world, f) {
   world.events.emit('back', f);
 }
 
+// Locked cars cannot climb the city walls. Tow them out without restoring armor, parts, or a life.
+function tow(world, f) {
+  if (!f.swims || !f.alive || f.tie.kind || f.state !== 'ok') {
+    f.towAt = 0;
+    return;
+  }
+  if (!f.towAt) f.towAt = world.time + 2.5;
+  if (world.time < f.towAt) return;
+  const spot = placeFor(world, f);
+  if (!spot) return;
+  const [x, z] = spot;
+  f.halt();
+  Object.assign(f.body, { x, y: BOUT.drop, z, vx: 0, vy: 0, vz: 0, afloat: false, grounded: false });
+  f.yaw = yawOf(-x, -z);
+  f.towAt = 0;
+  f.swims = false;
+  rememberPrevious(f);
+}
+
 export function tickReturns(world) {
+  if (world.bout?.rule === 'car' && world.sinking) for (const f of world.fighters) tow(world, f);
   for (const f of world.fighters) if (!f.alive && f.lives > 0 && world.time >= f.backAt) comeBack(world, f);
 }

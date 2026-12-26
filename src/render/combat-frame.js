@@ -22,13 +22,20 @@ export function createCombatFrame(world, hero) {
   function update(dt, allow, reduced) {
     if (reduced || !hero.alive) return reset();
     if (!allow || world.time > until) rival = null;
+    const finishing = allow && hero.tie?.kind === 'finish';
+    if (finishing) {
+      rival = hero.tie.with;
+      until = world.time + 0.18;
+      pull = hero.form === 'car' ? 1.15 : 0;
+    }
     const b = rival?.body;
     const dx = b ? b.x - hero.body.x : 0;
     const dz = b ? b.z - hero.body.z : 0;
     const near = b && Math.hypot(dx, dz) < 10;
     const gain = damp(near ? 12 : 7, dt);
-    const weight = near ? Math.min(0.2, 0.85 / Math.max(1, Math.hypot(dx, dz))) : 0;
-    const up = near ? clamp((b.y - hero.body.y) * 0.21, 0, 0.8) : 0;
+    const weight = finishing ? 0.47 : near ? Math.min(0.2, 0.85 / Math.max(1, Math.hypot(dx, dz))) : 0;
+    const up = finishing ? clamp((b.y - hero.body.y) * 0.39, -1.8, 1.8) - (hero.form === 'car' ? 1.7 : 0.64)
+      : near ? clamp((b.y - hero.body.y) * 0.21, 0, 0.8) : 0;
     shift.x += (dx * weight - shift.x) * gain;
     shift.y += (up - shift.y) * gain;
     shift.z += (dz * weight - shift.z) * gain;

@@ -25,7 +25,7 @@ export const ACTION_LABELS = {
 export function createCommand() {
   return {
     moveX: 0, moveY: 0, throttle: 0, brake: 0, aimYaw: 0, aimPitch: 0,
-    held: 0, pressed: 0, released: 0,
+    held: 0, pressed: 0, released: 0, padFire: false,
   };
 }
 
@@ -37,6 +37,7 @@ export function clearCommand(cmd) {
   cmd.held = 0;
   cmd.pressed = 0;
   cmd.released = 0;
+  cmd.padFire = false;
 }
 
 export const isHeld = (cmd, bit) => (cmd.held & bit) !== 0;

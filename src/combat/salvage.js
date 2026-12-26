@@ -1,4 +1,5 @@
 // Putting oneself back together with whatever is lying about.
+import { repairFrame } from './weight.js';
 import { markSign, putOn, refit } from '../build/dress.js';
 import { LOSS } from '../config/loss.js';
 import { PARTS } from '../config/parts.js';
@@ -46,6 +47,7 @@ export function salvage(f, item, world) {
   const use = item.spec.spare ? useFor(f, item) : '';
   if (!use) return false;
   bolt(f, item, use, world);
+  repairFrame(f);
   return true;
 }
 
@@ -55,6 +57,7 @@ export function boltOnHeld(f, world) {
   if (!item?.spec.part) return;
   f.grab.item = null;
   const old = putOn(f, item.spec.part);
+  repairFrame(f);
   world.props.use(item);
   if (old) {
     const { x, y, z } = f.body;

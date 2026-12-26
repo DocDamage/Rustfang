@@ -16,7 +16,7 @@ export function seize(f, t, seconds, world, upright = false) {
   const answer = t.guard ? t.guard(hit) : 'hit';
   if (answer !== 'hit' && answer !== 'broken') return false;
   t.beHeld(f, seconds);
-  if (upright && !t.isDummy && t.form !== BOT) {
+  if (upright && !t.isDummy && t.form !== BOT && world.bout?.rule !== 'car') {
     t.form = BOT;
     t.marks.flip = world.time;
     shapeBody(t);

@@ -48,6 +48,7 @@ export function createFighter(def, x, y, z, yaw) {
       countered: NEVER, met: false, spent: false, x: 0, z: 0 },
     shield: { at: NEVER, until: NEVER },
     // Losing control: seconds left of it, when this run of it began and was last seen, and how long to stay down.
+    projectile: null,
     hurt: { time: 0, safe: NEVER, since: NEVER, last: NEVER, down: 0 },
     alive: true,
     state: 'ok', // ok, stagger, air, down, held or dead
@@ -72,7 +73,7 @@ export function createFighter(def, x, y, z, yaw) {
     style: createStyleState(),
     stunt: createStunt(),
     slam: false, // the next landing throws everyone nearby
-    swims: false,
+    swims: false, towAt: 0,
     riding: null, // where on the falling tower this fighter is standing
     impact: { at: NEVER, speed: 0, nx: 0, nz: 0, shape: null },
     turn: { time: 0, from: 0, to: 0 },
@@ -101,6 +102,7 @@ export function createFighter(def, x, y, z, yaw) {
     clash: createClash(), // when it last locked fists, and with whom
     tie: createTie(), // whoever this fighter is locked together with
     combo: { hits: 0, damage: 0, timer: 0, log: '', best: 0, name: '' },
+    reaction: null,
     hitstop: 0,
     // Moments the renderer animates from, in simulation time.
     marks: { land: NEVER, landSpeed: 0, vault: NEVER, stick: NEVER, crash: NEVER, crashSpeed: 0,

@@ -15,6 +15,7 @@ import { createRuin, watchKnocks } from '../city/ruin.js';
 import { createSinking } from '../city/sinking.js';
 import { createCrowd, watchPeople } from '../crowd/crowd.js';
 import { tickWater } from '../city/water.js';
+import { bodyImpact } from '../combat/body-impact.js';
 import { separate } from '../combat/crowd.js';
 import { createDummy, stepDummy } from '../combat/dummy.js';
 import { watchRivalries } from '../combat/rivalries.js';
@@ -161,6 +162,7 @@ export function stepWorld(world, commands) {
     tickBleed(world.fighters[i], dt);
     tickMending(world.fighters[i], dt, world);
   }
+  for (const f of world.fighters) if (f.projectile) bodyImpact(f, world);
   for (const d of world.dummies) stepDummy(d, dt, world);
   tickTyres(dt, world);
   tickFields(world);

@@ -1,10 +1,11 @@
 // Punches, slams, crashes, landings and flips.
 import { EFFECTS, SHAKE } from '../config/effects.js';
+import { intensity } from './intensity.js';
 import { ROBOT } from '../config/robot.js';
 
 const BLOWS = ['WHAM!', 'BOOM!', 'KAPOW!', 'KRUNCH!'];
 
-export function createBlowEffects(world, kit, { rings, words, feel, gore }, viewOf) {
+export function createBlowEffects(world, kit, { rings, words, feel, gore, options }, viewOf) {
   const { rng, sparks, chunks, dust } = kit;
 
   const on = {
@@ -21,7 +22,9 @@ export function createBlowEffects(world, kit, { rings, words, feel, gore }, view
         words.say(rng.pick(BLOWS), h.x, h.y + 2, h.z, h.open ? 0.28 : 0.19, rng.range(-0.2, 0.2));
       }
       if (h.shot) return;
-      if (big && !h.target.isDummy && !h.quiet) gore.burst(h.x, h.y, h.z, h.dirX, h.dirZ, 0.8, h.target.body.y);
+      if (big && !h.target.isDummy && !h.quiet && intensity(options) > 0.5) {
+        gore.burst(h.x, h.y, h.z, h.dirX, h.dirZ, 0.8 * intensity(options), h.target.body.y);
+      }
       feel.own(h.attacker, big ? SHAKE.heavy : SHAKE.light, big ? 'heavy' : 'light');
     },
     slam(e) {

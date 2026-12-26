@@ -30,7 +30,7 @@ export function aimMove(f, cmd, world) {
 /** Dives drift over their target before they drop. */
 function hoverOver(f, target, dt) {
   const b = f.body;
-  const left = Math.max(dt, f.attack.move.startup - f.attack.time);
+  const left = Math.max(dt, (f.attack.move.startup - f.attack.time) * (f.attack.cadence ?? 1));
   const dx = target.body.x - b.x;
   const dz = target.body.z - b.z;
   const gap = Math.hypot(dx, dz);
@@ -54,7 +54,7 @@ export function lunge(f, dt) {
     else if (move.hover) b.vy *= 0.86;
     return;
   }
-  const left = Math.max(dt, move.startup - a.time);
+  const left = Math.max(dt, (move.startup - a.time) * (a.cadence ?? 1));
   const dx = target.body.x - b.x;
   const dz = target.body.z - b.z;
   const gap = Math.hypot(dx, dz);

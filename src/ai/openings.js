@@ -39,7 +39,7 @@ function follow(brain, world) {
 function finish(brain, world) {
   const { f, hands, chance, level } = brain;
   const { target: t } = f.finish;
-  if (!t) {
+  if (!t || (f.form === CAR && world.bout?.rule !== 'car')) {
     chance.mark = null;
     return false;
   }
@@ -53,7 +53,7 @@ function finish(brain, world) {
   return true;
 }
 
-/** A car close enough to pick up. */
+/** An opponent close enough to lift or drag. */
 function seize(brain, world) {
   const { f, hands, chance, level } = brain;
   if (world.time < chance.graspAt || f.form === CAR) return false;

@@ -9,7 +9,8 @@ import { PLAIN, defWith, tuneOf } from './tune.js';
 const NEVER = -100;
 
 /** What battle has taken. `side` is where the missing wheel was: 1 left, -1 right. `spare` is what replaced things. */
-export const createLoss = () => ({ arm: false, wheel: false, armTorn: false, wheelTorn: false, side: 1, at: NEVER,
+export const createLoss = () => ({ frame: 0, bent: 0, arm: false, wheel: false,
+  armTorn: false, wheelTorn: false, side: 1, at: NEVER,
   looseAt: NEVER, spare: { arm: null, wheel: null }, sign: {}, signAt: NEVER });
 
 /**

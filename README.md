@@ -62,6 +62,11 @@ the Reduce motion option. See the guide for campaign tests and 1080p results.
 Open **Scrapbook** to track challenges and unlock six prize paints. The guide also covers impact
 sounds, close combat framing and the **Hit feedback** setting.
 
+[Stage 12](docs/STAGE-12.md) adds weight to strikes and vehicle impacts, persistent frame damage,
+robot grapples, rear and vehicle finishers, and form restrictions in **Match setup**.
+Adjust **Impact effects** under **Settings → Comfort**. Press **X** near a weakened rival to finish them.
+Your form, approach and steering select the move.
+
 Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
 You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
 Every fighter is available there. Select a portrait, press **T** to transform and pick a move to play it.

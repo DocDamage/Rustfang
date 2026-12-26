@@ -5,6 +5,8 @@ import { BOT, CAR } from '../core/fighter.js';
 import { ACT, wasPressed } from '../core/input/actions.js';
 import { yawOf } from '../core/maths.js';
 import { cancelAttack } from './attack.js';
+import { castSegment } from '../physics/queries.js';
+import { deliver } from './hits.js';
 import { clutch } from './clutch.js';
 import { heldFoe, isHolding } from './grip.js';
 import { putDown, setFree } from './held.js';
@@ -16,18 +18,20 @@ import { untie } from './tie.js';
 
 const CARRIED = 2.3; // how high the middle of a held car is
 
-/** The nearest car in front of a robot that can be picked up right now. Standing dummies count, for practice. */
+/** The nearest opponent in reach, with a clear path between the two bodies. */
 export function findFoe(f, world) {
   let best = null;
   let bestGap = GRAB.reach;
   for (const t of world.targets) {
     if (allied(world, t, f)) continue;
     if (t === world.encounter?.boss || t === f || !t.canBeHit()
-      || (t.form !== CAR && !t.isDummy) || world.time < t.grab.safe) continue;
+      || world.time < t.grab.safe) continue;
     const [dx, dz] = [t.body.x - f.body.x, t.body.z - f.body.z];
     const gap = Math.hypot(dx, dz);
     if (gap >= bestGap || Math.abs(t.body.y - f.body.y) > 3) continue;
     if (gap > 1.5 && (dx * Math.sin(f.yaw) + dz * Math.cos(f.yaw)) / gap < GRAB.cone) continue;
+    const { x, y, z } = f.body;
+    if (castSegment(world.colliders, x, y + 1.5, z, t.body.x, t.body.y + 1.5, t.body.z) < 1) continue;
     best = t;
     bestGap = gap;
   }
@@ -58,16 +62,21 @@ export function pressGrab(f, cmd, world) {
     return;
   }
   if (busy(f)) return;
-  const foe = findFoe(f, world);
-  const item = foe ? null : world.props.nearest(f);
+  let foe = findFoe(f, world);
+  const item = world.props.nearest(f);
+  if (foe?.form === BOT && item) {
+    const gap = (p) => Math.hypot(p.x - f.body.x, p.z - f.body.z);
+    if (gap(item) < gap(foe.body)) foe = null;
+  }
   if (!foe && !item) return;
   cmd.pressed &= ~ACT.light;
   cancelAttack(f);
   if (!foe && salvage(f, item, world)) return;
   const { x, z } = foe ? foe.body : item;
   if (Math.hypot(x - f.body.x, z - f.body.z) > 0.5) f.yaw = yawOf(x - f.body.x, z - f.body.z);
-  if (foe) clutch(f, foe, GRAB.time, world);
-  else if (item.spec.size > f.def.lift) kick(f, item, world);
+  if (foe) {
+    if (clutch(f, foe, GRAB.time, world) && foe.form === BOT && !foe.isDummy) f.tie.drag = foe.tie.drag = true;
+  } else if (item.spec.size > f.def.lift) kick(f, item, world);
   else {
     world.props.take(item, f);
     Object.assign(f.grab, { item, at: world.time });
@@ -86,6 +95,20 @@ export function tickGrab(f, world) {
   }
   const { x, y, z } = f.body;
   const { move, phase } = f.attack;
+  if (f.tie.drag && (!move || phase === 'startup')) {
+    const dx = Math.sin(f.yaw), dz = Math.cos(f.yaw);
+    const gap = castSegment(world.colliders, x, y + 1.5, z, x + 2.65 * dx, y + 1.5, z + 2.65 * dz);
+    if (gap < 1 && world.time - f.tie.at > 0.16 && dx * f.body.vx + dz * f.body.vz > 1.5) {
+      untie(f);
+      setFree(f, t, Math.min(1.3, gap * 1.6), world);
+      deliver(world, f, t, { kind: 'hurl', heavy: true, damage: 15, stop: 0, knock: [40, 5] }, dx, dz);
+      return;
+    }
+    const reach = Math.min(1.85, Math.max(0.45, gap * 2.65 - t.body.radius));
+    Object.assign(t.body, { x: x + dx * reach, y, z: z + dz * reach, vx: 0, vy: 0, vz: 0, grounded: false });
+    t.yaw = f.yaw + Math.PI;
+    return;
+  }
   const out = move && phase !== 'startup' ? 2.4 : -0.6; // out in front during a swing, over the shoulder otherwise
   Object.assign(t.body, { x: x + Math.sin(f.yaw) * out, y: y + CARRIED, z: z + Math.cos(f.yaw) * out, vx: 0, vy: 0,
     vz: 0, grounded: false });

@@ -242,6 +242,15 @@
   user-select: text;
 }
 
+.impact-range {
+  width: clamp(52px, 11vw, 126px);
+  accent-color: var(--hot);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.menu-row.on .impact-range { accent-color: var(--ink); }
+.impact-range + output { display: inline-block; min-width: 4ch; text-align: right; }
+
 input.menu-text { height: auto; font: inherit; color: inherit; }
 
 .menu-text[hidden] {
