@@ -1,3 +1,7 @@
+import { entryLines } from './unh-drive.js';
+import { unhSportsFinish } from './unh-turf.js';
+import { corridorFinish } from './corridors.js';
+import { fleaFinish } from './flea-ground.js';
 import { edgewoodGround } from './edgewood-ground.js';
 import { woosterFinish } from './wooster-ground.js';
 import { yorkFinish } from './york-ground.js';
@@ -57,12 +61,16 @@ export function terrainTile(plan,area,step=4){
     geo.setAttribute('wet',new Float32BufferAttribute(waterMask,1));
     paintSurface(material,area,plan);
   }
+  if(info)corridorFinish(material,area,plan.corridors,plan.university);
+  if(plan.university)entryLines(material,area);
   if(info)greenFinish(material,area,plan.green);
   if(info)fairFinish(material,area,plan.fairHaven);
   if(info)yorkFinish(material,area,plan.yorkWays);
   if(info)woosterFinish(material,area,plan.wooster);
   if(info)riverParkFinish(material,area,plan.riverPark);
   if(info)chapelParkFinish(material,area,plan.chapelPark);
+  if(info&&typeof document!=='undefined')unhSportsFinish(material,area,plan.unhSports);
+  if(info)fleaFinish(material,area,plan.flea);
   if(info)edgewoodGround(material,area,plan.edgewood);
   if(info)elmWater(material,geo,waterMask);
   shadeGround(material,plan,area);

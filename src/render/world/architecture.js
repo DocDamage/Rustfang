@@ -1,5 +1,12 @@
+import { raphaelFront } from './yale-raphael.js';
+import { yaleYork } from './yale-york.js';
+import { satelliteFront } from './yale-satellites.js';
+import { medicalFront } from './medical.js';
+import { unhCore } from './unh-core.js';
+import { cutDoor } from './venue-door.js';
 import { yorkPassage } from './york-passage.js';
 import { cooganFront } from './coogan.js';
+import { allingtownFront } from './allingtown.js';
 import { woosterFront } from './wooster.js';
 import { yorkFront } from './york.js';
 import { grandWall } from './grand-shops.js';
@@ -67,8 +74,15 @@ export function buildingMesh(structures,detail=true){
       }
       continue;
     }
-    if(woosterFront(q,s,detail))continue;
-    if(yorkFront(q,s,detail))continue;
+    const front=cutDoor(q,s.venue);
+    if(yaleYork(q,s,detail,roofTriangles))continue;
+    if(raphaelFront(q,s,detail))continue;
+    if(medicalFront(q,s,detail,roofTriangles))continue;
+    if(satelliteFront(q,s,detail))continue;
+    if(unhCore(q,s,detail))continue;
+    if(allingtownFront(q,s,detail))continue;
+    if(woosterFront(front,s,detail))continue;
+    if(yorkFront(front,s,detail))continue;
     if(yorkPassage(q,s,detail,roofTriangles))continue;
     if(cooganFront(q,s,detail))continue;
     if(fairFronts(q,s,detail))continue;

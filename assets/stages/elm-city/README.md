@@ -175,7 +175,7 @@ The imagery is an aerial snapshot, not a current comprehensive building survey.
 
 ## Edgewood extension
 
-The original 63 tiles above remain unchanged. The west strip in [west/manifest.json](west/manifest.json) adds 800 × 5,400 m, bringing the full runtime extent to 7,600 × 5,400 m. Seven 0.5 m per pixel photo tiles use tile column −1. Coordinates use EPSG 6433. The source overlap to the east is used to sample buildings on the seam and de-duplicate by Connecticut ID.
+The original 63 tiles above remain unchanged. The west strip in [west/manifest.json](west/manifest.json) adds 800 × 5,400 m, bringing the central rectangle to 7,600 × 5,400 m. Seven 0.5 m per pixel photo tiles use tile column −1. Coordinates use EPSG 6433. The source overlap to the east is used to sample buildings on the seam and de-duplicate by Connecticut ID.
 
 - [Connecticut ECO](https://cteco.uconn.edu/ctraster/rest/services/) 2023 orthoimagery, bare earth elevation and maximum surface height. The runtime retains 4 m heights, centimetre quantization, and 4,651 canopy candidates before clearance.
 - [Connecticut building footprints](https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/2D_Building_Footprints/FeatureServer/0) and [2023 impervious surfaces](https://services1.arcgis.com/6ItOFXGFmdtfeOZb/ArcGIS/rest/services/Impervious_Surface_2023/FeatureServer/0). The west package adds 2,593 distinct building records, 1,530 roof statistics and a 1 m surface mask. The same source credits above apply.
@@ -186,4 +186,29 @@ To fetch a new snapshot run the commands below in the repository root. The fetch
 ```sh
 python3 tools/fetch-elm-west.py /tmp/rustfang-west
 python3 tools/build-elm-west.py /tmp/rustfang-west
+```
+
+## West Haven, University of New Haven and hospital roads
+
+The 7,600 × 5,400 m central rectangle connects directly to two additional rectangles, for 53.52 km² of mapped terrain and 90 orthophoto tiles in total. Coordinates are metres in EPSG 6433. Game X is easting minus 291000 and game Z is 205200 minus northing.
+
+| Package | Game extent (X, Z) | Additional building records | Roof profiles | Canopy candidates | Photo tiles |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [South](south/manifest.json) | −4200 to −1000, 2700 to 5100 | 5,700 | 3,176 | 5,545 | 12 |
+| [University extension](unh/manifest.json) | −5800 to −4200, 500 to 3500 | 2,364 | 1,096 | 7,195 | 8 |
+
+The [CT ECO](https://cteco.uconn.edu/ctraster/rest/services/) 2023 statewide orthoimagery, elevation and maximum surface heights, Connecticut footprints and impervious surface sources credited above also apply to the two extensions. Each manifest records SHA-256 checksums. Both packages include 4 m ground samples, 1 m cover masks, 0.5 m per pixel photo tiles and building geometry. The tree clearance filters operate at load time.
+
+[South roads](south/corridors.json.gz), [university ways](unh/ways.json.gz) and [medical district streets](hospital-streets.json.gz) are geographical databases © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), made available separately under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The medical file holds 362 street and traffic signal records. Keep the credits with these files. Individual reference photographs and building sketches are linked in [the field notes](../../../docs/ELM-CITY-INTERIORS-AND-ROUTES.md) and are not shipped as textures.
+
+Use separate caches for the two terrain packages. Use Python with GDAL, NumPy and Pillow. Review the projected junctions, building IDs, ring indices and elevation seams when refreshing live sources. A new source snapshot can change them.
+
+```sh
+python3 tools/fetch-elm-south.py /tmp/rustfang-south
+python3 tools/build-elm-south.py /tmp/rustfang-south
+python3 tools/fetch-elm-south.py /tmp/rustfang-unh --unh
+python3 tools/build-elm-south.py /tmp/rustfang-unh --unh
+python3 tools/build-elm-hospital.py /tmp/rustfang-medical
+node tools/test-elm-corridors.mjs
+node tools/test-elm-medical.mjs
 ```

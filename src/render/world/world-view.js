@@ -1,3 +1,13 @@
+import { satelliteSigns } from './yale-signs.js';
+import { yaleYorkSigns } from './yale-york.js';
+import { unhSportsMesh } from './unh-sports.js';
+import { guides } from './wayfinding.js';
+import { unhEntryMesh,unhEntrySigns } from './unh-entry.js';
+import { fuelMesh } from './fuel.js';
+import { spanMesh } from './south-spans.js';
+import { southSigns } from './south-signs.js';
+import { fleaMesh,fleaSigns } from './flea.js';
+import { venueView } from './venue-view.js';
 import { sundialMesh } from './sundial.js';
 import { edgewoodMesh } from './edgewood.js';
 import { woosterSigns } from './wooster.js';
@@ -53,12 +63,30 @@ export function createWorldView(place,skins,world){
     if(geo)g.add(new Mesh(geo,solid));
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
+    for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
+    for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
+    if(group.junctions)g.add(southSigns(group.junctions,detail));
+    if(group.guides)g.add(guides(group.guides));
+    if(group.unhSports)g.add(new Mesh(unhSportsMesh(group.unhSports,detail),solid));
+    if(group.unhEntry){
+      g.add(new Mesh(unhEntryMesh(group.unhEntry,detail),solid));
+      if(detail)g.add(unhEntrySigns(group.unhEntry));
+    }
+    if(group.flea){
+      g.add(new Mesh(fleaMesh(group.flea,detail),solid));
+      if(detail)g.add(fleaSigns(group.flea));
+    }
     if(group.sundial)g.add(new Mesh(sundialMesh(group.sundial,detail),solid));
     if(group.edgewood)g.add(new Mesh(edgewoodMesh(group.edgewood,detail),solid));
     if(group.chapelPark)g.add(new Mesh(chapelParkMesh(group.chapelPark,detail),solid));
     if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
     if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
     if(detail&&group.structures.length){
+      for(const s of group.structures)if(s.venue)g.add(venueView(s.venue));
+      const care=satelliteSigns(group.structures);
+      if(care)g.add(care);
+      const panels=yaleYorkSigns(group.structures);
+      if(panels)g.add(panels);
       const signs=woosterSigns(group.structures);
       if(signs)g.add(signs);
     }
@@ -78,6 +106,8 @@ export function createWorldView(place,skins,world){
     resident.clear();content.clear();groups.clear();areas=[];plan=next;
     rooms.length=0;
     for(const s of plan.structures){
+      if(s.fuelRoof||s.unhSport)continue;
+      if(s.venue)rooms.push(s.venue.light);
       if(s.hall||s.church)rooms.push(indoorLight(s));
       const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
     }
@@ -88,6 +118,13 @@ export function createWorldView(place,skins,world){
     for(const p of plan.fairHaven?.poles??[])(groupAt(p.x,p.z).poles??=[]).push(p);
     for(const s of plan.fairHaven?.signs??[])(groupAt(s.x,s.z).signs??=[]).push(s);
     for(const o of plan.edgewood?.parts??[])(groupAt(o.x,o.z).edgewood??=[]).push(o);
+    for(const s of plan.fuel??[])(groupAt(s.x,s.z).fuel??=[]).push(s);
+    for(const s of plan.corridors?.spans??[])(groupAt(s.x,s.z).spans??=[]).push(s);
+    for(const j of plan.corridors?.junctions??[])if(j.poles.length)(groupAt(j.x,j.z).junctions??=[]).push(j);
+    for(const s of plan.guides??[])(groupAt(s.x,s.z).guides??=[]).push(s);
+    if(plan.unhSports)groupAt(plan.unhSports.x,plan.unhSports.z).unhSports=plan.unhSports;
+    if(plan.unhEntry)groupAt(plan.unhEntry.x,plan.unhEntry.z).unhEntry=plan.unhEntry;
+    if(plan.flea)groupAt(plan.flea.x,plan.flea.z).flea=plan.flea;
     if(plan.sundial)groupAt(plan.sundial.x,plan.sundial.z).sundial=plan.sundial;
     if(plan.geo){
       if(plan.chapelPark)groupAt(plan.chapelPark.x,plan.chapelPark.z).chapelPark=plan.chapelPark;
@@ -95,7 +132,8 @@ export function createWorldView(place,skins,world){
       if(plan.green)groupAt(plan.green.x,plan.green.z).memorial=plan.green;
       const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));
       for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
-        x:-3400+meta.x*800,z:-2700+meta.z*800,w:meta.width,l:meta.height,cover:{meta,bytes},
+        x:-3400+meta.x*800,z:meta.z>=7?2700+(meta.z-7)*800:-2700+meta.z*800,w:meta.width,l:meta.height,
+        cover:{meta,bytes},
         photo:photos.get(meta.x+','+meta.z)});
       if(photos.size)indexPhotoRoofs(areas,plan.structures);
     }else{
@@ -113,6 +151,8 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,first=false){
     zones.update(dt,now);
+    const dist=b=>Math.hypot((b.x0+b.x1)*.5-eye.x,(b.z0+b.z1)*.5-eye.z);
+    if(rooms.length>4)rooms.sort((a,b)=>dist(a)-dist(b));
     const desired=new Map();
     for(const area of areas)if(distance(eye,area)<REACH)desired.set(area.key,{area,terrain:true});
     for(const [key,group] of groups)if(distance(eye,group)<REACH)

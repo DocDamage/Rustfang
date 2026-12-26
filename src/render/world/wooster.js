@@ -160,17 +160,33 @@ function sally(q,f,y,t,detail){
   for(const h of [3.46,4.79])box(3.31,.04,y+h,y+h+.085,.444,iron);
 }
 function spot(q,f,y,t,detail){
-  const {box,l}=f;
+  const {box,l,rect}=f,u=.2,steel=0xb8c6c7;
   if(detail)courses(f,y-.22,t,0xc47246,0x934433);
-  box(.14,2.75,t-.08,t+.245,.105,0xb35833,-.23);
-  box(.14,2.805,t+.245,t+.326,.162,cream,-.26);
-  for(const u of [-4.48,4.65])box(u,1.915,t-.07,t+.014,.132,cream,-.21);
-  glass(q,f,.04,1.796,y+.87,y+2.4,detail);
-  glass(q,f,3.19,.473,y+.03,y+2.38,detail,true);
-  for(const u of [-3.3,-5.22,5.13])glass(q,f,u,.638,y+1.04,y+2.44,detail);
-  awning(q,f,.04,2.32,y+2.38,t-.167,1.31,0xb33636,0x811a25,detail);
+  // The city sketch shows an eight-foot-deep glass entry projecting into the parking court.
+  // Its opening is widened for vehicles. The red awning shades a separate picture window.
   box(0,l/2,y-1.1,t,.002,0xb35833,-.324);
-  box(-3.35,3.17,y-.12,y+.056,.58,0xad907c);
+  box(u,2.658,t-.08,t+.245,.105,0xb35833,-.23);
+  box(u,2.737,t+.245,t+.326,.162,cream,-.26);
+  for(const x of [-4.494,4.658])box(x,1.909,t-.07,t+.014,.132,cream,-.21);
+  glass(q,f,-4.528,1.397,y+.93,y+2.408,detail);
+  for(const x of [-2.323,3.083,5.179]){
+    glass(q,f,x,.449,y+.975,y+2.518,detail);
+    f.arch(x,.468,y+2.352,y+2.626,.123,iron);
+    f.arch(x,.393,y+2.357,y+2.551,.133,0x34404c);
+    rect(x-.436,x+.436,y+2.35,y+2.404,.148,iron);
+  }
+  awning(q,f,-4.528,1.822,y+2.38,t-.367,1.31,0xb33636,0x811a25,detail);
+  const d=2.438;
+  box(u,1.534,y+2.995,y+3.048,d,wine);
+  box(u,1.534,y+2.471,y+2.991,d-.022,0x304554,d-.064);
+  box(u,.034,y+2.471,y+2.991,d+.011,steel,d-.056);
+  for(const h of [2.415,2.968])box(u,1.554,y+h,y+h+.077,d+.027,steel,d-.059);
+  for(const a of [-1.49,1.49]){
+    box(u+a,.04,y-.23,y+.644,d,0x8d4730);
+    box(u+a,.046,y+.644,y+2.996,d,0x3d5361);
+    for(const h of [.62,2.415,2.968])box(u+a,.061,y+h,y+h+.079,d+.023,steel);
+    for(const e of [.146,1.236,d])box(u+a,.053,y+.613,y+3.042,e+.023,steel,e-.057);
+  }
 }
 function zeneli(q,f,y,t,detail,patio){
   const {box,rect,at,l}=f,r=l/2,navy=0x243342,brass=0xc69d58,cedar=0x975538;

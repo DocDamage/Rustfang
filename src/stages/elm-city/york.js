@@ -20,7 +20,7 @@ export function addYork(plan,record){
   const ring=polygons[0][0],a=ring[22],b=ring[43];
   const l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l;
   const along=p=>(p[0]-a[0])*x+(p[1]-a[1])*z;
-  const depth=p=>12+(p[0]-a[0])*z-(p[1]-a[1])*x;
+  const depth=p=>29+(p[0]-a[0])*z-(p[1]-a[1])*x;
   const at=u=>[a[0]+x*u,a[1]+z*u];
   const make=(outline,top,york)=>{
     addFootprint(plan,[id,base,top,count,[[outline]]]);

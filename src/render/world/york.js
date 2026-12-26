@@ -34,7 +34,7 @@ function doors(f,u,r,y,h,color,detail){
   }
 }
 function side(q,f,u,d,width,color,y,h){
-  const point=(dir,x,t,p)=>f.at(u+p*dir*1.4,t,d+dir*x);
+  const point=(dir,x,t,p)=>f.at(u+p*dir*1.4,t,d-dir*x);
   for(const dir of [-1,1]){
     const face={at:(x,t,p)=>point(dir,x,t,p)};
     const r=width/2;

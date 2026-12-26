@@ -11,7 +11,7 @@ same simulation as the original stages. All coordinates are in metres.
 
 | Stage | Extent | Geography |
 | --- | ---: | --- |
-| Elm City Armageddon | 7,600 x 5,400 m | Real New Haven source data at 1:1 horizontal scale |
+| Elm City Armageddon | 53.52 km² | New Haven and West Haven at 1:1 horizontal scale |
 | Timberfall | 2,500 x 2,500 m | Original Pacific Northwest region, eight districts |
 | Gilded Apocalypse | 2,000 x 2,000 m | Original Dubai-inspired city, seven districts |
 
@@ -31,6 +31,12 @@ include artistic interpretation. Most buildings remain exterior scenery.
 [Chapel Park, Edgewood Park, Wooster Street and York Street](NEW-HAVEN-PARKS-AND-PIZZA.md)
 are additional starts in this city. York Street runs under the hospital walk and
 Air Rights Garage. The Edgewood bridge routes cross above the river.
+
+The 7,600 × 5,400 m core connects to 3,200 × 2,400 m of West Haven to the south and
+a 1,600 × 3,000 m university extension to the west. [Driving routes and building references](ELM-CITY-INTERIORS-AND-ROUTES.md)
+cover the Boulevard, the flea market, nine gas stations, Columbus and Boston Post,
+Campbell, First, UNH, the hospital campuses and six playable venue interiors.
+Building details and indoor layouts include photo-based estimates.
 
 Timberfall connects Ironwood Mill, Rainshadow, Blackpine Woods, Stormwatch
 Ridge, Cascade Quarry, Canyon Crossing, Breakwater and Ferry Terminal,
@@ -90,6 +96,12 @@ node tools/test-elm-entries.mjs
 node tools/test-timber-detail.mjs
 node tools/test-gilded.mjs
 node tools/test-neighborhoods.mjs
+node tools/test-elm-venues.mjs
+node tools/test-venue-camera.mjs
+node tools/test-elm-corridors.mjs
+node tools/test-elm-fuel.mjs
+node tools/test-unh-sports.mjs
+node tools/test-elm-medical.mjs
 node tools/test-world-tour.mjs
 node tools/test-arena.mjs
 node tools/test-city.mjs

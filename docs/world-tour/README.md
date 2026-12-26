@@ -11,6 +11,8 @@ Set `view` to the fixed camera filename without its extension. Practice shots re
 The preview uses the game's Three.js version. A successful draw sets
 `document.documentElement.dataset.ready` to `true`.
 
+[Venue interiors](#inside-the-venues) · [Boulevard and West Haven](#the-boulevard-and-west-haven) · [UNH](#university-of-new-haven) · [Hospital areas](#yale-new-haven-hospital-areas)
+
 ## New Haven
 
 [Landmark references, measurements and limits](../ELM-LANDMARKS.md)
@@ -73,7 +75,7 @@ Quinnipiac River Park looking toward the bridge.
 
 ## Parks and pizza
 
-[Routes, source photographs and reconstruction limits](../NEW-HAVEN-PARKS-AND-PIZZA.md). Each Practice view shows Hellblock driving from the named start in the full city. Click a frame to inspect it at 1920 × 1080.
+[Routes, source photographs and reconstruction limits](../NEW-HAVEN-PARKS-AND-PIZZA.md). The outdoor Practice views show Hellblock driving from named starts in the full city. Click a frame to inspect it at 1920 × 1080.
 
 ### Wooster Street
 
@@ -122,6 +124,65 @@ The enclosed hospital walk spans York Street at the southern approach.
 | ![Three stone arches](edgewood-bridge.webp) | ![Mid Bridge](footbridge.webp) |
 | **Sundial Splash Pad** | **South playground** |
 | ![Sundial](sundial.webp) | ![Play yard](playground.webp) |
+
+## Inside the venues
+
+[Room references, floor plan limits and driving instructions](../ELM-CITY-INTERIORS-AND-ROUTES.md#inside-the-venues) · [Reproduce the Practice shots](../ELM-CITY-INTERIORS-AND-ROUTES.md#verification)
+
+The left column shows the public room in the game renderer. On the right, Hellblock starts just outside and drives through the door under throttle in Practice. The frames use the same room meshes.
+
+| Room | Practice |
+| --- | --- |
+| **Frank Pepe** ![Numbered booths, counter and ovens](pepe-room.webp) | ![Driving toward the tiled bakehouse](practice-pepe.webp) |
+| **The Spot** ![Banquet tables and coal oven](spot-room.webp) | ![Inside The Spot](practice-spot.webp) |
+| **Sally’s Apizza** ![Booth rows and service window](sally-room.webp) | ![Inside Sally’s](practice-sally.webp) |
+| **Zeneli** ![Oven, tables and wall art](zeneli-room.webp) | ![Inside Zeneli](practice-zeneli.webp) |
+| **Yorkside** ![Dining room and sports pictures](yorkside-room.webp) | ![Inside Yorkside](practice-yorkside.webp) |
+| **Toad’s Place** ![Stage, lighting grid and dance floor](toads-hall.webp) | ![Inside Toad’s Place](practice-toads.webp) |
+
+## The Boulevard and West Haven
+
+[Routes, stations, market and junction tests](../ELM-CITY-INTERIORS-AND-ROUTES.md#road-trips)
+
+| Boulevard Flea Market | Practice at the market |
+| --- | --- |
+| ![Vendor tents](flea-market.webp) | ![Approaching the market](practice-flea.webp) |
+| **Grasso Boulevard** ![Fuel forecourt](grasso-fuel.webp) | **Kimberly Avenue** ![Mobil forecourt](kimberly-mobil.webp) |
+| **Rail crossing** ![Bridge over the tracks](grasso-rail.webp) | **Highway approach** ![South end](grasso-south.webp) |
+| **Boston Post Road** ![US 1](boston-post.webp) | **Allingtown** ![Allingtown Green](allingtown.webp) |
+| **Campbell Avenue** ![West Haven Pharmacy](pharmacy.webp) | **First Avenue** ![First Avenue roadway](first-avenue.webp) |
+
+## University of New Haven
+
+[Campus locations and photo references](../ELM-CITY-INTERIORS-AND-ROUTES.md#university-of-new-haven)
+
+![Driving into the University of New Haven in Practice](practice-unh.webp)
+
+| Boston Post Road entrance | Campus drive |
+| --- | --- |
+| ![Entrance wall](unh-gate.webp) | ![Main drive](unh-drive.webp) |
+| **Maxcy Hall** ![Maxcy and quad](unh-maxcy.webp) | **Kathy Zolad Stadium** ![Zolad](unh-zolad.webp) |
+| **Ralph F. DellaCamera Stadium** ![Football field](unh-stadium.webp) | **North Campus** ![Athletic fields](unh-north.webp) |
+
+## Yale New Haven hospital areas
+
+[Street-level locations, campus maps and reconstruction limits](../ELM-CITY-INTERIORS-AND-ROUTES.md#yale-new-haven-hospital-areas)
+
+| York Street in Practice | Saint Raphael in Practice |
+| --- | --- |
+| ![Arrival loop](practice-ynhh.webp) | ![Chapel Street driveway](practice-raphael.webp) |
+| **20 York Street** ![Main entry](ynhh-main.webp) | **Emergency department** ![Adult entrance](ynhh-er.webp) |
+| **Children’s Hospital** ![Children’s and pediatric emergency](ynhh-kids.webp) | **Smilow Cancer Hospital** ![Smilow forecourt](ynhh-smilow.webp) |
+| **Cedar Street** ![Connector over the road](ynhh-cedar.webp) | **Yale Physicians Building** ![Howard Avenue](howard.webp) |
+| **Saint Raphael** ![Chapel entrance](saint-raphael.webp) | **Orchard Street** ![Emergency entrance](raphael-er.webp) |
+| **Adams towers** ![George Street approach](adams.webp) | **Grimes Center** ![Grimes on Chapel](grimes.webp) |
+| **Yale New Haven Psychiatric Hospital** ![Liberty Street](liberty-hospital.webp) | **Connecticut Mental Health Center** ![Park Street](cmhc.webp) |
+| **Temple Medical Center** ![Medical centre and garage](temple-medical.webp) | **George Street** ![Passage under Temple Street Garage](temple-garage.webp) |
+| **One Long Wharf** ![Arrival canopy](long-wharf.webp) | **Primary care** ![Sargent Drive](sargent-primary.webp) |
+
+**Yale Health Center** on Lock Street.
+
+![Yale Health](yale-health.webp)
 
 ## Timberfall
 

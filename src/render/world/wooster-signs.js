@@ -113,9 +113,9 @@ function panels(rows,s){
     }
   }
   if(shop==='spot'){
-    const top=u=>at(u,s.roof-.218,.179),bottom=u=>at(u,y+2.399,1.317),edge=u=>at(u,y+2.189,1.332);
-    rows.push(['spot',[bottom(2.332),bottom(-2.252),top(-2.252),top(2.332)]]);
-    rows.push(['valance',[edge(.959),edge(-.879),at(-.879,y+2.376,1.332),at(.959,y+2.376,1.332)]]);
+    const top=u=>at(u,s.roof-.418,.179),bottom=u=>at(u,y+2.399,1.317),edge=u=>at(u,y+2.189,1.332);
+    rows.push(['spot',[bottom(-2.725),bottom(-6.331),top(-6.331),top(-2.725)]]);
+    rows.push(['valance',[edge(-3.609),edge(-5.447),at(-5.447,y+2.376,1.332),at(-3.609,y+2.376,1.332)]]);
   }
 }
 export function woosterSigns(structures){

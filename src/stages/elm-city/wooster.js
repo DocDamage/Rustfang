@@ -22,7 +22,7 @@ export function mapWooster(plan){
     if(shop==='zeneli'){
       const A=ring[a],B=ring[b],yaw=-Math.atan2(B[1]-A[1],B[0]-A[0]);
       const c=Math.cos(yaw),t=Math.sin(yaw);
-      s.wooster.patio=[-5.18,-3.12,-1.06,3.58,5.52,.711,2.53].map((u,i)=>{
+      s.wooster.patio=[-5.18,-3.12,-1.06,3.99,5.82,-.112,3.323].map((u,i)=>{
         const pot=i>4,d=pot?1.16:.93;
         const x=(A[0]+B[0])/2+c*u-t*d,z=(A[1]+B[1])/2-t*u-c*d,y=plan.colliders.land.heightAt(x,z);
         addBlock(plan.colliders,{x,z,yaw,y0:y-.18,y1:y+(pot?1.54:.79),hx:pot?.26:.712,hz:.31,group:s.group});
