@@ -43,3 +43,15 @@ and the collider spatial hash is a fixed-size grid. Do not treat an authored
 
 See [World Tour design](Rustfang_World_Tour_Level_Design.md) and
 [secret-boss design](ROSTER-22-SECRET-BOSSES.md).
+
+## Elm City geographic master
+
+The real New Haven data is checked in under
+[assets/stages/elm-city](../assets/stages/elm-city/README.md). 6.8 x 5.4 km
+at source-meter scale, 17,724 official footprints, 17,721 representative
+lidar roof estimates, 2,670 official road features, 2,604 OSM features,
+63 tiles with actual terrain samples. Required geographic names are validated.
+[Preview HTML](../tools/elm-city-preview.html) is a separate visual inspector.
+Do not mark Elm City as playable or claim a complete 1:1 replica: the master
+is real metric geometry with measured-height massing, not surveyed façades,
+bridge decks or street surfaces. A full-size stage engine is not included.

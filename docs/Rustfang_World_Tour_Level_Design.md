@@ -257,3 +257,10 @@ Reference descriptions do not constitute permission to copy photos, models or ma
 
 Numerical extents, budgets and names are design proposals. No GIS has been imported,
 no files added to GitHub, and no 3D map has been generated or play-tested yet.
+
+
+## Stage implementation status
+
+See [implemented stage assets and verification](STAGES-IMPLEMENTATION.md).
+The authored combat districts and boss arenas are available in the arena selector;
+Elm City is a separate real-coordinate geographic master, not yet a full combat map.

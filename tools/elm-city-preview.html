@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elm City — geographic stage master</title>
+<style>
+body{margin:0;background:#19252b;color:#eee;font:14px system-ui,sans-serif}
+canvas{display:block} #info{position:fixed;top:12px;left:12px;padding:14px;background:#172128ed;
+border:1px solid #566c73;max-width:420px}h1{font-size:18px;margin:0 0 6px}p{margin:5px 0}
+a{color:#ace5ed}#status{color:#efc78c}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<div id="info"><h1>Elm City — geographic master</h1>
+<p>1 scene metre = 1 source-grid metre. Lidar roof estimates; roads shown as measured centerlines.</p>
+<p>Drag to orbit · wheel to zoom · right-drag to pan</p><p id="status">Loading survey data…</p>
+<p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).
+CT GIS Office, CT DOT, CT ECO.</p></div>
+<script type="module" src="../src/stages/elm-city/preview.js"></script>
+</html>

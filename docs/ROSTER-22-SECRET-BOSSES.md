@@ -198,3 +198,10 @@ Test boss defeat by all 20 regulars (and unlocked bosses), each stage from check
 all warning cues, no unreachable vulnerability, no orphan hazards after scene exit,
 no boss-only state in normal matchmaking, offline unlock persistence, corrupted saves,
 replay, locked UI/controller, restart, achievement once, optional world tour fallback.
+
+
+## Stage implementation status
+
+See [implemented stage assets and verification](STAGES-IMPLEMENTATION.md).
+The authored combat districts and boss arenas are available in the arena selector;
+Elm City is a separate real-coordinate geographic master, not yet a full combat map.
