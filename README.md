@@ -6,6 +6,46 @@ In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
+## Development preview
+
+The [work branch](https://github.com/DocDamage/Rustfang/tree/work) contains the new game modes, drivers,
+New Haven expansion and audio. To play them, download or check out **work** and follow the instructions under
+**Play it** below. The game code on **main** is still the earlier build.
+
+[![New Haven and West Haven cinematic flyover](docs/world-tour/new-haven-trailer-poster.jpg)](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4)
+
+[Watch or download the 59.5-second flyover](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4)
+· [See the World Tour gallery and soundtrack credits](https://github.com/DocDamage/Rustfang/blob/work/docs/world-tour/README.md)
+
+| West Haven Beach | West Shore hills |
+| --- | --- |
+| ![Beach](docs/images/haven/Beach.jpg) | ![Hills](docs/images/haven/Hills.jpg) |
+
+### On foot
+
+Choose **Game Modes → Drivers on foot** on the work branch. Hunt six giant machines in **Kill the Kaijus**,
+fight other drivers in **Alley Duel** and **Street Fight**, or practice movement in **Street Free Roam**.
+Use **Transform** to cycle weapon pairs. Each of the 23 drivers has a distinct strike, traversal poses and an alternate.
+
+[Open Vivi in the standalone showroom](https://docdamage.github.io/Rustfang-Showroom/#sawtooth/driver?alt=1).
+Select **Driver** and use **T** to cycle kits. Choose the first move to preview the signature strike.
+
+![Vivi Gnash in the driver showroom](docs/images/drivers/vivi.jpg)
+
+| Drivers | Originals | Alternates |
+| --- | --- | --- |
+| 1–12 | [Models](docs/images/drivers/first.jpg) · [Faces](docs/images/drivers/first-close.jpg) | [Models](docs/images/drivers/first-alt.jpg) · [Faces](docs/images/drivers/first-alt-close.jpg) |
+| 13–23 | [Models](docs/images/drivers/second.jpg) · [Faces](docs/images/drivers/second-close.jpg) | [Models](docs/images/drivers/second-alt.jpg) · [Faces](docs/images/drivers/second-alt-close.jpg) |
+
+[Compare weapons](docs/images/drivers/weapons.jpg) · [Character select](docs/images/alternates/character-select.jpg)
+· [Alternate robot](docs/images/alternates/showroom-robot.jpg) · [Vehicle](docs/images/alternates/showroom-vehicle.jpg)
+
+### Other additions on work
+
+- 51 presets, a custom match creator, four championships, three racing circuits, repeatable patrols and sandbox tools.
+- 1,280 recorded clips including fictional broadcasts. The game generates vehicle sounds if the local pack is absent.
+- [Voice production and installation notes](https://github.com/DocDamage/Rustfang/blob/work/docs/VOICE-PIPELINE.md).
+
 ## The fighters
 
 The first six rigs are shown below in both forms. The second rack in the booth holds Tombhaul, Skidrift,
