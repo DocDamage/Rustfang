@@ -10,7 +10,7 @@ IDE entry point for the complete repository-audited voice and radio production p
 Every synthetic voice is in scope, including existing and new DJ links, fictional ads,
 announcers, dialogue, combat vocals, NPCs, cinematics and miscellaneous/radio speech.
 No cloud generation or runtime ML; target the desktop RTX 3060 12 GB with offline models.
-**Read parts 7–8 first**, then the full original plan. Their coverage and hardware gates take precedence.
+**Read parts 7–11 first**, then the full original plan. Their coverage, hardware and automation gates take precedence.
 
 ## Read in order
 
@@ -22,13 +22,23 @@ No cloud generation or runtime ML; target the desktop RTX 3060 12 GB with offlin
 6. [K: tests, release gates, implementation phases and limitations](voice-remaster/06-tests-and-execution-order.md)
 7. [L: complete voice coverage matrix, discovery and enforceable release gate](voice-remaster/07-complete-voice-coverage.md)
 8. [M: RTX 3060 local-only production profile, smoke tests and fallback](voice-remaster/08-rtx3060-local-production.md)
+9. [N: automated dependency installation and pinned GitHub/model registry](voice-remaster/09-automated-dependencies.md)
+10. [O: unattended whole-corpus batch, deterministic jobs, resume and review](voice-remaster/10-unattended-voice-batch.md)
+11. [P: one-command orchestration and adapter contracts](voice-remaster/11-one-command-orchestrator.md)
+
+Machine-readable source lock: [dependencies.json](voice-remaster/dependencies.json). Copy into
+`tools/voice/dependencies.json` during IDE implementation. All thirteen source revisions are pinned.
 
 All original implementation text, code, repository links, tests and caveats are preserved in these
-first six sequential documents. Parts 7–8 add mandatory requirements and reference code. They are split to satisfy the 299-line limit in `tools/check.mjs`.
+first six sequential documents. Parts 7–11 add mandatory requirements and reference code. They are split to satisfy the 299-line limit in `tools/check.mjs`.
 
 ## IDE execution instructions
 
-- Read all eight files before making changes; use the phases in part 6 and stricter gates in parts 7–8.
+- Read all eleven files before making changes; use part 6 and stricter gates in parts 7–11.
+- Implement automatic source/dependency bootstrap, catalog import, job compilation, resumable queue,
+  local audition report and one-command workflow. No individual rendering commands for the owner.
+- Default install is the full required local production stack; optional competing engines remain isolated
+  and only enabled after qualified local installation. Review rights and output digests in bulk.
 - Re-audit the current checkout, including private local audio and any locally installed radio
   implementation, before changing interfaces. The original audit predates this documentation commit.
 - Preserve gameplay and source recordings; stage replacement speech offline and publish only
