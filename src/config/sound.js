@@ -41,6 +41,7 @@ export const VOICES = {
   skidrift: { engine: 'chopper', pitch: 1.3, weight: 1.3, horn: 'hornSkidrift', gear: 'grindLoop' },
   skyreaver: { engine: 'chopper', pitch: 1.5, weight: 1.12, horn: 'hornSkyreaver', gear: 'jetLoop' },
   machwraith: { engine: 'chopper', pitch: 1.34, weight: 1.3, horn: 'hornMachwraith', gear: 'hoverLoop' },
+  warbringer: { engine: 'truck', pitch: 0.82, weight: 0.8, horn: 'hornWarbringer', gear: 'jetLoop' },
 };
 
 export const GEARBOX = {

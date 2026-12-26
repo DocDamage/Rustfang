@@ -127,4 +127,17 @@ export const SIGNATURES = {
       lastlap: 'Four runs through the marked crossing', lastcount: 'Three chances to turn an attack against them',
       finisher: 'No Contest. A feint, a trip, both barrels' },
   },
+  warbringer: {
+    combos: [
+      { name: 'Artillery Fist', steps: ['heavy', 'heavy'], note: 'A punch followed by a short blast' },
+      { name: 'Bunker Buster', steps: ['heavy', 'HOLD', 'heavy'], note: 'Tear through the ground and nearby walls' },
+      { name: 'Tank Tread', steps: ['dash', 'heavy'], note: 'A shove on running tracks' },
+      { name: 'Shell Grab', steps: ['light', 'light', 'heavy', 'heavy'], note: 'Catch the launch and throw' },
+      { name: 'Iron Wall', steps: ['lightHeld'], note: 'Brace early to open them up' },
+    ],
+    notes: { meat: 'Conscription. Puts a passenger on a high arc',
+      barrage: 'Advance under cannon and coaxial fire', suppression: 'Two blows, then six marked rockets',
+      opzero: 'The artillery closes in. Move off the marks', firingline: 'Dug in. Interrupt him from behind',
+      finisher: 'Court Martial. Pin them under the barrel and fire' },
+  },
 };

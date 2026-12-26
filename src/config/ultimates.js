@@ -12,6 +12,7 @@ import { SAW_ULTS } from './kits/sawtooth.js';
 import { SKY_ULTS } from './kits/skyreaver.js';
 import { DRIFT_ULTS } from './kits/skidrift.js';
 import { HAULER_ULTS } from './kits/tombhaul.js';
+import { SIEGE_ULTS } from './kits/warbringer.js';
 
 export const RAGE = {
   full: 100,
@@ -37,6 +38,7 @@ export const ULTIMATES = {
   ...SKY_ULTS,
   ...COUPE_ULTS,
   ...RONIN_ULTS,
+  ...SIEGE_ULTS,
   wheels: {
     name: 'Hell on Wheels', warn: { text: 'COMET! MOVE!', lane: 60 },
     seek: 70, time: 2.6, pace: 2, // times top speed

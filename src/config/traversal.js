@@ -36,6 +36,7 @@ export const TRAVERSAL = {
   skyreaver: { gear: 'vtol', dash: 'gust', climb: 0.75, flips: 2, label: 'Holding Pattern' },
   blacktop: { gear: 'skates', dash: 'rocket', climb: 1.15, flips: 1, label: 'Rolling Stop' },
   machwraith: { gear: 'hover', dash: 'rocket', climb: 1.3, flips: 2, label: 'Ground Effect' },
+  warbringer: { gear: 'rockets', dash: 'slam', climb: 0.9, tears: true, flips: 1, label: 'Lift Charges' },
 };
 
 // speed in m/s, time in seconds, lift is upward speed at the start, float keeps it level.

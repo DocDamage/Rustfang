@@ -54,6 +54,8 @@ export const MEAT = {
     knock: [16, 8],
     stop: 0.06, life: 0.5, radius: 1.5, wake: 4.2, through: 3, blast: 2.6, wall: 8,
     shove: { damage: 3, knock: [11, 7], stop: 0.03, free: true, shot: true, kind: 'blast' } },
+  warbringer: { name: 'Conscription', carry: 4, wait: 1.1, nose: 3, wide: 1.8, damage: 12, speed: 26, knock: [9, 15],
+    stop: 0.08, life: 3, gravity: 40, blast: 3.6, wall: 14 },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians

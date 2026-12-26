@@ -4,6 +4,7 @@ import { RONIN_CAR } from './car-moves/machwraith.js';
 import { COUPE_CAR } from './car-moves/blacktop.js';
 import { DRIFT_CAR } from './car-moves/skidrift.js';
 import { HAULER_CAR } from './car-moves/tombhaul.js';
+import { SIEGE_CAR } from './car-moves/warbringer.js';
 import { SKY_CAR } from './car-moves/skyreaver.js';
 
 export const CAR_MOVES = {
@@ -12,6 +13,7 @@ export const CAR_MOVES = {
   skyreaver: SKY_CAR,
   blacktop: COUPE_CAR,
   machwraith: RONIN_CAR,
+  warbringer: SIEGE_CAR,
 };
 
 export const STICK = { ahead: 0.5, side: 0.7, straight: 0.5 }; // how far over counts, and how level a side has to be

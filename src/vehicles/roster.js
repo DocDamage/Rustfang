@@ -9,6 +9,7 @@ const LOADERS = {
   guttermaw: () => Promise.all([import('./guttermaw/model.js'), import('../robots/styles/guttermaw.js')]),
   greasetrap: () => Promise.all([import('./greasetrap/model.js'), import('../robots/styles/greasetrap.js')]),
   machwraith: () => Promise.all([import('./machwraith/model.js'), import('../robots/styles/machwraith.js')]),
+  warbringer: () => Promise.all([import('./warbringer/model.js'), import('../robots/styles/warbringer.js')]),
   tombhaul: () => Promise.all([import('./tombhaul/model.js'), import('../robots/styles/tombhaul.js')]),
   skidrift: () => Promise.all([import('./skidrift/model.js'), import('../robots/styles/skidrift.js')]),
   skyreaver: () => Promise.all([import('./skyreaver/model.js'), import('../robots/styles/skyreaver.js')]),

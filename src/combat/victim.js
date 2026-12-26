@@ -17,7 +17,7 @@ import { mayGasp, startGasp } from './gasp.js';
 import { putDown } from './held.js';
 import { releaseHold } from './hold.js';
 import { batter, soakUp } from './loss.js';
-import { shrugsOff } from './brace.js';
+import { shrugsOff, soaked } from './brace.js';
 import { startPlunge } from './plunge.js';
 import { receive } from './receive.js';
 import { untie } from './tie.js';
@@ -174,14 +174,15 @@ function wreck(f, world, finisher = null, way = 'apart') {
 function takeHit(f, hit, world) {
   if (soakUp(f, hit, world)) return;
   const clung = f.climb.active;
+  hit.damage = soaked(f, hit);
   wound(f, hit.damage, hit.from, world);
   if (!f.alive || hit.soft) return;
   if (hit.heavy && !f.gasp.on) batter(f, hit, world);
   f.wallHits = 0;
   f.hitstop = Math.max(f.hitstop, hit.stop);
   if (hit.shattered) stagger(f, SHIELD.broken, world);
-  else if (shrugsOff(f, hit)) world.events.emit('shrugged', { f, by: hit.from });
-  else if (!f.super.on || hit.heavy) knock(f, hit, world);
+  else if (shrugsOff(f, hit, world)) world.events.emit('shrugged', { f, by: hit.from });
+  else if (!f.super.on || hit.heavy || f.super.on === 'firingline') knock(f, hit, world);
   if (clung && hit.from && !hit.shot) startPlunge(hit.from, f, world);
   if (hit.safe) f.hurt.safe = world.time + hit.safe;
   world.events.emit('hurt', f);

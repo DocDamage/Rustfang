@@ -5,6 +5,7 @@ import { GUTTERMAW } from './mounts/guttermaw.js';
 import { HELLBLOCK } from './mounts/hellblock.js';
 import { PALLBEARER } from './mounts/pallbearer.js';
 import { SAWTOOTH } from './mounts/sawtooth.js';
+import { WARBRINGER } from './mounts/warbringer.js';
 import { MACHWRAITH } from './mounts/machwraith.js';
 import { BLACKTOP } from './mounts/blacktop.js';
 import { SKYREAVER } from './mounts/skyreaver.js';
@@ -17,4 +18,5 @@ export const MOUNTS = {
   skyreaver: SKYREAVER,
   blacktop: BLACKTOP,
   machwraith: MACHWRAITH,
+  warbringer: WARBRINGER,
 };

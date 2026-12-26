@@ -17,6 +17,7 @@ export const HABITS = {
     robotUlt: [3, 38] }),
   machwraith: style(['HH', 'LLL', 'LHL', 'DH', 'HL'], { car: [8, 44], robot: [4, 26], carUlt: [6, 44],
     robotUlt: [4, 44] }),
+  warbringer: style(['HH', 'LLHH', 'DH'], { car: [8, 42], robot: [0, 16], carUlt: [8, 55], robotUlt: [2, 17] }),
 };
 
 /**
@@ -45,6 +46,8 @@ export const NATURES = {
   skyreaver: { stay: [5, 8], rest: [10, 15], spare: 'roof', weak: 24, busy: 14, last: 6, calm: 0.7, shove: 17 },
   // One pass, and see you on the next lap.
   machwraith: { stay: [4.5, 7.5], rest: [8, 13], spare: 'ride', weak: 14, busy: 10, last: 0, calm: 0.75, shove: 17 },
+  // Holds ground. Leaves it only in good order, and never by the front.
+  warbringer: { stay: [10, 15], rest: [9, 13], spare: 'forage', weak: 14, busy: 16, last: 16, calm: 0.5, shove: 17 },
   // Never mind the people, look at that building.
   greasetrap: { stay: [8, 12], rest: [11, 17], spare: 'wreck', weak: 6, busy: 0, last: 18, calm: 0.45, shove: 17 },
 };

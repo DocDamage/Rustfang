@@ -11,6 +11,11 @@ import { startGreasefire, tickGreasefire } from './greasefire.js';
 import { startReturns, tickReturns } from './returns.js';
 import { startRipper, tickRipper } from './ripper.js';
 import { startVortex, tickVortex } from './vortex.js';
+import { barrage, suppression } from './warbringer.js';
+import conscript from '../crowd/meat/conscript.js';
+import landmine from './flyers/landmine.js';
+import siegeShell from './flyers/siegeShell.js';
+import { heavyRound, podRocket } from './flyers/ordnance.js';
 import { startMadness, tickMadness } from './madness.js';
 import { startTurbine, tickTurbine } from './turbine.js';
 import nonstop from '../crowd/meat/nonstop.js';
@@ -62,6 +67,8 @@ export const SUPER_MOVES = {
   eightcount: { form: BOT, ...eightcount },
   mach_madness: { form: CAR, start: startMadness, tick: tickMadness },
   twin_turbine: { form: BOT, start: startTurbine, tick: tickTurbine },
+  barrage: { form: CAR, ...barrage },
+  suppression: { form: BOT, ...suppression },
   highway: { form: CAR, start: startHighway, tick: tickHighway },
   sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
   pinwizard: { form: CAR, start: startPinwizard, tick: tickPinwizard },
@@ -73,4 +80,5 @@ export const SUPER_MOVES = {
 export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
   tyre, roundtrip, skyBolt, skyMark, skyMicro, skydiver,
   spitfire, lick, rearSpike,
-  nonstop, machDart };
+  nonstop, machDart,
+  conscript, landmine, siegeShell, heavyRound, podRocket };

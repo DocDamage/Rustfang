@@ -51,6 +51,8 @@ export const KEEPS = {
     'aerial_barrage'],
   machwraith: ['cross', 'rushEnder', 'straight', 'haymaker', 'guardBreak', 'lunge', 'sweep', 'airCross', 'wallJab',
     'tearDown', 'spinKick', 'machwraith_kick', 'exhaust_sweep', 'sonic_dash'],
+  warbringer: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'artillery_fist', 'bunker_buster',
+    'tank_tread', 'iron_wall'],
 };
 /** One arm is enough to carry something. */
 export const CARRYING = ['swing', 'swingBack', 'smash', 'hurl'];

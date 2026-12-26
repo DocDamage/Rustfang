@@ -47,4 +47,7 @@ export const EXECUTIONS = {
   // Up they go, a lap on each side of them, a long look down, and then the ground. `rise` is how high he is for each.
   machwraith: { way: 'lawndart', blows: [0.3, 0.66, 1.0, 1.36, 1.72],
     place: [[2.3, 0], [2.6, 3.4], [2.6, 3.7], [2.3, 4.4], [1.9, 0]], rise: [0, 2.4, 3.4, 8, 0] },
+  // Charged, found guilty, put on the ground, held there with the gun, and discharged.
+  warbringer: { way: 'inspected', blows: [0.32, 0.64, 1.0, 1.42, 1.9],
+    place: [[2.7, 0], [2.6, 0], [2.5, 0], [2.4, -0.1]] },
 };

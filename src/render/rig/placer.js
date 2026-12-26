@@ -25,7 +25,7 @@ const onLostArm = ({ bone }) => bone === 'foreArmL' || bone === 'handL';
 /** `lostWheels` names the machine's own wheels that go missing, for each side. */
 export function createPlacer(own, mesh, rig, lostWheels) {
   const { bones } = mesh;
-  const habits = createHabits(own);
+  const habits = createHabits(own, rig.turret);
   const local = createMatrices(bones.length);
   const size = new Float32Array(bones.length).fill(1);
   const gone = new Uint8Array(bones.length);
@@ -57,7 +57,7 @@ export function createPlacer(own, mesh, rig, lostWheels) {
   function count(loss) {
     parts.forEach((part, i) => {
       const what = fate(part, i, loss);
-      gone[i] = Number(what === 'gone' || Boolean(kit?.hides.has(part.name)));
+      gone[i] = Number(what === 'gone' || Boolean(kit?.hides.has(part.on && i < own.length ? part.on : part.name)));
       const spare = what && what !== 'gone' ? what : null;
       size[i] = spare?.size ?? 1;
       mesh.marks.tint(i, spare && spare.tint !== null ? color.setHex(spare.tint) : null);
@@ -85,11 +85,8 @@ export function createPlacer(own, mesh, rig, lostWheels) {
       local[i].multiply(slide.makeTranslation(x * t, y * t, z * t));
     }
     if (part.fold && t > 0) local[i].scale(pos.setScalar(1 + (part.fold - 1) * t));
-    if (part.crawl && t < 1) {
-      const [x, y, z, pitch] = part.crawl;
-      const along = ((car.rolled % pitch) + pitch) % pitch;
-      local[i].multiply(slide.makeTranslation(x * along, y * along, z * along));
-    }
+    if (part.crawl && i < own.length) habits.crawl(local[i], part);
+    else if (part.crawl && t < 1) habits.crawl(local[i], part, car.rolled);
     habits.move(local[i], i, t);
   }
 
@@ -123,7 +120,8 @@ export function createPlacer(own, mesh, rig, lostWheels) {
         if (part.host !== undefined) ride(i, t, car);
         else {
           if (t < 1) {
-            habits.onCar(carSide, i, part.axle ? car.frame : car.body, carHome[i], car, kit?.still, gone[i]);
+            habits.onCar(carSide, i, part.axle ? car.frame : car.body, carHome[i], car,
+              kit?.still || (part.tracked && !kit?.hides.has(part.name)), gone[i]);
             if (part.axle && size[i] !== 1) carSide.elements[13] += part.radius * (size[i] - 1);
           }
           if (t > 0) {

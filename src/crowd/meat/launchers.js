@@ -7,6 +7,7 @@ import { shootSkydiver } from './skydiver.js';
 import { shootSling } from './sling.js';
 import { shootSnack } from './snack.js';
 import { shootTomb } from './tomb.js';
+import { shootWarbringer } from './conscript.js';
 import { shootBlacktop } from './spitfire.js';
 import { shootRoundTrip } from './roundtrip.js';
 import { shootTyre } from './tyre.js';
@@ -23,4 +24,5 @@ export const LAUNCHERS = {
   skidrift: { shoot: shootRoundTrip },
   skyreaver: { shoot: shootSkydiver },
   blacktop: { shoot: shootBlacktop },
+  warbringer: { shoot: shootWarbringer },
 };

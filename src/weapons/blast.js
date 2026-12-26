@@ -1,4 +1,5 @@
 // Explosions: the full blow for whoever was hit, a share for everyone else close by, and marks on the buildings.
+import { blowMines } from './field-mines.js';
 import { ARMS } from '../config/weapons.js';
 import { deliver, gapTo } from '../combat/hits.js';
 import { castSegment } from '../physics/queries.js';
@@ -24,6 +25,7 @@ function hurl(world, shot, target, share) {
 export function explode(shot, direct, world) {
   const { gear, by } = shot;
   shot.life = 0;
+  blowMines(world, by, shot.x, shot.y, shot.z, gear.blast);
   if (direct) hurl(world, shot, direct, 1);
   for (const t of world.targets) {
     if (t === direct || t === by || !t.canBeHit()) continue;

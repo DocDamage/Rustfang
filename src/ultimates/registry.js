@@ -1,5 +1,6 @@
 // Every ultimate: its form, how it starts, what it does during the warning, and what it does after.
 import { BOT, CAR } from '../core/fighter.js';
+import { opzero, firingline } from './warbringer.js';
 import { lastlap, lastcount } from './blacktop.js';
 import { runBuzzsaw, startBuzzsaw, windBuzzsaw } from './buzzsaw.js';
 import { runDinner, startDinner, windDinner } from './dinner.js';
@@ -44,4 +45,6 @@ export const ULTIMATE_MOVES = {
   judgement: { form: BOT, start: startJudgement, wind: windJudgement, run: runJudgement },
   lastlap: { form: CAR, ...lastlap },
   lastcount: { form: BOT, ...lastcount },
+  opzero: { form: CAR, ...opzero },
+  firingline: { form: BOT, ...firingline },
 };

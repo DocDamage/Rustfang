@@ -226,7 +226,7 @@ export function createFighterView(first, world, mesh, { model, style }) {
     feelLanding();
     climbHolds(dt);
     updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean, rig.bike);
-    habits.update(s, f, dt, world.time);
+    habits.update(s, f, dt, world.time, world);
     gear += ((f.gear.on ? 1 : 0) - gear) * damp(16, dt);
     if (gear < 0.004) gear = 0;
     const shown = forced ?? f.prev.p + (f.flip.p - f.prev.p) * alpha;

@@ -2,6 +2,7 @@
 import { GUNS } from '../config/weapons.js';
 import { deliver } from '../combat/hits.js';
 import { castSegment } from '../physics/queries.js';
+import { shootMines } from './field-mines.js';
 import { aimFrom, gunCone, muzzleOf } from './aim.js';
 
 const muzzle = { x: 0, y: 0, z: 0 };
@@ -50,6 +51,7 @@ function round(f, gun, first, world) {
     if (answer === 'parried' || answer === 'blocked') shot.target = null;
     else if (gun.burn && answer !== 'dodged') ignite(f, target, gun, world);
   }
+  shootMines(world, f, muzzle, shot);
   world.events.emit('bullet', shot);
 }
 

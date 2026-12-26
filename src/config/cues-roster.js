@@ -60,6 +60,14 @@ export const ROSTER_CUES = {
   machHeat: [['machHeat'], 0.6, { near: 16, gap: 1.5 }],
   machWash: [['machWash'], 0.7, BIG],
   machLance: [['machLance'], 0.7, BIG],
+  // Warbringer
+  breech: [['breech'], 0.6, { near: 15, gap: 0.08 }],
+  siegeGun: [['siegeGun'], 1, { near: 30, gap: 0.1, vary: 0.05 }],
+  incoming: [['incoming'], 0.55, { near: 26, gap: 0.09, vary: 0.12 }],
+  treads: [['treads'], 0.55, { near: 15, gap: 0.24 }],
+  coax: [['coax1', 'coax2'], 0.5, { near: 13, gap: 0.05, vary: 0.05 }],
+  plating: [['plating'], 0.8, { near: 16, gap: 0.05, vary: 0.1 }],
+  orders: [['orders'], 0.6, { near: 24, gap: 0.6, vary: 0 }],
   // The public
   scream: [['scream1', 'scream2', 'scream3'], 0.6, { near: 14, gap: 0.12, vary: 0.2 }],
   yelp: [['yelp1', 'yelp2'], 0.5, { near: 11, gap: 0.08, vary: 0.25 }],

@@ -28,7 +28,7 @@ export const LOT = {
 export const GARAGE_VIEW = {
   car: [9.6, 2.7, 1.5], robot: [11.8, 3.5, 2.5],
   fov: 44, side: 0.75, follow: 7, // `side` is how far beside the turntable it looks, to leave room for the list
-  back: { greasetrap: 1.2, tombhaul: 1.2, guttermaw: 1.08, gallows: 1.08, pallbearer: 1.05 },
+  back: { greasetrap: 1.2, tombhaul: 1.2, warbringer: 1.1, guttermaw: 1.08, gallows: 1.08, pallbearer: 1.05 },
     // the big ones need more room
   turnPad: 2.6, turnKeys: 2.2, turnMouse: 0.009, idle: 0.22, idleAfter: 5, // radians a second when nobody touches it
   tilt: [-0.7, 1.6], zoom: [0.72, 1.3],

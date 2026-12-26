@@ -12,6 +12,7 @@ const MANNERS = {
   guttermaw: { bow: 0.8, twist: 0.8, high: 0.6, belly: 0.5, spin: 0 }, // already bent double
   greasetrap: { bow: 0.75, twist: 0.45, high: 0.55, belly: 1, spin: 0 }, // leads with the stomach
   machwraith: { bow: 0.8, twist: 1.6, high: 1.35, belly: 0, spin: 1 },
+  warbringer: { bow: 0.64, twist: 0.91, high: 0.6, belly: 0.1, spin: 0 },
   tombhaul: { bow: 0.85, twist: 1.25, high: 0.7, belly: 0, spin: 0 }, // shoulders first
   skidrift: { bow: 1.05, twist: 1.3, high: 1.35, belly: 0, spin: 1 }, // heels first, and once round for the look of it
   skyreaver: { bow: 1.1, twist: 0.9, high: 1.45, belly: 0, spin: 1 }, // long legs, and would rather not touch anybody

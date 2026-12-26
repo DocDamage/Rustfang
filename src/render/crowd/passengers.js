@@ -34,6 +34,7 @@ export const SEATS = {
     seat(-1.6, 1.35, -0.5, DOWN, -0.2)],
   blacktop: [seat(0.45, 1.27, -1.3, DOWN, 2.9), seat(-0.45, 1.27, -1.3, DOWN, -2.9),
     seat(0.3, 1.71, -0.45, DOWN), seat(-0.3, 1.71, -0.45, DOWN)],
+  warbringer: [seat(1, 1.2, 0.7), seat(-1, 1.2, 0.7), seat(0.9, 1.32, -1.3, 0, 2.8), seat(-0.9, 1.32, -1.3, 0, -2.8)],
 };
 
 export const BATTER = 0xe0a048;

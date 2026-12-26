@@ -29,6 +29,7 @@ export function pressCarMove(f, cmd, world) {
   const spec = chooseMove(f, cmd);
   Object.assign(f.tactic, { on: spec.id, phase: 'wind', time: spec.wind, hits: [], met: false, target: null,
     way: Math.sign(cmd.moveX) || 1, speed: 0, free: world.time + spec.wait });
+  f.turret = null;
   f.jump.charging = false;
   f.car.boosting = false;
   TACTICS[spec.id].start?.(f, spec, world);

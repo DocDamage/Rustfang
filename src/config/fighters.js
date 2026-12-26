@@ -25,6 +25,8 @@ export const FIGHTERS = {
     recharge: 14, lift: 4, signature: 0xc98a4a },
   machwraith: { name: 'MACHWRAITH', ride: 'Jet cycle', armor: 256, mass: 0.82, topSpeed: kmh(172), flipTime: 0.22,
     recharge: 12, lift: 2, passAttack: true, signature: 0x12e6b8 },
+  warbringer: { name: 'WARBRINGER', ride: 'Siege tank', armor: 400, mass: 1.5, topSpeed: kmh(92), flipTime: 0.45,
+    recharge: 15, lift: 4, signature: 0x2fae5a },
 };
 for (const [id, def] of Object.entries(FIGHTERS)) def.id = id;
 

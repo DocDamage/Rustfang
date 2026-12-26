@@ -44,6 +44,7 @@ export const COATS = {
   skyreaver: { main: ['shade', 'night'], trim: ['warn', 'sky'] },
   blacktop: { main: ['body', 'shade'], trim: ['bone', 'silk'] },
   machwraith: { main: ['body'], trim: ['ink', 'cloth'] },
+  warbringer: { main: ['shade', 'drab'], trim: ['gold', 'black'] },
 };
 
 export const FACTORY = Object.freeze({ main: '', trim: '', pattern: 'none', decal: 'none', grime: 2 });

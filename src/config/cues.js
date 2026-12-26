@@ -36,6 +36,7 @@ export const CUE_LIST = {
   hornTombhaul: [['ship_horn'], 0.7, { near: 22, vary: 0.01 }],
   hornSkidrift: [['hornSkidrift'], 0.65, { near: 20, vary: 0.01 }],
   hornSkyreaver: [['skyHorn'], 0.7, { near: 24, vary: 0.01 }],
+  hornWarbringer: [['orders'], 0.7, { near: 22, vary: 0.01 }],
   hornGreasetrap: [['ice_cream_van_loop'], 0.7, { near: 20, vary: 0.01 }],
   // Changing shape
   unfold: [['hood_open', ...some('door_open', 3)], 0.75, { gap: 0.05 }],

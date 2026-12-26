@@ -11,6 +11,7 @@ export const KITS = {
   skyreaver: { car: 'funeral', robot: 'fallingstar', carUlt: 'protocol', robotUlt: 'judgement' },
   blacktop: { car: 'boulevard', robot: 'eightcount', carUlt: 'lastlap', robotUlt: 'lastcount' },
   machwraith: { car: 'mach_madness', robot: 'twin_turbine', carUlt: 'redline_run', robotUlt: 'redline_dive' },
+  warbringer: { car: 'barrage', robot: 'suppression', carUlt: 'opzero', robotUlt: 'firingline' },
 };
 
 const ULTS = new Set(Object.values(KITS).flatMap((kit) => [kit.carUlt, kit.robotUlt]));

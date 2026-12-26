@@ -25,7 +25,21 @@ function side(part, suffix, flip, shift) {
   };
 }
 
+/** A part bolted to an earlier one: `at` says where on it, and it goes wherever that goes. */
+function onto(part, suffix, flip) {
+  return { ...part, name: part.name + suffix, side: flip ? -1 : 1, on: part.on + suffix, at: place(part.at, flip) };
+}
+
+/** Finds what each of those is bolted to. Hosts are never turned on the vehicle, so adding up is enough there. */
+function hosted(part, i, parts) {
+  if (!part.on) return part;
+  const host = parts.findIndex(({ name }) => name === part.on);
+  const { car, bone, bot, delay } = parts[host];
+  return { ...part, host, bone, bot, delay, car: { p: car.p.map((v, k) => v + part.at.p[k]), r: car.r } };
+}
+
 /** `shift` moves the vehicle's centre line, for machines that are not the same on both sides. */
-export const assemble = (lists, shift = NOWHERE) => lists.flat().flatMap((part) => (
-  part.mirror ? [side(part, 'L', false, shift), side(part, 'R', true, shift)] : [side(part, '', false, shift)]
-));
+export const assemble = (lists, shift = NOWHERE) => lists.flat().flatMap((part) => {
+  if (part.on) return [onto(part, 'L', false), onto(part, 'R', true)];
+  return part.mirror ? [side(part, 'L', false, shift), side(part, 'R', true, shift)] : [side(part, '', false, shift)];
+}).map(hosted);
