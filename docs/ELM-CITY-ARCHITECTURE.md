@@ -61,8 +61,9 @@ specific locations are not an actual street furniture inventory.
 - Connecticut 2023 lidar and footprint GIS and OpenStreetMap data:
   see `assets/stages/elm-city/README.md`.
 
-No third-party photos or protected recordings are included. The source
-data is used to anchor original inked game artwork.
+The original architecture pass used source data to anchor original inked
+game artwork. The later photo passes below add credited imagery and
+public-domain reference photographs and measured drawings.
 
 ## Repeatable tests
 
@@ -150,3 +151,14 @@ current private rooms or contemporary furnishings.
 The native regression tests check the collision opening, furniture count,
 actual geometry and source hashes. The new full-game Chromium launch timed
 out during graphics initialization; it has not been accepted visually.
+
+### Tower and visual review refinement
+
+Offline CPU renders of the runtime geometry with the orthophoto exposed
+incorrectly continuous tapering on the Green church towers. Center and
+United now use distinct stepped square and octagonal tiers with clock
+faces, belfry openings, cornices and tapered spires; Trinity uses a masonry
+shaft and Gothic belfry. Their lidar-derived top heights are retained.
+The review export now includes the actual photographic terrain and roof UVs
+with the same tile files used at runtime. The Blender review is not the
+full game shader and is not a substitute for a GPU playthrough.

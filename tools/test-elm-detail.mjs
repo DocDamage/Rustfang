@@ -84,16 +84,22 @@ console.log('Elm architecture:',named.length,'named volumes;',roofs.length,'slop
 if(process.argv.includes('--mesh')){
   const x=-1040,z=80,r=160;
   const nearby=s=>Math.hypot(s.shapes[0].cx-x,s.shapes[0].cz-z)<r;
-  const geos=[buildingMesh(p.structures.filter(nearby),true),
-    treeMesh(p.trees.filter(t=>Math.hypot(t.x-x,t.z-z)<r)),
-    mappedMarkMesh(p.streetMarks.filter(t=>Math.hypot(t.x-x,t.z-z)<r),set.land)];
-  // Ground uses the real world geometry and the source map palette (offline material sampling).
-  const mesh=terrainTile(p,{x:x-r,z:z-r,w:r*2,l:r*2},2);
-  const pos=mesh.geometry.attributes.position,col=mesh.geometry.attributes.color;
-  const palette=[[.18,.27,.15],[.22,.3,.16],[.27,.25,.21],[.15,.15,.16],[.3,.27,.2],
-    [.28,.26,.22],[.16,.16,.18],[.13,.13,.15],[.37,.34,.28],[.15,.27,.35],[.18,.18,.2]];
-  for(let i=0;i<pos.count;i++)col.setXYZ(i,...palette[set.land.coverAt(pos.getX(i),pos.getZ(i))]);
-  geos.push(mesh.geometry);
-  writeFileSync(process.argv.at(-1),JSON.stringify(geos.map(g=>({
-    v:Array.from(g.attributes.position.array),c:Array.from(g.attributes.color.array),i:Array.from(g.index.array)}))));
+  const selected=p.structures.filter(nearby);
+  const encode=(g,photo=null)=>({
+    v:Array.from(g.attributes.position.array),c:g.attributes.color?Array.from(g.attributes.color.array):[],
+    i:g.index?Array.from(g.index.array):Array.from({length:g.attributes.position.count},(_,i)=>i),
+    ...(photo?{photo,uv:Array.from(g.attributes.uv.array)}:{})});
+  const geos=[encode(buildingMesh(selected,true)),
+    encode(treeMesh(p.trees.filter(t=>Math.hypot(t.x-x,t.z-z)<r)))];
+  const selectedAreas=areas.filter(a=>a.x<x+r&&a.x+a.w>x-r&&a.z<z+r&&a.z+a.l>z-r);
+  indexPhotoRoofs(selectedAreas,selected);
+  for(const area of selectedAreas){
+    const x0=Math.max(x-r,area.x),x1=Math.min(x+r,area.x+area.w);
+    const z0=Math.max(z-r,area.z),z1=Math.min(z+r,area.z+area.l);
+    const mesh=terrainTile(p,{x:x0,z:z0,w:x1-x0,l:z1-z0},2);
+    const pos=mesh.geometry.attributes.position,uv=mesh.geometry.attributes.uv;
+    for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)-area.x)/area.w,(pos.getZ(i)-area.z)/area.l);
+    geos.push(encode(mesh.geometry,area.photo.file),encode(photoRoofGeometry(area),area.photo.file));
+  }
+  writeFileSync(process.argv.at(-1),JSON.stringify(geos));
 }

@@ -18,3 +18,8 @@ surfaces are not independently surveyed; no private interior data is included.
   [Sheet 3 source](https://commons.wikimedia.org/wiki/File:United_Church,_Elm_and_Temple_Streets,_New_Haven,_New_Haven_County,_CT_HABS_CONN,5-NEWHA,2-_(sheet_3_of_13).png).
   The modeled sanctuary uses historical drawings registered to the 2023 CT
   footprint; present-day furnishings and other rooms are not verified.
+
+- `trinity-church-detroit-1900-1915.jpg` — Detroit Publishing Co., Library of Congress,
+  historic photograph of Trinity Episcopal Church. Public domain in the USA.
+  [Source and rights](https://commons.wikimedia.org/wiki/File:Trinity_Episcopal_Church,_the_Green,_New_Haven,_Connecticut.jpg).
+  Used to guide the square masonry tower, tall Gothic belfry and pointed crown.

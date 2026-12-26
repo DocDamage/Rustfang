@@ -1,5 +1,6 @@
 // Center Church on the Green: four-column portico and pediment visible in the HABS exterior photograph.
 // Proportions are image-derived, anchored to CT's measured footprint and roof profile, not measured elevations.
+import { roofHeight } from '../../physics/roof-profile.js';
 const FRONT_ID=1216457;
 export function isCenterFront(s,a,b){
   return s.id===FRONT_ID&&Math.hypot(a[0]+968.7,a[1]-82.764)<.03&&
@@ -8,7 +9,7 @@ export function isCenterFront(s,a,b){
 export function centerChurchFront(q,a,b,lo,hi,profile){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
   const nx=dz/length,nz=-dx/length,stone=0xe1dcca,brick=0x965a45,dark=0x393f44;
-  const height=hi-lo,plinth=lo+.65,beam=lo+height*.76,top=hi+.12;
+  const height=hi-lo,plinth=lo+.65,beam=lo+height*.84;
   const at=(u,y,d=0)=>[a[0]+dx*u+nx*d,y,a[1]+dz*u+nz*d];
   const panel=(u,v,y0,y1,d,color)=>q.quad([at(u,y0,d),at(v,y0,d),at(v,y1,d),at(u,y1,d)],color);
   const box=(u,v,y0,y1,d0,d1,color)=>{
@@ -45,7 +46,13 @@ export function centerChurchFront(q,a,b,lo,hi,profile){
   }
   box(-.015,1.015,beam,beam+.6,-2.8,.2,stone);
   box(-.025,1.025,beam+.6,beam+.87,-2.8,.27,0xf0e9d9);
-  const peak=Math.max(top,profile?.ridge??top),bottom=beam+.87;
+  const bottom=beam+.87,peak=bottom+3.15;
+  // The classical portico pediment is lower than the nave gable visible behind it.
+  if(profile){
+    const topAt=u=>{const [x,,z]=at(u,0,-.06);return at(u,roofHeight(profile,x,z),-.06);};
+    for(let i=0;i<20;i++)q.quad([at(i/20,hi,-.06),at((i+1)/20,hi,-.06),
+      topAt((i+1)/20),topAt(i/20)],brick);
+  }
   const A=at(-.025,bottom,.28),B=at(1.025,bottom,.28),C=at(.5,peak,.28);
   q.quad([A,B,C,C],stone);
   for(const [u,v] of [[-.025,.5],[.5,1.025]]){
