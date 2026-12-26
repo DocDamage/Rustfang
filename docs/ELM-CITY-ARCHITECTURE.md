@@ -132,3 +132,21 @@ Native tests verify all 63 photo hashes, projected bounds, roof clipping and
 front-edge identification. Exact facade coverage and interior survey coverage
 remain incomplete. Do not treat the remaining generic architectural grammar
 or the original Beinecke hall interpretation as an accurate physical replica.
+
+### United Church historic sanctuary
+
+United Church now uses dedicated interior geometry based on HABS CT-3-1
+sheets 1–4 (January 1934), reproduced in the reference asset folder. It has
+a collision-enabled public central entry, nave floor, three banks of
+wooden pews, raised pulpit, paired stairs, columns, side galleries and a
+coffered ceiling. Exterior columns, front pediment and a gable roof use
+the historic drawings. The 41 ft 5 in wall elevation is used as a source
+dimension; layout is registered to the modern footprint. Individual details,
+pew sizes, opening tolerances and the curved ceiling are modeled approximations.
+Upper galleries do not yet have a verified accessible staircase network.
+The sanctuary is a historical reconstruction, not a claim about the
+current private rooms or contemporary furnishings.
+
+The native regression tests check the collision opening, furniture count,
+actual geometry and source hashes. The new full-game Chromium launch timed
+out during graphics initialization; it has not been accepted visually.

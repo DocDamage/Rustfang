@@ -22,7 +22,7 @@ export function annotateElm(plan,rows,osm){
   for(const s of plan.structures){
     s.arch=architectureOf(index.get(s.id),s.id,s.base,s.roof);
     const {family,eave,ridge,angle,tags}=s.arch;
-    if(s.hall||!['house','federal','church'].includes(family)||tags['roof:shape']==='flat')continue;
+    if(s.hall||s.church||!['house','federal','church'].includes(family)||tags['roof:shape']==='flat')continue;
     if(ridge-eave<1.5||eave<s.base+2||ridge-eave>8)continue;
     for(const shape of s.shapes){
       if(!shape.rings)continue;

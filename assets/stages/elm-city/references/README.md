@@ -9,3 +9,12 @@
 
 The photographs inform original 3D geometry. Exact column sizes and hidden
 surfaces are not independently surveyed; no private interior data is included.
+
+- `united-church-habs-sheet-{1,2,3,4}.jpg` — Historic American Buildings Survey
+  CT-3-1, January 1934, public-domain US federal survey drawings, resized
+  from the Wikimedia Commons PNGs. Sheets 1 and 2 are elevations, sheet
+  3 is the first-floor and balcony plan, and sheet 4 comprises sanctuary
+  sections and details. [Original survey record](https://www.loc.gov/pictures/item/ct0208/).
+  [Sheet 3 source](https://commons.wikimedia.org/wiki/File:United_Church,_Elm_and_Temple_Streets,_New_Haven,_New_Haven_County,_CT_HABS_CONN,5-NEWHA,2-_(sheet_3_of_13).png).
+  The modeled sanctuary uses historical drawings registered to the 2023 CT
+  footprint; present-day furnishings and other rooms are not verified.

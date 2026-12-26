@@ -58,6 +58,13 @@ for(const s of roofs.slice(0,50)){
   const y=roofHeight(s.roofProfile,s.cx,s.cz);
   assert.ok(Number.isFinite(y)&&y>=s.minY&&y<=s.maxY);
 }
+const church=p.structures.find(s=>s.church);
+assert.ok(church?.church.entry);
+assert.equal(church.church.furnishings.filter(f=>f.kind==='pew-seat').length,60);
+const churchEntry=church.church.entry,cy=church.church.floor+1.5,ang=church.church.frame.angle;
+const dx=Math.cos(ang)*1.6,dz=Math.sin(ang)*1.6;
+assert.ok(castSegment(set,churchEntry[0]+dx,cy,churchEntry[1]+dz,
+  churchEntry[0]-dx,cy,churchEntry[1]-dz)>=1,'United Church central entry unobstructed');
 const hall=p.structures.find(s=>s.hall);
 assert.ok(hall);assert.ok(hall.hall.furniture.length>=1);
 const e=hall.hall.entry,y=hall.hall.floor+2;
@@ -66,7 +73,7 @@ const geoOk=g=>{assert.ok(g.attributes.position.count>0);assert.ok(g.attributes.
   assert.ok(g.attributes.normal.array.every(Number.isFinite));return g;};
 for(const b of p.bridgeWorks)geoOk(bridgeMesh(b));
 geoOk(mappedMarkMesh(p.streetMarks,set.land));
-geoOk(buildingMesh(p.structures.filter(s=>s.crown||s.hall||s.arch?.name==='Harkness Tower'),true));
+geoOk(buildingMesh(p.structures.filter(s=>s.crown||s.hall||s.church||s.arch?.name==='Harkness Tower'),true));
 for(const roof of roofs.slice(0,12)){
   const pnt=roof.rings[0][0],result=groundAt(set,pnt[0],pnt[1],1000,0,0,{});
   assert.ok(Number.isFinite(result.y));

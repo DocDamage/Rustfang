@@ -8,6 +8,7 @@ import { bridgeStructures } from './bridge-structures.js';
 import { addPublicHall, BEINECKE_ID } from './public-hall.js';
 import { elmStreets } from './streetscape.js';
 import { addChurchCrowns } from './crown.js';
+import { addUnitedChurch, UNITED_ID } from './united-church.js';
 
 let data=null;
 export const elmReady=()=>Boolean(data);
@@ -80,7 +81,8 @@ export function elmWorld(){
   const p=createWorldPlan('Elm City Armageddon','elm-city','elm',{minX:-3400,maxX:3400,minZ:-2700,maxZ:2700},land);
   p.geo=data;
   for(const {tile} of data.tiles)for(const b of tile.buildings){
-    if(b[0]===BEINECKE_ID)addPublicHall(p,b);else addFootprint(p,b);
+    if(b[0]===BEINECKE_ID)addPublicHall(p,b);
+    else if(b[0]===UNITED_ID)addUnitedChurch(p,b);else addFootprint(p,b);
   }
   annotateElm(p,data.architecture,data.osm);
   addChurchCrowns(p);

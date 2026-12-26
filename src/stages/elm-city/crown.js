@@ -15,7 +15,7 @@ export function addChurchCrowns(plan){
   for(const s of [...plan.structures]){
     const p=RETURNS[s.id];if(!p)continue;
     // Sink the lower tower into the roof envelope, rather than float on its highest point.
-    const group=910000+s.id,base=Math.min(s.roof,s.shapes[0].roofProfile?.eave??s.roof)-.3;
+    const group=910000+s.id,base=Math.min(s.roof,s.church?.eave??s.shapes[0].roofProfile?.eave??s.roof)-.3;
     const height=p.peak-base,angle=s.arch.angle;
     const tiers=p.style==='gothic'?[[1,.8],[.93,1]]:[[1,.28],[.78,.47],[.59,.61],[.4,.73],[.04,1]];
     let low=base,old=p.width;

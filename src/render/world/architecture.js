@@ -8,6 +8,7 @@ import { hallMesh } from './hall-view.js';
 import { roofHeight } from '../../physics/roof-profile.js';
 import { crownMesh } from './crown-view.js';
 import { isCenterFront, centerChurchFront } from './center-church.js';
+import { unitedChurchMesh } from './united-church-view.js';
 const closed=ring=>ring.slice(0,-1).map(([x,z])=>new Vector2(x,z));
 function clip(points,p,sign){
   const value=a=>sign*(a.x*p.nx+a.y*p.nz-p.mid);
@@ -44,6 +45,13 @@ export function buildingMesh(structures,detail=true){
   for(const s of structures){
     const p=styleOf(s);
     if(s.crown){crownMesh(q,s);continue;}
+    if(s.church){
+      unitedChurchMesh(q,s,detail);
+      for(const rings of s.polygons){
+        roof(q,rings,s.roof,p[3],s.church.profile);roof(q,rings,s.church.floor,0x745439);
+      }
+      continue;
+    }
     if(s.hall){hallMesh(q,s);for(const rings of s.polygons)roof(q,rings,s.roof,p[3]);continue;}
     for(const [index,rings] of s.polygons.entries()){
       const profile=s.shapes[index]?.roofProfile;
