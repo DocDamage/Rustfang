@@ -1,3 +1,5 @@
+import { upperView,updateUpperView } from './upper-view.js';
+import { coastMesh,coastLabels } from './coast-view.js';
 import { exitFrame } from './exit-signs.js';
 import { WORLD_REACH as REACH } from '../../config/look.js';
 import { pearlHarborMesh } from './q-bridge.js';
@@ -66,6 +68,8 @@ export function createWorldView(place,skins,world){
     const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
     const geo=extra?.(group,plan,detail);
     if(geo)g.add(new Mesh(geo,solid));
+    for(const site of group.upper??[])g.add(upperView(site,solid));
+    if(group.coast){g.add(new Mesh(coastMesh(group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
@@ -123,6 +127,8 @@ export function createWorldView(place,skins,world){
       if(s.hall||s.church)rooms.push(indoorLight(s));
       const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
     }
+    for(const site of plan.upperPublic??[])(groupAt(site.x,site.z).upper??=[]).push(site);
+    for(const a of plan.coast??[])(groupAt(a.x,a.z).coast??=[]).push(a);
     for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
     for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
     for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
@@ -167,6 +173,7 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    for(const item of resident.values())if(item.area?.upper||item.mesh.userData.hasUpper)updateUpperView(item.mesh);
     const dist=b=>Math.hypot((b.x0+b.x1)*.5-eye.x,(b.z0+b.z1)*.5-eye.z);
     if(rooms.length>4)rooms.sort((a,b)=>dist(a)-dist(b));
     // Both split-screen passes share one scene. Keep a tile while either driver can see it.
@@ -185,7 +192,7 @@ export function createWorldView(place,skins,world){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover?4:5):makeGroup(item.area,item.detail);
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
-      content.add(mesh);resident.set(key,{mesh,detail:item.detail});
+      content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});
     }
   }
   return {root,show,update,rooms};

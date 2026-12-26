@@ -44,6 +44,12 @@ export const districts=[
     [1881,841],[1898,873]],[1831.4,739.3]],
   ['I-95 North',[[-4066.08,3342.45],[-4039.27,3327.94],[-4012.47,3313.43],
     [-3985.66,3298.92],[-4092.88,3356.97],[-4119.71,3371.44]],[-3958.85,3284.41]],
+  ['Newhallville',[[-1701,-2730],[-1701,-2775],[-1700,-2820],[-1701,-2865],[-1701,-2930],[-1701,-2960]],[-1701,-2790]],
+  ['Dixwell Avenue',[[-1699,-1680],[-1697,-1730],[-1693,-1770],[-1690,-1815],[-1687,-1850],[-1682,-1910]],[-1688,-1800]],
+  ['Whalley Avenue',[[-1955,-726],[-1995,-747],[-2041,-768],[-2110,-802],[-2165,-827],[-2220,-852]],[-2041,-768]],
+  ['Lighthouse Point Park',[[955,6530],[975,6505],[1010,6470],[1028,6455],[1046,6480],[1010,6535]],[911,6628]],
+  ['Fort Nathan Hale',[[955,4197],[983,4215],[1000,4228],[1030,4210],[1030,4185],[1053,4230]],[757,4242]],
+  ['Pardee Seawall',[[1587,4990],[1608,5020],[1627,5050],[1644,5085],[1663,5115],[1680,5145]],[1618,5086]],
   ['I-95 South',[[1906.05,2156.15],[1875.99,2150.01],[1845.93,2143.87],
     [1815.91,2137.54],[1936.12,2162.29],[1966.18,2168.43]],[1785.95,2130.93]],
 ];
@@ -54,6 +60,8 @@ export function neighborhoodStarts(p,entry){
     if(!p.geo.medical&&name==='Yale New Haven Hospital')break;
     if(!p.geo.east&&name==='Woodward Avenue')break;
     if(!p.geo.interstate&&name==='I-95 North')break;
+    if(['Newhallville','Dixwell Avenue','Whalley Avenue'].includes(name)&&!p.geo.north)continue;
+    if(['Lighthouse Point Park','Fort Nathan Hale','Pardee Seawall'].includes(name)&&!p.geo.point)continue;
     if(name==='Edgewood Park'&&!p.geo.west)continue;
     const starts=points.map(([a,b],i)=>{
       const point=nearestOpen(p,a,b,2.5,30);

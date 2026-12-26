@@ -23,6 +23,15 @@ const inside={
   'spot-room':['spot',.23,1.57,.78,0,1.41,10.6,63],
 };
 const views={
+  'newhallville':[elmWorld,-1701,18,-2800,-1699,27,-2730,55],
+  'whalley':[elmWorld,-1970,14,-733,-2040,20,-760,55],
+  'hillhouse':[elmWorld,-2072,27,-1464,-2145,32,-1395,55],
+  'lighthouse-point':[elmWorld,940,12,6645,875,32,6538,55],
+  'carousel-pavilion':[elmWorld,971,7,6677,976,7,6656,70],
+  'fort-nathan-hale':[elmWorld,895,5,4400,1008,26,4315,54],
+  'black-rock-fort':[elmWorld,757,5,4242,774,13,4262,52],
+  'pardee-seawall':[elmWorld,1550,4,4990,1595,11,5040,58],
+
   "q-bridge":[elmWorld,848,23,1074,1035,104,886,52],
   "q-north":[elmWorld,880,30,1131,743,26.6,983,59],
   "mixmaster":[elmWorld,30,8,930,260,232,1150,62],

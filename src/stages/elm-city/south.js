@@ -10,7 +10,7 @@ export async function loadSouth(campus=false,part=campus?'unh':'south'){
   const grid=decodeTerrain(ground.terrain),cover=decodeBytes(ground.cover);
   const [left,bottom,right,top]=manifest.boundsEN,width=right-left;
   if(cover.length!==width*(top-bottom)||ct.buildings.length!==manifest.buildings||
-    manifest.photos.length!==({shore:30,heights:14,unh:8,south:12})[part])
+    manifest.photos.length!==({shore:30,heights:14,unh:8,south:12,north:4,point:3})[part])
     throw Error('Incomplete terrain for '+part);
   const tiles=manifest.photos.map(meta=>{
     const bytes=new Uint8Array(meta.width*meta.height);
