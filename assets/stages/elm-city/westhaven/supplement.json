@@ -1,0 +1,112 @@
+[
+  {
+    "id": "ct-1204044-0",
+    "name": "App's Ristorante",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -2828.382,
+    "z": 5408.218,
+    "building": 1204044,
+    "location": "283 CAPT THOMAS BLVD",
+    "source": "https://www.nhregister.com/news/article/west-haven-restaurants-buglary-20008751.php"
+  },
+  {
+    "id": "ct-1204044-1",
+    "name": "Oak Beach Bar + Grill",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -2828.382,
+    "z": 5408.218,
+    "building": 1204044,
+    "location": "291 CAPT THOMAS BLVD",
+    "source": "https://www.nhregister.com/news/article/west-haven-restaurants-buglary-20008751.php"
+  },
+  {
+    "id": "ct-1204081-2",
+    "name": "The Breakwall",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -2894.273,
+    "z": 5395.492,
+    "building": 1204081,
+    "location": "305 CAPT THOMAS BLVD",
+    "source": "https://www.cityofwesthaven.com/CivicSend/ViewMessage/message/207030"
+  },
+  {
+    "id": "ct-1215758-3",
+    "name": "Savin Rock Plaza",
+    "category": "shop",
+    "kind": "mall",
+    "x": -2710.597,
+    "z": 5510.301,
+    "building": 1215758,
+    "location": "200 CAPT THOMAS BLVD",
+    "source": "https://www.delaurentismanagement.com/copy-of-one-gateway-1"
+  },
+  {
+    "id": "ct-1215758-4",
+    "name": "Pho Delicious",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -2710.597,
+    "z": 5510.301,
+    "building": 1215758,
+    "location": "200 CAPT THOMAS BLVD",
+    "source": "https://www.delaurentismanagement.com/copy-of-one-gateway-1"
+  },
+  {
+    "id": "ct-1215758-5",
+    "name": "Rebar Bar & Pizza",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -2710.597,
+    "z": 5510.301,
+    "building": 1215758,
+    "location": "200 CAPT THOMAS BLVD",
+    "source": "https://www.delaurentismanagement.com/copy-of-one-gateway-1"
+  },
+  {
+    "id": "ct-1215758-6",
+    "name": "Family Dollar",
+    "category": "shop",
+    "kind": "variety_store",
+    "x": -2710.597,
+    "z": 5510.301,
+    "building": 1215758,
+    "location": "200 CAPT THOMAS BLVD",
+    "source": "https://www.delaurentismanagement.com/copy-of-one-gateway-1"
+  },
+  {
+    "id": "ct-1215706-7",
+    "name": "Riva Bar & Restaurant",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -1741.326,
+    "z": 5308.274,
+    "building": 1215706,
+    "location": "183 BEACH ST",
+    "source": "https://www.theconnecticutscoop.com/statewide-news/west-haven-scoop-new-changes-coming-to-west-haven-shore-for-summer-2026"
+  },
+  {
+    "id": "ct-1204334-8",
+    "name": "The Kelsey at Savin Rock",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -3319.15,
+    "z": 5932.86,
+    "building": 1204334,
+    "location": "6 ROCK ST",
+    "source": "https://thekelseyct.com/"
+  },
+  {
+    "id": "ct-1203675-9",
+    "name": "Biagetti's Restaurant",
+    "category": "amenity",
+    "kind": "restaurant",
+    "x": -2585.39,
+    "z": 5387.787,
+    "building": 1203675,
+    "location": "77 CAMPBELL AV",
+    "source": "https://www.nhregister.com/news/article/jimmies-savin-rock-west-haven-development-22463535.php"
+  }
+]

@@ -97,7 +97,10 @@ def overpass(filename,statements,minimum,timeout,hosts):
 
 main='overpass-api.de'
 mirror='overpass.private.coffee'
-if area.name in ('north','point'):
+if area.name.startswith('wh'):
+    # Shared OSM and town boundary snapshot is fetched once by fetch-west-haven.py.
+    sys.exit(0)
+elif area.name in ('north','point'):
     box='41.330,-72.951,41.343,-72.907' if area.name=='north' else '41.240,-72.918,41.255,-72.880'
     types='primary|trunk|secondary|tertiary|residential|unclassified|primary_link|secondary_link|tertiary_link|living_street|service'
     tags=[f'way["highway"~"^({types})$"]','node["highway"="traffic_signals"]']

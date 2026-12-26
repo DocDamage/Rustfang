@@ -18,7 +18,7 @@ import { timberColor } from './timber-view.js';
 import { paintSurface } from './surface.js';
 
 const CT_COLORS=[0x74856c,0x8e9b71,0x827d72,0x68666a,0x988d76,0x8d877b,
-  0x595961,0x55545b,0xa4a096,0x458a98,0x68636b];
+  0x595961,0x55545b,0xa4a096,0x458a98,0x68636b,0xc8b58d];
 const water=new Color(0x466f80);
 const sand=new Color(0xc2ae88);
 function tileTexture(info){

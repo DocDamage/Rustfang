@@ -1,3 +1,4 @@
+import { westHavenSigns } from './westhaven-signs.js';
 import { upperView,updateUpperView } from './upper-view.js';
 import { coastMesh,coastLabels } from './coast-view.js';
 import { exitFrame } from './exit-signs.js';
@@ -69,6 +70,7 @@ export function createWorldView(place,skins,world){
     const geo=extra?.(group,plan,detail);
     if(geo)g.add(new Mesh(geo,solid));
     for(const site of group.upper??[])g.add(upperView(site,solid));
+    if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
@@ -129,6 +131,7 @@ export function createWorldView(place,skins,world){
     }
     for(const site of plan.upperPublic??[])(groupAt(site.x,site.z).upper??=[]).push(site);
     for(const a of plan.coast??[])(groupAt(a.x,a.z).coast??=[]).push(a);
+    for(const a of plan.whSigns??[])(groupAt(a.x,a.z).whSigns??=[]).push(a);
     for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
     for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
     for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);

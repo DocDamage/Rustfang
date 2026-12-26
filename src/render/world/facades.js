@@ -1,6 +1,7 @@
 // Purpose-built stylistic facade grammars, referencing the actual tagged building use.
 import { TILE } from '../arena/arena-atlas.js';
 const STYLES={
+  retail:[0xb19a7f,0xcecbbb,0x37515b,0x585d60,4.6,4.8],
   school:[0x99594d,0xc4c9b9,0x426064,0x77736c,4.3,3.1],
   marble:[0xc2b8a3,0x696b68,0xe3c98d,0x88847d,4.2,3.7],
   federal:[0xa26651,0xf0e1c4,0x53636c,0x6c7272,4.9,3.6],

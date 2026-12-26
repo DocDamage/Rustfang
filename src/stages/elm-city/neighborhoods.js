@@ -50,6 +50,13 @@ export const districts=[
   ['Lighthouse Point Park',[[955,6530],[975,6505],[1010,6470],[1028,6455],[1046,6480],[1010,6535]],[911,6628]],
   ['Fort Nathan Hale',[[955,4197],[983,4215],[1000,4228],[1030,4210],[1030,4185],[1053,4230]],[757,4242]],
   ['Pardee Seawall',[[1587,4990],[1608,5020],[1627,5050],[1644,5085],[1663,5115],[1680,5145]],[1618,5086]],
+  ['West Haven Beach',[[-1459,4959],[-1504,5090],[-1537,5155],[-1654,5267],[-1749,5358],[-1845,5404]],[-1700,5300]],
+  ['Savin Rock',[[-3435,5869],[-3483,5910],[-3545,5958],[-3606,5999],[-3658,6034],[-3702,6063]],[-3477,5966]],
+  ['Park Street',[[-3029,5350],[-2626,5300],[-2594,5297],[-2404,5276],[-2244,5228],[-2097,5184]],[-2389,5273]],
+  ['Benham Hill Road',[[-5745,6440],[-5759,6463],[-5779,6508],[-5818,6605],[-6019,7081],[-6090,7201]],[-5664,6415]],
+  ['Ocean Avenue',[[-4176,6787],[-4441,6982],[-4683,7308],[-4808,7675],[-5002,8027],[-5185,8201]],[-4683,7308]],
+  ['Boston Post Road - Orange',[[-7706,5106],[-7790,5194],[-7878,5286],[-8009,5419],[-8109,5526],[-8191,5611]],[-8191,5611]],
+  ['Oyster River Shore',[[-5998,8035],[-5934,8030],[-5829,8047],[-5790,8060],[-5745,8072],[-5700,8085]],[-6020,8024]],
   ['I-95 South',[[1906.05,2156.15],[1875.99,2150.01],[1845.93,2143.87],
     [1815.91,2137.54],[1936.12,2162.29],[1966.18,2168.43]],[1785.95,2130.93]],
 ];
@@ -63,6 +70,7 @@ export function neighborhoodStarts(p,entry){
     if(['Newhallville','Dixwell Avenue','Whalley Avenue'].includes(name)&&!p.geo.north)continue;
     if(['Lighthouse Point Park','Fort Nathan Hale','Pardee Seawall'].includes(name)&&!p.geo.point)continue;
     if(name==='Edgewood Park'&&!p.geo.west)continue;
+    if(['West Haven Beach','Savin Rock','Park Street','Benham Hill Road','Ocean Avenue','Boston Post Road - Orange','Oyster River Shore'].includes(name)&&!p.geo.wh)continue;
     const starts=points.map(([a,b],i)=>{
       const point=nearestOpen(p,a,b,2.5,30);
       if(!point)throw Error('Blocked start at '+name);

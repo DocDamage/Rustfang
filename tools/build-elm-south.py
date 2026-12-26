@@ -65,6 +65,11 @@ known=set(b[0] for b in west['buildings'])
 if folder=='heights':
     coast=json.loads(gzip.decompress((master/'shore/buildings.json.gz').read_bytes()))
     known.update(b[0] for b in coast['buildings'])
+if folder.startswith('wh'):
+    # Existing UNH, Point and other already integrated footprints must retain their identities.
+    for name in ('unh','shore','heights','north','point'):
+        existing=json.loads(gzip.decompress((master/name/'buildings.json.gz').read_bytes()))
+        known.update(b[0] for b in existing['buildings'])
 if folder!='south':
     south=json.loads(gzip.decompress((master/'south/buildings.json.gz').read_bytes()))
     known.update(b[0] for b in south['buildings'])
@@ -152,7 +157,7 @@ if folder in ('shore','north','point'):
         line=[f['id'],{k:tags[k] for k in keys if k in tags},g]
         (signals if tags['highway']=='traffic_signals' else roads).append(line)
     net=pack('streets.json.gz',dict(roads=roads,points=signals))
-elif folder=='heights':
+elif folder=='heights' or folder.startswith('wh'):
     net=None
 elif unh:
     ways=[]

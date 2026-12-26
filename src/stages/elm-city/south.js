@@ -10,7 +10,7 @@ export async function loadSouth(campus=false,part=campus?'unh':'south'){
   const grid=decodeTerrain(ground.terrain),cover=decodeBytes(ground.cover);
   const [left,bottom,right,top]=manifest.boundsEN,width=right-left;
   if(cover.length!==width*(top-bottom)||ct.buildings.length!==manifest.buildings||
-    manifest.photos.length!==({shore:30,heights:14,unh:8,south:12,north:4,point:3})[part])
+    manifest.photos.length!==({shore:30,heights:14,unh:8,south:12,north:4,point:3,whwest:6,whmid:10,whpost:9,whbeach:16,wheast:8,whseam:2})[part])
     throw Error('Incomplete terrain for '+part);
   const tiles=manifest.photos.map(meta=>{
     const bytes=new Uint8Array(meta.width*meta.height);
@@ -28,14 +28,14 @@ export function addSouth(plan,south){
   for(const b of south.buildings)addFootprint(plan,b);
   if(plan.geo.campus){
     for(const b of plan.geo.campus.buildings)addFootprint(plan,b);
-    for(const [x,z,hx,hz] of [[-5000,500,800,.04],[-5000,3500,800,.04],
+    if(!plan.geo.wh)for(const [x,z,hx,hz] of [[-5000,500,800,.04],[-5000,3500,800,.04],
       [-4200,-1100,.04,1600],[-4200,4300,.04,800]])addBlock(plan.colliders,{x,z,hx,hz,y0:-100,y1:250});
   }
   if(plan.geo.east){
     for(const b of plan.geo.east.buildings)addFootprint(plan,b);
     for(const b of plan.geo.heights.buildings)addFootprint(plan,b);
     // The new rectangles meet at the former southeast corner of the core grid.
-    for(const [x,z,hx,hz] of [[4200,2700,800,.04],[3400,4700,.04,2000],
+    if(!plan.geo.wh)for(const [x,z,hx,hz] of [[4200,2700,800,.04],[3400,4700,.04,2000],
       [-1000,5900,.04,800],[-2600,5100,1600,.04]]){
       addBlock(plan.colliders,{x,z,hx,hz,y0:-100,y1:250});
     }

@@ -1,3 +1,6 @@
+import { paintWestHavenBeaches,mapWestHavenShore } from './westhaven-shore.js';
+import { mapWestHavenPlaces } from './westhaven-places.js';
+import { loadWestHaven,whTile,whHeight,addWestHaven,inMilford } from './westhaven.js';
 import { mapUpperPublic } from './upper-public.js';
 import { mapCoast,addOuterDistricts } from './coast.js';
 import { mapYaleHalls } from './yale-halls.js';
@@ -75,19 +78,21 @@ export async function loadElmWorld(){
   const ortho=await loadElmFile('ortho-manifest.json');
   const [west,south,campus,medical]=await Promise.all([
     loadWest(),loadSouth(),loadSouth(true),loadElmFile('hospital-streets.json.gz')]);
-  const [east,heights,interstate,north,point]=await Promise.all([
+  const [east,heights,interstate,north,point,wh]=await Promise.all([
     loadSouth(false,'shore'),loadSouth(false,'heights'),loadElmFile('interstate.json.gz'),
-    loadSouth(false,'north'),loadSouth(false,'point')]);
-  for(const part of [campus,south,west,east,heights,north,point]){
+    loadSouth(false,'north'),loadSouth(false,'point'),loadWestHaven()]);
+  paintWestHavenBeaches(wh);
+  for(const part of [campus,south,west,east,heights,north,point,...wh.parts]){
     cover.push(...part.tiles);
     ortho.tiles.push(...part.manifest.photos);
     architecture.push(...part.architecture);
     canopy.push(...part.canopy);
   }
   setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,
-    architecture,ortho,west,south,campus,medical,east,heights,interstate,north,point});
+    architecture,ortho,west,south,campus,medical,east,heights,interstate,north,point,wh});
 }
 function atTile(x,z){
+  const wh=whTile(data?.wh,x,z);if(wh)return wh.meta.x+','+wh.meta.z;
   if(data?.north&&z< -2700&&x>=-2600&&x<600)return Math.floor((x+3400)/800)+',-1';
   if(data?.point&&z>6700&&x>=-200&&x<2200)return Math.floor((x+3400)/800)+',12';
   const left=data?.campus&&z>=500&&z<3500?-3:data?.west?-1:0;
@@ -97,7 +102,8 @@ function atTile(x,z){
   const v=z>2700?Math.min(last,7+Math.floor((z-2700)/800)):Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
   return u+','+v;
 }
-function sourceHeight(x,z){
+function sourceHeight(x,z){return whHeight(data.wh,x,z,legacyHeight)??legacyHeight(x,z);}
+function legacyHeight(x,z){
   if(data.north&&z< -2700&&x>=-2600&&x<=600){
     const t=Math.min(1,(-2700-z)/2);return data.north.base(x,z)*t+sourceHeight(x,-2700)*(1-t);
   }
@@ -143,6 +149,7 @@ function bridgeHeight(x,z){
   return (v>32767?v-65536:v)/100;
 }
 function roofGround(x,z){
+  if(whTile(data.wh,x,z))return sourceHeight(x,z);
   if(data.north&&z< -2700&&x>=-2600&&x<=600)return sourceHeight(x,z);
   if(z>2700&&data.south||x< -4200&&data.campus||x>3400&&data.heights)return sourceHeight(x,z);
   if(x< -3400&&data.west)return data.west.ground(x,z);
@@ -164,8 +171,8 @@ export function elmWorld(entry){
   if(!data)throw new Error('New Haven source layers have not loaded');
   const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
   const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
-  const limits={minX:data.campus?-5800:data.west?-4200:-3400,maxX:data.heights?5000:3400,
-    minZ:data.north?-3500:-2700,maxZ:data.point?7500:data.east?6700:data.south?5100:2700};
+  const limits={minX:data.wh?-9800:data.campus?-5800:data.west?-4200:-3400,maxX:data.heights?5000:3400,
+    minZ:data.north?-3500:-2700,maxZ:data.wh?8300:data.point?7500:data.east?6700:data.south?5100:2700};
   const p=createWorldPlan('Elm City Armageddon','elm-city','elm',limits,land);
   p.geo=data;
   for(const {tile} of data.tiles)for(const b of tile.buildings){
@@ -176,6 +183,7 @@ export function elmWorld(entry){
   if(data.west)addWest(p,data.west);
   if(data.south)addSouth(p,data.south);
   addOuterDistricts(p);
+  addWestHaven(p);
   annotateElm(p,data.architecture,data.osm);
   if(data.south){
     if(data.medical){
@@ -209,9 +217,12 @@ export function elmWorld(entry){
   if(p.edgewood)mapSundial(p);
   mapFairHaven(p);
   if(data.point)mapCoast(p);
+  mapWestHavenShore(p);
+  mapWestHavenPlaces(p);
   const inRoad=clearStreets(p);
   const lamps=new Set(['938,586','1006,602','910,630','970,682','982,718']);
   for(const [x,z,h] of data.canopy){
+    if(data.wh&&whTile(data.wh,x,z)&&inMilford(data.wh,x,z))continue;
     if(p.indoorRooms.some(r=>{
       const range=Math.max(35,r.D+3,Math.abs(r.L),Math.abs(r.R))*1.5;
       if(Math.abs(x-r.x)>range||Math.abs(z-r.z)>range)return false;

@@ -10,11 +10,11 @@ export function addOuterDistricts(plan){
   }
   const wall=(x,z,hx,hz)=>addBlock(colliders,{x,z,hx,hz,y0:-100,y1:250});
   // Keep the previous coverage limits outside the two new rectangles.
-  if(geo.north){
+  if(geo.north&&!geo.wh){
     wall(-4200,-2700,1600,.04);wall(2800,-2700,2200,.04);
     wall(-2600,-3100,.04,400);wall(600,-3100,.04,400);
   }
-  if(geo.point){
+  if(geo.point&&!geo.wh){
     wall(-600,6700,400,.04);wall(2800,6700,600,.04);
     wall(-200,7100,.04,400);wall(2200,7100,.04,400);
   }

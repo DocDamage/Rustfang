@@ -23,6 +23,14 @@ const inside={
   'spot-room':['spot',.23,1.57,.78,0,1.41,10.6,63],
 };
 const views={
+  'west-haven-beach':[elmWorld,-1780,3,5420,-1740,11,5340,56],
+  'savin-rock':[elmWorld,-3477,6,5966,-3405,16,5890,54],
+  'west-haven-park-street':[elmWorld,-2390,10,5273,-2260,16,5240,55],
+  'west-shore-hills':[elmWorld,-5780,45,6510,-5818,51,6605,55],
+  'west-haven-ocean-avenue':[elmWorld,-4675,5,7310,-4445,15,6985,55],
+  'oyster-river-shore':[elmWorld,-5990,4,8040,-5930,13,8010,52],
+  'boston-post-milford':[elmWorld,-8910,15,6370,-8840,24,6290,55],
+
   'newhallville':[elmWorld,-1701,18,-2800,-1699,27,-2730,55],
   'whalley':[elmWorld,-1970,14,-733,-2040,20,-760,55],
   'hillhouse':[elmWorld,-2072,27,-1464,-2145,32,-1395,55],
