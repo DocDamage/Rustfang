@@ -8,6 +8,8 @@ import { loadLook, lookOf } from '../vehicles/roster.js';
 import { createFighterView } from './fighter-view.js';
 import { forge } from './part-mesh.js';
 
+// Warm just the opening page. load() supplies the actual opponents for every match.
+const opening = FIGHTER_IDS.slice(0, 6);
 export function createCast({ scene, page }, world, skins) {
   const views = new Map();
   const steps = new Map(); // machines still being built
@@ -54,7 +56,7 @@ export function createCast({ scene, page }, world, skins) {
     },
     /** Spends a few milliseconds on machines nobody has asked for yet. */
     prepare(budget) {
-      const id = FIGHTER_IDS.find((name) => !views.has(name));
+      const id = opening.find((name) => !views.has(name));
       if (!id || loading) return;
       if (!lookOf(id)) {
         loading = true;
@@ -71,9 +73,13 @@ export function createCast({ scene, page }, world, skins) {
       }
     },
     /** How many machines are ready to fight, out of how many. */
-    get ready() { return views.size / FIGHTER_IDS.length; },
+    get ready() { return opening.filter((id) => views.has(id)).length / opening.length; },
     /** Loads the models of a whole line-up. */
-    load: (ids) => Promise.all(ids.map(loadLook)),
+    async load(ids) {
+      await Promise.all(ids.map(loadLook));
+      // Wrecks can use the arriving fighter's decals as soon as the bout event fires.
+      for (const id of ids) if (!views.has(id)) finish(id, world.hero);
+    },
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
       const isHeld = ({ fighter: f }) => f.alive && f.tie.kind === 'grab' && !f.tie.lead;

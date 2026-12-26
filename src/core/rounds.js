@@ -7,14 +7,14 @@ import { recall, remember } from './storage.js';
 const KEY = 'rustfang.round.v1';
 const READY_BUDGET = 28; // milliseconds a frame spent finishing the other machines while the player waits
 
-export function createRounds(match, arenas) {
+export function createRounds(match, arenas, eligible = () => FIGHTER_IDS) {
   const saved = recall(KEY) ?? {};
   const rounds = {
     mode: saved.mode === 'practice' ? 'practice' : 'fight',
     level: Number.isInteger(saved.level) && LEVELS[saved.level] ? saved.level : 1,
     city: arenas.current, endless: false,
     arena: arenas.names().includes(saved.arena) ? saved.arena : arenas.current,
-    fighter: FIGHTER_IDS.includes(saved.fighter) ? saved.fighter : match.player.def.id,
+    fighter: eligible().includes(saved.fighter) ? saved.fighter : match.player.def.id,
     bots: [1, 2, 3, 4, 5].includes(saved.bots) ? saved.bots : 5,
     sinking: saved.sinking !== false,
     keep,
@@ -23,7 +23,7 @@ export function createRounds(match, arenas) {
       if (!last?.arena || !arenas.names().includes(last.arena)) return;
       rounds.arena = last.arena;
       arenas.rules = arenas.modes(last.arena).includes(last.rules) ? last.rules : 'Brawl';
-      if (FIGHTER_IDS.includes(last.fighter)) rounds.fighter = last.fighter;
+      if (eligible().includes(last.fighter)) rounds.fighter = last.fighter;
       if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
       rounds.sinking = last.sinking !== false;
       arenas.go(rounds.arena);

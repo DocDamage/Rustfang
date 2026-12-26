@@ -3,6 +3,17 @@ const seat = (x, y, z, pitch = 0, yaw = 0, roll = 0, scale = 1) => ({ x, y, z, p
 const DOWN = Math.PI / 2;
 
 export const SEATS = {
+  'till': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2, j < 2 ? 1 : -1, DOWN, x)),
+  'earthmover': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2, j < 2 ? 1 : -1, DOWN, x)),
+  'railreaper': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.8, j < 2 ? 1 : -1, DOWN, x)),
+  'frostbite': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.6, j < 2 ? 1 : -1, DOWN, x)),
+  'backdraft': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2.3, j < 2 ? 1 : -1, DOWN, x)),
+  'skyhook': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.6, j < 2 ? 1 : -1, DOWN, x)),
+  'undertow': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.2, j < 2 ? 1 : -1, DOWN, x)),
+  'lowblow': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.3, j < 2 ? 1 : -1, DOWN, x)),
+  'graveworm': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.7, j < 2 ? 1 : -1, DOWN, x)),
+  'iron-tithe': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2, j < 2 ? 1 : -1, DOWN, x)),
+  'prismwrit': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.6, j < 2 ? 1 : -1, DOWN, x)),
   // Flat on the hood, holding on to the front of it.
   hellblock: [seat(0.45, 1.36, 1.3, DOWN, 0.2), seat(-0.45, 1.36, 1.3, DOWN, -0.2), seat(0.42, 1.72, 0.9, DOWN, 0.6),
     seat(-0.42, 1.72, 0.9, DOWN, -0.6)],

@@ -26,7 +26,7 @@ export function findVictim(f, world) {
   let bestGap = FINISH.reach;
   for (const t of world.targets) {
     if (allied(world, t, f)) continue;
-    if (t === f || !weak(t) || !t.canBeHit() || t.tie.kind) continue;
+    if (world.encounter?.boss === t || t === f || !weak(t) || !t.canBeHit() || t.tie.kind) continue;
     const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
     if (gap >= bestGap || Math.abs(t.body.y - f.body.y) > FINISH.high) continue;
     if (!t.isDummy && (world.time < t.hurt.safe || world.time < t.evade.safe)) continue;

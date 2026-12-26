@@ -98,6 +98,13 @@ export function fightPose(out, s, f, style) {
   const BASE = style.base;
   const own = style.supers[f.super.on];
   if (own && !f.tie.kind) return own(out, s, f, style);
+  if (f.super.on && f.super.period && !f.tie.kind) {
+    const { step, time, period } = f.super;
+    const set = style.attacks[step % 2 ? 'straight' : 'jab'];
+    mixPose(out, set.wind, set.hit, clamp01(Math.sin(Math.PI * (time / period - step))));
+    out[AT.chest + 1] += 0.4 * Math.sin(time * 14);
+    return 55;
+  }
   if (f.super.on === 'rush') return rushPose(out, s, f, style);
   if (f.super.on === 'round') return roundPose(out, s, f, style);
   if (f.tie.kind === 'round') return beatenPose(out, s, f, style);

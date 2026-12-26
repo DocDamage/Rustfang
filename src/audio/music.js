@@ -93,7 +93,7 @@ export function createMusic(mixer, heat, options) {
     get out() { return out; },
     get playing() { return current?.name ?? ''; },
     get file() { return current?.path ?? ''; },
-    update(dt, phase, from) {
+    update(dt, phase, from, quiet = false) {
       if (!mixer.ctx) return;
       if (album !== options.album || number !== options.track) select();
       const name = number ? 'fixed' : trackFor(moodOf(phase, from, heat), missing);
@@ -103,7 +103,7 @@ export function createMusic(mixer, heat, options) {
       if (!next || next.state === 'missing') current = null;
       else if (next.state === 'ready') current = next;
       for (const track of players) {
-        run(track, track === current, dt);
+        run(track, !quiet && track === current, dt);
         if (!track.share && track !== current && tracks.get(track.name) !== track) release(track);
       }
     },

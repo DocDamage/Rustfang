@@ -27,7 +27,31 @@ export const FIGHTERS = {
     recharge: 12, lift: 2, passAttack: true, signature: 0x12e6b8 },
   warbringer: { name: 'WARBRINGER', ride: 'Siege tank', armor: 410, mass: 1.5, topSpeed: kmh(92), flipTime: 0.45,
     recharge: 12, lift: 4, signature: 0x2fae5a },
+  'earthmover': { name: 'EARTHMOVER', ride: 'Front loader', armor: 405, mass: 1.48, topSpeed: kmh(94),
+    flipTime: 0.43, recharge: 19, lift: 4, signature: 0xC8A743 },
+  'railreaper': { name: 'RAILREAPER', ride: 'Road train', armor: 318, mass: 1.15, topSpeed: kmh(158),
+    flipTime: 0.33, recharge: 17, lift: 3, signature: 0xD85554, passAttack: true },
+  'frostbite': { name: 'FROSTBITE', ride: 'Snowcat', armor: 328, mass: 1.17, topSpeed: kmh(113),
+    flipTime: 0.36, recharge: 16, lift: 4, signature: 0x63D6D9 },
+  'backdraft': { name: 'BACKDRAFT', ride: 'Fire engine', armor: 376, mass: 1.35, topSpeed: kmh(106),
+    flipTime: 0.39, recharge: 18, lift: 4, signature: 0xFA6650 },
+  'skyhook': { name: 'SKYHOOK', ride: 'Tower crane', armor: 298, mass: 1, topSpeed: kmh(118),
+    flipTime: 0.33, recharge: 17, lift: 3, signature: 0x94B4F2 },
+  'undertow': { name: 'UNDERTOW', ride: 'Hovercraft', armor: 309, mass: 1.06, topSpeed: kmh(126),
+    flipTime: 0.32, recharge: 16, lift: 3, signature: 0x22B6A0, hovers: true },
+  'lowblow': { name: 'LOWBLOW', ride: 'Lowrider', armor: 265, mass: 0.84, topSpeed: kmh(143),
+    flipTime: 0.24, recharge: 13, lift: 2, signature: 0xEF73CC, passAttack: true },
+  'graveworm': { name: 'GRAVEWORM', ride: 'Tunnel borer', armor: 389, mass: 1.44, topSpeed: kmh(96),
+    flipTime: 0.41, recharge: 19, lift: 4, signature: 0xBA8B5A },
+  'iron-tithe': { name: 'IRON TITHE', ride: 'Bullion carrier', armor: 390, mass: 1.38, topSpeed: kmh(101),
+    flipTime: 0.4, recharge: 19, lift: 4, signature: 0xE4BD72, secret: true },
+  'prismwrit': { name: 'PRISMWRIT', ride: 'Gyro interceptor', armor: 284, mass: 0.88, topSpeed: kmh(148),
+    flipTime: 0.27, recharge: 15, lift: 2, signature: 0xBDA3FF, passAttack: true, secret: true },
 };
+// The booth is a reward, outside the championship draw and the signature-part collection.
+export const FIGHTER_IDS = Object.keys(FIGHTERS);
+FIGHTERS.till = { name: 'MISTER TILL', ride: 'Ticket booth', armor: 280, mass: 0.85, topSpeed: kmh(40),
+  flipTime: 0.24, recharge: 13, lift: 2, signature: 0xffb537 };
 for (const [id, def] of Object.entries(FIGHTERS)) def.id = id;
 
-export const FIGHTER_IDS = Object.keys(FIGHTERS);
+export const ALL_IDS = Object.keys(FIGHTERS);

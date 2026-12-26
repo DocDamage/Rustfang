@@ -127,10 +127,16 @@ export function createMatch(stage, input, buildOf) {
     },
     showcase,
     /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
-    async fight(place, level, bots = 5) {
-      const rivals = rivalsOf(player.def.id, world.rng).slice(0, bots);
+    async fight(place, level, bots = 5, story = null) {
+      const rivals = story ? [story.rival] : rivalsOf(player.def.id, world.rng).slice(0, bots);
       await cast.load(rivals);
-      startBout(world, place, rivals, level, () => randomParts(world.rng), (id) => randomSign(id, world.rng));
+      startBout(world, place, rivals, level, () => story?.boss ? undefined : randomParts(world.rng),
+        (id) => story?.boss ? '' : randomSign(id, world.rng));
+      if (story) {
+        world.bout.story = story;
+        for (const f of world.fighters) f.lives = 1;
+        story.start?.(world);
+      }
       crew = createCrew(world, world.fighters.slice(1), level);
       commands = [input.command, ...crew.commands];
       scenery.show();
@@ -198,6 +204,7 @@ export function createMatch(stage, input, buildOf) {
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       panels.release(stage.camera);
       if (!orbit) panels.update(seen.fighter, dt, stage.camera);
+      world.bout?.story?.draw?.(stage, cast, flow);
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);
       scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1);

@@ -1,6 +1,6 @@
 // Grease Trap: the food, what it is served on, and the hole he leaves.
 import { Vector3 } from 'three';
-import { FIGHTER_IDS } from '../../config/fighters.js';
+import { ALL_IDS } from '../../config/fighters.js';
 import { ULTIMATES } from '../../config/ultimates.js';
 import { clamp01, lerp, smooth } from '../../core/maths.js';
 import { COOKER, CRATER, DISHES, MENU, servedOn, SHADOW, TARGET, TOASTER } from './food.js';
@@ -16,7 +16,7 @@ export const MODELS = {
   cooker: { count: 6, pieces: COOKER }, toaster: { count: 2, pieces: TOASTER },
   crater: { count: CRATERS, pieces: CRATER }, foodShadow: { count: 30, pieces: SHADOW },
   foodTarget: { count: 6, pieces: TARGET },
-  ...Object.fromEntries(FIGHTER_IDS.map((id) => [`served_${id}`, { count: 2, pieces: servedOn(HUES[id]) }])),
+  ...Object.fromEntries(ALL_IDS.map((id) => [`served_${id}`, { count: 2, pieces: servedOn(HUES[id]) }])),
 };
 
 const mid = (s, alpha) => [lerp(s.px, s.x, alpha), lerp(s.py, s.y, alpha), lerp(s.pz, s.z, alpha)];

@@ -19,7 +19,16 @@ const ALL = [hearSawtooth, hearPallbearer, hearGallows, hearGuttermaw, hearGreas
   hearWarbringer];
 
 /** Returns what to call every frame, for sounds that go on for as long as something does. */
+import { TOUR } from '../../config/tour.js';
+
 export function hearRoster(world, cues, spill) {
+  for (const event of ['carMoveGo', 'super', 'ultGo', 'finishBlow', 'billStrike']) {
+    world.events.on(event, (data) => {
+      const f = data.by ?? data;
+      const sound = TOUR[f.def?.id];
+      if (sound) cues.on(sound.voice, f, 0.95, sound.pitch * (event === 'super' ? 0.75 : 1));
+    });
+  }
   const tune = new Map(Object.keys(SIGN_PARTS).map((id, i) => [id, 0.68 + 0.024 * i]));
   world.events.on('signWind', ({ by, id }) => cues.on('hydraulic', by, 0.6, tune.get(id)));
   world.events.on('signGo', ({ by, id }) => {

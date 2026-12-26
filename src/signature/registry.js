@@ -5,4 +5,6 @@ import { DRIVES } from './drive.js';
 import { FIELDS } from './fields.js';
 import { INDUSTRY } from './industry.js';
 
-export const SIGN_ACTS = { ...HELLBLOCK_ACTS, ...DRIVES, ...FIELDS, ...INDUSTRY };
+import { TOUR_ACTS } from './tour.js';
+
+export const SIGN_ACTS = { ...TOUR_ACTS, ...HELLBLOCK_ACTS, ...DRIVES, ...FIELDS, ...INDUSTRY };

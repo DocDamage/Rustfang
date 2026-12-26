@@ -30,9 +30,10 @@ const NEVER = -100;
 /** Lets a fighter be fought. The same few calls work on practice dummies. */
 export function makeTarget(f, world) {
   Object.assign(f, {
-    canBeHit: () => f.alive && f.state !== 'held',
+    canBeHit: () => f.alive && (f.state !== 'held' || world.encounter?.boss === f),
     suffer: (damage, by) => wound(f, damage, by, world),
-    guard: (hit) => receive(f, hit, world),
+    guard: (hit) => world.encounter?.boss === f && world.encounter.guard?.(hit)
+      ? 'blocked' : receive(f, hit, world),
     takeHit: (hit) => takeHit(f, hit, world),
     reel: (seconds, hit) => {
       f.openUntil = world.time + seconds;
@@ -147,6 +148,8 @@ function spikeStanding(f, vy, by, world) {
 /** Armor lost without being moved: fire, bullets and falling buildings. */
 export function wound(f, damage, by, world) {
   if (!f.alive || damage <= 0) return;
+  const e = world.encounter;
+  if (e?.boss === f) damage = Math.max(0, Math.min(damage, f.armor - (e.gate ?? e.floor)));
   f.hurtAt = world.time;
   if (by && by !== f) Object.assign(f.credit, { by, at: world.time });
   if (f.gasp.on) return; // nothing kills a burning wreck early
@@ -174,6 +177,11 @@ function wreck(f, world, finisher = null, way = 'apart') {
 }
 
 function takeHit(f, hit, world) {
+  if (world.encounter?.boss === f) {
+    wound(f, hit.damage, hit.from, world);
+    if (f.alive) world.events.emit('hurt', f);
+    return;
+  }
   if (soakUp(f, hit, world)) return;
   const clung = f.climb.active;
   hit.damage = soaked(f, hit);

@@ -13,7 +13,10 @@ import { DRIFT_SUPERS } from './kits/skidrift.js';
 import { HAULER_SUPERS } from './kits/tombhaul.js';
 import { SIEGE_SUPERS } from './kits/warbringer.js';
 
+import { TOUR_SUPERS } from './tour-moves.js';
+
 export const SUPERS = {
+  ...TOUR_SUPERS,
   ...SAW_SUPERS,
   ...HEARSE_SUPERS,
   ...TOW_SUPERS,

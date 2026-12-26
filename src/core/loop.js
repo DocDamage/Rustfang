@@ -43,7 +43,7 @@ export function createLoop({ before, tick, draw }) {
     if (loop.running) {
       spare += flow;
       let steps = 0;
-      while (spare >= SIM.tick && steps < SIM.maxCatchUpTicks) {
+      while (loop.running && spare >= SIM.tick && steps < SIM.maxCatchUpTicks) {
         tick();
         spare -= SIM.tick;
         steps += 1;

@@ -67,7 +67,7 @@ export function createAudio(world, cast, input, neon) {
     /** Reads every sound. The game plays on without waiting for it. */
     load: bank.load,
     /** `game` has the phase and what a pause goes back to; `pace` is how fast the world is running. */
-    update(dt, { phase, from }, pace, camera) {
+    update(dt, { phase, from, quiet }, pace, camera) {
       if (input.anyPress) mixer.wake(); // controllers send no event of their own
       if (!mixer.ctx) return;
       const paused = phase === 'paused' || phase === 'building';
@@ -83,11 +83,11 @@ export function createAudio(world, cast, input, neon) {
         heat.update(dt);
       }
       // Engines need one more pass after the world stops, to fall silent.
-      if (!paused || !stopped) engines(dt, voices.ear, paused || phase === 'results');
+      if (!paused || !stopped) engines(dt, voices.ear, paused || phase === 'results' || phase === 'comic');
       stopped = paused;
       ambience(dt, indoors, paused);
       sinking(dt, paused);
-      music.update(dt, phase, from);
+      music.update(dt, phase, from, quiet);
       neon.value = pulse(dt);
     },
   };

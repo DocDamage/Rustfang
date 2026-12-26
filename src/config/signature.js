@@ -4,7 +4,10 @@ import { HELLBLOCK_SIGNATURE } from './signature/hellblock.js';
 
 import { OTHERS } from './signature/roster.js';
 
+import { TOUR_PARTS } from './signature/tour.js';
+
 const ROSTER = {
+  ...TOUR_PARTS,
   ...OTHERS,
   hellblock: HELLBLOCK_SIGNATURE,
 };

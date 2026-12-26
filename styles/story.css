@@ -1,0 +1,167 @@
+/* The Midway's handbill. The approved plates are printed full-bleed beside the narration. */
+#ui[data-phase=comic] > :not(.story-page) { visibility: hidden; }
+.story-page, .last-ride, .tour-gauge { display: none; }
+
+.story-page.open {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  padding: 5vmin;
+  pointer-events: auto;
+  background: var(--ink);
+}
+
+.story-page img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 88%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+  animation: turn-leaf 18s ease-out both;
+}
+
+.story-page.painted img { object-fit: contain; object-position: right; }
+
+@keyframes turn-leaf { from { transform: scale(1.065); } to { transform: scale(1); } }
+
+.story-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--ink) 11%, transparent 74%),
+    linear-gradient(0deg, var(--ink), transparent 34%);
+}
+
+.story-page article {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  transform: rotate(-1.7deg);
+  color: var(--ink);
+  max-width: min(46vw, 39em);
+  margin-bottom: 5vh;
+  animation: print-ink 280ms ease-out;
+}
+
+@keyframes print-ink { from { translate: -4% 0; } }
+
+.story-page h2, .story-page p {
+  background: var(--paper);
+  max-width: fit-content;
+  margin: 0;
+  padding: 0.5em 0.72em;
+  box-shadow: 0.25rem 0.3rem var(--ink);
+}
+
+.story-page h2 {
+  font: 900 clamp(20px, 4.4vmin, 62px)/1 var(--display);
+  background: var(--hot);
+  transform: rotate(-1.2deg);
+}
+
+.story-page p { font: bold clamp(16px, 2.8vmin, 35px)/1.3 var(--body); }
+.story-page footer { grid-row: 2; display: flex; justify-content: flex-end; align-items: center; gap: 1rem; }
+.story-page footer span { margin-right: auto; font: 2em var(--display); }
+
+.story-page button {
+  font: 1.35rem var(--display);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.35em 1em;
+  border: 0;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.story-page button:hover, .story-page button:focus { background: var(--hot); }
+.six-fresh:not([hidden]) { display: flex; position: absolute; bottom: 22%; right: 8%; transform: rotate(6deg); }
+
+.last-wheel { display: none; }
+.last-panel .last-wheel {
+  display: block;
+  position: absolute;
+  right: -4%;
+  top: -13%;
+  width: 53vmin;
+  aspect-ratio: 1;
+  border: 0.9vmin dotted var(--hot);
+  outline: 0.5vmin solid var(--ink);
+  border-radius: 50%;
+  animation: midway-spin 42s linear infinite;
+}
+
+.last-wheel i {
+  position: absolute;
+  left: 50%;
+  height: 50%;
+  width: 0.45vmin;
+  transform-origin: center bottom;
+  background: var(--ink);
+}
+
+.last-wheel i::after {
+  content: '';
+  position: absolute;
+  inset: -1vmin auto auto -1.5vmin;
+  background: var(--paper);
+  width: 3vmin;
+  height: 3vmin;
+  border: 0.4vmin solid var(--ink);
+  border-radius: 50%;
+}
+
+@keyframes midway-spin { to { transform: rotate(360deg); } }
+
+.six-fresh i {
+  writing-mode: vertical-lr;
+  padding: 1em 0.6em;
+  color: var(--ink);
+  background: var(--hot);
+  border: 0.2em dashed var(--ink);
+  font: 2vmin var(--display);
+}
+
+[data-phase=playing] :is(.last-ride,.tour-gauge):not([hidden]) {
+  display: block;
+  position: absolute;
+  background: var(--panel);
+  pointer-events: none;
+  color: var(--paper);
+  text-transform: uppercase;
+  font: clamp(13px, 2.3vmin, 26px)/1.2 var(--display);
+  padding: 0.4em 0.8em;
+}
+
+#ui.boss-bout .rivals { display: none; }
+
+.last-ride {
+  top: var(--edge);
+  left: 50%;
+  width: min(41vw, 600px);
+  transform: translateX(-50%) skew(-3deg);
+  text-align: center;
+}
+
+.last-ride div { background: var(--line); height: 0.4em; margin: 0.24em 0; }
+.last-ride i { display: block; height: 100%; background: var(--hot); transform-origin: left; }
+.last-ride span { color: var(--slime); font: bold max(12px, 0.72em) var(--body); }
+.tour-gauge { left: var(--edge); top: 32%; }
+
+@media (max-aspect-ratio: 1/1) {
+  .story-page article { max-width: 95%; }
+  .story-page img, .story-page.painted img { object-position: center top; height: 65%; width: 100%; }
+  .last-ride { width: 56vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-page img, .story-page article, .last-panel .last-wheel { animation: none; }
+}

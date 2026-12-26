@@ -22,7 +22,7 @@ function verify({ f }) {
   assert.ok(height > 0 && radius > 0 && f.flip.p >= 0 && f.flip.p <= 1, f.def.id);
 }
 
-assert.equal(FIGHTER_IDS.length, 12);
+assert.equal(FIGHTER_IDS.length, 22);
 for (const id of FIGHTER_IDS) {
   const { model } = await loadLook(id);
   layers.push(...Object.keys(model.decals ?? {}));

@@ -66,9 +66,10 @@ export function createBench(match, locker, view, input, act) {
     keptIn: () => locker.keptIn,
     paintName: (what) => NAMES[what](paint[what]),
 
-    signName: () => signOf(id, sign).name,
-    signLabel: () => SOCKET_NAMES[sign],
+    signName: () => signOf(id, sign)?.name ?? 'Box office',
+    signLabel: () => SOCKET_NAMES[sign] ?? 'Booth',
     signNote() {
+      if (!signOf(id, sign)) return 'The ticket booth includes its own fittings.';
       const { does, price, wait, turbo } = signOf(id, sign)[robot ? 'robot' : 'car'];
       const left = DEEDS[sign] - locker.deeds(id);
       const how = describe(input, robot ? 'robot' : 'car', 'signature').text;
@@ -77,6 +78,7 @@ export function createBench(match, locker, view, input, act) {
       return cost + '. ' + does + '. ' + price + '.';
     },
     nextSign(by) {
+      if (!signOf(id, sign)) return;
       sign = step(SOCKETS, sign, by);
       match.player.marks.signed = match.world.time;
       view.look(sign);
@@ -85,7 +87,7 @@ export function createBench(match, locker, view, input, act) {
     async nextFighter(by) {
       if (busy) return;
       busy = true;
-      id = step(FIGHTER_IDS, id, by);
+      id = step(act.roster(), id, by);
       act.pick(id);
       await match.choose(id);
       load();

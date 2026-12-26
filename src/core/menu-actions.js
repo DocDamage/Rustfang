@@ -1,5 +1,5 @@
 // What the pause menu and title can ask of the game, in one place.
-import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
+import { FIGHTERS } from '../config/fighters.js';
 import { TRAVERSAL } from '../config/traversal.js';
 
 export function createMenuActions(game, match, arenas, shop, rounds, { resume, build, test, begin, garage, workOn }) {
@@ -26,13 +26,14 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     fighterName: () => def().name,
     fighterNote: () => `${def().ride}. Signature move: ${TRAVERSAL[rounds.fighter].label.toLowerCase()}.`,
     pick(id) {
-      if (!FIGHTERS[id]) return;
+      if (!act.roster().includes(id)) return;
       rounds.fighter = id;
       if (!inFight()) match.choose(id); // in a match it waits for the next one
     },
     nextFighter(direction) {
-      const count = FIGHTER_IDS.length;
-      act.pick(FIGHTER_IDS[(FIGHTER_IDS.indexOf(rounds.fighter) + direction + count) % count]);
+      const ids = act.roster();
+      const count = ids.length;
+      act.pick(ids[(ids.indexOf(rounds.fighter) + direction + count) % count]);
     },
     arenaName: () => rounds.arena,
     modes: () => arenas.modes(rounds.arena),

@@ -2,7 +2,13 @@
 import { box, lathe, orbit, plate, ring, rod, row, twin } from '../../parts/pieces.js';
 import { HUES } from './palette.js';
 
+import { mapTour } from '../../config/tour.js';
+
 export const TROPHIES = {
+  ...mapTour((row, id) => [
+    ring(id, [0.29, 0.058, 'z', 14], [0, 0.3, 0]),
+    orbit(Math.round(row.range / 3), 'z', box('brass', [0.08, 0.27, 0.12], [0, 0.2, 0])),
+  ]),
   skyreaver: [ring('skyreaver', [0.36, 0.045, 'z', 16], [0, 0.3, 0]),
     ...twin(plate('steel', [[0, 0], [0.5, 0.5], [0.16, 0.05]], [0.1, 0.01, 'z'], [0, 0.2, 0]))],
   machwraith: [ring('machwraith', [0.33, 0.055, 'z', 20], [0, 0.3, 0]),

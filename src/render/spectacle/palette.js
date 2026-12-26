@@ -1,12 +1,17 @@
 // Paint for everything supers and ultimates bring with them.
 
 /** The color everybody is known by. */
-export const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
+import { FIGHTERS } from '../../config/fighters.js';
+import { mapTour } from '../../config/tour.js';
+
+export const HUES = { ...mapTour((row, id) => id),
+  hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
   greasetrap: 'pink', tombhaul: 'violet', skidrift: 'scarlet', skyreaver: 'skyreaver',
   blacktop: 'brass', machwraith: 'machwraith',
   warbringer: 'moss' };
 
 export const SPECTACLE_COLORS = {
+  ...mapTour((row, id) => ({ hex: FIGHTERS[id].signature, shine: 0.5, wear: 0.3 })),
   skyreaver: { hex: 0x5cc8ff, shine: 0.5, wear: 0.2 },
   machwraith: { hex: 0x12e6b8, shine: 0.5, wear: 0.2 },
   iron: { hex: 0x4a4752, shine: 0.4, wear: 0.8 }, steel: { hex: 0xa3a0a8, shine: 0.75, wear: 0.5 },

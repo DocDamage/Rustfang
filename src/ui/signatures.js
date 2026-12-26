@@ -1,5 +1,13 @@
 // What only one fighter can do, in a line each, for the move list.
+import { mapTour } from '../config/tour.js';
+
+const steps = [['light'], ['heavy'], ['light', 'light', 'heavy'], ['dash', 'heavy'], ['AIR', 'heavy']];
 export const SIGNATURES = {
+  ...mapTour(({ robot, finish, hints }, id) => ({
+    combos: robot.map(([name, , , note], i) => ({ name, note, steps: steps[i] })),
+    notes: { meat: 'Fire the passengers in a fan', finisher: finish,
+      [id + '_run']: hints[0], [id + '_kata']: hints[1], [id + '_road']: hints[2], [id + '_last']: hints[3] },
+  })),
   hellblock: {
     combos: [
       { name: 'Old One-Two', steps: ['light', 'heavy', 'light', 'heavy'], note: 'The rocket right' },

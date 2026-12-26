@@ -50,7 +50,10 @@ import tomb from '../crowd/meat/tomb.js';
 import roundtrip from '../crowd/meat/roundtrip.js';
 import tyre from '../crowd/meat/tyre.js';
 
+import { TOUR_SUPER_MOVES } from './tour.js';
+
 export const SUPER_MOVES = {
+  ...TOUR_SUPER_MOVES,
   nitro: { form: CAR, start: startNitro, tick: tickNitro },
   rush: { form: BOT, start: startRush, tick: tickRush },
   ripper: { form: CAR, start: startRipper, tick: tickRipper },

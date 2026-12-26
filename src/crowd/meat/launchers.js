@@ -12,7 +12,23 @@ import { shootBlacktop } from './spitfire.js';
 import { shootRoundTrip } from './roundtrip.js';
 import { shootTyre } from './tyre.js';
 
+function shootPassenger(f, spec, from, way, send) {
+  send('body', from, { vx: way.x * spec.speed, vy: way.y * spec.speed + 1, vz: way.z * spec.speed },
+    { target: way.target });
+}
+
 export const LAUNCHERS = {
+  'till': { shoot: shootPassenger },
+  'earthmover': { shoot: shootPassenger },
+  'railreaper': { shoot: shootPassenger },
+  'frostbite': { shoot: shootPassenger },
+  'backdraft': { shoot: shootPassenger },
+  'skyhook': { shoot: shootPassenger },
+  'undertow': { shoot: shootPassenger },
+  'lowblow': { shoot: shootPassenger },
+  'graveworm': { shoot: shootPassenger },
+  'iron-tithe': { shoot: shootPassenger },
+  'prismwrit': { shoot: shootPassenger },
   hellblock: { shoot: shootHood },
   sawtooth: { shoot: shootSling },
   pallbearer: { shoot: shootTomb },

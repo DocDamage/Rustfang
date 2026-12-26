@@ -1,5 +1,5 @@
 // Awards are overlays. A win never replaces the player's garage paint or consumes a build slot.
-import { FIGHTER_IDS } from '../config/fighters.js';
+import { ALL_IDS } from '../config/fighters.js';
 import { placeIn } from './bout.js';
 import { allied } from './teams.js';
 import { recall, remember } from './storage.js';
@@ -13,7 +13,7 @@ export function createProfile() {
   const records = {};
   const profile = { records, storyCleared: raw.storyCleared === true, horn: raw.horn === true,
     crown: raw.crown === true, keep: () => remember(KEY, profile) };
-  for (const id of FIGHTER_IDS) {
+  for (const id of ALL_IDS) {
     const r = raw.records?.[id] ?? {};
     const wins = count(r.wins);
     records[id] = {
@@ -24,6 +24,9 @@ export function createProfile() {
       horn: profile.horn && r.horn === true, crown: profile.crown && r.crown === true,
     };
   }
+  profile.secrets = ['iron-tithe', 'prismwrit'].filter((id) => Array.isArray(raw.secrets) && raw.secrets.includes(id));
+  profile.wonAt = Array.isArray(raw.wonAt)
+    ? [...new Set(raw.wonAt.filter((v) => typeof v === 'string' && v.length <= 48))].slice(0, 3) : [];
   profile.equip = (id, build) => {
     const badges = records[id];
     return { ...build, paint: badges.paint ? paint : build.paint, badges };
@@ -52,6 +55,7 @@ export function watchAwards(world, profile) {
     if (crushed?.filter((f) => f !== by && !allied(world, f, by)).length >= 3) earn('crown', 'Brass crown');
   });
   events.on('boutOver', (bout) => {
+    if (bout.story) return;
     const { hero, fighters } = world;
     const row = profile.records[hero.def.id];
     row.played++;
@@ -59,6 +63,8 @@ export function watchAwards(world, profile) {
     if (placeIn(bout, hero, fighters.length) === 1) {
       if (!row.wins) (bout.awards ??= []).push('Blood money paint', 'Final toll finisher');
       row.wins++;
+      if (profile.wonAt.length < 3 && !profile.wonAt.includes(world.place.name)
+        && !world.place.endless && fighters.length > 1) profile.wonAt.push(world.place.name);
     }
     profile.keep();
   });

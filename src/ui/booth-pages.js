@@ -1,6 +1,7 @@
 // The other side of the counter. Pages share the same focus and input rules as pause.
+import { eligible } from '../story/progress.js';
 import { BUILDS } from '../build/locker.js';
-import { FIGHTER_IDS } from '../config/fighters.js';
+import { ALL_IDS } from '../config/fighters.js';
 import { fill, make } from './dom.js';
 
 export function boothPages(act, nav, level, back) {
@@ -40,7 +41,7 @@ export function boothPages(act, nav, level, back) {
         + (record.trials.length === 1 ? ' trial' : ' trials')),
       make('p', '', locker.total + ' parts collected'),
       make('p', '', record.ending || 'Ending locked • Story')));
-    const rows = [{ label: 'Issue ' + (FIGHTER_IDS.indexOf(id) + 1), value: act.fighterName, adjust(dir) {
+    const rows = [{ label: 'Issue ' + (ALL_IDS.indexOf(id) + 1), value: act.fighterName, adjust(dir) {
       act.nextFighter(dir);
       nav.redraw();
     } }];
@@ -58,10 +59,39 @@ export function boothPages(act, nav, level, back) {
           act.pick(id);
         } });
     }
+    if (record.ending) rows.push({ label: 'Replay ending', press: () => act.story.replay(id) });
     return { title: 'SCRAPBOOK', table: data, rows: [...rows, back] };
   }
 
-  return { setup, album,
+  function story() {
+    const id = rounds.fighter;
+    if (id === 'till') return { title: 'TICKET BOOTH', rows: [
+      { label: 'Pick a challenger', note: 'Till runs the booth. Choose another fighter to challenge him.',
+        press: back.press }, back] };
+    const { runs, enter } = act.story;
+    const run = runs[id];
+    const rows = [];
+    if (run) rows.push({ label: 'Continue', value: () => run.match === 5
+      ? 'Till / ' + (run.phase + 1) : 'Bout ' + (run.match + 1), press: () => enter(id, '', true) });
+    rows.push({ label: run ? 'Start over' : 'Punch ticket', value: act.fighterName,
+      note: run ? 'Replace this checkpoint.' : 'Five duels. One wish. Retry any loss.',
+      press: () => enter(id) }, build, level);
+    for (const [boss, title, note] of [
+      ['iron-tithe', 'Unpaid receipt', 'Finish a story and win full matches in three different arenas.'],
+      ['prismwrit', 'Misprinted ticket', 'Beat Iron Tithe and finish two different regular stories.'],
+    ]) {
+      const open = eligible(boss, profile);
+      const ticket = runs['side-' + boss];
+      const available = open && boss !== id;
+      const status = !open ? 'Locked' : !available ? 'Switch fighter'
+        : ticket ? 'Phase ' + (ticket.phase + 1) : 'Fight';
+      rows.push({ label: title, value: () => status, note: ticket ? 'Resume as ' + ticket.id.toUpperCase() : note,
+        press: () => { if (available) enter(ticket?.id ?? id, boss, Boolean(ticket)); } });
+    }
+    return { title: 'STORY', rows: [...rows, back] };
+  }
+
+  return { setup, album, story,
     training: () => ({ title: 'PRACTICE', rows: [
       { label: 'City trials', value: act.fighterName, press: () => act.train(false) }, build,
       { label: 'Play the two-minute intro', press: () => act.train(true) },
@@ -70,7 +100,7 @@ export function boothPages(act, nav, level, back) {
       make('b', '', 'RUSTFANG  /  THE MIDWAY'),
       make('p', '', 'Game • © 2026 DocDamage'),
       make('p', '', 'Ticket booth • Mister Till'),
-      make('p', '', 'Stunts • All twelve machines'),
+      make('p', '', 'Stunts • The Rustfang roster'),
       make('p', '', 'Rendering • Three.js r170, MIT license'),
       make('p', '', 'Voice • Your device’s local speech engine')), rows: [back] }),
   };

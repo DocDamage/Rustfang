@@ -26,6 +26,8 @@ const NEVER = -100;
 export function createFighter(def, x, y, z, yaw) {
   const f = {
     def,
+    tour: { pressure: 100, tokens: def.id === 'prismwrit' ? 2 : 0, moving: 0, path: [], anchor: 0, credited: 0,
+      ramAfter: 0 },
     form: CAR,
     flip: { p: 0, age: 9, perfectUntil: NEVER, lastPress: NEVER, lastHit: NEVER },
     yaw,

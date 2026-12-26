@@ -1,11 +1,22 @@
-// The ticket booth and two racks of original comic covers. The right side stays live during selection.
-import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
+// The ticket booth and four racks of original comic covers. The right side stays live during selection.
+import { FIGHTERS } from '../config/fighters.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
 import { fill, make, textSetter } from './dom.js';
 import { lettered } from './lettered.js';
 
 const BIOS = {
+  'till': 'Six tickets, one winner.',
+  'earthmover': 'A road should outlive its builder.',
+  'railreaper': 'Never once delayed. Never once early.',
+  'frostbite': 'Keeps a winter in the glovebox.',
+  'backdraft': 'First to the fire. Last to leave.',
+  'skyhook': 'Inspects the skyline from above.',
+  'undertow': 'Smells the tide under the asphalt.',
+  'lowblow': 'Moves to a private metronome.',
+  'graveworm': 'Hears the street through a mile of stone.',
+  'iron-tithe': 'Every wish leaves a balance due.',
+  'prismwrit': 'Proofreads yesterday for a living.',
   hellblock: 'An escaped engine with a score to settle.',
   sawtooth: 'Brings two wheels and a saw to a fistfight.',
   pallbearer: 'Always keeps one seat open in the back.',
@@ -51,7 +62,7 @@ export function createTitleScreen(act, input, pause) {
   let mode;
   let shown = '';
   const tickets = NAMES.map((label, i) => {
-    const status = i === 3 ? 'Coming soon' : i === 4 && !profile.storyCleared ? 'Locked' : '';
+    const status = i === 4 && !profile.storyCleared ? 'Locked' : '';
     const ticket = fill(button('ticket', '', () => punch(i)), make('i', '', '0' + (i + 1)),
       make('b', '', label), make('small', '', status));
     ticket.classList.toggle('locked', Boolean(status));
@@ -66,7 +77,7 @@ export function createTitleScreen(act, input, pause) {
   const issue = make('span');
   const bio = make('div', 'bio');
   const bar = fill(make('div', 'browse'),
-    button('', '◀', () => change(6)), issue, button('', '▶', () => change(6)));
+    button('', '◀', () => change(-6)), issue, button('', '▶', () => change(6)));
   fill(rack, fill(make('div', 'volume'), chapter, bar), covers, bio);
   const pick = fill(make('div', 'selection'), rack, fill(make('div', 'pick-bar'),
     button('', 'Back', back), button('accept', 'Choose  ►', accept)));
@@ -80,7 +91,7 @@ export function createTitleScreen(act, input, pause) {
     idle = 0;
     index = (i + tickets.length) % tickets.length;
     tickets.forEach((node, n) => node.classList.toggle('selected', n === index));
-    quote.textContent = index === 3 ? 'Story coming soon!' : index === 4 && !profile.storyCleared
+    quote.textContent = index === 3 ? 'Six tickets. One wish.' : index === 4 && !profile.storyCleared
       ? 'Beat Story to enter!' : 'Step right up!';
   }
 
@@ -113,7 +124,7 @@ export function createTitleScreen(act, input, pause) {
     if (i === 2) return act.garage();
     act.speak(NAMES[i]);
     if (i >= 5) return open(['album', 'settings', 'credits'][i - 5]);
-    mode = i === 1 ? 'training' : 'setup';
+    mode = i === 3 ? 'story' : i === 1 ? 'training' : 'setup';
     rounds.endless = i === 4;
     if (rounds.endless) act.pickArena(rounds.city);
     if (i === 0) rounds.restore();
@@ -131,18 +142,26 @@ export function createTitleScreen(act, input, pause) {
   }
   function accept() { open(mode); }
   function change(delta) {
-    act.nextFighter(delta);
+    if (Math.abs(delta) === 6) {
+      const ids = act.roster();
+      const at = ids.indexOf(rounds.fighter);
+      const pages = Math.ceil(ids.length / 6);
+      const to = (Math.floor(at / 6) + Math.sign(delta) + pages) % pages;
+      act.pick(ids[Math.min(ids.length - 1, to * 6 + at % 6)]);
+    } else act.nextFighter(delta);
     draw();
   }
 
   function draw() {
     const f = act.fighter();
-    const at = FIGHTER_IDS.indexOf(f.id);
+    const ids = act.roster();
+    const at = ids.indexOf(f.id);
     const page = Math.floor(at / 6);
-    if (shown !== String(page)) {
-      shown = String(page);
-      issue.textContent = 'VOL. ' + (page + 1) + ' / 2';
-      covers.replaceChildren(...FIGHTER_IDS.slice(page * 6, page * 6 + 6).map((id, n) => {
+    const rackKey = page + '-' + ids.length;
+    if (shown !== rackKey) {
+      shown = rackKey;
+      issue.textContent = 'VOL. ' + (page + 1) + ' / ' + Math.ceil(ids.length / 6);
+      covers.replaceChildren(...ids.slice(page * 6, page * 6 + 6).map((id, n) => {
         const art = make('img');
         art.src = 'assets/covers/' + id + '.webp';
         const cover = fill(button('cover', '', () => { act.pick(id); draw(); accept(); }), art,
@@ -163,6 +182,8 @@ export function createTitleScreen(act, input, pause) {
     show(on) {
       root.classList.toggle('open', on);
       if (on) {
+        tickets[4].classList.toggle('locked', !profile.storyCleared);
+        tickets[4].querySelector('small').textContent = profile.storyCleared ? '' : 'Locked';
         root.classList.remove('under');
         back();
         focus(0);
@@ -179,7 +200,9 @@ export function createTitleScreen(act, input, pause) {
         stall.classList.toggle('idle', idle > 9);
       } else if (m.back) back();
       else if (m.confirm) accept();
-      else if (m.button === PAD.LB || m.button === PAD.RB || input.keys.fresh.has('Tab')) change(6);
+      else if (m.button === PAD.LB || m.button === PAD.RB || input.keys.fresh.has('Tab')) {
+        change(m.button === PAD.LB ? -6 : 6);
+      }
       else if (m.left || m.right || m.up || m.down) change(m.left ? -1 : m.right ? 1 : m.up ? -3 : 3);
     },
     update() {

@@ -25,6 +25,17 @@ export const PARKOUR = {
 // climb: speed on walls. tears: takes some of the wall along. flips: mid-air flips per jump. dash: how the dash
 // travels.
 export const TRAVERSAL = {
+  'till': { gear: 'skates', dash: 'rocket', climb: 0.93, flips: 1, label: 'Hop the Stile' },
+  'earthmover': { gear: 'meatball', dash: 'slam', climb: 0.93, flips: 1, label: 'Bucket Vault' },
+  'railreaper': { gear: 'skates', dash: 'rocket', climb: 1.22, flips: 1, label: 'Bogie Grind' },
+  'frostbite': { gear: 'skates', dash: 'slam', climb: 1.22, flips: 1, label: 'Ridge Climb' },
+  'backdraft': { gear: 'rockets', dash: 'gust', climb: 0.93, flips: 1, label: 'Jet Lift' },
+  'skyhook': { gear: 'hook', dash: 'reel', climb: 1.22, flips: 2, label: 'Outrigger Swing' },
+  'undertow': { gear: 'hover', dash: 'gust', climb: 1.22, flips: 1, label: 'Crest Hop' },
+  'lowblow': { gear: 'skates', dash: 'slash', climb: 1.22, flips: 2, label: 'Three-Wheel Hop' },
+  'graveworm': { gear: 'meatball', dash: 'slam', climb: 0.93, flips: 1, label: 'Surface Drill' },
+  'iron-tithe': { gear: 'rockets', dash: 'slam', climb: 0.93, flips: 1, label: 'Vault Step' },
+  'prismwrit': { gear: 'hover', dash: 'slash', climb: 1.22, flips: 2, label: 'Gimbal Step' },
   hellblock: { gear: 'rockets', dash: 'rocket', climb: 1, flips: 1, label: 'Afterburner' },
   sawtooth: { gear: 'skates', dash: 'slash', climb: 1.5, flips: 2, label: 'Blade skates' },
   pallbearer: { gear: 'wings', dash: 'blink', climb: 1.05, flips: 1, label: 'Shroud wings' },

@@ -1,6 +1,7 @@
 // Everything a player owns: which parts, and five builds for each fighter. Kept between visits, and never trusted:
 // whatever cannot be read, or makes no sense, is quietly left out.
-import { FIGHTER_IDS } from '../config/fighters.js';
+import { DEEDS } from '../config/signature.js';
+import { ALL_IDS } from '../config/fighters.js';
 import { FACTORY } from '../config/paint.js';
 import { PART_IDS, SLOTS, STARTERS } from '../config/parts.js';
 import { openedBy, tidySign } from './signature.js';
@@ -18,7 +19,7 @@ const listOf = (raw) => (Array.isArray(raw) ? raw : []);
 /** A sound copy of whatever was saved. Starting parts are always there. */
 export function tidyLocker(raw) {
   const owned = new Set([...STARTERS, ...listOf(raw?.owned).filter((id) => PART_IDS.includes(id))]);
-  const fighters = Object.fromEntries(FIGHTER_IDS.map((id) => {
+  const fighters = Object.fromEntries(ALL_IDS.map((id) => {
     const from = raw?.fighters?.[id];
     const deeds = Number.isSafeInteger(from?.deeds) && from.deeds > 0 ? from.deeds : 0;
     const at = Number.isInteger(from?.at) && from.at >= 0 && from.at < BUILDS ? from.at : 0;
@@ -70,6 +71,10 @@ export function createLocker(store) {
       keep();
     },
     deeds: (id) => fighters[id].deeds,
+    master(id) {
+      fighters[id].deeds = Math.max(fighters[id].deeds, ...Object.values(DEEDS));
+      keep();
+    },
     finish(id) {
       fighters[id].deeds += 1;
       keep();

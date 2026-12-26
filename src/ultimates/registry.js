@@ -22,7 +22,10 @@ import { runWrecking, startWrecking, windWrecking } from './wrecking.js';
 import { runSwallow, startSwallow, windSwallow } from './swallow.js';
 import { runWheels, startWheels, windWheels } from './wheels.js';
 
+import { TOUR_ULTIMATE_MOVES } from '../supers/tour.js';
+
 export const ULTIMATE_MOVES = {
+  ...TOUR_ULTIMATE_MOVES,
   wheels: { form: CAR, start: startWheels, wind: windWheels, run: runWheels },
   round: { form: BOT, start: startRound, wind: windRound, run: runRound },
   buzzsaw: { form: CAR, start: startBuzzsaw, wind: windBuzzsaw, run: runBuzzsaw },

@@ -82,6 +82,18 @@ export function createStage(canvas, options = {}) {
     conditions(event) {
       const storm = event === 'dirt_storm';
       const night = event === 'night_race';
+      const midway = event === 'last_ride';
+      if (midway) {
+        scene.fog.near = 20;
+        scene.fog.far = 130;
+        scene.fog.color.setHex(0x3a6569);
+        sky.material.color.setHex(0x50898c);
+        SHARED.inkSun.value.setHex(0xffeab8).multiplyScalar(INK.sunGain);
+        SHARED.inkShadeTint.value.setHex(0x42727c).multiplyScalar(INK.shadeGain);
+        fill.intensity = LOOK.fillPower * 0.87;
+        sun.intensity = LOOK.sunPower * 0.84;
+        return;
+      }
       scene.fog.near = storm ? 5 : night ? 25 : LOOK.fogNear;
       sky.material.color.setHex(night ? 0x424478 : storm ? 0xdfa561 : 0xffffff);
       SHARED.inkSun.value.setHex(night ? 0xa4b9ff : INK.sun).multiplyScalar(INK.sunGain * (night ? 0.58 : 1));

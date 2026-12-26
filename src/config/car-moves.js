@@ -7,7 +7,10 @@ import { HAULER_CAR } from './car-moves/tombhaul.js';
 import { SIEGE_CAR } from './car-moves/warbringer.js';
 import { SKY_CAR } from './car-moves/skyreaver.js';
 
+import { TOUR_MOVES } from './tour-moves.js';
+
 export const CAR_MOVES = {
+  ...TOUR_MOVES,
   tombhaul: HAULER_CAR,
   skidrift: DRIFT_CAR,
   skyreaver: SKY_CAR,

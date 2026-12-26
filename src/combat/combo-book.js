@@ -14,7 +14,24 @@ import skyreaver from './books/skyreaver.js';
 import skidrift from './books/skidrift.js';
 import tombhaul from './books/tombhaul.js';
 
-const BOOKS = { hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift, skyreaver,
+import { mapTour } from '../config/tour.js';
+import { makeBook } from './books/shared.js';
+
+function tourBook({ robot, rush }, id) {
+  const keys = ['jab', 'straight', 'uppercut', 'sweep', 'fallingSlam'];
+  const moves = Object.fromEntries(robot.map(([label, damage, reach], i) => {
+    const key = keys[i];
+    const spec = { label, technique: id + '_' + key, damage, reach };
+    if (i === 3) Object.assign(spec, { input: 'DH', knock: [20, 5] });
+    if (i === 4) spec.radius = reach;
+    if (i === 2 && id === 'lowblow') spec.startup = 0.26;
+    return [key, spec];
+  }));
+  return makeBook({ moves, pace: 0.68 + rush * 0.5 });
+}
+
+const BOOKS = { ...mapTour(tourBook),
+  hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift, skyreaver,
   blacktop,
   machwraith,
   warbringer };

@@ -8,7 +8,9 @@ import { SKYREAVER_MOVES } from './skyreaver/moves.js';
 import { SKIDRIFT_MOVES } from './skidrift/moves.js';
 import { TOMBHAUL_MOVES } from './tombhaul/moves.js';
 
-export const TACTICS = { ...TOMBHAUL_MOVES, ...SKIDRIFT_MOVES, ...SKYREAVER_MOVES,
+import { TOUR_TACTICS } from './tour.js';
+
+export const TACTICS = { ...TOUR_TACTICS, ...TOMBHAUL_MOVES, ...SKIDRIFT_MOVES, ...SKYREAVER_MOVES,
   ...BLACKTOP_MOVES,
   ...MACH_MOVES,
   ...WARBRINGER_MOVES };

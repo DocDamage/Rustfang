@@ -24,7 +24,10 @@ export const RAGE = {
   kept: 50, // left over when the wind-up is broken off
 };
 
+import { TOUR_ULTS } from './tour-moves.js';
+
 export const ULTIMATES = {
+  ...TOUR_ULTS,
   wind: 0.5, // seconds of warning before any of them
   most: 60,
   share: 0.6,

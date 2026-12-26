@@ -34,6 +34,17 @@ export const GRIME = [
 
 /** Which of a fighter's own colours each can of paint covers. */
 export const COATS = {
+  'till': { main: ['body', 'shade'], trim: ['trim'] },
+  'earthmover': { main: ['body', 'shade'], trim: ['trim'] },
+  'railreaper': { main: ['body', 'shade'], trim: ['trim'] },
+  'frostbite': { main: ['body', 'shade'], trim: ['trim'] },
+  'backdraft': { main: ['body', 'shade'], trim: ['trim'] },
+  'skyhook': { main: ['body', 'shade'], trim: ['trim'] },
+  'undertow': { main: ['body', 'shade'], trim: ['trim'] },
+  'lowblow': { main: ['body', 'shade'], trim: ['trim'] },
+  'graveworm': { main: ['body', 'shade'], trim: ['trim'] },
+  'iron-tithe': { main: ['body', 'shade'], trim: ['trim'] },
+  'prismwrit': { main: ['body', 'shade'], trim: ['trim'] },
   hellblock: { main: ['shade', 'leather'], trim: ['stripe', 'cream'] },
   sawtooth: { main: ['shade', 'hide'], trim: ['stripe', 'belly'] },
   pallbearer: { main: ['plum', 'grape', 'satin'], trim: ['black', 'wood'] },

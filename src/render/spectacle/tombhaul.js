@@ -1,5 +1,5 @@
 // Tombhaul: his shell, tyres with somebody in them, the plough, and the graves he fills.
-import { FIGHTER_IDS } from '../../config/fighters.js';
+import { ALL_IDS } from '../../config/fighters.js';
 import { ULTIMATES } from '../../config/ultimates.js';
 import { clamp01, lerp, smooth } from '../../core/maths.js';
 import { BLADE, MOUND, remains, SKULL, STONE, TYRE, WHEEL } from './haulage.js';
@@ -13,7 +13,7 @@ const ROLL = 15;
 export const MODELS = {
   skull: { count: 8, pieces: SKULL }, meatTyre: { count: 6, pieces: TYRE }, wheel: { count: 12, pieces: WHEEL },
   plough: { count: 2, pieces: BLADE }, headstone: { count: 6, pieces: STONE }, mound: { count: 6, pieces: MOUND },
-  ...Object.fromEntries(FIGHTER_IDS.map((id) => [`rest_${id}`, { count: 2, pieces: remains(HUES[id]) }])),
+  ...Object.fromEntries(ALL_IDS.map((id) => [`rest_${id}`, { count: 2, pieces: remains(HUES[id]) }])),
 };
 
 const mid = (s, alpha) => [lerp(s.px, s.x, alpha), lerp(s.py, s.y, alpha), lerp(s.pz, s.z, alpha)];

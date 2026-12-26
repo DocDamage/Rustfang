@@ -33,7 +33,7 @@ const ramSpec = { damage: 0, knock: [0, 0], stop: 0.05, heavy: false, kind: 'ram
 
 /** Driving into someone hurts more with speed; a boosted ram knocks them off their feet. */
 export function tickRam(f, world) {
-  if (f.strike.time > 0 || (f.super.on && f.def.passAttack)) return;
+  if (f.strike.time > 0 || f.tour.ramAfter > world.time || (f.super.on && (f.def.passAttack || f.super.period))) return;
   const b = f.body;
   const speed = Math.hypot(b.vx, b.vz);
   if (speed < COMBAT.ramMinSpeed) return;

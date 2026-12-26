@@ -58,7 +58,7 @@ export function tickPickups(dt, world) {
     }
     for (const f of world.fighters) {
       const b = f.body;
-      if (!f.alive || Math.abs(b.y - p.y) > PICKUP.height) continue;
+      if (world.encounter?.boss === f || !f.alive || Math.abs(b.y - p.y) > PICKUP.height) continue;
       if (Math.hypot(b.x - p.x, b.z - p.z) < PICKUP.reach && take(p, f, world)) break;
     }
   }

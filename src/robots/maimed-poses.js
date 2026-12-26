@@ -5,6 +5,17 @@ import { AT, copyPose, createPose, pose } from './pose.js';
 
 const PLAIN = { bow: 1, twist: 1, high: 1, belly: 0, spin: 0 };
 const MANNERS = {
+  'till': { bow: 0.86, twist: 0.86, high: 1, belly: 0, spin: -1 },
+  'earthmover': { bow: 1.48, twist: 0.86, high: 1, belly: 0, spin: -1 },
+  'railreaper': { bow: 1.15, twist: 0.66, high: 1, belly: 0, spin: 1 },
+  'frostbite': { bow: 1.17, twist: 0.72, high: 1, belly: 0, spin: -1 },
+  'backdraft': { bow: 1.35, twist: 0.78, high: 1, belly: 0, spin: 1 },
+  'skyhook': { bow: 1, twist: 0.66, high: 1, belly: 0, spin: -1 },
+  'undertow': { bow: 1.06, twist: 0.64, high: 1, belly: 0, spin: 1 },
+  'lowblow': { bow: 0.84, twist: 0.48, high: 1, belly: 0, spin: -1 },
+  'graveworm': { bow: 1.44, twist: 0.82, high: 1, belly: 0, spin: 1 },
+  'iron-tithe': { bow: 1.38, twist: 0.8, high: 1, belly: 0, spin: -1 },
+  'prismwrit': { bow: 0.88, twist: 0.54, high: 1, belly: 0, spin: 1 },
   hellblock: PLAIN,
   sawtooth: { bow: 1.15, twist: 1.2, high: 1.3, belly: 0, spin: 1 }, // all speed, and he shows off
   pallbearer: { bow: 1.35, twist: 0.7, high: 0.9, belly: 0, spin: 0 }, // a very deep bow

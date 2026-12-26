@@ -4,6 +4,17 @@ const SHARED = ['LLLL', 'LLH', 'LHH', 'DLH', 'LLF', 'LLHF', 'LLHJLLH', 'LLLL'];
 const style = (strings, reach) => ({ strings: [...SHARED, ...strings, ...strings], reach });
 
 export const HABITS = {
+  'till': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'earthmover': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'railreaper': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'frostbite': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'backdraft': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'skyhook': style(['LLH', 'LHH'], { car: [2, 10], robot: [0, 10], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'undertow': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'lowblow': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'graveworm': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'iron-tithe': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'prismwrit': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   hellblock: style(['LHLH', 'HDH'], { car: [0, 34], robot: [0, 13], carUlt: [14, 60], robotUlt: [0, 20] }),
   sawtooth: style(['LLLLLH', 'LLLLLH'], { car: [0, 60], robot: [0, 24], carUlt: [8, 70], robotUlt: [0, 34] }),
   pallbearer: style(['H.H', 'LLDH'], { car: [0, 70], robot: [0, 7], carUlt: [10, 70], robotUlt: [0, 9] }),
@@ -28,6 +39,28 @@ export const HABITS = {
  * `repair` overrides the usual armor fraction for taking a detour to a repair pickup.
  */
 export const NATURES = {
+  'till': { repair: 0.48, stay: [4, 9], rest: [7, 11], spare: 'wreck',
+    weak: 14, busy: 6, last: 10, calm: 0.86, shove: 12 },
+  'earthmover': { repair: 0.48, stay: [4, 9], rest: [7, 11], spare: 'wreck',
+    weak: 14, busy: 6, last: 10, calm: 0.86, shove: 12 },
+  'railreaper': { repair: 0.48, stay: [5, 10], rest: [8, 12], spare: 'ride',
+    weak: 15, busy: 7, last: 11, calm: 0.66, shove: 13 },
+  'frostbite': { repair: 0.48, stay: [6, 11], rest: [9, 13], spare: 'ride',
+    weak: 16, busy: 8, last: 12, calm: 0.72, shove: 14 },
+  'backdraft': { repair: 0.48, stay: [7, 12], rest: [10, 14], spare: 'wreck',
+    weak: 17, busy: 9, last: 13, calm: 0.78, shove: 15 },
+  'skyhook': { repair: 0.48, stay: [8, 13], rest: [7, 11], spare: 'ride',
+    weak: 18, busy: 10, last: 14, calm: 0.66, shove: 16 },
+  'undertow': { repair: 0.48, stay: [9, 14], rest: [8, 12], spare: 'ride',
+    weak: 19, busy: 11, last: 15, calm: 0.64, shove: 17 },
+  'lowblow': { repair: 0.62, stay: [4, 9], rest: [9, 13], spare: 'ride',
+    weak: 20, busy: 12, last: 16, calm: 0.48, shove: 18 },
+  'graveworm': { repair: 0.48, stay: [5, 10], rest: [10, 14], spare: 'wreck',
+    weak: 21, busy: 13, last: 17, calm: 0.82, shove: 19 },
+  'iron-tithe': { repair: 0.48, stay: [6, 11], rest: [7, 11], spare: 'wreck',
+    weak: 22, busy: 14, last: 18, calm: 0.8, shove: 20 },
+  'prismwrit': { repair: 0.62, stay: [7, 12], rest: [8, 12], spare: 'ride',
+    weak: 23, busy: 15, last: 19, calm: 0.54, shove: 21 },
   // Hit and run.
   sawtooth: { repair: 0.4,
     stay: [4.5, 7], rest: [8, 12], spare: 'ride', weak: 12, busy: 6, last: 0, calm: 0.85, shove: 17 },

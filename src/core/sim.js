@@ -1,4 +1,6 @@
 // The match simulation. It never touches rendering, UI or audio; those listen to its events.
+import { directBoss, leaveBoss } from '../story/encounter.js';
+import { updateTour, credit } from '../car-moves/tour-resources.js';
 import { tournament, watchShow, tickShow } from '../arena/venues/director.js';
 import { ARENA } from '../config/arena.js';
 import { FIGHTERS } from '../config/fighters.js';
@@ -63,6 +65,9 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
   watchShow(world);
   watchRivalries(world);
   watchCharge(world);
+  world.events.on('parry', ({ by, from }) => {
+    if (from?.def && from !== by) credit(world, by);
+  });
   watchStyle(world);
   watchBout(world);
   watchGasp(world);
@@ -77,6 +82,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
 
 /** Swaps the scenery and its dummies for another place's. Fighters stay, and have to be moved by the caller. */
 export function setPlace(world, place) {
+  leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
   world.dummies.length = 0;
   world.targets.length = 0;
@@ -145,9 +151,12 @@ export function stepWorld(world, commands) {
   tickBout(world, dt);
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);
+  if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
+    if (world.encounter?.script && i === 1) continue;
     stepFighter(world.fighters[i], held ? holdBack(commands[i]) : commands[i], dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
+    updateTour(world.fighters[i], world, dt);
     tickChain(world.fighters[i], world, dt);
     tickBleed(world.fighters[i], dt);
     tickMending(world.fighters[i], dt, world);

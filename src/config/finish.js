@@ -23,6 +23,28 @@ export const FINISH = {
  * it ([ahead, up]), and `way` what becomes of them.
  */
 export const EXECUTIONS = {
+  'till': { name: 'NO REFUNDS', way: 'buried', blows: [0.3, 0.6, 1, 1.38, 1.7],
+    place: [[2.6, 0], [2.3, 0], [2, 0.25], [2, 0]] },
+  'earthmover': { name: 'SIGNED OFF', way: 'buried', blows: [0.3, 0.6, 1, 1.38, 1.7],
+    place: [[2.6, 0], [2.3, 0], [2, 0.25], [2, 0]] },
+  'railreaper': { name: 'TICKET CANCELLED', way: 'lawndart', blows: [0.3, 0.6, 1, 1.38, 1.72],
+    place: [[2.6, 0], [2.3, 0.25], [2, 1.5], [2, 0]] },
+  'frostbite': { name: 'COLD STORAGE', way: 'cube', blows: [0.3, 0.6, 1, 1.38, 1.74],
+    place: [[2.6, 0], [2.3, 0.5], [2, 0.5], [2, 0]] },
+  'backdraft': { name: 'ALL CLEAR', way: 'buckshot', blows: [0.3, 0.6, 1, 1.38, 1.76],
+    place: [[2.6, 0], [2.3, 0], [2, 0.6], [2, 0]] },
+  'skyhook': { name: 'SURVEY COMPLETE', way: 'grounded', blows: [0.3, 0.6, 1, 1.38, 1.78],
+    place: [[2.6, 0], [2.3, 0.25], [2, 3], [2, 0]] },
+  'undertow': { name: 'WASHED ASHORE', way: 'whirled', blows: [0.3, 0.6, 1, 1.38, 1.8],
+    place: [[2.6, 0], [2.3, 0.5], [2, 1], [2, 0]] },
+  'lowblow': { name: 'CURTAIN CALL', way: 'apart', blows: [0.3, 0.6, 1, 1.38, 1.8199999999999998],
+    place: [[2.6, 0], [2.3, 0], [2, 0.25], [2, 0]] },
+  'graveworm': { name: 'DEEP SLEEP', way: 'halves', blows: [0.3, 0.6, 1, 1.38, 1.8399999999999999],
+    place: [[2.6, 0], [2.3, 0.25], [2, 1], [2, 0]] },
+  'iron-tithe': { name: 'ACCOUNT CLOSED', way: 'boxed', blows: [0.3, 0.6, 1, 1.38, 1.8599999999999999],
+    place: [[2.6, 0], [2.3, 0.5], [2, 0.4], [2, 0]] },
+  'prismwrit': { name: 'DELETE ENTRY', way: 'inspected', blows: [0.3, 0.6, 1, 1.38, 1.88],
+    place: [[2.6, 0], [2.3, 0], [2, 0.6], [2, 0]] },
   hellblock: { way: 'apart', blows: [0.24, 0.42, 0.6, 0.84, 1.5], place: [[2.5, 0]] },
   // Two cuts to hold them still, the saw set on top of the head, half way down, and out at the bottom.
   sawtooth: { way: 'halves', blows: [0.24, 0.46, 0.8, 1.3, 1.8], place: [[2.3, 0]] },

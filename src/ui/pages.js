@@ -77,6 +77,10 @@ export function createPages(input, act, nav) {
   return {
     main() {
       const mode = act.mode();
+      if (act.story.active) return { title: 'TICKET HELD', rows: [
+        { label: 'Resume', press: act.resume }, { label: 'Retry checkpoint', press: act.story.retry },
+        moves, ...settings, { label: 'Save and quit', press: act.home },
+      ] };
       const rows = mains[mode]();
       if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
       if (mode === 'playing') rows.splice(1, 0, act.introActive()

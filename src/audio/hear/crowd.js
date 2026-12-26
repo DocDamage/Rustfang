@@ -1,5 +1,16 @@
 // The public: what they have to say about it, and how each car sends them on.
 const LAUNCH = {
+  'till': [['launch', 0.9, 0.65], ['shift', 0.7, 0.8]],
+  'earthmover': [['launch', 0.9, 0.65], ['shift', 0.7, 0.8]],
+  'railreaper': [['launch', 0.9, 0.73], ['shift', 0.7, 0.8]],
+  'frostbite': [['launch', 0.9, 0.82], ['shift', 0.7, 0.8]],
+  'backdraft': [['launch', 0.9, 0.91], ['shift', 0.7, 0.8]],
+  'skyhook': [['launch', 0.9, 0.99], ['shift', 0.7, 0.8]],
+  'undertow': [['launch', 0.9, 1.08], ['shift', 0.7, 0.8]],
+  'lowblow': [['launch', 0.9, 1.16], ['shift', 0.7, 0.8]],
+  'graveworm': [['launch', 0.9, 1.25], ['shift', 0.7, 0.8]],
+  'iron-tithe': [['launch', 0.9, 1.33], ['shift', 0.7, 0.8]],
+  'prismwrit': [['launch', 0.9, 1.42], ['shift', 0.7, 0.8]],
   hellblock: [['nitro', 1, 1.2], ['launch', 0.8, 0.8]],
   sawtooth: [['spring', 0.8, 1.2], ['whoosh', 1, 1.2]],
   pallbearer: [['lid', 0.8, 1.2], ['launch', 0.7, 0.7]],

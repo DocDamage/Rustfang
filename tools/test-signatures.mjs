@@ -20,7 +20,7 @@ import { pressSignature, runSignature, signBlock } from '../src/signature/signat
 import { loadLook } from '../src/vehicles/roster.js';
 import { createRun, lonelyDummy } from './harness.mjs';
 
-assert.equal(Object.keys(SIGN_PARTS).length, 36);
+assert.equal(Object.keys(SIGN_PARTS).length, 66);
 assert.equal(PART_IDS.length, 24);
 let stored;
 const store = { recall: () => stored, remember: (key, state) => { stored = structuredClone(state); } };
