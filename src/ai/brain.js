@@ -1,3 +1,4 @@
+import { objectiveFor } from '../modes/objectives.js';
 // One bot: looks around, makes a plan, and works its controller. It knows nothing a player could not see.
 import { BOTS, LEVEL } from '../config/bots.js';
 import { CAR } from '../core/fighter.js';
@@ -136,6 +137,16 @@ export function think(brain, world) {
   if (!f.alive) Object.assign(brain, { returned: false, target: null });
   else if (!brain.returned) renew(brain);
   if (f.alive && world.bout.phase !== 'countdown') {
+    const mode = world.bout.mode, dest = objectiveFor(world, f);
+    if (mode?.rules.id === 'sandbox' && mode.peaceful || mode?.patrol && !['intercept',
+      'secure'].includes(mode.patrol.kind)) {
+      closeHands(hands); return;
+    }
+    if (dest && ['race','convoy','core','ball','territory','salvage','extraction'].includes(mode.rules.objective)
+        && (['race','convoy'].includes(mode.rules.objective) || !brain.target?.alive || Math.hypot(f.body.x-dest.x,
+          f.body.z-dest.z)>15)) {
+      travel(brain,world,dest); unstick(brain,world); closeHands(hands); return;
+    }
     if (world.bout.rule === 'race') {
       const progress = world.show.scores.get(f);
       travel(brain, world, world.place.show.course[progress?.checkpoint ?? 0]);

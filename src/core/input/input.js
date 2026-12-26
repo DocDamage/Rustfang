@@ -57,7 +57,7 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
     }
     const context = motionContext(fighter);
     const focused = globalThis.document?.visibilityState !== 'hidden'
-      && (typeof globalThis.document?.hasFocus !== 'function' || document.hasFocus());
+      && (typeof globalThis.document?.hasFocus !== 'function' || (input.hasFocus?.() ?? document.hasFocus()));
     pad.poll(options, focused);
     if (options.globalPad) {
       options.activeCalibration = pad.connected ? pad.calibration : null;

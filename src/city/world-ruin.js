@@ -1,0 +1,147 @@
+import {leaveCurve} from '../physics/ride.js';
+// Persistent, spatially queried World Tour destruction. No mutation of the source GIS/cache.
+import {addBlock,covers,queryArea,removeShape} from '../physics/colliders.js';
+import {CAR} from '../core/fighter.js';
+import {SMALL} from '../config/ruin.js';
+const active=(set,s)=>set.list[s.index]===s;
+const bounds=shapes=>shapes.reduce((b,s)=>({
+  x0:Math.min(b.x0,s.minX),x1:Math.max(b.x1,s.maxX),
+  y0:Math.min(b.y0,s.minY),y1:Math.max(b.y1,s.maxY),
+  z0:Math.min(b.z0,s.minZ),z1:Math.max(b.z1,s.maxZ)
+}),{x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity,z0:Infinity,z1:-Infinity});
+const gap=(p,a,b)=>Math.max(a-p,0,p-b);
+const hit=(s,x,y,z,r)=>gap(y,s.minY,s.maxY)<=r&&covers(s,x,z,r);
+export function createWorldRuin(world){
+  const p=world.place,set=p.colliders,byShape=new Map(),owners=[],groups=new Map(),near=[];
+  for(const s of set.list)if(s.group>=0){
+    if(!groups.has(s.group))groups.set(s.group,[]);
+    groups.get(s.group).push(s);
+  }
+  p.ruinChanges=[];
+  function bind(object,shapes,kind){
+    const own=[...new Set(shapes)].filter(s=>active(set,s)&&!byShape.has(s)&&!s.indestructible);
+    if(!own.length)return;
+    const box=bounds(own),w=box.x1-box.x0,d=box.z1-box.z0,h=box.y1-box.y0;
+    const strength=kind==='tree'?18:kind==='fixture'?35:kind==='coast'?Math.min(180,45+Math.sqrt(w*d)*4):
+      Math.min(740,45+Math.sqrt(Math.max(1,w*d))*3.5+h*3);
+    const o={object,shapes:own,kind,box,strength,health:strength,stage:0,down:false,debris:[]};
+    object.ruin=o;owners.push(o);
+    for(const s of own)byShape.set(s,o);
+    return o;
+  }
+  // Associate custom coastal clusters first: they can share a surveyed roof with a pavilion.
+  for(const c of p.coast??[])bind(c,c.collision??[],'coast');
+  for(const c of p.fuel??[])bind(c,c.collision??[],'coast');
+  for(const s of p.structures){
+    if(s.coastalPavilion||s.fuelRoof)continue;
+    bind(s,[...s.shapes,...(groups.get(s.group)??[])],'building');
+  }
+  for(const part of p.parts)bind(part,groups.get(part.group)??[],'part');
+  for(const t of p.trees)if(t.shape){
+    const owner=bind(t,[t.shape],'tree');
+    if(t.lantern?.shape){
+      const light=bind(t.lantern,[t.lantern.shape],'fixture');
+      if(light&&owner)(owner.children??=[]).push(light);
+    }
+  }
+  for(const w of p.timberWorks??[])bind(w,groups.get(w.group)??[],'coast');
+  for(const s of p.interstate?.sections??[])bind(s,s.collision??[],'coast');
+  for(const s of p.corridors?.spans??[])bind(s,s.collision??[],'coast');
+  for(const b of p.bridgeWorks??[])bind(b,b.collision??[],'fixture');
+  for(const site of p.upperPublic??[]){
+    const o=bind(site,site.collision??[],'fixture');
+    const host=p.structures.find(s=>s.hospital?.rooms.includes(site.room)||s.unhRooms?.includes(site.room));
+    if(o&&host?.ruin){site.host=host;(host.ruin.children??=[]).push(o);}
+  }
+  for(const entry of p.destructibleFixtures??[])bind(entry.object,entry.shapes,'fixture');
+  function changed(o){
+    p.ruinChanges.push(o);
+    api.shape++;
+  }
+  function collapse(o,by,vx=0,vz=0){
+    if(o.down)return false;
+    o.down=true;o.stage=3;o.health=0;
+    for(const child of o.children??[])collapse(child,by,vx,vz);
+    if(o.kind==='building'){
+      const rooms=[...(o.object.hospital?.rooms??[]),...(o.object.unhRooms??[]),
+        ...(o.object.venue?[o.object.venue]:[])];
+      for(const r of rooms){const i=p.indoorRooms?.indexOf(r)??-1;if(i>=0)p.indoorRooms.splice(i,1);}
+    }
+    const b=o.box,x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;
+    for(const s of o.shapes)if(active(set,s))removeShape(set,s);
+    if(o.kind==='part'){
+      const part=o.object;
+      for(const c of part.curves){const i=set.curves.indexOf(c);if(i>=0)set.curves.splice(i,1);}
+      const lists=[[p.zones,part.zones],[world.perches.bars,part.bars],[world.perches.ropes,part.ropes]];
+      for(const [list,items] of lists)for(const item of items){
+        const i=list.indexOf(item);if(i>=0)list.splice(i,1);
+      }
+      for(const f of world.fighters){
+        if(part.curves.includes(f.body.ride?.curve)){
+          leaveCurve(f.body);f.body.ride.curve=null;f.body.ride.over=false;
+        }
+        if([...part.bars,...part.ropes].includes(f.swing?.bar))f.swing.kind='';
+      }
+      world.events.emit('perches',world.perches);
+    }
+    // Low, navigable fragments persist and have genuine collision. Don't leave debris in water or
+    // replace a tall structure with a single impassable block.
+    const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;
+    if(o.kind==='building'||o.kind==='part'||o.kind==='coast'){
+      const count=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(w*d)/3)));
+      for(let i=0;i<count;i++){
+        const u=x+w*.32*Math.sin(i*2.399+1),v=z+d*.32*Math.cos(i*2.399+1);
+        const y=set.land.heightAt(u,v);
+        if(y<(set.land.waterAt?.(u,v)??-Infinity)||!o.shapes.some(s=>covers(s,u,v,0)))continue;
+        const hx=Math.min(1.45,w*.16),hz=Math.min(1.45,d*.16),high=Math.min(1.1,Math.max(.22,h*.06))*(.55+(i%3)*.19);
+        if(hx<.12||hz<.12)continue;
+        const spec={x:u,z:v,y0:y,y1:y+high,hx,hz,yaw:i*2.399,color:[0x655f56,0x9a8a72,0x74685f][i%3]};
+        addBlock(set,spec);o.debris.push(spec);
+      }
+    }
+    changed(o);
+    // Clear dependent signs/rooms on refresh and use existing rubble/dust/sound event listeners.
+    if(o.kind==='building')world.events.emit('smashed',{box:b,group:o.object,by,vx,vz,name:o.object.arch?.name??
+      'structure'});
+    else world.events.emit('fell',{shape:{minX:b.x0,maxX:b.x1,minY:b.y0,maxY:b.y1,
+      minZ:b.z0,maxZ:b.z1,cx:x,cz:z},by});
+    return true;
+  }
+  function damage(o,amount,by,vx=0,vz=0){
+    if(!o||o.down||!(amount>0))return false;
+    o.health=Math.max(0,o.health-amount);
+    if(o.health===0)return collapse(o,by,vx,vz);
+    const stage=o.health/o.strength<=.35?2:o.health/o.strength<=.7?1:0;
+    if(stage!==o.stage){o.stage=stage;changed(o);}
+    return false;
+  }
+  const api={
+    owners,byShape,shape:0,towers:[],dangers:[],
+    hulls:{roomAt(){return null;},blast(){}},
+    hurt(x,y,z,radius,power,by){
+      const n=queryArea(set,x-radius,z-radius,x+radius,z+radius,near),hits=new Set();
+      for(let i=0;i<n;i++)if(hit(near[i],x,y,z,radius)){
+        const o=byShape.get(near[i]);if(o)hits.add(o);
+      }
+      for(const o of hits)damage(o,power,by);
+    },
+    burst(b,by){
+      const o=byShape.get(b.wall.shape);return damage(o,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
+    },
+    punch(b,by){
+      const n=queryArea(set,b.x-1,b.z-1,b.x+1,b.z+1,near);
+      for(let i=0;i<n;i++)if(Math.abs(near[i].maxY-b.y)<.75&&covers(near[i],b.x,b.z,0)){
+        const o=byShape.get(near[i]);if(o)return damage(o,Math.max(25,Math.abs(b.vy)*3),by);
+      }
+      return false;
+    },
+    ram(f,wall,vx,vz){
+      if(f.form!==CAR||wall.speed<SMALL.speed)return false;
+      const o=byShape.get(wall.shape);
+      if(!damage(o,wall.speed*3.1,f,vx,vz))return false;
+      f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
+    },
+    tick(){},
+  };
+  return api;
+}

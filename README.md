@@ -6,6 +6,58 @@ In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
+## Drivers on foot
+
+Open **Game Modes → Drivers on foot** to fight on foot as one of 23 drivers. Choose a machine or its unlocked ALT
+in character select. Each alternate changes the driver, headgear and weapon models while keeping combat stats.
+Use **Transform** to cycle three signature weapon pairs and three shared pairs while free to act.
+Fire uses the gun. Light and heavy attacks use the melee kit.
+
+- **Kill the Kaijus** pits one driver against six giant machines in succession. **Giant Killer** mixes robots and vehicles.
+- **Alley Duel**, **Street Fight**, **Pit Fight** and **Mob Rule** cover duels, brawls, ring survival and waves.
+- **Cash Run**, **Flag Job**, **Turf War** and **Rooftop Kings** reward extraction, theft and area control.
+- **Street Free Roam** gives you room to practice traversal.
+
+[Inspect Reef Ripper in the showroom](https://docdamage.github.io/Rustfang-Showroom/#sawtooth/driver?alt=1&kit=2).
+Select **Driver**, press **T** to cycle kits and use **Machine** to return to the vehicle and robot.
+
+![Vivi Gnash in the showroom](docs/images/drivers/vivi.jpg)
+
+| Roster | Original | Alternate |
+| --- | --- | --- |
+| 1–12 | [Full body](docs/images/drivers/first.jpg) · [Faces](docs/images/drivers/first-close.jpg) | [Full body](docs/images/drivers/first-alt.jpg) · [Faces](docs/images/drivers/first-alt-close.jpg) |
+| 13–23 | [Full body](docs/images/drivers/second.jpg) · [Faces](docs/images/drivers/second-close.jpg) | [Full body](docs/images/drivers/second-alt.jpg) · [Faces](docs/images/drivers/second-alt-close.jpg) |
+
+[Compare the six weapon pairs](docs/images/drivers/weapons.jpg)
+
+## Matches and career
+
+Choose a preset or build a **Custom Match**. Four championships track separate results and garage rewards.
+**Patrol Dispatch** generates contracts until you bank a shift. **Sandbox** lets you change opponents and props.
+Try Foundry Loop, Quarry Run and Slag Switchback for circuit races.
+
+The 23 drivers use individual key poses for attacks and traversal, blended in real time with weapon timing,
+movement speed and combat state. The first move in each driver’s showroom list previews their signature strike.
+
+## Recorded voices and radio
+
+The checkout includes 1,280 Ogg files for booth speech, cues and fictional broadcasts.
+A clean checkout synthesizes 110 vehicle and environmental effects. A complete local [sound pack](docs/SOUNDS.md) takes precedence.
+The **Game Modes** ticket uses local English speech when available. Its label has no prerecorded take.
+See [voice production](docs/VOICE-PIPELINE.md) for the offline workflow.
+Run `node tools/test-voice-browser.mjs --published` with Three.js 0.170.0, Playwright and Chromium
+to check the installed recordings, including booth and station-ident playback.
+
+## New Haven cinematic flyover
+
+[![New Haven flyover](docs/world-tour/new-haven-trailer-poster.jpg)](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4)
+
+[Watch the 59.5-second flyover](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4) · [World Tour gallery and soundtrack credits](docs/world-tour/README.md)
+
+| West Haven Beach | West Shore hills |
+| --- | --- |
+| ![Beach](docs/images/haven/Beach.jpg) | ![Hills](docs/images/haven/Hills.jpg) |
+
 ## The fighters
 
 The first six rigs are shown below in both forms. The second rack in the booth holds Tombhaul, Skidrift,
@@ -69,7 +121,20 @@ Your form, approach and steering select the move.
 
 Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
 You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
-Every fighter is available there. Select a portrait, press **T** to transform and pick a move to play it.
+Every fighter and all 23 alternates (46 appearances) are available there, without unlock requirements.
+Select an original or ALT portrait, press **T** to transform and pick a move to play it.
+
+In the game, choose an ALT cover on the character select screen after earning its unlock.
+Locked covers explain their challenge; browsing an unlocked model previews it without equipping it.
+The original and alternate share the same chassis, moves, progression and garage builds.
+
+![Unlocked alternate selected in Quick Match](docs/images/alternates/character-select.jpg)
+
+![Locked alternate with its unlock condition](docs/images/alternates/locked-alternate.jpg)
+
+![Showroom alternate robot](docs/images/alternates/showroom-robot.jpg)
+
+![Showroom alternate vehicle transformation](docs/images/alternates/showroom-vehicle.jpg)
 
 ## Controls
 

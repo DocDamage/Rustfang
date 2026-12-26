@@ -1,3 +1,4 @@
+import { modePages } from './mode-pages.js';
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
 import { placeIn } from '../core/bout.js';
@@ -30,16 +31,18 @@ export function createPages(input, act, nav) {
 
   const garage = (note) => ({ label: 'Garage', note, press: act.garage });
 
+  const modes = page('Game modes / championships / custom', 'modes');
   const mains = {
     fighting: () => [
       { label: 'Resume', press: act.resume, value: () => (rounds.stale ? 'New match' : '') },
       { label: 'Photo mode', press: act.photo },
-      { label: 'Restart the match', press: act.fight }, fighter, level, place, moves, ...settings,
+      { label: 'Restart the match', press: act.fight }, modes, fighter, level, place, moves, ...settings,
       { label: 'Practice', note: 'Leaves the match for the dummies.', press: act.practise },
       garage('Leaves the match for Mister Till\'s back lot.'),
     ],
     results: () => [
-      { label: 'Rematch', press: act.fight }, fighter, level, place,
+      ...(rounds.career.current ? [{ label: 'Next championship event', press: act.nextCareer }] : []),
+      { label: 'Rematch', press: act.fight }, modes, fighter, level, place,
       garage('Bolt on whatever you have just won.'),
       { label: 'Practice', note: 'Dummies, and nobody gets wrecked.', press: act.practise },
     ],
@@ -47,7 +50,7 @@ export function createPages(input, act, nav) {
       { label: 'Resume', press: act.resume },
       { label: 'Photo mode', press: act.photo },
       { label: 'Start a match', note: 'Pick the arena and rules below.', press: act.fight },
-      fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
+      modes, fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
       { label: 'Build an arena', note: 'Place ramps, loops, half-pipes and more, then drive them.', press: act.build },
       ...settings,
       { label: 'Back to the start', note: 'Puts you back at the starting point.', press: act.reset },
@@ -78,6 +81,7 @@ export function createPages(input, act, nav) {
   };
 
   return {
+    ...modePages(act, nav),
     main() {
       const mode = act.mode();
       if (act.story.active) return { title: 'TICKET HELD', rows: [
@@ -85,6 +89,23 @@ export function createPages(input, act, nav) {
         moves, ...settings, { label: 'Save and quit', press: act.home },
       ] };
       const rows = mains[mode]();
+      if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') rows.splice(1,0,
+        page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
+      if (mode==='fighting' && act.world.bout?.mode?.patrol?.endless) rows.splice(1,0,
+        {label:'Bank patrol shift',note:'Complete at least one contract and return alive.',press:act.bankPatrol});
+      if (mode === 'fighting' && act.hasLocalPlayer()) {
+        const display = act.playerDisplay;
+        const openDisplay = { label: 'Open Player 2 display', press() {
+          const message = display.open();
+          nav.redraw();
+          nav.say(message);
+        } };
+        if (!display.active()) rows.splice(2, 0, openDisplay);
+        else rows.splice(2, 0,
+          { label: 'Full screen · Player 1', press: () => display.fullscreen().catch(
+            () => nav.say('Use your browser’s full-screen shortcut.')) },
+          { label: 'Return to split-screen', press() { display.close(); nav.redraw(); } });
+      }
       if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
       if (mode === 'playing') rows.splice(1, 0, act.introActive()
         ? { label: 'Restart intro', press: () => act.train(true) }
@@ -97,9 +118,13 @@ export function createPages(input, act, nav) {
       const ranked = bout.scored || bout.crews;
       const result = rank === 1 ? 'LAST ONE STANDING' : 'WRECKED: ' + placeName(rank).toUpperCase();
       const label = bout.crews ? 'CREW' : 'FINISH';
-      return { title: ranked ? label + ' / ' + placeName(rank).toUpperCase() : result, rows,
+      return { title: bout.mode ? bout.mode.result.toUpperCase() : ranked ? label + ' / '
+        + placeName(rank).toUpperCase() : result, rows,
         table: fill(make('div', 'report'), act.highlights.page(), drawStandings(act.world),
-          ...kept(bout.spoils)) };
+          ...kept(bout.spoils), ...(bout.awards??[]).map(a=>make('p','spoils',a)),
+          ...(rounds.lastCareer ? [make('p','spoils','Championship: '
+            + rounds.lastCareer.points + ' pts · ' + rounds.lastCareer.standings.slice(0,
+            5).map(x=>x.id.toUpperCase()+' '+x.points).join(' / '))] : [])) };
     },
     ...settingsPages(input, act, nav, level),
     ...boothPages(act, nav, level, back),

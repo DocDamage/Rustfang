@@ -1,9 +1,10 @@
 // Every sound, ready to play. Generated ones are made a few at a time so the title never stutters, and recordings are
-// fetched alongside. A file that is missing or cannot be read is left out, and whatever wanted it stays silent.
+// fetched alongside. Missing or corrupt local vehicle recordings use synthesized road effects.
 import { CUE_LIST, LOOPS } from '../config/cues.js';
 import { ENGINES, VOICES } from '../config/sound.js';
 import { createRng } from '../core/rng.js';
 import { RECIPES } from './recipes/recipes.js';
+import { roadSound } from './recipes/road.js';
 import { RATE } from './synth/kit.js';
 import { clipUrl, loadRemaster, mediaClip } from './remaster.js';
 
@@ -45,17 +46,29 @@ export function createBank() {
     const reader = new Offline(1, 1, RATE);
     const names = recordings();
     let done = 0;
+    // All complete installations include this loop. Avoid 109 further misses on a stock checkout.
+    const probe='muscle_car_idle_loop';
+    const initial=await fetch(new URL(probe+'.ogg',FOLDER)).catch(()=>null);
+    const missing=initial?.status===404;
+    const total=names.length;
     const next = async () => {
       while (names.length) {
         const name = names.shift();
         try {
-          const reply = await fetch(new URL(`${name}.ogg`, FOLDER));
-          if (reply.ok) sounds.set(name, await reader.decodeAudioData(await reply.arrayBuffer()));
+          const reply = name===probe?initial:missing?null:await fetch(new URL(name+'.ogg',FOLDER));
+          if (reply?.ok) sounds.set(name, await reader.decodeAudioData(await reply.arrayBuffer()));
         } catch {
-          // Missing or unreadable: silence.
+          // A bad decode falls through to synthesis.
+        }
+        if(!sounds.has(name)){
+          const samples=roadSound(name);
+          const buffer=new AudioBuffer({length:samples.length,numberOfChannels:1,sampleRate:RATE});
+          buffer.copyToChannel(samples,0);
+          sounds.set(name,buffer);
+          await breath();
         }
         done += 1;
-        bank.ready = done / (done + names.length);
+        bank.ready = done / total;
       }
     };
     await Promise.all(Array.from({ length: AT_ONCE }, next));

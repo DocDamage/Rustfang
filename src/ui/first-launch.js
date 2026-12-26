@@ -89,7 +89,7 @@ export function speak(options, text) {
   if (!volume) return;
   const clip = speechClip(booth.get(text));
   if (clip) return recording.play(clip, volume);
-  if (remasterReady()) return;
+  if (remasterReady() && !booth.has(text)) return;
   const engine = globalThis.speechSynthesis;
   if (!engine || !globalThis.SpeechSynthesisUtterance) return;
   const voice = engine.getVoices().find((v) => v.localService && v.lang.startsWith('en'));

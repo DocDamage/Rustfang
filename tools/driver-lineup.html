@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rustfang • Driver plates</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#221e28;color:#fff0ce;font-family:Impact,Arial,sans-serif}
+header{height:6vh;padding:1vh 2vw;font-size:3.2vh;font-weight:900;letter-spacing:.1em;color:#ff912f}
+canvas,main{position:absolute;top:6vh;left:0;width:100vw;height:94vh}
+main{display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr)}
+article{display:flex;align-items:end;justify-content:center;border:3px solid #211827}
+b{background:#211827;padding:.5vh 1vw;font-size:1.33vh;text-transform:uppercase;transform:skew(-6deg)}
+span{color:#ff9e4e}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}
+</script>
+<header></header><canvas></canvas><main></main>
+<script type="module">
+import { OrthographicCamera,Color } from 'three';
+import { createStage } from '../src/render/stage.js';
+import { buildDriver } from '../src/drivers/rig.js';
+import { poseDriver } from '../src/drivers/motion.js';
+import { loadout } from '../src/drivers/kit.js';
+import { FIGHTERS,ALL_IDS } from '../src/config/fighters.js';
+import { createFighter } from '../src/core/fighter.js';
+import { variantOf } from '../src/modes/variants.js';
+const q=new URLSearchParams(location.search),start=q.has('second')?12:0,alt=q.has('alt');
+const stage=createStage(document.querySelector('canvas'),{quality:'high',resolution:1.5,outline:1});
+stage.scene.userData.stageSky.visible=false;stage.scene.background=new Color(0xf1c993);
+stage.scene.fog.near=80;stage.scene.fog.far=140;
+const cam=new OrthographicCamera(-6,6,4.5,-4.5,.1,100);cam.position.z=14;
+document.querySelector('header').textContent=
+  'RUSTFANG   /   '+(alt?'ALTERNATE':'ORIGINAL')+' DRIVERS   '+(start?'II':'I');
+const gear=q.has('weapons');
+if(gear)document.querySelector('header').textContent='RUSTFANG   /   VIVI GNASH    •    ORIGINAL  /  REEF RIPPER';
+const ids=gear?Array(12).fill('sawtooth'):ALL_IDS.slice(start,start+12);
+ids.forEach((id,i)=>{
+  const alt=gear?Boolean(i%2):q.has('alt'),slot=gear?Math.floor(i/2):i%3;
+  const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0);
+  f.driver=loadout(id,slot);f.body.grounded=true;
+  poseDriver(rig,f,{x:(i%4-1.5)*3,y:3-Math.floor(i/4)*3-1.16,z:0,yaw:i%2?.41:-.43,moved:0},2,.02);
+  if(gear){
+    for(let j=0;j<2;j++){
+      const g=rig.limbs[j].items[slot];
+      g.scale.setScalar(1.96);g.rotation.set(.19,1.21,-.06);
+      g.position.set((i%4-1.5)*3-(j?.76:.31),3.51-Math.floor(i/4)*3-j*1.02,0);
+      stage.scene.add(g);
+    }
+  }else if(q.has('close')){
+    const g=rig.face;
+    g.scale.setScalar(1.92);g.rotation.set(.09,i%2?.35:-.35,-.08);
+    g.position.set((i%4-1.5)*3,2.37-Math.floor(i/4)*3,0);
+    stage.scene.add(g);
+  }else stage.scene.add(rig.root);
+  const a=document.createElement('article'),b=document.createElement('b'),s=document.createElement('span');
+  s.textContent=alt?variantOf(id).name:FIGHTERS[id].name;
+  if(gear){
+    s.textContent=alt?'ALT':'BASE';
+    b.append(f.driver.gunName+' + '+f.driver.melee+' / ',s);
+  }else b.append(rig.d.name+' / ',s);
+  a.append(b);document.querySelector('main').append(a);
+});
+stage.draw(null,cam);document.body.dataset.ready='yes';
+</script>

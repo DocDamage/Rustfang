@@ -61,6 +61,48 @@ await check(()=>__omGame.game.match.world.place.name==='Timberfall','world match
 await check(()=>__omGame.game.match.world.bout.phase!=='countdown','battle countdown',120000);
 await button(5,1,1);await check(()=>__omGame.game.match.local.fighter.form==='robot','P2 independent transform');await button(5,0,1);
 await check(()=>__omGame.game.stage.camera.aspect<1.5,'split screen aspect');
+await p.evaluate(()=>__omGame.game.pause(''));
+let cdp, extraScreen;
+if (process.env.TEST_DUAL_MONITOR) {
+  cdp = await p.context().newCDPSession(p);
+  const { screenInfos } = await cdp.send('Emulation.getScreenInfos');
+  const { screenInfo } = await cdp.send('Emulation.addScreen',
+    { left: screenInfos[0].width, top: 0, width: 900, height: 650 });
+  extraScreen = screenInfo;
+  await cdp.send('Browser.setPermission', {
+    permission: { name: 'window-management' }, setting: 'granted', origin: new URL(p.url()).origin,
+    browserContextId: (await cdp.send('Target.getTargetInfo')).targetInfo.browserContextId,
+  });
+}
+const [second] = await Promise.all([p.waitForEvent('popup'), choose('Open Player 2 display')]);
+if (extraScreen) {
+  await second.waitForFunction(left=>screenX>=left,extraScreen.left,{timeout:10000});
+  console.log('PASS Player 2 window placed on second screen');
+}
+await second.getByRole('button',{name:'Full screen · Player 2'}).click();
+await second.waitForFunction(()=>document.fullscreenElement);
+await p.bringToFront();
+await choose('Full screen · Player 1');
+await check(()=>document.fullscreenElement,'player 1 fullscreen');
+await choose('Resume');
+await second.waitForFunction(()=>document.querySelector('output').textContent.startsWith('P2'));
+await second.waitForFunction(()=>{
+  const canvas=document.querySelector('canvas');
+  return canvas.getContext('2d').getImageData(10,10,1,1).data.slice(0,3).some(Boolean);
+});
+assert.equal(await p.locator('.split-status').textContent().then(s=>s.includes('P1')),true);
+assert.equal(await p.locator('.split-status > div').first().isHidden(),true);
+await check(()=>__omGame.game.stage.camera.aspect===__omGame.game.stage.aspect,'player 1 uses the whole canvas');
+if (extraScreen) {
+  assert.ok(await second.evaluate(()=>document.fullscreenElement),'Player 2 remains fullscreen on its own screen');
+  const closed = second.waitForEvent('close');
+  await cdp.send('Emulation.removeScreen',{screenId:extraScreen.id});
+  await closed;
+  console.log('PASS removing the second monitor closes Player 2 display');
+} else await second.close();
+await p.bringToFront();
+if (await p.evaluate(()=>__omGame.game.phase==='paused')) await choose('Resume');
+await check(()=>__omGame.game.stage.camera.aspect===__omGame.game.stage.aspect/2,'closing restores split screen');
 await p.evaluate(()=>pads[1].connected=false);await check(()=>__omGame.game.phase==='paused','P2 disconnect pauses');
 assert.deepEqual(errors,[]);console.log('ALL IN-GAME CHECKS PASSED');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});

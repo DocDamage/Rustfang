@@ -4,7 +4,9 @@ import { createGame } from './core/game.js';
 import { installFont } from './lettering/font.js';
 import { loadElmWorld } from './stages/elm-city/world-data.js';
 
-const loading = loadElmWorld().catch(error => {
+// The explicit hook option skips loading unused external map layers for small-arena render tests.
+const args = new URLSearchParams(location.search);
+const loading = (args.has('hook') && args.has('smallArenaTest') ? Promise.resolve() : loadElmWorld()).catch(error => {
   console.error('Could not load Elm City. Other arenas are still available.', error);
 });
 await installFont();

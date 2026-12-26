@@ -25,7 +25,7 @@ const NEVER = -100;
 
 export function createFighter(def, x, y, z, yaw) {
   const f = {
-    def,
+    def, giant:false, driver:null,
     tour: { pressure: 100, tokens: def.id === 'prismwrit' ? 2 : 0, moving: 0, path: [], anchor: 0, credited: 0,
       ramAfter: 0 },
     form: CAR,
@@ -124,8 +124,8 @@ function createAttackState() {
 export function shapeBody(f) {
   const b = f.body;
   const c = f.form === CAR ? DRIVE : ROBOT;
-  b.radius = c.radius;
-  b.height = c.height;
+  b.radius = f.driver?.height ? .46 : f.giant?2.1:c.radius;
+  b.height = f.driver?.height ?? (f.giant?9.24:c.height);
   b.step = c.step;
   b.snap = c.snap;
   b.draft = f.form === CAR ? SWIM.draft.car : SWIM.draft.robot;

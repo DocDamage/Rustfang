@@ -1,3 +1,6 @@
+import { watchObjectives, filterCommand } from '../modes/objectives.js';
+import { forceForm, formLock } from '../modes/state.js';
+import { tickPublicLifts } from '../stages/elm-city/upper-public.js';
 // The match simulation. It never touches rendering, UI or audio; those listen to its events.
 import { directBoss, leaveBoss } from '../story/encounter.js';
 import { updateTour, credit } from '../car-moves/tour-resources.js';
@@ -71,6 +74,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
   });
   watchStyle(world);
   watchBout(world);
+  watchObjectives(world);
   watchGasp(world);
   watchRage(world);
   watchKnocks(world);
@@ -106,7 +110,7 @@ export function setPlace(world, place) {
   world.tyres.forEach((tyre) => {
     tyre.life = 0;
   });
-  world.show = tournament(world);
+  world.show = world.bout?.setup ? null : tournament(world);
   world.events.emit('place', place);
 }
 
@@ -149,18 +153,21 @@ export function stepWorld(world, commands) {
   const dt = SIM.tick;
   world.time += dt;
   world.tick += 1;
+  tickPublicLifts(world,dt);
   tickBout(world, dt);
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);
   if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
     if (world.encounter?.script && i === 1) continue;
-    stepFighter(world.fighters[i], held ? holdBack(commands[i]) : commands[i], dt, world);
+    const f = world.fighters[i], lock = formLock(world, f);
+    if (lock) forceForm(f, lock);
+    stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, commands[i]), dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
     updateTour(world.fighters[i], world, dt);
     tickChain(world.fighters[i], world, dt);
     tickBleed(world.fighters[i], dt);
-    tickMending(world.fighters[i], dt, world);
+    if (world.bout?.mode?.rules.repair !== false) tickMending(world.fighters[i], dt, world);
   }
   for (const f of world.fighters) if (f.projectile) bodyImpact(f, world);
   for (const d of world.dummies) stepDummy(d, dt, world);
@@ -177,7 +184,7 @@ export function stepWorld(world, commands) {
   world.crowd?.tick(dt);
   tickWater(world, dt);
   tickFuel(dt, world);
-  tickPickups(dt, world);
+  if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);
   tickShow(world, dt);
   separate(world);
 }

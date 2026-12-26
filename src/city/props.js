@@ -8,7 +8,6 @@ import { tickThrown } from '../combat/thrown.js';
 import { addBlock, removeShape } from '../physics/colliders.js';
 import { castSegment, groundAt } from '../physics/queries.js';
 import { placeProps } from './place-props.js';
-
 const NEAR = 7; // metres beyond which nothing can touch anything
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
@@ -29,7 +28,8 @@ export function createProps(world) {
   const { place, colliders, events } = world;
   place.props ??= placeProps(place);
   const rng = createRng(CLUTTER.seed + 1);
-  const items = place.props.map((home, i) => createItem(home.kind, home, i));
+  const homes = world.bout?.setup?.traffic === false ? place.props.filter(p => p.kind !== 'bus') : place.props;
+  const items = homes.map((home, i) => createItem(home.kind, home, i));
   const awake = new Set();
 
   function become(item, state) {
@@ -141,6 +141,17 @@ export function createProps(world) {
     },
     /** Removes every solid thing, before the place changes. */
     leave: () => items.forEach((item) => item.shape && removeShape(colliders, item.shape)),
+    sandboxPlace(kind,x,y,z,yaw) {
+      if(!PROPS[kind]||items.filter(i=>i.sandbox).length>=24)return null;
+      const item=createItem(kind,{x,y,z,yaw},items.length);
+      item.sandbox=true;items.push(item);stand(item);return item;
+    },
+    sandboxClear() {
+      for(const item of items) if(item.sandbox) {
+        if(item.by?.grab?.item===item) item.by.halt();
+        gone(item);item.home=null;item.sandbox=false;
+      }
+    },
     /** A lump of wall or a torn-off part, thrown clear of whatever it came from. */
     spawn(kind, x, y, z, vx, vy, vz) {
       const spares = items.filter((item) => !item.home);
@@ -192,11 +203,21 @@ export function createProps(world) {
     },
     /** Breaks something up for good. */
     smash(item) {
+      if (world.bout?.mode?.rules.destructible === false) return;
       if (item.state === 'gone') return;
       const { x, y, z } = item;
       events.emit('propBreak', { item, x, y, z, large: item.spec.size >= HEAVY });
       become(item, 'gone');
       item.y = item.py = -50;
+    },
+    hurt(x,y,z,radius,power){
+      if(power<=0)return;
+      for(const item of items){
+        if(!['home','lying','loose'].includes(item.state)||Math.hypot(item.x-x,item.z-z)>radius+item.spec.size
+          ||Math.abs(item.y-y)>radius+2)continue;
+        item.integrity=(item.integrity??Math.max(5,item.spec.size*14))-power;
+        if(item.integrity<=0){this.smash(item);gone(item);}
+      }
     },
     /** A car has run into something solid. Fast enough, it goes flying, and hurts whoever it meets. */
     ram(f, wall, vx, vz) {

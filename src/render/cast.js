@@ -1,3 +1,4 @@
+import { driverLayer } from '../drivers/motion.js';
 // Everyone on stage. Each machine is built once, a little at a time while the title is up, and then kept.
 import { DETAIL } from '../config/look.js';
 import { FIGHTER_IDS } from '../config/fighters.js';
@@ -6,33 +7,42 @@ import { BOT } from '../core/fighter.js';
 import { clamp01 } from '../core/maths.js';
 import { loadLook, lookOf } from '../vehicles/roster.js';
 import { createFighterView } from './fighter-view.js';
+import { variantLook } from '../vehicles/boss-variants.js';
 import { forge } from './part-mesh.js';
 
 // Warm just the opening page. load() supplies the actual opponents for every match.
 const opening = FIGHTER_IDS.slice(0, 6);
 export function createCast({ scene, page }, world, skins) {
+  const drivers=driverLayer(scene);
   const views = new Map();
+  const registered = new Set();
+  function addPicture(name,picture) {
+    if(!registered.has(name)) {skins.add({[name]:picture});registered.add(name);}
+  }
   const steps = new Map(); // machines still being built
   let shown = [];
   let loading = false;
 
   /** Every step of putting one machine together, ending with its picture. */
-  function* build(id, f) {
-    const look = lookOf(id);
+  function* build(id, f, alt = false) {
+    const look = alt ? variantLook(id,lookOf(id)) : lookOf(id);
     for (const [name, picture] of Object.entries(look.model.decals ?? {})) {
-      skins.add({ [name]: picture });
+      addPicture(name,picture);
       yield;
     }
     const mesh = yield* forge(look.model.parts, { ...look.model.colors, owner: id }, skins);
     yield;
-    views.set(id, createFighterView(f, world, mesh, look, id));
+    const view = createFighterView(f, world, mesh, look, id);
+    view.variant = alt ? id : null;
+    views.set(alt ? id + '-boss' : id, view);
   }
 
-  function finish(id, f) {
-    if (!steps.has(id)) steps.set(id, build(id, f));
-    const work = steps.get(id);
+  function finish(id, f, alt = false) {
+    const key=alt ? id + '-boss' : id;
+    if (!steps.has(key)) steps.set(key, build(id, f, alt));
+    const work = steps.get(key);
     while (!work.next().done);
-    steps.delete(id);
+    steps.delete(key);
   }
 
   // Grabbed fighters need their holder's current pose. Defer just those views, reusing the same list.
@@ -46,6 +56,7 @@ export function createCast({ scene, page }, world, skins) {
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
+    drivers.draw(view,now,flow);
   }
 
   const cast = {
@@ -55,8 +66,9 @@ export function createCast({ scene, page }, world, skins) {
     show() {
       const next = world.fighters.map((f, i) => {
         const { id, signature } = f.def;
-        if (!views.has(id)) finish(id, f);
-        const view = views.get(id);
+        const alt=f.variant===id, key=alt ? id + '-boss' : id;
+        if (!views.has(key)) finish(id, f, alt);
+        const view = views.get(key);
         view.seat(f);
         view.setPlace(i);
         view.meet = cast.viewOf;
@@ -87,6 +99,12 @@ export function createCast({ scene, page }, world, skins) {
     },
     /** How many machines are ready to fight, out of how many. */
     get ready() { return opening.filter((id) => views.has(id)).length / opening.length; },
+    // Loose arms and wreck props may render before the alternate's mesh is constructed.
+    async loadSkins(ids) {
+      const looks=await Promise.all(ids.map(loadLook));
+      for(const look of looks)for(const [name,picture] of Object.entries(look.model.decals??{}))
+        addPicture(name,picture);
+    },
     /** Loads the models of a whole line-up. */
     async load(ids) {
       await Promise.all(ids.map(loadLook));
@@ -95,6 +113,7 @@ export function createCast({ scene, page }, world, skins) {
     },
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
+      drivers.clear();
       held.length = 0;
       for (let i = 0; i < shown.length; i++) {
         const view = shown[i];

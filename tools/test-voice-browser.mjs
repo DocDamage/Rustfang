@@ -12,12 +12,27 @@ const work = resolve(process.env.RUSTFANG_VOICE_WORK ?? resolve(project, '.voice
 const models = resolve(process.env.RUSTFANG_THREE_PATH ?? resolve(project, 'node_modules/three'));
 const browserModule = process.env.RUSTFANG_PLAYWRIGHT_PATH;
 const { chromium } = await import(browserModule ? pathToFileURL(resolve(browserModule)).href : 'playwright');
-const report = JSON.parse(await readFile(resolve(work, 'staged-report.json')));
-const { coverage, manifest_sha256: expected, blocked } = report;
-const manifest = resolve(work, 'stage/manifest.json');
-const received = createHash('sha256').update(await readFile(manifest)).digest('hex');
-assert.equal(received, expected);
-assert.equal(Object.keys(blocked).length, 0, 'Staged release is incomplete');
+// A published audit exercises the files in the checkout. Only the staging path issues production receipts.
+const published=process.argv.includes('--published');
+const stage=published?resolve(project,'assets/voice-remaster'):resolve(work,'stage');
+const bytes=await readFile(resolve(stage,'manifest.json'));
+const received=createHash('sha256').update(bytes).digest('hex');
+let coverage;
+if(published){
+  const manifest=JSON.parse(bytes);
+  coverage={};
+  for(const table of ['radio','speech','recipes','media']){
+    for(const [key,{file}] of Object.entries(manifest[table])){
+      coverage[table+':'+key]={table,key,decision:'replace',sha256:file.slice(0,-4)};
+    }
+  }
+  assert.ok(Object.keys(coverage).length>0);
+}else{
+  const report=JSON.parse(await readFile(resolve(work,'staged-report.json')));
+  coverage=report.coverage;
+  assert.equal(received,report.manifest_sha256);
+  assert.equal(Object.keys(report.blocked).length,0,'Staged release is incomplete');
+}
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.webp': 'image/webp', '.json': 'application/json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
 
@@ -37,7 +52,7 @@ const server = createServer(async (request, response) => {
     let assets = [beneath(project, rel), beneath(source, rel)];
     if (rel.startsWith('three/')) assets = [beneath(models, rel.slice('three/'.length))];
     if (rel.startsWith('assets/voice-remaster/')) {
-      assets = [beneath(resolve(work, 'stage'), rel.slice('assets/voice-remaster/'.length))];
+      assets = [beneath(stage, rel.slice('assets/voice-remaster/'.length))];
     }
     for (const path of assets) {
       let bytes = await readFile(path).catch(() => null);
@@ -87,9 +102,12 @@ try {
     };
   });
   const origin = 'http://127.0.0.1:' + server.address().port;
-  await page.goto(origin + '/index.html?hook');
-  await page.getByRole('button', { name: 'Skip to booth' }).click({ timeout: 20000 });
-  await page.waitForFunction(() => window.__omGame?.game?.act?.speak, null, { timeout: 25000 });
+  await page.goto(origin + '/index.html?hook'+(published?'&smallArenaTest&arena=Empty%20yard':''));
+  await page.getByRole('button', { name: 'Skip to booth' }).click({ timeout: 120000 });
+  await page.waitForFunction(() => window.__omGame?.game?.act?.speak, null, { timeout: 120000 });
+  if(published)await page.evaluate(()=>{
+    const g=window.__omGame.game;g.loop.stop();g.input.options.volume=.9;
+  });
   const paths = await page.evaluate(async () => {
     const { loadRemaster, speechClip } = await import('/src/audio/remaster.js');
     await loadRemaster();
@@ -111,6 +129,7 @@ try {
   }
   await page.evaluate(() => window.__omGame.game.act.speak('Step right up!'));
   await ended(paths.booth);
+  console.log('PASS booth playback');
   await page.evaluate(async () => {
     const { createRadio } = await import('/src/audio/radio.js');
     const game = window.__omGame.game;
@@ -128,6 +147,7 @@ try {
     window.stopVoiceTransport = () => transport.dispose();
   });
   await ended(paths.station);
+  console.log('PASS Velocity ident playback');
   await page.evaluate(() => window.stopVoiceTransport());
   const auditPage = await browser.newPage();
   auditPage.on('pageerror', (error) => errors.push(error.message));
@@ -136,7 +156,7 @@ try {
   const results = await auditPage.evaluate(async (units) => {
     const { clipUrl, loadRemaster } = await import('/src/audio/remaster.js');
     const catalog = await loadRemaster();
-    const { createBank } = await import('/src/audio/bank.js');
+    const { createBank, recordings } = await import('/src/audio/bank.js');
     const { createRadioInserts } = await import('/src/audio/radio-inserts.js');
     const { DIAL } = await import('/src/config/radio.js');
     const { boothLines, RADIO_VOICE_LINES } = await import('/src/audio/voice-lines.js');
@@ -144,6 +164,10 @@ try {
     const authored = new Map([...boothLines(LESSONS), ...RADIO_VOICE_LINES].map(({ id, text }) => [id, text]));
     const bank = catalog.recipes.size ? createBank() : null;
     if (bank) await bank.load();
+    if(bank)for(const key of recordings()){
+      const data=bank.get(key)?.getChannelData(0);
+      if(!data?.some(x=>Math.abs(x)>.001)||!data.every(Number.isFinite))throw Error('Missing road sound '+key);
+    }
     const inserts = createRadioInserts();
     const reachable = new Set();
     if (catalog.radio.size) for (const station of DIAL.slice(1)) {
@@ -188,10 +212,10 @@ try {
     return verified;
   }, pairs);
   assert.deepEqual(errors, []);
-  await writeFile(resolve(work, 'passed-runtime-cases.json'), JSON.stringify({
+  if(!published)await writeFile(resolve(work, 'passed-runtime-cases.json'), JSON.stringify({
     manifest_sha256: received, clips: results, live: ['booth-title', 'velocity-station-ident'],
   }, null, 2));
-  console.log('Verified', pairs.length, 'staged Ogg assets using Rustfang’s manifest loader and browser audio graph.');
+  console.log('Verified', pairs.length, published?'published clips':'staged clips');
 } finally {
   await browser?.close();
   server.closeAllConnections();

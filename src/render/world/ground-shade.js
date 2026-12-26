@@ -31,6 +31,7 @@ function shadowTile(plan,{x,z,w,l}){
   // Use separate channels to keep the base of each tree and wall darker than the cast shadow.
   c.globalCompositeOperation='lighten';
   for(const t of plan.trees){
+    if(t.ruin?.down)continue;
     if(t.x<x-45||t.x>x+w+45||t.z<z-45||t.z>z+l+45)continue;
     const u=t.x-.36*t.h,v=t.z+.44*t.h;
     c.lineWidth=.44;c.strokeStyle='#8a0000';c.beginPath();c.moveTo(t.x,t.z);c.lineTo(u,v);c.stroke();

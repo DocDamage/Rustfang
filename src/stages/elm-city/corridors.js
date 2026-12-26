@@ -8,7 +8,10 @@ import { openGround } from '../world/plan.js';
 import { southSpans } from './south-spans.js';
 
 const mainRoutes=['Ella T. Grasso Boulevard','Boston Post Road','Campbell Avenue','First Avenue','Columbus Avenue',
-  'Woodward Avenue','Townsend Avenue'];
+  'Woodward Avenue','Townsend Avenue','Dixwell Avenue','Whalley Avenue','Sherman Parkway','Shelton Avenue',
+    'Winchester Avenue','Bassett Street','Lighthouse Road','Fort Hale Road','Ocean Avenue',
+    'Captain Thomas Boulevard','Beach Street','Park Street','Benham Hill Road','Jones Hill Road','Platt Avenue',
+    'West Spring Street','Main Street'];
 const majors=['motorway','trunk','primary','secondary','tertiary'];
 const cell=(x,z)=>Math.floor(x/50)*512+Math.floor(z/50);
 function dimensions(t){
@@ -17,8 +20,11 @@ function dimensions(t){
   const fast=t.highway==='motorway',major=majors.includes(t.highway);
   const lanes=Number(t.lanes)||(fast?3:one?1:rank===0||rank===1?4:2);
   const typical=lanes*3.24+(fast?3.3:major?2.07:link?1.53:one?2.52:1.15);
-  const width=t.campusWidth??(t.highway==='service'?5.76:typical);
-  return {width,one,lanes,main,fast,major,link};
+  const minor=['footway','path','cycleway','pedestrian','track'].includes(t.highway);
+  const namedWidth=parseFloat(t.width);
+  const width=t.campusWidth??(Number.isFinite(namedWidth)&&namedWidth>=1&&namedWidth<=24?namedWidth:minor?
+    (t.highway==='cycleway'?2.8:t.highway==='track'?3.5:2.1):t.highway==='service'?5.76:typical);
+  return {width,one,lanes,main,fast,major,link,minor};
 }
 function laneIndex(roads){
   const grid=new Map();
@@ -66,6 +72,15 @@ export function mapCorridors(plan){
     }
   }
   const east=eastWays(plan,network);
+  const expanded=new Set(),seen=new Set(network.map(w=>w[0]));
+  const add=w=>{expanded.add(w[0]);if(!seen.has(w[0])){network.push(w);seen.add(w[0]);}};
+  for(const segment of [plan.geo.north,plan.geo.point,plan.geo.wh])for(const w of segment?.roads??[])add(w);
+  if(plan.geo.north)for(const f of plan.geo.osm.features){
+    const t=f.tags,g=f.geometry;
+    if(t.highway&&g?.length>1&&!['path','footway','steps','cycleway','pedestrian','track'].includes(t.highway)&&
+      (['Dixwell Avenue','Whalley Avenue','Sherman Parkway'].includes(t.name)||
+       g.some(([x,z])=>x>=-2600&&x<=600&&z<=-1350&&z>=-3500)))add([f.id,t,g]);
+  }
   const medical=new Set();
   if(plan.geo.medical){
     const ids=new Set(network.map(r=>r[0]));
@@ -78,27 +93,35 @@ export function mapCorridors(plan){
   const decks=new Set(extra?.ways.map(w=>w[0]));
   const roads=[],nodes=new Map(),junctions=[],signals=new Set();
   const spans=[...southSpans(plan,network),...eastSpans(plan,network)];
-  const lights=[...points,...(plan.geo.medical??[]),...(plan.geo.east?.points??[]),...(extra?.points??[])];
+  const lights=[...points,...(plan.geo.medical??[]),...(plan.geo.east?.points??[]),...(extra?.points??[]),
+    ...(plan.geo.north?.points??[]),...(plan.geo.point?.points??[]),...(plan.geo.wh?.points??[])];
   for(const [,t,g] of lights)if(t.highway==='traffic_signals')signals.add(String(g[0]));
   const primary=new Set();
   for(const [,t,g] of network)if(mainRoutes.includes(t.name))for(const p of g)primary.add(String(p));
-  const explicit=id=>medical.has(id)||approaches.has(id)||east.has(id);
+  const explicit=id=>medical.has(id)||approaches.has(id)||east.has(id)||expanded.has(id);
   const names=new Set(['Alling Street','Dana Street','Kimberly Avenue','Congress Avenue','Elm Street']);
   for(const [,t,g] of network)if(g.some(p=>primary.has(String(p)))&&t.name)names.add(t.name);
   for(const [id,t,g] of network){
     if(g.length<2)continue;
     const style=dimensions(t);
+    // West Haven's Main Street is the through route. East Haven has a separate street of the same name.
+    if(t.name==='Main Street'&&g.every(([x])=>x>0))style.main=false;
     if(!explicit(id)&&!style.main&&!names.has(t.name)&&!g.some(p=>primary.has(String(p)))&&!style.link&&!style.fast&&
       !g.some(([x,z])=>x< -2500||z>2025))continue;
     const xs=g.map(p=>p[0]),zs=g.map(p=>p[1]);
     const road={id,t,g,...style,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
     road.overpass=decks.has(id);
     roads.push(road);
-    if(!t.name||style.fast)continue;
+    if(!t.name||style.fast||style.minor)continue;
     for(let i=0;i<g.length;i++){
       const [x,z]=g[i],key=String(g[i]);
-      if(x<=-5790||x>=4990||z>=6690||z<=-2690||x< -4190&&(z<510||z>=3490))continue;
-      if(x< -1000&&z>=5090||x>=3390&&z>=2690)continue;
+      if(plan.geo.wh){
+        if(x<=-9790||x>=4990||z>=8290||z<=-3490)continue;
+      }else{
+        if(x<=-5790||x>=4990||z>=(plan.geo.point?7490:6690)||z<=(plan.geo.north?-3490:-2690)||x< -4190&&(z<510||z>=
+          3490))continue;
+        if(x< -1000&&z>=5090||x>=3390&&z>=2690)continue;
+      }
       if(!nodes.has(key))nodes.set(key,[]);
       nodes.get(key).push({road,i});
     }
@@ -119,15 +142,16 @@ export function mapCorridors(plan){
         const u=x+side*(dx*(along+n)-dz*offset),v=z+side*(dz*(along+n)+dx*offset);
         if(inRoad(u,v)||!openGround(plan,u,v,.37))continue;
         const y=colliders.land.heightAt(u,v);
-        poles.push({x:u,z:v,y,side});
-        addBlock(colliders,{x:u,z:v,hx:.13,hz:.13,y0:y-.27,y1:y+(signal?7.12:3.37)});
+        const pole={x:u,z:v,y,side};poles.push(pole);
+        const shape=addBlock(colliders,{x:u,z:v,hx:.13,hz:.13,y0:y-.27,y1:y+(signal?7.12:3.37)});
+        (plan.destructibleFixtures??=[]).push({object:pole,shapes:[shape]});
         break;
       }
       if(!signal&&poles.length)break;
     }
     junctions.push({x,z,dx,dz,signal,poles,width:r.width,along,main:r.t.name,side:cross.t.name});
   }
-  const onStreet=laneIndex(roads.filter(r=>!r.fast&&r.t.highway!=='motorway_link'));
+  const onStreet=laneIndex(roads.filter(r=>!r.fast&&!r.minor&&r.t.highway!=='motorway_link'));
   plan.corridors={roads,junctions,inRoad,spans,onStreet};
   eastStreets(plan);
   mapInterstate(plan);
@@ -142,13 +166,14 @@ function interstateSigns(plan){
     [-1694.23,2643.3,Math.PI+.276,1,'SOUTH','New York'],
     [-1645.36,2720.3,Math.PI+.20,-1,'NORTH','New London'],
   ]){
+    const before=plan.colliders.list.length;
     const y=land.heightAt(a,b),site={x:a,z:b,yaw,y,title,subtitle,turn,route:true};
     for(const side of [-1,1]){
       const x=a+side*1.82*Math.cos(yaw),z=b-side*1.82*Math.sin(yaw);
       addBlock(plan.colliders,{x,z,hx:.08,hz:.08,y0:y-1.2,y1:y+4.6,yaw});
     }
     addBlock(plan.colliders,{x:a,z:b,hx:2.46,hz:.096,y0:y+2.17,y1:y+4.63,yaw});
-    items.push(site);
+    items.push(site);(plan.destructibleFixtures??=[]).push({object:site,shapes:plan.colliders.list.slice(before)});
   }
   plan.guides=[...items,...(plan.university?.markers??[])];
 }

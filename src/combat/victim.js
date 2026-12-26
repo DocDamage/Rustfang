@@ -1,3 +1,4 @@
+import { allied } from '../core/teams.js';
 // What a blow does to a fighter: armor lost, thrown, slammed into walls, knocked down, and wrecked.
 import { strainFrame } from './weight.js';
 import { COMBAT } from '../config/combat.js';
@@ -149,6 +150,7 @@ function spikeStanding(f, vy, by, world) {
 
 /** Armor lost without being moved: fire, bullets and falling buildings. */
 export function wound(f, damage, by, world) {
+  if (allied(world,f,by)) return;
   if (world.bout?.rule === 'race' || !f.alive || damage <= 0) return;
   const e = world.encounter;
   if (e?.boss === f) damage = Math.max(0, Math.min(damage, f.armor - (e.gate ?? e.floor)));
@@ -179,6 +181,7 @@ function wreck(f, world, finisher = null, way = 'apart') {
 }
 
 function takeHit(f, hit, world) {
+  if (allied(world,f,hit.from)) return;
   if (world.bout?.rule === 'race') return;
   if (world.encounter?.boss === f) {
     wound(f, hit.damage, hit.from, world);

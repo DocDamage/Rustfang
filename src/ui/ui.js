@@ -1,3 +1,4 @@
+import { createModeHud } from './mode-hud.js';
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
 import { createWeaponWheelView } from './weapon-wheel-view.js';
@@ -17,11 +18,12 @@ import { createTitleScreen } from './title-screen.js';
 
 const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE'), make('span', 'icon', 'B'), way);
 
-export function createUi(root, input, match, act, radio) {
+export function createUi(root, input, match, act, radio, display) {
   const { world } = match;
   const ticker = createTicker(world);
   root.append(ticker.root);
   const hud = createHud(world, input);
+  const objectives = createModeHud();
   const split = createSplitStatus();
   const wheel = createWeaponWheelView(input);
   const quick = createQuickWheelView(input, radio);
@@ -51,7 +53,8 @@ export function createUi(root, input, match, act, radio) {
   const card = createTitleCard(world, () => (match.watch.away ? match.watch.target : world.hero));
   const wayBack = make('span');
   const setPanels = classSetter(root, 'panels');
-  root.append(card.root, hud.root, practice.root, prompts.root, testNote(wayBack), moves.root, scores.root, pause.root,
+  root.append(card.root, hud.root, objectives.root, practice.root, prompts.root, testNote(wayBack), moves.root,
+    scores.root, pause.root,
     training.root, title.root, wheel.root, quick.root, split.root);
   const apply = preferences(input.options, { ...hud.groups, practice: [practice.root],
     trials: [training.root],
@@ -68,6 +71,7 @@ export function createUi(root, input, match, act, radio) {
     showFps: hud.showFps,
     setPhase(phase, testing) {
       root.dataset.phase = phase;
+      objectives.root.hidden = phase !== 'playing' || !world.bout?.mode;
       split.update(match, phase === 'playing' && Boolean(match.local));
       root.dataset.testing = testing;
       root.dataset.mode = world.bout ? 'fight' : 'practice';
@@ -93,23 +97,26 @@ export function createUi(root, input, match, act, radio) {
       if (phase === 'title') title.update();
       if (phase !== 'playing') return;
       card.update(dt);
+      objectives.update(world, current.player);
       ticker.update();
       setPanels(current.panels.on || current.player.tie.kind === 'finish');
       const { player } = current;
       hud.root.hidden = Boolean(current.local);
-      split.update(current, Boolean(current.local));
+      split.update(current, Boolean(current.local), display.active());
       if (!current.local) hud.update(current, aiming, camera, dt);
       const local = current.local;
-      wheel.root.style.right = quick.root.style.right = local ? '50%' : '0';
+      const overlays = display.overlays;
+      wheel.root.style.right = quick.root.style.right = local && !overlays ? '50%' : '0';
       if (local) {
         if (secondInput !== local.input) {
           secondWheel?.root.remove(); secondQuick?.root.remove();
           secondInput = local.input;
           secondWheel = createWeaponWheelView(secondInput);
           secondQuick = createQuickWheelView(secondInput, radio);
-          secondWheel.root.style.left = secondQuick.root.style.left = '50%';
-          root.append(secondWheel.root, secondQuick.root);
         }
+        const parent = overlays ?? root;
+        secondWheel.root.style.left = secondQuick.root.style.left = overlays ? '0' : '50%';
+        if (secondWheel.root.parentNode !== parent) parent.append(secondWheel.root, secondQuick.root);
         secondWheel.update(local.fighter);
         secondQuick.update();
       } else hideSecond();

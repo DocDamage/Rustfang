@@ -1,3 +1,5 @@
+import {signature} from '../drivers/choreography.js';
+import {loadout} from '../drivers/kit.js';
 // The same move books, equipment and input descriptions as the fight and garage.
 import { bookOf } from '../combat/combo-book.js';
 import { CAR_MOVES } from '../config/car-moves.js';
@@ -103,4 +105,18 @@ export function library(id, form) {
   add('Style', 'taunt', 'Taunt', 'Taunt', 'Show off.', { seconds: 3.4 });
   add('Style', 'horn', car ? 'Horn' : 'Roar', 'Horn', 'Call out a rival.');
   return list;
+}
+
+// Keep machine-only transformations out of driver playback. Use the live move book and loadout.
+export function driverLibrary(id,slot){
+  const kit=loadout(id,slot);
+  const list=library(id,'robot').filter(m=>m.move||['Movement','Defense'].includes(m.group)||m.key==='gun');
+  const opener=list.find(m=>m.move?.input==='L');
+  const strike={...opener,group:'Driver',name:signature(id),key:'signature-strike',
+    note:kit.melee+' • '+kit.gunName,gap:1.58,seconds:1.35};
+  const gun=list.find(m=>m.key==='gun');
+  gun.name=kit.gunName;
+  const jump={group:'Movement',key:'jump',name:'Charged jump',input:'Jump',note:'Hold and release.',
+    form:'robot',seconds:2.25};
+  return [strike,gun,jump,...list.filter(m=>m!==gun).map(m=>m.move&&!m.grab?{...m,gap:1.68}:m)];
 }

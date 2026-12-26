@@ -1,3 +1,6 @@
+import { bossRivals, newBoss } from '../modes/bosses.js';
+import { initPatrol } from '../modes/patrol.js';
+import { initMode } from '../modes/state.js';
 // Starting and ending matches: who fights, where they stand, and going back to practice afterwards.
 import { applyForm, chooseRule } from './form-rules.js';
 import { dress } from '../build/dress.js';
@@ -9,6 +12,7 @@ import { createFighter } from './fighter.js';
 import { addFighter, placeFighter, setPlace } from './sim.js';
 
 function startOf(world, i) {
+  if (world.fighters.length === 1) { const {x,z,yaw}=world.place.spawn; return [x,z,yaw]; }
   const starts = world.bout.stageStarts ?? world.place.plan?.starts ?? world.place.starts;
   if (starts) return starts[i % starts.length];
   const angle = (i / world.fighters.length) * Math.PI * 2;
@@ -49,23 +53,36 @@ export function rivalsOf(id, rng = null) {
  * of those brings and `signFor` the signature part it uses; without them they come as they are.
  */
 export function startBout(world, place, rivals, level, partsFor = () => undefined, signFor = () => undefined,
-  rule = 'hybrid') {
+  rule = 'hybrid', modeRules = null) {
+  if (signFor && typeof signFor === 'object') { modeRules = signFor; signFor = () => undefined; }
   world.fighters.length = 1;
+  world.hero.driver=null;
   world.bout = createBout(level);
+  world.bout.setup = modeRules;
+  if (modeRules) place.sinkOff = !modeRules.hazards;
   for (const id of rivals) {
     dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id), undefined, signFor(id));
   }
   setPlace(world, place);
-  world.bout.rule = chooseRule(world.show?.mode, rule);
+  world.bout.rule = modeRules ? (['car','robot'].includes(modeRules.form) ? modeRules.form : 'hybrid')
+    : chooseRule(world.show?.mode, rule);
   if (world.bout.rule === 'race') world.pickups.length = 0;
   if (place.plan?.startDistricts?.length) world.bout.stageStarts = world.rng.pick(place.plan.startDistricts);
   lineUp(world);
   for (const f of world.fighters) applyForm(f, world.bout);
+  if (modeRules) {
+    const m = initMode(world,['boss-rush','kaijus'].includes(modeRules.id) && modeRules.goal===6 ? {...modeRules,
+      goal:bossRivals(world.hero.def.id,modeRules).length} : modeRules);
+    if (modeRules.boss) newBoss(world,m);
+    if (modeRules.objective === 'patrol') initPatrol(world,m);
+    if (!modeRules.pickups) world.pickups.length = 0;
+  }
   world.events.emit('bout', world.bout);
 }
 
 /** Back to one fighter and the dummies. */
 export function endBout(world, place = world.place) {
+  world.hero.driver=null;
   world.bout = null;
   world.fighters.length = 1;
   setPlace(world, place);

@@ -247,6 +247,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     point.set(f.climb.nx * outward, hop, f.climb.nz * outward).applyQuaternion(tilt.q).add(motion);
     base.compose(point, quat.setFromEuler(euler.set(0, motion.yaw, 0)).premultiply(tilt.q), ONE);
     tumble(shown);
+    if(f.giant)base.scale(point.setScalar(2.1));
     if (fold.update(f, dt, world.time)) base.scale(folded);
     if (holder && !f.tie.drag) {
       const shake = Math.max(0, 1 - (time - f.tie.shook) * 6) * Math.sin(time * 130) * 0.2;

@@ -1,3 +1,5 @@
+import { onKill, tickObjectives } from '../modes/objectives.js';
+import { ranking } from '../modes/state.js';
 // A match: everyone against everyone, until only one has any lives left.
 import { BOUT } from '../config/bout.js';
 import { slowTo } from './slow.js';
@@ -15,6 +17,11 @@ export function watchBout(world) {
     const { bout } = world;
     if (!bout || bout.phase === 'over') return;
     if (by) by.kills += 1;
+    if (bout.mode) {
+      if (bout.phase !== 'fight') return;
+      target.lives--; target.backAt = world.time + BOUT.back;
+      onKill(world, target, by, (winner, reason) => finishMode(world, winner, reason)); return;
+    }
     const mode = world.place?.endless ? 'Endless survival' : world.show?.mode;
     if (mode !== 'Endless survival' || target === world.hero) target.lives -= 1;
     if (mode === 'Endless survival' && target !== world.hero) target.lives = BOUT.lives;
@@ -40,7 +47,19 @@ export function watchBout(world) {
 }
 
 /** Finishing position of a fighter, 1 for the winner. While still in the fight, the best it can no longer lose. */
+export function finishMode(world, winner, reason) {
+  const { bout } = world;
+  if (!winner || bout.phase !== 'fight') return;
+  const m = bout.mode;
+  m.result = reason;
+  m.ranking = [winner, ...ranking(world).filter(f => f !== winner)];
+  Object.assign(bout, { phase: 'ending', clock: 0, winner });
+}
 export function placeIn(bout, f, count) {
+  if (bout.mode?.ranking) {
+    if (bout.mode.rules.teams && bout.mode.stats.get(f)?.team === bout.mode.stats.get(bout.winner)?.team) return 1;
+    return bout.mode.ranking.indexOf(f) + 1;
+  }
   if (bout.crews) return bout.crews.get(f);
   const out = bout.order.indexOf(f);
   return out < 0 ? 1 : count - out;
@@ -50,6 +69,8 @@ export function tickBout(world, dt) {
   const { bout } = world;
   if (!bout) return;
   bout.clock += dt;
+  if (bout.phase === 'fight' && bout.mode)
+    tickObjectives(world, dt, (winner, reason) => finishMode(world, winner, reason));
   if (bout.phase === 'countdown' && bout.clock >= BOUT.countdown) {
     bout.phase = 'fight';
     bout.clock = 0;

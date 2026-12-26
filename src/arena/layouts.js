@@ -1,11 +1,12 @@
 // Built-in and saved arenas, the one being edited, and arenas as text for sharing.
+import { CIRCUITS, VERTICAL_FOUNDRY } from '../modes/circuits.js';
 import { ARENA } from '../config/arena.js';
 import { recall, remember } from '../core/storage.js';
 import { tidyPiece } from './pieces.js';
 import { EMPTY_YARD, PLAZA } from './plaza.js';
 
 const KEY = 'rustfang.arenas.v1';
-const BUILT_IN = [PLAZA, EMPTY_YARD];
+const BUILT_IN = [PLAZA, EMPTY_YARD, ...CIRCUITS.map(c => c.layout), VERTICAL_FOUNDRY];
 const LONGEST = 24;
 
 const number = (v, limit) => (Number.isFinite(v) ? Math.max(-limit, Math.min(limit, v)) : 0);

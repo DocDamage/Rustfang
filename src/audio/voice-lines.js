@@ -2,7 +2,7 @@ import { DIAL } from '../config/radio.js';
 
 export const BOOTH_QUOTES = ['Step right up!', 'Six tickets. One wish.', 'Beat Story to enter!'];
 export const BOOTH_TICKETS = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings',
-  'Credits', 'Showroom', 'Profiles'];
+  'Credits', 'Showroom', 'Profiles', 'Game Modes'];
 
 const hosts = ['Night Shift', 'Switchback', 'Copper', 'Mags'];
 const adScripts = [

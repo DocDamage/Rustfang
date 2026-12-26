@@ -1,3 +1,6 @@
+import { arenaPlan } from './places.js';
+import { EMPTY_YARD } from '../arena/plaza.js';
+import { placeIn } from './bout.js';
 // The game's states: title, playing, building, garage, paused, and the results of a match.
 import { createMatchControls } from './match-controls.js';
 import { ACT, clearCommand, isHeld } from './input/actions.js';
@@ -26,11 +29,15 @@ import { createStory } from '../story/story.js';
 import { createUi } from '../ui/ui.js';
 
 export function createGame(canvas, uiRoot) {
+  const args = new URLSearchParams(location.search);
+  const smallTest = args.has('hook') && args.has('smallArenaTest');
   const input = createInput(canvas, loadOptions());
+  if (smallTest) Object.assign(input.options,{quality:'low',volume:0,resolution:0.75});
   const stage = createStage(canvas, input.options);
   const profile = createProfile();
   const locker = createLocker({ recall, remember });
-  const match = createMatch(stage, input, (id) => profile.equip(id, locker.build(id)));
+  const match = createMatch(stage, input, (id) => profile.equip(id, locker.build(id)), smallTest
+    ? arenaPlan(EMPTY_YARD) : undefined);
   const highlights = createHighlights(match.world, canvas);
   watchAwards(match.world, profile);
   watchSpoils(match.world, locker);
@@ -40,7 +47,7 @@ export function createGame(canvas, uiRoot) {
   const arenas = createArenas(match);
   const shop = createWorkshop(game, canvas, uiRoot, arenas, { test, menu: () => pause('') });
   const roster = () => selection(profile);
-  const rounds = createRounds(match, arenas, roster);
+  const rounds = createRounds(match, arenas, roster, locker);
   const garage = createGarage(game, canvas, uiRoot, locker, { roster, test: tryOut,
     leave: toTitle, fight: () => begin('fight'),
     pick: (id) => { rounds.fighter = id; } });
@@ -58,23 +65,22 @@ export function createGame(canvas, uiRoot) {
       if (!input.options.volume || !input.options.voiceVolume) stopBoothVoice();
     } });
   const controls = createMatchControls(game, act, audio, canvas, uiRoot, setPhase);
-  const ui = createUi(uiRoot, input, match, act, audio.radio);
+  const ui = createUi(uiRoot, input, match, act, audio.radio, controls.display);
   const tuner = createRadioWheel(uiRoot, input, audio);
   const loop = createLoop({ before, tick: match.tick, draw });
   loop.pace = (dt) => match.pace(dt) * (tuner.open ? 0.18 : 1);
   act.configure();
   let loading = false;
-
   function setPhase(phase) {
     if (phase !== 'playing') tuner.cancel();
     game.phase = phase;
+    controls.phase(phase);
     match.world.calm = phase === 'title' || phase === 'garage';
     loop.running = !['comic', 'paused', 'building', 'photo'].includes(phase);
     ui.setPhase(phase, garage.testing ? 'garage' : shop.testing);
     input.flush();
     match.local?.flush();
   }
-
   function play() {
     game.from = 'playing';
     ui.pause.hide();
@@ -85,7 +91,7 @@ export function createGame(canvas, uiRoot) {
   async function begin(mode, intro = false) {
     if (loading) return;
     rounds.mode = mode;
-    rounds.waiting = mode === 'fight' && !rounds.prepare(0);
+    rounds.waiting = mode === 'fight' && rounds.selected === 'classic' && !rounds.prepare(0);
     if (rounds.waiting) {
       ui.pause.hide();
       return;
@@ -101,7 +107,6 @@ export function createGame(canvas, uiRoot) {
     play();
     if (document.hidden) pause('');
   }
-
   function resume() {
     if (game.phase === 'results') return;
     if (game.from === 'playing') {
@@ -126,12 +131,10 @@ export function createGame(canvas, uiRoot) {
     await garage.open(rounds.fighter, back);
     setPhase('garage');
   }
-
   function tryOut() {
     garage.test();
     play();
   }
-
   function toTitle() {
     story.leave();
     if (game.phase === 'garage') garage.close();
@@ -159,15 +162,16 @@ export function createGame(canvas, uiRoot) {
     match.rumble.stop();
     input.keys.unlock();
   }
-
   function test() {
     shop.close();
     shop.enter();
     play();
   }
-
   function finish(bout) {
     if (bout.story) return story.finish(bout);
+    rounds.lastCareer = rounds.complete(placeIn(bout,match.player,match.world.fighters.length),
+      match.world.fighters.filter(f=>f!==match.player).map(f=>({id:f.def.id,rank:placeIn(bout,f,
+      match.world.fighters.length)})));
     match.watch.honour(bout.winner);
     game.from = 'playing';
     setPhase('results');
@@ -175,7 +179,6 @@ export function createGame(canvas, uiRoot) {
     input.keys.unlock();
     ui.pause.show('');
   }
-
   function pause(message) {
     if (game.phase !== 'playing' && game.phase !== 'building') return;
     if (game.phase === 'building') shop.keep();
@@ -185,7 +188,6 @@ export function createGame(canvas, uiRoot) {
     input.keys.unlock();
     ui.pause.show(message);
   }
-
   function atTitle(dt) {
     if (rounds.waiting) {
       if (rounds.prepare()) begin('fight');
@@ -196,13 +198,11 @@ export function createGame(canvas, uiRoot) {
     input.latched = 0;
     clearCommand(input.command);
   }
-
   function turnMoves() {
     const pages = ACT.weaponPrev | ACT.weaponNext;
     if (input.latched & pages) ui.turnMoves(input.latched & ACT.weaponNext ? 1 : -1);
     input.latched &= ~pages;
   }
-
   function before(dt) {
     const { wantsPause, lost, secondLost } = controls.poll(dt);
     if (game.phase === 'photo') return controls.photo(dt);
@@ -241,7 +241,6 @@ export function createGame(canvas, uiRoot) {
     }
     if (loop.running && game.phase !== 'garage') match.aim(dt);
   }
-
   function draw(alpha, flow, dt) {
     if (game.phase === 'photo') return controls.drawPhoto();
     if (game.phase === 'comic') return audio.update(dt, game, 1, stage.camera);
@@ -255,37 +254,34 @@ export function createGame(canvas, uiRoot) {
       ui.update(match, isHeld(command, ACT.aim) && match.isRobot(), isHeld(command, ACT.board), stage.camera, dt);
     }
     audio.update(dt, game, dt > 0 ? flow / dt : 1, stage.camera);
-    if (game.phase !== 'playing' || !match.drawSplit()) {
+    if (game.phase !== 'playing' || !match.drawSplit(controls.display)) {
       stage.draw(game.phase === 'building' ? null : match.panels.panel);
     }
     highlights.capture();
   }
 
   match.world.events.on('boutOver', finish);
-
   function start() {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && game.phase === 'playing') pause('');
     });
-    addEventListener('blur', () => {
-      if (game.phase === 'playing' || game.phase === 'building') pause('');
-    });
+    addEventListener('blur', controls.blur);
     addEventListener('pagehide', () => shop.keep());
     canvas.addEventListener('mousedown', () => {
       if (game.phase === 'playing' && !input.keys.locked) input.keys.lock();
     });
     input.keys.onLockChange = (locked) => {
-      if (!locked && game.phase === 'playing') pause('');
+      if (!locked && game.phase === 'playing' && !controls.display.hasFocus()) pause('');
     };
     // A window in the background is slowed down by the browser, so its frame rate says nothing.
     loop.onSecond = (fps) => {
       ui.showFps(fps);
-      if (!document.hasFocus()) return;
+      if (!controls.focused()) return;
       stage.watchFrameRate(fps);
       match.scenery.weather.rain.thin(QUALITY.steps[stage.quality.step].rain);
     };
     loop.start();
-    audio.load();
+    if (!smallTest) audio.load();
     const wants = new URLSearchParams(location.search);
     if (wants.has('fighter')) act.pick(wants.get('fighter'));
     if (arenas.names().includes(wants.get('arena'))) act.pickArena(wants.get('arena'));

@@ -42,6 +42,7 @@ function deck(set,ways,[id,last,width,lanes,start,end,profile]){
     if(id===101975159&&(s>11||j===-1&&s>6))return false;
     return true;
   };
+  const before=set.list.length;
   const n=Math.ceil(l/1.9),step=l/n;
   for(let i=0;i<n;i++){
     const t=(i+.5)*step,[x,y,z]=at(t,0);
@@ -81,7 +82,8 @@ function deck(set,ways,[id,last,width,lanes,start,end,profile]){
       addBlock(set,{x,z,y0:lo,y1:hi,hx:2.29,hz:3.66,yaw});
     }
   }
-  return {east:true,at,top,x,z,x0,z0,u,v,l,extra:0,width,lanes,yaw,side,posts,ferry,id,piers};
+  return {collision:set.list.slice(before),east:true,at,top,x,z,x0,z0,u,v,l,extra:0,width,lanes,yaw,side,posts,ferry,
+    id,piers};
 }
 export function eastSpans(plan,network){
   if(!plan.geo.east)return [];
@@ -94,6 +96,7 @@ export function eastSpans(plan,network){
     for(const s of active){
       const a=x-s.x0,b=z-s.z0,t=a*s.u+b*s.v,w=Math.abs(a*s.v-b*s.u);
       if(t< -4||t>s.l+4||w>s.width*.5+2)continue;
+      if(s.ruin?.down)return bare(x,z);
       const y=s.top(t),base=bare(x,z),edge=Math.max(-t,t-s.l,0);
       if(edge>0){
         const h=base+(y-base)*(1-edge/4);

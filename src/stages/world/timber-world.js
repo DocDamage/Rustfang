@@ -74,8 +74,8 @@ function seedForest(p){
     if(rng.next()>cover*Math.min(1,Math.max(.06,(d-75)/78))||!openGroundForTree(p,x,z,d))continue;
     const y=land.heightAt(x,z),h=rng.range(14,36)*(d<115?.72:1),w=h*rng.range(.145,.215);
     const age=rng.next();
-    p.trees.push({x,z,y,h,w,kind:'fir',age});
-    addBlock(p.colliders,{x,z,y0:y,y1:y+h*.77,hx:.38,hz:.38});
+    const shape=addBlock(p.colliders,{x,z,y0:y,y1:y+h*.77,hx:.38,hz:.38});
+    p.trees.push({x,z,y,h,w,kind:'fir',age,shape});
   }
 }
 function openGroundForTree(p,x,z,d){

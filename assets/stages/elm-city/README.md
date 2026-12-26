@@ -223,3 +223,9 @@ See the [interstate sources and build](../../../docs/ELM-CITY-INTERSTATE.md) and
 [East Shore attribution and build](../../../docs/ELM-EAST-SHORE.md).
 The [shore manifest](shore/manifest.json) and [heights manifest](heights/manifest.json) record
 the terrain, buildings and 44 additional 2023 orthophoto tiles. Follow the existing Connecticut source credits above.
+
+### Newhallville and Lighthouse Point extensions
+The `north/` and `point/` exports continue the same Connecticut ECO/OSM-derived grid and attribution. Their manifests record projected bounds and SHA-256 hashes; the gameplay details and caveats are documented in [New-Haven-Waterfront-North.md](../../../docs/New-Haven-Waterfront-North.md).
+
+### West Haven / Milford extension
+Six `wh*` packages add the measured terrain and public aerials; `westhaven/` contains the OSM street graph, shoreline geometry, CT DOT terminal boundary, and named exterior POIs including a small public commercial parcel supplement. See [West-Haven-Milford-Expansion.md](../../../docs/West-Haven-Milford-Expansion.md) for attribution, reconstruction commands and validation limits.

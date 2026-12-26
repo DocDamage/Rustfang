@@ -2,6 +2,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { recordings } from '../src/audio/bank.js';
+import { roadSound } from '../src/audio/recipes/road.js';
 import { createCues } from '../src/audio/cues.js';
 import { blendRevs, createGearbox, tickGearbox } from '../src/audio/gearbox.js';
 import { hearArms } from '../src/audio/hear/arms.js';
@@ -33,6 +34,11 @@ function check(name, ok, note = '') {
 
 // The licensed effects pack is local. An incomplete installation must still fail.
 const wanted = recordings().map((name) => name + '.ogg');
+for(const key of recordings()){
+  const wave=roadSound(key);
+  check(key+' synthetic road audio',wave.length>1000&&wave.every(x=>Number.isFinite(x)&&Math.abs(x)<=1)&&
+    wave.some(x=>Math.abs(x)>.1));
+}
 if (existsSync(at('sfx'))) {
   const present = readdirSync(at('sfx'));
   const lacking = wanted.filter((name) => !present.includes(name));

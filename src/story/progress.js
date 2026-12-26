@@ -5,8 +5,9 @@ import { recall, remember } from '../core/storage.js';
 const KEY = 'rustfang.tickets.v1';
 const secrets = ['iron-tithe', 'prismwrit'];
 export const ordinary = FIGHTER_IDS.filter((id) => !FIGHTERS[id].secret);
-const valid = (id, p) => ordinary.includes(id) || p.secrets.includes(id);
-export const selection = (p) => FIGHTER_IDS.filter((id) => valid(id, p)).concat(p.storyCleared ? ['till'] : []);
+const valid = (id, p) => ordinary.includes(id) || p.secrets.includes(id) || p.records[id]?.altOwned === true;
+export const selection = (p) => FIGHTER_IDS.filter((id) => valid(id, p))
+  .concat(p.storyCleared ? ['till'] : []);
 
 export function eligible(id, profile) {
   if (profile.secrets.includes(id)) return true;

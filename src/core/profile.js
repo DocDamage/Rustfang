@@ -1,4 +1,6 @@
 // Awards are overlays. A win never replaces the player's garage paint or consumes a build slot.
+import { watchVariantAwards } from '../modes/variant-awards.js';
+import { variantOf } from '../modes/variants.js';
 import { ALL_IDS } from '../config/fighters.js';
 import { careerFrom, paintPrize, watchChallenges } from './career.js';
 import { placeIn } from './bout.js';
@@ -13,13 +15,16 @@ export function createProfile() {
   const raw = recall(KEY) ?? {};
   const records = {};
   const profile = { records, career: careerFrom(raw.career), storyCleared: raw.storyCleared === true,
-    horn: raw.horn === true,
+    horn: raw.horn === true, patrolCompleted: count(raw.patrolCompleted),
     crown: raw.crown === true, keep: () => remember(KEY, profile) };
   for (const id of ALL_IDS) {
     const r = raw.records?.[id] ?? {};
-    const wins = count(r.wins);
+    const wins = count(r.wins), v=variantOf(id);
+    const altOwned=Boolean(v && (r.altOwned===true || (v.wins && wins>=v.wins)))
+      && (id!=='till'||profile.storyCleared);
     records[id] = {
       prize: typeof r.prize === 'string' ? r.prize : '',
+      altOwned, alt: altOwned && r.alt===true,
       wins, kills: count(r.kills), played: count(r.played),
       trials: Array.isArray(r.trials) ? r.trials.filter((v) => typeof v === 'string') : [],
       ending: typeof r.ending === 'string' ? r.ending : '',
@@ -71,5 +76,6 @@ export function watchAwards(world, profile) {
     }
     profile.keep();
   });
+  watchVariantAwards(world, profile);
   watchChallenges(world, profile);
 }

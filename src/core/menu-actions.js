@@ -1,4 +1,6 @@
 // What the pause menu and title can ask of the game, in one place.
+import { finishMode } from './bout.js';
+import { variantOf } from '../modes/variants.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { TRAVERSAL } from '../config/traversal.js';
 
@@ -11,11 +13,37 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     /** Which main menu to show. */
     mode() {
       if (game.phase === 'results') return 'results';
+      if (game.from === 'title') return 'title';
       if (game.from === 'building') return 'building';
       if (garage.testing) return 'yard';
       return shop.testing ? 'testing' : inFight() ? 'fighting' : 'playing';
     },
     rounds,
+    startMode(id) { rounds.career.active = null; rounds.select(id); begin('fight'); },
+    startCareer(id) {
+      const event = rounds.career.start(id);
+      if (event) { rounds.select(event); begin('fight'); }
+    },
+    spawnSandbox(kind) {
+      if (match.world.bout?.mode?.rules.id !== 'sandbox') return;
+      const f = match.player, b = f.body;
+      match.world.props.sandboxPlace(kind, b.x + Math.sin(f.yaw) * 9, b.y,
+        b.z + Math.cos(f.yaw) * 9, f.yaw);
+      resume();
+    },
+    sandboxAdd: async id => {await match.spawnSandboxFighter(id);resume();},
+    sandboxRemove() {match.removeSandboxFighter();resume();},
+    sandboxClear() {match.world.props.sandboxClear();resume();},
+    bankPatrol() {
+      const w=match.world,p=w.bout?.mode?.patrol;
+      if(p?.endless&&p.completed>0&&w.hero.alive) {
+        finishMode(w,w.hero,'Patrol shift complete: '+p.completed+' contracts');resume();
+      }
+    },
+    sandboxPeace() {const m=match.world.bout?.mode;if(m?.rules.id==='sandbox')m.peaceful=!m.peaceful;},
+    nextCareer() {
+      if (rounds.career.current) { rounds.select(rounds.career.current); begin('fight'); }
+    },
     fight: () => begin('fight'),
     practise: () => begin('practice'),
     reset() {
@@ -23,12 +51,24 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
       resume();
     },
     fighter: def,
-    fighterName: () => def().name,
+    fighterName: () => act.profile?.records[rounds.fighter]?.alt ? variantOf(rounds.fighter)?.name ?? def().name
+      : def().name,
     fighterNote: () => `${def().ride}. Signature move: ${TRAVERSAL[rounds.fighter].label.toLowerCase()}.`,
     pick(id) {
       if (!act.roster().includes(id)) return;
       rounds.fighter = id;
       if (!inFight()) match.choose(id); // in a match it waits for the next one
+    },
+    previewAppearance(id,alternate) {
+      if(!act.roster().includes(id)||alternate&&!act.profile.records[id]?.altOwned)return;
+      if(!inFight())match.choose(id,alternate);
+    },
+    selectAppearance(id,alternate) {
+      if(!act.roster().includes(id)||alternate&&!act.profile.records[id]?.altOwned)return false;
+      act.profile.records[id].alt=alternate;
+      act.profile.keep();
+      act.pick(id);
+      return true;
     },
     nextFighter(direction) {
       const ids = act.roster();

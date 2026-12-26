@@ -30,18 +30,21 @@ export function indexPhotoRoofs(areas,structures){
       const z0=row(Math.min(...zs)),z1=row(Math.max(...zs));
       for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
         const a=lookup.get('t'+x+','+z);
-        if(a?.photo)a.roofs.push({rings,y:s.roof,profile:s.shapes[i]?.roofProfile});
+        if(a?.photo)a.roofs.push({host:s,rings,y:s.roof,profile:s.shapes[i]?.roofProfile});
       }
     }
   }
 }
 export function photoRoofGeometry(area){
   const {x,z,w,l}=area,positions=[],uv=[];
-  for(const roof of area.roofs??[])for(const tri of roofTriangles(roof.rings,roof.y,roof.profile)){
+  for(const roof of area.roofs??[]){
+    if(roof.host?.ruin?.down||roof.host?.coastOwner?.ruin?.down)continue;
+    for(const tri of roofTriangles(roof.rings,roof.y,roof.profile)){
     let p=clip(tri,0,x,1);p=clip(p,0,x+w,-1);p=clip(p,2,z,1);p=clip(p,2,z+l,-1);
     for(let i=1;i<p.length-1;i++)for(const [px,py,pz] of [p[0],p[i],p[i+1]]){
       positions.push(px,py+.025,pz);uv.push((px-x)/w,(pz-z)/l);
     }
+  }
   }
   const geometry=new BufferGeometry();
   geometry.setAttribute('position',new Float32BufferAttribute(positions,3));
@@ -54,7 +57,7 @@ export function attachOrthophoto(terrain,area){
     texture.flipY=false;texture.colorSpace=SRGBColorSpace;
     texture.minFilter=LinearMipmapLinearFilter;texture.anisotropy=4;texture.needsUpdate=true;
     // Photograph contains the actual water colour, so remove the semantic water tint.
-    terrain.material.map?.dispose();
+    if(terrain.material.map!==terrain.material.userData.semanticMap)terrain.material.map?.dispose();
     terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.needsUpdate=true;
     const geo=photoRoofGeometry(area);
     if(!geo.getAttribute('position').count){geo.dispose();return;}
