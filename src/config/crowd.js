@@ -39,6 +39,9 @@ export const MEAT = {
   // `bounces` is how many it goes over before it comes apart.
   tombhaul: { name: 'Roll Call', carry: 4, wait: 0.9, nose: 3, wide: 1.9, damage: 11, speed: 38, knock: [13, 13],
     stop: 0.07, life: 2.8, radius: 1.8, gravity: 32, turn: 1.1, bounces: 3, blast: 3.4, wall: 6 },
+  // Taken up `high` metres over somebody at `speed`, for no longer than `carried`, and let go.
+  skyreaver: { name: 'Supply Drop', carry: 4, wait: 1.1, nose: 2.9, wide: 1.6, damage: 13, speed: 27, knock: [9, 14],
+    stop: 0.06, life: 6, lift: 26, high: 12, carried: 2.6, gravity: 36, blast: 3.6, wall: 5 },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians

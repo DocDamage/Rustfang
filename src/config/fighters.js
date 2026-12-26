@@ -17,6 +17,8 @@ export const FIGHTERS = {
     recharge: 20, lift: 4, signature: 0xff3f9e },
   tombhaul: { name: 'TOMBHAUL', ride: 'Monster truck', armor: 390, mass: 1.4, topSpeed: kmh(102), flipTime: 0.4,
     recharge: 14, lift: 4, signature: 0x8a3ff0 },
+  skyreaver: { name: 'SKYREAVER', ride: 'Strike craft', armor: 276, mass: 0.95, topSpeed: kmh(150), flipTime: 0.3,
+    recharge: 15, lift: 2, hovers: true, passAttack: true, signature: 0x5cc8ff },
 };
 for (const [id, def] of Object.entries(FIGHTERS)) def.id = id;
 

@@ -144,6 +144,12 @@ const GEAR_POSES = {
     return 14;
   },
   skates: skatePose,
+  vtol(out, s, f, BASE) {
+    copyPose(out, BASE.HOVER);
+    out[AT.hip + 1] += Math.sin(s.now * 6) * 0.1;
+    out[AT.spin + 2] = clamp(-s.left * 0.022, -0.45, 0.45);
+    return 12;
+  },
   hover(out, s, f, BASE) {
     copyPose(out, BASE.HOVER);
     out[AT.hip + 1] += Math.sin(s.now * 9) * 0.07;

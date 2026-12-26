@@ -24,6 +24,9 @@ export const SEATS = {
   // In the bed, round the headstone, reading it.
   tombhaul: [seat(0.5, 2.0, -1.2, 0.2, 2.6), seat(-0.5, 2.0, -1.2, 0.2, -2.6), seat(0.45, 2.0, -2.0, -0.2, 0.6),
     seat(-0.45, 2.0, -2.0, -0.2, -0.6)],
+  // Along the wings, flat, holding on to the front edge. There is no smoking.
+  skyreaver: [seat(1.0, 1.35, -0.3, DOWN, 0.1), seat(-1.0, 1.35, -0.3, DOWN, -0.1), seat(1.6, 1.35, -0.5, DOWN, 0.2),
+    seat(-1.6, 1.35, -0.5, DOWN, -0.2)],
 };
 
 export const BATTER = 0xe0a048;
