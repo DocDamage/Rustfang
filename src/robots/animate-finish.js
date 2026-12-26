@@ -13,13 +13,19 @@ export function finishPose(out, s, f, style) {
   const i = next < 0 ? blows.length - 1 : next;
   const from = i ? blows[i - 1] : 0;
   const k = clamp01((u - from) / (blows[i] - from));
+  const final = i === blows.length - 1;
+  const pose = f.badges?.finish || !style.finish ? boxingLesson(out, s, i, k, style) : style.finish(out, s, f, i, k);
+  // Return to the authored contact pose exactly on each scheduled hit, including Final Toll.
+  const brace = Math.sin(k * Math.PI) ** 2 * (final ? 1 : 0.45);
+  out[AT.hip + 1] -= 0.16 * brace;
+  out[AT.hip + 2] -= 0.11 * brace;
+  out[AT.chest] -= 0.12 * brace;
+  out[AT.head] += 0.09 * brace;
   if (f.badges?.finish) {
-    const height = boxingLesson(out, s, i, k, style);
     out[AT.chest + 1] += (i % 2 ? 1 : -1) * Math.sin(k * Math.PI) * 0.7;
     if (i === 4) out[AT.hip + 1] += Math.sin(k * Math.PI) * 1.2;
-    return height;
   }
-  return style.finish ? style.finish(out, s, f, i, k) : boxingLesson(out, s, i, k, style);
+  return pose;
 }
 
 /** Hellblock's way. */
@@ -42,7 +48,9 @@ function boxingLesson(out, s, i, k, { base: BASE, attacks }) {
 /** On its feet only because it keeps being hit. */
 export function beatenPose(out, s, f, { base: BASE }) {
   const { step = 0, struckAt = f.tie.at } = f.tie;
-  const jolt = Math.max(0, 1 - (s.now - struckAt) / 0.2) * (step ? 1 : 0);
+  const age = clamp01((s.now - struckAt) / 0.24);
+  const jolt = step ? 1 - smooth(age) : 0;
+  const rebound = step ? Math.sin(age * Math.PI) ** 2 : 0;
   const side = step % 2 ? 1 : -1;
   const limp = clamp01((s.now - f.tie.at) / 0.5);
   mixPose(out, BASE.GUARD, BASE.STUMBLE, 0.7);
@@ -51,7 +59,7 @@ export function beatenPose(out, s, f, { base: BASE }) {
   out[AT.hip + 2] -= jolt * 0.35;
   out[AT.chest] += limp * 0.25 - jolt * 0.75;
   out[AT.chest + 1] += side * jolt * 0.55;
-  out[AT.head] += limp * 0.35 - jolt * 0.9;
+  out[AT.head] += limp * 0.35 - jolt * 0.9 + rebound * 0.16;
   out[AT.head + 1] += side * jolt * 0.8;
   for (const [hand, way] of [[AT.handL, 1], [AT.handR, -1]]) {
     out[hand] = way * (0.95 + jolt * 0.6);

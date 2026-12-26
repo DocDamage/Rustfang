@@ -37,6 +37,10 @@ export function describe(input, form, action) {
     return { text: 'Hold ' + name, tint: '', stick: false };
   }
   if (!onPad) return { text: keyLabel(form, action), tint: '', stick: false };
+  if (action === 'ultimate' && input.options.holdUltimate) {
+    const button = padButtonFor(input.options, form, 'super');
+    return { text: 'Hold ' + padButtonName(input.padType, button), tint: '', stick: false };
+  }
   const chord = (form === 'car' && CAR_CHORDS[action]) || CHORDS[action];
   if (chord) {
     const names = chord.map((name) => padButtonName(input.padType, form === 'car' && name !== 'brake'

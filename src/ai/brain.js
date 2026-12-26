@@ -31,11 +31,12 @@ export function createBrain(f, level, streets, rng) {
     planAt: rng.next() * BOTS.rethink, flipAfter: NEVER, footSince: NEVER, hopAfter: NEVER,
     asideUntil: NEVER, asideYaw: 0, asides: 0, hang: { y: 0, at: 0, until: NEVER, way: 1 }, leapAfter: NEVER,
     string: '', beat: 0, nextKey: 0, landed: 0, restUntil: NEVER, lookAt: 0, fireAfter: 0, firing: false,
-    threat: { kind: '', time: 0, vx: 0, vz: 0, by: null }, seen: null, seenAt: Infinity, pinned: 0, freeAt: Infinity,
+    threat: { kind: '', time: 0, vx: 0, vz: 0, by: null }, seen: null, seenKind: '', stamp: 0,
+    seenAt: Infinity, pinned: 0, freeAt: Infinity,
     fleeAt: Infinity, goAt: Infinity, spot: { x: 0, y: 0, z: 0 }, way: { x: 0, y: 0, z: 0 }, brains: null,
     grip: { at: NEVER, next: 0 }, tool: { item: null, look: 0, until: 0, use: 0 },
     chance: { throwAt: NEVER, goAt: 0, wheels: false, mark: null, markAt: 0, graspAt: 0, wreck: null, bold: false,
-      shyAt: 0 },
+      shyAt: 0, counter: null, answer: Infinity },
     exit: { room: null, last: null, lastAt: NEVER, nx: 0, nz: 0, tried: [], since: 0, dashAfter: 0 },
       dread: { by: null, at: 0, rolled: false },
     dare: { by: null, brave: false }, mood: createMood(f), planned: 0, returned: true,
@@ -93,6 +94,13 @@ function attack(brain, world) {
   const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
   const level = Math.abs(t.body.y - f.body.y);
   if (f.form === CAR) {
+    // A light car bogged down in front of a heavier rival cannot win a standing ram.
+    const outmatched = f.def.mass < t.def.mass && (f.def.passAttack || f.def.mass < 1);
+    if (outmatched && gap < 10 && level < 4 && f.body.grounded && world.time > brain.flipAfter
+      && f.body.vx ** 2 + f.body.vz ** 2 < 11 ** 2) {
+      toRobot(brain, world);
+      return;
+    }
     if (gap < BOTS.ram * 1.6 && charge(brain, world, t)) return;
     travel(brain, world, t.body);
     if (gap < BOTS.brawl && level < 5 && f.body.grounded) toRobot(brain, world);
@@ -103,7 +111,7 @@ function attack(brain, world) {
   const quiet = world.time - Math.max(brain.footSince, f.flip.lastHit);
   if (gap < BOTS.brawl + 3 && level < 6 && !f.climb.active) {
     brawl(brain, world, t);
-    if (quiet > BOTS.bored && !brain.string) toCar(brain, world);
+    if (quiet > BOTS.bored && gap > 7 && !brain.string) toCar(brain, world);
     return;
   }
   brain.string = '';
@@ -116,6 +124,7 @@ function renew(brain) {
     goAt: Infinity, seen: null });
   Object.assign(brain.mood, { resting: false, fought: 0, goal: null });
   Object.assign(brain.exit, { room: null, tried: [] });
+  brain.chance.counter = null;
   brain.snag = createSnag();
   forget(brain.route);
 }
@@ -146,7 +155,8 @@ export function think(brain, world) {
     plan(brain, world);
     const goal = brain.errand ?? brain.target?.body;
     const escaping = evacuate(brain, world);
-    const taken = escaping || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
+    const defending = !escaping && (dodgeUltimate(brain, world) || react(brain, world));
+    const taken = escaping || defending || flee(brain, world)
       || seizeChance(brain, world) || leaveRoom(brain, world, goal);
     if (!taken) {
       const duel = (world.show && world.bout.left <= 2) || pressing(world);
@@ -164,7 +174,7 @@ export function think(brain, world) {
       else if (brain.target) attack(brain, world);
     }
     // A new car move or super would take steering away on the way off a sinking block.
-    if (!escaping && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
+    if (!escaping && !defending && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
     unstick(brain, world);
     mindTheEdge(brain, world);
   }

@@ -51,7 +51,7 @@ export function pickTarget(brain, brains, world) {
 }
 
 /** Long finite bouts should finish without repeated sightseeing or supply runs. */
-export const pressing = (world) => world.bout.clock >= BOTS.longDuel
+export const pressing = (world) => world.bout.clock >= (world.bout.left === 2 ? BOTS.lastPair : BOTS.longDuel)
   && !world.place.endless && world.show?.mode !== 'Endless survival';
 
 /** The nearest pickup worth having, or null. */

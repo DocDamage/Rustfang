@@ -139,6 +139,21 @@ function airPose(out, s, f, { base: BASE }) {
   }
 }
 
+// Weight shifts before contact. The shoulders catch up as the stance recovers.
+function transferWeight(out, { move, phase }, time, hits) {
+  const wind = clamp01(time / Math.max(0.01, move.startup));
+  const after = clamp01((time - move.startup) / Math.max(0.01, move.active + move.recovery));
+  const load = Math.sin(wind * Math.PI) ** 2;
+  const drive = smooth(wind) * (1 - smooth(after));
+  const weight = (move.heavy ? 1 : 0.55) * (1 + Math.min(hits, 4) * 0.06);
+  const side = Math.sign(out[AT.chest + 1]);
+  out[AT.hip + 1] -= weight * (0.12 * load + 0.06 * drive);
+  out[AT.hip + 2] += weight * (0.15 * drive - 0.06 * load);
+  out[AT.hipRot + 1] += weight * side * 0.08 * load;
+  out[AT.chest] += weight * 0.09 * (drive - load);
+  if (phase === 'recovery') out[AT.head] -= weight * Math.sin(after * Math.PI) * 0.06;
+}
+
 function attackPose(out, entry, rest, a, time, now, { attacks: ATTACKS, maimed }) {
   const { move } = a;
   const set = maimed[move.standIn] ?? ATTACKS[move.id];
@@ -155,14 +170,17 @@ function attackPose(out, entry, rest, a, time, now, { attacks: ATTACKS, maimed }
     mixPose(out, entry, set.wind, 1 - (1 - time / wound) ** 2);
   } else if (time < move.startup) {
     const u = (time - wound) / (move.startup - wound);
-    mixPose(out, set.wind, set.hit, u ** 1.4);
+    mixPose(out, set.wind, set.hit, smooth(u ** 1.25));
   } else if (a.phase !== 'recovery') {
     const u = clamp01((time - move.startup) / Math.min(move.active, 0.3));
     mixPose(out, set.hit, set.follow, set.through ? u : set.landing ? 0 : u * 0.2);
   } else {
     const u = clamp01((time - move.startup - move.active) / move.recovery);
     if (set.through) mixPose(out, set.follow, rest, smooth(u));
-    else if (u < 0.4) mixPose(out, set.landing ?? set.hit, set.follow, smooth(u / 0.4));
+    else if (u < 0.4) {
+      const follow = smooth(u / 0.4);
+      mixPose(out, set.landing ?? set.hit, set.follow, set.landing ? follow : 0.2 + 0.8 * follow);
+    }
     else mixPose(out, set.follow, rest, smooth((u - 0.4) / 0.6));
     if (set.through) for (let i = 0; i < 3; i++) out[AT.spin + i] = set.follow[AT.spin + i];
   }
@@ -203,6 +221,7 @@ export function animateRobot(out, s, f, entry, style) {
     return gesturePose(out, s, f, style) || rate;
   }
   attackPose(out, entry, scratch, f.attack, s.attackTime, s.now, style);
+  if (f.body.grounded && !f.attack.holding) transferWeight(out, f.attack, s.attackTime, f.combo.hits);
   if (f.attack.move.standIn && !f.body.grounded) out[AT.plant] = 0;
   return RIG.attackBlend;
 }

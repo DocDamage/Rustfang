@@ -33,6 +33,7 @@ export const BOTS = {
   flipAt: 7.5, // turns into a robot this close to a target it is about to hit
   bored: 4.5, // seconds on foot without landing anything before driving again
   hurt: 0.45, // share of armor below which health is worth a detour
+  lastPair: 90, // keep pressure on the last opponent in finite bouts
   longDuel: 1200, // after twenty minutes, only break off for emergency repairs
   critical: 0.25,
   forage: 46, // how far a bot goes for a weapon when it has none

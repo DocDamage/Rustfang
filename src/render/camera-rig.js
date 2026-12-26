@@ -122,6 +122,7 @@ export function createCameraRig(camera, f, options = {}) {
 
   function shake(now, dt) {
     trauma = Math.max(0, trauma - trauma * damp(CAMERA.shakeDecay, dt) - dt * 0.02);
+    if (options.reducedMotion) trauma = 0;
     const power = trauma * trauma * CAMERA.shakeMax * (options.shake ?? 1);
     camera.position.x += Math.sin(now * 71) * power;
     camera.position.y += Math.sin(now * 83 + 1) * power;
@@ -160,6 +161,7 @@ export function createCameraRig(camera, f, options = {}) {
       follow(motion, dt);
       close += ((world.slow.left > 0 ? 1 - world.slow.pace : 0) - close) * damp(CAMERA.slowZoomRate, dt);
       lean(dt);
+      if (options.reducedMotion) rush = close = 0;
       const distance = (frame.distance + rush * CAMERA.speedPull) * (1 - close * CAMERA.slowZoom);
       place(look, distance * (options.cameraDistance ?? 1));
       if (world.colliders.curves.length) {

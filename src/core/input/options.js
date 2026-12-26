@@ -24,6 +24,7 @@ export const DEFAULTS = {
   rumble: true, carSensitivity: 1, robotSensitivity: 1, aimAssist: true, deadzone: 0.16, curve: 'normal',
   gore: 'full', flashes: true, volume: 0.9, musicVolume: 0.7, effectVolume: 1, voiceVolume: 0.7,
   hints: true, cameraDistance: 1, quality: 'auto', resolution: 1, cap: 0, outline: 1, fov: 68,
+  reducedMotion: false, holdUltimate: false, triggerPress: 0.35,
   shake: 1, blur: false, palette: 'standard', textScale: 1, holdMash: false,
 };
 export const CHOICES = {
@@ -33,6 +34,7 @@ export const CHOICES = {
   palette: ['standard', 'deuteranopia', 'protanopia', 'tritanopia'], gore: GORE_CHOICES,
 };
 export const LIMITS = {
+  triggerPress: [0.1, 0.85],
   carSensitivity: [0.4, 2], robotSensitivity: [0.4, 2], cameraDistance: [0.7, 1.5], deadzone: [0, 0.4],
   resolution: [0.5, 1.5], outline: [0.5, 2], textScale: [0.85, 1.3], fov: [48, 100],
 };

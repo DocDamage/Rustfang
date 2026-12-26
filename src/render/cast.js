@@ -35,6 +35,19 @@ export function createCast({ scene, page }, world, skins) {
     steps.delete(id);
   }
 
+  // Grabbed fighters need their holder's current pose. Defer just those views, reusing the same list.
+  const held = [];
+  const near2 = DETAIL.from[0] ** 2, far2 = DETAIL.from[1] ** 2;
+  function pose(view, holder, alpha, flow, now, eye) {
+    const { x, y, z } = view.motion;
+    const distance2 = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2;
+    view.setDetail(distance2 < near2 ? 0 : distance2 < far2 ? 1 : 2);
+    view.update(alpha, flow, now, holder);
+    const f = view.fighter;
+    const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
+    view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
+  }
+
   const cast = {
     get views() { return shown; },
     viewOf: (f) => shown.find((view) => view.fighter === f),
@@ -82,20 +95,15 @@ export function createCast({ scene, page }, world, skins) {
     },
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
-      const isHeld = ({ fighter: f }) => f.alive && f.tie.kind === 'grab' && !f.tie.lead;
-      const order = [...shown].sort((a, b) => isHeld(a) - isHeld(b)); // holders move before what they hold
-      for (const view of order) {
-        const { x, y, z } = view.motion;
-        const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z);
-        view.setDetail(far < DETAIL.from[0] ? 0 : far < DETAIL.from[1] ? 1 : 2);
-        view.update(alpha, flow, now, isHeld(view) ? cast.viewOf(view.fighter.tie.with) : null);
-        const { fighter: f } = view;
-        const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
-        view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
-      }
-      shown.forEach(({ fighter: { alive, gasp } }, i) => {
+      held.length = 0;
+      for (let i = 0; i < shown.length; i++) {
+        const view = shown[i];
+        const { alive, gasp, tie } = view.fighter;
+        if (alive && tie.kind === 'grab' && !tie.lead) held.push(view);
+        else pose(view, null, alpha, flow, now, eye);
         page.setBurn(i, alive && gasp.on ? 2 - clamp01((gasp.until - now) / GASP.time) : 0);
-      });
+      }
+      for (const view of held) pose(view, cast.viewOf(view.fighter.tie.with), alpha, flow, now, eye);
     },
   };
   return cast;

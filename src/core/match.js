@@ -188,7 +188,7 @@ export function createMatch(stage, input, buildOf) {
     draw(alpha, flow, dt, orbit) {
       const now = world.time - (1 - alpha) / 60;
       showcase.update(orbit ? (booth ? 'garage' : 'title') : '', orbit ? dt : flow);
-      stage.page.blurring = input.options.blur && player.car.boosting && !orbit;
+      stage.page.blurring = !input.options.reducedMotion && input.options.blur && player.car.boosting && !orbit;
       const eye = stage.camera.position;
       cast.update(alpha, flow, now, eye);
       const seen = watch.pick(cast.viewOf(player), cast, dt);

@@ -9,7 +9,7 @@ import { createPadReader } from './pad.js';
 export function createInput(canvas, options) {
   const pad = createPadReader();
   const keys = createKeyboardMouse(canvas);
-  const chord = { ultimate: false, signature: false };
+  let chord = {};
   const strike = { time: 0, open: false, eager: false };
   const frame = createCommand();
   const toggles = { boost: false, aim: false };
@@ -45,9 +45,13 @@ export function createInput(canvas, options) {
     input.otherForm = form === 'car' ? 'robot' : 'car';
     pad.poll(options.stickSwap, options);
     clearCommand(frame);
+    if (pad.changed) {
+      chord = {};
+      toggles.aim = toggles.boost = false;
+    }
     chord.signs = input.signs;
     if (pad.connected) {
-      mapPad(pad, options, form, chord, frame);
+      mapPad(pad, options, form, chord, frame, dt);
       frame.moveX = pad.left.x;
       frame.moveY = pad.left.y;
     }
@@ -97,6 +101,7 @@ export function createInput(canvas, options) {
     toggles.boost = false;
     toggles.aim = false;
     strike.open = false;
+    chord = {};
     clearCommand(input.command);
   };
   return input;

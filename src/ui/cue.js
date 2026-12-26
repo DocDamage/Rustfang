@@ -4,16 +4,19 @@ import { GASP } from '../config/finish.js';
 import { GRAB } from '../config/props.js';
 import { ULTIMATES } from '../config/ultimates.js';
 import { CAR } from '../core/fighter.js';
+import { allied } from '../core/teams.js';
 import { buttonIcon } from './button-icon.js';
 import { classSetter, fill, make, textSetter } from './dom.js';
 
 /** Somebody nearby is winding up an ultimate, and this fighter is where it will land. */
-function warned(f, world) {
+export function warned(f, world) {
   for (const by of world.fighters) {
     const s = by.super;
-    if (by === f || !(s.wind > 0)) continue;
+    if (by === f || !by.alive || !(s.wind > 0) || allied(world, by, f)) continue;
+    const warn = ULTIMATES[s.on]?.warn;
+    if (!warn) continue; // Some ordinary supers also have a wind-up.
     const part = s.wind / ULTIMATES.wind;
-    const { text, reach = 0, spot } = ULTIMATES[s.on].warn;
+    const { text, reach = 0, spot } = warn;
     const { x, z } = spot ? s : by.body;
     const near = Math.hypot(f.body.x - x, f.body.z - z) < reach;
     if (near || s.target === f || (Array.isArray(s.hits) && s.hits.includes(f))) {

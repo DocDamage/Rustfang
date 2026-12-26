@@ -12,7 +12,7 @@ export function createImpactEffects(world, page, feel, options) {
   let where = null;
 
   function strike(kind, x, y, z) {
-    if (!options.flashes || world.calm || quiet > 0 || feel.near(x, z) < IMPACT.near) return;
+    if (options.reducedMotion || !options.flashes || world.calm || quiet > 0 || feel.near(x, z) < IMPACT.near) return;
     left = IMPACT.time;
     quiet = IMPACT.apart;
     where = [x, y, z];

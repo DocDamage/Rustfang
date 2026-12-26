@@ -111,7 +111,7 @@ export function createTitleScreen(act, input, pause) {
       return;
     }
     const ticket = tickets[i];
-    if (input.options.flashes) {
+    if (!input.options.reducedMotion && input.options.flashes) {
       const stub = ticket.cloneNode(true);
       const { x, y, width, height } = ticket.getBoundingClientRect();
       Object.assign(stub.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });

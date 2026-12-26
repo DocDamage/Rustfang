@@ -33,7 +33,7 @@ export function createPadReader() {
   }
 
   /** Polls once per frame. `swap` trades the two sticks. */
-  state.poll = (swap, { curve, deadzone } = {}) => {
+  state.poll = (swap, { curve, deadzone, triggerPress = INPUT.triggerPress } = {}) => {
     const response = curve === 'precise' ? 2 : curve === 'linear' ? 1 : null;
     let pads;
     try {
@@ -43,9 +43,10 @@ export function createPadReader() {
     }
     const pad = choose(pads);
     state.previous = state.buttons;
+    state.changed = pad?.index !== state.device?.index || pad?.id !== state.device?.id;
+    if (state.changed && state.connected) state.lost = true;
     state.device = pad;
     if (!pad) {
-      if (state.connected) state.lost = true;
       state.connected = false;
       state.buttons = 0;
       state.rawActive = false;
@@ -53,28 +54,30 @@ export function createPadReader() {
       state.left.x = state.left.y = state.right.x = state.right.y = 0;
       return;
     }
-    if (pad.index !== state.index || !state.connected) {
+    if (state.changed || !state.connected) {
       state.index = pad.index;
       state.type = detectPadType(pad.id);
       state.connected = true;
     }
-    readButtons(pad);
+    readButtons(pad, triggerPress);
+    if (state.changed && state.lost) state.previous = state.buttons;
     const a = pad.axes;
     shapeStick(a[swap ? 2 : 0] ?? 0, a[swap ? 3 : 1] ?? 0, response ?? INPUT.moveCurve, state.left, deadzone);
     shapeStick(a[swap ? 0 : 2] ?? 0, a[swap ? 1 : 3] ?? 0, response ?? INPUT.lookCurve, state.right, deadzone);
     const sticks = Math.max(Math.abs(a[0] ?? 0), Math.abs(a[1] ?? 0), Math.abs(a[2] ?? 0), Math.abs(a[3] ?? 0));
-    state.rawActive = state.buttons !== 0 || sticks > INPUT.padWake;
+    state.rawActive = state.buttons !== 0 || sticks > Math.max(INPUT.padWake, deadzone ?? 0);
   };
 
-  function readButtons(pad) {
+  function readButtons(pad, triggerPress) {
     let bits = 0;
     const count = Math.min(pad.buttons.length, 32);
+    state.values.fill(0, count);
     for (let i = 0; i < count; i++) {
       const button = pad.buttons[i];
       const value = button.value || (button.pressed ? 1 : 0);
       const isTrigger = i === 6 || i === 7;
       state.values[i] = value <= INPUT.triggerDeadzone ? 0 : value;
-      if (isTrigger ? value > INPUT.triggerPress : button.pressed) bits |= 1 << i;
+      if (isTrigger ? value >= triggerPress : button.pressed) bits |= 1 << i;
     }
     state.buttons = bits;
   }

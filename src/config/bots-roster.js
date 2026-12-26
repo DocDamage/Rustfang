@@ -4,17 +4,17 @@ const SHARED = ['LLLL', 'LLH', 'LHH', 'DLH', 'LLF', 'LLHF', 'LLHJLLH', 'LLLL'];
 const style = (strings, reach) => ({ strings: [...SHARED, ...strings, ...strings], reach });
 
 export const HABITS = {
-  'till': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'till': style(['LLH', 'HL', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'earthmover': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'railreaper': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'frostbite': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'backdraft': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'skyhook': style(['LLH', 'LHH'], { car: [2, 10], robot: [0, 10], carUlt: [3, 28], robotUlt: [0, 9] }),
   'undertow': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
-  'lowblow': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'lowblow': style(['LHL', 'DH', 'LLH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'graveworm': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'iron-tithe': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
-  'prismwrit': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
+  'prismwrit': style(['LLH', 'DH', 'HL'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   hellblock: style(['LHLH', 'HDH'], { car: [0, 34], robot: [0, 13], carUlt: [14, 60], robotUlt: [0, 20] }),
   sawtooth: style(['LLLLLH', 'LLLLLH'], { car: [0, 60], robot: [0, 24], carUlt: [8, 70], robotUlt: [0, 34] }),
   pallbearer: style(['H.H', 'LLDH'], { car: [0, 70], robot: [0, 7], carUlt: [10, 70], robotUlt: [0, 9] }),
@@ -23,10 +23,10 @@ export const HABITS = {
   greasetrap: style(['HHH', 'LHJH'], { car: [6, 34], robot: [0, 9], carUlt: [8, 34], robotUlt: [6, 40] }),
   blacktop: style(['HHH', 'DL'], { car: [5, 34], robot: [0, 6], carUlt: [10, 38], robotUlt: [0, 6] }),
   tombhaul: style(['HHH', 'LLHH'], { car: [6, 32], robot: [0, 9], carUlt: [5, 34], robotUlt: [0, 18] }),
-  skidrift: style(['HH', 'LLDL', 'L.LLL'], { car: [6, 44], robot: [0, 13], carUlt: [6, 34], robotUlt: [2, 22] }),
+  skidrift: style(['HH', 'LLDL', 'LH', 'DH'], { car: [6, 44], robot: [0, 13], carUlt: [6, 34], robotUlt: [2, 22] }),
   skyreaver: style(['HL', 'HH', 'DHJLH', 'JLHH'], { car: [5, 50], robot: [3, 26], carUlt: [0, 60],
     robotUlt: [3, 38] }),
-  machwraith: style(['HH', 'LLL', 'LHL', 'DH', 'HL'], { car: [8, 44], robot: [4, 26], carUlt: [6, 44],
+  machwraith: style(['LLH', 'DH', 'HL', 'LHL'], { car: [8, 44], robot: [1, 23], carUlt: [6, 44],
     robotUlt: [4, 44] }),
   warbringer: style(['HH', 'LLHH', 'DH'], { car: [8, 42], robot: [0, 16], carUlt: [8, 55], robotUlt: [2, 17] }),
 };

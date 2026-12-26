@@ -1,7 +1,8 @@
 # RUSTFANG
 
-Car combat drawn like a living comic book, where every machine turns into its own fighting robot. Pick one of
-twelve fighters and go up against one to five rivals. In a brawl, each machine gets four lives.
+Car combat drawn like a living comic book, where every machine turns into its own fighting robot. The roster has
+23 playable fighters, including two secret challengers and the Mister Till reward. Fight one to five rivals.
+In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
@@ -53,6 +54,9 @@ The [recorded sound effects](docs/SOUNDS.md) are separate local assets. The game
 
 Hold **M** or **D-pad down** in play to preview a station. Release to tune. See the
 [Stage 9 guide](docs/STAGE-9.md) for radio controls, media credits and the standalone build.
+
+[Stage 10](docs/STAGE-10.md) covers fighter balance, bot tactics, animation, controller shortcuts and
+the Reduce motion option. See the guide for campaign tests and 1080p results.
 
 Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
 You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).

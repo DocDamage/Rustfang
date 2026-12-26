@@ -14,7 +14,7 @@ export function createPulse(mixer, music, options) {
 
   /** Returns how brightly the signs burn; 1 is their ordinary light. */
   return (dt) => {
-    if (!music.out || !music.playing || !options.flashes || options.musicVolume <= 0) {
+    if (!music.out || !music.playing || options.reducedMotion || !options.flashes || options.musicVolume <= 0) {
       glow = 0;
       return 1;
     }

@@ -13,7 +13,7 @@ export function createLoop({ before, tick, draw }) {
   let frames = 0;
   let clock = 0;
   let handle = 0;
-  let earlier = 0;
+  let skipped = false;
   let due = 0;
   const loop = { fps: 60, running: true, onSecond: null, pace: null };
 
@@ -24,14 +24,14 @@ export function createLoop({ before, tick, draw }) {
     due = (stamp - due >= interval ? stamp : due) + interval;
     const real = Math.min(0.25, Math.max(0, (stamp - last) / 1000));
     last = stamp;
-    frames += 1;
-    clock += real;
-    if (real > HITCH && earlier < HITCH) {
-      frames = 0;
-      clock = 0;
+    // Ignore one loading hitch per sample. Repeated stalls must still reach adaptive quality.
+    if (real > HITCH && !skipped) skipped = true;
+    else {
+      frames += 1;
+      clock += real;
     }
-    earlier = real;
     if (clock >= 1) {
+      skipped = false;
       loop.fps = frames / clock;
       frames = 0;
       clock = 0;

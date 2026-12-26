@@ -63,6 +63,7 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
   }
   const open = !spec.exact && target.openUntil > world.time;
   let base = spec.damage * power * (open ? PARRY.counter : 1);
+  if (!spec.exact && !spec.shot && spec === attacker.attack?.move) base *= attacker.def.punch ?? 1;
   if (answer === 'broken') {
     if (!spec.exact) base *= SHIELD.leak;
     hit.shattered = true;

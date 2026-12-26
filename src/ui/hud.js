@@ -86,7 +86,7 @@ export function createHud(world, input) {
     showFps: (value) => setFps(`${Math.round(value)} FPS`),
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;
-      setLines(world.slow.left > 0.1);
+      setLines(!input.options.reducedMotion && world.slow.left > 0.1);
       style.update(player);
       stunt.update();
       status.update(seen, Boolean(world.bout));

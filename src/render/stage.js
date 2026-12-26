@@ -3,6 +3,7 @@ import {
   Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
 import { INK } from '../config/ink.js';
+import { adjustQuality, resetQuality } from './quality.js';
 import { LOOK, QUALITY } from '../config/look.js';
 import { installInk } from './ink/chunks.js';
 import { createPage } from './ink/page.js';
@@ -33,7 +34,8 @@ export function createStage(canvas, options = {}) {
 
   const page = createPage(renderer, scene.fog, options);
 
-  const quality = { step: QUALITY.startStep, low: 0, high: 0 };
+  const quality = {};
+  resetQuality(quality, options);
   let width = 0;
   let height = 0;
 
@@ -51,8 +53,7 @@ export function createStage(canvas, options = {}) {
       const setting = options.quality + ':' + options.resolution;
       if (quality.setting === setting) return;
       quality.setting = setting;
-      quality.step = ({ high: 0, medium: 2, low: 3 })[options.quality] ?? QUALITY.startStep;
-      quality.low = quality.high = 0;
+      resetQuality(quality, options);
       applyQuality();
     },
     resize() {
@@ -64,20 +65,7 @@ export function createStage(canvas, options = {}) {
     },
     /** Called once a second with the measured frame rate. */
     watchFrameRate(fps) {
-      if (options.quality && options.quality !== 'auto') return;
-      if (options.cap && options.cap < 60) fps *= 60 / options.cap;
-      quality.low = fps < QUALITY.lowFps ? quality.low + 1 : 0;
-      quality.high = fps > QUALITY.highFps ? quality.high + 1 : 0;
-      if (quality.low >= QUALITY.dropAfter && quality.step < QUALITY.steps.length - 1) {
-        quality.step += 1;
-      } else if (quality.high >= QUALITY.raiseAfter && quality.step > 0) {
-        quality.step -= 1;
-      } else {
-        return;
-      }
-      quality.low = 0;
-      quality.high = 0;
-      applyQuality();
+      if (adjustQuality(quality, options, fps)) applyQuality();
     },
     conditions(event) {
       const storm = event === 'dirt_storm';

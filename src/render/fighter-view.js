@@ -199,7 +199,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
   /** Rears the whole machine up, or tumbles it, while it changes shape. */
   function tumble(shown) {
     const { tip, somersault } = rig.flip;
-    const turn = tip * Math.sin(shown * Math.PI) + somersault * smooth(shown) * Math.PI * 2;
+    const turn = tip * Math.sin(shown * Math.PI) ** 2 + somersault * smooth(shown) * Math.PI * 2;
     if (!turn || shown <= 0 || shown >= 1) return;
     const height = somersault ? 1.5 : 0.5;
     const along = somersault ? 0 : -1.2;
@@ -237,7 +237,9 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     if (gear < 0.004) gear = 0;
     const shown = forced ?? f.prev.p + (f.flip.p - f.prev.p) * alpha;
     if (shown > 0 || f.flip.p > 0) solveRobot(dt);
-    const hop = f.body.grounded ? Math.sin(shown * Math.PI) * rig.flip.hop : 0;
+    // Load the suspension, lift through the centre of the flip, then plant the new stance.
+    const arc = shown > 0 && shown < 1 ? Math.sin(shown * Math.PI) : 0;
+    const hop = f.body.grounded ? arc * arc * (1.28 * arc - 0.28) * rig.flip.hop : 0;
     const jolt = f.hitstop > 0 ? 0.05 : 0;
     outward += ((shown > 0.5 && f.climb.active ? s.outward : 0) - outward) * damp(14, dt);
     point.set(Math.sin(time * 190) * jolt + f.climb.nx * outward, hop,

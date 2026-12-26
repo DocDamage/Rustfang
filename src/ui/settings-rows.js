@@ -13,14 +13,15 @@ const chapters = {
   Controls: { icons: 'Controller icons', deadzone: 'Stick deadzone', curve: 'Response curve',
     carSensitivity: 'Car sensitivity', robotSensitivity: 'Robot sensitivity', stickSwap: 'Swap sticks',
     southpaw: 'Southpaw triggers', invertY: 'Invert look', boostToggle: 'Toggle boost', aimToggle: 'Toggle aim',
-    rumble: 'Rumble' },
+    triggerPress: 'Trigger pressure', holdUltimate: 'Hold Super for Ultimate', rumble: 'Rumble' },
   Video: { quality: 'Quality', resolution: 'Resolution scale', cap: 'Frame cap', outline: 'Ink thickness',
     fov: 'Field of view' },
   Audio: { volume: 'Master', musicVolume: 'Music', album: 'Soundtrack', track: 'Track',
     station: 'Radio', radioVolume: 'Radio level', radioHosts: 'DJ & sponsors',
     effectVolume: 'Effects', voiceVolume: 'Mister Till' },
   Gore: { gore: 'Gore' },
-  Comfort: { shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
+  Comfort: { reducedMotion: 'Reduce motion',
+    shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
     palette: 'Colorblind palette', textScale: 'Text size', holdMash: 'Hold instead of mash' },
   HUD: HUD_PARTS,
 };
@@ -66,6 +67,9 @@ export function settingsPages(input, act, nav, level) {
       },
       note: key === 'station' ? 'Hold the radio key or the taunt button to tune during play. Off restores the score.'
         : key === 'radioHosts' ? 'Station links and fictional ads use a local English voice when available.'
+        : key === 'holdUltimate' ? 'Hold Super for half a second to use an Ultimate. Tap for a Super.'
+        : key === 'triggerPress' ? 'Lower values let a lighter trigger pull activate a button.'
+        : key === 'reducedMotion' ? 'Stops camera shake, speed zoom, boost blur, speed lines and impact flashes.'
         : key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
         : key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',
       adjust(dir) {

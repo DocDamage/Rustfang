@@ -9,7 +9,7 @@ export const RONIN_SUPERS = {
   },
   twin_turbine: {
     name: 'Twin Turbine', wind: 0.23, time: 0.6, seek: 25, part: 7, last: 14, speed: 34, beat: 0.17,
-    radius: 2.55, knock: [2, 3], launch: [22, 31], stop: 0.04, blast: 4, wall: 26, after: 0.35,
+    radius: 2.85, knock: [2, 3], launch: [22, 31], stop: 0.04, blast: 4, wall: 26, after: 0.35,
   },
 };
 

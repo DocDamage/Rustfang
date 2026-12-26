@@ -65,12 +65,24 @@ export function brawl(brain, world, target) {
   // How squarely the target stands between this bot and the water.
   const square = water ? (dx * water.nx + dz * water.nz) / (gap || 1) : 0;
   const ready = target.state !== 'down' && world.time >= target.hurt.safe;
+  // Circle through invulnerability. A shield can be broken after the parry window closes.
+  if (!ready || world.time < target.evade.parryUntil) brain.string = '';
   if (brain.string) {
     push(cmd, yaw, gap > 2.6 ? 1 : 0.3);
     if (world.time >= brain.nextKey) press(brain, world);
     return;
   }
-  if ((world.time < brain.restUntil && !f.gasp.on) || !ready) {
+  const exposed = target.openUntil > world.time || target.attack.phase === 'recovery';
+  const shield = target.shield.until > world.time && target.evade.parryUntil <= world.time;
+  const chance = brain.chance;
+  if (!exposed && !shield) chance.counter = null;
+  else if (chance.counter !== target) {
+    chance.counter = target;
+    chance.answer = world.rng.next() < brain.level.wits ? world.time + brain.level.react * 0.6 : Infinity;
+  }
+  const punish = chance.counter === target && world.time >= chance.answer && gap < 7;
+  const pause = world.time < brain.restUntil && !f.gasp.on && !punish;
+  if (pause || !ready || world.time < target.evade.parryUntil || (shield && !punish && !f.gasp.on)) {
     // Between strings: round the target, never standing still in front of it.
     if (water && square < 0.7) {
       const [gx, gz] = [dx - water.nx * 4, dz - water.nz * 4];
@@ -80,5 +92,12 @@ export function brawl(brain, world, target) {
     return;
   }
   push(cmd, yaw, 1);
-  if (gap < 10 && Math.abs(target.body.y - b.y) < 6) begin(brain, world, square > 0.6);
+  if (gap < 10 && Math.abs(target.body.y - b.y) < 6) {
+    begin(brain, world, square > 0.6);
+    if (punish) {
+      brain.string = shield ? 'H' : 'LH';
+      brain.nextKey = world.time;
+      chance.answer = Infinity;
+    }
+  }
 }
