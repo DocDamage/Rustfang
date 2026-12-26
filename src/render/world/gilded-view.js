@@ -197,7 +197,7 @@ export function gildedDetail(group,plan,detail=true){
   const q=createMeshBuilder(),land=plan.colliders.land;
   for(const t of group.trees){
     if(t.garden!==undefined)palmBed(q,land,t,detail);
-    if(t.lantern)lantern(q,t.lantern,detail);
+    if(t.lantern&&!t.lantern.ruin?.down)lantern(q,t.lantern,detail);
   }
   for(const part of group.parts){
     if(part.tower)court(q,plan,part,detail);

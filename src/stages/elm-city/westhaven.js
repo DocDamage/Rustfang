@@ -30,13 +30,24 @@ export function whTile(wh,x,z){
   return wh.tiles.get(key(c,r));
 }
 // Blend each new block into the neighbouring source at a shared edge with a 2 m half-cell transition.
-export function whHeight(wh,x,z,legacy){
-  const t=whTile(wh,x,z);if(!t)return;
+export function whHeight(wh,x,z,legacy,legacyCovered=()=>true){
+  let t=whTile(wh,x,z);
+  // An exact outer tile vertex belongs to the last surveyed tile, not an unrelated clamped grid.
+  if(!t&&wh){
+    const onX=Math.abs((x+3400)/800-Math.round((x+3400)/800))<1e-7;
+    const row=z>=2700?(z-2700)/800:(z+2700)/800;
+    const onZ=Math.abs(row-Math.round(row))<1e-7;
+    if(onX||onZ)for(const [u,v] of [[-.001,0],[0,-.001],[-.001,-.001],[.001,.001]]){
+      t=whTile(wh,x+u,z+v);if(t)break;
+    }
+  }
+  if(!t)return;
   const p=t.part,[a,b,c,d]=p.rect;
   let h=p.base(x,z);
   for(const [dist,X,Z] of [[x-a,a-.001,z],[c-x,c+.001,z],[z-b,x,b-.001],[d-z,x,d+.001]]){
     if(dist>=2)continue;
     const other=whTile(wh,X,Z)?.part;
+    if(!other&&!legacyCovered(X,Z))continue;
     const f=(2-Math.max(0,dist))*(other?.base? .25 : .5);
     h=h*(1-f)+f*(other?other.base(X,Z):legacy(X,Z));
   }

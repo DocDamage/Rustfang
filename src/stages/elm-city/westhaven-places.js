@@ -1,3 +1,4 @@
+import {addBlock} from '../../physics/colliders.js';
 // Public POIs from mapped data. Match names to measured exterior footprints; never add entrances.
 import { openGround } from '../world/plan.js';
 import { whTile,inMilford } from './westhaven.js';
@@ -93,7 +94,7 @@ export function mapWestHavenPlaces(plan){
       const list=names.slice(Math.floor(i*names.length/slots),Math.floor((i+1)*names.length/slots));
       const t=(i+.5)/slots,px=a+dx*t+nx*.13,pz=b+dz*t+nz*.13;
       const width=Math.max(.75,Math.min(l/slots-.26,Math.max(2.8,...list.map(n=>n.length*.17))));
-      out.push({x:px,z:pz,y,yaw:Math.atan2(nx,nz),width,height:Math.min(h*1.8,h*Math.max(1,list.length*.6)),names:list,kind});
+      out.push({x:px,z:pz,y,yaw:Math.atan2(nx,nz),width,height:Math.min(h*1.8,h*Math.max(1,list.length*.6)),names:list,kind,host:s});
     }
     if(!s.arch.name)s.arch.name=names[0];s.whPlaces=items;
     if(!s.hospital&&!s.venue&&!s.unhRooms&&s.arch.family!=='industrial'){
@@ -103,4 +104,9 @@ export function mapWestHavenPlaces(plan){
     }
   }
   plan.whPlaces=records;plan.whSigns=out;
+  plan.destructibleFixtures??=[];
+  for(const sign of out.filter(s=>s.outdoor)){
+    const shape=addBlock(plan.colliders,{x:sign.x,z:sign.z,y0:sign.y-1.8,y1:sign.y+sign.height*.5,hx:sign.width*.5,hz:.12,yaw:sign.yaw});
+    plan.destructibleFixtures.push({object:sign,shapes:[shape]});
+  }
 }

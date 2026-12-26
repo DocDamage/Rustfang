@@ -102,7 +102,15 @@ function atTile(x,z){
   const v=z>2700?Math.min(last,7+Math.floor((z-2700)/800)):Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
   return u+','+v;
 }
-function sourceHeight(x,z){return whHeight(data.wh,x,z,legacyHeight)??legacyHeight(x,z);}
+function legacyCovered(x,z){
+  const col=x>=3400?9+Math.floor((x-3400)/800):Math.floor((x+3400)/800);
+  const row=z>=2700?7+Math.floor((z-2700)/800):Math.floor((z+2700)/800);
+  const t=data.covers.get(col+','+row)?.meta;
+  if(!t)return false;
+  const X=-3400+t.x*800-(t.x>=9?400:0),Z=-2700+t.z*800-(t.z>=7?200:0);
+  return x>=X&&z>=Z&&x<=X+t.width&&z<=Z+t.height;
+}
+function sourceHeight(x,z){return whHeight(data.wh,x,z,legacyHeight,legacyCovered)??legacyHeight(x,z);}
 function legacyHeight(x,z){
   if(data.north&&z< -2700&&x>=-2600&&x<=600){
     const t=Math.min(1,(-2700-z)/2);return data.north.base(x,z)*t+sourceHeight(x,-2700)*(1-t);
@@ -175,6 +183,10 @@ export function elmWorld(entry){
     minZ:data.north?-3500:-2700,maxZ:data.wh?8300:data.point?7500:data.east?6700:data.south?5100:2700};
   const p=createWorldPlan('Elm City Armageddon','elm-city','elm',limits,land);
   p.geo=data;
+  p.destructibleFixtures=[];
+  const fixture=(build,get)=>{const before=new Set(p.colliders.list);build(p);const o=get(p);if(o){
+    const shapes=p.colliders.list.filter(s=>!before.has(s));if(shapes.length)p.destructibleFixtures.push({object:o,shapes});
+  }};
   for(const {tile} of data.tiles)for(const b of tile.buildings){
     if(b[0]===BEINECKE_ID)addPublicHall(p,b);
     else if(b[0]===UNITED_ID)addUnitedChurch(p,b);
@@ -195,9 +207,9 @@ export function elmWorld(entry){
     mapAllingtown(p);
     mapFuel(p);
     if(data.campus){
-      mapUnhEntry(p);
+      fixture(mapUnhEntry,p=>p.unhEntry);
       mapUnhCore(p);
-      mapUnhSports(p);
+      fixture(mapUnhSports,p=>p.unhSports);
     }
     mapCorridors(p);
   }
@@ -210,11 +222,11 @@ export function elmWorld(entry){
   addChurchCrowns(p);
   bridgeStructures(p);
   elmStreets(p);
-  mapGreen(p);
-  mapRiverPark(p);
-  mapChapelPark(p);
+  fixture(mapGreen,p=>p.green);
+  fixture(mapRiverPark,p=>p.riverPark);
+  fixture(mapChapelPark,p=>p.chapelPark);
   mapEdgewood(p);
-  if(p.edgewood)mapSundial(p);
+  if(p.edgewood)fixture(mapSundial,p=>p.sundial);
   mapFairHaven(p);
   if(data.point)mapCoast(p);
   mapWestHavenShore(p);
@@ -244,10 +256,10 @@ export function elmWorld(entry){
     if(p.green&&Math.hypot(x-p.green.x,z-p.green.z)<5.5)continue;
     const y=sourceHeight(x,z);
     if(y<.1||bridgeAt(data.bridges,x,z))continue;
-    p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf'});
-    addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
+    const shape=addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
+    p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf',shape});
   }
-  if(data.south)mapFlea(p);
+  if(data.south)fixture(mapFlea,p=>p.flea);
   const names=['New Haven Green','Cross Campus','Old Campus','Whalley Avenue','Dixwell Avenue',
     'Grand Avenue','Grand Avenue Bridge','Tomlinson Bridge','New Haven Union Station','Wooster Square'];
   for(const name of names){

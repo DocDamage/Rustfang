@@ -87,5 +87,6 @@ export function mapFuel(plan){
   const map=new Map(plan.structures.filter(s=>wanted.has(s.id)).map(s=>[s.id,s]));
   plan.fuel=[];
   for(const site of sites)if(map.has(site.id))
-    plan.fuel.push(install(plan,site,map.get(site.id),map.get(site.shop[6])));
+    {const before=new Set(plan.colliders.list);const out=install(plan,site,map.get(site.id),map.get(site.shop[6]));
+    out.collision=plan.colliders.list.filter(s=>!before.has(s));plan.fuel.push(out);}
 }

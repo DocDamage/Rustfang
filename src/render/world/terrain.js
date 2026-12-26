@@ -33,6 +33,23 @@ function tileTexture(info){
   map.colorSpace=SRGBColorSpace;map.magFilter=LinearFilter;map.minFilter=LinearFilter;map.needsUpdate=true;
   return map;
 }
+function semanticBlend(material,map){
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.userData.semanticMap=map;
+  material.addEventListener('dispose',()=>map.dispose());
+  material.customProgramCacheKey=()=>'surface-finish-'+key;
+  material.onBeforeCompile=(shader,renderer)=>{
+    before.call(material,shader,renderer);
+    shader.uniforms.semanticMap={value:map};
+    shader.fragmentShader='uniform sampler2D semanticMap;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec3 groundTone=texture2D(semanticMap,vMapUv).rgb;
+      vec2 surfacePoint=(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz).xz;
+      float detailGrain=texture2D(inkNoise,surfacePoint*.24).r;
+      float nearSurface=1.-smoothstep(35.,215.,length(vViewPosition));
+      diffuseColor.rgb=mix(diffuseColor.rgb,groundTone*(.86+.22*detailGrain),.32+.37*nearSurface);
+    `);
+  };
+}
 export function terrainTile(plan,area,step=4){
   const {x,z,w,l}=area,land=plan.colliders.land,geo=new BufferGeometry();
   const cols=Math.ceil(w/step)+1,rows=Math.ceil(l/step)+1,vertices=[],colors=[],uv=[],indices=[],waterMask=[];
@@ -61,6 +78,7 @@ export function terrainTile(plan,area,step=4){
     geo.setAttribute('wet',new Float32BufferAttribute(waterMask,1));
     paintSurface(material,area,plan);
   }
+  if(info&&area.photo)semanticBlend(material,map);
   if(info)corridorFinish(material,area,plan.corridors,plan.university);
   if(plan.university)entryLines(material,area);
   if(info)greenFinish(material,area,plan.green);

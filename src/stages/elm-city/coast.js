@@ -22,10 +22,10 @@ export function addOuterDistricts(plan){
 const stone=0x938c78,cap=0xb2a18a,wood=0x766253,iron=0x4e5556;
 export function mapCoast(plan){
   const set=plan.colliders,land=set.land,items=[];
-  const cluster=(kind,x,z,y=land.heightAt(x,z))=>{const a={kind,x,z,y,boxes:[]};items.push(a);return a;};
+  const cluster=(kind,x,z,y=land.heightAt(x,z))=>{const a={kind,x,z,y,boxes:[],collision:[]};items.push(a);return a;};
   const box=(a,x,z,hx,hz,y0,y1,color,yaw=0,collision=true)=>{
     const b={x,z,hx,hz,y0,y1,yaw,color};a.boxes.push(b);
-    if(collision)addBlock(set,b);
+    if(collision)a.collision.push(addBlock(set,b));
   };
   const segment=(a,A,B,width,y0,y1,col,collision=true)=>{
     const dx=B[0]-A[0],dz=B[1]-A[1];
@@ -33,13 +33,13 @@ export function mapCoast(plan){
   };
   const lighthouse=cluster('lighthouse',911.16,6628.31);
   const ring=Array.from({length:8},(_,i)=>[lighthouse.x+3.5*Math.cos(i*Math.PI/4),lighthouse.z+3.5*Math.sin(i*Math.PI/4)]);
-  addPrism(set,[[...ring,ring[0]]],lighthouse.y-.3,lighthouse.y+21.34);
+  lighthouse.collision.push(addPrism(set,[[...ring,ring[0]]],lighthouse.y-.3,lighthouse.y+21.34));
   // Retain the measured pavilion footprint, but replace the solid extrusion with a public hall.
   const pavilion=plan.structures.find(s=>s.id===1151483);
   if(pavilion){
     const a=cluster('pavilion',971.2,6677.1,Math.max(pavilion.base,land.heightAt(971.2,6677.1))+.12);
     a.yaw=-.058;a.w=28.3;a.d=47.5;
-    pavilion.coastalPavilion=true;
+    pavilion.coastalPavilion=true;pavilion.coastOwner=a;a.collision.push(...pavilion.shapes);
     for(const s of pavilion.shapes){s.minY=a.y+5.4;s.maxY=Math.max(s.minY+.2,pavilion.roof);delete s.roofProfile;}
     const at=(u,v)=>[a.x+u*Math.cos(a.yaw)+v*Math.sin(a.yaw),a.z+v*Math.cos(a.yaw)-u*Math.sin(a.yaw)];
     const pbox=(u,v,w,d,b,h,col,hit=true)=>{
@@ -88,7 +88,7 @@ export function mapCoast(plan){
   const approach=[1009,4385.7],dx=A[0]-approach[0],dz=A[1]-approach[1];
   const ramp={x:(A[0]+approach[0])/2,z:(A[1]+approach[1])/2,hx:2.4,hz:Math.hypot(dx,dz)/2,
     y0:land.heightAt(...approach)-.08,y1:2.65,color:0xa5a294,yaw:Math.atan2(dx,dz),wedge:true};
-  pier.boxes.push(ramp);addBlock(set,ramp);
+  pier.boxes.push(ramp);pier.collision.push(addBlock(set,ramp));
   // Seawall promenade follows the traced Morris Cove shore. It does not obstruct Townsend Avenue.
   const coast=[[1402,4818],[1430,4850],[1484,4904],[1525,4958],[1571,5019],
     [1618,5086],[1651,5142],[1687,5200]];

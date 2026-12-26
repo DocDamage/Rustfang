@@ -1,3 +1,4 @@
+import {createWorldRuin} from './world-ruin.js';
 // Everything about the city that breaks for good: small buildings, and the towers that fall.
 import { ROOMS } from '../config/rooms.js';
 import { KNOCKS, SMALL } from '../config/ruin.js';
@@ -14,6 +15,7 @@ const REACH = 3.4; // metres a fist gets
 const EDGE = 0.5; // counts points on the very edge of a small building as part of it
 
 export function createRuin(world) {
+  if (world.place.kind === 'world') return createWorldRuin(world);
   if (world.place.kind !== 'city') return null;
   const sections = createSections(world);
   const standsOn = (x, z) => {

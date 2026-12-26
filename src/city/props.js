@@ -198,6 +198,15 @@ export function createProps(world) {
       become(item, 'gone');
       item.y = item.py = -50;
     },
+    hurt(x,y,z,radius,power){
+      if(power<=0)return;
+      for(const item of items){
+        if(!['home','lying','loose'].includes(item.state)||Math.hypot(item.x-x,item.z-z)>radius+item.spec.size
+          ||Math.abs(item.y-y)>radius+2)continue;
+        item.integrity=(item.integrity??Math.max(5,item.spec.size*14))-power;
+        if(item.integrity<=0){this.smash(item);gone(item);}
+      }
+    },
     /** A car has run into something solid. Fast enough, it goes flying, and hurts whoever it meets. */
     ram(f, wall, vx, vz) {
       const item = wall.shape?.prop;

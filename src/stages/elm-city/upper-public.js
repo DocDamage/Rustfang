@@ -4,6 +4,7 @@ import { addBlock,covers } from '../../physics/colliders.js';
 
 function upper(plan,room,opts){
   const {colliders:set}=plan,{point,y,yaw}=room;
+  const before=set.list.length;
   const item={kind:'upper',id:opts.id,x:room.x,z:room.z,y,room,boxes:[],lifts:[]};
   const box=(u,v,w,d,b,h,color,hit=true)=>{
     const [x,,z]=point(u,0,v),spec={x,z,hx:w/2,hz:d/2,y0:y+b,y1:y+h,yaw,color};
@@ -50,6 +51,7 @@ function upper(plan,room,opts){
   for(const u of [-1,1])for(const v of [-1,1]){
     box(lu+u*(lw*.5+.15),lv+v*(ld*.5-.1),.17,.17,0,opts.floors.at(-1)+1.3,0x879699);
   }
+  item.collision=set.list.slice(before);
   item.lifts.push(lift);
   plan.upperPublic.push(item);
 }
@@ -63,7 +65,7 @@ export function mapUpperPublic(plan){
 
 // 60 Hz, collision-bearing car with automatic service, a gated landing at every stop and passenger carry.
 export function tickPublicLifts(world,dt){
-  for(const site of world.place.upperPublic??[])for(const l of site.lifts){
+  for(const site of world.place.upperPublic??[])if(!site.ruin?.down)for(const l of site.lifts){
     let next=l.height;
     if(l.dwell>0){
       l.dwell=Math.max(0,l.dwell-dt);

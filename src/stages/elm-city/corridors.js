@@ -134,8 +134,9 @@ export function mapCorridors(plan){
         const u=x+side*(dx*(along+n)-dz*offset),v=z+side*(dz*(along+n)+dx*offset);
         if(inRoad(u,v)||!openGround(plan,u,v,.37))continue;
         const y=colliders.land.heightAt(u,v);
-        poles.push({x:u,z:v,y,side});
-        addBlock(colliders,{x:u,z:v,hx:.13,hz:.13,y0:y-.27,y1:y+(signal?7.12:3.37)});
+        const pole={x:u,z:v,y,side};poles.push(pole);
+        const shape=addBlock(colliders,{x:u,z:v,hx:.13,hz:.13,y0:y-.27,y1:y+(signal?7.12:3.37)});
+        (plan.destructibleFixtures??=[]).push({object:pole,shapes:[shape]});
         break;
       }
       if(!signal&&poles.length)break;
@@ -157,13 +158,14 @@ function interstateSigns(plan){
     [-1694.23,2643.3,Math.PI+.276,1,'SOUTH','New York'],
     [-1645.36,2720.3,Math.PI+.20,-1,'NORTH','New London'],
   ]){
+    const before=plan.colliders.list.length;
     const y=land.heightAt(a,b),site={x:a,z:b,yaw,y,title,subtitle,turn,route:true};
     for(const side of [-1,1]){
       const x=a+side*1.82*Math.cos(yaw),z=b-side*1.82*Math.sin(yaw);
       addBlock(plan.colliders,{x,z,hx:.08,hz:.08,y0:y-1.2,y1:y+4.6,yaw});
     }
     addBlock(plan.colliders,{x:a,z:b,hx:2.46,hz:.096,y0:y+2.17,y1:y+4.63,yaw});
-    items.push(site);
+    items.push(site);(plan.destructibleFixtures??=[]).push({object:site,shapes:plan.colliders.list.slice(before)});
   }
   plan.guides=[...items,...(plan.university?.markers??[])];
 }

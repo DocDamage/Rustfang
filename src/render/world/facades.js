@@ -1,4 +1,5 @@
 // Purpose-built stylistic facade grammars, referencing the actual tagged building use.
+import { Color } from 'three';
 import { TILE } from '../arena/arena-atlas.js';
 const STYLES={
   retail:[0xb19a7f,0xcecbbb,0x37515b,0x585d60,4.6,4.8],
@@ -20,7 +21,10 @@ export const styleOf=s=>STYLES[s.arch?.family]??STYLES.urban;
 export function facade(q,a,b,lo,hi,s,detail,normal=1){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
   if(length<.1||hi<=lo)return;
-  const [wall,trim,glass,roof,story,bay]=styleOf(s),family=s.arch?.family??'urban';
+  const [baseWall,trim,glass,roof,story,bay]=styleOf(s),family=s.arch?.family??'urban';
+  const variant=(Math.imul(Number(s.id)||0,2654435761)>>>0)%9;
+  const houses=[0xb2a99b,0xa57861,0xaaa994,0x9fa8a7,0xc5b69d,0x8f7060,0xb4b8ad,0xd5c9ad,0x9ba7a4];
+  const wall=family==='house'?houses[variant]:new Color(baseWall).multiplyScalar(.89+variant*.026).getHex();
   const nx=dz/length*normal,nz=-dx/length*normal;
   const at=(u,y,d=0)=>[a[0]+dx*u,y,a[1]+dz*u].map((v,i)=>v+(i===0?nx*d:i===2?nz*d:0));
   const panel=(u,v,y0,y1,c,d=0,uv=TILE.plain)=>q.quad(
@@ -54,12 +58,19 @@ export function facade(q,a,b,lo,hi,s,detail,normal=1){
     const low=lo+(hi-lo)*j/floors,high=lo+(hi-lo)*(j+1)/floors;
     for(let i=0;i<bays;i++){
       const u=i/bays,v=(i+1)/bays,w=v-u;
-      panel(u,v,low,high,wall);
+      panel(u,v,low,high,wall,0,family==='house'||family==='industrial'?TILE.panel:TILE.plain);
       if(length*w<1.35||high-low<1.7)continue;
       if(family==='marble'){
         panel(u+w*.075,v-w*.075,low+.14,high-.14,trim,.06);
         panel(u+w*.13,v-w*.13,low+.28,high-.28,0xd9bd84,.08);
         panel(u+w*.19,v-w*.19,low+.4,high-.4,0xe4cc9a,.09,TILE.panel);continue;
+      }
+      if(family==='retail'&&j===0){
+        panel(u+w*.04,v-w*.04,low+.28,high-.65,trim,.045);
+        panel(u+w*.075,v-w*.075,low+.48,high-.88,glass,.075);
+        for(const t of [.36,.64])panel(u+w*(t-.017),u+w*(t+.017),low+.48,high-.88,0xa9ada5,.1);
+        panel(u+w*.04,v-w*.04,high-.56,high-.17,0x4b5c5a,.15);
+        panel(u+w*.03,v-w*.03,low+.06,low+.34,roof,.08,TILE.panel);continue;
       }
       const pane=[glass,glass,0x454e5c,0x52616b,0x3e5362][(j*39+i*19+s.id)%5]??glass;
       const sill=low+(j===0?.5:.7),lintel=high-.38;
