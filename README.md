@@ -6,6 +6,18 @@ In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
+## New Haven cinematic flyover
+
+[![Watch the Rustfang New Haven cinematic flyover](docs/world-tour/new-haven-trailer-poster.jpg)](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4)
+
+[Watch or download the trailer (MP4, 59.5 seconds)](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4) · [World Tour gallery](docs/world-tour/README.md)
+
+25 directed camera shots through the actual Elm City map, from Lighthouse Point and the New Haven waterfront
+through downtown, Yale, Hillhouse, Newhallville, Whalley Avenue, UNH, West Haven Beach, Savin Rock, the West Shore
+hills and the Milford boundary. Rendered in 720p, with a 2.39:1 film frame and 24 fps playback; the repository contains a web-optimized encode.
+Music: track 01 from the supplied Midnight Velocity pack (embedded title "Midnight Overpass", artist sakte).
+See [music credits](docs/MUSIC.md) and the [World Tour visual and destruction notes](docs/World-Tour-Visual-and-Destruction.md).
+
 ## The fighters
 
 The first six rigs are shown below in both forms. The second rack in the booth holds Tombhaul, Skidrift,
