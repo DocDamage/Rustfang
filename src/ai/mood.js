@@ -1,4 +1,6 @@
 // Whether a bot is after somebody or has had enough for a moment, whom it likes least, and what it remembers.
+import { exchange } from './rivalry-lines.js';
+import { BOTS } from '../config/bots.js';
 import { MOOD, NATURES } from '../config/bots-roster.js';
 import { patience } from './repairs.js';
 import { waterNear } from './shore.js';
@@ -37,6 +39,15 @@ function remember(brain, world) {
   mood.prey = null;
 }
 
+/** A slight preference is enough to break ties. Safety and the search for repairs come first. */
+export function rivalryBias({ f, mood, errand }, t, world) {
+  if (!exchange(f.def.id, t.def.id) || mood.resting || errand || f.gasp.on || f.swims) return 0;
+  if (f.armor < f.def.armor * BOTS.hurt || t.swims || t.gasp.on || f.state !== 'ok') return 0;
+  const shore = world.sinking;
+  if (shore && [f, t].some(({ body: b }) => !shore.isSafe(b.x, b.z) || shore.soon(b.x, b.z))) return 0;
+  return 7;
+}
+
 /** Somebody this bot would rather go after seems this many metres closer. */
 export function taste(brain, t, world) {
   const { f, mood } = brain;
@@ -45,7 +56,7 @@ export function taste(brain, t, world) {
   if (t === f.credit.by) near += nature.last;
   if (nature.busy && (t.combo.hits > 0 || world.time - t.hurtAt < 2) && t.credit.by !== f) near += nature.busy;
   if (nature.spare === 'shore' && waterNear(world, t.body.x, t.body.z, nature.shove)) near += 30;
-  return near;
+  return near + rivalryBias(brain, t, world);
 }
 
 const between = ([a, b], rng) => rng.range(a, b);

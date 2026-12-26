@@ -69,12 +69,47 @@ function celebrate(out, t, BASE) {
   out[AT.hipRot + 1] += Math.sin(t * 0.9) * 0.25;
 }
 
+// A glance at the rival's wheels, a fighter measuring reach, two crane cables winding tight.
+function challenge(out, s, f, base) {
+  const { at, cue } = f.marks.rival;
+  const t = s.now - at;
+  if (t < 0 || t > 1 || f.sign.on || f.grab.item || f.hold.target) return false;
+  copyPose(own, base.GUARD);
+  const wave = Math.sin(t * Math.PI);
+  if (cue === 'redline') {
+    own[AT.chest] += 0.31;
+    own[AT.handR + 1] += 0.45 * Math.sin(t * 16);
+    own[AT.head + 1] -= 0.48;
+  } else if (cue === 'measure') {
+    own[AT.handL + 2] += wave * 0.84;
+    own[AT.head] -= 0.15;
+  } else if (cue === 'breach') {
+    own[AT.handR + 1] += 0.97;
+    own[AT.chest] += 0.34 * Math.sin(t * 10);
+  } else if (cue === 'altitude') {
+    own[AT.head] -= wave * 0.56;
+    own[AT.handR] -= 0.76;
+    own[AT.handL] += 0.76;
+  } else if (cue === 'revs') {
+    own[AT.head] += 0.36;
+    own[AT.handL + 2] += 0.31 * Math.sin(t * 20);
+    own[AT.handR + 2] -= 0.31 * Math.sin(t * 20);
+  } else if (cue === 'hoist') {
+    own[AT.handL + 1] += wave * 1.24;
+    own[AT.handR + 1] += wave * 1.24;
+    own[AT.hip + 1] -= 0.22;
+  }
+  lay(out, swell(t, 1, 0.16, 0.33), s.speed);
+  return true;
+}
+
 /** Returns how fast to blend, or 0 when there is nothing to show. */
 export function gesturePose(out, s, f, { base: BASE }) {
   if (s.champion > 0) {
     celebrate(out, s.champion, BASE);
     return 14;
   }
+  if (f.marks.rival && challenge(out, s, f, BASE)) return 30;
   const { roar: roars, taunt: taunts, shake } = GESTURES;
   if (s.sinceHorn < roars) {
     roar(s.sinceHorn, s.now, BASE);
