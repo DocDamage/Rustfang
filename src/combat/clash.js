@@ -1,5 +1,6 @@
 // Two heavy blows that meet lock both fighters together. A signal comes, and whoever answers it better with a heavy
 // press wins. Boosted cars that meet head-on rear up into robots and do the same.
+import { allied, formLock } from '../modes/state.js';
 import { CLASH } from '../config/clash.js';
 import { ACT, wasPressed } from '../core/input/actions.js';
 import { BOT, CAR, shapeBody } from '../core/fighter.js';
@@ -40,6 +41,7 @@ export function blowsMeet(a, t, spec, world) {
 
 /** Two boosted cars, nose to nose. */
 export function carsMeet(a, t, world) {
+  if (allied(a, t, world) || formLock(world, a) || formLock(world, t)) return false;
   if (!a.clash || !t.clash || t.form !== CAR || !a.car.boosting || !t.car.boosting) return false;
   if (!able(a) || !able(t) || !rested(a, t, world.time)) return false;
   return Math.sin(a.yaw) * Math.sin(t.yaw) + Math.cos(a.yaw) * Math.cos(t.yaw) < CLASH.headOn;

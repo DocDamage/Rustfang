@@ -1,4 +1,6 @@
 // The match simulation. It never touches rendering, UI or audio; those listen to its events.
+import { filterCommand, watchObjectives } from '../modes/objectives.js';
+import { forceForm, formLock } from '../modes/state.js';
 import { ARENA } from '../config/arena.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { SIM } from '../config/sim.js';
@@ -57,6 +59,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
   };
   watchStyle(world);
   watchBout(world);
+  watchObjectives(world);
   watchGasp(world);
   watchRage(world);
   watchKnocks(world);
@@ -123,10 +126,14 @@ export function stepWorld(world, commands) {
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);
   for (let i = 0; i < world.fighters.length; i++) {
-    stepFighter(world.fighters[i], held ? holdBack(commands[i]) : commands[i], dt, world);
+    const f = world.fighters[i];
+    const lock = formLock(world, f);
+    if (lock) forceForm(f, lock);
+    stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, commands[i]), dt, world);
+    if (lock) forceForm(f, lock);
     if (world.zones.length) tickZones(world.fighters[i], world);
     tickBleed(world.fighters[i], dt);
-    tickMending(world.fighters[i], dt, world);
+    if (world.bout?.mode?.rules.repair !== false) tickMending(f, dt, world);
   }
   for (const d of world.dummies) stepDummy(d, dt, world);
   tickTyres(dt, world);
@@ -137,11 +144,11 @@ export function stepWorld(world, commands) {
   tickSalvage(world);
   world.ruin?.tick(dt);
   world.ferris?.tick(dt);
-  world.sinking?.tick(dt);
+  if (world.bout?.mode?.rules.hazards !== false) world.sinking?.tick(dt);
   world.crowd?.tick(dt);
   tickWater(world, dt);
   tickFuel(dt, world);
-  tickPickups(dt, world);
+  if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);
   separate(world);
 }
 

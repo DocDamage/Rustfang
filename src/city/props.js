@@ -29,7 +29,8 @@ export function createProps(world) {
   const { place, colliders, events } = world;
   place.props ??= placeProps(place);
   const rng = createRng(CLUTTER.seed + 1);
-  const items = place.props.map((home, i) => createItem(home.kind, home, i));
+  const homes = world.bout?.setup?.traffic === false ? place.props.filter(p => p.kind !== 'bus') : place.props;
+  const items = homes.map((home, i) => createItem(home.kind, home, i));
   const awake = new Set();
 
   function become(item, state) {
@@ -185,6 +186,7 @@ export function createProps(world) {
     },
     /** Breaks something up for good. */
     smash(item) {
+      if (world.bout?.mode?.rules.destructible === false) return;
       if (item.state === 'gone') return;
       const { x, y, z } = item;
       events.emit('propBreak', { item, x, y, z, large: item.spec.size >= HEAVY });

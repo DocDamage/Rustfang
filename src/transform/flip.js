@@ -1,4 +1,5 @@
 // Transforming: instant, free, and possible from the ground, the air or a wall.
+import { formLock } from '../modes/state.js';
 import { CLIMB } from '../config/climb.js';
 import { FLIP } from '../config/flip.js';
 import { cancelAttack, finishEarly } from '../combat/attack.js';
@@ -108,6 +109,7 @@ function toCar(f, cmd, world) {
 
 export function tickFlip(f, cmd, dt, world) {
   f.flip.age += dt;
+  if (formLock(world, f)) return;
   const skipping = f.form === CAR && world.time < f.skipUntil && wasPressed(cmd, ACT.light | ACT.gun);
   if (skipping || wasPressed(cmd, ACT.transform)) {
     f.flip.lastPress = world.time;

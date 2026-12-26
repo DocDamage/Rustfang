@@ -9,6 +9,7 @@ import { createGarage } from './garage.js';
 import { createLoop } from './loop.js';
 import { createMatch } from './match.js';
 import { createMenuActions } from './menu-actions.js';
+import { placeIn } from './bout.js';
 import { createRounds } from './rounds.js';
 import { recall, remember } from './storage.js';
 import { createWorkshop } from './workshop.js';
@@ -34,10 +35,11 @@ export function createGame(canvas, uiRoot) {
   match.world.calm = true;
   const arenas = createArenas(match);
   const shop = createWorkshop(game, canvas, uiRoot, arenas, { test, menu: () => pause('') });
-  const rounds = createRounds(match, arenas);
+  const rounds = createRounds(match, arenas, locker);
   const garage = createGarage(game, canvas, uiRoot, locker, { test: tryOut, leave: toTitle, fight: () => begin('fight'),
     pick: (id) => { rounds.fighter = id; } });
   const act = createMenuActions(game, match, arenas, shop, rounds, { resume, build, test, begin, garage, workOn });
+  act.modeMenu = () => { game.from = 'title'; setPhase('paused'); ui.pause.show('', 'modes'); };
   const photo = createPhotoMode(stage, input, canvas, uiRoot);
   act.photo = () => {
     if (game.phase !== 'paused' || game.from !== 'playing') return;
@@ -65,7 +67,6 @@ export function createGame(canvas, uiRoot) {
     if (input.device === 'keys') input.keys.lock();
   }
 
-  /** Starts a match or practice as chosen in the menus. Matches wait until every machine has been put together. */
   async function begin(mode) {
     rounds.mode = mode;
     rounds.waiting = mode === 'fight' && !rounds.prepare(0);
@@ -79,6 +80,7 @@ export function createGame(canvas, uiRoot) {
 
   function resume() {
     if (game.phase === 'results') return;
+    if (game.from === 'title') { ui.pause.hide(); setPhase('title'); return; }
     if (game.from === 'playing') {
       if (rounds.stale) begin('fight');
       else play();
@@ -134,8 +136,8 @@ export function createGame(canvas, uiRoot) {
     play();
   }
 
-  /** The match is over: the camera circles the winner behind the standings. */
   function finish(bout) {
+    rounds.lastCareer = rounds.complete(placeIn(bout, match.player, match.world.fighters.length));
     match.watch.honour(bout.winner);
     game.from = 'playing';
     setPhase('results');
@@ -154,7 +156,6 @@ export function createGame(canvas, uiRoot) {
     ui.pause.show(message);
   }
 
-  /** The picked fighter shows off by itself until somebody starts the game. */
   function atTitle() {
     const { left, right, up, down, held } = input.menu;
     if (rounds.waiting) {
@@ -167,6 +168,7 @@ export function createGame(canvas, uiRoot) {
       workOn();
       return;
     }
+    if (input.keys.fresh.has('KeyM') || input.menu.button === PAD.X) { act.modeMenu(); return; }
     if (left || right) {
       act.nextFighter(left ? -1 : 1);
     } else if (up || down) {

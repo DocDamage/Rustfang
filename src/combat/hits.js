@@ -1,4 +1,5 @@
 // Finding what a blow touches and delivering it.
+import { allied } from '../modes/state.js';
 import { PARRY, SHIELD } from '../config/evade.js';
 import { FLIP } from '../config/flip.js';
 import { PLAIN } from '../build/tune.js';
@@ -44,6 +45,7 @@ function partsBite(f, t, hit, world) {
  * 'clash', and neither lands.
  */
 export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
+  if (allied(attacker, target, world)) return 'missed';
   if (blowsMeet(attacker, target, spec, world)) {
     startClash(attacker, target, world);
     return 'clash';

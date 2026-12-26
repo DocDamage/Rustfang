@@ -1,13 +1,21 @@
 // What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
+import { MODES, CUSTOM, modeById, rulesFor } from '../modes/catalog.js';
+import { createCareer } from '../modes/career.js';
 import { LEVELS } from '../config/bout.js';
 import { recall, remember } from './storage.js';
 
 const KEY = 'rustfang.round.v1';
 const READY_BUDGET = 28; // milliseconds a frame spent finishing the other machines while the player waits
 
-export function createRounds(match, arenas) {
+export function createRounds(match, arenas, locker) {
   const saved = recall(KEY) ?? {};
+  const custom = { ...CUSTOM, ...(recall('rustfang.custom.v1') ?? {}), id: 'custom', name: 'Custom Match' };
   const rounds = {
+    selected: [...MODES.map(m => m.id), 'custom'].includes(saved.selected) ? saved.selected : 'classic',
+    custom, career: createCareer(locker),
+    get preset() { return rounds.selected === 'custom' ? custom : modeById(rounds.selected); },
+    select(id) { rounds.selected = id; rounds.mode = 'fight'; },
+    changeCustom(name, value) { custom[name] = value; remember('rustfang.custom.v1', custom); },
     mode: saved.mode === 'practice' ? 'practice' : 'fight',
     level: Number.isInteger(saved.level) && LEVELS[saved.level] ? saved.level : 1,
     arena: arenas.current,
@@ -21,14 +29,16 @@ export function createRounds(match, arenas) {
     get stale() {
       const { bout } = match.world;
       return Boolean(bout) && (bout.level !== rounds.level || rounds.arena !== arenas.current
-        || rounds.fighter !== match.player.def.id);
+        || (bout.mode?.rules.id !== 'tag' && rounds.fighter !== match.player.def.id));
     },
     /** Steps through the three difficulties and practice, for the title. */
     nextMode(direction) {
-      const at = rounds.mode === 'practice' ? LEVELS.length : rounds.level;
-      const next = (at + direction + LEVELS.length + 1) % (LEVELS.length + 1);
-      rounds.mode = next === LEVELS.length ? 'practice' : 'fight';
-      if (next < LEVELS.length) rounds.level = next;
+      const ids = [...MODES.map(m => m.id), 'custom', 'practice'];
+      const at = ids.indexOf(rounds.mode === 'practice' ? 'practice' : rounds.selected);
+      const next = ids[(at + direction + ids.length) % ids.length];
+      if (next === 'practice') rounds.mode = 'practice';
+      else rounds.select(next);
+      rounds.career.active = null;
       keep();
     },
     nextLevel(direction) {
@@ -43,10 +53,19 @@ export function createRounds(match, arenas) {
     /** Starts a new match with everything as chosen. */
     async fight() {
       rounds.mode = 'fight';
+      rounds.careerEvent = rounds.career.current === rounds.selected ? rounds.selected : null;
       keep();
       await match.choose(rounds.fighter);
       arenas.current = rounds.arena;
-      await match.fight(arenas.plan(rounds.arena), rounds.level);
+      const rules = rounds.selected === 'classic' ? null : rulesFor(rounds.selected,
+        rounds.selected === 'custom' ? custom : {});
+      await match.fight(arenas.plan(rounds.arena), rounds.level, rules);
+    },
+    complete(place) {
+      const result = rounds.careerEvent && rounds.careerEvent === rounds.career.current
+        ? rounds.career.record(place) : null;
+      rounds.careerEvent = null;
+      return result;
     },
     /** Leaves the match and goes back to the dummies. */
     async practise() {
@@ -58,7 +77,7 @@ export function createRounds(match, arenas) {
   };
 
   function keep() {
-    remember(KEY, { mode: rounds.mode, level: rounds.level });
+    remember(KEY, { mode: rounds.mode, level: rounds.level, selected: rounds.selected });
   }
   return rounds;
 }

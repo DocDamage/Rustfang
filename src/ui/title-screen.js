@@ -55,7 +55,10 @@ export function createTitleScreen(act, input) {
   const card = fill(make('div', 'pick'),
     fill(make('div', 'pick-top'), arrow('◀', 'Previous fighter', -1), name, arrow('▶', 'Next fighter', 1)),
     ride, gear, fill(make('div', 'pick-stats'), ...bars.map((bar) => bar.node)), garage);
-  const play = fill(make('div', 'mode'), step('▲', 'Previous mode', -1), fill(make('div'), mode, modeNote),
+  const modes = make('button', 'title-garage', 'Game modes / Championships / Custom (X / M)');
+  modes.type = 'button';
+  modes.addEventListener('click', act.modeMenu);
+  const play = fill(make('div', 'mode'), step('▲', 'Previous mode', -1), fill(make('div'), mode, modeNote, modes),
     step('▼', 'Next mode', 1));
   const root = fill(make('section', 'title open'),
     fill(make('h1'), lettered('RUSTFANG', '#ff7a1a', { lean: -0.03, seed: 3 })),
@@ -75,8 +78,8 @@ export function createTitleScreen(act, input) {
     show: setOpen,
     update() {
       const fight = rounds.mode === 'fight';
-      setMode(fight ? `FIGHT: ${rounds.levelName.toUpperCase()}` : 'PRACTICE');
-      setNote(fight ? 'Six machines. Last one standing wins.' : 'Dummies, no rivals, and nobody gets wrecked.');
+      setMode(fight ? rounds.preset.name.toUpperCase() : 'PRACTICE');
+      setNote(fight ? rounds.preset.note : 'Dummies, no rivals, and nobody gets wrecked.');
       setPress(rounds.waiting ? `Building your rivals: ${Math.round(rounds.ready * 100)}%`
         : input.device === 'pad' ? 'Press ' + padButtonName(input.padType,
           input.options.menuNintendo && input.pad.type === 'nintendo' ? PAD.B : PAD.A) : 'Press Enter');

@@ -1,4 +1,5 @@
 // One session, practice or a match: the simulation, everyone's controls, and everything that draws them.
+import { tagPartner } from '../modes/tag.js';
 import { addFighter, createWorld, placeFighter, setPlace, stepWorld } from './sim.js';
 import { endBout, rivalsOf, startBout } from './line-up.js';
 import { isHeldBack } from './bout.js';
@@ -13,6 +14,7 @@ import { createCameraRig } from '../render/camera-rig.js';
 import { createCast } from '../render/cast.js';
 import { createCrowdView } from '../render/crowd/crowd-view.js';
 import { createFlyingView } from '../render/flying-view.js';
+import { createModeView } from '../render/mode-view.js';
 import { createPanels } from '../render/panels.js';
 import { createShowcase } from '../render/showcase.js';
 import { createScenery } from '../render/scenery.js';
@@ -54,6 +56,7 @@ export function createMatch(stage, input, buildOf) {
     getLocal: () => local });
   const showcase = createShowcase(world, cast, effects);
   const panels = createPanels(world, stage);
+  const modeView = createModeView(stage.scene, world);
   const watch = createWatch(world, input);
   world.events.on('back', (f) => {
     if (f !== player) return;
@@ -126,12 +129,12 @@ export function createMatch(stage, input, buildOf) {
     },
     showcase,
     /** Starts a match in `place` against one of each other fighter. Models load first if they have to. */
-    async fight(place, level) {
-      const rivals = rivalsOf(player.def.id);
+    async fight(place, level, rules = null) {
+      const rivals = rivalsOf(player.def.id).slice(0, rules ? rules.players - 1 : undefined);
       await cast.load(rivals);
-      startBout(world, place, rivals, level, () => randomParts(world.rng));
+      startBout(world, place, rivals, level, () => randomParts(world.rng), rules);
       local?.dispose();
-      const useLocal = input.options.localPlayers === 2 && input.pad.devices.length >= 2;
+      const useLocal = world.fighters.length > 1 && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
       local = useLocal ? createLocalPlayer(input, null, world.fighters[1], world) : null;
       crew = createCrew(world, world.fighters.slice(local ? 2 : 1), level);
       commands = local ? [input.command, local.input.command, ...crew.commands] : [input.command, ...crew.commands];
@@ -145,6 +148,11 @@ export function createMatch(stage, input, buildOf) {
     },
     tick() {
       input.beginTick();
+      if (!local && tagPartner(world, input.command)) {
+        show();
+        face(player.yaw);
+        rig.snap(player.body);
+      }
       local?.tick();
       crew?.think();
       stepWorld(world, commands);
@@ -187,6 +195,7 @@ export function createMatch(stage, input, buildOf) {
     },
     /** `flow` is simulated time since the last frame; `dt` is real time, which slow motion leaves alone. */
     draw(alpha, flow, dt, orbit) {
+      modeView.update();
       const now = world.time - (1 - alpha) / 60;
       showcase.update(orbit ? (booth ? 'garage' : 'title') : '', orbit ? dt : flow);
       const eye = stage.camera.position;

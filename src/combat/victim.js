@@ -1,4 +1,5 @@
 // What a blow does to a fighter: armor lost, thrown, slammed into walls, knocked down, and wrecked.
+import { allied } from '../modes/state.js';
 import { COMBAT } from '../config/combat.js';
 import { BOUT } from '../config/bout.js';
 import { HURT, SHIELD } from '../config/evade.js';
@@ -140,7 +141,7 @@ function spikeStanding(f, vy, by, world) {
 
 /** Armor lost without being moved: fire, bullets and falling buildings. */
 export function wound(f, damage, by, world) {
-  if (!f.alive || damage <= 0) return;
+  if (allied(f, by, world) || !f.alive || damage <= 0) return;
   f.hurtAt = world.time;
   if (by && by !== f) Object.assign(f.credit, { by, at: world.time });
   if (f.gasp.on) return; // nothing kills a burning wreck early
@@ -168,7 +169,7 @@ function wreck(f, world, finisher = null, way = 'apart') {
 }
 
 function takeHit(f, hit, world) {
-  if (soakUp(f, hit, world)) return;
+  if (allied(f, hit.from, world) || soakUp(f, hit, world)) return;
   const clung = f.climb.active;
   wound(f, hit.damage, hit.from, world);
   if (!f.alive || hit.soft) return;

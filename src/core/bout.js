@@ -1,5 +1,7 @@
 // A match: everyone against everyone, until only one has any lives left.
 import { BOUT } from '../config/bout.js';
+import { onKill, tickObjectives } from '../modes/objectives.js';
+import { ranking } from '../modes/state.js';
 import { slowTo } from './slow.js';
 
 /** `level` is 0 to 2 and only changes how fast bots react and how well they aim. */
@@ -13,10 +15,14 @@ export const createBout = (level) => ({
 export function watchBout(world) {
   world.events.on('killed', ({ target, by }) => {
     const { bout } = world;
-    if (!bout || bout.phase === 'over') return;
+    if (!bout || ['over', 'ending'].includes(bout.phase)) return;
     if (by) by.kills += 1;
     target.lives -= 1;
     target.backAt = world.time + BOUT.back;
+    if (bout.mode) {
+      onKill(world, target, by, (winner, reason) => finishMode(world, winner, reason));
+      return;
+    }
     if (target.lives > 0) return;
     world.events.emit('out', target);
     bout.order.push(target);
@@ -32,7 +38,20 @@ export function watchBout(world) {
 }
 
 /** Finishing position of a fighter, 1 for the winner. While still in the fight, the best it can no longer lose. */
+export function finishMode(world, winner, reason) {
+  const { bout } = world;
+  if (!winner || bout.phase !== 'fight') return;
+  const m = bout.mode;
+  m.result = reason;
+  m.ranking = [winner, ...ranking(world).filter(f => f !== winner)];
+  Object.assign(bout, { phase: 'ending', clock: 0, winner });
+  world.events.emit('lastBlow', { target: winner, by: winner });
+}
 export function placeIn(bout, f, count) {
+  if (bout.mode?.ranking) {
+    if (bout.mode.rules.teams && bout.mode.stats.get(f)?.team === bout.mode.stats.get(bout.winner)?.team) return 1;
+    return bout.mode.ranking.indexOf(f) + 1;
+  }
   const out = bout.order.indexOf(f);
   return out < 0 ? 1 : count - out;
 }
@@ -41,6 +60,9 @@ export function tickBout(world, dt) {
   const { bout } = world;
   if (!bout) return;
   bout.clock += dt;
+  if (bout.phase === 'fight' && bout.mode) {
+    tickObjectives(world, dt, (winner, reason) => finishMode(world, winner, reason));
+  }
   if (bout.phase === 'countdown' && bout.clock >= BOUT.countdown) {
     bout.phase = 'fight';
     bout.clock = 0;

@@ -1,4 +1,5 @@
 // Coming back after a wreck: a while later, somewhere open and out of the way, dropped in from above.
+import { spawnRules } from '../modes/state.js';
 import { BOUT } from '../config/bout.js';
 import { floorOf } from '../physics/land.js';
 import { wideOpen, wideStreets } from '../ai/wide-route.js';
@@ -45,7 +46,8 @@ function placeFor(world, f) {
 }
 
 function comeBack(world, f) {
-  const spot = placeFor(world, f);
+  const marker = world.bout?.mode?.rules.objective === 'ring' ? world.bout.mode.center : null;
+  const spot = marker ? [marker.x, marker.z] : placeFor(world, f);
   if (!spot) return; // tries again next tick
   const { kills, lives, rage, body, build, stolen } = f;
   const { charge } = f.super;
@@ -58,6 +60,7 @@ function comeBack(world, f) {
   Object.assign(body, f.body); // everybody who was looking at the old one still is
   f.body = body;
   placeFighter(world, f, x, drop, z, yaw);
+  spawnRules(world, f);
   f.body.grounded = false;
   f.super.charge = charge;
   f.combo.best = best;

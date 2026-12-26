@@ -1,5 +1,6 @@
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
+import { modePages } from './mode-pages.js';
 import { placeIn } from '../core/bout.js';
 import { controllerRows } from './controller-rows.js';
 import { layoutRows, settingsRows } from './settings-rows.js';
@@ -28,23 +29,26 @@ export function createPages(input, act, nav) {
 
   const garage = (note) => ({ label: 'Garage', note, press: act.garage });
 
+  const modes = page('Game modes / championships / custom', 'modes');
   const mains = {
+    title: () => [modes, { label: 'Return to title', press: act.resume }, ...settings],
     fighting: () => [
       { label: 'Resume', press: act.resume, value: () => (rounds.stale ? 'New match' : '') },
       { label: 'Photo mode', press: act.photo },
-      { label: 'Restart the match', press: act.fight }, fighter, level, place, moves, ...settings,
+      { label: 'Restart the match', press: act.fight }, modes, fighter, level, place, moves, ...settings,
       { label: 'Practice', note: 'Leaves the match for the dummies.', press: act.practise },
       garage('Leaves the match for Mister Till\'s back lot.'),
     ],
     results: () => [
-      { label: 'Fight again', press: act.fight }, fighter, level, place,
+      ...(rounds.career.current ? [{ label: 'Next championship event', press: act.nextCareer }] : []),
+      { label: 'Fight again', press: act.fight }, modes, fighter, level, place,
       garage('Bolt on whatever you have just won.'),
       { label: 'Practice', note: 'Dummies, and nobody gets wrecked.', press: act.practise },
     ],
     playing: () => [
       { label: 'Resume', press: act.resume },
       { label: 'Photo mode', press: act.photo },
-      { label: 'Start a match', note: 'Six machines, four lives each. Last one standing wins.', press: act.fight },
+      { label: 'Start a match', press: act.fight }, modes,
       fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
       { label: 'Build an arena', note: 'Place ramps, loops, half-pipes and more, then drive them.', press: act.build },
       ...settings,
@@ -76,14 +80,21 @@ export function createPages(input, act, nav) {
   };
 
   return {
+    ...modePages(act, nav),
     main() {
       const mode = act.mode();
       const rows = mains[mode]();
+      if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') {
+        rows.splice(1, 0, page('Spawn objects', 'sandboxSpawn'), page('Build your own arena', 'sandboxBuild'));
+      }
       if (mode !== 'results') return { title: mode === 'building' ? 'ARENA EDITOR' : 'PAUSED', rows };
       const { bout, hero, fighters } = act.world;
       const place = placeIn(bout, hero, fighters.length);
-      return { title: place === 1 ? 'LAST ONE STANDING' : `WRECKED: ${placeName(place).toUpperCase()}`, rows,
-        table: fill(make('div'), drawStandings(act.world), ...kept(bout.spoils)) };
+      const title = bout.mode ? bout.mode.result.toUpperCase()
+        : place === 1 ? 'LAST ONE STANDING' : `WRECKED: ${placeName(place).toUpperCase()}`;
+      return { title, rows,
+        table: fill(make('div'), drawStandings(act.world), ...kept(bout.spoils),
+          ...(rounds.lastCareer ? [make('p', 'spoils', `Championship: ${rounds.lastCareer.points} pts`)] : [])) };
     },
     settings: () => ({ title: 'SETTINGS', rows: [...settingsRows(input.options, nav.changed), back] }),
     controller: () => ({ title: 'CONTROLLER CALIBRATION', rows: [...controllerRows(input, nav.changed), back] }),

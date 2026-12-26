@@ -1,4 +1,5 @@
 // What a bot wants: who to go after, and whether something lying around is worth more right now.
+import { allied } from '../modes/state.js';
 import { BOTS } from '../config/bots.js';
 import { BOUT } from '../config/bout.js';
 import { taste } from './mood.js';
@@ -18,10 +19,10 @@ export function pickTarget(brain, brains, world) {
   let best = null;
   let bestScore = Infinity;
   for (const t of world.fighters) {
-    if (t === f || !t.alive) continue;
+    if (t === f || allied(f, t, world) || !t.alive) continue;
     const busy = hunters(brains, brain, t);
     // Nobody gang-beats the player, as long as there is somebody else left to fight.
-    if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2) continue;
+    if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2 && !world.bout.mode?.rules.teams) continue;
     let score = gapOf(f, t) + busy * 14 + (t.armor / t.def.armor) * 16
       + (BOUT.lives - t.lives) * BOTS.mercy;
     if (t === brain.target) score -= 22;

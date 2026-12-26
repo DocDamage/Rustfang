@@ -1,4 +1,5 @@
 // Picking things up and picking people up.
+import { allied } from '../modes/state.js';
 import { GRAB, PROP } from '../config/props.js';
 import { BOT, CAR } from '../core/fighter.js';
 import { ACT, wasPressed } from '../core/input/actions.js';
@@ -19,7 +20,8 @@ export function findFoe(f, world) {
   let best = null;
   let bestGap = GRAB.reach;
   for (const t of world.targets) {
-    if (t === f || !t.canBeHit() || (t.form !== CAR && !t.isDummy) || world.time < t.grab.safe) continue;
+    if (t === f || allied(f, t, world) || !t.canBeHit()
+      || (t.form !== CAR && !t.isDummy) || world.time < t.grab.safe) continue;
     const [dx, dz] = [t.body.x - f.body.x, t.body.z - f.body.z];
     const gap = Math.hypot(dx, dz);
     if (gap >= bestGap || Math.abs(t.body.y - f.body.y) > 3) continue;

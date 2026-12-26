@@ -228,3 +228,14 @@
 }
 
 #ui[data-phase=photo] .hud, #ui[data-phase=photo] .title-card { display: none; }
+
+.mode-hud {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: grid; grid-template-columns: 1fr auto; gap: 3px 16px;
+  padding: 9px 15px; background: var(--ink); color: var(--paper);
+  border-left: 4px solid var(--hot); text-shadow: none; min-width: 180px;
+}
+.mode-hud[hidden] { display: none; }
+.mode-hud b { grid-column: 1 / -1; font: 400 22px / 1 var(--display); color: var(--hot); }
+.mode-hud span { font-size: 12px; font-weight: 700; }
+.mode-hud small { grid-column: 1 / -1; font-size: 12px; }

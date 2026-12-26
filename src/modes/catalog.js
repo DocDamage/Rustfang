@@ -1,0 +1,79 @@
+// Shared rules for the standalone playlists, championships and custom matches.
+const make = (id, name, group, objective, note, extra = {}) => ({
+  id, name, group, objective, note, form: group === 'driver' ? 'car' : group === 'robot' ? 'robot' : 'hybrid',
+  players: 6, lives: 4, minutes: 5, goal: 3, teams: false, pickups: true, supers: true,
+  hazards: true, repair: true, destructible: true, traffic: true, ...extra,
+});
+export const MODES = [
+  make('classic', 'Rustfang Classic', 'hybrid', 'elimination', 'Last machine standing.', { minutes: 0 }),
+  make('derby', 'Demolition Derby', 'driver', 'elimination', 'Wreck every rival without transforming.'),
+  make('death-race', 'Death Race', 'driver', 'race', 'Complete three checkpoint laps while under fire.'),
+  make('convoy', 'Convoy Assault', 'driver', 'convoy', 'Escort the convoy through its checkpoints.', { teams: true }),
+  make('wanted', 'Most Wanted', 'driver', 'juggernaut', 'Survive as the marked driver, or wreck the target.',
+    { lives: 1 }),
+  make('drift', 'Drift Wars', 'driver', 'drift', 'Score high-speed drifts and combat points.'),
+  make('rally', 'Wreck Rally', 'driver', 'race', 'Race a longer off-road checkpoint circuit.', { goal: 2, route: 8 }),
+  make('motorball', 'Motorball', 'driver', 'ball', 'Ram the ball into the opposing goal.', { teams: true }),
+  make('stunts', 'Stunt Carnage', 'driver', 'stunt', 'Land tricks and wreck your rivals for points.'),
+  make('cage', 'Steel Cage', 'robot', 'elimination', 'One-on-one robot duel.', { players: 2, lives: 1 }),
+  make('rumble', 'Robot Royal Rumble', 'robot', 'elimination', 'Six robots, one survivor.'),
+  make('horde', 'Scrap Horde', 'robot', 'waves', 'Clear five increasingly tough waves.',
+    { lives: 3, goal: 5, minutes: 0 }),
+  make('titan', 'Titan Hunt', 'robot', 'waves', 'Defeat a heavily armored rival.', { players: 2, goal: 1, boss: true }),
+  make('vertical', 'Vertical Warfare', 'robot', 'height', 'Score by fighting and holding high ground.'),
+  make('core', 'Core Capture', 'robot', 'core', 'Steal the enemy core and return to your base.', { teams: true }),
+  make('ring', 'Ring Out', 'robot', 'ring', 'Knock opponents beyond the marked ring.', { lives: 2 }),
+  make('demolition', 'Demolition Challenge', 'robot', 'demolition', 'Smash scenery for points.'),
+  make('roulette', 'Transformation Roulette', 'hybrid', 'elimination', 'Forms change every 20 seconds.',
+    { form: 'roulette' }),
+  make('last-flip', 'Last Transformation', 'hybrid', 'elimination', 'Only one transformation per life.',
+    { form: 'limited' }),
+  make('overclock', 'Overclock', 'hybrid', 'elimination', 'Supers recharge almost instantly.', { overclock: true }),
+  make('machines-motors', 'Machines vs Motors', 'hybrid', 'elimination', 'Robot team versus car team.',
+    { form: 'asymmetric', teams: true }),
+  make('evolution', 'Scrapyard Evolution', 'hybrid', 'salvage', 'Collect scrap to grow stronger.', { evolve: true }),
+  make('king', 'King of the City', 'hybrid', 'territory', 'Hold marked territory to score.', { goal: 60 }),
+  make('juggernaut', 'Juggernaut', 'hybrid', 'juggernaut', 'One armored champion against the field.', { lives: 1 }),
+  make('attrition', 'War of Attrition', 'hybrid', 'elimination', 'No passive repairs or health pickups.',
+    { repair: false, pickups: false }),
+  make('hunter', 'Hunter and Prey', 'hybrid', 'extraction', 'Collect salvage and reach the extraction zone.'),
+  make('tag', 'Tag Team', 'hybrid', 'elimination', 'Three teams of two. Hold scores and press Transform to tag.',
+    { teams: true }),
+  make('boss-rush', 'Boss Rush', 'hybrid', 'waves', 'Fight successive armored champions.', {
+    players: 2, boss: true, goal: 5, repair: false, minutes: 0 }),
+  make('sudden', 'Sudden Death', 'hybrid', 'ring', 'One life and a shrinking safe area.', { lives: 1, shrink: true }),
+  make('salvage', 'Salvage Extraction', 'hybrid', 'extraction', 'Gather three scrap caches and extract.'),
+  make('faction', 'Faction Warfare', 'hybrid', 'territory', 'Teams contest three sectors.', { teams: true, goal: 90 }),
+  make('cruise', 'Free Cruise', 'world', 'roam', 'Explore and listen to the radio.',
+    { form: 'car', players: 1, minutes: 0 }),
+  make('robot-roam', 'Robot Free Roam', 'world', 'roam', 'Explore in robot form.',
+    { form: 'robot', players: 1, minutes: 0 }),
+  make('chaos', 'Open-World Chaos', 'world', 'roam', 'Unlimited lives and continuous combat.', { minutes: 0 }),
+  make('patrol', 'Patrol', 'world', 'race', 'Visit patrol checkpoints around the district.', { goal: 1, players: 1 }),
+  make('conquest', 'Territory Conquest', 'world', 'territory', 'Claim and hold territory across the city.',
+    { teams: true, goal: 120 }),
+  make('survival', 'Survival World', 'world', 'waves', 'Endure ten waves of hostile machines.',
+    { goal: 10, minutes: 0 }),
+  make('sandbox', 'Sandbox', 'world', 'roam', 'Free play with continuous respawns.', { minutes: 0 }),
+  make('city-championship', 'City Championship', 'world', 'territory', 'Win the district control event.', { goal: 90 }),
+];
+export const modeById = (id) => MODES.find((m) => m.id === id) ?? MODES[0];
+export const OBJECTIVES = [...new Set(MODES.map((m) => m.objective))];
+const integer = (n, min, max, fallback) => Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+export function rulesFor(id, overrides = {}) {
+  const base = modeById(id);
+  const r = { ...base, ...overrides };
+  if (!OBJECTIVES.includes(r.objective)) r.objective = base.objective;
+  if (!['car', 'robot', 'hybrid', 'asymmetric', 'roulette', 'limited'].includes(r.form)) r.form = base.form;
+  r.players = integer(r.players, 1, 6, 6);
+  if (!['roam', 'race', 'stunt', 'drift', 'demolition', 'height'].includes(r.objective))
+    r.players = Math.max(2, r.players);
+  if (r.objective === 'convoy') r.players = Math.max(3, r.players);
+  if (r.form === 'asymmetric') r.teams = true;
+  if (['ball', 'core', 'convoy', 'waves', 'juggernaut'].includes(r.objective)) r.teams = true;
+  r.lives = integer(r.lives, 1, 10, 4);
+  r.minutes = integer(r.minutes, 0, 60, 5);
+  r.goal = integer(r.goal, 1, 200, 3);
+  return r;
+}
+export const CUSTOM = make('custom', 'Custom Match', 'hybrid', 'elimination', 'Your rules.', { minutes: 5 });

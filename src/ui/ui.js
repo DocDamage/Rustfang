@@ -3,6 +3,7 @@ import { classSetter, fill, make } from './dom.js';
 import { createWeaponWheelView } from './weapon-wheel-view.js';
 import { createQuickWheelView } from './quick-wheel-view.js';
 import { createSplitStatus } from './split-status.js';
+import { createModeHud } from './mode-hud.js';
 import { createHud } from './hud.js';
 import { createMoveList } from './move-list.js';
 import { createPauseMenu } from './pause-menu.js';
@@ -17,6 +18,7 @@ const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE')
 export function createUi(root, input, match, act, radio) {
   const { world } = match;
   const hud = createHud(world, input);
+  const objectives = createModeHud();
   const split = createSplitStatus();
   const wheel = createWeaponWheelView(input);
   const quick = createQuickWheelView(input, radio);
@@ -40,7 +42,8 @@ export function createUi(root, input, match, act, radio) {
   const card = createTitleCard(world, () => (match.watch.away ? match.watch.target : world.hero));
   const wayBack = make('span');
   const setPanels = classSetter(root, 'panels');
-  root.append(card.root, hud.root, practice.root, prompts.root, testNote(wayBack), moves.root, scores.root, pause.root,
+  root.append(card.root, hud.root, objectives.root, practice.root, prompts.root, testNote(wayBack),
+    moves.root, scores.root, pause.root,
     title.root, wheel.root, quick.root, split.root);
   root.dataset.testing = false;
   root.dataset.phase = 'title';
@@ -53,6 +56,7 @@ export function createUi(root, input, match, act, radio) {
     showFps: hud.showFps,
     setPhase(phase, testing) {
       root.dataset.phase = phase;
+      objectives.root.hidden = phase !== 'playing' || !world.bout?.mode;
       split.update(match, phase === 'playing' && Boolean(match.local));
       root.dataset.testing = testing;
       root.dataset.mode = world.bout ? 'fight' : 'practice';
@@ -78,6 +82,7 @@ export function createUi(root, input, match, act, radio) {
       if (phase === 'title') title.update();
       if (phase !== 'playing') return;
       card.update(dt);
+      objectives.update(world, current.player);
       setPanels(current.panels.on);
       const { player } = current;
       hud.root.hidden = Boolean(current.local);

@@ -1,4 +1,5 @@
 // One bot: looks around, makes a plan, and works its controller. It knows nothing a player could not see.
+import { objectiveFor } from '../modes/objectives.js';
 import { BOTS, LEVEL } from '../config/bots.js';
 import { CAR } from '../core/fighter.js';
 import { pickErrand, pickTarget } from './choose.js';
@@ -130,13 +131,15 @@ export function think(brain, world) {
       return;
     }
     plan(brain, world);
-    const goal = brain.errand ?? brain.target?.body;
+    const objective = objectiveFor(world, f);
+    const goal = objective ?? brain.errand ?? brain.target?.body;
     const taken = evacuate(brain, world) || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
       || seizeChance(brain, world) || leaveRoom(brain, world, goal);
     if (!taken) {
       const spare = brain.mood.resting && brain.target && !brain.string && !brain.errand;
       const place = spare ? passTime(brain, world) : null;
-      if (brain.errand) travel(brain, world, brain.errand);
+      if (objective) travel(brain, world, objective);
+      else if (brain.errand) travel(brain, world, brain.errand);
       else if (place) travel(brain, world, place);
       else if (spare) hands.cmd.throttle = 0;
       else if (brain.target) attack(brain, world);

@@ -1,4 +1,5 @@
 // Starting and ending matches: who fights, where they stand, and going back to practice afterwards.
+import { initMode } from '../modes/state.js';
 import { dress } from '../build/dress.js';
 import { BOUT } from '../config/bout.js';
 import { FIGHTER_IDS } from '../config/fighters.js';
@@ -10,6 +11,10 @@ import { addFighter, placeFighter, setPlace } from './sim.js';
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
 function startOf(world, i) {
+  if (world.fighters.length === 1) {
+    const { x, z, yaw } = world.place.spawn;
+    return [x, z, yaw];
+  }
   const starts = world.bout?.stageStarts ?? world.place.plan?.starts;
   if (starts) return starts[i % starts.length];
   const angle = (i / world.fighters.length) * Math.PI * 2;
@@ -40,13 +45,15 @@ export const rivalsOf = (id) => FIGHTER_IDS.filter((other) => other !== id);
  * Starts a match in `place` between the fighter already here and one of each of `rivals`. `partsFor` picks what each
  * of those brings; without it they come as they are.
  */
-export function startBout(world, place, rivals, level, partsFor = () => undefined) {
+export function startBout(world, place, rivals, level, partsFor = () => undefined, rules = null) {
   world.fighters.length = 1;
   world.bout = createBout(level);
+  world.bout.setup = rules;
   for (const id of rivals) dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id));
   setPlace(world, place);
   if(place.plan?.startDistricts?.length)world.bout.stageStarts=world.rng.pick(place.plan.startDistricts);
   lineUp(world);
+  if (rules) initMode(world, rules);
   world.events.emit('bout', world.bout);
 }
 

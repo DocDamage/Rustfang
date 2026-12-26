@@ -11,11 +11,27 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     /** Which main menu to show. */
     mode() {
       if (game.phase === 'results') return 'results';
+      if (game.from === 'title') return 'title';
       if (game.from === 'building') return 'building';
       if (garage.testing) return 'yard';
       return shop.testing ? 'testing' : inFight() ? 'fighting' : 'playing';
     },
     rounds,
+    startMode(id) { rounds.career.active = null; rounds.select(id); begin('fight'); },
+    startCareer(id) {
+      const event = rounds.career.start(id);
+      if (event) { rounds.select(event); begin('fight'); }
+    },
+    spawnSandbox(kind) {
+      if (match.world.bout?.mode?.rules.id !== 'sandbox') return;
+      const f = match.player, b = f.body;
+      match.world.props.spawn(kind, b.x + Math.sin(f.yaw) * 9, b.y + 2,
+        b.z + Math.cos(f.yaw) * 9, 0, 0, 0);
+      resume();
+    },
+    nextCareer() {
+      if (rounds.career.current) { rounds.select(rounds.career.current); begin('fight'); }
+    },
     fight: () => begin('fight'),
     practise: () => begin('practice'),
     reset() {

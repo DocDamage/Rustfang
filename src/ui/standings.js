@@ -10,7 +10,9 @@ export const placeName = (n) => PLACES[n] ?? `${n}th`;
 function ranked({ bout, fighters }) {
   const count = fighters.length;
   return [...fighters].sort((a, b) => (
-    placeIn(bout, a, count) - placeIn(bout, b, count) || b.lives - a.lives
+    placeIn(bout, a, count) - placeIn(bout, b, count)
+      || (bout.mode?.stats.get(b)?.score ?? 0) - (bout.mode?.stats.get(a)?.score ?? 0)
+      || b.lives - a.lives
       || b.armor / b.def.armor - a.armor / a.def.armor));
 }
 
@@ -23,9 +25,11 @@ export function drawStandings(world) {
     const place = f.lives > 0 && !over ? '' : placeName(placeIn(bout, f, fighters.length));
     const bar = make('i');
     bar.style.transform = `scaleX(${(f.armor / f.def.armor).toFixed(3)})`;
+    const score = bout.mode ? `${Math.floor(bout.mode.stats.get(f)?.score ?? 0)} pts`
+      : f.kills === 1 ? '1 wreck' : `${f.kills} wrecks`;
     return fill(row, make('span', 'rank', place), fill(make('b', '', f.def.name),
       fill(make('span', 'lives'), ...lifeMarks(f.lives))),
-      fill(make('div', 'rank-bar'), bar), make('span', 'rank-kills', f.kills === 1 ? '1 wreck' : `${f.kills} wrecks`));
+      fill(make('div', 'rank-bar'), bar), make('span', 'rank-kills', score));
   });
   return fill(make('ul', 'standings'), ...rows);
 }

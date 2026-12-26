@@ -5,7 +5,8 @@ import { createMenu } from './menu.js';
 import { createPages } from './pages.js';
 
 const HINTS = [['Move', 'Stick', 'Arrows'], ['Choose', 0, 'Enter'], ['Back', 1, 'Esc']];
-const PARENT = { remove: 'open' };
+const PARENT = { remove: 'open', driverModes: 'modes', robotModes: 'modes', hybridModes: 'modes',
+  worldModes: 'modes', championships: 'modes', customMatch: 'modes' };
 
 /** `act` holds what the menu can ask the game to do. */
 export function createPauseMenu(input, act) {
@@ -101,11 +102,11 @@ export function createPauseMenu(input, act) {
 
   return {
     root,
-    show(message = '') {
+    show(message = '', first = 'main') {
       returnTo = 0;
       read(false);
       endCapture();
-      turnTo('main');
+      turnTo(first);
       drawHint();
       say(message);
       root.classList.add('open');

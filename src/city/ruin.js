@@ -48,6 +48,7 @@ export function createRuin(world) {
     get dangers() { return towers.map((tower) => tower.danger).filter(Boolean); },
     /** A thrown body has hit a wall. Small buildings give way, big ones open up. Returns false when it holds. */
     burst(body, by) {
+      if (world.bout?.mode?.rules.destructible === false) return false;
       const { wall, vx, vz } = body;
       const group = wall.shape?.group ?? -1;
       if (sections.smash(group, by, vx - wall.nx * wall.speed, vz - wall.nz * wall.speed)) {
@@ -61,6 +62,7 @@ export function createRuin(world) {
     },
     /** Somebody has come down hard on a roof or an upper floor. */
     punch(body, by) {
+      if (world.bout?.mode?.rules.destructible === false) return false;
       const group = body.y > 1 ? sections.under(body) : null;
       if (group && sections.smash(group.id, by)) {
         this.shape += 1;
@@ -69,6 +71,7 @@ export function createRuin(world) {
       return hulls.punch(body.x, body.y, body.z, by);
     },
     hurt(x, y, z, radius, power, by) {
+      if (world.bout?.mode?.rules.destructible === false) return;
       if (power >= ROOMS.blast) hulls.blast(x, y, z, by);
       if (sections.hurt(x, y, z, radius, power, by)) this.shape += 1;
       hurtTowers(x, y, z, radius, power, by);
@@ -90,6 +93,7 @@ export function createRuin(world) {
     },
     /** A car has just run into a wall at speed. Returns true when it goes straight through. */
     ram(f, wall, vx, vz) {
+      if (world.bout?.mode?.rules.destructible === false) return false;
       const group = wall.shape?.group ?? -1;
       if (f.form !== CAR) return false;
       if (wall.speed >= SMALL.speed && sections.smash(group, f, vx, vz)) this.shape += 1;
