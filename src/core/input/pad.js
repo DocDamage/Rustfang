@@ -78,7 +78,8 @@ export function createPadReader(getPads = readGamepads) {
     const axes = c.enabled ? c.axes : [0, 1, 2, 3];
     const a = (i) => axisValue(pad.axes[axes[i]]);
     const sign = (v) => v ? -1 : 1;
-    shapeStick((a(0) - c.leftX) * sign(c.invertLeftX), c.deviceMode === 'wheel' ? 0 : (a(1) - c.leftY) * sign(c.invertLeftY),
+    const leftY = c.deviceMode === 'wheel' ? 0 : (a(1) - c.leftY) * sign(c.invertLeftY);
+    shapeStick((a(0) - c.leftX) * sign(c.invertLeftX), leftY,
       c.leftCurve, options.stickSwap ? state.right : state.left, c.leftInner, c.leftOuter, c.leftAnti);
     shapeStick((a(2) - c.rightX) * sign(c.invertRightX), (a(3) - c.rightY) * sign(c.invertRightY),
       c.rightCurve, options.stickSwap ? state.left : state.right, c.rightInner, c.rightOuter, c.rightAnti);

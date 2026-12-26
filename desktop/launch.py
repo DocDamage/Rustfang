@@ -22,7 +22,7 @@ def run():
     parser.add_argument("--steam-bridge", help="Compiled rustfang_steam library from authorized Steamworks SDK")
     parser.add_argument("--steam-manifest", help="Optional published Steam Input action manifest path")
     parser.add_argument("--browser", help="Chromium/Chrome/Edge executable")
-    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--port", type=int, default=8765, help="Fixed loopback port preserves local game settings")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     if args.steam_bridge:

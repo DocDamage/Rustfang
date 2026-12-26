@@ -41,6 +41,7 @@ features) and Chrome/Chromium/Edge. From the repository root:
 If needed use `--sdl /path/to/SDL2.dll` (or shared library) and
 `--browser /path/to/browser`. The launcher serves the existing game locally,
 uses SDL joystick/gamepad APIs and provides a token-protected loopback bridge.
+The default port is 8765 to preserve browser saves across launches; use the same port each time.
 Native inputs include rumble, trigger rumble, gyro, additional buttons, controller
 LED and opt-in bounded DualSense trigger resistance. Gyro aiming only works
 on devices exposing a motion sensor; enable Gyro aim in Settings.
@@ -72,6 +73,9 @@ SDL proprietary binaries are bundled.
 Run `node tools/test-controller.mjs`, `node tools/test-controller-expansion.mjs`,
 `node tools/test-fight.mjs`, and `node tools/check.mjs` in a full checkout.
 Run `python desktop/test_native.py` for native virtual-device checks.
+For the live browser test, install Playwright (and its Chromium browser), start a local HTTP server
+with `python -m http.server 8765`, and run `node tools/test-controller-browser.cjs`.
+Set `TEST_RADIO=1` if the optional radio content is installed.
 Physical acceptance still requires wired/Bluetooth Xbox, DualSense, DS4, Switch
 Pro, Steam Deck, wheel/pedals, HOTAS and adaptive devices. Verify disconnect,
 reconnect, context mapping, pause/haptics, gyro orientation and calibration.

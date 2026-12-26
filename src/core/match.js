@@ -50,7 +50,8 @@ export function createMatch(stage, input, buildOf) {
   stage.scene.add(flying.root);
   const arms = createArmsView(stage.scene, world, skins);
   const crowd = createCrowdView(stage.scene, world, skins);
-  const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery, getLocal: () => local });
+  const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery,
+    getLocal: () => local });
   const showcase = createShowcase(world, cast, effects);
   const panels = createPanels(world, stage);
   const watch = createWatch(world, input);
