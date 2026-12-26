@@ -11,6 +11,10 @@ import { startGreasefire, tickGreasefire } from './greasefire.js';
 import { startReturns, tickReturns } from './returns.js';
 import { startRipper, tickRipper } from './ripper.js';
 import { startVortex, tickVortex } from './vortex.js';
+import { startMadness, tickMadness } from './madness.js';
+import { startTurbine, tickTurbine } from './turbine.js';
+import nonstop from '../crowd/meat/nonstop.js';
+import machDart from './flyers/machDart.js';
 import { boulevard, eightcount } from './blacktop.js';
 import spitfire from '../crowd/meat/spitfire.js';
 import { lick, rearSpike } from './flyers/coupe.js';
@@ -56,6 +60,8 @@ export const SUPER_MOVES = {
   greasefire: { form: BOT, start: startGreasefire, tick: tickGreasefire },
   boulevard: { form: CAR, ...boulevard },
   eightcount: { form: BOT, ...eightcount },
+  mach_madness: { form: CAR, start: startMadness, tick: tickMadness },
+  twin_turbine: { form: BOT, start: startTurbine, tick: tickTurbine },
   highway: { form: CAR, start: startHighway, tick: tickHighway },
   sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
   pinwizard: { form: CAR, start: startPinwizard, tick: tickPinwizard },
@@ -66,4 +72,5 @@ export const SUPER_MOVES = {
 
 export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
   tyre, roundtrip, skyBolt, skyMark, skyMicro, skydiver,
-  spitfire, lick, rearSpike };
+  spitfire, lick, rearSpike,
+  nonstop, machDart };

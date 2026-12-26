@@ -22,6 +22,8 @@ export const SEATS = {
   greasetrap: [seat(0.45, 3.0, 0.2, 0.2, 0.5), seat(-0.45, 3.0, 0.2, 0.2, -0.5), seat(0.4, 3.0, -0.8, 0.2, 2.4),
     seat(-0.4, 3.0, -0.8, 0.2, -2.4)],
   // In the bed, round the headstone, reading it.
+  machwraith: [seat(0.55, 1.38, -0.94, DOWN), seat(-0.55, 1.38, -0.94, DOWN),
+    seat(0.28, 1.67, -0.46, DOWN), seat(-0.28, 1.67, -0.46, DOWN)],
   tombhaul: [seat(0.5, 2.0, -1.2, 0.2, 2.6), seat(-0.5, 2.0, -1.2, 0.2, -2.6), seat(0.45, 2.0, -2.0, -0.2, 0.6),
     seat(-0.45, 2.0, -2.0, -0.2, -0.6)],
   // Stuck to the clips either side by whatever they had in their pockets, and one on the seat, which is worse.

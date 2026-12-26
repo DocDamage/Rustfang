@@ -1,6 +1,7 @@
 // Visual weight for cars: the body squats, leans and bounces while the handling stays crisp.
 import { Euler, Matrix4 } from 'three';
 import { clamp, damp, lerpAngle, smooth } from '../core/maths.js';
+import { tiltBike } from './bike-motion.js';
 
 const PIVOT = 0.72; // height the car turns about in the air
 const euler = new Euler(0, 0, 0, 'YXZ');
@@ -15,6 +16,7 @@ export function createCarMotion() {
   return {
     frame: new Matrix4(), body: new Matrix4(), rolled: 0, steer: 0, slopePitch: 0, slopeRoll: 0,
     squat: 0, lean: 0, heave: 0, heaveSpeed: 0, jack: 0, lastSpeed: 0, push: 0,
+    bank: 0, rear: 0,
   };
 }
 
@@ -26,7 +28,7 @@ export function bumpCar(m, speed) {
  * `forward` is signed speed along the nose, `lean` how far the body rolls in corners.
  * Fills `frame` for wheels and `body` for everything else.
  */
-export function updateCarMotion(m, f, forward, alpha, dt, now, lean) {
+export function updateCarMotion(m, f, forward, alpha, dt, now, lean, bike) {
   const b = f.body;
   const sin = Math.sin(f.yaw);
   const cos = Math.cos(f.yaw);
@@ -66,6 +68,8 @@ export function updateCarMotion(m, f, forward, alpha, dt, now, lean) {
     m.frame.multiply(turn.makeRotationFromEuler(euler.set(stunt[0] * spun, stunt[1] * spun, stunt[2] * spun)));
   }
   m.frame.multiply(move.makeTranslation(0, -PIVOT, 0));
+
+  if (bike) tiltBike(m, f, bike, pace, dt);
 
   // Runs into something: the nose goes down and the tail comes up. Taunts: bounces on its springs, side to side.
   const crash = Math.max(0, 1 - (now - f.marks.crash) / 0.4) ** 2 * Math.min(1, f.marks.crashSpeed / 26);

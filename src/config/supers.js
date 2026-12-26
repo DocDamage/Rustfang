@@ -5,6 +5,7 @@ import { COUPE_SUPERS } from './kits/blacktop.js';
 import { TOW_SUPERS } from './kits/gallows.js';
 import { TRUCK_SUPERS } from './kits/greasetrap.js';
 import { SWEEPER_SUPERS } from './kits/guttermaw.js';
+import { RONIN_SUPERS } from './kits/machwraith.js';
 import { HEARSE_SUPERS } from './kits/pallbearer.js';
 import { SAW_SUPERS } from './kits/sawtooth.js';
 import { SKY_SUPERS } from './kits/skyreaver.js';
@@ -21,6 +22,7 @@ export const SUPERS = {
   ...DRIFT_SUPERS,
   ...SKY_SUPERS,
   ...COUPE_SUPERS,
+  ...RONIN_SUPERS,
   nitro: {
     name: 'Hellfire Nitro', damage: 40, time: 1.15, speed: 74, turn: 1.7, seek: 55, reach: 1.2, radius: 3.1,
     knock: [58, 19], stop: 0.18, wall: 45, blast: 7,

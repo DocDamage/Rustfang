@@ -43,6 +43,7 @@ export const COATS = {
   skidrift: { main: ['body', 'spring'], trim: ['gun', 'hide'] },
   skyreaver: { main: ['shade', 'night'], trim: ['warn', 'sky'] },
   blacktop: { main: ['body', 'shade'], trim: ['bone', 'silk'] },
+  machwraith: { main: ['body'], trim: ['ink', 'cloth'] },
 };
 
 export const FACTORY = Object.freeze({ main: '', trim: '', pattern: 'none', decal: 'none', grime: 2 });

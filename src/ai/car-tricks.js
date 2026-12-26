@@ -38,6 +38,7 @@ export function carTrick(brain, gap, world) {
   let best = '';
   let most = 0;
   for (const way of f.body.grounded ? ['neutral', 'ahead', 'back', 'side'] : ['air']) {
+    if (set[way].behind && Math.abs(off) < 2.64) continue;
     const score = suits(way, set[way], gap, off, f) * world.rng.range(0.6, 1.4);
     if (score > most) [best, most] = [way, score];
   }

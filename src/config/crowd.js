@@ -48,6 +48,12 @@ export const MEAT = {
     stop: 0.06, life: 6, lift: 26, high: 12, carried: 2.6, gravity: 36, blast: 3.6, wall: 5 },
   blacktop: { name: 'Hot Seat', carry: 4, wait: 1, nose: 2.5, wide: 1.25, damage: 10, speed: 48, knock: [14, 6],
     stop: 0.06, life: 1.3, radius: 1.7, wall: 8, hot: 0.45 },
+  // Nothing stops them but a wall. `wake` is how near somebody has to be to feel them go by, and `shove` what that
+  // does.
+  machwraith: { name: 'Nonstop Flight', carry: 4, wait: 0.6, nose: 2.4, wide: 1.4, damage: 9, speed: 112,
+    knock: [16, 8],
+    stop: 0.06, life: 0.5, radius: 1.5, wake: 4.2, through: 3, blast: 2.6, wall: 8,
+    shove: { damage: 3, knock: [11, 7], stop: 0.03, free: true, shot: true, kind: 'blast' } },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians

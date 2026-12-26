@@ -7,6 +7,7 @@ const LAUNCH = {
   guttermaw: [['cannon', 0.8, 1.1]],
   greasetrap: [['sizzle', 1, 1.2], ['lob', 1, 0.8]],
   blacktop: [['coupePop', 0.9, 1.3], ['shift', 0.7, 0.8]],
+  machwraith: [['machPass', 1, 1.2], ['machSpool', 0.6, 1.2]],
   tombhaul: [['hydraulic', 1, 1.1], ['tyreRoll', 1, 1]],
   skidrift: [['magnetOn', 1, 1], ['discHum', 0.9, 1.1]],
   skyreaver: [['skyMissile', 1.2, 0.8], ['lob', 0.7, 1.2]],

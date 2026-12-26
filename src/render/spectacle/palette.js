@@ -3,10 +3,11 @@
 /** The color everybody is known by. */
 export const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
   greasetrap: 'pink', tombhaul: 'violet', skidrift: 'scarlet', skyreaver: 'skyreaver',
-  blacktop: 'brass' };
+  blacktop: 'brass', machwraith: 'machwraith' };
 
 export const SPECTACLE_COLORS = {
   skyreaver: { hex: 0x5cc8ff, shine: 0.5, wear: 0.2 },
+  machwraith: { hex: 0x12e6b8, shine: 0.5, wear: 0.2 },
   iron: { hex: 0x4a4752, shine: 0.4, wear: 0.8 }, steel: { hex: 0xa3a0a8, shine: 0.75, wear: 0.5 },
   dark: { hex: 0x24202a, shine: 0.1, wear: 0.4 }, yellow: { hex: 0xf5c518, shine: 0.4, wear: 0.4 },
   lit: { hex: 0xffe9a8, shine: 0, wear: 0 }, mark: { hex: 0xff4a1a, shine: 0, wear: 0 },

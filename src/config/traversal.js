@@ -35,6 +35,7 @@ export const TRAVERSAL = {
   skidrift: { gear: 'skates', dash: 'slash', climb: 1.42, flips: 2, label: 'Heelies' },
   skyreaver: { gear: 'vtol', dash: 'gust', climb: 0.75, flips: 2, label: 'Holding Pattern' },
   blacktop: { gear: 'skates', dash: 'rocket', climb: 1.15, flips: 1, label: 'Rolling Stop' },
+  machwraith: { gear: 'hover', dash: 'rocket', climb: 1.3, flips: 2, label: 'Ground Effect' },
 };
 
 // speed in m/s, time in seconds, lift is upward speed at the start, float keeps it level.

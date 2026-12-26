@@ -203,7 +203,7 @@ export function createFighterView(first, world, mesh, { model, style }) {
     base.multiply(shift.makeTranslation(0, -height, -along));
   }
 
-  /** `alpha` is how far this frame sits between the last two ticks, and `holder` the view of whoever holds this one. */
+  /** Interpolates between ticks. A held fighter follows its holder's view. */
   view.update = (alpha, dt, time, holder) => {
     if (!f.alive) {
       if (!wreck.on) {
@@ -225,7 +225,7 @@ export function createFighterView(first, world, mesh, { model, style }) {
     readViewState(s, view, world, alpha, dt, time);
     feelLanding();
     climbHolds(dt);
-    updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean);
+    updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean, rig.bike);
     habits.update(s, f, dt, world.time);
     gear += ((f.gear.on ? 1 : 0) - gear) * damp(16, dt);
     if (gear < 0.004) gear = 0;

@@ -5,6 +5,7 @@ import { runBuzzsaw, startBuzzsaw, windBuzzsaw } from './buzzsaw.js';
 import { runDinner, startDinner, windDinner } from './dinner.js';
 import { runSpecial, startSpecial, windSpecial } from './special.js';
 import { runCleaning, startCleaning, windCleaning } from './cleaning.js';
+import { redlineDive, redlineRun } from './redline.js';
 import { runCrawl, startCrawl, windCrawl } from './crawl.js';
 import { runCrusher, startCrusher, windCrusher } from './crusher.js';
 import { runCuts, startCuts, windCuts } from './cuts.js';
@@ -33,6 +34,8 @@ export const ULTIMATE_MOVES = {
   swallow: { form: BOT, start: startSwallow, wind: windSwallow, run: runSwallow },
   dinner: { form: CAR, start: startDinner, wind: windDinner, run: runDinner },
   special: { form: BOT, start: startSpecial, wind: windSpecial, run: runSpecial },
+  redline_run: { form: CAR, ...redlineRun },
+  redline_dive: { form: BOT, ...redlineDive },
   crusher: { form: CAR, start: startCrusher, wind: windCrusher, run: runCrusher },
   crawl: { form: BOT, start: startCrawl, wind: windCrawl, run: runCrawl },
   skidlanes: { form: CAR, start: startSkidlanes, wind: windSkidlanes, run: runSkidlanes },

@@ -15,6 +15,8 @@ export const HABITS = {
   skidrift: style(['HH', 'LLDL', 'L.LLL'], { car: [6, 44], robot: [0, 13], carUlt: [6, 34], robotUlt: [2, 22] }),
   skyreaver: style(['HL', 'HH', 'DHJLH', 'JLHH', 'DHJLH'], { car: [5, 50], robot: [3, 26], carUlt: [0, 60],
     robotUlt: [3, 38] }),
+  machwraith: style(['HH', 'LLL', 'LHL', 'DH', 'HL'], { car: [8, 44], robot: [4, 26], carUlt: [6, 44],
+    robotUlt: [4, 44] }),
 };
 
 /**
@@ -41,6 +43,8 @@ export const NATURES = {
   skidrift: { stay: [4.5, 7], rest: [8, 13], spare: 'ride', weak: 16, busy: -8, last: 6, calm: 0.75, shove: 17 },
   // Comes down, does something unforgivable, and goes back up to talk about it.
   skyreaver: { stay: [5, 8], rest: [10, 15], spare: 'roof', weak: 24, busy: 14, last: 6, calm: 0.7, shove: 17 },
+  // One pass, and see you on the next lap.
+  machwraith: { stay: [4.5, 7.5], rest: [8, 13], spare: 'ride', weak: 14, busy: 10, last: 0, calm: 0.75, shove: 17 },
   // Never mind the people, look at that building.
   greasetrap: { stay: [8, 12], rest: [11, 17], spare: 'wreck', weak: 6, busy: 0, last: 18, calm: 0.45, shove: 17 },
 };

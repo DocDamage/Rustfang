@@ -44,4 +44,7 @@ export const EXECUTIONS = {
   skyreaver: { way: 'grounded', blows: [0.32, 0.74, 1.1, 1.5, 1.86],
     place: [[2.7, 0], [1.9, 0.5], [1.15, 3.4], [1.05, 5.2]] },
   blacktop: { way: 'buckshot', blows: [0.34, 0.76, 1.13, 1.5, 1.91], place: [[2.8, 0], [2.5, 0], [2.1, 0]] },
+  // Up they go, a lap on each side of them, a long look down, and then the ground. `rise` is how high he is for each.
+  machwraith: { way: 'lawndart', blows: [0.3, 0.66, 1.0, 1.36, 1.72],
+    place: [[2.3, 0], [2.6, 3.4], [2.6, 3.7], [2.3, 4.4], [1.9, 0]], rise: [0, 2.4, 3.4, 8, 0] },
 };

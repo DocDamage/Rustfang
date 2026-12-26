@@ -55,6 +55,11 @@ export const ROSTER_CUES = {
   thud: [['skyThud'], 0.9, BIG],
   coupePop: [['coupePop'], 0.8, { near: 16, gap: 0.1 }],
   bothBarrels: [['bothBarrels'], 0.95, BIG],
+  machSpool: [['machSpool'], 0.5, { near: 18, gap: 0.27 }],
+  machPass: [['machPass'], 0.8, BIG],
+  machHeat: [['machHeat'], 0.6, { near: 16, gap: 1.5 }],
+  machWash: [['machWash'], 0.7, BIG],
+  machLance: [['machLance'], 0.7, BIG],
   // The public
   scream: [['scream1', 'scream2', 'scream3'], 0.6, { near: 14, gap: 0.12, vary: 0.2 }],
   yelp: [['yelp1', 'yelp2'], 0.5, { near: 11, gap: 0.08, vary: 0.25 }],

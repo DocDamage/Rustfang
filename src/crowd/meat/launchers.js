@@ -1,6 +1,7 @@
 // How each car gets rid of its passengers. `shoot` is called with where to start, a unit direction and who it leads
 // to.
 import { shootCannon } from './cannon.js';
+import { shootNonstop } from './nonstop.js';
 import { shootHood } from './hood.js';
 import { shootSkydiver } from './skydiver.js';
 import { shootSling } from './sling.js';
@@ -17,6 +18,7 @@ export const LAUNCHERS = {
   gallows: { whirls: true },
   guttermaw: { shoot: shootCannon, auto: true },
   greasetrap: { shoot: shootSnack },
+  machwraith: { shoot: shootNonstop },
   tombhaul: { shoot: shootTyre },
   skidrift: { shoot: shootRoundTrip },
   skyreaver: { shoot: shootSkydiver },

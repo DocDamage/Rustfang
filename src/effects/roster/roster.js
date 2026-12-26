@@ -7,11 +7,13 @@ import sawtooth from './sawtooth.js';
 import blacktop from './blacktop.js';
 import skidrift from './skidrift.js';
 import tombhaul from './tombhaul.js';
+import machwraith from './machwraith.js';
 import skyreaver from './skyreaver.js';
 
 const ALL = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift,
   skyreaver,
-  blacktop];
+  blacktop,
+  machwraith];
 
 /** Returns what to call every frame. */
 export function createRosterEffects(world, kit, out, viewOf) {

@@ -8,12 +8,14 @@ import guttermaw from './books/guttermaw.js';
 import hellblock from './books/hellblock.js';
 import pallbearer from './books/pallbearer.js';
 import sawtooth from './books/sawtooth.js';
+import machwraith from './books/machwraith.js';
 import skyreaver from './books/skyreaver.js';
 import skidrift from './books/skidrift.js';
 import tombhaul from './books/tombhaul.js';
 
 const BOOKS = { hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift, skyreaver,
-  blacktop };
+  blacktop,
+  machwraith };
 const STARTS = { ground: '', air: 'a', wall: 'w' };
 
 export const bookOf = (f) => BOOKS[f.def.id];

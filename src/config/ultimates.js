@@ -6,6 +6,7 @@ import { COUPE_ULTS } from './kits/blacktop.js';
 import { TOW_ULTS } from './kits/gallows.js';
 import { TRUCK_ULTS } from './kits/greasetrap.js';
 import { SWEEPER_ULTS } from './kits/guttermaw.js';
+import { RONIN_ULTS } from './kits/machwraith.js';
 import { HEARSE_ULTS } from './kits/pallbearer.js';
 import { SAW_ULTS } from './kits/sawtooth.js';
 import { SKY_ULTS } from './kits/skyreaver.js';
@@ -35,6 +36,7 @@ export const ULTIMATES = {
   ...DRIFT_ULTS,
   ...SKY_ULTS,
   ...COUPE_ULTS,
+  ...RONIN_ULTS,
   wheels: {
     name: 'Hell on Wheels', warn: { text: 'COMET! MOVE!', lane: 60 },
     seek: 70, time: 2.6, pace: 2, // times top speed
