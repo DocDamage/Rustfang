@@ -1,29 +1,68 @@
-// Plays the tracks in assets/music/ and fades between them. Files that are not there are silence, never an error.
+// Only the chosen pack is loaded. The previous player stays alive until its replacement has faded in.
+import { ALBUMS, SLOT_NUMBER } from '../config/albums.js';
 import { MUSIC } from '../config/sound.js';
 import { clamp01 } from '../core/maths.js';
 import { moodOf, trackFor } from './playlist.js';
 
 const FOLDER = new URL('../../assets/music/', import.meta.url);
-const KEEP_PLACE = new Set(['match-calm', 'match-heavy']); // these carry on from where they were
+const KEEP_PLACE = new Set(['match-calm', 'match-heavy']);
 
-export function createMusic(mixer, heat) {
-  const tracks = new Map(MUSIC.tracks.map((name) => [name, { name, state: 'new', audio: null, gain: null, share: 0 }]));
-  const isMissing = (name) => tracks.get(name).state === 'missing';
-  let out = null; // every track runs through here before the volume, so the beat can be heard at any volume
-  let current = '';
+export function createMusic(mixer, heat, options) {
+  const tracks = new Map();
+  const players = new Set();
+  let current = null;
+  let out = null;
+  let album = '';
+  let number = 0;
+
+  function release(track) {
+    track.request.abort();
+    track.audio?.pause();
+    track.source?.disconnect();
+    track.gain?.disconnect();
+    if (track.url) URL.revokeObjectURL(track.url);
+    players.delete(track);
+  }
+
+  function select() {
+    for (const t of tracks.values()) {
+      if (!t.share && t !== current) release(t);
+    }
+    tracks.clear();
+    album = options.album;
+    number = options.track;
+    for (const name of number ? ['fixed'] : MUSIC.tracks) {
+      const [, path] = ALBUMS[album][(number || SLOT_NUMBER[name]) - 1];
+      const track = { name, path, state: 'new', audio: null, gain: null, share: 0, request: new AbortController() };
+      players.add(track);
+      tracks.set(name, track);
+    }
+  }
 
   async function load(track) {
     track.state = 'loading';
-    try {
-      const reply = await fetch(new URL(`${track.name}.mp3`, FOLDER));
-      if (!reply.ok) throw new Error('no such track');
-      const file = new Blob([await reply.arrayBuffer()], { type: 'audio/mpeg' });
-      track.audio = new Audio(URL.createObjectURL(file));
-      track.audio.loop = true;
-      track.state = 'ready';
-    } catch {
-      track.state = 'missing';
+    const { signal } = track.request;
+    const audio = new Audio();
+    const files = audio.canPlayType('audio/ogg; codecs="vorbis"') ? [[track.path, 'audio/ogg']] : [];
+    if (album === 'Midnight Velocity' && !number) files.push([track.name + '.mp3', 'audio/mpeg']);
+    for (const [path, type] of files) {
+      try {
+        const reply = await fetch(new URL(path, FOLDER), { signal });
+        if (!reply.ok) continue;
+        const bytes = await reply.arrayBuffer();
+        if (signal.aborted) return;
+        track.url = URL.createObjectURL(new Blob([bytes], { type }));
+        track.audio = audio;
+        audio.loop = true;
+        audio.onerror = () => { track.state = 'missing'; };
+        audio.src = track.url;
+        track.state = 'ready';
+        return;
+      } catch {
+        if (signal.aborted) return;
+      }
     }
+    track.state = 'missing';
   }
 
   function connect(track) {
@@ -33,7 +72,8 @@ export function createMusic(mixer, heat) {
       out.connect(bus.music);
     }
     track.gain = new GainNode(ctx, { gain: 0 });
-    ctx.createMediaElementSource(track.audio).connect(track.gain).connect(out);
+    track.source = ctx.createMediaElementSource(track.audio);
+    track.source.connect(track.gain).connect(out);
   }
 
   function run(track, wanted, dt) {
@@ -48,19 +88,24 @@ export function createMusic(mixer, heat) {
     if (!KEEP_PLACE.has(track.name)) audio.currentTime = 0;
   }
 
+  const missing = (name) => tracks.get(name)?.state === 'missing';
   return {
     get out() { return out; },
-    get playing() { return current; },
-    /** Call every frame with the game's phase. */
+    get playing() { return current?.name ?? ''; },
+    get file() { return current?.path ?? ''; },
     update(dt, phase, from) {
       if (!mixer.ctx) return;
-      const name = trackFor(moodOf(phase, from, heat), isMissing);
-      const track = tracks.get(name);
-      if (track?.state === 'new') load(track);
-      if (phase === 'playing') for (const other of tracks.values()) if (other.state === 'new') load(other);
-      // Until the next track is ready, the one before it keeps going.
-      if (!track || track.state === 'ready') current = name;
-      for (const other of tracks.values()) run(other, other.name === current, dt);
+      if (album !== options.album || number !== options.track) select();
+      const name = number ? 'fixed' : trackFor(moodOf(phase, from, heat), missing);
+      const next = tracks.get(name);
+      if (next?.state === 'new') load(next);
+      if (phase === 'playing') for (const track of tracks.values()) if (track.state === 'new') load(track);
+      if (!next || next.state === 'missing') current = null;
+      else if (next.state === 'ready') current = next;
+      for (const track of players) {
+        run(track, track === current, dt);
+        if (!track.share && track !== current && tracks.get(track.name) !== track) release(track);
+      }
     },
   };
 }

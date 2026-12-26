@@ -29,7 +29,7 @@ export function createAudio(world, cast, input, neon) {
   const voices = createVoices(mixer, bank);
   const cues = createCues(voices, () => mixer.ctx?.currentTime ?? 0);
   const heat = createHeat(world);
-  const music = createMusic(mixer, heat);
+  const music = createMusic(mixer, heat, options);
   const engines = createEngines(world, cast, mixer, bank, cues);
   const ambience = createAmbience(world, mixer, bank);
   const pulse = createPulse(mixer, music, options);

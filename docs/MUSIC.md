@@ -1,18 +1,33 @@
 # Music
 
-The tracks are supplied by the user, in
-`rustfang/Midnight Velocity — Disco Phonk Night Drive Soundtrack Pack` inside the OpenMotion checkout.
-`assets/music/` holds copies of these five. Its README says when each one plays. The originals are untouched.
+RUSTFANG uses three supplied soundtrack packs. The music retains its separate rights and attribution.
+Confirm redistribution rights before publishing. Original MP3 files and cover artwork stay outside Git.
 
-| Slot in `assets/music/` | Track | Length |
-|---|---|---|
-| menu | 2. MAIN MENU, "Velvet Neon" | 2:48 |
-| match-calm | 3. CITY DRIVE, "Chrome Boulevard" | 2:31 |
-| match-heavy | 11. BATTLE THEME, "Turbo Pulse" | 2:14 |
-| boss | 15. FINAL BOSS, "King of the Night" | 2:27 |
-| ending | 18. BAD ENDING, "Lost Frequency" | 2:20 |
+| Pack | Folder | Tracks |
+| --- | --- | ---: |
+| Midnight Velocity — Disco Phonk Night Drive | [Midnight Velocity](../assets/music/midnight-velocity/) | 20 |
+| Astral Horizons — Cosmic Space Fantasy | [Astral Horizons](../assets/music/astral-horizons/) | 20 |
+| Draconic Dominion — Dragon Kingdom Fantasy | [Draconic Dominion](../assets/music/draconic-dominion/) | 20 |
 
-Notes
-- All 20 tracks sit between -11.8 and -15.3 LUFS, so they need little volume matching.
-- Every ending in stage 8 is a wish gone wrong, which is why the bad ending track fits better than the true ending.
-- The file tags credit "sakte" and say the tracks were made with Suno. Confirm usage rights before publishing.
+All 60 files were encoded from their respective MP3 sources using FFmpeg with libvorbis at quality 2.5.
+The audio channel counts, sample rates and track order are preserved. All 60 passed a full decode.
+Names in [the catalog](../src/config/albums.js) follow the supplied filenames because embedded titles can differ.
+
+## Automatic cues
+
+Midnight Velocity remains the default. The other packs use the matching numbered cues.
+Calm and heavy cues resume where they stopped. Turn the Track setting to a number to loop just that track.
+
+| Game state | Number | Default track |
+| --- | ---: | --- |
+| Ticket booth and Garage | 2 | Velvet Neon |
+| Calm, practice and building | 3 | Chrome Boulevard |
+| Heavy combat | 11 | Turbo Pulse |
+| Last opponent | 15 | King of the Night |
+| Results | 18 | Lost Frequency |
+
+The original five local MP3 slots remain a fallback for automatic Midnight Velocity playback.
+The [sound settings](../src/config/sound.js) control the intensity thresholds and crossfade time.
+
+The original Midnight Velocity tags credit sakte and identify Suno as the source.
+The supplied Midnight Velocity tracks measure between -11.8 and -15.3 LUFS.

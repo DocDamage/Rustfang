@@ -1,4 +1,5 @@
 // Each chapter owns its reset and writes changes as the player makes them.
+import { ALBUMS } from '../config/albums.js';
 import { ACTION_LABELS } from '../core/input/actions.js';
 import { defaultPadBindings, PAD_BINDINGS, rebindPad } from '../core/input/bindings.js';
 import { bindKey, KEYS, restoreKeys } from '../core/input/keys.js';
@@ -14,7 +15,8 @@ const chapters = {
     rumble: 'Rumble' },
   Video: { quality: 'Quality', resolution: 'Resolution scale', cap: 'Frame cap', outline: 'Ink thickness',
     fov: 'Field of view' },
-  Audio: { volume: 'Master', musicVolume: 'Music', effectVolume: 'Effects', voiceVolume: 'Mister Till' },
+  Audio: { volume: 'Master', musicVolume: 'Music', album: 'Soundtrack', track: 'Track',
+    effectVolume: 'Effects', voiceVolume: 'Mister Till' },
   Gore: { gore: 'Gore' },
   Comfort: { shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
     palette: 'Colorblind palette', textScale: 'Text size', holdMash: 'Hold instead of mash' },
@@ -48,8 +50,16 @@ export function settingsPages(input, act, nav, level) {
     const [lo, hi] = LIMITS[key] ?? [0, 1];
     const step = key === 'fov' ? 2 : key === 'deadzone' ? 0.02 : 0.05;
     return {
-      label, value: () => hud && !source[key] ? 'Hidden' : valueOf(key, source[key]),
-      note: key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',
+      label,
+      value() {
+        if (key === 'track') {
+          const n = options.track;
+          return n ? n + ' / ' + ALBUMS[options.album][n - 1][0] : 'Automatic';
+        }
+        return hud && !source[key] ? 'Hidden' : valueOf(key, source[key]);
+      },
+      note: key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
+        : key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',
       adjust(dir) {
         const old = source[key];
         if (choices) source[key] = choices[(choices.indexOf(old) + dir + choices.length) % choices.length];

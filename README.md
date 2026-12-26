@@ -47,9 +47,9 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-**About the audio:** the recorded sound effects and the music are not in this repository, because they may not be
-shared this way or their rights are not confirmed. The game runs without them, using only the sounds it makes in code.
-[docs/SOUNDS.md](docs/SOUNDS.md) and [assets/music/README.md](assets/music/README.md) say which files go where.
+Choose a soundtrack in **Settings → Audio**. The default changes tracks as the fight heats up.
+You can also loop any of the 60 songs. See [music notes](docs/MUSIC.md) for credits and rights.
+The [recorded sound effects](docs/SOUNDS.md) are separate local assets. The game can run without them.
 
 ## Controls
 

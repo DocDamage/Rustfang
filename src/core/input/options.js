@@ -1,4 +1,5 @@
 // Saved preferences share the original key, including builds from before the ticket booth.
+import { ALBUMS } from '../../config/albums.js';
 import { recall, remember } from '../storage.js';
 import { mergePadBindings } from './bindings.js';
 import { restoreKeys, snapshotKeys } from './keys.js';
@@ -17,6 +18,7 @@ export const HUD_PARTS = {
 };
 
 export const DEFAULTS = {
+  album: 'Midnight Velocity', track: 0,
   icons: 'auto', stickSwap: false, southpaw: false, invertY: false, boostToggle: false, aimToggle: false,
   rumble: true, carSensitivity: 1, robotSensitivity: 1, aimAssist: true, deadzone: 0.16, curve: 'normal',
   gore: 'full', flashes: true, volume: 0.9, musicVolume: 0.7, effectVolume: 1, voiceVolume: 0.7,
@@ -24,6 +26,7 @@ export const DEFAULTS = {
   shake: 1, blur: false, palette: 'standard', textScale: 1, holdMash: false,
 };
 export const CHOICES = {
+  album: Object.keys(ALBUMS), track: Array.from({ length: 21 }, (_, i) => i),
   icons: ['auto', 'xbox', 'playstation', 'nintendo', 'generic'], curve: ['normal', 'linear', 'precise'],
   quality: ['auto', 'high', 'medium', 'low'], cap: [0, 30, 60, 90, 120, 144],
   palette: ['standard', 'deuteranopia', 'protanopia', 'tritanopia'], gore: GORE_CHOICES,
