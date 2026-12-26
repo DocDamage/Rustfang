@@ -1,6 +1,7 @@
 """Compile immutable, resumable audition and production job definitions."""
 import hashlib
 import json
+import re
 from itertools import groupby
 from pathlib import Path
 
@@ -27,6 +28,28 @@ def reference_source(persona, audition):
     if not audition and (digest != ref.get("sha256") or not ref.get("reviewer")):
         return None
     return {"reference": str(path), "reference_sha256": digest, "reference_text": ref["text"]}
+
+
+DIGITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+TENS = {8: "eighty", 9: "ninety"}
+
+
+def station_spelling(line):
+    if not line["key"].startswith("radio-id-"):
+        return None
+    match = re.match(r"^(\d{2,3})\.(\d) FM\. (.+)$", line["text"])
+    if not match:
+        return None
+    high, low, script = match.groups()
+    if len(high) == 3:
+        whole = " ".join("oh" if digit == "0" else DIGITS[int(digit)] for digit in high)
+    elif int(high[0]) in TENS:
+        whole = TENS[int(high[0])]
+        if high[1] != "0":
+            whole += " " + DIGITS[int(high[1])]
+    else:
+        return None
+    return f"{whole} point {DIGITS[int(low)]} F M. {script}"
 
 
 def jobs_for(rows, config, audition, retry=False, takes=2):
@@ -68,8 +91,9 @@ def jobs_for(rows, config, audition, retry=False, takes=2):
                 job["parent"] = line["parent"]
                 job["turn"] = line["turn"]
                 job["max_seconds"] = line["end"] - line["start"]
-            if line.get("spoken"):
-                job["spoken"] = line["spoken"]
+            spoken = line.get("spoken") or station_spelling(line)
+            if spoken:
+                job["spoken"] = spoken
             if line.get("slot"):
                 job["slot"] = line["slot"]
             candidates.append(job)

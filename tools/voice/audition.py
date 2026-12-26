@@ -71,7 +71,7 @@ def verify(folder):
         transcript = " ".join(segment.text for segment in segments).strip()
         data = {"sha256": receipt["sha256"], "text": transcript}
         if receipt["job"]["kind"] == "nonverbal":
-            data["nonverbal"] = all(re.fullmatch(r"(?:[raouehmw]+|yeah|wow|whoa)", token)
+            data["nonverbal"] = all(re.fullmatch(r"(?:[raouehmw]+|ugh|hng|nng|hrrm|yeah|wow|whoa)", token)
                                     for token in re.findall(r"[a-z']+", transcript.lower()))
         else:
             data["wer"] = wer(script, transcript)

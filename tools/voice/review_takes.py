@@ -30,11 +30,16 @@ def normalize(text):
     text = re.sub(r"\brust\s+belt\b", "rustbelt", text)
     text = re.sub(r"\bgreece\s+trap\b", "grease trap", text)
     text = re.sub(r"\bone hundred point nine\b", "100.9", text)
+    fm = {"one oh six point one": "106.1", "one oh six point seven": "106.7",
+          "ninety point five": "90.5"}
+    for phrase, number in fm.items():
+        text = re.sub(r"\b" + phrase + r"\b", number, text)
     text = re.sub(r"\bf\s+m\b", "fm", text)
     compound = {"rust fang": "rustfang", "timecapsule": "time capsule", "street light": "streetlight",
                 "fogg has": "fog has", "paint by eddie": "paint by eddy",
                 "break dance lessons": "brake dance lessons", "theater": "theatre",
-                "20": "twenty", "5": "five", "lineback": "line back", "back lot": "backlot"}
+                "20": "twenty", "5": "five", "lineback": "line back", "back lot": "backlot",
+                "autoglass": "auto glass", "switch yard": "switchyard", "platform 2": "platform two"}
     for heard, spoken in compound.items():
         text = re.sub(r"\b" + heard + r"\b", spoken, text)
     spellings = {"i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are",

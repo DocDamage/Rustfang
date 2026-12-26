@@ -8,18 +8,18 @@ from jobs import canonical, read
 from media import master
 
 CUES = {
-    "roar": ("Raaah!", "A forceful sustained adult roar that starts hard and releases with an exhale", "robot"),
-    "chuckle": ("Ha ha ha ha.", "A warm, low, quiet four-beat chuckle, spontaneous and dry", "robot"),
-    "mutter": ("Mm. Hm, mm.", "A quiet garbled murmur with breath and indistinct vowel sounds", "robot"),
-    "ghost1": ("Ooooh.", "A soft ghostly falling vowel like air escaping, with no words spoken", "ghost"),
-    "ghost2": ("Aaaaah.", "A rising breathy wail that settles slowly, with no spoken words", "ghost"),
-    "scream1": ("Ah!", "A startled adult high reaction scream, brief and genuine, not a spoken description", "dry"),
-    "scream2": ("Waaah!", "A sharp adult descending surprise scream, shocked rather than comic laughing", "dry"),
-    "scream3": ("Aaaah!", "A sustained adult startled scream, a short sharp attack and breathy drop", "dry"),
-    "yelp1": ("Ah!", "An extremely short startled adult vocal yelp, higher register, no words", "dry"),
-    "yelp2": ("Uh!", "An extremely short low adult vocal startle, a yelp, immediately stop, no words", "dry"),
-    "gulp": ("Gulp.", "A quiet exaggerated swallowing noise with no speaking, as short as you can", "robot"),
-    "burp": ("Brrp.", "A short low guttural belching noise with no speaking", "robot"),
+    "roar": ("Rrraah!", "A hard prolonged effort grunt from the diaphragm, low and rough. No battle shout", "robot"),
+    "chuckle": ("Hh, hh, hh.", "Three short closed-mouth breath pulses, a strained low chuckle. No spoken ha", "robot"),
+    "mutter": ("Mmh. Hrrm.", "Two tight closed-mouth throat grunts under breath, no words", "dry"),
+    "ghost1": ("Hrrh.", "One very low creaky breath-led groan, mostly air, no theatrical wail", "ghost"),
+    "ghost2": ("Mrrh.", "One higher pinched strained breath groan, a sudden stop, no sing-song wail", "ghost"),
+    "scream1": ("Hah!", "A short involuntary chest grunt from a stunt performer taking an impact, not a shout", "dry"),
+    "scream2": ("Ugh!", "A dry low body-impact grunt. Sharp blow of air and a closed cutoff, no vowel sustain", "dry"),
+    "scream3": ("Hnnng!", "A strained closed-mouth exertion grunt, neck tense, air releases at the end", "dry"),
+    "yelp1": ("Uh!", "A brief mid-register reflex grunt, just an involuntary expulsion of air", "dry"),
+    "yelp2": ("Huh!", "A low clipped effort grunt, strong consonant onset, no spoken syllable afterward", "dry"),
+    "gulp": ("Gulp.", "Exaggerated swallowing effect", "robot"),
+    "burp": ("Brrp.", "Short guttural belching effect", "robot"),
 }
 
 
@@ -83,7 +83,7 @@ def render(takes=2):
             torch.cuda.reset_peak_memory_stats()
             try:
                 audio, rate = model.generate_voice_design(text=syllables, language="English",
-                                                           instruct=description + ", dry close microphone")
+                                                           instruct=description + ". Original stunt performance, dry close microphone, no room echo or music.")
                 torch.cuda.synchronize()
                 peak = torch.cuda.max_memory_reserved()
                 if peak > budget:

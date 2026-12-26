@@ -8,16 +8,34 @@ for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY"
     os.environ[key] = "1"
 
 PROFILES = {
-    "till": ("A weathered, playful carnival ticket clerk with a warm low baritone, deliberate storytelling",
-             "Step right up. Six tickets. One wish."),
-    "host-0": ("An original late-night host, woman with a low alto, patient suspense and dark dry wit",
-               "Good evening to the late shift. Leave the dial where it is. We've got company tonight."),
-    "host-1": ("An original host, young adult woman, warm bright midrange, quick smiles and brisk timing",
-               "You made it through the slow part. Roll down a window. This next one's worth the wait."),
-    "host-2": ("An original older radio host, rich male bass with a little rasp and a thoughtful, easy pace",
-               "I used to think the far side of town was a long way off. You can see it from here tonight."),
-    "host-3": ("An original host, androgynous midrange, slightly nasal and wry, friendly editorial voice",
-               "They put me on after midnight so I wouldn't cause trouble. We'll see how that works out."),
+    "till": (
+        "Fictional older ticket clerk. Dry, lightly weathered, wry conversational baritone. Talk to one visitor.",
+        "Step right up. Six tickets. One wish.",
+    ),
+    "host-0": (
+        "Natural middle-aged woman with a low speaking register, quiet confidence and lightly rough edges. "
+        "Talking across a desk to one friend, not performing for a crowd. Ordinary quick unstressed syllables. "
+        "One brief beat where the thought changes. Direct, dry, close-recorded, with a little smile at the end.",
+        "I left the window open. You can hear the traffic from here. Oh, hang on. That's our cue.",
+    ),
+    "host-1": (
+        "A real-sounding young adult woman, relaxed clear midrange and easy conversational momentum. "
+        "Underplay every phrase. Talk as if catching up with a coworker just off mic. "
+        "Small spontaneous changes in pace and pitch. No DJ voice, pitch swoops, or sing-song phrasing.",
+        "I took the long way in. Saw your car out front and figured you were already here.",
+    ),
+    "host-2": (
+        "Fictional older man, warm low speaking tone with light grain. Plainspoken, unhurried but not slow. "
+        "A little dry humor without a punchline voice. Small breaths and clear consonants. "
+        "You're answering one person across a table. Close dry microphone, no announcer resonance.",
+        "I thought I had another minute. Turns out I was looking at the clock in the hall.",
+    ),
+    "host-3": (
+        "Fictional middle-aged speaker with a clear androgynous midrange, light nasal color and dry timing. "
+        "Casual, engaged. Start immediately, put small pauses only where the thought changes. "
+        "No presentational lift at the ends, no gravel affectation, dry close microphone.",
+        "Someone left a note on the desk. It said try the other door. I didn't even know we had one.",
+    ),
 }
 
 

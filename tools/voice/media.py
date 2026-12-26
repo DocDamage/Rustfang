@@ -45,7 +45,7 @@ STYLES = {
     "car": "highpass=f=220,lowpass=f=5500,equalizer=f=2700:t=q:w=2:g=2",
     "robot": "highpass=f=75,lowpass=f=9000,equalizer=f=180:t=q:w=1:g=3",
     "ghost": "highpass=f=85,lowpass=f=10000",
-    "radio": "highpass=f=85,lowpass=f=10500,equalizer=f=2800:t=q:w=1:g=1.5",
+    "radio": "highpass=f=80,lowpass=f=12000",
 }
 def master(source, wav, ogg, style="dry", kind="speech", seconds=None):
     duration, channels = probe(source)
@@ -60,7 +60,7 @@ def master(source, wav, ogg, style="dry", kind="speech", seconds=None):
             raise ValueError(f"timing mismatch {duration:.3f}/{seconds:.3f}; select better take")
         filters += [f"atempo={ratio:.8f}", f"apad=whole_dur={seconds:.8f}",
                     f"atrim=duration={seconds:.8f}"]
-    target = -16 if style == "radio" else -18
+    target = -18 if style == "radio" else -19
     if kind == "speech" and duration >= .5:
         filters += [f"loudnorm=I={target}:TP=-2:LRA=7"]
     filters += ["alimiter=limit=0.70:level=false", "aresample=48000"]
