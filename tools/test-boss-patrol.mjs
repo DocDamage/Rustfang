@@ -11,6 +11,7 @@ import { createCommand } from '../src/core/input/actions.js';
 import { planContract } from '../src/modes/patrol-plan.js';
 import { createProfile,watchAwards } from '../src/core/profile.js';
 import { activeCinema } from '../src/modes/boss-cinema.js';
+import { selection } from '../src/story/progress.js';
 import { finishMode } from '../src/core/bout.js';
 
 const storage=new Map();
@@ -39,6 +40,17 @@ for(const v of VARIANTS){
  assert.equal(w.bout.winner,h);assert.ok(profile.records[v.id].altOwned);
  assert.ok(createProfile().records[v.id].altOwned);
  console.log('PASS geometry/rig, cinematic phases and persistent alternate award:',v.id);
+}
+for(const v of VARIANTS)for(const event of v.events){
+ storage.clear();
+ const {w,h,profile,tick}=setup(event,{bossTarget:v.id});
+ tick(160);finishMode(w,h,'Test victory');tick(150);
+ const rec=profile.records[v.id];
+ assert.ok(rec.altOwned);assert.ok(selection(profile).includes(v.id));
+ rec.alt=true;profile.keep();
+ assert.ok(createProfile().equip(v.id,{}).badges.alt);
+ rec.alt=false;profile.keep();assert.equal(createProfile().records[v.id].alt,false);
+ console.log('PASS alternate event victory, equip and original toggle:',v.id,event);
 }
 storage.clear();
 const {w,h,m,profile,tick}=setup('patrol-endless');

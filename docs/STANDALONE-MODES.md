@@ -12,18 +12,18 @@ systems remain available. Choose a fighter, arena and difficulty before starting
 - Hybrid: original Classic and fourteen variants (roulette, limited flips,
   overclock, asymmetric teams, salvage, territory, champion, attrition, tag,
   Boss Rush, shrinking ring, extraction and faction rules).
-- World: eight presets, including free driving, robot roam, chaos, Patrol,
-  Conquest, Survival, Sandbox and City Championship.
+- World: nine presets, including free driving, robot roam, chaos, Patrol,
+  Patrol Dispatch, Conquest, Survival, Sandbox and City Championship.
 
 The standalone director controls objectives rather than competing with venue
 rules. Locked forms, team protection, pickups, hazards, destruction and repairs
 are routed through the same simulation as Quick Match.
 
 ## Content
-- **Boss Rush / Titan:** six eligible roster chassis, five successive encounters
+- **Boss Rush / Titan:** six eligible roster chassis, up to six successive encounters
   in Boss Rush. Bosses have three health-dependent combat phases, armored
   lives, warning markers, line or area attacks with standard evade/shield
-  interactions and recovery windows. Original chassis assets are reused.
+  interactions and recovery windows. Original transforming chassis have distinct boss armor variants.
   Story boss encounters remain independent.
 - **Races:** Foundry Loop, Quarry Run and Slag Switchback use native terrain,
   barriers, hills, ramps and boost strips. Ordered checkpoints, race grids,
@@ -119,9 +119,18 @@ countdown. Use GAME_URL, CHROMIUM_PATH, and optionally THREE_DIR to point
 to a local Chromium and local Three.js distribution. The test runs with the explicit small-arena hook: it skips unused large map
 preloads, sound downloads and GPU prewarming, and uses low graphics on
 software WebGL. The model loading, AI, physics, draw and UI are the same
-code as normal play. All 39 presets rendered successfully; a follow-up
-run verified Custom Match, rendered boss telegraphs and the next chassis,
+code as normal play. All 40 presets plus custom match rendered successfully
+in the final run, which also verified boss telegraphs and the next chassis,
 live sandbox spawn/removal, and a race results screen. The simulation
-suite additionally resolves all 39 mode objectives and exercises all eight
+suite additionally resolves the mode objectives and exercises all nine
 world presets in Meltdown City. Physical controller and full-size Elm City
 render verification remain separate.
+
+The follow-up boss/patrol suite covers 150 generated contract plans, eight
+consecutive dispatch completions, deadlines, banking, all six alternate
+models and their three cinematic states, every alternate event award, and
+persistent alternate selection. Set BOSS_MODELS to comma-separated chassis IDs
+for actual WebGL boss model tests. All six boss models rendered in car and
+robot form and awarded their alternates on victory. A separate WebGL run
+verified Titan, Boss Rush, finite Patrol and six consecutive Patrol Dispatch
+contracts, including the persistent patrol award.
