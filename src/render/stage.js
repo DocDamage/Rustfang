@@ -70,8 +70,8 @@ export function createStage(canvas) {
       applyQuality();
     },
     /** Keeps the sky and the sun's shadow window around the action. */
-    follow(x, y, z) {
-      sky.position.copy(camera.position);
+    follow(x, y, z, eye = camera) {
+      sky.position.copy(eye.position);
       const snap = (reach * 2) / LOOK.shadowSize * 8;
       const sx = Math.round(x / snap) * snap;
       const sy = Math.round(y / snap) * snap;
@@ -87,6 +87,10 @@ export function createStage(canvas) {
     /** Width of the screen over its height. */
     get aspect() { return width / Math.max(1, height); },
     /** With a `panel`, draws only that part of a comic page. */
+    drawHalf(eye, side) {
+      SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
+    },
     draw(panel = null) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
       page.draw(scene, camera, panel);

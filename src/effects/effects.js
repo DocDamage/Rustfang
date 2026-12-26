@@ -36,14 +36,14 @@ import { createWords } from './words.js';
 const spot = new Vector3();
 
 /** `cast` holds everyone's pictures, and `scenery` knows which walls can be seen through. */
-export function createEffects({ scene, page }, world, { cast, rig, rumble, options, scenery }) {
+export function createEffects({ scene, page }, world, { cast, rig, rumble, options, scenery, getLocal }) {
   const kit = createKit(scene);
   const rings = createRings(scene);
   const words = createWords(scene);
   const flames = createFlames(scene);
   const backdrops = createBackdrops(scene);
   const gore = createGore(scene, world, kit, { viewOf: cast.viewOf, options, isThin: scenery.isThin });
-  const out = { rings, words, backdrops, gore, feel: createFeel(world, rig, rumble) };
+  const out = { rings, words, backdrops, gore, feel: createFeel(world, rig, rumble, getLocal) };
   createBlowEffects(world, kit, out, cast.viewOf);
   createArenaEffects(world, kit, out, cast.viewOf);
   createBoutEffects(world, kit, out, cast.viewOf);

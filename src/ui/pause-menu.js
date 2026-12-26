@@ -90,6 +90,7 @@ export function createPauseMenu(input, act) {
     const pad = input.device === 'pad';
     const usable = act.mode() === 'results' && page === 'main' ? HINTS.slice(0, 2) : HINTS; // nowhere to go back to
     hint.replaceChildren(...usable.map(([label, button, key]) => {
+      if (input.options.menuNintendo && input.pad.type === 'nintendo' && typeof button === 'number') button ^= 1;
       const numbered = pad && typeof button === 'number';
       const words = numbered ? padButtonName(input.padType, button) : pad ? button : key;
       const icon = make('span', `icon ${words.length > 1 ? 'icon-wide' : 'icon-round'}`, words);
@@ -125,6 +126,7 @@ export function createPauseMenu(input, act) {
         if (button < 0 && !cancelled) return;
         endCapture();
         if (button >= 0) done(button);
+        input.flush();
         return;
       }
       if (reading) {

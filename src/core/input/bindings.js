@@ -57,8 +57,24 @@ export function mergePadBindings(saved) {
   for (const group of Object.keys(out)) {
     for (const action of Object.keys(out[group])) {
       const value = saved?.[group]?.[action];
-      if (Number.isInteger(value) && value >= 0 && value < 32) out[group][action] = value;
+      if (Number.isInteger(value) && value >= 0 && value < 32) rebindPad(out, group, action, value);
     }
   }
   return out;
+}
+
+// Presets are permutations of logical button positions, retaining unique shared/form bindings.
+export const PRESETS = ['Classic', 'Modern action', 'Arcade', 'Competitive'];
+export function presetBindings(name) {
+  const maps = {
+    'Modern action': { 0: 1, 1: 0, 4: 5, 5: 4 },
+    Arcade: { 0: 1, 1: 0, 2: 3, 3: 2 },
+    Competitive: { 4: 10, 10: 4, 5: 11, 11: 5 },
+  };
+  const map = maps[name] ?? {};
+  const layout = defaultPadBindings();
+  for (const group of Object.values(layout)) for (const action of Object.keys(group)) {
+    group[action] = map[group[action]] ?? group[action];
+  }
+  return layout;
 }

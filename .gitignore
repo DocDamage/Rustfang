@@ -5,3 +5,8 @@ assets/music/*.mp3
 # Written by OpenGame Studio on this machine.
 game.json
 vendor/
+
+# Optional separately licensed radio content and local desktop build outputs.
+assets/radio/
+__pycache__/
+desktop/steam/build/

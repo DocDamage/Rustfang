@@ -16,7 +16,9 @@ export function createLook(yaw) {
 
 function readTurn(look, input, form, dt) {
   const { options } = input;
-  const sense = form === CAR ? options.carSensitivity : options.robotSensitivity;
+  const aiming = isHeld(input.command, ACT.aim);
+  const sense = (form === CAR ? options.carSensitivity : options.robotSensitivity)
+    * (aiming ? options.aimSensitivity ?? 1 : 1);
   const invert = options.invertY ? -1 : 1;
   const stickX = input.look.x * INPUT.padLookYaw * sense * dt;
   const stickY = input.look.y * INPUT.padLookPitch * sense * dt * invert;
@@ -25,7 +27,10 @@ function readTurn(look, input, form, dt) {
   input.look.mouseX = 0;
   input.look.mouseY = 0;
   look.stirred = Math.abs(input.look.x) + Math.abs(input.look.y) > 0.02 || Math.abs(mouseX) + Math.abs(mouseY) > 0.001;
-  return { x: stickX + mouseX, y: stickY + mouseY };
+  const gyro = options.gyroAim && aiming ? input.pad?.device?.gyro : null;
+  const gain = (options.gyroSensitivity ?? 1) * dt;
+  return { x: stickX + mouseX + (gyro?.[1] ?? 0) * gain,
+    y: stickY + mouseY + (gyro?.[0] ?? 0) * gain * invert };
 }
 
 const settle = (look, yaw, pitch, rate, dt) => {
@@ -102,7 +107,9 @@ function assist(look, input, f, world) {
   for (const t of world.targets) {
     if (t === f || !t.canBeHit()) continue;
     const to = angleTo(f, t);
-    if (to.gap < INPUT.lockRange && Math.abs(wrapAngle(to.yaw - look.yaw)) < INPUT.aimSlowAngle) return INPUT.aimSlow;
+    if (to.gap < INPUT.lockRange && Math.abs(wrapAngle(to.yaw - look.yaw)) < INPUT.aimSlowAngle) {
+      return 1 - (1 - INPUT.aimSlow) * (input.options.aimStrength ?? 1);
+    }
   }
   return 1;
 }
@@ -110,8 +117,9 @@ function assist(look, input, f, world) {
 function onFoot(look, input, f, world, turn, dt) {
   const cmd = input.command;
   const aiming = isHeld(cmd, ACT.aim);
-  if (!aiming) look.lock = null;
-  if (aiming && input.options.aimAssist && followLock(look, input, f, world, dt)) return;
+  if (!aiming || input.options.lockOn === false || !input.options.aimAssist) look.lock = null;
+  if (aiming && input.options.aimAssist && input.options.lockOn !== false
+      && followLock(look, input, f, world, dt)) return;
   const slow = aiming ? assist(look, input, f, world) * 0.75 : 1;
   look.yaw -= turn.x * slow;
   look.pitch -= turn.y * slow;
@@ -119,7 +127,7 @@ function onFoot(look, input, f, world, turn, dt) {
     look.leap -= dt;
     const speed = Math.hypot(f.body.vx, f.body.vz);
     if (speed > 5) settle(look, yawOf(f.body.vx, f.body.vz), CAMERA.restPitch, 8, dt);
-  } else if (!look.stirred && !aiming && f.body.grounded) {
+  } else if (input.options.cameraRecenter !== false && !look.stirred && !aiming && f.body.grounded) {
     // Strafing slowly brings the view round, so the right thumb is free for attacks.
     look.yaw -= cmd.moveX * 0.85 * dt;
     if (Math.hypot(cmd.moveX, cmd.moveY) > 0.3) look.pitch += (CAMERA.restPitch - look.pitch) * damp(1.2, dt);
@@ -141,6 +149,10 @@ function onWall(look, f, turn, dt) {
 
 /** Runs once per drawn frame, then writes the aim into the player's command. */
 export function updateLook(look, input, f, world, dt) {
+  if (input.wheel?.open || input.quick?.open) {
+    input.look.mouseX = input.look.mouseY = 0;
+    return;
+  }
   const turn = readTurn(look, input, f.form, dt);
   look.yaw += f.body.ride.turned - look.turned;
   look.turned = f.body.ride.turned;
@@ -159,7 +171,7 @@ export function updateLook(look, input, f, world, dt) {
     look.lock = null;
     look.yaw -= turn.x;
     look.pitch -= turn.y;
-    if (look.manual <= 0) chase(look, f, dt);
+    if (input.options.cameraRecenter !== false && look.manual <= 0) chase(look, f, dt);
   } else if (f.climb.active) {
     onWall(look, f, turn, dt);
   } else {

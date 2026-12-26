@@ -1,16 +1,12 @@
 // Keyboard and controller in the arena editor. The mouse has its own file.
 import { BUILD } from '../config/build.js';
+import { CONTEXT_BINDINGS } from '../core/input/context-bindings.js';
 import { PAD } from '../core/input/bindings.js';
 
 const KEY_ACTIONS = {
   KeyQ: 'turnLeft', KeyE: 'turnRight', KeyR: 'raise', KeyF: 'lower', KeyC: 'copy', KeyX: 'remove', Delete: 'remove',
   Backspace: 'remove', KeyG: 'grid', KeyT: 'test', Enter: 'test', Escape: 'back',
 };
-const PAD_ACTIONS = {
-  [PAD.A]: 'grab', [PAD.B]: 'back', [PAD.X]: 'copy', [PAD.Y]: 'remove', [PAD.LB]: 'turnLeft', [PAD.RB]: 'turnRight',
-  [PAD.VIEW]: 'nextKind', [PAD.L3]: 'undo', [PAD.R3]: 'redo', [PAD.MENU]: 'menu',
-};
-
 export const KEY_HINTS = [['Move', 'Drag'], ['Turn', 'Q E'], ['Raise / lower', 'R F'], ['Copy', 'C'], ['Delete', 'X'],
   ['Look round', 'Right-drag'], ['Zoom', 'Wheel'], ['Slide view', 'WASD'], ['Undo', 'Ctrl Z'], ['Snap', 'G']];
 export const PAD_HINTS = [['Pick up / put down', PAD.A], ['Next piece', PAD.VIEW], ['Turn', PAD.LB, PAD.RB],
@@ -28,7 +24,8 @@ export function readBuildKeys(input, camera, act, dt) {
     } else if (KEY_ACTIONS[code]) act[KEY_ACTIONS[code]]();
   }
   const fresh = pad.buttons & ~pad.previous;
-  for (const button of Object.keys(PAD_ACTIONS)) if (fresh & (1 << button)) act[PAD_ACTIONS[button]]();
+  const layout = input.options.contexts?.editor ?? CONTEXT_BINDINGS.editor;
+  for (const [action, button] of Object.entries(layout)) if (fresh & (1 << button)) act[action]();
 
   const down = (code) => (keys.down.has(code) && !ctrl ? 1 : 0);
   const pace = BUILD.slide * camera.now.distance * dt;

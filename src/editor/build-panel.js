@@ -3,6 +3,7 @@ import { ARENA } from '../config/arena.js';
 import { KINDS, PIECES } from '../arena/pieces.js';
 import { padButtonName, padButtonTint } from '../core/input/pad-type.js';
 import { fill, make, textSetter } from '../ui/dom.js';
+import { CONTEXT_BINDINGS } from '../core/input/context-bindings.js';
 import { KEY_HINTS, PAD_HINTS } from './build-keys.js';
 import { createInspector } from './inspector.js';
 import { pieceIcon } from './piece-icons.js';
@@ -50,10 +51,15 @@ export function createBuildPanel(input, edit, act) {
 
   function drawHints() {
     const pad = input.device === 'pad';
-    const key = `${pad}/${input.padType}`;
+    const layout = input.options.contexts?.editor ?? CONTEXT_BINDINGS.editor;
+    const key = `${pad}/${input.padType}/${Object.values(layout).join(',')}`;
     if (key === hintKey) return;
     hintKey = key;
-    hints.replaceChildren(...(pad ? PAD_HINTS : KEY_HINTS).map(([label, ...buttons]) => {
+    const mapping = Object.fromEntries(Object.entries(CONTEXT_BINDINGS.editor)
+      .map(([action, button]) => [button, layout[action]]));
+    const rows = pad ? PAD_HINTS.map(([label, ...buttons]) => [label, ...buttons.map((b) => mapping[b] ?? b)])
+      : KEY_HINTS;
+    hints.replaceChildren(...rows.map(([label, ...buttons]) => {
       const icons = buttons.map((b) => {
         const known = typeof b === 'number';
         const icon = make('span', 'icon icon-wide', known ? padButtonName(input.padType, b) : b);

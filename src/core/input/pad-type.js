@@ -18,10 +18,10 @@ const TINTS = {
 export const PAD_TYPES = Object.keys(NAMES);
 
 export function detectPadType(id) {
-  const text = id.toLowerCase();
+  const text = String(id ?? '').toLowerCase();
   if (/045e|xbox|xinput|360|microsoft/.test(text)) return 'xbox';
-  if (/054c|dualshock|dualsense|playstation|ps[345]|wireless controller/.test(text)) return 'playstation';
   if (/057e|nintendo|switch|joy-con|pro controller/.test(text)) return 'nintendo';
+  if (/054c|dualshock|dualsense|playstation|ps[345]|^wireless controller/.test(text)) return 'playstation';
   return 'generic';
 }
 

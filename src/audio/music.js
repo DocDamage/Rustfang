@@ -49,6 +49,9 @@ export function createMusic(mixer, heat) {
   }
 
   return {
+    setRadioDucking(on) {
+      if (out && mixer.ctx) out.gain.setTargetAtTime(on ? 0.15 : 1, mixer.ctx.currentTime, 0.2);
+    },
     get out() { return out; },
     get playing() { return current; },
     /** Call every frame with the game's phase. */

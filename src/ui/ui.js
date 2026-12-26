@@ -1,5 +1,8 @@
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
+import { createWeaponWheelView } from './weapon-wheel-view.js';
+import { createQuickWheelView } from './quick-wheel-view.js';
+import { createSplitStatus } from './split-status.js';
 import { createHud } from './hud.js';
 import { createMoveList } from './move-list.js';
 import { createPauseMenu } from './pause-menu.js';
@@ -11,9 +14,14 @@ import { createTitleScreen } from './title-screen.js';
 
 const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE'), make('span', 'icon', 'B'), way);
 
-export function createUi(root, input, match, act) {
+export function createUi(root, input, match, act, radio) {
   const { world } = match;
   const hud = createHud(world, input);
+  const split = createSplitStatus();
+  const wheel = createWeaponWheelView(input);
+  const quick = createQuickWheelView(input, radio);
+  let secondWheel, secondQuick, secondInput;
+  const hideSecond = () => { secondWheel?.hide(); secondQuick?.hide(); };
   const practice = createPracticePanel(input);
   const prompts = createPrompts(input);
   const moves = createMoveList(input, world.events);
@@ -33,7 +41,7 @@ export function createUi(root, input, match, act) {
   const wayBack = make('span');
   const setPanels = classSetter(root, 'panels');
   root.append(card.root, hud.root, practice.root, prompts.root, testNote(wayBack), moves.root, scores.root, pause.root,
-    title.root);
+    title.root, wheel.root, quick.root, split.root);
   root.dataset.testing = false;
   root.dataset.phase = 'title';
   const showList = classSetter(root, 'list-open');
@@ -45,11 +53,15 @@ export function createUi(root, input, match, act) {
     showFps: hud.showFps,
     setPhase(phase, testing) {
       root.dataset.phase = phase;
+      split.update(match, phase === 'playing' && Boolean(match.local));
       root.dataset.testing = testing;
       root.dataset.mode = world.bout ? 'fight' : 'practice';
       wayBack.textContent = testing === 'garage' ? 'Back to the garage' : 'Keep building';
       title.show(phase === 'title');
       if (phase !== 'playing') {
+        wheel.hide();
+        quick.hide();
+        hideSecond();
         moves.show(false);
         scores.show(false, world, 0);
         showList(false);
@@ -68,7 +80,25 @@ export function createUi(root, input, match, act) {
       card.update(dt);
       setPanels(current.panels.on);
       const { player } = current;
-      hud.update(current, aiming, camera, dt);
+      hud.root.hidden = Boolean(current.local);
+      split.update(current, Boolean(current.local));
+      if (!current.local) hud.update(current, aiming, camera, dt);
+      const local = current.local;
+      wheel.root.style.right = quick.root.style.right = local ? '50%' : '0';
+      if (local) {
+        if (secondInput !== local.input) {
+          secondWheel?.root.remove(); secondQuick?.root.remove();
+          secondInput = local.input;
+          secondWheel = createWeaponWheelView(secondInput);
+          secondQuick = createQuickWheelView(secondInput, radio);
+          secondWheel.root.style.left = secondQuick.root.style.left = '50%';
+          root.append(secondWheel.root, secondQuick.root);
+        }
+        secondWheel.update(local.fighter);
+        secondQuick.update();
+      } else hideSecond();
+      wheel.update(player);
+      quick.update();
       if (world.bout) scores.show(listOpen, world, dt);
       else {
         practice.update(player);

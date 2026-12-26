@@ -21,7 +21,13 @@ export function createKeyboardMouse(target) {
   target.addEventListener('mousedown', (e) => press(`Mouse${e.button}`));
   addEventListener('mouseup', (e) => state.down.delete(`Mouse${e.button}`));
   addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('blur', () => state.down.clear());
+  addEventListener('blur', () => {
+    state.down.clear();
+    state.pressed.clear();
+    state.fresh.clear();
+    state.mouseX = state.mouseY = state.wheel = 0;
+    state.active = false;
+  });
   addEventListener('wheel', (e) => {
     state.wheel += Math.sign(e.deltaY);
   }, { passive: true });

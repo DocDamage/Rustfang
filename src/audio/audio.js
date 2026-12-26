@@ -14,6 +14,7 @@ import { hearRoad, watchTyres } from './hear/road.js';
 import { hearRobots, watchSteps } from './hear/robots.js';
 import { hearSinking } from './hear/sinking.js';
 import { createMixer } from './mixer.js';
+import { createRadio } from './radio.js';
 import { createMusic } from './music.js';
 import { createPulse } from './pulse.js';
 import { createVoices } from './voices.js';
@@ -30,6 +31,7 @@ export function createAudio(world, cast, input, neon) {
   const cues = createCues(voices, () => mixer.ctx?.currentTime ?? 0);
   const heat = createHeat(world);
   const music = createMusic(mixer, heat);
+  const radio = createRadio(mixer, options);
   const engines = createEngines(world, cast, mixer, bank, cues);
   const ambience = createAmbience(world, mixer, bank);
   const pulse = createPulse(mixer, music, options);
@@ -63,14 +65,14 @@ export function createAudio(world, cast, input, neon) {
   }
 
   return {
-    mixer, music, heat, bank,
+    mixer, music, radio, heat, bank,
     /** Reads every sound. The game plays on without waiting for it. */
     load: bank.load,
     /** `game` has the phase and what a pause goes back to; `pace` is how fast the world is running. */
     update(dt, { phase, from }, pace, camera) {
       if (input.anyPress) mixer.wake(); // controllers send no event of their own
       if (!mixer.ctx) return;
-      const paused = phase === 'paused' || phase === 'building';
+      const paused = phase === 'paused' || phase === 'building' || phase === 'photo';
       lookUp(camera, dt);
       mixer.update(dt, { pace: paused ? 1 : pace, indoors, paused });
       voices.update(camera);
@@ -88,6 +90,8 @@ export function createAudio(world, cast, input, neon) {
       ambience(dt, indoors, paused);
       sinking(dt, paused);
       music.update(dt, phase, from);
+      radio.update(dt, phase);
+      music.setRadioDucking(radio.audible && phase === 'playing');
       neon.value = pulse(dt);
     },
   };

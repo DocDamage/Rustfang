@@ -78,7 +78,8 @@ export function createTitleScreen(act, input) {
       setMode(fight ? `FIGHT: ${rounds.levelName.toUpperCase()}` : 'PRACTICE');
       setNote(fight ? 'Six machines. Last one standing wins.' : 'Dummies, no rivals, and nobody gets wrecked.');
       setPress(rounds.waiting ? `Building your rivals: ${Math.round(rounds.ready * 100)}%`
-        : input.device === 'pad' ? 'Press any button' : 'Press any key');
+        : input.device === 'pad' ? 'Press ' + padButtonName(input.padType,
+          input.options.menuNintendo && input.pad.type === 'nintendo' ? PAD.B : PAD.A) : 'Press Enter');
       setKey(input.device === 'pad' ? padButtonName(input.padType, PAD.Y) : 'G');
       const f = act.fighter();
       if (f === shown) return;

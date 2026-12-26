@@ -2,6 +2,7 @@
 import { addFighter, createWorld, placeFighter, setPlace, stepWorld } from './sim.js';
 import { endBout, rivalsOf, startBout } from './line-up.js';
 import { isHeldBack } from './bout.js';
+import { createLocalPlayer } from './local-player.js';
 import { createLook, updateLook } from './look.js';
 import { BOT } from './fighter.js';
 import { createCrew } from '../ai/crew.js';
@@ -32,6 +33,7 @@ export function createMatch(stage, input, buildOf) {
   const world = createWorld();
   const player = addFighter(world, FIRST);
   let crew = null;
+  let local = null;
   let commands = [input.command];
   const look = createLook(player.yaw);
   const skins = createSkins();
@@ -48,7 +50,8 @@ export function createMatch(stage, input, buildOf) {
   stage.scene.add(flying.root);
   const arms = createArmsView(stage.scene, world, skins);
   const crowd = createCrowdView(stage.scene, world, skins);
-  const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery });
+  const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery,
+    getLocal: () => local });
   const showcase = createShowcase(world, cast, effects);
   const panels = createPanels(world, stage);
   const watch = createWatch(world, input);
@@ -102,6 +105,7 @@ export function createMatch(stage, input, buildOf) {
     pace: (dt) => (effects.impact.on ? 0 : paceOf(world, dt)),
     get view() { return cast.viewOf(player); },
     get crew() { return crew; },
+    get local() { return local; },
     /** Loads a fighter if needed, then puts the player in it,
       with the build made for it. The last one asked for wins. */
     async choose(id) {
@@ -126,8 +130,11 @@ export function createMatch(stage, input, buildOf) {
       const rivals = rivalsOf(player.def.id);
       await cast.load(rivals);
       startBout(world, place, rivals, level, () => randomParts(world.rng));
-      crew = createCrew(world, world.fighters.slice(1), level);
-      commands = [input.command, ...crew.commands];
+      local?.dispose();
+      const useLocal = input.options.localPlayers === 2 && input.pad.devices.length >= 2;
+      local = useLocal ? createLocalPlayer(input, null, world.fighters[1], world) : null;
+      crew = createCrew(world, world.fighters.slice(local ? 2 : 1), level);
+      commands = local ? [input.command, local.input.command, ...crew.commands] : [input.command, ...crew.commands];
       scenery.show();
       show();
       prepare();
@@ -138,6 +145,7 @@ export function createMatch(stage, input, buildOf) {
     },
     tick() {
       input.beginTick();
+      local?.tick();
       crew?.think();
       stepWorld(world, commands);
     },
@@ -148,6 +156,8 @@ export function createMatch(stage, input, buildOf) {
     go(place, stay = false) {
       if (world.bout) {
         crew = null;
+        local?.dispose();
+        local = null;
         commands = [input.command];
         endBout(world, place);
         show();
@@ -193,13 +203,31 @@ export function createMatch(stage, input, buildOf) {
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       panels.release(stage.camera);
-      if (!orbit) panels.update(seen.fighter, dt, stage.camera);
+      if (!orbit && !local) panels.update(seen.fighter, dt, stage.camera);
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);
       scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1);
       if (booth) stage.follow(seen.motion.x, 0, seen.motion.z);
       else stage.follow(rig.focus.x, rig.focus.y, rig.focus.z);
       if (!orbit && !watch.winner) rumble.update(dt, steadyRumble());
+      if (local && !orbit) {
+        const second = cast.viewOf(local.fighter);
+        local.camera.aspect = stage.aspect / 2;
+        local.camera.updateProjectionMatrix();
+        local.rig.update(second.motion, local.look, world, dt, performance.now() / 1000);
+      }
+    },
+    drawSplit() {
+      if (!local) return false;
+      stage.camera.aspect = stage.aspect / 2;
+      stage.camera.updateProjectionMatrix();
+      stage.drawHalf(stage.camera, 0);
+      const eye = local.camera.position;
+      const seen = cast.viewOf(local.fighter);
+      scenery.clearView(eye, local.rig.points(seen.motion), 0, world.time, -1);
+      stage.follow(local.rig.focus.x, local.rig.focus.y, local.rig.focus.z, local.camera);
+      stage.drawHalf(local.camera, 1);
+      return true;
     },
   };
   return match;

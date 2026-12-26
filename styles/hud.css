@@ -226,3 +226,5 @@
     font-size: 12px;
   }
 }
+
+#ui[data-phase=photo] .hud, #ui[data-phase=photo] .title-card { display: none; }

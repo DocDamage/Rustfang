@@ -1,4 +1,5 @@
 // The game's states: title, playing, building, garage, paused, and the results of a match.
+import { createNativeEffects } from './input/native-effects.js';
 import { ACT, clearCommand, isHeld } from './input/actions.js';
 import { PAD } from './input/bindings.js';
 import { createInput } from './input/input.js';
@@ -17,10 +18,12 @@ import { watchSpoils } from '../build/spoils.js';
 import { QUALITY } from '../config/look.js';
 import { SHARED } from '../render/ink/shared.js';
 import { createStage } from '../render/stage.js';
+import { createPhotoMode } from '../ui/photo-mode.js';
 import { createUi } from '../ui/ui.js';
 
 export function createGame(canvas, uiRoot) {
   const input = createInput(canvas, loadOptions());
+  const nativeEffects = createNativeEffects();
   const stage = createStage(canvas);
   const locker = createLocker({ recall, remember });
   const match = createMatch(stage, input, locker.build);
@@ -35,16 +38,24 @@ export function createGame(canvas, uiRoot) {
   const garage = createGarage(game, canvas, uiRoot, locker, { test: tryOut, leave: toTitle, fight: () => begin('fight'),
     pick: (id) => { rounds.fighter = id; } });
   const act = createMenuActions(game, match, arenas, shop, rounds, { resume, build, test, begin, garage, workOn });
-  const ui = createUi(uiRoot, input, match, act);
+  const photo = createPhotoMode(stage, input, canvas, uiRoot);
+  act.photo = () => {
+    if (game.phase !== 'paused' || game.from !== 'playing') return;
+    ui.pause.hide();
+    photo.start();
+    setPhase('photo');
+  };
+  const ui = createUi(uiRoot, input, match, act, audio.radio);
   const loop = createLoop({ before, tick: match.tick, draw });
   loop.pace = match.pace;
 
   function setPhase(phase) {
     game.phase = phase;
     match.world.calm = phase === 'title' || phase === 'garage';
-    loop.running = phase !== 'paused' && phase !== 'building';
+    loop.running = phase !== 'paused' && phase !== 'building' && phase !== 'photo';
     ui.setPhase(phase, garage.testing ? 'garage' : shop.testing);
     input.flush();
+    match.local?.flush();
   }
 
   function play() {
@@ -160,7 +171,7 @@ export function createGame(canvas, uiRoot) {
       act.nextFighter(left ? -1 : 1);
     } else if (up || down) {
       rounds.nextMode(up ? -1 : 1);
-    } else if (input.anyPress && !held) {
+    } else if (input.menu.confirm && !held) {
       begin(rounds.mode);
       return;
     }
@@ -178,9 +189,32 @@ export function createGame(canvas, uiRoot) {
   function before(dt) {
     const { player } = match;
     input.eager = player.tie.kind === 'clash' || player.tie.kind === 'plunge';
-    if (input.poll(player.form, dt)) ui.deviceChanged();
-    const wantsPause = (input.latched & ACT.pause) !== 0;
+    input.stationCount = audio.radio.stations.length;
+    if (input.poll(player, dt, game.phase)) ui.deviceChanged();
+    if (game.phase === 'playing') {
+      if (input.keys.fresh.has('KeyN')) { audio.radio.load(); audio.radio.next(); audio.radio.setEnabled(true); }
+      if (input.keys.fresh.has('KeyM')) audio.radio.setEnabled(!audio.radio.enabled);
+    }
+    if (match.local) match.local.poll(dt, game.phase, input.stationCount);
+    for (const i of [input, match.local?.input].filter(Boolean)) {
+      if (i.quick.kind === 'radio') audio.radio.load();
+      if (i.quick.result === 0) audio.radio.setEnabled(false);
+      else if (i.quick.result !== null && audio.radio.tune(i.quick.result - 1)) audio.radio.setEnabled(true);
+    }
+    const secondPause = match.local?.input.latched & ACT.pause;
+    const wantsPause = (input.latched & ACT.pause) !== 0 || Boolean(secondPause);
+    if (match.local && game.phase !== 'playing') match.local.input.latched = 0;
     const lost = input.pad.takeLost();
+    const secondLost = match.local?.lost();
+    if (game.phase === 'photo') {
+      input.latched = 0;
+      if (photo.update(dt)) {
+        photo.exit();
+        setPhase('paused');
+        ui.pause.show('');
+      }
+      return;
+    }
     if (game.phase === 'title') atTitle();
     else if (game.phase === 'garage') {
       garage.bench.update(dt);
@@ -193,6 +227,8 @@ export function createGame(canvas, uiRoot) {
       else if (!rounds.waiting) ui.pause.update(wantsPause);
       input.latched = 0;
       if (game.phase === 'results') clearCommand(input.command);
+    } else if (secondLost) {
+      pause('Player 2 controller disconnected. Reconnect to continue.');
     } else if (lost && input.device === 'pad') {
       input.device = 'keys';
       ui.deviceChanged();
@@ -205,10 +241,12 @@ export function createGame(canvas, uiRoot) {
       if (garage.testing) workOn();
       else if (shop.testing) build();
     }
+    nativeEffects.update(input, player, game.phase, dt);
     if (loop.running && game.phase !== 'garage') match.aim(dt);
   }
 
   function draw(alpha, flow, dt) {
+    if (game.phase === 'photo') { photo.draw(); return; }
     if (game.phase === 'building') shop.builder.draw(dt);
     else if (game.phase === 'paused') {
       if (match.settling()) match.draw(1, 0, dt, false);
@@ -218,14 +256,16 @@ export function createGame(canvas, uiRoot) {
       ui.update(match, isHeld(command, ACT.aim) && match.isRobot(), isHeld(command, ACT.board), stage.camera, dt);
     }
     audio.update(dt, game, dt > 0 ? flow / dt : 1, stage.camera);
-    stage.draw(game.phase === 'building' ? null : match.panels.panel);
+    if (game.phase !== 'playing' || !match.drawSplit()) {
+      stage.draw(game.phase === 'building' ? null : match.panels.panel);
+    }
   }
 
   match.world.events.on('boutOver', finish);
 
   function start() {
     addEventListener('blur', () => {
-      if (game.phase === 'playing') pause('');
+      if (game.phase === 'playing' || game.phase === 'building') pause('');
     });
     addEventListener('pagehide', () => shop.keep());
     canvas.addEventListener('mousedown', () => {
