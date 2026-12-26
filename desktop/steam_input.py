@@ -81,13 +81,15 @@ class SteamInput:
                 slot = next(i for i in range(1000, 1100) if i not in self.handles)
                 self.handles[slot] = handle
             slot = next(i for i, h in self.handles.items() if h == handle)
-            result = self.provider.read(handle, self.contexts.get(slot, 2))
+            context = self.contexts.get(slot, 2)
+            result = self.provider.read(handle, context)
             if result is None:
                 continue
             axes, values, gyro = result
             family = FAMILIES.get(self.provider.family(handle), "Steam Input")
             out.append(dict(index=slot, id=f"{family} (Steam Input {slot})", connected=True, mapping="standard",
-                            axes=axes, buttons=values, gyro=gyro, native=True, adaptive=False, forceFeedback=False))
+                            axes=axes, buttons=values, gyro=gyro, native=True, adaptive=False, forceFeedback=False,
+                            steamContext=context))
         for slot, deadline in list(self.deadlines.items()):
             if time.monotonic() >= deadline:
                 self.command({"index": slot, "action": "rumbleStop"})

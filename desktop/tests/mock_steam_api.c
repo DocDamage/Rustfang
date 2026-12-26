@@ -5,9 +5,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 typedef uint64_t U64;
+#pragma pack(push, 1)
 typedef struct { int mode; float x, y; bool active; } Analog;
 typedef struct { bool state, active; } Digital;
 typedef struct { float qx,qy,qz,qw,ax,ay,az,gx,gy,gz; } Motion;
+#pragma pack(pop)
 static int connected=1, rb=0, context=0;
 static float rt=0, steer=0;
 static int last_rumble=0, activated=0;

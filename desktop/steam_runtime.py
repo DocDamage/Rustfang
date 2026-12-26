@@ -19,14 +19,17 @@ POSITIONS = (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18)
 
 
 class AnalogData(C.Structure):
+    _pack_ = 1  # Steam Input action data uses byte packing (13-byte analog struct).
     _fields_ = [("mode", I), ("x", C.c_float), ("y", C.c_float), ("active", B)]
 
 
 class DigitalData(C.Structure):
+    _pack_ = 1
     _fields_ = [("state", B), ("active", B)]
 
 
 class MotionData(C.Structure):
+    _pack_ = 1
     _fields_ = [(name, C.c_float) for name in ("qx", "qy", "qz", "qw", "ax", "ay", "az", "gx", "gy", "gz")]
 
 

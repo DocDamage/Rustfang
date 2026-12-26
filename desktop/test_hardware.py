@@ -15,6 +15,7 @@ from sdl_input import SDLInput
 from speaker import ControllerSpeaker, SpeakerRouter, cue_pcm, RATE
 from wheel_feedback import WheelFeedback, force_effect, CONSTANT, SPRING, TTL_MS, Effect
 from steam_input import SteamInput, MANIFEST
+from steam_runtime import AnalogData, DigitalData, MotionData
 
 ROOT = Path(__file__).resolve().parent
 
@@ -85,6 +86,7 @@ def test_wheel():
 
 
 def test_steam():
+    assert (C.sizeof(AnalogData), C.sizeof(DigitalData), C.sizeof(MotionData)) == (13, 2, 40)
     with tempfile.TemporaryDirectory() as tmp:
         lib = Path(tmp) / "mock_steam.so"
         subprocess.run(["cc", "-shared", "-fPIC", str(ROOT / "tests/mock_steam_api.c"), "-o", str(lib)], check=True)

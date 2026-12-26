@@ -20,7 +20,8 @@ export function createNativeEffects() {
     if (previous?.index !== device.index) context = -1;
     previous = device;
     const wanted = phase !== 'playing' ? 2 : fighter.form === 'car' ? 0 : 1;
-    if (wanted !== context) { context = wanted; device.setContext?.(context); }
+    const needsContext = device.steamContext !== undefined && device.steamContext !== wanted;
+    if (wanted !== context || (needsContext && next <= 0)) { context = wanted; device.setContext?.(context); }
     const focused = globalThis.document?.visibilityState !== 'hidden' &&
       (typeof globalThis.document?.hasFocus !== 'function' || document.hasFocus());
     const active = phase === 'playing' && focused && fighter.alive && input.device === 'pad';

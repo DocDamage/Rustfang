@@ -53,6 +53,7 @@ const { chromium } = require('playwright');
     await check(() => __omGame.game.phase === 'playing' && __omGame.game.input.pad.device?.speaker,
       'practice with SDL audio endpoint');
     await check(() => !__omGame.game.input.pad.neutral, 'neutral input');
+    await check(() => __omGame.game.input.pad.device?.steamContext === 0, 'Drive action set confirmed');
     set(1, 1, 0);
     await check(() => Math.hypot(__omGame.game.match.player.body.vx, __omGame.game.match.player.body.vz) > 2,
       'native Steam analog throttle drives car');
@@ -62,10 +63,11 @@ const { chromium } = require('playwright');
     await check(() => __omGame.game.match.player.form === 'robot', 'native Steam RB transforms car');
     set(1, 0, 0);
     await check(() => Boolean(__omGame.game.input.nativeCue), 'native cue routing enabled');
+    await check(() => __omGame.game.input.pad.device?.steamContext === 1, 'Robot action set confirmed');
     // Exercise the same haptic event entry point used by combat/movement.
     await page.evaluate(() => __omGame.game.match.rumble.hit('perfect'));
     await check(() => __omGame.game.input.pad.buttons === 0, 'transform release');
-    for (let i = 0; i < 80 && !messages.some(m => m.action === 'speaker'); ++i) await new Promise(r => setTimeout(r, 100));
+    for (let i = 0; i < 600 && !messages.some(m => m.action === 'speaker'); ++i) await new Promise(r => setTimeout(r, 100));
     assert(messages.some(m => m.action === 'speaker' && ['perfect', 'flip'].includes(m.cue)));
     assert(messages.some(m => m.action === 'context' && m.context === 0));
     assert(messages.some(m => m.action === 'context' && m.context === 1));

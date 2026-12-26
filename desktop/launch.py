@@ -172,7 +172,7 @@ def run():
                     break
                 try:
                     data = commands.get()
-                    if not stale or data.get("action") in ("stop", "rumbleStop", "speakerStop"):
+                    if not stale or data.get("action") in ("stop", "rumbleStop", "speakerStop", "context"):
                         router.command(data)
                         backend.command(data)
                 except (ValueError, TypeError, KeyError, OverflowError):
