@@ -1,5 +1,6 @@
 import { watchObjectives, filterCommand } from '../modes/objectives.js';
 import { forceForm, formLock } from '../modes/state.js';
+import { tickPublicLifts } from '../stages/elm-city/upper-public.js';
 // The match simulation. It never touches rendering, UI or audio; those listen to its events.
 import { directBoss, leaveBoss } from '../story/encounter.js';
 import { updateTour, credit } from '../car-moves/tour-resources.js';
@@ -152,6 +153,7 @@ export function stepWorld(world, commands) {
   const dt = SIM.tick;
   world.time += dt;
   world.tick += 1;
+  tickPublicLifts(world,dt);
   tickBout(world, dt);
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);

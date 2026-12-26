@@ -1,3 +1,4 @@
+import { DRIVERS } from '../drivers/roster.js';
 import { activeCinema } from '../modes/boss-cinema.js';
 import { objectiveFor } from '../modes/objectives.js';
 import { distance, record } from '../modes/state.js';
@@ -45,14 +46,16 @@ export function createModeHud() {
         value = `CONVOY ${record(world, m.convoy)?.checkpoint ?? 0}/${m.points.length * r.goal}`;
       }
       else if (objective === 'roam') value = 'FREE ROAM';
-      else if (objective === 'elimination' || objective === 'ring') value = `${world.bout.left} MACHINES LEFT`;
+      else if (objective === 'elimination' || objective === 'ring') value = `${world.bout.left} FIGHTERS LEFT`;
       setInfo(value);
       const left = Math.max(0, Math.ceil(r.minutes * 60 - m.elapsed));
       setClock(m.patrol?.endless ? Math.ceil(Math.max(0,m.patrol.deadline-m.elapsed))+'s'
         : r.minutes ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '');
       setNote([m.notice?.until>world.time?m.notice.message:'', m.patrol?.stages[m.patrol?.index]?.instruction,
         m.boss?.state==='windup'
-        ? m.boss.spec.attack+' — DODGE!' : m.boss?.state==='recover' ? 'VULNERABLE — ATTACK!' : '', s.lock
+        ? m.boss.spec.attack+' — DODGE!' : m.boss?.state==='recover' ? 'VULNERABLE — ATTACK!' : '',
+        f.driver ? DRIVERS[f.def.id].name+' · '+f.driver.gunName+' / '+f.driver.melee+
+          ' · Transform changes kit' : s.lock
         ? `${s.lock.toUpperCase()} ONLY` : '',
         goal ? `${Math.round(distance(f.body, goal))} m to objective` : '',
         r.id === 'tag' ? 'Hold scores + Transform to tag' : '',

@@ -56,6 +56,7 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
   rule = 'hybrid', modeRules = null) {
   if (signFor && typeof signFor === 'object') { modeRules = signFor; signFor = () => undefined; }
   world.fighters.length = 1;
+  world.hero.driver=null;
   world.bout = createBout(level);
   world.bout.setup = modeRules;
   if (modeRules) place.sinkOff = !modeRules.hazards;
@@ -70,7 +71,7 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
   lineUp(world);
   for (const f of world.fighters) applyForm(f, world.bout);
   if (modeRules) {
-    const m = initMode(world,modeRules.id==='boss-rush' && modeRules.goal===6 ? {...modeRules,
+    const m = initMode(world,['boss-rush','kaijus'].includes(modeRules.id) && modeRules.goal===6 ? {...modeRules,
       goal:bossRivals(world.hero.def.id,modeRules).length} : modeRules);
     if (modeRules.boss) newBoss(world,m);
     if (modeRules.objective === 'patrol') initPatrol(world,m);
@@ -81,6 +82,7 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
 
 /** Back to one fighter and the dummies. */
 export function endBout(world, place = world.place) {
+  world.hero.driver=null;
   world.bout = null;
   world.fighters.length = 1;
   setPlace(world, place);

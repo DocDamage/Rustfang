@@ -15,6 +15,8 @@ import { gildedWorld } from '../src/stages/world/gilded-world.js';
 const inside={
   ...unhCameras,
   ...yaleCameras,
+  'yale-upper-gallery':['yale-crossing',-11.0,6.4,18.7,-8,4.7,8,64],
+  'unh-upper-gallery':['hazell',15.2,6.65,19,1.2,2,26,65],
   'toads-hall':['toads',.65,2.18,11.36,0,2.3,23,54],
   'yorkside-room':['yorkside',2.67,1.63,1.45,-.87,1.53,9.88,66],
   'sally-room':['sally',1.96,1.47,.74,1.95,1.36,6.6,65],
@@ -23,6 +25,23 @@ const inside={
   'spot-room':['spot',.23,1.57,.78,0,1.41,10.6,63],
 };
 const views={
+  'west-haven-beach':[elmWorld,-1780,3,5420,-1740,11,5340,56],
+  'savin-rock':[elmWorld,-3477,6,5966,-3405,16,5890,54],
+  'west-haven-park-street':[elmWorld,-2390,10,5273,-2260,16,5240,55],
+  'west-shore-hills':[elmWorld,-5780,45,6510,-5818,51,6605,55],
+  'west-haven-ocean-avenue':[elmWorld,-4675,5,7310,-4445,15,6985,55],
+  'oyster-river-shore':[elmWorld,-5848,3,8087,-5922,27,7988,56],
+  'boston-post-milford':[elmWorld,-8910,15,6370,-8840,24,6290,55],
+
+  'newhallville':[elmWorld,-1701,18,-2800,-1699,27,-2730,55],
+  'whalley':[elmWorld,-1970,14,-733,-2040,20,-760,55],
+  'hillhouse':[elmWorld,-2072,27,-1464,-2145,32,-1395,55],
+  'lighthouse-point':[elmWorld,940,12,6645,875,32,6538,55],
+  'carousel-pavilion':[elmWorld,971,4.8,6681,976,4.3,6659,67],
+  'fort-nathan-hale':[elmWorld,895,5,4400,1008,26,4315,54],
+  'black-rock-fort':[elmWorld,757,5,4242,774,13,4262,52],
+  'pardee-seawall':[elmWorld,1550,4,4990,1595,11,5040,58],
+
   "q-bridge":[elmWorld,848,23,1074,1035,104,886,52],
   "q-north":[elmWorld,880,30,1131,743,26.6,983,59],
   "mixmaster":[elmWorld,30,8,930,260,232,1150,62],
@@ -111,14 +130,29 @@ const views={
   mill:[timberWorld,0,9,0,138,56,138,55],
   gilded:[gildedWorld,-410,155,-410,-475,160,-49,55],
 };
+const storefronts={
+  'stowes-seafood':"Stowe's Seafood",'turks-seafood':"Turk's Seafood Restaurant",
+  'savin-rock-plaza':'Savin Rock Plaza','riva-shoreline':'Riva Bar & Restaurant',
+  'oyster-river-businesses':'Dive Bar & Restaurant',
+    'benham-hill-neighborhood':'West Shore Fire Department Benham Hill Station',
+  'west-shore-neighborhood':'West Shore Fire Department Headquarters',
+};
+function storeCamera(plan,name){
+  const s=plan.whSigns?.find(s=>s.names.includes(storefronts[name]));
+  if(!s)throw Error('Mapped sign not available: '+name);
+  const dx=Math.sin(s.yaw),dz=Math.cos(s.yaw),dist=Math.min(28,Math.max(14,s.width*3.4));
+  const x=s.x+dx*dist+dz*dist*.22,z=s.z+dz*dist-dx*dist*.22;
+  return [s.x,s.y,s.z,x,Math.max(s.y+1.1,plan.colliders.land.heightAt(x,z)+3.4),z,53];
+}
 const params=new URLSearchParams(location.search),name=params.get('view')??'green';
 const status=document.querySelector('output');
 async function inspect(){
   const room=inside[name];
-  if(!room&&!Object.hasOwn(views,name))throw new Error('Unknown review camera');
-  const [factory,...viewpoint]=room?[elmWorld]:views[name],low=params.has('low');
+  if(!room&&!Object.hasOwn(views,name)&&!Object.hasOwn(storefronts,name))throw new Error('Unknown review camera');
+  const [factory,...viewpoint]=room||storefronts[name]?[elmWorld]:views[name],low=params.has('low');
   if(factory===elmWorld)await loadElmWorld();
   const plan=factory(),view=createWorldView(),stage=createStage(document.querySelector('canvas'));
+  if(storefronts[name])viewpoint.push(...storeCamera(plan,name));
   if(room){
     const [id,a,b,c,i,j,k,angle]=room,r=plan.indoorRooms.find(r=>r.id===id);
     viewpoint.push(...r.point(i,j,k),...r.point(a,b,c),angle);
@@ -147,5 +181,28 @@ async function inspect(){
   draw();addEventListener('resize',draw);
   document.title=plan.name+' · '+name;
   status.remove();document.documentElement.dataset.ready='true';
+  window.__worldTourReview={
+    plan,stage,view,
+    async move(name){
+      const room=inside[name],spec=views[name];
+      if(!room&&!storefronts[name]&&(!spec||spec[0]!==factory))throw Error('Camera on different map: '+name);
+      const next=storefronts[name]?storeCamera(plan,name):room?(()=>{const [id,a,b,c,i,j,k,angle]=room,r=
+        plan.indoorRooms.find(r=>r.id===id);return [...r.point(i,j,k),...r.point(a,b,c),angle];})():spec.slice(1);
+      const [x,y,z,u,v,w,fov]=next;
+      stage.camera.fov=fov;stage.camera.position.set(u,v,w);stage.camera.lookAt(x,y,z);
+        stage.camera.updateProjectionMatrix();
+      let pending=false;let done;const loaded=new Promise(resolve=>{done=resolve;DefaultLoadingManager.onStart=()=>
+        {pending=true;};DefaultLoadingManager.onLoad=resolve;});
+      view.update({x:u,y:v,z:w},[],0,0,-1,null,true);
+      if(!pending)done();
+      // TextureLoader queues synchronously, so wait for the manager if any texture was requested.
+      await Promise.race([loaded,new Promise((_,reject)=>setTimeout(()=>reject(Error('Review textures timed out: '+
+        name)),25000))]);
+      stage.resize();stage.page.samples=0;stage.renderer.setPixelRatio(1);stage.renderer.setSize(innerWidth,
+        innerHeight,false);
+      lightRooms(view.rooms);stage.follow(x,y,z);stage.draw();
+      document.title=plan.name+' · '+name;
+    }
+  };
 }
 inspect().catch(error=>{status.textContent=error.stack;console.error(error);});

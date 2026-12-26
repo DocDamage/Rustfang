@@ -9,7 +9,7 @@ const muzzle = { x: 0, y: 0, z: 0 };
 const aim = { x: 0, y: 0, z: 1, target: null };
 const spec = { damage: 0, knock: [0, 0], stop: 0, shot: true, light: true, kind: 'bullet' };
 
-export const gunOf = (f) => GUNS[f.tune.gun];
+export const gunOf = (f) => f.driver?.gun ?? GUNS[f.tune.gun];
 
 export function coolGuns(f, dt) {
   const a = f.arms;
@@ -43,7 +43,8 @@ function round(f, gun, first, world) {
   const reach = hit ? gap : gun.range;
   const [x, y, z] = [muzzle.x + dx * reach, muzzle.y + dy * reach, muzzle.z + dz * reach];
   const t = hit ? 1 : castSegment(world.colliders, muzzle.x, muzzle.y, muzzle.z, x, y, z);
-  const shot = { by: f, gun: f.tune.gun, first, x0: muzzle.x, y0: muzzle.y, z0: muzzle.z, x: muzzle.x + dx * reach * t,
+  const shot = { by: f, gun: f.driver?.type ?? f.tune.gun, first, x0: muzzle.x, y0: muzzle.y, z0: muzzle.z,
+    x: muzzle.x + dx * reach * t,
     y: Math.max(0, muzzle.y + dy * reach * t), z: muzzle.z + dz * reach * t, wall: t < 1, target: hit ? target : null };
   if (hit) {
     spec.damage = gun.damage * bite(gun, gap);

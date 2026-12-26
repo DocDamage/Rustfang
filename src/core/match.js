@@ -81,7 +81,6 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   scenery.show();
   show();
   if (!testPlace) prepare();
-  /** Has the graphics card look at everything there is before the action starts. */
   function prepare() {
     cast.update(1, 0, world.time, stage.camera.position);
     while (arms.warm());
@@ -89,13 +88,11 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     warmUp(stage);
     scenery.warmUp(false);
   }
-  /** Puts everyone in the world on stage. */
   function show() {
     cast.show();
     effects.follow();
     changed = SETTLE;
   }
-  /** Stands the player somewhere, at rest. Without a height they land on whatever is there. */
   function toSpot({ x, y, z, yaw }) {
     placeFighter(world, player, x, y, z, yaw);
     face(yaw);
@@ -114,7 +111,6 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
 
   const match = {
     world, player, look, rig, scenery, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
-    /** Reserve cinematic timing for the local driver's execution. */
     pace(dt) {
       const pace = paceOf(world, dt);
       const involved = player.tie.kind === 'finish' || world.time - player.finish.doneAt < 0.6;
@@ -134,7 +130,6 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       match.wear(id,buildOf(id),alternate);
       if (other) show();
     },
-    /** Puts parts and paint on the player: the ones chosen in the garage, unless told otherwise. */
     wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id), alternate) {
       const before=player.variant;
       player.badges = badges ?? buildOf(id).badges;
@@ -142,12 +137,10 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       dress(player, id, parts, paint, sign);
       if (before!==player.variant && cast.views.length) show();
     },
-    /** Hands the camera to the garage: { frame(motion, dt) }, or null to have it back. */
     stand(next) {
       booth = next;
     },
     showcase,
-    /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
     async fight(place, level, bots = 5, story = null, rule = 'hybrid', modeRules = null) {
       const rivals = story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,
         modeRules.players-1)
@@ -210,7 +203,6 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     aim(dt) {
       updateLook(look, input, player, world, dt);
     },
-    /** Moves to a place to practise in, ending any match. `stay` leaves the player where they are. */
     go(place, stay = false) {
       if (world.bout) {
         crew = null;
@@ -228,12 +220,9 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       changed = SETTLE;
     },
     toSpot,
-    /** Puts the player back at the start, for the pause menu. */
     reset: () => toSpot(world.place.spawn),
     isRobot: () => player.form === BOT,
-    /** True for a moment after the fighter or place changed, so a paused game shows the new one. */
     settling: () => changed > 0 && changed-- > 0,
-    /** Draws the place without the fighter, for the arena editor, which holds the camera itself. */
     drawEmpty(dt, middle) {
       const { view } = match;
       buildTime += dt;
@@ -243,7 +232,6 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       scenery.clearView(stage.camera.position, [], dt, buildTime, -1);
       stage.follow(middle.x, 0, middle.z);
     },
-    /** `flow` is simulated time since the last frame; `dt` is real time, which slow motion leaves alone. */
     draw(alpha, flow, dt, orbit) {
       modeView.update();
       const now = world.time - (1 - alpha) / 60;
@@ -282,16 +270,25 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
         local.rig.update(second.motion, local.look, world, dt, performance.now() / 1000);
       }
     },
-    drawSplit() {
+    drawSplit(display) {
       if (!local) return false;
-      stage.camera.aspect = stage.aspect / 2;
+      const separate = display.active();
+      stage.camera.aspect = separate ? stage.aspect : stage.aspect / 2;
       stage.camera.updateProjectionMatrix();
-      stage.drawHalf(stage.camera, 0);
+      if (!separate) stage.drawHalf(stage.camera, 0);
       const eye = local.camera.position;
       const seen = cast.viewOf(local.fighter);
       scenery.clearView(eye, local.rig.points(seen.motion), 0, world.time, -1, stage.camera.position);
       stage.follow(local.rig.focus.x, local.rig.focus.y, local.rig.focus.z, local.camera);
-      stage.drawHalf(local.camera, 1);
+      if (separate) {
+        local.camera.aspect = display.aspect;
+        local.camera.updateProjectionMatrix();
+        stage.draw(null, local.camera);
+        display.present(stage.renderer.domElement, local.fighter);
+        const focus = rig.focus;
+        stage.follow(focus.x, focus.y, focus.z);
+        stage.draw();
+      } else stage.drawHalf(local.camera, 1);
       return true;
     },
   };

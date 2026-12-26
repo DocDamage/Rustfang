@@ -1,3 +1,4 @@
+import { changeKit } from '../drivers/kit.js';
 // One simulation tick for a fighter, in either form.
 import { racingInput } from './form-rules.js';
 import { DRIVE } from '../config/drive.js';
@@ -200,6 +201,7 @@ export function stepFighter(f, given, dt, world) {
     return;
   }
   const { turned } = f.body.ride;
+  changeKit(f,order,world);
   tickGasp(f, world);
   if (!f.alive) return;
   slipLoose(f, world.time);

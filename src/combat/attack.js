@@ -1,3 +1,4 @@
+import { armedMove } from '../drivers/kit.js';
 // Runs the current move: wind-up, strike, follow-through, and the next press in the string.
 import { cadence } from './weight.js';
 import { COMBAT } from '../config/combat.js';
@@ -84,7 +85,7 @@ export function finishEarly(f, world) {
 /** `chosen` is what was asked for. With an arm missing it may be done some other way. */
 export function startMove(f, chosen, cmd, world) {
   const a = f.attack;
-  const move = asThrown(f, chosen);
+  const move = armedMove(asThrown(f, chosen),f.driver);
   if (f.hold.target && move.id !== 'hoodSmash') releaseHold(f);
   a.move = move;
   a.last = move;
@@ -115,7 +116,7 @@ function strike(f, world) {
   if (move.endsOnLanding) return;
   const x = f.body.x + a.dirX * move.reach;
   const z = f.body.z + a.dirZ * move.reach;
-  if (strikeSphere(world, f, a.hits, move, x, f.body.y + 2.2, z, move.radius, a.power)) a.landed = true;
+  if (strikeSphere(world, f, a.hits, move, x, f.body.y + (f.driver?1.1:2.2), z, move.radius, a.power)) a.landed = true;
 }
 
 function place(f) {

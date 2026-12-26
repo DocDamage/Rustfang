@@ -1,0 +1,47 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+  args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+ try{
+  const page=await browser.newPage({viewport:{width:960,height:540}});
+  page.setDefaultTimeout(180000);
+  const errors=[];
+  page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
+  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,400))});
+  const capture=async name=>page.screenshot({path:path.join(process.env.CAPTURE,name+'.jpg'),quality:91});
+  if(process.env.SHOWROOM){
+   await page.goto('file://'+process.env.SHOWROOM+'/index.html#sawtooth/driver?alt=1');
+   await page.waitForFunction(()=>document.querySelector('#loading').hidden);
+   assert.equal(await page.locator('h1').textContent(),'Vivi Gnash');
+   await capture('driver-showroom');
+   await page.click('#driver');
+   await page.waitForFunction(()=>document.querySelector('h1').textContent==='Reef Ripper');
+   console.log('PASS packaged driver viewer');return;
+  }
+  await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({
+   path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.170.0/')[1]),contentType:'application/javascript'}));
+  await page.route(/\/assets\/(music|radio|sfx)\//,r=>r.abort());
+  await page.addInitScript(()=>localStorage.setItem('rustfang.admission.v1','true'));
+  await page.goto(process.env.GAME_URL+'/?hook&smallArenaTest&arena=Empty%20yard',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__omGame?.game);
+  const modes=await page.evaluate(async()=>{
+   const g=__omGame.game;g.loop.stop();g.match.skipWarmUp=true;
+   return (await import('/src/modes/catalog.js')).MODES.filter(r=>r.foot).map(r=>r.id);
+  });
+  for(const id of modes){
+   const result=await page.evaluate(async id=>{
+    const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');
+    const {rulesFor}=await import('/src/modes/catalog.js');
+    m.go(place);await m.choose('hellblock');await m.fight(place,1,5,null,'hybrid',rulesFor(id));g.play();
+    for(let i=0;i<180;i++)m.tick();
+    m.draw(1,1/60,1/60,false);g.stage.draw();
+    return [w.hero.driver?.gunName,m.view.group.visible,g.stage.renderer.info.render.calls,w.fighters.length];
+   },id);
+   console.log(id,result);assert.equal(result[0],'Bell Ringer');assert.equal(result[1],false);assert.ok(result[2]>0);
+   if(['kaijus','street-fight'].includes(id))await capture(id);
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

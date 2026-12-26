@@ -1,0 +1,50 @@
+{
+  "boundsEN": [
+    290800,
+    197700,
+    293200,
+    198500
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "point/buildings.json.gz",
+    "sha256": "3b6c3c8bdb250b0af747bd24175dd6d4af72bc6f82469aca5dde2ee410742eee"
+  },
+  "ground": {
+    "file": "point/ground.json.gz",
+    "sha256": "f8875fdd2447c5183ddd63ab07169dd5aab8eaf9b35b765fbf8f5ad7ccfd6790"
+  },
+  "network": {
+    "file": "point/streets.json.gz",
+    "sha256": "68b59a2187dccef98e0d30e0b76c243cbf4ce7b0d6ca4aa19f0df9c9bcb7f133"
+  },
+  "photos": [
+    {
+      "x": 4,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "point/p0-0.webp",
+      "sha256": "a4e4fa31d5d66eba9a59cb8d7163eadb74b3aa58c40f5b169a80a2589c4c4442"
+    },
+    {
+      "x": 5,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "point/p1-0.webp",
+      "sha256": "c9de0224941356668b4c02ca67687616da67cb18cf6fb7084820517959926780"
+    },
+    {
+      "x": 6,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "point/p2-0.webp",
+      "sha256": "395ff5b3a051fe2aab4e95ef0c249d837f40c39d934e625655d29d79468fcaf7"
+    }
+  ],
+  "buildings": 275,
+  "profiles": 135,
+  "crowns": 464
+}

@@ -93,6 +93,19 @@ export function createPages(input, act, nav) {
         page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
       if (mode==='fighting' && act.world.bout?.mode?.patrol?.endless) rows.splice(1,0,
         {label:'Bank patrol shift',note:'Complete at least one contract and return alive.',press:act.bankPatrol});
+      if (mode === 'fighting' && act.hasLocalPlayer()) {
+        const display = act.playerDisplay;
+        const openDisplay = { label: 'Open Player 2 display', press() {
+          const message = display.open();
+          nav.redraw();
+          nav.say(message);
+        } };
+        if (!display.active()) rows.splice(2, 0, openDisplay);
+        else rows.splice(2, 0,
+          { label: 'Full screen · Player 1', press: () => display.fullscreen().catch(
+            () => nav.say('Use your browser’s full-screen shortcut.')) },
+          { label: 'Return to split-screen', press() { display.close(); nav.redraw(); } });
+      }
       if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
       if (mode === 'playing') rows.splice(1, 0, act.introActive()
         ? { label: 'Restart intro', press: () => act.train(true) }

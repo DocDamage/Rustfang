@@ -1,3 +1,8 @@
+import { paintWestHavenBeaches,mapWestHavenShore } from './westhaven-shore.js';
+import { mapWestHavenPlaces } from './westhaven-places.js';
+import { loadWestHaven,whTile,whHeight,addWestHaven,inMilford } from './westhaven.js';
+import { mapUpperPublic } from './upper-public.js';
+import { mapCoast,addOuterDistricts } from './coast.js';
 import { mapYaleHalls } from './yale-halls.js';
 import { mapYaleYork } from './yale-york.js';
 import { mapMedical } from './medical.js';
@@ -73,18 +78,23 @@ export async function loadElmWorld(){
   const ortho=await loadElmFile('ortho-manifest.json');
   const [west,south,campus,medical]=await Promise.all([
     loadWest(),loadSouth(),loadSouth(true),loadElmFile('hospital-streets.json.gz')]);
-  const [east,heights,interstate]=await Promise.all([
-    loadSouth(false,'shore'),loadSouth(false,'heights'),loadElmFile('interstate.json.gz')]);
-  for(const part of [campus,south,west,east,heights]){
+  const [east,heights,interstate,north,point,wh]=await Promise.all([
+    loadSouth(false,'shore'),loadSouth(false,'heights'),loadElmFile('interstate.json.gz'),
+    loadSouth(false,'north'),loadSouth(false,'point'),loadWestHaven()]);
+  paintWestHavenBeaches(wh);
+  for(const part of [campus,south,west,east,heights,north,point,...wh.parts]){
     cover.push(...part.tiles);
     ortho.tiles.push(...part.manifest.photos);
     architecture.push(...part.architecture);
     canopy.push(...part.canopy);
   }
   setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,
-    architecture,ortho,west,south,campus,medical,east,heights,interstate});
+    architecture,ortho,west,south,campus,medical,east,heights,interstate,north,point,wh});
 }
 function atTile(x,z){
+  const wh=whTile(data?.wh,x,z);if(wh)return wh.meta.x+','+wh.meta.z;
+  if(data?.north&&z< -2700&&x>=-2600&&x<600)return Math.floor((x+3400)/800)+',-1';
+  if(data?.point&&z>6700&&x>=-200&&x<2200)return Math.floor((x+3400)/800)+',12';
   const left=data?.campus&&z>=500&&z<3500?-3:data?.west?-1:0;
   const u=x>3400&&data?.heights&&z<=2700?Math.min(10,9+Math.floor((x-3400)/800)):
     Math.max(left,Math.min(8,Math.floor((x+3400)/800)));
@@ -92,7 +102,22 @@ function atTile(x,z){
   const v=z>2700?Math.min(last,7+Math.floor((z-2700)/800)):Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
   return u+','+v;
 }
-function sourceHeight(x,z){
+function legacyCovered(x,z){
+  const col=x>=3400?9+Math.floor((x-3400)/800):Math.floor((x+3400)/800);
+  const row=z>=2700?7+Math.floor((z-2700)/800):Math.floor((z+2700)/800);
+  const t=data.covers.get(col+','+row)?.meta;
+  if(!t)return false;
+  const X=-3400+t.x*800-(t.x>=9?400:0),Z=-2700+t.z*800-(t.z>=7?200:0);
+  return x>=X&&z>=Z&&x<=X+t.width&&z<=Z+t.height;
+}
+function sourceHeight(x,z){return whHeight(data.wh,x,z,legacyHeight,legacyCovered)??legacyHeight(x,z);}
+function legacyHeight(x,z){
+  if(data.north&&z< -2700&&x>=-2600&&x<=600){
+    const t=Math.min(1,(-2700-z)/2);return data.north.base(x,z)*t+sourceHeight(x,-2700)*(1-t);
+  }
+  if(data.point&&z>6700&&x>=-200&&x<=2200){
+    const t=Math.min(1,(z-6700)/2);return data.point.base(x,z)*t+sourceHeight(x,6700)*(1-t);
+  }
   if(x>3400&&data.heights&&z<=2700){
     const y=data.heights.base(x,z);
     return x>=3402?y:y*(x-3400)*.5+sourceHeight(3400,z)*(3402-x)*.5;
@@ -115,10 +140,13 @@ function sourceHeight(x,z){
     return y*t+sourceHeight(x,2700)*(1-t);
   }
   if(x< -3400&&data.west)return data.west.base(x,z);
-  return terrainHeight(data.grids.get(atTile(x,z)),x,z);
+  const grid=data.grids.get(atTile(x,z));
+  return grid?terrainHeight(grid,x,z):terrainHeight(data.grids.get(atTile(Math.min(3399,Math.max(-3399,x)),
+    Math.min(2699,Math.max(-2699,z)))),x,z);
 }
 function coverAt(x,z){
-  const c=data.covers.get(atTile(x,z)),col=Math.floor(x+3400-c.meta.x*800+(c.meta.x>=9?400:0)),
+  const c=data.covers.get(atTile(x,z));if(!c)return 0;
+  const col=Math.floor(x+3400-c.meta.x*800+(c.meta.x>=9?400:0)),
     row=Math.floor(z+2700-c.meta.z*800+(c.meta.z>=7?200:0));
   return col>=0&&row>=0&&col<c.meta.width&&row<c.meta.height?c.bytes[row*c.meta.width+col]:0;
 }
@@ -130,6 +158,8 @@ function bridgeHeight(x,z){
   return (v>32767?v-65536:v)/100;
 }
 function roofGround(x,z){
+  if(whTile(data.wh,x,z))return sourceHeight(x,z);
+  if(data.north&&z< -2700&&x>=-2600&&x<=600)return sourceHeight(x,z);
   if(z>2700&&data.south||x< -4200&&data.campus||x>3400&&data.heights)return sourceHeight(x,z);
   if(x< -3400&&data.west)return data.west.ground(x,z);
   const base=sourceHeight(x,z);
@@ -150,10 +180,15 @@ export function elmWorld(entry){
   if(!data)throw new Error('New Haven source layers have not loaded');
   const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
   const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
-  const limits={minX:data.campus?-5800:data.west?-4200:-3400,maxX:data.heights?5000:3400,
-    minZ:-2700,maxZ:data.east?6700:data.south?5100:2700};
+  const limits={minX:data.wh?-9800:data.campus?-5800:data.west?-4200:-3400,maxX:data.heights?5000:3400,
+    minZ:data.north?-3500:-2700,maxZ:data.wh?8300:data.point?7500:data.east?6700:data.south?5100:2700};
   const p=createWorldPlan('Elm City Armageddon','elm-city','elm',limits,land);
   p.geo=data;
+  p.destructibleFixtures=[];
+  const fixture=(build,get)=>{const before=new Set(p.colliders.list);build(p);const o=get(p);if(o){
+    const shapes=p.colliders.list.filter(s=>!before.has(s));if(shapes.length)p.destructibleFixtures.push({object:o,
+      shapes});
+  }};
   for(const {tile} of data.tiles)for(const b of tile.buildings){
     if(b[0]===BEINECKE_ID)addPublicHall(p,b);
     else if(b[0]===UNITED_ID)addUnitedChurch(p,b);
@@ -161,6 +196,8 @@ export function elmWorld(entry){
   }
   if(data.west)addWest(p,data.west);
   if(data.south)addSouth(p,data.south);
+  addOuterDistricts(p);
+  addWestHaven(p);
   annotateElm(p,data.architecture,data.osm);
   if(data.south){
     if(data.medical){
@@ -172,9 +209,9 @@ export function elmWorld(entry){
     mapAllingtown(p);
     mapFuel(p);
     if(data.campus){
-      mapUnhEntry(p);
+      fixture(mapUnhEntry,p=>p.unhEntry);
       mapUnhCore(p);
-      mapUnhSports(p);
+      fixture(mapUnhSports,p=>p.unhSports);
     }
     mapCorridors(p);
   }
@@ -183,18 +220,23 @@ export function elmWorld(entry){
   if(data.medical)mapYaleHalls(p);
   p.indoorRooms=[...p.venues,...(p.hospitalRooms??[]),...(p.unhRooms??[])];
   p.colliders.indoorRooms=p.indoorRooms;
+  mapUpperPublic(p);
   addChurchCrowns(p);
   bridgeStructures(p);
   elmStreets(p);
-  mapGreen(p);
-  mapRiverPark(p);
-  mapChapelPark(p);
+  fixture(mapGreen,p=>p.green);
+  fixture(mapRiverPark,p=>p.riverPark);
+  fixture(mapChapelPark,p=>p.chapelPark);
   mapEdgewood(p);
-  if(p.edgewood)mapSundial(p);
+  if(p.edgewood)fixture(mapSundial,p=>p.sundial);
   mapFairHaven(p);
+  if(data.point)mapCoast(p);
+  mapWestHavenShore(p);
+  mapWestHavenPlaces(p);
   const inRoad=clearStreets(p);
   const lamps=new Set(['938,586','1006,602','910,630','970,682','982,718']);
   for(const [x,z,h] of data.canopy){
+    if(data.wh&&whTile(data.wh,x,z)&&inMilford(data.wh,x,z))continue;
     if(p.indoorRooms.some(r=>{
       const range=Math.max(35,r.D+3,Math.abs(r.L),Math.abs(r.R))*1.5;
       if(Math.abs(x-r.x)>range||Math.abs(z-r.z)>range)return false;
@@ -216,10 +258,10 @@ export function elmWorld(entry){
     if(p.green&&Math.hypot(x-p.green.x,z-p.green.z)<5.5)continue;
     const y=sourceHeight(x,z);
     if(y<.1||bridgeAt(data.bridges,x,z))continue;
-    p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf'});
-    addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
+    const shape=addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
+    p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf',shape});
   }
-  if(data.south)mapFlea(p);
+  if(data.south)fixture(mapFlea,p=>p.flea);
   const names=['New Haven Green','Cross Campus','Old Campus','Whalley Avenue','Dixwell Avenue',
     'Grand Avenue','Grand Avenue Bridge','Tomlinson Bridge','New Haven Union Station','Wooster Square'];
   for(const name of names){

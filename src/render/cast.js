@@ -1,3 +1,4 @@
+import { driverLayer } from '../drivers/motion.js';
 // Everyone on stage. Each machine is built once, a little at a time while the title is up, and then kept.
 import { DETAIL } from '../config/look.js';
 import { FIGHTER_IDS } from '../config/fighters.js';
@@ -12,6 +13,7 @@ import { forge } from './part-mesh.js';
 // Warm just the opening page. load() supplies the actual opponents for every match.
 const opening = FIGHTER_IDS.slice(0, 6);
 export function createCast({ scene, page }, world, skins) {
+  const drivers=driverLayer(scene);
   const views = new Map();
   const registered = new Set();
   function addPicture(name,picture) {
@@ -54,6 +56,7 @@ export function createCast({ scene, page }, world, skins) {
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
+    drivers.draw(view,now,flow);
   }
 
   const cast = {
@@ -110,6 +113,7 @@ export function createCast({ scene, page }, world, skins) {
     },
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
+      drivers.clear();
       held.length = 0;
       for (let i = 0; i < shown.length; i++) {
         const view = shown[i];

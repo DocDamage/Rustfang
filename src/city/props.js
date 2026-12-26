@@ -8,7 +8,6 @@ import { tickThrown } from '../combat/thrown.js';
 import { addBlock, removeShape } from '../physics/colliders.js';
 import { castSegment, groundAt } from '../physics/queries.js';
 import { placeProps } from './place-props.js';
-
 const NEAR = 7; // metres beyond which nothing can touch anything
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
@@ -210,6 +209,15 @@ export function createProps(world) {
       events.emit('propBreak', { item, x, y, z, large: item.spec.size >= HEAVY });
       become(item, 'gone');
       item.y = item.py = -50;
+    },
+    hurt(x,y,z,radius,power){
+      if(power<=0)return;
+      for(const item of items){
+        if(!['home','lying','loose'].includes(item.state)||Math.hypot(item.x-x,item.z-z)>radius+item.spec.size
+          ||Math.abs(item.y-y)>radius+2)continue;
+        item.integrity=(item.integrity??Math.max(5,item.spec.size*14))-power;
+        if(item.integrity<=0){this.smash(item);gone(item);}
+      }
     },
     /** A car has run into something solid. Fast enough, it goes flying, and hurts whoever it meets. */
     ram(f, wall, vx, vz) {

@@ -201,7 +201,7 @@ export function filterCommand(world, f, cmd) {
     return { ...cmd,
     moveX:0, moveY:0, throttle:0, brake:1, held:0, pressed:0, released:0 };
   let remove = 0;
-  if (s.lock || r.form === 'roulette' || r.form === 'limited' && s.flips >= 1) remove |= ACT.transform;
+  if (s.lock && !f.driver || r.form === 'roulette' || r.form === 'limited' && s.flips >= 1) remove |= ACT.transform;
   if (!r.supers) remove |= ACT.super | ACT.ultimate;
   return remove ? { ...cmd, held: cmd.held & ~remove, pressed: cmd.pressed & ~remove,
     released: cmd.released & ~remove } : cmd;

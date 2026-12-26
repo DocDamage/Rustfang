@@ -18,7 +18,7 @@ import { createTitleScreen } from './title-screen.js';
 
 const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE'), make('span', 'icon', 'B'), way);
 
-export function createUi(root, input, match, act, radio) {
+export function createUi(root, input, match, act, radio, display) {
   const { world } = match;
   const ticker = createTicker(world);
   root.append(ticker.root);
@@ -102,19 +102,21 @@ export function createUi(root, input, match, act, radio) {
       setPanels(current.panels.on || current.player.tie.kind === 'finish');
       const { player } = current;
       hud.root.hidden = Boolean(current.local);
-      split.update(current, Boolean(current.local));
+      split.update(current, Boolean(current.local), display.active());
       if (!current.local) hud.update(current, aiming, camera, dt);
       const local = current.local;
-      wheel.root.style.right = quick.root.style.right = local ? '50%' : '0';
+      const overlays = display.overlays;
+      wheel.root.style.right = quick.root.style.right = local && !overlays ? '50%' : '0';
       if (local) {
         if (secondInput !== local.input) {
           secondWheel?.root.remove(); secondQuick?.root.remove();
           secondInput = local.input;
           secondWheel = createWeaponWheelView(secondInput);
           secondQuick = createQuickWheelView(secondInput, radio);
-          secondWheel.root.style.left = secondQuick.root.style.left = '50%';
-          root.append(secondWheel.root, secondQuick.root);
         }
+        const parent = overlays ?? root;
+        secondWheel.root.style.left = secondQuick.root.style.left = overlays ? '0' : '50%';
+        if (secondWheel.root.parentNode !== parent) parent.append(secondWheel.root, secondQuick.root);
         secondWheel.update(local.fighter);
         secondQuick.update();
       } else hideSecond();

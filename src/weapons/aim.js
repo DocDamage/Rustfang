@@ -7,7 +7,7 @@ import { clamp, wrapAngle, yawOf } from '../core/maths.js';
 import { castSegment } from '../physics/queries.js';
 
 const CHEST = 1.9;
-export const chestOf = (t) => t.body.y + (t.form === CAR ? 0.8 : CHEST);
+export const chestOf = (t) => t.body.y + (t.driver?1.15:t.form === CAR ? 0.8 : CHEST);
 
 /** Clear line between two points in the open air. */
 export const clearShot = (world, ax, ay, az, bx, by, bz) =>
@@ -20,10 +20,10 @@ export function muzzleOf(f, side, out) {
   const back = f.shootsBack ? -1 : 1;
   const sin = Math.sin(f.yaw);
   const cos = Math.cos(f.yaw);
-  const ahead = (car ? 1.9 : 1.1) * back;
-  const wide = (car ? 0.65 : 0.85) * side;
+  const ahead = (f.driver?.height ? .76 : car ? 1.9 : 1.1) * back;
+  const wide = f.driver ? -.32 : (car ? 0.65 : 0.85) * side;
   out.x = b.x + sin * ahead + cos * wide;
-  out.y = b.y + (car ? 0.95 : 2.3);
+  out.y = b.y + (f.driver ? 1.35 : car ? 0.95 : 2.3);
   out.z = b.z + cos * ahead - sin * wide;
   return out;
 }

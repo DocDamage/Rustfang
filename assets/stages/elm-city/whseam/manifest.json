@@ -1,0 +1,39 @@
+{
+  "boundsEN": [
+    286800,
+    196900,
+    287600,
+    198500
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "whseam/buildings.json.gz",
+    "sha256": "56c090e27295b05b29ddfd43b3ec9d2ac6b7dcf12da966da899b7e694af17ca0"
+  },
+  "ground": {
+    "file": "whseam/ground.json.gz",
+    "sha256": "2474d14a1f0db2354a32b51ff5ae4e29e78e94c579371df62c5a01281bc35a87"
+  },
+  "network": null,
+  "photos": [
+    {
+      "x": -1,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "whseam/ws0-0.webp",
+      "sha256": "8693736a950ccdd8df4ef0df9e5567398786ff112dfd0a9269e144473b1ee642"
+    },
+    {
+      "x": -1,
+      "z": 13,
+      "width": 800,
+      "height": 800,
+      "file": "whseam/ws0-1.webp",
+      "sha256": "82c8d4da173e76a44e24ff6bc0410ae61ff70b12e9b611b43d11877e1e15990f"
+    }
+  ],
+  "buildings": 9,
+  "profiles": 3,
+  "crowns": 2
+}

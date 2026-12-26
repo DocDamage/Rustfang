@@ -142,3 +142,7 @@ body:has([data-phase="paused"]) #view { filter: saturate(.35) contrast(1.35); }
 .title .cover.variant-locked img { filter: grayscale(.8) brightness(.65); }
 .title .cover.variant-locked .variant-stamp { background: var(--ink); color: var(--paper); }
 .title .pick-bar button:disabled { opacity: .58; cursor: not-allowed; }
+.title .cover .driver-mug {
+  position: absolute; left: .4vmin; bottom: 4.2vmin; width: 7.2vmin; height: 7.2vmin;
+  border: .32vmin solid var(--ink); transform: rotate(-5deg); background: var(--paper);
+}

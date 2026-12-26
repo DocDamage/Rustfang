@@ -141,10 +141,11 @@ export function mapInterstate(plan){
   }
   const query=index(sections);
   for(const s of sections){
+    const before=set.list.length;
     slab(s,set,query,s.open);
     s.lowClearance=s.z>2050&&(Math.abs(s.x-1705)<23||Math.abs(s.x-1865)<24||s.x>1988)||
       query(s.x,s.z).some(o=>o.h>s.h+3&&o.h<s.h+12&&local(o,s.x,s.z)[0]<s.half+o.half+4);
-    supports(s,query,plan);
+    supports(s,query,plan);s.collision=set.list.slice(before);
   }
   trimTerrain(set.land,query);
   const clear=(x,z,r)=>query(x,z)?.some(s=>local(s,x,z)[0]<s.half+r);

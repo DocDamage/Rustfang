@@ -1,0 +1,95 @@
+{
+  "boundsEN": [
+    281200,
+    197700,
+    283600,
+    200100
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "whpost/buildings.json.gz",
+    "sha256": "fbc0df2717640c578172ae4d64579f15d6efd2fffc20e9652e90daa233cecd7d"
+  },
+  "ground": {
+    "file": "whpost/ground.json.gz",
+    "sha256": "f5727bc172cb899689f38dcc1922a28c03f82d72e0b72021569a130ae4b063b7"
+  },
+  "network": null,
+  "photos": [
+    {
+      "x": -8,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp0-0.webp",
+      "sha256": "5a416d11d3463624e849ef5fd7c0590ee55e204c3978fe8b8c5b6a381c17c0b5"
+    },
+    {
+      "x": -8,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp0-1.webp",
+      "sha256": "cbcb6b55a40780f79ade699782eaadbc33b3bd2113430753aaa3b914f965e470"
+    },
+    {
+      "x": -8,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp0-2.webp",
+      "sha256": "c32d19e4eb546662f4811e14a3b78ffc17010b5d134ccd171f0b4d51f4014d93"
+    },
+    {
+      "x": -7,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp1-0.webp",
+      "sha256": "49fcd1f61250c35b18750411a14cd79386a1a32bf5ae1f4516fc2d1a858cee04"
+    },
+    {
+      "x": -7,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp1-1.webp",
+      "sha256": "ef4c83a8158270a872048dd1d62bd0c73b96e88a34cf971fc06e1589137df501"
+    },
+    {
+      "x": -7,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp1-2.webp",
+      "sha256": "23b8df351ea3eb47929311f1dc7c5d7d885e3dd6a03651f348b4454b093ec86f"
+    },
+    {
+      "x": -6,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp2-0.webp",
+      "sha256": "b6257ae23410cde4fda2ed80006774d21a07fa7ffe4108e827d33d5b4bf36e74"
+    },
+    {
+      "x": -6,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp2-1.webp",
+      "sha256": "daaa49722ec6567d93d14c03b72de2edf88492bfacdbc808676fee37bb0971a6"
+    },
+    {
+      "x": -6,
+      "z": 12,
+      "width": 800,
+      "height": 800,
+      "file": "whpost/wp2-2.webp",
+      "sha256": "9796de2d713e69d2a1153ad8332b1a5d196abc9e8adee9b337a0777b5577924e"
+    }
+  ],
+  "buildings": 1371,
+  "profiles": 611,
+  "crowns": 8759
+}

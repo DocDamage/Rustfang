@@ -18,7 +18,7 @@ import { timberColor } from './timber-view.js';
 import { paintSurface } from './surface.js';
 
 const CT_COLORS=[0x74856c,0x8e9b71,0x827d72,0x68666a,0x988d76,0x8d877b,
-  0x595961,0x55545b,0xa4a096,0x458a98,0x68636b];
+  0x595961,0x55545b,0xa4a096,0x458a98,0x68636b,0xc8b58d];
 const water=new Color(0x466f80);
 const sand=new Color(0xc2ae88);
 function tileTexture(info){
@@ -32,6 +32,24 @@ function tileTexture(info){
   const map=new DataTexture(rgba,meta.width,meta.height,RGBAFormat);
   map.colorSpace=SRGBColorSpace;map.magFilter=LinearFilter;map.minFilter=LinearFilter;map.needsUpdate=true;
   return map;
+}
+function semanticBlend(material,map){
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.userData.semanticMap=map;
+  material.addEventListener('dispose',()=>map.dispose());
+  material.customProgramCacheKey=()=>'surface-finish-'+key;
+  material.onBeforeCompile=(shader,renderer)=>{
+    before.call(material,shader,renderer);
+    shader.uniforms.semanticMap={value:map};
+    shader.fragmentShader='uniform sampler2D semanticMap;\n'+shader.fragmentShader.replace('#include <map_fragment>',
+      `#include <map_fragment>
+      vec3 groundTone=texture2D(semanticMap,vMapUv).rgb;
+      vec2 surfacePoint=(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz).xz;
+      float detailGrain=texture2D(inkNoise,surfacePoint*.24).r;
+      float nearSurface=1.-smoothstep(35.,215.,length(vViewPosition));
+      diffuseColor.rgb=mix(diffuseColor.rgb,groundTone*(.86+.22*detailGrain),.32+.37*nearSurface);
+    `);
+  };
 }
 export function terrainTile(plan,area,step=4){
   const {x,z,w,l}=area,land=plan.colliders.land,geo=new BufferGeometry();
@@ -61,6 +79,7 @@ export function terrainTile(plan,area,step=4){
     geo.setAttribute('wet',new Float32BufferAttribute(waterMask,1));
     paintSurface(material,area,plan);
   }
+  if(info&&area.photo)semanticBlend(material,map);
   if(info)corridorFinish(material,area,plan.corridors,plan.university);
   if(plan.university)entryLines(material,area);
   if(info)greenFinish(material,area,plan.green);

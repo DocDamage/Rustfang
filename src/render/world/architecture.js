@@ -61,6 +61,7 @@ function roof(q,rings,y,color,profile=null){
 export function buildingMesh(structures,detail=true){
   const q=createMeshBuilder();
   for(const s of structures){
+    if(s.coastalPavilion)continue;
     const p=styleOf(s);
     if(s.gate)phelpsGate(q,s);
     if(s.taft){

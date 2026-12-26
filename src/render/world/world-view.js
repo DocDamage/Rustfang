@@ -1,3 +1,7 @@
+import {worldWreckMesh} from './world-wreck.js';
+import { westHavenSigns } from './westhaven-signs.js';
+import { upperView,updateUpperView } from './upper-view.js';
+import { coastMesh,coastLabels } from './coast-view.js';
 import { exitFrame } from './exit-signs.js';
 import { WORLD_REACH as REACH } from '../../config/look.js';
 import { pearlHarborMesh } from './q-bridge.js';
@@ -52,7 +56,9 @@ export function createWorldView(place,skins,world){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
-  let plan=null,areas=[],groups=new Map(),resident=new Map();
+  let plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  const dirty=new Set();
+  const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
   function groupAt(x,z){
     const k=chunkKey(x,z);
     if(!groups.has(k))groups.set(k,{key:k,x:Math.floor(x/CHUNK)*CHUNK,z:Math.floor(z/CHUNK)*CHUNK,
@@ -60,12 +66,25 @@ export function createWorldView(place,skins,world){
     return groups.get(k);
   }
   function makeGroup(group,detail){
+    const original=group;
+    group={...group};
+    for(const key of ['structures','parts','trees','coast','upper','whSigns','fuel','bridges','freeway','spans',
+      'poles','signs','guides','exits','edgewood'])if(group[key])group[key]=group[key].filter(alive);
+    for(const key of ['unhSports','unhEntry','flea','sundial','chapelPark','riverPark','memorial',
+      'qBridge'])if(group[key]&&!alive(group[key]))group[key]=null;
     const g=new Group(),theme=plan.stage.theme;
+    const wrecks=[...original.structures,...original.parts,...original.trees,...(original.coast??[]),
+      ...(original.upper??[]),...(original.fuel??[]),...original.bridges,...(original.freeway??[]),
+      ...(original.spans??[]),...(original.timberWorks??[])];
+    if(wrecks.some(o=>o.ruin?.stage))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
     const trees=theme==='timber'?timberTrees:theme==='gilded'?gildedTrees:treeMesh;
     const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:part=>drawPiece(part);
     const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
     const geo=extra?.(group,plan,detail);
     if(geo)g.add(new Mesh(geo,solid));
+    for(const site of group.upper??[])g.add(upperView(site,solid));
+    if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
+    if(group.coast){g.add(new Mesh(coastMesh(group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
@@ -73,7 +92,7 @@ export function createWorldView(place,skins,world){
     if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
     for(const s of group.exits??[])g.add(exitFrame(s));
     for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
-    if(group.junctions)g.add(southSigns(group.junctions,detail));
+    if(group.junctions)g.add(southSigns(group.junctions.map(j=>({...j,poles:j.poles.filter(alive)})),detail));
     if(group.guides)g.add(guides(group.guides));
     if(group.unhSports)g.add(new Mesh(unhSportsMesh(group.unhSports,detail),solid));
     if(group.unhEntry){
@@ -113,7 +132,7 @@ export function createWorldView(place,skins,world){
   function show(next){
     if(plan===next)return;
     for(const item of resident.values())free(item.mesh,solid);
-    resident.clear();content.clear();groups.clear();areas=[];plan=next;
+    resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
     rooms.length=0;
     for(const s of plan.structures){
       if(s.fuelRoof||s.unhSport)continue;
@@ -123,6 +142,16 @@ export function createWorldView(place,skins,world){
       if(s.hall||s.church)rooms.push(indoorLight(s));
       const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
     }
+    for(const site of plan.upperPublic??[])(groupAt(site.x,site.z).upper??=[]).push(site);
+    for(const a of plan.coast??[]){
+      (groupAt(a.x,a.z).coast??=[]).push(a);
+      if(a.kind==='pavilion'&&!a.ruin?.down){
+        a.reviewLight={x0:a.x-a.w/2,x1:a.x+a.w/2,z0:a.z-a.d/2,z1:a.z+a.d/2,
+          y0:a.y-.2,y1:a.y+5.5,yaw:a.yaw};
+        rooms.push(a.reviewLight);
+      }
+    }
+    for(const a of plan.whSigns??[])(groupAt(a.x,a.z).whSigns??=[]).push(a);
     for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
     for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
     for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
@@ -153,7 +182,7 @@ export function createWorldView(place,skins,world){
       if(photos.size)indexPhotoRoofs(areas,plan.structures);
     }else{
       const b=plan.colliders.bounds;
-      for(const w of plan.timberWorks??[])groupAt(w.x,w.z);
+      for(const w of plan.timberWorks??[])(groupAt(w.x,w.z).timberWorks??=[]).push(w);
       for(const {x,z,rx,rz} of plan.colliders.land.lakes??[]){
         for(let u=x-rx-12;u<x+rx+12+CHUNK;u+=CHUNK)
           for(let v=z-rz-12;v<z+rz+12+CHUNK;v+=CHUNK)groupAt(u,v);
@@ -167,6 +196,24 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    // Damage changes only the owning chunks and adjoining terrain/shadow/roof tiles.
+    const changes=plan.ruinChanges??[];
+    for(;seen<changes.length;seen++){
+      const {box:b,object}=changes[seen];
+      const overlap=a=>b.x1+55>=a.x&&b.x0-55<=a.x+a.w&&b.z1+55>=a.z&&b.z0-55<=a.z+a.l;
+      for(const [key,item] of resident){
+        const a=item.area;
+        if(overlap(a)||(a.whSigns??[]).some(s=>s.host===object)||a.structures?.includes(object)||
+          a.coast?.includes(object)||a.upper?.includes(object)||a.parts?.includes(object)||
+          a.trees?.includes(object))dirty.add(key);
+      }
+      if(object.ruin?.down){
+        const lights=[...(object.hospital?.lights??[]),...(object.unhRooms??[]).map(r=>r.light),...(object.venue?
+          [object.venue.light]:[]),...(object.reviewLight?[object.reviewLight]:[])];
+        for(const light of lights){const i=rooms.indexOf(light);if(i>=0)rooms.splice(i,1);}
+      }
+    }
+    for(const item of resident.values())if(item.area?.upper||item.mesh.userData.hasUpper)updateUpperView(item.mesh);
     const dist=b=>Math.hypot((b.x0+b.x1)*.5-eye.x,(b.z0+b.z1)*.5-eye.z);
     if(rooms.length>4)rooms.sort((a,b)=>dist(a)-dist(b));
     // Both split-screen passes share one scene. Keep a tile while either driver can see it.
@@ -176,16 +223,17 @@ export function createWorldView(place,skins,world){
     for(const [key,group] of groups)if(nearest(group)<REACH)
       desired.set(key,{area:group,terrain:false,detail:nearest(group)<260});
     for(const [key,item] of resident)if(!desired.has(key)){
-      content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);
+      content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }
-    const sorted=[...desired].filter(([k,v])=>!resident.has(k)||resident.get(k).detail!==v.detail)
-      .sort((a,b)=>nearest(a[1].area)-nearest(b[1].area));
+    const sorted=[...desired].filter(([k,v])=>dirty.has(k)||!resident.has(k)||resident.get(k).detail!==v.detail)
+      .sort((a,b)=>Number(dirty.has(b[0])&&!b[1].terrain)-Number(dirty.has(a[0])&&!a[1].terrain)||
+        nearest(a[1].area)-nearest(b[1].area));
     // First load is complete. Later updates limit new mesh work each frame.
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover?4:5):makeGroup(item.area,item.detail);
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
-      content.add(mesh);resident.set(key,{mesh,detail:item.detail});
+      content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
     }
   }
   return {root,show,update,rooms};

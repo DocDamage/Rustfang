@@ -1,3 +1,4 @@
+import { loadout } from '../drivers/kit.js';
 import { defWith } from '../build/tune.js';
 import { raceCourse, raceGrid } from './circuits.js';
 import { groundAt } from '../physics/queries.js';
@@ -59,7 +60,10 @@ export function spawnRules(world, f) {
     : r.objective === 'convoy' && f === m.convoy ? 2 : 1;
   if (scale !== 1) f.def = { ...f.def, armor: Math.round(f.def.armor * scale) };
   f.armor = f.def.armor;
+  f.driver = s.onFoot ? loadout(f.def.id,f.driver?.index??0) : null;
   if (s.lock) forceForm(f, s.lock);
+  f.giant=r.id==='kaijus'&&f!==world.hero;
+  if(f.driver||f.giant)shapeBody(f);
   if (r.form === 'limited') forceForm(f, 'car');
 }
 export function initMode(world, rules) {
@@ -78,9 +82,11 @@ export function initMode(world, rules) {
   fs.forEach((f, i) => {
     const team = ['waves','juggernaut','patrol'].includes(rules.objective) ? (i === 0 ? 0 : 1)
       : rules.objective === 'convoy' ? (i < 2 ? 0 : 1) : rules.id === 'tag' ? i % 3 : rules.teams ? i % 2 : i;
-    const lock = rules.form === 'asymmetric' ? (team ? 'robot' : 'car')
+    const onFoot=rules.foot==='all'||(rules.foot&&i===0);
+    const lock = onFoot?'robot':rules.foot==='mixed'?(i%2?'robot':'car'):rules.form === 'asymmetric' ? (team ?
+      'robot' : 'car')
       : ['car', 'robot'].includes(rules.form) ? rules.form : null;
-    m.stats.set(f, { score: 0, team, lock, flips: 0, checkpoint: 0, cargo: 0, lapAt: 0, bestLap: Infinity,
+    m.stats.set(f, { score: 0, team, lock, onFoot, flips: 0, checkpoint: 0, cargo: 0, lapAt: 0, bestLap: Infinity,
       lastLap: 0 });
     f.lives = rules.objective === 'roam' ? 99 : rules.objective === 'waves' && i > 0 ? 1 : rules.lives;
     spawnRules(world, f);

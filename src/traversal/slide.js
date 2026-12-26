@@ -6,12 +6,12 @@ import { coveredBetween } from '../physics/queries.js';
 import { turnToward, yawOf } from '../core/maths.js';
 import { readWish } from '../robots/steering.js';
 
-const blockedAbove = ({ body: b }, world) => (
-  coveredBetween(world.colliders, b.x, b.z, 0.6, b.y + 0.5, b.y + ROBOT.height));
+const blockedAbove = ({ body: b, driver }, world) => (
+  coveredBetween(world.colliders, b.x, b.z, 0.6, b.y + 0.5, b.y + (driver?.height??ROBOT.height)));
 
 export function endSlide(f) {
   f.slide.on = false;
-  f.body.height = ROBOT.height;
+  f.body.height = f.driver?.height??ROBOT.height;
 }
 
 /** Returns true while the slide owns movement. */
@@ -26,7 +26,7 @@ export function tickSlide(f, cmd, dt, world) {
     slide.on = true;
     slide.from = f.marks.dash;
     slide.speed = Math.max(speed, PARKOUR.slideStart);
-    b.height = PARKOUR.slideHeight;
+    b.height = f.driver ? .94 : PARKOUR.slideHeight;
     world.events.emit('slide', f);
   }
   // Downhill keeps a slide going.

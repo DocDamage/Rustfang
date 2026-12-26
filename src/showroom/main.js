@@ -1,3 +1,5 @@
+import { portrait } from '../drivers/portrait.js';
+import { DRIVERS } from '../drivers/roster.js';
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { PRIZES } from '../config/career.js';
 import { css } from '../core/color.js';
@@ -26,6 +28,7 @@ if (PRIZES.some((p) => p.id === initial)) paint.value = initial;
 const entries=appearances(ALL_IDS);
 let id=ALL_IDS.includes(first)?first:ALL_IDS[0];
 let alternate=first===id&&params.get('alt')==='1';
+let foot=mode==='driver';
 let form = mode === 'car' ? 'car' : 'robot';
 let app, active, replay, list, token = 0, last, ready = false;
 let paused = false, loop = false, tour = false, speed = 1;
@@ -108,7 +111,7 @@ function share() {
   const options=new URLSearchParams();
   if(alternate)options.set('alt','1');
   if(paint.value)options.set('paint',paint.value);
-  const tag='#'+id+'/'+form+move+(options.size?'?'+options:'');
+  const tag='#'+id+'/'+(foot?'driver':form)+move+(options.size?'?'+options:'');
   if (location.hash !== tag) {
     try { history.replaceState(null, '', tag); } catch { /* Some file viewers disable history. */ }
   }
@@ -134,7 +137,8 @@ function refresh() {
   replay = undefined;
   search.value = '';
   list = library(id, form);
-  el('mode').textContent = word(form) + ' moves';
+  if(foot)list=list.filter(m=>!['super','ultimate','finisher','transform'].includes(m.key));
+  el('mode').textContent = (foot?'Driver':word(form)) + ' moves';
   el('flip').lastElementChild.textContent = '→ ' + word(other(form));
   el('search').placeholder = 'Search ' + list.length + ' moves';
   showMoves();
@@ -154,12 +158,19 @@ async function select(entry, key) {
   loading.textContent = 'Building ' + entry.name + '…';
   setTour(false);
   try {
-    if (!await app.choose(name, form, entry.alt) || pending !== token) return;
+    if (!await app.choose(name, form, entry.alt,foot) || pending !== token) return;
     id=name;alternate=entry.alt;
     const i=entries.indexOf(entry),def=FIGHTERS[id];
     el('number').textContent='Appearance '+number(i)+' / '+entries.length;
-    document.querySelector('h1').textContent=entry.name;
-    el('ride').textContent=def.ride+(alternate?' • '+def.name+' alternate':'');
+    document.querySelector('h1').textContent=foot?DRIVERS[id].name:entry.name;
+    el('driver').textContent=foot?'Machine':'Driver';
+    el('flip').disabled=foot;
+    rosterButtons.forEach((button,j)=>{
+      const e=entries[j];
+      button.firstChild.src=foot?portrait(e.id,e.alt):'assets/covers/'+e.id+'.webp';
+      button.title=button.ariaLabel=foot?DRIVERS[e.id].name+' / '+e.name:e.name;
+    });
+    el('ride').textContent=foot?entry.name+' • '+DRIVERS[id].bio:def.ride+(alternate?' • '+def.name+' alternate':'');
     rosterButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     rosterButtons[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     ready = true;
@@ -222,6 +233,11 @@ el('spin').onclick = () => spin(!app.orbit.rotate);
 el('home').onclick = () => { spin(false); app.resetCamera(); };
 el('in').onclick = () => zoom(0.85);
 el('out').onclick = () => zoom(1 / 0.85);
+el('driver').onclick=()=>{
+  if(!ready)return;
+  foot=!foot;form='robot';
+  select(entries.find(e=>e.key===appearanceKey(id,alternate)));
+};
 el('flip').onclick = transform;
 el('previous').onclick = () => step(-1);
 el('next').onclick = () => step(1);

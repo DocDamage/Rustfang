@@ -47,6 +47,7 @@ export function modePages(act, nav) {
       { label: 'Open arena editor', press: act.build }, back,
     ] }),
     modes: () => ({ title: 'GAME MODES', rows: [
+      { label: 'Drivers on foot', note: 'Street fights, giant battles and free roam.',press:()=>nav.open('footModes') },
       { label: 'Motor Mayhem', note: 'Standalone vehicle competition.', press: () => nav.open('driverModes') },
       { label: 'Machine Warfare', note: 'Standalone robot competition.', press: () => nav.open('robotModes') },
       { label: 'Rustfang Classic / Hybrid', press: () => nav.open('hybridModes') },
@@ -76,6 +77,7 @@ export function modePages(act, nav) {
     ...Object.fromEntries(CAST_VARIANT_GROUPS.map(group=>[group.id,()=>({
       title:group.name.toUpperCase(),rows:[...group.members.map(alternateRow),back],
     })])),
+    footModes: category('foot','DRIVERS ON FOOT'),
     driverModes: category('driver', 'MOTOR MAYHEM'),
     robotModes: category('robot', 'MACHINE WARFARE'),
     hybridModes: category('hybrid', 'RUSTFANG CLASSIC'),
