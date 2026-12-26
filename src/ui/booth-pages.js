@@ -67,7 +67,7 @@ export function boothPages(act, nav, level, back) {
       act.nextFighter(dir);
       nav.redraw();
     } }];
-    rows.push(...careerLinks(profile, nav));
+    rows.push({label:'Boss alternates',press:()=>nav.open('bossVariants')},...careerLinks(profile, nav));
     for (const [key, label, reward, open, note] of [
       ['paint', 'Win paint', 'Blood money', record.wins, 'Win with this fighter.'],
       ['finish', 'Finisher', 'Final toll', record.wins, 'Win with this fighter.'],

@@ -1,4 +1,5 @@
 // Standalone bosses use the actual roster meshes, normal damage, shields and dodge rules.
+import { bossCue, activeCinema } from './boss-cinema.js';
 import { castSegment } from '../physics/queries.js';
 import { deliver } from '../combat/hits.js';
 import { dress } from '../build/dress.js';
@@ -13,13 +14,16 @@ export const BOSSES = [
 ];
 export function bossRivals(hero, rules) {
   const ids = BOSSES.map(b=>b.id).filter(id=>id!==hero);
-  return ids;
+  return rules.bossTarget && ids.includes(rules.bossTarget)
+    ? [rules.bossTarget,...ids.filter(id=>id!==rules.bossTarget)] : ids;
 }
 export function newBoss(world, m) {
   const f=world.fighters[1];
   if (!f) return;
   const spec=BOSSES.find(b=>b.id===f.def.id)??BOSSES[0];
+  f.variant=f.def.id;
   m.boss={f,spec,phase:1,state:'hunt',until:world.time+5,mark:null,origin:null};
+  bossCue(world,m.boss,'intro');
 }
 export function nextBoss(world,m) {
   const f=world.fighters[1], ids=bossRivals(world.hero.def.id,m.rules);
@@ -33,7 +37,10 @@ export function tickBoss(world,m) {
   if (!b || !b.f.alive || !hero?.alive) return;
   const f=b.f, now=world.time, spec=b.spec;
   const phase=f.armor/f.def.armor<0.3?3:f.armor/f.def.armor<0.65?2:1;
-  if (phase>b.phase) { b.phase=phase; b.until=Math.min(b.until,now+1); }
+  if (phase>b.phase) {
+    b.phase=phase; bossCue(world,b,'phase'); b.state='hunt'; b.until=now+2;
+  }
+  if(activeCinema(world))return;
   if (now<b.until) return;
   if (b.state==='hunt' && !f.tie.kind && f.state==='ok') {
     if (distance(f.body,hero.body)>spec.range+8) return;

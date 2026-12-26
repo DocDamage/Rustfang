@@ -17,6 +17,33 @@ await p.getByRole('button',{name:'Motor Mayhem',exact:true}).click();
 await p.getByRole('button',{name:'Demolition Derby',exact:true}).click();
 await p.waitForFunction(()=>__omGame.game.match.world.bout?.mode?.rules.id==='derby',{}, {timeout:180000});
 console.log('PASS live title menu navigation');
+if(process.env.BOSS_MODELS){
+ const ids=process.env.BOSS_MODELS.split(',');
+ for(const id of ids){
+  const result=await p.evaluate(async id=>{
+   const g=__omGame.game,m=g.match,w=m.world;g.loop.stop();m.skipWarmUp=true;
+   const {rulesFor}=await import('/src/modes/catalog.js');
+   const {forceForm}=await import('/src/modes/state.js');
+   await m.fight(g.arenas.plan('Empty yard'),1,5,null,'hybrid',rulesFor('titan',{bossTarget:id}));
+   g.play();m.draw(1,1/60,1/60,false);g.ui.update(m,false,false,g.stage.camera,1/60);g.stage.draw();
+   const f=w.fighters[1],v=m.cast.viewOf(f),intro=w.bout.mode.boss.cinema.kind==='intro';
+   const title=document.querySelector('.boss-title').textContent;
+   const draws=g.stage.renderer.info.render.calls;
+   for(let i=0;i<160;i++)m.tick();
+   forceForm(f,'car');m.draw(1,1/60,1/60,false);g.stage.draw();
+   const car=g.stage.renderer.info.render.calls;
+   forceForm(f,'robot');m.draw(1,1/60,1/60,false);g.stage.draw();
+   const robot=g.stage.renderer.info.render.calls;
+   f.wreck(w.hero);for(let i=0;i<150;i++)m.tick();
+   const owned=g.profile?.records?.[id]?.altOwned??JSON.parse(localStorage.getItem('rustfang.scrapbook.v1')).records[id].altOwned;
+   return {id:f.def.id,variant:v.variant,intro,title,draws,car,robot,owned,winner:w.bout.winner===w.hero};
+  },id);
+  assert.equal(result.id,id);assert.equal(result.variant,id);assert.ok(result.intro&&result.title);
+  assert.ok(result.draws&&result.car&&result.robot&&result.owned&&result.winner);
+  console.log('PASS boss model, car/robot rendering, title and unlock',result);
+ }
+ assert.deepEqual(errors,[]);return;
+}
 const modes=await p.evaluate(async()=>{const g=__omGame.game;g.loop.stop();g.match.skipWarmUp=true;return (await import('/src/modes/catalog.js')).MODES.map(m=>m.id).concat('custom')});
 for(const id of modes.filter(id=>!process.env.MODE_FILTER||process.env.MODE_FILTER.split(',').includes(id))){
  const result=await p.evaluate(async id=>{
@@ -52,6 +79,24 @@ for(const id of modes.filter(id=>!process.env.MODE_FILTER||process.env.MODE_FILT
    m.draw(1,1/60,1/60,false);g.stage.draw();
    return telegraph&&recovery&&w.bout.mode.wave===2&&w.fighters[1].def.id!==id&&m.cast.views.length===2;
   });assert.ok(ok);console.log('PASS rendered boss telegraph, recovery and next chassis');
+ }
+ if(id==='patrol-endless'){
+  const ok=await p.evaluate(async()=>{const g=__omGame.game,m=g.match,w=m.world,mode=w.bout.mode,p=mode.patrol;
+   const types=new Set();
+   for(let n=0;n<6;n++){
+    const contract=p.contract;types.add(p.label);
+    for(let step=0;step<8&&p.contract===contract;step++){
+     if(p.kind==='intercept'){for(const f of w.fighters.slice(1)){if(f.alive)f.wreck(w.hero);}
+      if(p.contract===contract&&p.kind==='intercept'){for(let i=0;i<250;i++)m.tick();}continue;}
+     for(const f of w.fighters.slice(1))Object.assign(f.body,{x:120,y:0,z:120});
+     const hold=p.stages[p.index].hold??0;
+     for(let i=0;i<Math.ceil(hold*60)+2;i++){Object.assign(w.hero.body,p.target,{vx:0,vy:0,vz:0});m.tick();}
+    }
+    m.draw(1,1/60,1/60,false);g.ui.update(m,false,false,g.stage.camera,1/60);g.stage.draw();
+   }
+   const owned=JSON.parse(localStorage.getItem('rustfang.scrapbook.v1')).records.graveworm.altOwned;
+   return p.completed>=5&&types.size>=2&&owned&&w.bout.phase==='fight';
+  });assert.ok(ok);console.log('PASS six procedural patrol contracts, rendering and persistent unlock');
  }
  if(id==='custom'){
   const ok=await p.evaluate(()=>{const g=__omGame.game,m=g.match,w=m.world,mode=w.bout.mode;

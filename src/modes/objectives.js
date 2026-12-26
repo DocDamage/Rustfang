@@ -1,6 +1,7 @@
 import { castSegment } from '../physics/queries.js';
 import { PART_IDS } from '../config/parts.js';
 import { putOn } from '../build/dress.js';
+import { activeCinema, bossCue } from './boss-cinema.js';
 import { nextBoss, tickBoss } from './bosses.js';
 import { patrolKill, tickPatrol } from './patrol.js';
 import { BOUT } from '../config/bout.js';
@@ -38,8 +39,15 @@ export function onKill(world, target, by, finish) {
   }
   if (r.objective === 'convoy' && target === m.convoy) return finish(teamWinner(world, 1), 'Convoy destroyed');
   if (r.objective === 'waves') {
-    if (target === world.hero && target.lives <= 0) return finish(by ?? world.fighters[1], 'Machine lost');
+    if (target === world.hero && target.lives <= 0) {
+      if(m.boss)bossCue(world,m.boss,'defeat');
+      return finish(by ?? world.fighters[1], 'Machine lost');
+    }
     if (target !== world.hero && world.fighters.slice(1).every(f => !f.alive)) {
+      if(m.boss) {
+        world.events.emit('bossDefeated',{id:m.boss.spec.id,by});
+        bossCue(world,m.boss,m.wave>=r.goal?'victory':'wreck');
+      }
       if (m.wave >= r.goal) return finish(world.hero, 'All waves cleared');
       m.waveWait = world.time + BOUT.back;
     }
@@ -189,7 +197,8 @@ export function filterCommand(world, f, cmd) {
   const s = record(world, f);
   if (!s) return cmd;
   const r = world.bout.mode.rules;
-  if (world.bout.mode.boss?.f === f && ['windup','recover'].includes(world.bout.mode.boss.state)) return { ...cmd,
+  if (activeCinema(world) || world.bout.mode.boss?.f === f && ['windup','recover'].includes(world.bout.mode.boss.state))
+    return { ...cmd,
     moveX:0, moveY:0, throttle:0, brake:1, held:0, pressed:0, released:0 };
   let remove = 0;
   if (s.lock || r.form === 'roulette' || r.form === 'limited' && s.flips >= 1) remove |= ACT.transform;
@@ -201,7 +210,10 @@ export function objectiveFor(world, f) {
   const m = world.bout?.mode, s = record(world, f);
   if (!s) return null;
   switch (m.rules.objective) {
-    case 'patrol': return f===world.hero && m.patrol.kind!=='intercept' ? m.patrol.target : null;
+    case 'patrol': return f!==world.hero ? null : m.patrol.kind==='intercept'
+      ? world.fighters.slice(1).filter(v=>v.alive)
+        .sort((a,b)=>distance(a.body,f.body)-distance(b.body,f.body))[0]?.body
+      : m.patrol.target;
     case 'race': return m.points[s.checkpoint % m.points.length];
     case 'convoy': return f === m.convoy ? m.points[s.checkpoint % m.points.length] : null;
     case 'ball': return m.ball;

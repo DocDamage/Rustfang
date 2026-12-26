@@ -40,7 +40,7 @@ export const MODES = [
   make('tag', 'Tag Team', 'hybrid', 'elimination', 'Three teams of two. Hold scores and press Transform to tag.',
     { teams: true }),
   make('boss-rush', 'Boss Rush', 'hybrid', 'waves', 'Fight successive armored champions.', {
-    players: 2, boss: true, goal: 5, repair: false, minutes: 0 }),
+    players: 2, boss: true, goal: 6, repair: false, minutes: 0 }),
   make('sudden', 'Sudden Death', 'hybrid', 'ring', 'One life and a shrinking safe area.', { lives: 1, shrink: true }),
   make('salvage', 'Salvage Extraction', 'hybrid', 'extraction', 'Gather three scrap caches and extract.'),
   make('faction', 'Faction Warfare', 'hybrid', 'territory', 'Teams contest three sectors.', { teams: true, goal: 90 }),
@@ -51,6 +51,8 @@ export const MODES = [
   make('chaos', 'Open-World Chaos', 'world', 'roam', 'Unlimited lives and continuous combat.', { minutes: 0 }),
   make('patrol', 'Patrol', 'world', 'patrol', 'Survey, intercept, recover cargo, secure and return.', { goal: 5,
     players: 3, minutes: 15, teams: true }),
+  make('patrol-endless', 'Patrol Dispatch', 'world', 'patrol', 'Unlimited procedural contracts; bank a shift anytime.',
+    {players:3, minutes:0, teams:true}),
   make('conquest', 'Territory Conquest', 'world', 'territory', 'Claim and hold territory across the city.',
     { teams: true, goal: 120 }),
   make('survival', 'Survival World', 'world', 'waves', 'Endure ten waves of hostile machines.',

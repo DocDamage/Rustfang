@@ -1,4 +1,5 @@
 // What the pause menu and title can ask of the game, in one place.
+import { finishMode } from './bout.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { TRAVERSAL } from '../config/traversal.js';
 
@@ -32,6 +33,12 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     sandboxAdd: async id => {await match.spawnSandboxFighter(id);resume();},
     sandboxRemove() {match.removeSandboxFighter();resume();},
     sandboxClear() {match.world.props.sandboxClear();resume();},
+    bankPatrol() {
+      const w=match.world,p=w.bout?.mode?.patrol;
+      if(p?.endless&&p.completed>0&&w.hero.alive) {
+        finishMode(w,w.hero,'Patrol shift complete: '+p.completed+' contracts');resume();
+      }
+    },
     sandboxPeace() {const m=match.world.bout?.mode;if(m?.rules.id==='sandbox')m.peaceful=!m.peaceful;},
     nextCareer() {
       if (rounds.career.current) { rounds.select(rounds.career.current); begin('fight'); }

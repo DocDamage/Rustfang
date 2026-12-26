@@ -41,6 +41,40 @@ are routed through the same simulation as Quick Match.
   current match and regain resources. Motorball has collision against solid
   geometry, not just a distance-based out-of-bounds reset.
 
+## Boss alternates and dispatch shifts
+
+Open Game Modes → Boss variants & encounters (also accessible from Scrapbook).
+Select a Titan opponent, or challenge the complete Boss Rush (six encounters,
+five if the selected player is itself a boss counterpart). All six alternates
+use their original chassis joints and collision, but have distinctive native
+armor proportions, trim, crests and palettes. They are cosmetic on the
+player; the enemy boss rules retain their armored phases and specials.
+A credited defeat unlocks that alternate, or earn it through these events:
+
+| Alternate | Alternate unlock route |
+| --- | --- |
+| Siege Commander / Warbringer | Win Titan Hunt |
+| Bone Crusher / Tombhaul | Win Demolition Derby or Ring Out |
+| Burrow King / Graveworm | Complete five Patrol Dispatch contracts |
+| The Collector / Iron-Tithe | Win Boss Rush |
+| Prismatic Warden / Prismwrit | Win Death Race or Wreck Rally |
+| The Excavator / Earthmover | Win Demolition Challenge |
+
+Choose an unlocked row to toggle between the alternate and original chassis.
+The choice and award are stored in the driver's scrapbook and survive reloads.
+Boss introductions, phase changes and defeats use live tracking cameras,
+comic-style captions and existing wreck effects; Jump skips the current shot,
+while reduced-motion settings retain captions but disable camera movement.
+
+Patrol Dispatch is a new endless world mode. Eight contract templates combine
+survey, scan, intercept, secure, recover and extract stages. Each dispatch chooses
+reachable road locations around the player, a deadline and a bounded tier.
+Completing a contract repairs the player and restores one life; missing a deadline
+issues a new contract. Completed contracts count toward the alternate unlock even
+if the shift is abandoned later. Bank a completed shift from the pause menu to
+finish with a result; losing all lives ends the shift. The original academy patrol
+and championship remain finite.
+
 ## Championships and custom matches
 Four championships track event positions (10/6/4/3/2/1 points), rival scores,
 persistent bests and titles. A 70% threshold awards an unowned existing garage
@@ -50,9 +84,10 @@ supers, repair, hazards, destruction, and parked buses.
 
 ## Scope and limitations
 This expansion uses the game's existing art, rigs and native objects. The
-bosses do not have new giant chassis art or bespoke animated cinematics.
-Patrol is a five-stage mission chain, not an infinite mission generator;
-territory is match-scoped. Sandbox uses native props and an existing arena
+six bosses use modified native transforming chassis rather than entirely new
+rigs. Encounter cinematics are live camera shots and title cards, not rendered
+movies. Patrol remains a fixed five-stage academy chain; Patrol Dispatch adds
+unlimited generated contracts. Territory is match-scoped. Sandbox uses native props and an existing arena
 editor, not a full world-building editor. Championship rivals use the actual
 participants of each event, not a fixed simulated season roster. Tag remains
 single-player control transfer; hardware validation is separate.
@@ -62,6 +97,7 @@ Run:
 ```sh
 node tools/test-modes.mjs
 node tools/test-mode-expansion.mjs
+node tools/test-boss-patrol.mjs
 node tools/test-fight.mjs
 node tools/test-arena.mjs
 node tools/test-brawl.mjs
@@ -72,7 +108,7 @@ node tools/test-story.mjs
 node tools/test-arena-modes.mjs
 ```
 The mode suite starts every preset and checks real simulation commands; the
-expansion suite checks all five boss waves, the mission chain, authored
+expansion suite checks all six eligible boss waves, the mission chain, authored
 checkpoint order and continuous AI laps on the three tracks, prop collision
 placement/removal and sandbox respawn. These are scripted tests rather than
 manual human playthroughs.

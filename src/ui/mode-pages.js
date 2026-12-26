@@ -1,3 +1,4 @@
+import { VARIANTS, variantOf } from '../modes/variants.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { MODES, OBJECTIVES, modeById } from '../modes/catalog.js';
 import { CHAMPIONSHIPS } from '../modes/career.js';
@@ -36,6 +37,7 @@ export function modePages(act, nav) {
       { label: 'Machine Warfare', note: 'Standalone robot competition.', press: () => nav.open('robotModes') },
       { label: 'Rustfang Classic / Hybrid', press: () => nav.open('hybridModes') },
       { label: 'Open world', press: () => nav.open('worldModes') },
+      { label: 'Boss variants & encounters', press: () => nav.open('bossVariants') },
       { label: 'Championships', press: () => nav.open('championships') },
       { label: 'Custom match creator', press: () => nav.open('customMatch') },
       { label: 'Fighter', value: act.fighterName, adjust: act.nextFighter },
@@ -44,6 +46,20 @@ export function modePages(act, nav) {
       { label: 'Race circuit', value: () => r.circuit, adjust: r.nextCircuit },
       back,
     ] }),
+    bossVariants: () => ({title:'BOSS ALTERNATES',rows:[
+      {label:'Titan opponent',value:()=>variantOf(r.bossTarget)?.name??'Automatic',adjust:r.nextBossTarget},
+      {label:'Challenge Titan',press:()=>act.startMode('titan')},
+      ...VARIANTS.map(v=>({label:v.name+' / '+FIGHTERS[v.id].name,
+        value:()=>act.profile.records[v.id].altOwned ? act.profile.records[v.id].alt?'Equipped':'Unlocked':'Locked',
+        note:()=>v.route+' — or defeat this boss in battle.',
+        press:()=>{
+          const row=act.profile.records[v.id];
+          if(!row.altOwned)return nav.say('Win an unlock condition first.');
+          row.alt=!row.alt;act.profile.keep();act.pick(v.id);
+          nav.say(row.alt?'Alternate equipped':'Original equipped');
+        }})),
+      {label:'Patrol contracts completed',value:()=>String(act.profile.patrolCompleted)},back,
+    ]}),
     driverModes: category('driver', 'MOTOR MAYHEM'),
     robotModes: category('robot', 'MACHINE WARFARE'),
     hybridModes: category('hybrid', 'RUSTFANG CLASSIC'),

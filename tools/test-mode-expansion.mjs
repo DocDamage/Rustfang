@@ -28,15 +28,15 @@ for(const c of CIRCUITS){
 {
  const {w,h,m,tick,move}=setup('boss-rush');
  const ids=[];
- for(let i=0;i<5;i++){
+ for(let i=0;i<6;i++){
   const f=w.fighters[1];ids.push(f.def.id);assert.equal(m.wave,i+1);
-  assert.ok(f.armor>400);move(h,{x:0,y:0,z:0});move(f,{x:0,y:0,z:8});
-  m.boss.until=w.time;tick();assert.equal(m.boss.state,'windup');
+  assert.ok(f.armor>400);h.armor=h.def.armor;move(h,{x:0,y:0,z:0});move(f,{x:0,y:0,z:8});
+  m.boss.cinema.until=w.time;m.boss.until=w.time;tick();assert.equal(m.boss.state,'windup');
   const armor=h.armor; m.boss.until=w.time;tick();assert.equal(m.boss.state,'recover');assert.ok(h.armor<=armor);
-  f.wreck(h);if(i<4)tick(260);
+  f.wreck(h);if(i<5)tick(260);
  }
- assert.equal(new Set(ids).size,5);assert.equal(w.bout.winner,h);
- console.log('PASS five distinct boss models, telegraphs, attacks, recovery, wave progression');
+ assert.equal(new Set(ids).size,6);assert.equal(w.bout.winner,h);
+ console.log('PASS six distinct boss models, telegraphs, attacks, recovery, wave progression');
 }
 {
  const {w,h,m,tick,move}=setup('patrol');

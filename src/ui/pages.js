@@ -91,6 +91,8 @@ export function createPages(input, act, nav) {
       const rows = mains[mode]();
       if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') rows.splice(1,0,
         page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
+      if (mode==='fighting' && act.world.bout?.mode?.patrol?.endless) rows.splice(1,0,
+        {label:'Bank patrol shift',note:'Complete at least one contract and return alive.',press:act.bankPatrol});
       if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
       if (mode === 'playing') rows.splice(1, 0, act.introActive()
         ? { label: 'Restart intro', press: () => act.train(true) }
@@ -106,7 +108,8 @@ export function createPages(input, act, nav) {
       return { title: bout.mode ? bout.mode.result.toUpperCase() : ranked ? label + ' / '
         + placeName(rank).toUpperCase() : result, rows,
         table: fill(make('div', 'report'), act.highlights.page(), drawStandings(act.world),
-          ...kept(bout.spoils), ...(rounds.lastCareer ? [make('p','spoils','Championship: '
+          ...kept(bout.spoils), ...(bout.awards??[]).map(a=>make('p','spoils',a)),
+          ...(rounds.lastCareer ? [make('p','spoils','Championship: '
             + rounds.lastCareer.points + ' pts · ' + rounds.lastCareer.standings.slice(0,
             5).map(x=>x.id.toUpperCase()+' '+x.points).join(' / '))] : [])) };
     },

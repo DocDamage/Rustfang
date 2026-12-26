@@ -64,15 +64,15 @@ function snap(streets, world, x, z) {
   return null;
 }
 /** Builds an ordered, connected route on the current map when not using an authored circuit. */
-export function connectedRoute(world, count, fallback) {
+export function connectedRoute(world, count, fallback, options = {}) {
   const streets=createStreets(world);
   const anchor=world.fighters[0].body;
   const center=snap(streets,world,anchor.x,anchor.z);
   if (!center) return fallback;
-  const radius=streets.wide?85:Math.min(75,world.colliders.limit*0.52);
+  const radius=(streets.wide?85:Math.min(75,world.colliders.limit*0.52))*(options.radius??1);
   const gates=[];
   for (let i=0;i<count;i++) {
-    const a=i*2*Math.PI/count;
+    const a=i*2*Math.PI/count+(options.angle??0);
     for (let k=0;k<10;k++) {
       const d=radius*(1-k*0.07);
       const p=snap(streets,world,center.x+Math.sin(a)*d,center.z+Math.cos(a)*d);

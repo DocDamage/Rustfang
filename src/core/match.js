@@ -1,3 +1,6 @@
+import { bossShot } from '../render/boss-camera.js';
+import { activeCinema } from '../modes/boss-cinema.js';
+import { ACT } from './input/actions.js';
 import { tagPartner } from '../modes/tag.js';
 import { createModeView } from '../render/mode-view.js';
 import { FIGHTERS } from '../config/fighters.js';
@@ -30,10 +33,8 @@ import { randomSign } from '../build/signature.js';
 import { dress } from '../build/dress.js';
 import { paceOf } from './slow.js';
 import { createWatch } from './watch.js';
-
 const FIRST = 'hellblock';
 const SETTLE = 40; // frames the camera gets to settle after a change made from the menu
-
 /** `buildOf` returns the parts and paint the player has chosen for a fighter. */
 export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const world = createWorld(undefined,testPlace);
@@ -80,7 +81,6 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   scenery.show();
   show();
   if (!testPlace) prepare();
-
   /** Has the graphics card look at everything there is before the action starts. */
   function prepare() {
     cast.update(1, 0, world.time, stage.camera.position);
@@ -89,26 +89,22 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     warmUp(stage);
     scenery.warmUp(false);
   }
-
   /** Puts everyone in the world on stage. */
   function show() {
     cast.show();
     effects.follow();
     changed = SETTLE;
   }
-
   /** Stands the player somewhere, at rest. Without a height they land on whatever is there. */
   function toSpot({ x, y, z, yaw }) {
     placeFighter(world, player, x, y, z, yaw);
     face(yaw);
   }
-
   function face(yaw) {
     look.yaw = yaw;
     look.turned = player.body.ride.turned;
     look.lock = null;
   }
-
   function steadyRumble() {
     if (!player.alive) return '';
     if (player.car.boosting) return 'boost';
@@ -140,8 +136,11 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     },
     /** Puts parts and paint on the player: the ones chosen in the garage, unless told otherwise. */
     wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id)) {
-      player.badges = badges;
+      const before=player.variant;
+      player.badges = badges ?? buildOf(id).badges;
+      player.variant = player.badges?.altOwned && player.badges.alt ? id : null;
       dress(player, id, parts, paint, sign);
+      if (before!==player.variant && cast.views.length) show();
     },
     /** Hands the camera to the garage: { frame(motion, dt) }, or null to have it back. */
     stand(next) {
@@ -153,9 +152,9 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       const rivals = story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,
         modeRules.players-1)
         : rivalsOf(player.def.id, world.rng).slice(0, modeRules ? modeRules.players-1 : bots);
-      if (modeRules?.boss) await Promise.all(bossRivals(player.def.id,modeRules).map(loadLook));
-      await cast.load(rivals);
-      startBout(world, place, rivals, level, () => story?.boss ? undefined : randomParts(world.rng),
+      if (modeRules?.boss) await cast.loadSkins(bossRivals(player.def.id,modeRules));
+      else await cast.load(rivals);
+      startBout(world, place, rivals, level, () => story?.boss || modeRules?.boss ? undefined : randomParts(world.rng),
         (id) => story?.boss || modeRules?.boss ? '' : randomSign(id, world.rng), rule, modeRules);
       if (story) {
         world.bout.story = story;
@@ -201,6 +200,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     },
     tick() {
       input.beginTick();
+      const cue=activeCinema(world);
+      if(cue && input.command.pressed & ACT.jump) {cue.until=world.time;input.command.pressed &= ~ACT.jump;}
       if (!local && tagPartner(world,input.command)) { show(); face(player.yaw); rig.snap(player.body); }
       local?.tick();
       crew?.think();
@@ -258,6 +259,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       crowd.update(alpha, now, cast.views, eye);
       if (booth) booth.frame(seen.motion, dt);
       else if (orbit) rig.orbit(seen.motion, dt, performance.now() / 1000);
+      else if (bossShot(world,stage.camera,rig,input.options)) { /* encounter camera */ }
       else if (watch.away) rig.circle(seen.motion, world, dt, performance.now() / 1000);
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);

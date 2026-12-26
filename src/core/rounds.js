@@ -1,3 +1,4 @@
+import { VARIANTS } from '../modes/variants.js';
 import { CUSTOM, modeById, rulesFor } from '../modes/catalog.js';
 import { createCareer } from '../modes/career.js';
 import { circuitNames } from '../modes/circuits.js';
@@ -16,7 +17,9 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
   const custom = { ...CUSTOM, ...(recall('rustfang.custom.v1') ?? {}), id: 'custom', name: 'Custom Match' };
   const rounds = {
     selected: 'classic', custom, career: createCareer(locker),
-    circuit: 'Auto circuit',
+    circuit: 'Auto circuit', bossTarget:'',
+    nextBossTarget(n) { const ids=['',...VARIANTS.map(v=>v.id).filter(id=>id!==rounds.fighter)];
+      rounds.bossTarget=ids[(Math.max(0,ids.indexOf(rounds.bossTarget))+n+ids.length)%ids.length]; },
     get preset() { return rounds.selected === 'custom' ? custom : modeById(rounds.selected); },
     select(id) { rounds.selected = id; rounds.mode = 'fight'; rounds.endless = false; },
     nextCircuit(n) { const a = circuitNames(); rounds.circuit = a[(a.indexOf(rounds.circuit)+n+a.length)%a.length]; },
@@ -84,7 +87,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       keep();
       await match.choose(rounds.fighter);
       const mode = rounds.selected === 'classic' ? null : rulesFor(rounds.selected, rounds.selected === 'custom'
-        ? custom : {});
+        ? custom : {bossTarget:rounds.bossTarget});
       if (mode?.objective === 'race' && !['Auto circuit','Selected arena'].includes(rounds.circuit))
         rounds.arena = rounds.circuit;
       else if (mode?.id === 'death-race' && rounds.circuit === 'Auto circuit') rounds.arena='Foundry Loop';

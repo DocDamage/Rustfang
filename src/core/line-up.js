@@ -1,4 +1,4 @@
-import { newBoss } from '../modes/bosses.js';
+import { bossRivals, newBoss } from '../modes/bosses.js';
 import { initPatrol } from '../modes/patrol.js';
 import { initMode } from '../modes/state.js';
 // Starting and ending matches: who fights, where they stand, and going back to practice afterwards.
@@ -70,9 +70,10 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
   lineUp(world);
   for (const f of world.fighters) applyForm(f, world.bout);
   if (modeRules) {
-    const m = initMode(world,modeRules);
+    const m = initMode(world,modeRules.id==='boss-rush' && modeRules.goal===6 ? {...modeRules,
+      goal:bossRivals(world.hero.def.id,modeRules).length} : modeRules);
     if (modeRules.boss) newBoss(world,m);
-    if (modeRules.objective === 'patrol') initPatrol(m);
+    if (modeRules.objective === 'patrol') initPatrol(world,m);
     if (!modeRules.pickups) world.pickups.length = 0;
   }
   world.events.emit('bout', world.bout);
