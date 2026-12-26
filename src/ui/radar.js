@@ -1,12 +1,14 @@
 // The radar: a round map that turns with the camera. It shows everyone still fighting, what can be picked up, and
 // where not to be.
+import { allied } from '../core/teams.js';
+import { raceMode } from '../config/spectacle.js';
 import { CITY } from '../config/city.js';
 import { css } from './dom.js';
 
 const REACH = 78; // metres from the middle to the edge
 const SIZE = 168;
 const MAP = 512;
-const SPAN = 312; // metres the map picture covers
+const DEFAULT_SPAN = 312;
 const LEVEL = 7; // metres above or below that earn an arrow
 const WALL = '#4b4552';
 const WATER = '#050409';
@@ -14,6 +16,7 @@ const DOOMED = '#e02a2a77';
 const EVERY = 2; // drawn every second frame
 
 export function createRadar(events) {
+  let span = DEFAULT_SPAN;
   const canvas = document.createElement('canvas');
   canvas.className = 'radar';
   const dense = Math.min(2, globalThis.devicePixelRatio || 1);
@@ -31,24 +34,33 @@ export function createRadar(events) {
   /** Walls seen from above, drawn once and again whenever some of them have gone. */
   function drawMap(world) {
     const ink = map.getContext('2d');
-    const scale = MAP / SPAN;
+    const scale = MAP / span;
     ink.setTransform(1, 0, 0, 1, 0, 0);
     ink.clearRect(0, 0, MAP, MAP);
     const { sinking } = world;
     ink.fillStyle = WATER;
     for (const b of sinking?.blocks ?? []) if (!sinking.isDry(b.x, b.z)) cover(ink, b);
+    const course = world.place.show?.course;
+    if (course) {
+      ink.strokeStyle = '#945735';
+      ink.lineWidth = (world.place.show.rome ? 16 : 40) * scale;
+      ink.beginPath();
+      for (const p of course) ink.lineTo((p.x + span / 2) * scale, (p.z + span / 2) * scale);
+      ink.closePath();
+      ink.stroke();
+    }
     ink.fillStyle = WALL;
     for (const s of world.colliders.list) {
       if (s.maxY < 5 || s.minY > 9) continue;
-      ink.fillRect((s.minX + SPAN / 2) * scale, (s.minZ + SPAN / 2) * scale, (s.maxX - s.minX) * scale,
+      ink.fillRect((s.minX + span / 2) * scale, (s.minZ + span / 2) * scale, (s.maxX - s.minX) * scale,
         (s.maxZ - s.minZ) * scale);
     }
   }
 
   function cover(ink, { x, z }) {
-    const scale = MAP / SPAN;
+    const scale = MAP / span;
     const side = CITY.cell * scale;
-    ink.fillRect((x - CITY.cell / 2 + SPAN / 2) * scale, (z - CITY.cell / 2 + SPAN / 2) * scale, side, side);
+    ink.fillRect((x - CITY.cell / 2 + span / 2) * scale, (z - CITY.cell / 2 + span / 2) * scale, side, side);
   }
 
   /** Where something is on the dial: right and up from the middle, in pixels, kept inside the edge. */
@@ -82,6 +94,7 @@ export function createRadar(events) {
       const key = `${world.colliders.list.length}/${world.place.name}/${world.ruin?.shape ?? 0}/${sunk}`;
       if (key !== mapped) {
         mapped = key;
+        span = Math.max(DEFAULT_SPAN, world.colliders.limit * 2);
         drawMap(world);
       }
       const sin = Math.sin(yaw);
@@ -94,10 +107,10 @@ export function createRadar(events) {
       dot(0, 0, half - 2, '#1b1820e0');
       pen.clip();
       const k = (half - 4) / REACH;
-      const m = (k * SPAN) / MAP;
+      const m = (k * span) / MAP;
       pen.save();
       pen.transform(-cos * m, -sin * m, sin * m, -cos * m, 0, 0);
-      pen.translate((-(x + SPAN / 2) * MAP) / SPAN, (-(z + SPAN / 2) * MAP) / SPAN);
+      pen.translate((-(x + span / 2) * MAP) / span, (-(z + span / 2) * MAP) / span);
       pen.drawImage(map, 0, 0);
       drawDanger(world);
       pen.restore();
@@ -109,7 +122,24 @@ export function createRadar(events) {
         else dot(spot.x, spot.y, 2.2, '#d8cda9');
       }
       pen.restore();
-      for (const f of world.fighters) if (f !== me && f.alive) drawFighter(f, me, x, z, sin, cos);
+      const score = world.show?.scores.get(me);
+      if (score && raceMode(world.show.mode)) {
+        const p = world.place.show.course[score.checkpoint];
+        place(p.x - x, p.z - z, sin, cos, spot);
+        pen.fillStyle = '#80f8bf';
+        pen.fillRect(spot.x - 4, spot.y - 4, 8, 8);
+      }
+      for (const f of world.fighters) {
+        if (f === me || !f.alive) continue;
+        drawFighter(f, me, x, z, sin, cos);
+        if (allied(world, me, f)) {
+          pen.strokeStyle = '#9fe05a';
+          pen.lineWidth = 2;
+          pen.beginPath();
+          pen.arc(spot.x, spot.y, 8, 0, Math.PI * 2);
+          pen.stroke();
+        }
+      }
       pen.beginPath();
       pen.moveTo(0, -8);
       pen.lineTo(6, 6);
@@ -124,12 +154,12 @@ export function createRadar(events) {
   /** The ground a falling tower is about to cover, and a block about to go. Drawn on the map, so in map pixels. */
   function drawDanger(world) {
     if (Math.floor(world.time * 5) % 2) return;
-    const s = MAP / SPAN;
+    const s = MAP / span;
     pen.fillStyle = DOOMED;
     for (const b of world.sinking?.blocks ?? []) if (b.state === 'warned') cover(pen, b);
     pen.fillStyle = '#e02a2acc';
     for (const d of world.ruin?.dangers ?? []) {
-      pen.fillRect((d.x0 + SPAN / 2) * s, (d.z0 + SPAN / 2) * s, (d.x1 - d.x0) * s, (d.z1 - d.z0) * s);
+      pen.fillRect((d.x0 + span / 2) * s, (d.z0 + span / 2) * s, (d.x1 - d.x0) * s, (d.z1 - d.z0) * s);
     }
   }
 

@@ -7,6 +7,7 @@ import { groupsBetween } from '../../physics/queries.js';
 import { createFadeMaterial } from '../fade-material.js';
 import { createArenaAtlas } from './arena-atlas.js';
 import { drawPiece } from './draw-piece.js';
+import { dressDeck, makeDeck, surface } from './terrain.js';
 import { createTheatre } from './theatre.js';
 import { createYard } from './yard.js';
 import { createZoneView } from './zone-view.js';
@@ -25,16 +26,25 @@ export function createArenaView(place, skins, world, surround = createYard) {
   let items = [];
   let plan = null;
   const theatre = createTheatre(world);
-  root.add(surround(atlas), zones.root, theatre.root);
+  const stadium = surround(atlas);
+  const grounds = new Map();
+  let deck;
+  root.add(stadium, zones.root, theatre.root);
 
   function make(part) {
     const geometry = drawPiece(part, plan.show);
     const item = { key: keyOf(part.piece), show: 1, mesh: null, faded: null, themed: !!plan.show };
     if (!geometry) return item;
-    item.mesh = new Mesh(geometry, solid);
+    const sand = plan.show?.rome && part.piece.k === 'block' && part.piece.y === 7;
+    if (sand) {
+      deck ??= makeDeck();
+      dressDeck(geometry);
+    }
+    item.solid = sand ? deck : solid;
+    item.mesh = new Mesh(geometry, item.solid);
     item.mesh.castShadow = true;
     item.mesh.receiveShadow = true;
-    item.faded = createFadeMaterial(atlas);
+    item.faded = createFadeMaterial(item.solid.map);
     root.add(item.mesh);
     return item;
   }
@@ -51,6 +61,13 @@ export function createArenaView(place, skins, world, surround = createYard) {
     /** Draws a new plan, keeping every piece that is still the same. */
     show(next) {
       plan = next;
+      stadium.visible = !plan.show;
+      if (plan.show && !grounds.has(plan.show.rome)) {
+        const floor = surface(plan.show.rome);
+        grounds.set(plan.show.rome, floor);
+        root.add(floor);
+      }
+      for (const [rome, floor] of grounds) floor.visible = plan.show?.rome === rome;
       theatre.show(plan);
       if (next.show || items[0]?.themed) {
         items.forEach(drop);
@@ -83,7 +100,7 @@ export function createArenaView(place, skins, world, surround = createYard) {
         if (!item.mesh || item.show === goal) return;
         item.show = approach(item.show, goal, CAMERA.fadeRate * dt);
         item.faded.userData.show.value = item.show;
-        item.mesh.material = item.show >= 1 ? solid : item.faded;
+        item.mesh.material = item.show >= 1 ? item.solid : item.faded;
       });
     },
     meshOf: (i) => items[i]?.mesh,

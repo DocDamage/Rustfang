@@ -1,3 +1,5 @@
+import { pointsOf } from '../arena/venues/scoring.js';
+import { SHOW, raceMode, pointMode } from '../config/spectacle.js';
 import { make, textSetter } from './dom.js';
 
 export function createTicker(world) {
@@ -31,9 +33,16 @@ export function createTicker(world) {
       let text = '';
       if (r) {
         const team = show.mode === 'Team battle' ? '  •  CREW ' + (world.fighters.indexOf(hero) % 2 + 1) : '';
-        const lap = ['Chariot competition', 'Time trial'].includes(show.mode) ? '  •  LAP ' + (r.laps + 1) : '';
-        text = show.mode + team + lap + '   /   ' + r.points + ' PTS';
-        if (r.streak > 1) text += '  ×' + r.streak;
+        const race = raceMode(show.mode);
+        const lap = Math.min(SHOW.rounds, r.laps + 1);
+        const left = Math.max(0, Math.ceil(SHOW.trial - show.clock));
+        text = show.mode + team;
+        if (race) text += '   /   LAP ' + lap + ' OF ' + SHOW.rounds;
+        else text += '   /   ' + pointsOf(show, hero) + ' PTS' + (r.streak > 1 ? '  ×' + r.streak : '');
+        if (world.bout && (race || pointMode(show.mode))) {
+          text += '   /   ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        }
+        if (race && Number.isFinite(r.best)) text += '   /   BEST ' + r.best.toFixed(2) + 's';
       }
       setScore(text);
       setStrip(until > world.time ? caption : '');

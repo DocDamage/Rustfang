@@ -53,7 +53,7 @@ export const BOTS = {
   worth: 11, // least damage a swing must do
   lug: 5, // seconds before it throws the thing away
   aside: 1.5, // seconds a bot walks off to one side when it is right above or below what it wants
-  stuck: 0.6, // seconds without getting anywhere before trying something else
+  stuck: 0.5, // seconds without getting anywhere before trying something else
   blocked: 0.25, // seconds on a wall without getting any higher before it tries further along
   shuffle: 0.7, // and for how long
   pace: 3.6, // metres: going up and down on less than this
@@ -63,5 +63,5 @@ export const BOTS = {
   desperate: 0.55, // and how long it hangs back until then, as a share of the usual
   wary: 0.95, // chance to answer an attack with something missing
   shun: 15, // seconds it leaves a pickup alone that it could not get to
-  stillStuck: 0.25, // the same, once the first try has not helped
+  stillStuck: 0.17, // the same, once the first try has not helped
 };

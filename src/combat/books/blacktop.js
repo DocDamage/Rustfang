@@ -5,7 +5,7 @@ import { doubleBarrel, engineBlock, hotExhaust } from '../moves/blacktop/barrels
 import { makeBook } from './shared.js';
 
 export default makeBook({
-  pace: 0.97, reach: 0.96, push: 0.95,
+  pace: 0.97, reach: 1.1, push: 0.95,
   names: { jab: 'Lead Left', cross: 'Right Behind It', hook: 'Short Left', rushEnder: 'Move Along',
     straight: 'Straight Answer', haymaker: 'Closing Argument', uppercut: 'Chin Check', guardBreak: 'Knock First',
     groundSlam: 'Fresh Tarmac', lunge: 'Curb Cut', sweep: 'Gutter Ball', airJab: 'Passing Lane',

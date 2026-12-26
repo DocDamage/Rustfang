@@ -13,7 +13,7 @@ const Q = Math.PI / 2;
 
 // Vehicle socket [x,y,z,pitch], bone, robot socket [x,y,z,roll], scale, paired, deployment.
 const homes = {
-  kusari: [[0.88, 1.08, -0.65, Q], side, [0.51, 0.06, 0.42], 1, false, 'out'],
+  kusari: [[0.88, 1.08, -0.65, Q], side, [0.51, 0.06, 0.58], 1, false, 'out'],
   daikatana: [[1.02, 0.99, -0.34, Q], 'foreArm', [0.24, -0.6, 0.08, -0.26], 0.81, true, 'slash'],
   scent: [[0.38, 1.27, -1.24, 0], hip, [0.39, 0.15, 0.4, -0.15], 1, true],
   gate: [[0, 1.99, -1.24, Q], wrist, [-0.5, -0.35, 0.13], 0.9, false, 'shield'],
@@ -26,9 +26,9 @@ const homes = {
   scrap: [[1.39, 1.63, 0, 0], 'foreArm', [0.49, -0.4, 0.4], 0.89, true, 'out'],
   purge: [[0.83, 2.42, -2.26, 0], back, [0.89, 0.49, -1.69], 1.14, true],
   kiln: [[0, 2, 2.67, 0], back, [0, -0.44, 1.15], 1.2],
-  tongs: [[1.35, 1.57, 0.1, Q], wrist, [-0.58, -0.5, 0, 0.2], 1.32, false, 'slash'],
+  tongs: [[-1.35, 1.57, 0.1, Q], wrist, [-0.58, -0.5, 0, 0.2], 1.32, false, 'slash'],
   griddle: [[1.32, 1.96, -1.1, Q], side, [0.54, 0.25, 0.44], 1.23, true, 'shield'],
-  breaker: [[0.75, 1.76, 2.6, 1.25], head, [0.28, 0.35, 0.2], 1, true],
+  breaker: [[0.75, 1.76, 2.6, 1.25], head, [0.36, 0.35, 0.2], 1, true],
   fault: [[1.34, 1.36, 0.1, 0], shin, [0.44, -0.36, 0.24], 1, true],
   spine: [[0, 1.82, -3.1, 0], back, [0, 0.65, -1.82], 1.26],
   kama: [[0.71, 0.96, 0.98, Q], 'hand', [0.21, -0.24, 0.22], 0.8, true, 'slash'],

@@ -1,4 +1,5 @@
 // Coming back after a wreck: a while later, somewhere open and out of the way, dropped in from above.
+import { outsideOval } from '../config/track.js';
 import { BOUT } from '../config/bout.js';
 import { groundAt } from '../physics/queries.js';
 import { createFighter } from './fighter.js';
@@ -15,15 +16,18 @@ const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 function isOpen(world, x, z) {
   const { sinking } = world;
   if (sinking && (!sinking.isSafe(x, z) || sinking.soon(x, z))) return false;
+  // Drop onto playable ground inside the stands. The Colosseum sand is raised above its outer track.
+  const rome = world.place.show?.rome;
+  if (world.show && (rome ? Math.hypot(x / 91, z / 79) > 1 : outsideOval(x, z) > 14)) return false;
   if (world.ruin?.towers.some(({ danger: d }) => d && x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1)) return false;
   return AROUND.every(([dx, dz]) => {
     const { y } = groundAt(world.colliders, x + dx, z + dz, 200, 0, 0.5, ground);
-    return y > -1 && y < 1;
+    return rome ? Math.abs(y - 8) < 0.2 && Math.abs(x) < 52 && Math.abs(z) < 45 : y > -1 && y < 1;
   });
 }
 
 function placeFor(world, f) {
-  const reach = world.colliders.limit - 8;
+  const reach = world.show ? (world.place.show.rome ? 50 : 198) : world.colliders.limit - 8;
   let best = null;
   let most = -Infinity;
   for (let i = 0; i < TRIES; i++) {

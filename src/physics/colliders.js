@@ -2,7 +2,7 @@
 import { SIM } from '../config/sim.js';
 
 const CELL = 14;
-const HALF = 16; // cells either side of the origin
+const HALF = 26; // cells either side of the origin
 const SPAN = HALF * 2;
 const RISES = { 'z+': 0, 'x+': Math.PI / 2, 'z-': Math.PI, 'x-': -Math.PI / 2 };
 

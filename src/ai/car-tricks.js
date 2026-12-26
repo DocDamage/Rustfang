@@ -33,11 +33,15 @@ export function carTrick(brain, gap, world) {
   const { f, hands, target: t } = brain;
   const set = CAR_MOVES[f.def.id];
   if (!set || !mayMove(f, world.time) || Math.abs(t.body.y - f.body.y) > TALL) return false;
+  // Prefer a pass at speed to winding up for another attack immediately after a flip.
+  if (f.def.passAttack && (world.time - brain.footSince < 1 || gap < 5)) return false;
   if (t.state === 'down' || t.gasp.on || world.time < t.hurt.safe) return false;
   const off = wrapAngle(yawOf(t.body.x - f.body.x, t.body.z - f.body.z) - f.yaw);
   let best = '';
   let most = 0;
   for (const way of f.body.grounded ? ['neutral', 'ahead', 'back', 'side'] : ['air']) {
+    if (set[way].id === 'orbital_strike' && Math.hypot(t.body.vx, t.body.vz) > 7) continue;
+    if (set[way].id === 'dead_stop' && Math.cos(t.yaw - f.yaw) > -0.55) continue;
     if (way === 'back' && f.def.id === 'warbringer' && Math.abs(off) < 2.1) continue;
     if (set[way].behind && Math.abs(off) < 2.64) continue;
     const score = suits(way, set[way], gap, off, f) * world.rng.range(0.6, 1.4);

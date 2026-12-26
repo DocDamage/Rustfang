@@ -57,7 +57,7 @@ export function strikeHeld(f, move, world) {
   if (foe && heldFoe(f) === foe) {
     foe.suffer(scoreHit(f, f.tie.harmed ? GRAB.again : GRAB.harm, world.time).dealt, f);
     f.tie.harmed = true;
-    world.events.emit('hurt', foe);
+    if (!foe.isDummy) world.events.emit('hurt', foe);
   }
   if (!item || f.grab.item !== item) return;
   item.left -= 1;

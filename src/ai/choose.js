@@ -1,4 +1,6 @@
 // What a bot wants: who to go after, and whether something lying around is worth more right now.
+import { recovery } from '../combat/mending.js';
+import { allied } from '../core/teams.js';
 import { BOTS } from '../config/bots.js';
 import { BOUT } from '../config/bout.js';
 import { hidden } from '../combat/smoke.js';
@@ -20,9 +22,7 @@ export function pickTarget(brain, brains, world) {
   let bestScore = Infinity;
   for (const t of world.fighters) {
     if (t === f || !t.alive) continue;
-    if (world.show?.mode === 'Team battle' && world.fighters.indexOf(t) % 2 === world.fighters.indexOf(f) % 2) {
-      continue;
-    }
+    if (allied(world, f, t)) continue;
     const busy = hunters(brains, brain, t);
     // Nobody gang-beats the player, as long as there is somebody else left to fight.
     if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2) continue;
@@ -59,7 +59,7 @@ export function pickErrand(brain, world) {
   const unarmed = f.arms.slots.length === 0;
   if (!weak && !unarmed) return null;
   let best = null;
-  let bestGap = weak ? 150 : BOTS.forage;
+  let bestGap = weak ? 150 * recovery(world) : BOTS.forage;
   for (const p of world.pickups) {
     if (p.wait > 0 || (p.health ? !weak : !unarmed) || brain.shunned === p) continue;
     if (world.sinking && !world.sinking.isSafe(p.x, p.z)) continue;

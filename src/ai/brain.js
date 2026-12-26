@@ -127,6 +127,17 @@ export function think(brain, world) {
   if (!f.alive) Object.assign(brain, { returned: false, target: null });
   else if (!brain.returned) renew(brain);
   if (f.alive && world.bout.phase !== 'countdown') {
+    // See a committed attack through. Steering still follows the target during a barrage or a pass.
+    if (f.super.on && f.state === 'ok' && !f.tie.kind && brain.target?.alive) {
+      const { x, z } = brain.target.body;
+      const angle = Math.atan2(x - f.body.x, z - f.body.z);
+      const off = angle - f.yaw;
+      hands.cmd.aimYaw = angle;
+      hands.cmd.moveX = -Math.sin(off);
+      hands.cmd.moveY = Math.cos(off);
+      closeHands(hands);
+      return;
+    }
     if (answerTie(brain, world)) {
       closeHands(hands);
       return;
@@ -136,7 +147,8 @@ export function think(brain, world) {
     const taken = evacuate(brain, world) || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
       || seizeChance(brain, world) || leaveRoom(brain, world, goal);
     if (!taken) {
-      const spare = brain.mood.resting && brain.target && !brain.string && !brain.errand;
+      const duel = world.show && world.bout.left <= 2;
+      const spare = !duel && brain.mood.resting && brain.target && !brain.string && !brain.errand;
       const place = spare ? passTime(brain, world) : null;
       const race = world.show?.scores.get(f);
       const racing = race && ['Time trial', 'Chariot competition'].includes(world.show.mode);

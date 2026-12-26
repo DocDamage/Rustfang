@@ -42,7 +42,7 @@ export function createPages(input, act, nav) {
     ],
     playing: () => [
       { label: 'Resume', press: act.resume },
-      { label: 'Start a match', note: 'Six machines, four lives each. Last one standing wins.', press: act.fight },
+      { label: 'Start a match', note: 'Six machines. Pick the arena and rules below.', press: act.fight },
       fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
       { label: 'Build an arena', note: 'Place ramps, loops, half-pipes and more, then drive them.', press: act.build },
       ...settings,
@@ -80,8 +80,11 @@ export function createPages(input, act, nav) {
       if (rows.includes(place) && act.modes().length) rows.splice(rows.indexOf(place) + 1, 0, rules);
       if (mode !== 'results') return { title: mode === 'building' ? 'ARENA EDITOR' : 'PAUSED', rows };
       const { bout, hero, fighters } = act.world;
-      const place = placeIn(bout, hero, fighters.length);
-      return { title: place === 1 ? 'LAST ONE STANDING' : `WRECKED: ${placeName(place).toUpperCase()}`, rows,
+      const rank = placeIn(bout, hero, fighters.length);
+      const ranked = bout.scored || bout.crews;
+      const result = rank === 1 ? 'LAST ONE STANDING' : 'WRECKED: ' + placeName(rank).toUpperCase();
+      const label = bout.crews ? 'CREW' : 'FINISH';
+      return { title: ranked ? label + ' / ' + placeName(rank).toUpperCase() : result, rows,
         table: fill(make('div'), drawStandings(act.world), ...kept(bout.spoils)) };
     },
     settings: () => ({ title: 'SETTINGS', rows: [...settingsRows(input.options, nav.changed), back] }),

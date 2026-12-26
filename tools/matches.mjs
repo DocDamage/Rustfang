@@ -1,5 +1,6 @@
 // Plays whole matches with bots only and reports how they went: node tools/matches.mjs [matches] [level] [seed]
 import { randomParts } from '../src/build/builds.js';
+import { randomSign } from '../src/build/signature.js';
 import { dress } from '../src/build/dress.js';
 import { createCrew } from '../src/ai/crew.js';
 import { FIGHTER_IDS } from '../src/config/fighters.js';
@@ -63,8 +64,10 @@ export function playMatch(seed, level, first = FIGHTER_IDS[seed % FIGHTER_IDS.le
   const world = createWorld(seed);
   addFighter(world, first);
   if (!player) world.hero = null;
-  startBout(world, cityPlan(), rivalsOf(first, world.rng), level, (id) => partsFor(id, world));
-  dress(world.fighters[0], first, player ? undefined : partsFor(first, world));
+  startBout(world, cityPlan(), rivalsOf(first, world.rng), level, (id) => partsFor(id, world),
+    (id) => randomSign(id, world.rng));
+  dress(world.fighters[0], first, player ? undefined : partsFor(first, world), undefined,
+    player ? undefined : randomSign(first, world.rng));
   const seen = watch(world);
   const tale = keepTale(world);
   const crew = createCrew(world, world.fighters, level);

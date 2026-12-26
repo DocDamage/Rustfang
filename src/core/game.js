@@ -156,9 +156,9 @@ export function createGame(canvas, uiRoot) {
       workOn();
       return;
     }
-    if (input.keys.fresh.has('KeyA') || input.menu.button === PAD.LB) {
+    if ((left && input.keys.down.has('KeyA')) || input.keys.fresh.has('KeyA') || input.menu.button === PAD.LB) {
       act.nextArena(-1);
-    } else if (input.keys.fresh.has('KeyD') || input.menu.button === PAD.RB) {
+    } else if ((right && input.keys.down.has('KeyD')) || input.keys.fresh.has('KeyD') || input.menu.button === PAD.RB) {
       act.nextArena(1);
     } else if ((input.keys.fresh.has('KeyM') || input.menu.button === PAD.X) && act.modes().length) {
       act.changeRules(1);

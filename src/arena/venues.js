@@ -1,4 +1,6 @@
 // Tournament grounds use ordinary arena pieces. Their mechanisms belong to the match, never the editor draft.
+import { TRACK } from '../config/track.js';
+import { ARENA } from '../config/arena.js';
 import { buildArena } from './build.js';
 import { circus } from './venues/colosseum.js';
 import { circuit } from './venues/grand-prix.js';
@@ -8,8 +10,9 @@ export const GRAND_PRIX = 'Wasteland Grand Prix';
 export const VENUES = [COLOSSEUM, GRAND_PRIX];
 
 export function venue(name, mode = 'Brawl') {
-  const layout = name === COLOSSEUM ? circus(venueLayout([0, -44, 0])) : circuit(venueLayout([0, -110, 0]));
-  const plan = buildArena({ name, ...layout });
+  const layout = name === COLOSSEUM ? circus(venueLayout([0, -44, 0])) : circuit(venueLayout([-100, 200, 90]));
+  const ground = name === GRAND_PRIX ? { ...ARENA, reach: TRACK.reach } : ARENA;
+  const plan = buildArena({ name, ...layout }, ground);
   const nodes = layout.nodes.map(({ group, role, hp }) => ({
     group, role, hp, part: plan.parts[group], active: true, offset: 0,
     shapes: plan.colliders.list.filter((s) => s.group === group),

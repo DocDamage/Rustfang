@@ -84,7 +84,10 @@ export function shoot(brain, world) {
   }
   if (off < 0.6 && undermine(brain, world)) return;
   if (gap < 50 && sees(f, t, world) && firePassengers(brain, gap, off, world)) return;
-  if (f.form === CAR && gap < 40 && sees(f, t, world) && carTrick(brain, gap, world)) return;
+  // Save a clear run for a charged attack or a flip. Never brake to wind up while fleeing or on a detour.
+  const trick = f.form === CAR && gap < 40 && !brain.errand && !brain.mood.resting
+    && !(hands.taps & (ACT.transform | ACT.jump | ACT.shield)) && !f.gasp.on && !(f.car.boosting && off < 0.2);
+  if (trick && off > 0.5 && sees(f, t, world) && carTrick(brain, gap, world)) return;
   if (off > 0.5 || gap > 80 || !sees(f, t, world)) {
     // Somebody chasing: leave a present behind.
     if (chosen(f)?.id === 'mine' && off > 2 && gap < 22) tap(hands, 'fire');
@@ -102,10 +105,12 @@ export function shoot(brain, world) {
     tap(hands, 'ultimate');
     return;
   }
-  if (superReady(f) && near && !f.attack.move && t.state !== 'down' && world.time > t.hurt.safe) {
+  const waiting = f.def.id === 'blacktop' && f.form !== CAR && !t.attack.move && t.form !== CAR;
+  if (!waiting && superReady(f) && near && !f.attack.move && t.state !== 'down' && world.time > t.hurt.safe) {
     tap(hands, 'super');
     return;
   }
+  if (trick && carTrick(brain, gap, world)) return;
   fireChosen(brain, gap, world);
 }
 

@@ -2,6 +2,9 @@ export const GAMES = ['Brawl', 'Last machine standing', 'Team battle', 'Environm
   'Endless survival'];
 export const ROME = [...GAMES, 'Gladiator survival', 'Chariot competition', 'Jousting'];
 export const RACE = [...GAMES, 'Stunt competition', 'Time trial'];
+export const raceMode = (mode) => mode === 'Time trial' || mode === 'Chariot competition';
+export const pointMode = (mode) =>
+  ['Stunt competition', 'Destruction derby', 'Gladiator survival', 'Jousting'].includes(mode);
 export const EVENTS = {
   rome: {
     lion_release: ['Lion release', 'lion', 'lion', 'tiger', 'leopard'],

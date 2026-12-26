@@ -1,4 +1,5 @@
 // What happens when something is about to hit a fighter: slipped, parried, blocked or taken on the chin.
+import { allied } from '../core/teams.js';
 import { EVADE, PARRY, SHIELD } from '../config/evade.js';
 import { TURBO } from '../config/turbo.js';
 import { CAR } from '../core/fighter.js';
@@ -52,8 +53,7 @@ function block(f, hit, world) {
  * 'hit'. Only the last two hurt.
  */
 export function receive(f, hit, world) {
-  if (world.show?.mode === 'Team battle' && hit.from && hit.from !== f && world.fighters.includes(hit.from)
-    && world.fighters.indexOf(f) % 2 === world.fighters.indexOf(hit.from) % 2) return 'missed';
+  if (allied(world, f, hit.from)) return 'missed';
   const now = world.time;
   if (now < f.evade.safe) {
     slip(f, world);

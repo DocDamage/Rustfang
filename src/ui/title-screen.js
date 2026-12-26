@@ -1,5 +1,6 @@
 // The title: left and right choose a fighter, up and down what to play, and anything else starts it.
 import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
+import { raceMode, pointMode, SHOW } from '../config/spectacle.js';
 import { TRAVERSAL } from '../config/traversal.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
@@ -92,7 +93,13 @@ export function createTitleScreen(act, input) {
       rule.hidden = !act.modes().length;
       setRules(act.rules() + '  /  ' + (input.device === 'pad' ? padButtonName(input.padType, PAD.X) : 'M'));
       setMode(fight ? `FIGHT: ${rounds.levelName.toUpperCase()}` : 'PRACTICE');
-      setNote(fight ? 'Six machines. Four lives each.' : 'Practice with dummies.');
+      const rules = act.rules();
+      let hint = 'Six machines. Four lives each.';
+      if (raceMode(rules)) hint = 'Follow the marker for ' + SHOW.rounds + ' laps.';
+      if (pointMode(rules)) hint = 'Most points in ' + SHOW.trial / 60 + ' minutes wins.';
+      if (rules === 'Team battle') hint = 'Three against three.';
+      if (rules === 'Endless survival') hint = 'Rivals keep coming back.';
+      setNote(fight ? hint : 'Practice with dummies.');
       setPress(rounds.waiting ? `Building your rivals: ${Math.round(rounds.ready * 100)}%`
         : input.device === 'pad' ? 'Press any button' : 'Press any key');
       setKey(input.device === 'pad' ? padButtonName(input.padType, PAD.Y) : 'G');

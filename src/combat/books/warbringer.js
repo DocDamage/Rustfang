@@ -3,7 +3,7 @@ import { artilleryFist, bunkerBuster, ironWall, tankTread } from '../moves/warbr
 import shellGrab from '../moves/warbringer/shellGrab.js';
 
 export default makeBook({
-  pace: 1.1, reach: 1.08, push: 1.16,
+  pace: 1.1, reach: 1.17, push: 1.16,
   names: { jab: 'Orders', cross: 'Discipline', hook: 'March', rushEnder: 'Dismissed', straight: 'Line Up',
     haymaker: 'High Explosive', uppercut: 'Launch Orders', guardBreak: 'Breach', groundSlam: 'Scorched Earth',
     lunge: 'Advance', sweep: 'Clear the Deck', airJab: 'Flak', airCross: 'Airburst', spike: 'Bombardment',

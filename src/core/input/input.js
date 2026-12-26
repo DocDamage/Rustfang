@@ -14,7 +14,7 @@ export function createInput(canvas, options) {
   const frame = createCommand();
   const toggles = { boost: false, aim: false };
   const input = {
-    pad, keys, options, command: createCommand(), device: 'pad', padType: 'xbox',
+    pad, keys, options, command: createCommand(), device: 'keys', padType: 'xbox',
     look: { x: 0, y: 0, mouseX: 0, mouseY: 0 }, latched: 0, lastHeld: 0, anyPress: false,
     menu: createMenuInput(),
     signs: false, // whether whoever is being played has a signature part, and so a use for its chord

@@ -2,6 +2,7 @@
 import {
   Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
+import { INK } from '../config/ink.js';
 import { LOOK, QUALITY } from '../config/look.js';
 import { installInk } from './ink/chunks.js';
 import { createPage } from './ink/page.js';
@@ -71,8 +72,11 @@ export function createStage(canvas) {
     conditions(event) {
       const storm = event === 'dirt_storm';
       const night = event === 'night_race';
-      scene.fog.near = storm ? 5 : LOOK.fogNear;
-      scene.fog.far = storm ? 62 : LOOK.fogFar;
+      scene.fog.near = storm ? 5 : night ? 25 : LOOK.fogNear;
+      sky.material.color.setHex(night ? 0x424478 : storm ? 0xdfa561 : 0xffffff);
+      SHARED.inkSun.value.setHex(night ? 0xa4b9ff : INK.sun).multiplyScalar(INK.sunGain * (night ? 0.58 : 1));
+      SHARED.inkShadeTint.value.setHex(night ? 0x424878 : INK.shade).multiplyScalar(INK.shadeGain);
+      scene.fog.far = storm ? 62 : night ? 142 : LOOK.fogFar;
       scene.fog.color.setHex(storm ? 0xb37649 : night ? 0x272336 : LOOK.haze);
       fill.intensity = LOOK.fillPower * (night ? 0.45 : 1);
       sun.intensity = LOOK.sunPower * (night ? 0.32 : 1);

@@ -1,4 +1,5 @@
 // Turns where a fighter is looking into something to shoot at.
+import { allied } from '../core/teams.js';
 import { hidden } from '../combat/smoke.js';
 import { CAR } from '../core/fighter.js';
 import { ACT, isHeld } from '../core/input/actions.js';
@@ -44,6 +45,7 @@ export function aimFrom(f, cmd, world, muzzle, range, cone, out) {
   if (f.sign?.blind > world.time) return out;
   let best = Infinity;
   for (const t of world.targets) {
+    if (allied(world, t, f)) continue;
     if (t === f || t.sign?.muted > world.time || !t.canBeHit() || hidden(world, t, muzzle.x, muzzle.z)) continue;
     const dx = t.body.x - muzzle.x;
     const dy = chestOf(t) - muzzle.y;

@@ -1,4 +1,9 @@
-import { SHOW } from '../../config/spectacle.js';
+import { SHOW, raceMode, pointMode } from '../../config/spectacle.js';
+
+export function pointsOf(show, f) {
+  const r = show.scores.get(f);
+  return (r?.points ?? 0) + (pointMode(show.mode) ? (f.kills ?? 0) * 100 : 0);
+}
 
 export function raceState(f, course) {
   let nearest = 0;
@@ -89,7 +94,16 @@ export function tickRace(world, show, dt) {
     }
     stunt(world, f, r, dt);
     const p = course[r.checkpoint];
-    if (Math.hypot(f.body.x - p.x, f.body.z - p.z) > 13 || !f.body.grounded) continue;
+    if (!f.body.grounded) continue;
+    const dx = f.body.x - p.x;
+    const dz = f.body.z - p.z;
+    if (p.yaw === undefined) {
+      if (Math.hypot(dx, dz) > 13) continue;
+    } else {
+      const along = dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw);
+      const across = dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw);
+      if (Math.abs(along) > 7 || Math.abs(across) > 21) continue;
+    }
     r.checkpoint = (r.checkpoint + 1) % course.length;
     r.cleared++;
     if (r.cleared % course.length === 0) {
@@ -100,14 +114,15 @@ export function tickRace(world, show, dt) {
     }
   }
   if (!world.bout || world.bout.phase !== 'fight') return;
-  const timed = ['Stunt competition', 'Destruction derby', 'Gladiator survival', 'Jousting'].includes(show.mode);
-  const racing = ['Time trial', 'Chariot competition'].includes(show.mode);
+  const timed = pointMode(show.mode);
+  const racing = raceMode(show.mode);
   if (!timed && !racing) return;
   if (show.clock < SHOW.trial && (!racing
     || !world.fighters.some((f) => show.scores.get(f).laps >= SHOW.rounds))) return;
-  const score = (f) => racing ? show.scores.get(f).cleared : show.scores.get(f).points + f.kills * 100;
-  const order = [...world.fighters].sort((a, b) => score(a) - score(b));
+  const score = (f) => racing ? show.scores.get(f).cleared : pointsOf(show, f);
+  const order = [...world.fighters].sort((a, b) => score(a) - score(b) || a.lives - b.lives
+    || a.armor / a.def.armor - b.armor / b.def.armor);
   const winner = order.at(-1);
   order.pop();
-  Object.assign(world.bout, { order, winner, phase: 'ending', clock: 0 });
+  Object.assign(world.bout, { order, winner, scored: true, phase: 'ending', clock: 0 });
 }

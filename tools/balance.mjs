@@ -35,6 +35,8 @@ if (worker) {
   const add = (key) => all.reduce((n, m) => n + m[key], 0);
   const per = (key) => (add(key) / all.length).toFixed(2);
   console.log(`${all.length} matches at level ${level}`);
+  check('all simulations returned', all.length === hands * each);
+  console.log('mean duration:', per('time'), 'seconds');
   for (const id of FIGHTER_IDS) {
     // Nobody is in every match: only the ones it was in count.
     const played = all.filter((m) => id in m.lasted);

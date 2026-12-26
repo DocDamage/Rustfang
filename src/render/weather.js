@@ -21,7 +21,7 @@ export function createWeather(scene, world) {
         wait = EVERY;
         roof = castSegment(world.colliders, eye.x, eye.y, eye.z, eye.x, eye.y + LOOK_UP, eye.z) < 1 ? DRY : 0;
       }
-      rain.update(eye, roof, world.colliders.land);
+      rain.update(eye, roof, world.colliders.land, !world.show);
     },
   };
 }

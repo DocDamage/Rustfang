@@ -13,7 +13,7 @@ export const HABITS = {
   blacktop: style(['HHH', 'DL'], { car: [5, 34], robot: [0, 6], carUlt: [10, 38], robotUlt: [0, 6] }),
   tombhaul: style(['HHH', 'LLHH'], { car: [6, 32], robot: [0, 9], carUlt: [5, 34], robotUlt: [0, 18] }),
   skidrift: style(['HH', 'LLDL', 'L.LLL'], { car: [6, 44], robot: [0, 13], carUlt: [6, 34], robotUlt: [2, 22] }),
-  skyreaver: style(['HL', 'HH', 'DHJLH', 'JLHH', 'DHJLH'], { car: [5, 50], robot: [3, 26], carUlt: [0, 60],
+  skyreaver: style(['HL', 'HH', 'DHJLH', 'JLHH'], { car: [5, 50], robot: [3, 26], carUlt: [0, 60],
     robotUlt: [3, 38] }),
   machwraith: style(['HH', 'LLL', 'LHL', 'DH', 'HL'], { car: [8, 44], robot: [4, 26], carUlt: [6, 44],
     robotUlt: [4, 44] }),
@@ -38,14 +38,14 @@ export const NATURES = {
   // Lets others do the work.
   guttermaw: { stay: [7, 10], rest: [9, 14], spare: 'forage', weak: 52, busy: 26, last: 4, calm: 0.55, shove: 17 },
   // Whoever is nearest, and whatever is behind them.
-  blacktop: { stay: [6, 10], rest: [9, 13], spare: 'ride', weak: 12, busy: 30, last: 18, calm: 0.7, shove: 14 },
+  blacktop: { stay: [8, 12], rest: [7, 10], spare: 'ride', weak: 12, busy: 30, last: 18, calm: 0.7, shove: 14 },
   tombhaul: { stay: [9, 14], rest: [8, 13], spare: 'wreck', weak: 10, busy: 12, last: 22, calm: 0.35, shove: 20 },
   // Whoever is on their own. Gone again before anybody else arrives.
-  skidrift: { stay: [4.5, 7], rest: [8, 13], spare: 'ride', weak: 16, busy: -8, last: 6, calm: 0.75, shove: 17 },
+  skidrift: { stay: [5, 8], rest: [7, 11], spare: 'ride', weak: 16, busy: -8, last: 6, calm: 0.75, shove: 17 },
   // Comes down, does something unforgivable, and goes back up to talk about it.
-  skyreaver: { stay: [5, 8], rest: [10, 15], spare: 'roof', weak: 24, busy: 14, last: 6, calm: 0.7, shove: 17 },
+  skyreaver: { stay: [7, 10], rest: [8, 13], spare: 'roof', weak: 24, busy: 14, last: 6, calm: 0.7, shove: 17 },
   // One pass, and see you on the next lap.
-  machwraith: { stay: [4.5, 7.5], rest: [8, 13], spare: 'ride', weak: 14, busy: 10, last: 0, calm: 0.75, shove: 17 },
+  machwraith: { stay: [5, 8], rest: [7, 11], spare: 'ride', weak: 14, busy: 10, last: 0, calm: 0.75, shove: 17 },
   // Holds ground. Leaves it only in good order, and never by the front.
   warbringer: { stay: [10, 15], rest: [9, 13], spare: 'forage', weak: 14, busy: 16, last: 16, calm: 0.5, shove: 17 },
   // Never mind the people, look at that building.

@@ -31,8 +31,8 @@ export function follow(route, streets, b, x, z, now) {
   for (let i = 0; i < AHEAD; i++) {
     const next = downhill(streets, route.far, at);
     if (next < 0) break;
-    const nx = middleOf(next % SIZE);
-    const nz = middleOf(Math.floor(next / SIZE));
+    const nx = middleOf(next % SIZE, streets.cell);
+    const nz = middleOf(Math.floor(next / SIZE), streets.cell);
     if (i > 0 && !straight(streets, b.x, b.z, nx, nz)) break;
     at = next;
     route.x = nx;

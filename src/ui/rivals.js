@@ -1,4 +1,5 @@
 // Top of the screen: who is still in it and with how many lives, and a short record of who wrecked whom.
+import { allied } from '../core/teams.js';
 import { css, fill, make, textSetter } from './dom.js';
 import { lifeMarks } from './lives.js';
 
@@ -50,7 +51,7 @@ export function createRivals(events) {
     update(world, dt) {
       const { bout, fighters, hero } = world;
       if (bout && bout !== shown) drawPips(bout, fighters);
-      const left = fighters.filter((f) => f.lives > 0 && f !== hero).length;
+      const left = fighters.filter((f) => f.lives > 0 && f !== hero && !allied(world, hero, f)).length;
       setCount(left === 1 ? '1 ENEMY LEFT' : `${left} ENEMIES LEFT`);
       for (const mark of marks) {
         if (mark.lives === mark.f.lives) continue;

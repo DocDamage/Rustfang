@@ -1,4 +1,5 @@
 // Picks who an attack should lunge at, so combos connect on a stick without precise aim.
+import { allied } from '../core/teams.js';
 import { COMBAT } from '../config/combat.js';
 import { hidden } from './smoke.js';
 
@@ -7,6 +8,7 @@ export function seekTarget(world, f, dirX, dirZ, range = COMBAT.seekRange) {
   let best = null;
   let bestScore = Infinity;
   for (const t of world.targets) {
+    if (allied(world, t, f)) continue;
     if (t === f || !t.canBeHit() || hidden(world, t, f.body.x, f.body.z)) continue;
     const dx = t.body.x - f.body.x;
     const dz = t.body.z - f.body.z;

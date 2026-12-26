@@ -8,7 +8,7 @@ import wheelGuard from '../moves/skidrift/wheelGuard.js';
 import { makeBook } from './shared.js';
 
 export default makeBook({
-  pace: 0.86, reach: 1.04, push: 0.88,
+  pace: 0.86, reach: 1.12, push: 0.88,
   names: { jab: 'Tap', cross: 'Tap Tap', hook: 'Hello?', rushEnder: 'Scissors', straight: 'Overtake',
     haymaker: 'Full Throttle', uppercut: 'Wheelie', guardBreak: 'Horn Button', groundSlam: 'Kick Stand',
     lunge: 'Tailgating', sweep: 'Hairpin', airJab: 'Air Tap', airCross: 'Air Tap Tap', spike: 'Dismount',

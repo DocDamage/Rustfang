@@ -26,13 +26,21 @@ export function circus(layout) {
   }
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {
-      tile(34 * side, 29 * end, 48, 42);
+      // Stepped flanks leave a fast line under each balcony and a short drop to the chariot lane.
+      for (const [near, far, edge] of [[8, 18, 58], [18, 28, 54], [28, 36, 49], [36, 43, 41], [43, 50, 30]]) {
+        tile((edge + 10) * 0.5 * side, (near + far) * 0.5 * end, edge - 10, far - near);
+      }
+      add('block', 39 * side, 16 * end, 4, 4, 3, 0, 8, 'column', 23);
+      add('wedge', 47 * side, 16 * end, 9, 12, 3, -90 * side, 8);
+      add('block', 13 * side, 34 * end, 3, 9, 2, -35 * side * end, 8, 'ruin', 17);
+      add('wedge', 32 * side, 53 * end, 14, 16, 5, end > 0 ? 180 : 0);
+      add('block', 40 * side, 53 * end, 3, 3, 11, 0, 0, 'column', 26);
       add('block', 29 * side, 24 * end, 3, 3, 7, 0, 8, 'column', 32);
       add('block', 44 * side, 32 * end, 2, 24, 7);
       add('block', 32 * side, 41 * end, 22, 2, 7);
       prop('crates', 35 * side, 34 * end);
-      prop('bench', 48 * side, 30 * end, 8, Math.PI / 2);
-      prop('lamp', 49 * side, 34 * end, 8);
+      prop('bench', 44 * side, 30 * end, 8, Math.PI / 2);
+      prop('lamp', 46 * side, 34 * end, 8);
       pickups.push([side * 22, end * 26]);
     }
     tile(side * 26, 0, 32, 16);
@@ -44,6 +52,12 @@ export function circus(layout) {
     add('pad', side * 18, 36, 6, 0, 16, 180, 8);
     add('dummy', side * 16, 2, 0, 0, 0, 180, 8);
     add('block', side * 28, 99, 4, 4, 16, 0, 5, 'column');
+    add('block', side * 23, 105, 6, 6, 5, 0, 17);
+    for (const end of [-1, 1]) {
+      add('block', 33 * side, end * 6, 2, 4, 7);
+      add('block', 16 * side, end * 16, 2, 13, 7);
+      prop('sign', side * 20, end * 15);
+    }
     add('wedge', side * 41, 106, 14, 24, 17, -90 * side);
     prop('sign', side * 13, -29, 8);
   }

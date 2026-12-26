@@ -72,8 +72,8 @@ function hazards(world, s, dt) {
       b.vx += Math.cos(f.yaw) * slide;
       b.vz -= Math.sin(f.yaw) * slide;
     }
-    if (s.event === 'full_throttle' && b.grounded && Math.abs(Math.abs(b.z) - 101) < 9
-      && Math.abs(b.x) < 50 && Math.abs(b.vx) < 66) b.vx += Math.sign(b.vx || b.z) * 42 * dt;
+    if (s.event === 'full_throttle' && b.grounded && Math.abs(Math.abs(b.z) - 200) < 20
+      && Math.abs(b.x) < 103 && Math.abs(b.vx) < 66) b.vx += Math.sign(b.vx || b.z) * 42 * dt;
     if (!s.enabled || cycle < 9 || cycle > 11 || (s.hazards.get(f) ?? 0) > s.clock) continue;
     const x = Math.abs(b.x);
     const z = Math.abs(b.z);

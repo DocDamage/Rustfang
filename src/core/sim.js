@@ -34,7 +34,7 @@ import { isHeldBack, tickBout, watchBout } from './bout.js';
 import { createEvents } from './events.js';
 import { clearCommand, createCommand } from './input/actions.js';
 import { stepFighter } from './fighter-step.js';
-import { createFighter } from './fighter.js';
+import { BOT, createFighter, shapeBody } from './fighter.js';
 import { tickReturns } from './comeback.js';
 import { placeFighter } from './place-fighter.js';
 import { createRng } from './rng.js';
@@ -89,15 +89,28 @@ export function setPlace(world, place) {
   world.pickups = createPickups(world);
   world.crowd = createCrowd(world);
   if (world.bout) world.targets.push(...world.fighters);
-  else place.homes.slice(0, ARENA.dummies).forEach((home, i) => {
-    world.dummies.push(createDummy(world, i, home));
-  });
-  if (!world.bout) world.targets.push(...world.dummies);
+  else {
+    world.fighters.forEach(resetPractice);
+    place.homes.slice(0, ARENA.dummies).forEach((home, i) => {
+      world.dummies.push(createDummy(world, i, home));
+    });
+    world.targets.push(...world.dummies);
+  }
   world.tyres.forEach((tyre) => {
     tyre.life = 0;
   });
   world.show = tournament(world);
   world.events.emit('place', place);
+}
+
+// Drop actions and references to actors in the previous venue. The camera follows the same body.
+function resetPractice(f) {
+  const { def, body, yaw, form, build, paint, signed } = f;
+  const fresh = createFighter(def, body.x, body.y, body.z, yaw);
+  Object.assign(body, fresh.body);
+  Object.assign(f, fresh, { body, form, build, paint, signed, kills: 0 });
+  f.flip.p = f.prev.p = form === BOT ? 1 : 0;
+  shapeBody(f);
 }
 
 function clearShots(world) {

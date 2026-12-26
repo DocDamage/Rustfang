@@ -7,6 +7,8 @@ const { check, finish } = createReport('grand prix');
 const race = () => venue(GRAND_PRIX, 'Time trial');
 const plan = race();
 const height = (x, z) => groundAt(plan.colliders, x, z, 100, 0, 1.5, {}).y;
+check('practice points down the main straight', height(plan.spawn.x, plan.spawn.z) === 0
+  && plan.spawn.x < -75 && plan.spawn.z === 200 && Math.sin(plan.spawn.yaw) > 0.99);
 check('grid is on dirt', plan.starts.every(([x, z]) => height(x, z) < 0.1));
 check('continuous oval', plan.show.course.every((p, i, all) => {
   const q = all[(i + 1) % all.length];
@@ -17,14 +19,14 @@ for (const k of ['loop', 'quarter', 'tunnel', 'kicker', 'bank', 'strip', 'halfpi
   check(k + ' on course', kinds.has(k));
 }
 function loop(speed, throttle) {
-  const run = createRun({ place: race(), x: -35, z: throttle ? -91 : -58 });
+  const run = createRun({ place: race(), x: -35, z: throttle ? -91 : -58, yaw: 0 });
   run.f.body.vz = speed;
   run.pedals(throttle, 0).wait(3.8);
   return run.seen.some((e) => e.name === 'stunt' && e.data.name === 'LOOP THE LOOP');
 }
 check('boost lane feeds loop', loop(35, 1));
 check('slow entry fails safely', !loop(15, 0));
-const run = createRun({ place: plan, x: -35, z: -91 });
+const run = createRun({ place: plan, x: -35, z: -91, yaw: 0 });
 run.pedals(1, 0).wait(1.45);
 const node = plan.show.nodes.find((n) => n.role === 'loop');
 breakNode(run.world, node, run.f);

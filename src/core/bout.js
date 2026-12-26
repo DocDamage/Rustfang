@@ -27,6 +27,8 @@ export function watchBout(world) {
     if (mode === 'Team battle') {
       const live = world.fighters.filter((f) => f.lives > 0);
       if (new Set(live.map((f) => world.fighters.indexOf(f) % 2)).size > 1) return;
+      const winningSide = world.fighters.indexOf(live[0]) % 2;
+      bout.crews = new Map(world.fighters.map((f, i) => [f, i % 2 === winningSide ? 1 : 2]));
     } else if (mode !== 'Endless survival' && bout.left > 1) return;
     bout.phase = 'ending';
     bout.clock = 0;
@@ -39,6 +41,7 @@ export function watchBout(world) {
 
 /** Finishing position of a fighter, 1 for the winner. While still in the fight, the best it can no longer lose. */
 export function placeIn(bout, f, count) {
+  if (bout.crews) return bout.crews.get(f);
   const out = bout.order.indexOf(f);
   return out < 0 ? 1 : count - out;
 }

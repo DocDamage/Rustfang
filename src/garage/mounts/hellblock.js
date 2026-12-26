@@ -4,15 +4,15 @@ export const HELLBLOCK = {
     k: 1,
     car: { inner: { p: [0.21, 0.46, 2.78], r: [0, 0.06, 0] }, outer: { p: [0.63, 0.46, 2.71], r: [0, 0.24, 0] } },
     hand: {
-      inner: { bone: 'hand', bot: { p: [0, -0.76, 0], r: [1.571, 0, 0] } },
+      inner: { bone: 'hand', bot: { p: [0, -0.88, 0.1], r: [1.571, 0, 0] } },
       outer: { bone: 'hand', bot: { p: [0.42, -0.2, 0], r: [0, 1.571, 0] } },
     },
   },
   engine: {
-    k: 1,
+    delay: 0.17, k: 1,
     car: { p: [0, 1, 1.3] },
     bone: 'chest',
-    bot: { p: [0, -0.02, 0.66], r: [1.571, 0, 0] },
+    bot: { p: [0, -0.12, -0.86], r: [-1.571, 0, 0] },
     hides: ['blower', 'intake', 'cylinders'],
   },
   wheels: { frontWheel: { w: 0.3 }, rearWheel: { w: 0.38 } },
