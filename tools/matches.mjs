@@ -71,7 +71,10 @@ export function playMatch(seed, level, first = FIGHTER_IDS[seed % FIGHTER_IDS.le
   const seen = watch(world);
   const tale = keepTale(world);
   const crew = createCrew(world, world.fighters, level);
-  if (player) crew.brains[0].level = player;
+  if (player) {
+    crew.brains[0].level = player;
+    crew.brains[0].f.aimError = player.aim;
+  }
   const snags = snagWatch(seed);
   let broken = false;
   while (world.bout.phase !== 'over' && world.time < LIMIT) {

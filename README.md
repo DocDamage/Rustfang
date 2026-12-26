@@ -103,7 +103,8 @@ node tools/test-parts.mjs    # one of the suites in tools/test-*.mjs
 node tools/balance.mjs 72    # whole matches between bots, and who wins
 ```
 
-`tools/test-audio.mjs` needs the audio files.
+`node tools/test-audio.mjs` checks generated sounds and cue logic. It also checks the local effects pack when
+`assets/sfx/` is installed. `node tools/test-soundtracks.mjs` verifies all 60 bundled Ogg tracks and playback.
 
 ## Licence
 

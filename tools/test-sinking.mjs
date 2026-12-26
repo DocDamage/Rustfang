@@ -1,6 +1,7 @@
 // The city going under: the order, the warning, the drop, swimming and climbing out, and bots getting out of
 // the way. Run: node tools/test-sinking.mjs
 import { createCrew } from '../src/ai/crew.js';
+import { evacuate } from '../src/ai/shore.js';
 import { drawOrder } from '../src/city/sinking.js';
 import { BLOCKS, joined, nextTo } from '../src/city/grid.js';
 import { CITY, SINK } from '../src/config/city.js';
@@ -42,6 +43,27 @@ function start(seed, first = 'hellblock') {
   };
   while (world.bout.phase === 'countdown') stepWorld(world, still);
   return { world, log, step };
+}
+
+// Starting to escape is a commitment. Nearer the exit, the shorter route must not send the bot back to fight.
+{
+  const { world, step } = start(3);
+  check('adding rivals leaves an all-bot lineup without a player', world.hero === null);
+  const { sinking } = world;
+  sinking.skip(SINK.first - SINK.warn - sinking.clock);
+  step(1);
+  const { x, z } = sinking.next;
+  const [brain] = createCrew(world, world.fighters, 1).brains;
+  brain.goAt = world.time;
+  Object.assign(brain.f.body, { x, z });
+  const leaving = evacuate(brain, world);
+  const { way } = brain;
+  // Cross the block until only one metre of it remains.
+  const gap = Math.hypot(way.x - x, way.z - z);
+  const edge = (CITY.cell / 2 - 1) / gap;
+  brain.f.body.x = x + (way.x - x) * edge;
+  brain.f.body.z = z + (way.z - z) * edge;
+  check('bots keep heading out as they approach the edge', leaving && evacuate(brain, world));
 }
 
 /** Puts everybody on the block that lasts longest, out of the way. */

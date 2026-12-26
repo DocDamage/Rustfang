@@ -25,29 +25,38 @@ export const HABITS = {
  * what it does with those. `weak`, `busy` and `last` are how many metres closer than it is somebody seems for being
  * nearly wrecked, being in a fight with somebody else, or having hit this bot last. `calm` is the chance to let a blow
  * go while resting instead of turning round, and `shove` how far from water it thinks of using it.
+ * `repair` overrides the usual armor fraction for taking a detour to a repair pickup.
  */
 export const NATURES = {
   // Hit and run.
-  sawtooth: { stay: [4, 6.5], rest: [9, 14], spare: 'ride', weak: 12, busy: 6, last: 0, calm: 0.85, shove: 17 },
+  sawtooth: { repair: 0.4,
+    stay: [4.5, 7], rest: [8, 12], spare: 'ride', weak: 12, busy: 6, last: 0, calm: 0.85, shove: 17 },
   // Whoever hit him last.
-  hellblock: { stay: [9, 14], rest: [7, 11], spare: 'forage', weak: 6, busy: 0, last: 45, calm: 0.4, shove: 17 },
+  hellblock: { repair: 0.4,
+    stay: [9, 14], rest: [7, 11], spare: 'forage', weak: 6, busy: 0, last: 45, calm: 0.4, shove: 17 },
   // Watches from a roof, and comes down when it suits him.
-  pallbearer: { stay: [7, 11], rest: [11, 17], spare: 'roof', weak: 18, busy: 0, last: 8, calm: 0.5, shove: 17 },
+  pallbearer: { stay: [8, 12], rest: [9, 13], spare: 'roof', weak: 18, busy: 0, last: 8, calm: 0.5, shove: 17 },
   // Everything ends in the water.
-  gallows: { stay: [9, 14], rest: [8, 12], spare: 'shore', weak: 8, busy: 0, last: 14, calm: 0.4, shove: 36 },
+  gallows: { repair: 0.4,
+    stay: [9, 14], rest: [8, 11], spare: 'shore', weak: 8, busy: 0, last: 14, calm: 0.4, shove: 30 },
   // Lets others do the work.
   guttermaw: { stay: [7, 10], rest: [9, 14], spare: 'forage', weak: 52, busy: 26, last: 4, calm: 0.55, shove: 17 },
   // Whoever is nearest, and whatever is behind them.
-  blacktop: { stay: [8, 12], rest: [7, 10], spare: 'ride', weak: 12, busy: 30, last: 18, calm: 0.7, shove: 14 },
+  blacktop: { repair: 0.6,
+    stay: [6, 9], rest: [10, 14], spare: 'ride', weak: 18, busy: 14, last: 18, calm: 0.7, shove: 14 },
   tombhaul: { stay: [9, 14], rest: [8, 13], spare: 'wreck', weak: 10, busy: 12, last: 22, calm: 0.35, shove: 20 },
   // Whoever is on their own. Gone again before anybody else arrives.
-  skidrift: { stay: [5, 8], rest: [7, 11], spare: 'ride', weak: 16, busy: -8, last: 6, calm: 0.75, shove: 17 },
+  skidrift: { repair: 0.56,
+    stay: [4, 6], rest: [11, 15], spare: 'ride', weak: 16, busy: -8, last: 6, calm: 0.75, shove: 17 },
   // Comes down, does something unforgivable, and goes back up to talk about it.
-  skyreaver: { stay: [7, 10], rest: [8, 13], spare: 'roof', weak: 24, busy: 14, last: 6, calm: 0.7, shove: 17 },
+  skyreaver: { repair: 0.59,
+    stay: [5, 8], rest: [12, 17], spare: 'roof', weak: 26, busy: 6, last: 6, calm: 0.7, shove: 17 },
   // One pass, and see you on the next lap.
-  machwraith: { stay: [5, 8], rest: [7, 11], spare: 'ride', weak: 14, busy: 10, last: 0, calm: 0.75, shove: 17 },
+  machwraith: { repair: 0.6,
+    stay: [4, 6], rest: [11, 15], spare: 'ride', weak: 14, busy: 10, last: 0, calm: 0.75, shove: 17 },
   // Holds ground. Leaves it only in good order, and never by the front.
-  warbringer: { stay: [10, 15], rest: [9, 13], spare: 'forage', weak: 14, busy: 16, last: 16, calm: 0.5, shove: 17 },
+  warbringer: { repair: 0.52,
+    stay: [8, 12], rest: [11, 16], spare: 'forage', weak: 14, busy: 16, last: 16, calm: 0.5, shove: 17 },
   // Never mind the people, look at that building.
   greasetrap: { stay: [8, 12], rest: [11, 17], spare: 'wreck', weak: 6, busy: 0, last: 18, calm: 0.45, shove: 17 },
 };

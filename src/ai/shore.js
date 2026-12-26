@@ -13,6 +13,7 @@ import { follow } from './route.js';
 import { driveTo } from './wheel.js';
 
 const HALF = CITY.cell / 2;
+const LEAVING = -Infinity;
 const edge = { nx: 0, nz: 0, gap: 0 };
 
 /** The nearest water within reach of a point, as { nx, nz, gap } with the normal pointing at it, or null. */
@@ -98,8 +99,11 @@ export function evacuate(brain, world) {
   const gap = sinking.wayOut(x, z, way);
   const left = block.at - sinking.clock;
   const car = f.form === CAR;
-  // Whoever is close to the edge has time for one more punch.
-  if (world.time < brain.goAt || left > SHORE.spare + gap * (car ? SHORE.drive : SHORE.run)) return false;
+  // A bot knocked back onto the block late in the warning has already heard the siren.
+  if (left > SHORE.late && world.time < brain.goAt) return false;
+  // Once on the way, stay on course even if transforming or closing the gap makes the trip look shorter.
+  if (brain.goAt !== LEAVING && left > SHORE.spare + gap * (car ? SHORE.drive : SHORE.run)) return false;
+  brain.goAt = LEAVING;
   brain.string = '';
   way.y = 0;
   if (leaveRoom(brain, world, way)) return true;

@@ -50,13 +50,19 @@ export function pickTarget(brain, brains, world) {
   brain.target = best;
 }
 
+/** Long finite bouts should finish without repeated sightseeing or supply runs. */
+export const pressing = (world) => world.bout.clock >= BOTS.longDuel
+  && !world.place.endless && world.show?.mode !== 'Endless survival';
+
 /** The nearest pickup worth having, or null. */
 export function pickErrand(brain, world) {
   const { f } = brain;
-  const spare = findSpare(brain, world);
+  const urgent = pressing(world);
+  const spare = !urgent && findSpare(brain, world);
   if (spare) return spare;
-  const weak = f.armor / f.def.armor < BOTS.hurt;
-  const unarmed = f.arms.slots.length === 0;
+  const threshold = urgent ? BOTS.critical : brain.mood.nature.repair ?? BOTS.hurt;
+  const weak = f.armor / f.def.armor < threshold;
+  const unarmed = !urgent && f.arms.slots.length === 0;
   if (!weak && !unarmed) return null;
   let best = null;
   let bestGap = weak ? 150 * recovery(world) : BOTS.forage;

@@ -79,7 +79,7 @@ const bot = {
   },
   steer({ f, off, cmd, phase, step, met, tap }) {
     if (f.form === BOT) {
-      cmd.moveY = 1;
+      cmd.moveY = phase === 'wind' ? 1 : 0; // Only the wind-up accepts steering.
       if (phase === 'rest' && !step && met) tap();
     } else Object.assign(cmd, { moveX: -Math.sign(off), moveY: 0 });
   },

@@ -19,6 +19,10 @@ export function trySign(brain, world, threat = null) {
   if (!s.on) {
     if (world.rng.next() > (bot?.odds ?? 0.19)) return false;
     const spec = part[f.form];
+    // Faultline travels along the ground after a stationary wind-up. Do not plant if the rival will be gone.
+    if (part.id === 'fault' && Math.hypot(x + t.body.vx * spec.wind, z + t.body.vz * spec.wind) > spec.range) {
+      return false;
+    }
     const react = ['gate', 'menpo', 'shroud', 'tongs', 'bulwark', 'tengu'];
     const likes = threat ? threat.kind === 'shot' && react.includes(part.id)
       : gap < spec.range + 3 && Math.abs(off) < 0.68 && !react.includes(part.id);

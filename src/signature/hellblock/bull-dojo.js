@@ -2,6 +2,7 @@
 import { BOT } from '../../core/fighter.js';
 import { ACT, isHeld } from '../../core/input/actions.js';
 import { clamp01, lerp } from '../../core/maths.js';
+import { clearShot } from '../../weapons/aim.js';
 import { aheadness, brake, strikeAround, turnBy } from '../common.js';
 import { stopSignature, tell } from '../state.js';
 
@@ -91,11 +92,17 @@ const bot = {
   /** On foot, when somebody is coming at him; on wheels, with somebody lined up. Returns how long to hold it. */
   seize({ f, t, gap, off, world }) {
     if (f.form === BOT) return gap < 6 && Math.abs(off) < 0.6 && t.state === 'ok' ? world.rng.range(0.7, 1.7) : null;
-    return gap > 7 && gap < 20 && Math.abs(off) < 0.35 && t.body.grounded ? world.rng.range(0.6, 1.1) : null;
+    const a = f.body;
+    const b = t.body;
+    if (gap <= 7 || gap >= 20 || Math.abs(off) >= 0.35 || !b.grounded || Math.abs(b.y - a.y) > 2) return null;
+    if (!clearShot(world, a.x, a.y + 1, a.z, b.x, b.y + 1, b.z)) return null;
+    return world.rng.range(0.6, 1.1);
   },
   /** Keeps facing them, without quite stepping out of the stance. */
-  steer({ cmd }) {
-    cmd.moveY = 0.45;
+  steer({ f, cmd, off, phase, step }) {
+    cmd.aimYaw = f.yaw + off;
+    cmd.moveX = 0;
+    cmd.moveY = phase === 'go' && !step ? 0.45 : 0; // Only steer while coiling.
   },
 };
 

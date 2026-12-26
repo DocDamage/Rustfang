@@ -1,7 +1,7 @@
 // One bot: looks around, makes a plan, and works its controller. It knows nothing a player could not see.
 import { BOTS, LEVEL } from '../config/bots.js';
 import { CAR } from '../core/fighter.js';
-import { pickErrand, pickTarget } from './choose.js';
+import { pickErrand, pickTarget, pressing } from './choose.js';
 import { fetch, wield } from './carry.js';
 import { dodgeUltimate } from './dread.js';
 import { brawl } from './fists.js';
@@ -113,7 +113,7 @@ function attack(brain, world) {
 /** A new life starts with a clear head. Grudges are kept. */
 function renew(brain) {
   Object.assign(brain, { returned: true, target: null, errand: null, string: '', restUntil: NEVER, flipAfter: NEVER,
-    seen: null });
+    goAt: Infinity, seen: null });
   Object.assign(brain.mood, { resting: false, fought: 0, goal: null });
   Object.assign(brain.exit, { room: null, tried: [] });
   brain.snag = createSnag();
@@ -135,6 +135,7 @@ export function think(brain, world) {
       hands.cmd.aimYaw = angle;
       hands.cmd.moveX = -Math.sin(off);
       hands.cmd.moveY = Math.cos(off);
+      mindTheEdge(brain, world);
       closeHands(hands);
       return;
     }
@@ -144,10 +145,11 @@ export function think(brain, world) {
     }
     plan(brain, world);
     const goal = brain.errand ?? brain.target?.body;
-    const taken = evacuate(brain, world) || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
+    const escaping = evacuate(brain, world);
+    const taken = escaping || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
       || seizeChance(brain, world) || leaveRoom(brain, world, goal);
     if (!taken) {
-      const duel = world.show && world.bout.left <= 2;
+      const duel = (world.show && world.bout.left <= 2) || pressing(world);
       const spare = !duel && brain.mood.resting && brain.target && !brain.string && !brain.errand;
       const place = spare ? passTime(brain, world) : null;
       const race = world.show?.scores.get(f);
@@ -161,7 +163,8 @@ export function think(brain, world) {
       else if (spare) hands.cmd.throttle = 0;
       else if (brain.target) attack(brain, world);
     }
-    if (!f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
+    // A new car move or super would take steering away on the way off a sinking block.
+    if (!escaping && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
     unstick(brain, world);
     mindTheEdge(brain, world);
   }

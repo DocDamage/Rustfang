@@ -41,14 +41,6 @@ export function createRounds(match, arenas) {
         || (match.world.show && match.world.show.mode !== arenas.rules)
         || rounds.fighter !== match.player.def.id);
     },
-    /** Steps through the three difficulties and practice, for the title. */
-    nextMode(direction) {
-      const at = rounds.mode === 'practice' ? LEVELS.length : rounds.level;
-      const next = (at + direction + LEVELS.length + 1) % (LEVELS.length + 1);
-      rounds.mode = next === LEVELS.length ? 'practice' : 'fight';
-      if (next < LEVELS.length) rounds.level = next;
-      keep();
-    },
     nextLevel(direction) {
       rounds.setLevel((rounds.level + direction + LEVELS.length) % LEVELS.length);
     },

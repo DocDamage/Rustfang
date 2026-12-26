@@ -61,7 +61,7 @@ export const DRIVING = {
 
 export const AMBIENCE = { street: 0.8, traffic: 0.3, rain: 0.34, roof: 0.7, arena: 0.25, siren: 1.1, sinking: 1.5 };
 
-// The five places for music in assets/music/. A missing file is simply silence.
+// Five adaptive music cues. The track numbers for each cue live in albums.js.
 export const MUSIC = {
   tracks: ['menu', 'match-calm', 'match-heavy', 'boss', 'ending'],
   fade: 1.8, // seconds from one to another

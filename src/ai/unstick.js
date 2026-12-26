@@ -26,10 +26,13 @@ function begin(brain, world) {
   forget(brain.route);
   if (f.swing.kind) tap(hands, 'jump'); // lets go
   else if (snag.tries >= 2) {
-    // Backing out did not help: change shape and go up and over.
-    tap(hands, 'transform');
+    // On a ramp, walk back down instead of flipping repeatedly into the lip.
+    const b = f.body;
+    const slope = b.grounded && Math.hypot(b.slopeX, b.slopeZ) > 0.15;
+    if (!slope || f.form === CAR) tap(hands, 'transform');
     brain.flipAfter = world.time + 0.6;
-    snag.yaw = snag.tries > 2 ? world.rng.range(-Math.PI, Math.PI) : yawOf(-f.body.x, -f.body.z);
+    if (slope) snag.yaw = yawOf(-b.slopeX, -b.slopeZ);
+    else snag.yaw = snag.tries > 2 ? world.rng.range(-Math.PI, Math.PI) : yawOf(-b.x, -b.z);
   }
   if (snag.tries > 2 && brain.errand) shun(brain, world);
 }
@@ -49,6 +52,11 @@ export function unstick(brain, world) {
   const { snag, f, hands } = brain;
   const { cmd } = hands;
   const b = f.body;
+  // Let a signature finish steering. Keep the clock running so a charge into a wall can back out immediately.
+  if (f.sign.on) {
+    snag.until = 0;
+    return false;
+  }
   if (world.time < snag.until) {
     if (f.form === CAR) {
       cmd.throttle = 0;

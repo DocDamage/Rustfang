@@ -100,12 +100,13 @@ export function shoot(brain, world) {
   const within = ([least, most]) => gap >= least && gap < most && off < 0.35 && Math.abs(t.body.y - f.body.y) < 4;
   const near = within(f.form === CAR ? reach.car : reach.robot);
   const lined = within(f.form === CAR ? reach.carUlt : reach.robotUlt);
-  if (ultReady(f) && lined && f.body.grounded && t.state === 'ok' && !t.gasp.on && world.time > t.hurt.safe
+  // Blacktop's on-foot counters need an incoming attack, including the ultimate.
+  const waiting = f.def.id === 'blacktop' && f.form !== CAR && !t.attack.move && t.form !== CAR;
+  if (!waiting && ultReady(f) && lined && f.body.grounded && t.state === 'ok' && !t.gasp.on && world.time > t.hurt.safe
     && !(f.form === CAR && wetAhead(world, f.body, f.yaw, SHORE.runUp))) {
     tap(hands, 'ultimate');
     return;
   }
-  const waiting = f.def.id === 'blacktop' && f.form !== CAR && !t.attack.move && t.form !== CAR;
   if (!waiting && superReady(f) && near && !f.attack.move && t.state !== 'down' && world.time > t.hurt.safe) {
     tap(hands, 'super');
     return;

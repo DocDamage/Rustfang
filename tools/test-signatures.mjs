@@ -1,5 +1,8 @@
 // Exercise the real owner and shared fittings for each signature.
 import assert from 'node:assert/strict';
+import { createCrew } from '../src/ai/crew.js';
+import { trySign } from '../src/ai/signature.js';
+import { unstick } from '../src/ai/unstick.js';
 import { createLocker } from '../src/build/locker.js';
 import { breakSign } from '../src/combat/loss.js';
 import { salvage } from '../src/combat/salvage.js';
@@ -12,6 +15,7 @@ import { tickReturns } from '../src/core/comeback.js';
 import { shapeBody } from '../src/core/fighter.js';
 import { fitKit } from '../src/garage/fit.js';
 import { SIGN_MODELS } from '../src/garage/signature.js';
+import { BULL_DOJO } from '../src/signature/hellblock/bull-dojo.js';
 import { pressSignature, runSignature, signBlock } from '../src/signature/signature.js';
 import { loadLook } from '../src/vehicles/roster.js';
 import { createRun, lonelyDummy } from './harness.mjs';
@@ -69,6 +73,58 @@ for (const owner of FIGHTER_IDS) {
       pairs++;
     }
   }
+}
+
+// Faultline has to reach the rival after Tombhaul plants his feet.
+{
+  const run = createRun({ id: 'tombhaul', x: 0, z: 0, yaw: 0 });
+  const { f, world } = run;
+  f.signed = 'relic';
+  f.body.grounded = true;
+  const [brain] = createCrew(world, [f], 1).brains;
+  brain.target = lonelyDummy(run, 0, 9, 0);
+  world.rng.next = () => 0; // Take every available opening.
+  brain.target.body.vz = 20;
+  assert.equal(trySign(brain, world), false);
+  brain.target.body.vz = 0;
+  assert.equal(trySign(brain, world), true);
+}
+
+// A charge needs a clear lane and owns the steering until it releases.
+{
+  const run = createRun({ x: 0, z: 0, yaw: 0 });
+  const { world, f } = run;
+  const t = lonelyDummy(run, 0, 13, 0);
+  t.body.grounded = f.body.grounded = true;
+  f.signed = 'discipline';
+  const attempt = () => BULL_DOJO.bot.seize({ f, t, gap: 13, off: 0, world });
+  assert.ok(attempt() > 0);
+  t.body.y = 6;
+  assert.equal(attempt(), null, 'do not launch at a different elevation');
+  t.body.y = 0;
+  t.body.x = f.body.x = 16; // The north-east tower blocks the lane.
+  assert.equal(attempt(), null, 'do not launch through a wall');
+  t.body.x = f.body.x = 0;
+
+  const [brain] = createCrew(world, [f], 1).brains;
+  const { cmd } = brain.hands;
+  cmd.pressed = cmd.held = ACT.signature;
+  pressSignature(f, cmd, world);
+  assert.equal(f.sign.on, 'bull_dojo');
+  world.time += 0.8;
+  brain.snag.until = world.time + 0.3;
+  cmd.aimYaw = -1;
+  cmd.moveX = 1;
+  BULL_DOJO.bot.steer({ f, cmd, off: 0.2, phase: 'go', step: 0 });
+  assert.equal(cmd.aimYaw, f.yaw + 0.2);
+  assert.equal(cmd.moveX, 0);
+  assert.equal(unstick(brain, world), false);
+  assert.equal(cmd.brake, 0);
+  assert.equal(brain.snag.until, 0);
+  assert.equal(brain.snag.since, 0, 'a charge into a wall should count towards the recovery time');
+  assert.ok(cmd.moveY > 0);
+  BULL_DOJO.bot.steer({ f, cmd, off: 0.2, phase: 'rest', step: 1 });
+  assert.equal(cmd.moveY, 0);
 }
 
 // Exercise both hooks through the real signature control, with enough energy and a standing target.
