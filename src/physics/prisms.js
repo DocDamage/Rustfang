@@ -10,19 +10,30 @@ export function inRing(ring,x,z) {
 export const inPolygon=(rings,x,z)=>inRing(rings[0],x,z)&&!rings.slice(1).some(r=>inRing(r,x,z));
 
 export function nearestEdge(rings,x,z,nx=null,nz=null) {
-  let best=null,d2=Infinity;
+  // York Street passes beneath a hospital with hundreds of edges. Point-in-polygon per
+  // candidate made a normal driving query quadratic. Resolve the winning edge only.
+  let first,last,d2=Infinity,t,px,pz,length,normalX,normalZ;
   for(const ring of rings)for(let i=1;i<ring.length;i++){
-    const [ax,az]=ring[i-1],[bx,bz]=ring[i],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz;
+    const a=ring[i-1],b=ring[i],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;
     if(l2<1e-12)continue;
-    const l=Math.sqrt(l2),mx=(ax+bx)/2,mz=(az+bz)/2;
+    const u=((x-a[0])*dx+(z-a[1])*dz)/l2,k=Math.max(0,Math.min(1,u));
+    const X=a[0]+k*dx,Z=a[1]+k*dz,d=(x-X)**2+(z-Z)**2;
+    if(!(d<d2))continue;
+    const l=Math.sqrt(l2);
     let ex=dz/l,ez=-dx/l;
-    if(inPolygon(rings,mx+ex*.001,mz+ez*.001)){ex=-ex;ez=-ez;}
-    if(nx!==null&&ex*nx+ez*nz<.8)continue;
-    const t=((x-ax)*dx+(z-az)*dz)/l2,k=Math.max(0,Math.min(1,t));
-    const px=ax+k*dx,pz=az+k*dz,d=(x-px)**2+(z-pz)**2;
-    if(d<d2){d2=d;best={x:px,z:pz,nx:ex,nz:ez,t,length:l,gap:(x-ax)*ex+(z-az)*ez};}
+    if(nx!==null){
+      if(inward(rings,a,b,ex,ez)){ex=-ex;ez=-ez;}
+      if(ex*nx+ez*nz<.8)continue;
+    }
+    first=a;last=b;d2=d;t=u;px=X;pz=Z;length=l;normalX=ex;normalZ=ez;
   }
-  return best&&{...best,distance:Math.sqrt(d2)};
+  if(!first)return null;
+  if(nx===null&&inward(rings,first,last,normalX,normalZ)){normalX=-normalX;normalZ=-normalZ;}
+  return {x:px,z:pz,nx:normalX,nz:normalZ,t,length,distance:Math.sqrt(d2),
+    gap:(x-first[0])*normalX+(z-first[1])*normalZ};
+}
+function inward(rings,a,b,nx,nz){
+  return inPolygon(rings,(a[0]+b[0])/2+nx*.001,(a[1]+b[1])/2+nz*.001);
 }
 export const prismCovers=(s,x,z,pad=0)=>inPolygon(s.rings,x,z)||
   (pad>0&&(nearestEdge(s.rings,x,z)?.distance??Infinity)<=pad);

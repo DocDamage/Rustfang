@@ -1,3 +1,11 @@
+import { addYorkPassage } from './york-passage.js';
+import { mapSundial } from './sundial.js';
+import { mapEdgewood } from './edgewood.js';
+import { neighborhoodStarts,clearStreets } from './neighborhoods.js';
+import { addWest,loadWest } from './west.js';
+import { addYork } from './york.js';
+import { mapWooster } from './wooster.js';
+import { mapChapelPark } from './chapel-park.js';
 import { addFairLibrary } from './fair-library.js';
 import { mapFairHaven,fairStarts } from './fair-haven.js';
 import { mapRiverPark } from './river-park.js';
@@ -49,11 +57,17 @@ export async function loadElmWorld(){
   const bridgeProfiles=await loadElmFile('bridge-profiles.json');
   const architecture=await loadElmFile('architecture.json.gz');
   const ortho=await loadElmFile('ortho-manifest.json');
-  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,architecture,ortho});
+  const west=await loadWest();
+  cover.push(...west.tiles);
+  ortho.tiles.push(...west.manifest.photos);
+  architecture.push(...west.architecture);
+  canopy.push(...west.canopy);
+  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,architecture,ortho,west});
 }
-const atTile=(x,z)=>Math.max(0,Math.min(8,Math.floor((x+3400)/800)))+','+
+const atTile=(x,z)=>Math.max(data?.west?-1:0,Math.min(8,Math.floor((x+3400)/800)))+','+
   Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
 function sourceHeight(x,z){
+  if(x< -3400&&data.west)return data.west.base(x,z);
   return terrainHeight(data.grids.get(atTile(x,z)),x,z);
 }
 function coverAt(x,z){
@@ -68,6 +82,7 @@ function bridgeHeight(x,z){
   return (v>32767?v-65536:v)/100;
 }
 function roofGround(x,z){
+  if(x< -3400&&data.west)return data.west.ground(x,z);
   const base=sourceHeight(x,z);
   const deck=bridgeAt(data.bridges,x,z);
   if(deck)return Math.max(base,deck.height);
@@ -86,21 +101,31 @@ export function elmWorld(entry){
   if(!data)throw new Error('New Haven source layers have not loaded');
   const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
   const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
-  const p=createWorldPlan('Elm City Armageddon','elm-city','elm',{minX:-3400,maxX:3400,minZ:-2700,maxZ:2700},land);
+  const limits={minX:data.west?-4200:-3400,maxX:3400,minZ:-2700,maxZ:2700};
+  const p=createWorldPlan('Elm City Armageddon','elm-city','elm',limits,land);
   p.geo=data;
   for(const {tile} of data.tiles)for(const b of tile.buildings){
     if(b[0]===BEINECKE_ID)addPublicHall(p,b);
     else if(b[0]===UNITED_ID)addUnitedChurch(p,b);
-    else if(!addFairLibrary(p,b)&&!collegeStreet(p,b))addFootprint(p,b);
+    else if(!addYorkPassage(p,b)&&!addYork(p,b)&&!addFairLibrary(p,b)&&!collegeStreet(p,b))addFootprint(p,b);
   }
+  if(data.west)addWest(p,data.west);
   annotateElm(p,data.architecture,data.osm);
+  mapWooster(p);
   addChurchCrowns(p);
   bridgeStructures(p);
   elmStreets(p);
   mapGreen(p);
   mapRiverPark(p);
+  mapChapelPark(p);
+  mapEdgewood(p);
+  if(p.edgewood)mapSundial(p);
   mapFairHaven(p);
+  const inRoad=clearStreets(p);
+  const lamps=new Set(['938,586','1006,602','910,630','970,682','982,718']);
   for(const [x,z,h] of data.canopy){
+    if(inRoad(x,z)||p.edgewood?.clear(x,z))continue;
+    if(x>=910&&x<=1006&&lamps.has(x+','+z))continue;
     // One lidar canopy return is the WWI memorial itself.
     if(p.green&&Math.hypot(x-p.green.x,z-p.green.z)<5.5)continue;
     const y=sourceHeight(x,z);
@@ -123,5 +148,6 @@ export function elmWorld(entry){
   }
   setCombatSites(p,p.districts.map(d=>[d.x,d.z]));
   fairStarts(p,entry);
+  neighborhoodStarts(p,entry);
   return p;
 }

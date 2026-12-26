@@ -21,6 +21,7 @@ export function annotateElm(plan,rows,osm){
   const index=new Map(rows.map(([id,...rest])=>[id,rest]));
   for(const s of plan.structures){
     s.arch=architectureOf(index.get(s.id),s.id,s.base,s.roof);
+    if(s.york||s.coogan||s.passage)continue;
     const {family,eave,ridge,angle,tags}=s.arch;
     if(s.hall||s.church||s.id!==1191443&&!['house','federal','church'].includes(family)
       ||tags['roof:shape']==='flat')continue;

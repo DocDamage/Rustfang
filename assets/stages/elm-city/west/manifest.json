@@ -1,0 +1,79 @@
+{
+  "boundsEN": [
+    286800,
+    202500,
+    287600,
+    207900
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "west/terrain.json.gz",
+    "sha256": "bce6b88d98b2c2d2d24889b38015da4aedd8fe5de56aa275682c5df1a3876758"
+  },
+  "osm": {
+    "file": "west/edgewood-osm.json.gz",
+    "sha256": "252c22bc19fa2bb583593d76cea1c8037c150b966bdcd2daa3400b85032e5b03"
+  },
+  "photos": [
+    {
+      "x": -1,
+      "z": 0,
+      "width": 800,
+      "height": 800,
+      "file": "west/w0.webp",
+      "sha256": "8d5c6e3afe7d1ae4a059cce1942e72407f1480fe836de7f5c5d401dea998b085"
+    },
+    {
+      "x": -1,
+      "z": 1,
+      "width": 800,
+      "height": 800,
+      "file": "west/w1.webp",
+      "sha256": "73e1c19b24556fbe76620662bb9ecc3817cc72e7af20287e2978674d2fadd6c7"
+    },
+    {
+      "x": -1,
+      "z": 2,
+      "width": 800,
+      "height": 800,
+      "file": "west/w2.webp",
+      "sha256": "5b58c9a2a30d80eda28f96367fbbffac4a672216e5f746cb8d0c10707e1ffcb8"
+    },
+    {
+      "x": -1,
+      "z": 3,
+      "width": 800,
+      "height": 800,
+      "file": "west/w3.webp",
+      "sha256": "876eb5b6aea0b7bdf578a614eca996f73a163747154bf53ad9c690f669ccb859"
+    },
+    {
+      "x": -1,
+      "z": 4,
+      "width": 800,
+      "height": 800,
+      "file": "west/w4.webp",
+      "sha256": "19c30cf2921ac077ae956258ababaf7c0d4659265b010e3a602268c40435a4e4"
+    },
+    {
+      "x": -1,
+      "z": 5,
+      "width": 800,
+      "height": 800,
+      "file": "west/w5.webp",
+      "sha256": "3cd908c759288d7ad284aaf8c1092f7e4a7282a6d5b841d7d2fcf0c22fc2080b"
+    },
+    {
+      "x": -1,
+      "z": 6,
+      "width": 800,
+      "height": 600,
+      "file": "west/w6.webp",
+      "sha256": "5d2527dc0c613aaf126251716115ee18a35170b171a304df5ccfad2dc744b7c4"
+    }
+  ],
+  "buildings": 2593,
+  "profiles": 1530,
+  "crowns": 4651,
+  "ways": 556
+}

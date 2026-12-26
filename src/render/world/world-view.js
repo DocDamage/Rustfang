@@ -1,3 +1,7 @@
+import { sundialMesh } from './sundial.js';
+import { edgewoodMesh } from './edgewood.js';
+import { woosterSigns } from './wooster.js';
+import { chapelParkMesh } from './chapel-park.js';
 import { poplarSigns,serviceMesh } from './poplar-view.js';
 import { riverParkMesh } from './river-park.js';
 import { indoorLight } from './exhibition-light.js';
@@ -49,8 +53,15 @@ export function createWorldView(place,skins,world){
     if(geo)g.add(new Mesh(geo,solid));
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
+    if(group.sundial)g.add(new Mesh(sundialMesh(group.sundial,detail),solid));
+    if(group.edgewood)g.add(new Mesh(edgewoodMesh(group.edgewood,detail),solid));
+    if(group.chapelPark)g.add(new Mesh(chapelParkMesh(group.chapelPark,detail),solid));
     if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
     if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
+    if(detail&&group.structures.length){
+      const signs=woosterSigns(group.structures);
+      if(signs)g.add(signs);
+    }
     if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
@@ -76,7 +87,10 @@ export function createWorldView(place,skins,world){
     for(const m of plan.streetMarks??[])groupAt(m.x,m.z).marks.push(m);
     for(const p of plan.fairHaven?.poles??[])(groupAt(p.x,p.z).poles??=[]).push(p);
     for(const s of plan.fairHaven?.signs??[])(groupAt(s.x,s.z).signs??=[]).push(s);
+    for(const o of plan.edgewood?.parts??[])(groupAt(o.x,o.z).edgewood??=[]).push(o);
+    if(plan.sundial)groupAt(plan.sundial.x,plan.sundial.z).sundial=plan.sundial;
     if(plan.geo){
+      if(plan.chapelPark)groupAt(plan.chapelPark.x,plan.chapelPark.z).chapelPark=plan.chapelPark;
       if(plan.riverPark)groupAt(plan.riverPark.x,plan.riverPark.z).riverPark=plan.riverPark;
       if(plan.green)groupAt(plan.green.x,plan.green.z).memorial=plan.green;
       const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));

@@ -1,3 +1,7 @@
+import { edgewoodGround } from './edgewood-ground.js';
+import { woosterFinish } from './wooster-ground.js';
+import { yorkFinish } from './york-ground.js';
+import { chapelParkFinish } from './chapel-park.js';
 import { fairFinish } from './fair-surface.js';
 import { elmWater } from './elm-water.js';
 import { riverParkFinish } from './river-park.js';
@@ -55,7 +59,11 @@ export function terrainTile(plan,area,step=4){
   }
   if(info)greenFinish(material,area,plan.green);
   if(info)fairFinish(material,area,plan.fairHaven);
+  if(info)yorkFinish(material,area,plan.yorkWays);
+  if(info)woosterFinish(material,area,plan.wooster);
   if(info)riverParkFinish(material,area,plan.riverPark);
+  if(info)chapelParkFinish(material,area,plan.chapelPark);
+  if(info)edgewoodGround(material,area,plan.edgewood);
   if(info)elmWater(material,geo,waterMask);
   shadeGround(material,plan,area);
   inked(material);

@@ -11,24 +11,26 @@ same simulation as the original stages. All coordinates are in metres.
 
 | Stage | Extent | Geography |
 | --- | ---: | --- |
-| Elm City Armageddon | 6,800 x 5,400 m | Real New Haven source data at 1:1 horizontal scale |
+| Elm City Armageddon | 7,600 x 5,400 m | Real New Haven source data at 1:1 horizontal scale |
 | Timberfall | 2,500 x 2,500 m | Original Pacific Northwest region, eight districts |
 | Gilded Apocalypse | 2,000 x 2,000 m | Original Dubai-inspired city, seven districts |
 
 Elm City spans downtown, the Green, Old Campus, Cross Campus, Whalley,
 Dixwell, Grand Avenue, Grand Avenue Bridge, Tomlinson Bridge, Union Station
-and Wooster Square. It includes 17,724 actual footprints (17,721 measured
+and Wooster Square. The original grid includes 17,724 actual footprints (17,721 measured
 representative roof elevations, three outlines with no usable elevation),
 2,670 road centerlines, 2,604 OSM context features, a 4 m terrain grid,
 1 m impervious surface classification from 23,122 official features,
 bridge-surface lidar samples and 35,759 lidar-derived canopy candidates.
 Grand Avenue and Tomlinson use source-outline, grade-limited deck profiles
 to reject overhead steelwork returns and keep the driveable crossings continuous.
-No synthetic building footprints or generic street widths substitute for
-the geographic source. Canopy candidates are not individual surveyed trees.
-Facade windows, materials and roof finishes are original stylized artwork,
-not individual photographic or surveyed reconstructions. The map is a
-metric gameplay reconstruction, not a complete photographic digital twin.
+The new western strip adds 2,593 building records and covers Edgewood Park.
+Canopy detections are estimates. Facades, lane widths and roof treatments
+include artistic interpretation. Most buildings remain exterior scenery.
+
+[Chapel Park, Edgewood Park, Wooster Street and York Street](NEW-HAVEN-PARKS-AND-PIZZA.md)
+are additional starts in this city. York Street runs under the hospital walk and
+Air Rights Garage. The Edgewood bridge routes cross above the river.
 
 Timberfall connects Ironwood Mill, Rainshadow, Blackpine Woods, Stormwatch
 Ridge, Cascade Quarry, Canyon Crossing, Breakwater and Ferry Terminal,
@@ -87,6 +89,7 @@ node tools/test-elm-sanctuary.mjs
 node tools/test-elm-entries.mjs
 node tools/test-timber-detail.mjs
 node tools/test-gilded.mjs
+node tools/test-neighborhoods.mjs
 node tools/test-world-tour.mjs
 node tools/test-arena.mjs
 node tools/test-city.mjs

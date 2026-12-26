@@ -1,3 +1,7 @@
+import { yorkPassage } from './york-passage.js';
+import { cooganFront } from './coogan.js';
+import { woosterFront } from './wooster.js';
+import { yorkFront } from './york.js';
 import { grandWall } from './grand-shops.js';
 import { houseWall } from './poplar-houses.js';
 import { fairFronts } from './fair-fronts.js';
@@ -63,6 +67,10 @@ export function buildingMesh(structures,detail=true){
       }
       continue;
     }
+    if(woosterFront(q,s,detail))continue;
+    if(yorkFront(q,s,detail))continue;
+    if(yorkPassage(q,s,detail,roofTriangles))continue;
+    if(cooganFront(q,s,detail))continue;
     if(fairFronts(q,s,detail))continue;
     if(s.carillon){harkness(q,s);continue;}
     if(s.crown){crownMesh(q,s);continue;}

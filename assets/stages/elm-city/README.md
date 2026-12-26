@@ -1,11 +1,13 @@
 # Elm City Armageddon — geographic master
 
 This is a **real, metrically scaled geographic source asset**, not a fabricated
-city. The geographic master now feeds the continuous playable stage. The master spans 6,800 × 5,400 m in Connecticut
+city. The geographic master now feeds the continuous playable stage. The core spans 6,800 × 5,400 m in Connecticut
 State Plane metres. Geographic features are selected by the WGS84 envelope
 west -72.955, south 41.285, east -72.875, north 41.332; the terrain raster is
 a slightly larger aligned rectangle. Features intersecting the envelope can
 extend beyond it. No horizontal scale factor or road-width assumption is used. See the runtime status in the stage documentation.
+
+The [Edgewood extension](#edgewood-extension) brings the playable extent to 7,600 × 5,400 m.
 
 ## Included data
 
@@ -170,3 +172,18 @@ Connecticut Statewide Orthoimagery collected in 2023 by Dewberry Engineers,
 provided by CT ECO (UConn CLEAR / CT DEEP).
 [Metadata and use terms](https://cteco.uconn.edu/download/metadata/CT_ortho_2023_metadata.htm).
 The imagery is an aerial snapshot, not a current comprehensive building survey.
+
+## Edgewood extension
+
+The original 63 tiles above remain unchanged. The west strip in [west/manifest.json](west/manifest.json) adds 800 × 5,400 m, bringing the full runtime extent to 7,600 × 5,400 m. Seven 0.5 m per pixel photo tiles use tile column −1. Coordinates use EPSG 6433. The source overlap to the east is used to sample buildings on the seam and de-duplicate by Connecticut ID.
+
+- [Connecticut ECO](https://cteco.uconn.edu/ctraster/rest/services/) 2023 orthoimagery, bare earth elevation and maximum surface height. The runtime retains 4 m heights, centimetre quantization, and 4,651 canopy candidates before clearance.
+- [Connecticut building footprints](https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/2D_Building_Footprints/FeatureServer/0) and [2023 impervious surfaces](https://services1.arcgis.com/6ItOFXGFmdtfeOZb/ArcGIS/rest/services/Impervious_Surface_2023/FeatureServer/0). The west package adds 2,593 distinct building records, 1,530 roof statistics and a 1 m surface mask. The same source credits above apply.
+- [west/edgewood-osm.json.gz](west/edgewood-osm.json.gz) contains 556 local features, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available separately under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Includes park boundaries, paths, recreation areas, ponds and bridges. The overlapping context is used for the park, with the original downtown OSM file left intact.
+
+To fetch a new snapshot run the commands below in the repository root. The fetch step needs Pillow, and compilation needs GDAL Python bindings, NumPy and Pillow. Use a clean cache for a different source date. The live services may change IDs, coordinates, sample heights and counts. Review the resulting manifests and the [feature checks](../../../docs/NEW-HAVEN-PARKS-AND-PIZZA.md#verification) after regeneration.
+
+```sh
+python3 tools/fetch-elm-west.py /tmp/rustfang-west
+python3 tools/build-elm-west.py /tmp/rustfang-west
+```
