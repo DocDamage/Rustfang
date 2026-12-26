@@ -6,7 +6,8 @@ import { createZoneView } from '../arena/zone-view.js';
 import { inked } from '../ink/shared.js';
 import { buildingMesh } from './architecture.js';
 import { terrainTile } from './terrain.js';
-import { roadMarkMesh, treeMesh } from './dressing.js';
+import { bridgeMesh } from './bridge-works.js';
+import { mappedMarkMesh, roadMarkMesh, treeMesh } from './dressing.js';
 
 const CHUNK=200,REACH=650;
 const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
@@ -26,13 +27,15 @@ export function createWorldView(place,skins,world){
   function groupAt(x,z){
     const k=chunkKey(x,z);
     if(!groups.has(k))groups.set(k,{key:k,x:Math.floor(x/CHUNK)*CHUNK,z:Math.floor(z/CHUNK)*CHUNK,
-      w:CHUNK,l:CHUNK,structures:[],parts:[],trees:[]});
+      w:CHUNK,l:CHUNK,structures:[],parts:[],trees:[],bridges:[],marks:[]});
     return groups.get(k);
   }
   function makeGroup(group,detail){
     const g=new Group();
     if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
-    if(group.trees.length)g.add(new Mesh(treeMesh(group.trees),solid));
+    if(group.marks.length)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
+    for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
+    if(group.trees.length)g.add(new Mesh(treeMesh(group.trees,detail),solid));
     for(const part of group.parts){
       const geo=drawPiece(part);if(geo)g.add(new Mesh(geo,solid));
     }
@@ -48,6 +51,8 @@ export function createWorldView(place,skins,world){
     }
     for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
     for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
+    for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
+    for(const m of plan.streetMarks??[])groupAt(m.x,m.z).marks.push(m);
     if(plan.geo){
       for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
         x:-3400+meta.x*800,z:-2700+meta.z*800,w:meta.width,l:meta.height,cover:{meta,bytes}});

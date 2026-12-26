@@ -40,7 +40,7 @@ function pushFrom(b, s, across, along, depth) {
 
 function resolveCircle(b, s, ox, oz) {
   if(s.rings){
-    if(s.maxY<=b.y+b.step||s.minY>=b.y+b.height)return;
+    if(surfaceY(s,b.x+ox,b.z+oz)<=b.y+b.step||s.minY>=b.y+b.height)return;
     const x=b.x+ox,z=b.z+oz,inside=inPolygon(s.rings,x,z);
     const e=nearestEdge(s.rings,x,z);
     if(!e||(!inside&&e.distance>=b.radius))return;

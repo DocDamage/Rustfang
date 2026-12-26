@@ -3,6 +3,7 @@ import { acrossOf, alongOf, covers, queryArea, surfaceY } from './colliders.js';
 import { CITY } from '../config/city.js';
 import { floorOf, waterAt } from './land.js';
 import { prismRay } from './prisms.js';
+import { roofSlope } from './roof-profile.js';
 
 const near = [];
 
@@ -22,6 +23,7 @@ export function groundAt(set, x, z, y, step, foot, out) {
     out.y = h;
     out.slopeX = s.slopeX;
     out.slopeZ = s.slopeZ;
+    if(s.roofProfile)[out.slopeX,out.slopeZ]=roofSlope(s.roofProfile,x,z);
   }
   return out;
 }

@@ -36,6 +36,16 @@ export function prismRay(s,ax,ay,az,bx,by,bz) {
     lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
     if(lo>hi)return 2;
   }
+  if(s.roofProfile){
+    const p=s.roofProfile,u=ax*p.nx+az*p.nz,du=dx*p.nx+dz*p.nz;
+    for(const [k,m] of [[(p.ridge-p.eave)/(p.mid-p.min),p.min],
+      [-(p.ridge-p.eave)/(p.max-p.mid),p.max]]){
+      const f=ay-p.eave-k*(u-m),df=dy-k*du;
+      if(Math.abs(df)<1e-9){if(f>0)return 2;}
+      else if(df>0)hi=Math.min(hi,-f/df);else lo=Math.max(lo,-f/df);
+      if(lo>hi)return 2;
+    }
+  }
   if(inPolygon(s.rings,ax+lo*dx,az+lo*dz))return lo;
   let best=2;
   for(const ring of s.rings)for(let i=1;i<ring.length;i++){

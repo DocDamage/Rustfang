@@ -3,6 +3,11 @@ import { decodeTerrain, loadElmFile, loadElmBytes, openElmCity, terrainHeight } 
 import { addFootprint, addSite, createWorldPlan, setCombatSites } from '../world/plan.js';
 import { addBlock } from '../../physics/colliders.js';
 import { bridgeAt, prepareBridges } from './bridges.js';
+import { annotateElm } from './identity.js';
+import { bridgeStructures } from './bridge-structures.js';
+import { addPublicHall, BEINECKE_ID } from './public-hall.js';
+import { elmStreets } from './streetscape.js';
+import { addChurchCrowns } from './crown.js';
 
 let data=null;
 export const elmReady=()=>Boolean(data);
@@ -36,7 +41,8 @@ export async function loadElmWorld(){
   const osm=await loadElmFile(manifest.osm.file);
   const canopy=await loadElmFile(coverManifest.canopy.file);
   const bridgeProfiles=await loadElmFile('bridge-profiles.json');
-  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles});
+  const architecture=await loadElmFile('architecture.json.gz');
+  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,architecture});
 }
 const atTile=(x,z)=>Math.max(0,Math.min(8,Math.floor((x+3400)/800)))+','+
   Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
@@ -68,10 +74,17 @@ function center(feature){
 }
 export function elmWorld(){
   if(!data)throw new Error('New Haven source layers have not loaded');
-  const land={heightAt:roofGround,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
+  const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
+  const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
   const p=createWorldPlan('Elm City Armageddon','elm-city','elm',{minX:-3400,maxX:3400,minZ:-2700,maxZ:2700},land);
   p.geo=data;
-  for(const {tile} of data.tiles)for(const b of tile.buildings)addFootprint(p,b);
+  for(const {tile} of data.tiles)for(const b of tile.buildings){
+    if(b[0]===BEINECKE_ID)addPublicHall(p,b);else addFootprint(p,b);
+  }
+  annotateElm(p,data.architecture,data.osm);
+  addChurchCrowns(p);
+  bridgeStructures(p);
+  elmStreets(p);
   for(const [x,z,h] of data.canopy){
     const y=sourceHeight(x,z);
     if(y<.1||bridgeAt(data.bridges,x,z))continue;

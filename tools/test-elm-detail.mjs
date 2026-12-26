@@ -1,0 +1,65 @@
+// Native runtime test of the architectural pass. Optional --mesh exports actual render geometry for offline inspection.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync,writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { setElmData,elmWorld } from '../src/stages/elm-city/world-data.js';
+import { buildingMesh } from '../src/render/world/architecture.js';
+import { bridgeMesh } from '../src/render/world/bridge-works.js';
+import { mappedMarkMesh,treeMesh } from '../src/render/world/dressing.js';
+import { terrainTile } from '../src/render/world/terrain.js';
+import { roofHeight } from '../src/physics/roof-profile.js';
+import { groundAt,castSegment } from '../src/physics/queries.js';
+const dir=new URL('../assets/stages/elm-city/',import.meta.url),read=name=>readFileSync(new URL(name,dir));
+const json=name=>JSON.parse(read(name));
+const gz=(file,hash)=>{
+  const raw=read(file);assert.equal(createHash('sha256').update(raw).digest('hex'),hash);return gunzipSync(raw);
+};
+const m=json('manifest.json'),c=json('cover-manifest.json'),a=json('architecture-manifest.json');
+setElmData({manifest:m,coverManifest:c,
+  tiles:m.tiles.map(meta=>({meta,tile:JSON.parse(gz(meta.file,meta.sha256))})),
+  cover:c.tiles.map(meta=>({meta,bytes:gz(meta.file,meta.sha256)})),
+  dsm:gz(c.surfaceFile,c.surfaceSHA256),osm:JSON.parse(gz(m.osm.file,m.osm.sha256)),
+  canopy:JSON.parse(gz(c.canopy.file,c.canopy.sha256)),bridgeProfiles:json('bridge-profiles.json'),
+  architecture:JSON.parse(gz(a.file,a.sha256))});
+const p=elmWorld(),set=p.colliders;
+const named=p.structures.filter(s=>s.arch?.name);
+const roofs=p.structures.flatMap(s=>s.shapes).filter(s=>s.roofProfile);
+assert.ok(named.length>=350);
+assert.ok(roofs.length>100);
+for(const s of roofs.slice(0,50)){
+  const y=roofHeight(s.roofProfile,s.cx,s.cz);
+  assert.ok(Number.isFinite(y)&&y>=s.minY&&y<=s.maxY);
+}
+const hall=p.structures.find(s=>s.hall);
+assert.ok(hall);assert.ok(hall.hall.furniture.length>=1);
+const e=hall.hall.entry,y=hall.hall.floor+2;
+assert.ok(castSegment(set,e.x,y,e.z,e.x,y+2,e.z)>=1,'gameplay opening unobstructed');
+const geoOk=g=>{assert.ok(g.attributes.position.count>0);assert.ok(g.attributes.position.array.every(Number.isFinite));
+  assert.ok(g.attributes.normal.array.every(Number.isFinite));return g;};
+for(const b of p.bridgeWorks)geoOk(bridgeMesh(b));
+geoOk(mappedMarkMesh(p.streetMarks,set.land));
+geoOk(buildingMesh(p.structures.filter(s=>s.crown||s.hall||s.arch?.name==='Harkness Tower'),true));
+for(const roof of roofs.slice(0,12)){
+  const pnt=roof.rings[0][0],result=groundAt(set,pnt[0],pnt[1],1000,0,0,{});
+  assert.ok(Number.isFinite(result.y));
+}
+console.log('Elm architecture:',named.length,'named volumes;',roofs.length,'sloped collision roofs;',
+  p.streetMarks.length,'markings;',p.bridgeWorks.length,'bridges;',
+  p.structures.filter(s=>s.crown).length,'tower tiers');
+if(process.argv.includes('--mesh')){
+  const x=-1040,z=80,r=160;
+  const nearby=s=>Math.hypot(s.shapes[0].cx-x,s.shapes[0].cz-z)<r;
+  const geos=[buildingMesh(p.structures.filter(nearby),true),
+    treeMesh(p.trees.filter(t=>Math.hypot(t.x-x,t.z-z)<r)),
+    mappedMarkMesh(p.streetMarks.filter(t=>Math.hypot(t.x-x,t.z-z)<r),set.land)];
+  // Ground uses the real world geometry and the source map palette (offline material sampling).
+  const mesh=terrainTile(p,{x:x-r,z:z-r,w:r*2,l:r*2},2);
+  const pos=mesh.geometry.attributes.position,col=mesh.geometry.attributes.color;
+  const palette=[[.18,.27,.15],[.22,.3,.16],[.27,.25,.21],[.15,.15,.16],[.3,.27,.2],
+    [.28,.26,.22],[.16,.16,.18],[.13,.13,.15],[.37,.34,.28],[.15,.27,.35],[.18,.18,.2]];
+  for(let i=0;i<pos.count;i++)col.setXYZ(i,...palette[set.land.coverAt(pos.getX(i),pos.getZ(i))]);
+  geos.push(mesh.geometry);
+  writeFileSync(process.argv.at(-1),JSON.stringify(geos.map(g=>({
+    v:Array.from(g.attributes.position.array),c:Array.from(g.attributes.color.array),i:Array.from(g.index.array)}))));
+}

@@ -1,0 +1,99 @@
+# Elm City Armageddon — architectural refinement
+
+## Implemented
+
+The previous footprint/extrusion system now uses the same source geometry
+with 17,721 building-specific roof-statistics records, 358 matched OSM
+building identities, 7,719 runtime collision roof profiles, and eleven
+original architectural facade families. Source data is preserved in
+`assets/stages/elm-city/architecture.json.gz` with a checksum manifest.
+The scale and locations stay tied to the geographic data. For low-rise
+gable candidates the game renders a source-elevation envelope and shares
+the same profile with floor, wall and ray-cast physics. Exact individual
+roof shapes are not independently surveyed.
+
+Named focus includes Center Church, United Church, Trinity Church, Beinecke,
+Harkness Tower, Phelps Hall, Woolsey Hall, City Hall, Union Station, the
+New Haven Free Public Library and Shubert. Several CT footprint polygons
+merge adjacent structures; in those cases the style is applied to the
+merged parent. The three Green churches use lidar-derived upper returns
+to locate and size visible tower heights, with original tier shapes.
+Harkness incorporates its documented 216-foot height and mapped outline.
+The facade grammar is an authored game treatment, **not a photogrammetric
+facade survey or a one-for-one reconstruction of every window**.
+
+Beinecke's public exhibition hall is a navigable original interpretation
+of the documented marble enclosure and central glass book tower. Native
+collision walls, an open gameplay portal, roof collision, book tower and
+display cases replace the former solid volume. The portal and furniture
+positions are game design, not a surveyed real building access plan.
+Other buildings remain exterior solid geometry; do not describe them as
+having completed interiors.
+
+Grand Avenue and Tomlinson bridge works now have distinct steel through
+trusses, measured-outline deck sections, rail collision and, for Tomlinson,
+stylized lift towers. Upper components are visual interpretations based
+on public descriptions and lidar, not engineering replicas. The bridge
+deck profiles remain the ones validated in the previous release. The
+underlying terrain mesh no longer forms an elevated solid land causeway.
+Dynamic lift/swing operation and multilayer underpass physics are not present.
+
+8,037 painted street markings use mapped road axes and mapped crossing
+ways, checked against the surface classification. The marking patterns
+are original gameplay art, not a survey of paint. Additional dynamic
+lamps are placed on the measured sidewalk class (bounded to 260). Their
+specific locations are not an actual street furniture inventory.
+
+## Source references
+
+- [National Park Service, New Haven Green historic district](https://npgallery.nps.gov/GetAsset/c6f45494-9bb7-4ed2-9d59-39da341079fa/)
+  — Federal brick churches and Gothic granite Trinity.
+- [Yale Library, Beinecke history and architecture](https://beinecke.library.yale.edu/beinecke/about-us/history-and-architecture)
+  — marble and granite enclosure, central book tower and exhibition hall.
+- [Yale public location gallery](https://locations.yale.edu/yale-campus-location-gallery)
+  — Old Campus, Harkness height, and the university setting.
+- [Yale Sterling Memorial Library history](https://library.yale.edu/sterling/history-sterling-memorial-library)
+  — Collegiate Gothic architecture.
+- [Connecticut DOT, Union Station environmental evaluation](https://portal.ct.gov/dot/-/media/dot/environmental/301114unionstationeie532016pdf.pdf)
+  — historic brick and stone Beaux Arts exterior.
+- [Connecticut DOT, Tomlinson Bridge](https://portal.ct.gov/dot/ctdot-press-releases/archive/2022/virtual-public-meeting-tomlinson-bridge-in-new-haven)
+  — steel girder approaches, vertical-lift through-truss and towers.
+- Connecticut 2023 lidar and footprint GIS and OpenStreetMap data:
+  see `assets/stages/elm-city/README.md`.
+
+No third-party photos or protected recordings are included. The source
+data is used to anchor original inked game artwork.
+
+## Repeatable tests
+
+Run from repository root:
+
+```sh
+node tools/check.mjs
+node tools/test-elm-city.mjs
+node tools/test-world-tour.mjs
+node tools/test-elm-detail.mjs
+node tools/test-arena.mjs
+node tools/test-match.mjs
+```
+
+`test-elm-detail` verifies compressed source, named architecture,
+roof/collision geometry, public-hall portal, bridge mesh and street geometry.
+It optionally exports the actual Three.js geometry for offline review via
+`node tools/test-elm-detail.mjs --mesh /tmp/elm-green-render.json`.
+
+The native simulation tests pass. Chrome for Testing 131 was downloaded
+and the actual game was served over a local HTTP server with pinned Three.js
+r170. Geographic layers loaded, but GPU process errors, shader validation
+failures and a native SIGSEGV prevented a complete graphical playthrough.
+This is not visual-quality acceptance. The same mesh data can be inspected
+offline, but a GPU test on a supported machine is required before release.
+
+## Outstanding accuracy limits
+
+A complete 1:1 visual digital twin requires usable exterior photographs,
+facade elevations, high-resolution roof data, licensed architectural
+models and public interior references for the remaining buildings, plus
+an actual complete image-based review and in-game traversal on the target
+hardware. Source footprints and original architectural styling do not
+replace that evidence. No claim of a completed digital twin is made.

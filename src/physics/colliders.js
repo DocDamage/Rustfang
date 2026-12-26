@@ -1,6 +1,7 @@
 // Static world shapes in a spatial hash: boxes and ramps that may face any way, and curved pieces to ride on.
 import { SIM } from '../config/sim.js';
 import { nearestEdge, prismCovers } from './prisms.js';
+import { roofHeight } from './roof-profile.js';
 
 const CELL = 14;
 const RISES = { 'z+': 0, 'x+': Math.PI / 2, 'z-': Math.PI, 'x-': -Math.PI / 2 };
@@ -88,6 +89,7 @@ export const covers = (s, x, z, pad) => (
 
 /** Height of a shape's top surface at a point, clamped to its footprint. */
 export function surfaceY(shape, x, z) {
+  if(shape.roofProfile)return roofHeight(shape.roofProfile,x,z);
   if (!shape.rise) return shape.maxY;
   const along = Math.max(-shape.hz, Math.min(shape.hz, alongOf(shape, x, z)));
   return shape.minY + (along + shape.hz) * shape.rise;

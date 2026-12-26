@@ -2,7 +2,7 @@
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 import { drawBlock } from '../arena/boxes.js';
 
-function tree(q,t){
+function tree(q,t,detail){
   const {x,y,z,h,w,kind}=t;
   drawBlock(q,{x,z,hx:.26,hz:.26,y0:y,y1:y+h*.82,yaw:.12},
     {hex:0x64513c,top:0x9a7953,band:false,size:4});
@@ -17,7 +17,7 @@ function tree(q,t){
   }
   if(kind==='broadleaf'){
     // Overlapping asymmetrical crown lobes, shaded with the same ink palette as the city.
-    for(let l=0;l<3;l++){
+    for(let l=0;l<(detail?3:1);l++){
       const a=l*2.4,cx=x+Math.sin(a)*w*.55,cz=z+Math.cos(a)*w*.55;
       const cy=y+h*(.68+l*.075),r=w*(1-.13*l),ry=h*.28;
       for(let j=0;j<4;j++)for(let i=0;i<8;i++){
@@ -39,8 +39,8 @@ function tree(q,t){
     }
   }
 }
-export function treeMesh(trees){
-  const q=createMeshBuilder();trees.forEach(t=>tree(q,t));return q.build();
+export function treeMesh(trees,detail=true){
+  const q=createMeshBuilder();trees.forEach(t=>tree(q,t,detail));return q.build();
 }
 export function roadMarkMesh(roads,land){
   const q=createMeshBuilder();
@@ -55,5 +55,11 @@ export function roadMarkMesh(roads,land){
       q.quad([point(a,-.16),point(a,.16),point(b,.16),point(b,-.16)],0xe2c897);
     }
   }
+  return q.build();
+}
+
+export function mappedMarkMesh(marks,land){
+  const q=createMeshBuilder();
+  for(const m of marks)q.quad(m.corners.map(([x,z])=>[x,land.heightAt(x,z)+.08,z]),m.color);
   return q.build();
 }

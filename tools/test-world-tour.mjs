@@ -31,7 +31,10 @@ assert.equal(dsm.length,1700*1350*2);
 const canopy=JSON.parse(checked(coverManifest.canopy.file,coverManifest.canopy.sha256));
 assert.equal(canopy.length,coverManifest.canopy.count);
 const bridgeProfiles=JSON.parse(read('bridge-profiles.json'));
-setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles});
+const archManifest=JSON.parse(read('architecture-manifest.json'));
+const architecture=JSON.parse(checked(archManifest.file,archManifest.sha256));
+assert.equal(architecture.length,17721);
+setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,architecture});
 for(const factory of [elmWorld,timberWorld,gildedWorld]){
   const p=factory(),world=createWorld(81,p);
   assert.ok(p.plan.startDistricts.length>=7);

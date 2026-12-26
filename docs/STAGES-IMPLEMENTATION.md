@@ -83,3 +83,11 @@ loading, six-fighter match simulation, AI path construction and finite
 Three.js geometry on all three expanded maps. It is not a full GPU/browser
 playthrough or a performance certification. Use a local HTTP server and
 select each map in Practice and standard Match for visual acceptance.
+
+## New Haven architecture pass
+
+The follow-up [architecture refinement](ELM-CITY-ARCHITECTURE.md) records
+building-specific roof statistics and facade identities, several historic
+landmark treatments, an original public exhibition-hall interpretation,
+bridge superstructures, mapped street markings, validation and remaining
+accuracy/visual-testing limits.

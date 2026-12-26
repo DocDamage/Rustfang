@@ -25,7 +25,7 @@ export function terrainTile(plan,area,step=4){
   const info=area.cover,map=info?tileTexture(info):null;
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const u=c/(cols-1),v=r/(rows-1),px=x+w*u,pz=z+l*v;
-    const floor=land.heightAt(px,pz),wet=land.waterAt?.(px,pz)??-Infinity;
+    const floor=land.visualHeightAt?.(px,pz)??land.heightAt(px,pz),wet=land.waterAt?.(px,pz)??-Infinity;
     const y=Math.max(floor,wet),color=info ? new Color(0xffffff) : (plan.stage.theme==='timber'?natural:sand).clone();
     if(floor<wet)color.copy(water);
     else if(!info){
