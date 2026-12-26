@@ -1,3 +1,5 @@
+import {design} from './atelier/cast.js';
+import {driverHead} from './atelier/face.js';
 import {grotesque} from './grotesque.js';
 import { faceDetails } from './details.js';
 // Bake each articulated segment into a single inked vertex-colour mesh.
@@ -30,6 +32,7 @@ export function sculpt(parent,draw){
 }
 export const ink=0x19131e,ivory=0xffebbd,red=0x8c2132;
 export function head(parent,d){
+  const human=design(d);if(human)return driverHead(parent,human);
   const {skin:s,color:a,trim:b,coat:k,hat:h,alt}=d;
   const helm=['helmet','rescue','hardhat','truss','rail','cap'].includes(h);
   const monster=['toad','chef','drill','horn','lure','fin','vault'].includes(h);

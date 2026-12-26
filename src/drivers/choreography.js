@@ -26,6 +26,32 @@ const tracks={
   till:['Curtain call',[-159,-46,84,61,3],[-71,-13,-29,-62,32],[-81,24,-16,-162,-28],63,15],
 };
 export const signature=id=>tracks[id][0];
+// Resting shoulders, elbows and outward angles in degrees, then spine bank and turn.
+const stances={
+  sawtooth:[-28,-54,19,31,-43,42,9,-18],
+  pallbearer:[7,-15,9,-55,-62,16,-4,12],
+  guttermaw:[-25,-27,42,-36,-19,31,3,-9],
+  greasetrap:[-48,-34,37,14,-85,41,5,11],
+  tombhaul:[-29,-79,47,-13,-59,53,-4,-11],
+  skyreaver:[6,-36,39,-34,-59,23,-6,8],
+  machwraith:[-34,-8,15,23,-18,26,7,-16],
+  earthmover:[3,-25,16,-24,-38,29,-3,15],
+  railreaper:[-19,-48,14,16,-97,36,2,-9],
+  frostbite:[-23,-16,54,-29,-21,49,-7,14],
+  backdraft:[-38,-53,29,8,-46,19,3,-16],
+  undertow:[11,-94,39,-18,-47,28,-6,6],
+  graveworm:[-21,-42,22,-53,-39,33,6,4],
+  'iron-tithe':[-6,-37,27,-7,-38,28,-2,-9],
+  prismwrit:[4,-19,31,-36,-89,61,9,-12],
+  till:[-46,-53,56,-15,-40,38,-8,24],
+  hellblock:[-32,-86,23,-15,-107,31,-5,18],
+  gallows:[-18,-43,22,12,-19,14,7,-7],
+  skidrift:[-17,-23,12,18,-82,39,-9,-19],
+  blacktop:[12,-21,16,-28,-68,34,4,9],
+  warbringer:[-7,-21,17,-9,-18,18,0,-13],
+  skyhook:[-34,-39,18,8,-26,21,-3,-7],
+  lowblow:[4,-68,38,-41,-59,52,8,-17],
+};
 const rad=Math.PI/180;
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -63,15 +89,25 @@ export function sample(d,f,now,stride,speed){
   const roll=rad*leap[4],lean=wall?side*.53:air?roll:hang?roll*.64:f.slide.on?-roll:0;
   const duck=body.grounded&&f.jump.charging?ease(f.jump.time*4):0;
   const kick=move&&/kick|boot|knee|stomp|heel/i.test(move.id);
+  const stance=stances[d.id];
+  const rest=stance&&!air&&!wall&&!body.afloat&&!climb.active&&!hang&&!f.slide.on&&
+    !f.dash.time&&!f.evade.time&&!f.tie.kind&&!f.hold.target&&!f.super.on&&!f.sign.on&&f.shield.until<=now?
+    (1-ease(speed*2.4))*(1-duck)*(1-weight)*(1-shoot):0;
+  const idle=i=>rest?stance[i]*rad*rest:0;
   return {
-    air,wall,lean,impact,weight,shoot,kick,
+    air,wall,lean:lean+idle(6),impact,weight,shoot,kick,
     bob:bounce*.006*Math.abs(cycle)*speed-duck*lift*.004,
     pitch:x=>mix(x+duck*.48,keyed(4)+(heavy?.09:0),weight),
-    yaw:y=>mix(y,keyed(3)*(heavy?1.1:.93)+roll*(slot-1)*.32,weight),
+    yaw:y=>mix(y+idle(7),keyed(3)*(heavy?1.1:.93)+roll*(slot-1)*.32,weight),
     limb(i){
       const q=i*2-1,step=q*cycle*speed;
       let hip=-lift*rad*step-.14,knee=.27+Math.max(0,-step)*lift*.022;
       let arm=.62*step-.26,elbow=-.57-.21*step,flare=q*.18,twist=0;
+      if(rest){
+        arm=arm*(1-rest)+idle(i*3);
+        elbow=elbow*(1-rest)+idle(i*3+1);
+        flare=flare*(1-rest)+q*idle(i*3+2);
+      }
       if(air){
         hip=rad*leap[i]*(.54+tuck*.56);knee=.39+tuck*(.36+lift*.012);
         arm=rad*leap[2+i];flare=q*(d.hat==='moth'||d.hat==='beak'?1.48:.44+roll*.53);

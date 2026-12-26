@@ -1,3 +1,4 @@
+import {design} from './atelier/cast.js';
 // Print a comic plate from the same sculpt the player sees in the arena.
 import {Group,Color} from 'three';
 import {head} from './sculpt.js';
@@ -15,6 +16,13 @@ export function portrait(id,alt){
   head(g,d);
   const geo=g.children[0].geometry;
   geo.rotateY(-.31);geo.rotateZ(.09);
+  if(design(d)){
+    geo.computeBoundingBox();
+    const {min,max}=geo.boundingBox;
+    const scale=1.07/Math.max(max.x-min.x,max.y-min.y);
+    geo.translate(-(min.x+max.x)/2,-(min.y+max.y)/2,0);
+    geo.scale(scale,scale,scale);geo.translate(0,55/196,0);
+  }
   const {position:p,color:c,normal:m}=geo.attributes;
   const depth=i=>p.getZ(i)+p.getZ(i+1)+p.getZ(i+2),faces=[];
   for(let i=0;i<p.count;i+=3)if(m.getZ(i)>0)faces.push(i);

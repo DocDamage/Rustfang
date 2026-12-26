@@ -10,7 +10,7 @@ const path=require('node:path');
   const errors=[];
   page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
   page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,400))});
-  page.on('console',m=>{if(m.text().includes('Shader Error'))errors.push(m.text())});
+  page.on('console',m=>{if(/Shader Error|Driver unavailable/.test(m.text()))errors.push(m.text())});
   const capture=async name=>page.screenshot({path:path.join(process.env.CAPTURE,name+'.jpg'),quality:91});
   if(process.env.SHOWROOM){
    await page.goto('file://'+process.env.SHOWROOM+'/index.html#sawtooth/driver?alt=1');
@@ -28,7 +28,21 @@ const path=require('node:path');
    await page.click('#driver');
    await page.waitForFunction(()=>document.querySelector('h1').textContent==='Reef Ripper');
    assert.ok(await live());assert.deepEqual(errors,[]);
-   console.log('PASS packaged driver viewer');return;
+   await page.click('#driver');
+   await page.waitForFunction(()=>document.querySelector('h1').textContent==='Vivi Gnash');
+   const entries=await page.locator('button[data-appearance]').evaluateAll(nodes=>
+     nodes.map(n=>[n.dataset.appearance,n.title.split(' / ')[0]]));
+   assert.equal(entries.length,46);
+   for(const [key,name] of entries){
+     await page.click('[data-appearance="'+key+'"]');
+     await page.waitForFunction(name=>document.querySelector('#loading').hidden&&
+       document.querySelector('h1').textContent===name,name);
+     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
+     assert.ok(await live());assert.deepEqual(errors,[]);
+     if(key==='skidrift'||key==='sawtooth')await capture(key+'-showroom');
+     console.log('PASS viewer',key);
+   }
+   console.log('PASS packaged driver viewer including all 46 driver appearances');return;
   }
   await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({
    path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.170.0/')[1]),contentType:'application/javascript'}));
@@ -40,6 +54,29 @@ const path=require('node:path');
    const g=__omGame.game;g.loop.stop();g.match.skipWarmUp=true;g.match.world.rng.next=()=>.999;
    return (await import('/src/modes/catalog.js')).MODES.filter(r=>r.foot).map(r=>r.id);
   });
+  if(process.env.DRIVER_MATRIX){
+   const ids=await page.evaluate(async()=>(await import('/src/config/fighters.js')).ALL_IDS);
+   assert.equal(ids.length,23);
+   for(const id of ids)for(const alt of [false,true]){
+    const state=await page.evaluate(async({id,alt})=>{
+     const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');
+     const {rulesFor}=await import('/src/modes/catalog.js');
+     const {DRIVERS}=await import('/src/drivers/roster.js');
+     m.go(place);await m.choose(id,false);
+     // Grant this session's test fighter the reward without writing to the save.
+     m.wear(id,{badges:{...m.player.badges,altOwned:true}},alt);
+     await m.fight(place,1,0,null,'hybrid',rulesFor('foot-roam'));g.play();
+     for(let i=0;i<90;i++)m.tick();
+     m.draw(1,1/60,1/60,false);g.stage.draw();
+     const gl=g.stage.renderer.getContext();gl.finish();
+     const model=g.stage.scene.getObjectsByProperty('name',DRIVERS[id].name).find(o=>o.visible);
+     return [w.hero.def.id,!!w.hero.variant,!!w.hero.driver,!m.view.group.visible,!!model,!gl.isContextLost()];
+    },{id,alt});
+    console.log('Game',id,alt,state);
+    assert.deepEqual(state,[id,alt,true,true,true,true]);assert.deepEqual(errors,[]);
+   }
+   console.log('PASS in-game driver matrix');return;
+  }
   for(const id of modes.slice(Number(process.env.START||0),Number(process.env.END)||undefined)){
    const result=await page.evaluate(async id=>{
     const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');

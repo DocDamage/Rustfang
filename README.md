@@ -28,6 +28,14 @@ Select **Driver**, press **T** to cycle kits and use **Machine** to return to th
 | 1–12 | [Full body](docs/images/drivers/first.jpg) · [Faces](docs/images/drivers/first-close.jpg) | [Full body](docs/images/drivers/first-alt.jpg) · [Faces](docs/images/drivers/first-alt-close.jpg) |
 | 13–23 | [Full body](docs/images/drivers/second.jpg) · [Faces](docs/images/drivers/second-close.jpg) | [Full body](docs/images/drivers/second-alt.jpg) · [Faces](docs/images/drivers/second-alt-close.jpg) |
 
+Compare the drivers without their weapons or paint. Each driver has a distinct resting stance and silhouette.
+The same 3D heads appear in the selection portraits, matches and standalone showroom.
+
+| Roster | Unarmed | Silhouettes |
+| --- | --- | --- |
+| 1–12 | [Originals](docs/images/drivers/first-unarmed.jpg) · [Alts](docs/images/drivers/first-alt-unarmed.jpg) | [Shapes](docs/images/drivers/first-ink.jpg) |
+| 13–23 | [Originals](docs/images/drivers/second-unarmed.jpg) · [Alts](docs/images/drivers/second-alt-unarmed.jpg) | [Shapes](docs/images/drivers/second-ink.jpg) |
+
 [Compare the six weapon pairs](docs/images/drivers/weapons.jpg)
 
 ## Matches and career
