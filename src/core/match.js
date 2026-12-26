@@ -126,19 +126,19 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     get local() { return local; },
     /** Loads a fighter if needed, then puts the player in it,
       with the build made for it. The last one asked for wins. */
-    async choose(id) {
-      wanted = id;
+    async choose(id, alternate) {
+      const request = wanted = { id, alternate };
       await loadLook(id);
-      if (wanted !== id) return;
+      if (wanted !== request) return;
       const other = player.def.id !== id;
-      match.wear(id);
+      match.wear(id,buildOf(id),alternate);
       if (other) show();
     },
     /** Puts parts and paint on the player: the ones chosen in the garage, unless told otherwise. */
-    wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id)) {
+    wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id), alternate) {
       const before=player.variant;
       player.badges = badges ?? buildOf(id).badges;
-      player.variant = player.badges?.altOwned && player.badges.alt ? id : null;
+      player.variant = player.badges?.altOwned && (alternate ?? player.badges.alt) ? id : null;
       dress(player, id, parts, paint, sign);
       if (before!==player.variant && cast.views.length) show();
     },

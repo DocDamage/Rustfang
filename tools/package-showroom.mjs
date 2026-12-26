@@ -25,7 +25,7 @@ const { outputFiles } = buildSync({
 const html = readFileSync(join(root, 'showroom.html'), 'utf8')
   .replace(/  <script type="importmap">[\s\S]*?<\/script>\s*/, '')
   .replace(/  <a id="back".*<\/a>\s*/, '')
-  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=11"');
+  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=12"');
 mkdirSync(join(out, 'assets/covers'), { recursive: true });
 for (const file of ['fang.svg', 'LICENSE', 'styles/base.css', 'styles/showroom.css']) {
   cpSync(join(root, file), join(out, file));
@@ -43,12 +43,14 @@ const notice = mit.replace(/^Copyright.*$/m, 'Copyright © 2010-2024 Three.js Au
 writeFileSync(join(out, 'THREE-LICENSE.txt'), existsSync(license) ? readFileSync(license) : notice);
 writeFileSync(join(out, 'README.md'), `# Rustfang Showroom
 
-Open **index.html** in a modern WebGL 2 browser. All 23 machines, their portraits and both forms are included.
+Open **index.html** in a modern WebGL 2 browser. All 23 machines and 23 alternate chassis
+(46 appearances), their portraits and both forms are included.
 The showroom works offline. It has no account, campaign data, radio downloads or server dependencies.
 
 ## Controls
 
-- Select a portrait or press the left and right arrows to change fighter.
+- Select an original or ALT portrait, or press the left and right arrows to change appearance.
+- All alternates are available to preview without a game profile or unlock.
 - Choose Factory paint or preview any of the six prize paints. The share link includes the selected finish.
 - Press T to transform. Select a move to demonstrate it. Play all runs the filtered list for the current form.
 - Drag to orbit. Use the wheel or the + and − controls to zoom. R toggles spin.

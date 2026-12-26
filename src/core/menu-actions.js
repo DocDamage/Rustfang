@@ -1,5 +1,6 @@
 // What the pause menu and title can ask of the game, in one place.
 import { finishMode } from './bout.js';
+import { variantOf } from '../modes/variants.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { TRAVERSAL } from '../config/traversal.js';
 
@@ -50,12 +51,24 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
       resume();
     },
     fighter: def,
-    fighterName: () => def().name,
+    fighterName: () => act.profile?.records[rounds.fighter]?.alt ? variantOf(rounds.fighter)?.name ?? def().name
+      : def().name,
     fighterNote: () => `${def().ride}. Signature move: ${TRAVERSAL[rounds.fighter].label.toLowerCase()}.`,
     pick(id) {
       if (!act.roster().includes(id)) return;
       rounds.fighter = id;
       if (!inFight()) match.choose(id); // in a match it waits for the next one
+    },
+    previewAppearance(id,alternate) {
+      if(!act.roster().includes(id)||alternate&&!act.profile.records[id]?.altOwned)return;
+      if(!inFight())match.choose(id,alternate);
+    },
+    selectAppearance(id,alternate) {
+      if(!act.roster().includes(id)||alternate&&!act.profile.records[id]?.altOwned)return false;
+      act.profile.records[id].alt=alternate;
+      act.profile.keep();
+      act.pick(id);
+      return true;
     },
     nextFighter(direction) {
       const ids = act.roster();

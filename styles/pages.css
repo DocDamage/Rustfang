@@ -133,3 +133,12 @@ body:has([data-phase="paused"]) #view { filter: saturate(.35) contrast(1.35); }
   color: var(--paper);
   background: var(--ink);
 }
+
+/* The original comic art identifies the chassis; the actual alternate is rendered live beside the rack. */
+.title .cover.alternate { box-shadow: inset 0 -.8vmin var(--accent), .5vmin .5vmin #100e16; }
+.title .cover.alternate b { font-size: .84em; }
+.variant-stamp { position: absolute; top: .5vmin; right: .5vmin; padding: .45vmin .7vmin;
+  background: var(--accent); color: #151219; font: 900 1.65vmin/1 var(--body); }
+.title .cover.variant-locked img { filter: grayscale(.8) brightness(.65); }
+.title .cover.variant-locked .variant-stamp { background: var(--ink); color: var(--paper); }
+.title .pick-bar button:disabled { opacity: .58; cursor: not-allowed; }

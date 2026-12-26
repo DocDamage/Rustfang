@@ -1,9 +1,10 @@
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
+import { appearances, appearanceKey } from '../modes/appearance.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
-import { fill, make, textSetter } from './dom.js';
+import { css, fill, make, textSetter } from './dom.js';
 import { lettered } from './lettered.js';
 
 const BIOS = {
@@ -62,7 +63,7 @@ export function createTitleScreen(act, input, pause) {
   let picking = false;
   let idle = 0;
   let mode;
-  let shown = '';
+  let shown = '', cursor = '', entries = [];
   const tickets = NAMES.map((label, i) => {
     const status = i === 4 && !profile.storyCleared ? 'Locked' : '';
     const ticket = fill(button('ticket', '', () => punch(i)), make('i', '', String(i + 1).padStart(2, '0')),
@@ -81,8 +82,9 @@ export function createTitleScreen(act, input, pause) {
   const bar = fill(make('div', 'browse'),
     button('', '◀', () => change(-6)), issue, button('', '▶', () => change(6)));
   fill(rack, fill(make('div', 'volume'), chapter, bar), covers, bio);
+  const choose=button('accept', 'Choose  ►', accept);
   const pick = fill(make('div', 'selection'), rack, fill(make('div', 'pick-bar'),
-    button('', 'Back', back), button('accept', 'Choose  ►', accept)));
+    button('', 'Back', back), choose));
   const tip = make('small', 'rack-tip');
   pick.append(tip);
   const setTip = textSetter(tip);
@@ -145,49 +147,70 @@ export function createTitleScreen(act, input, pause) {
     chapter.textContent = NAMES[i].toUpperCase();
     root.classList.add('picking');
     shown = '';
-    draw();
+    entries=appearances(act.roster(),profile);
+    cursor=appearanceKey(rounds.fighter,profile.records[rounds.fighter]?.alt);
+    if(!entries.some(e=>e.key===cursor))cursor=entries[0].key;
+    browse(cursor);
   }
 
   function back() {
+    if(picking)act.pick(rounds.fighter);
     picking = false;
     rounds.endless = false;
     root.classList.remove('picking');
   }
-  function accept() { open(mode); }
-  function change(delta) {
-    if (Math.abs(delta) === 6) {
-      const ids = act.roster();
-      const at = ids.indexOf(rounds.fighter);
-      const pages = Math.ceil(ids.length / 6);
-      const to = (Math.floor(at / 6) + Math.sign(delta) + pages) % pages;
-      act.pick(ids[Math.min(ids.length - 1, to * 6 + at % 6)]);
-    } else act.nextFighter(delta);
+  function browse(key) {
+    const entry=entries.find(e=>e.key===key);
+    if(!entry)return;
+    cursor=key;
+    act.previewAppearance(entry.id,entry.alt&&!entry.locked);
     draw();
   }
-
+  function accept() {
+    const entry=entries.find(e=>e.key===cursor);
+    if(!entry||entry.locked||!act.selectAppearance(entry.id,entry.alt))return;
+    open(mode);
+  }
+  function change(delta) {
+    const at=entries.findIndex(e=>e.key===cursor);
+    let to=(at+delta+entries.length)%entries.length;
+    if(Math.abs(delta)===6){
+      const pages=Math.ceil(entries.length/6);
+      const page=(Math.floor(at/6)+Math.sign(delta)+pages)%pages;
+      to=Math.min(entries.length-1,page*6+at%6);
+    }
+    browse(entries[to].key);
+  }
   function draw() {
-    const f = act.fighter();
-    const ids = act.roster();
-    const at = ids.indexOf(f.id);
-    const page = Math.floor(at / 6);
-    const rackKey = page + '-' + ids.length;
-    if (shown !== rackKey) {
-      shown = rackKey;
-      issue.textContent = 'VOL. ' + (page + 1) + ' / ' + Math.ceil(ids.length / 6);
-      covers.replaceChildren(...ids.slice(page * 6, page * 6 + 6).map((id, n) => {
-        const art = make('img');
-        art.src = 'assets/covers/' + id + '.webp';
-        const cover = fill(button('cover', '', () => { act.pick(id); draw(); accept(); }), art,
-          make('i', '', '#' + String(page * 6 + n + 1).padStart(2, '0')), make('b', '', FIGHTERS[id].name));
-        cover.onmouseenter = () => { act.pick(id); draw(); };
+    const at=entries.findIndex(e=>e.key===cursor),entry=entries[at], f=FIGHTERS[entry.id];
+    const page=Math.floor(at/6), rackKey=page+'-'+entries.length;
+    if(shown!==rackKey){
+      shown=rackKey;
+      issue.textContent='VOL. '+(page+1)+' / '+Math.ceil(entries.length/6);
+      covers.replaceChildren(...entries.slice(page*6,page*6+6).map((e,n)=>{
+        const art=make('img');
+        art.src='assets/covers/'+e.id+'.webp';art.alt='';
+        const cover=fill(button('cover','',()=>{browse(e.key);accept();}),art,
+          make('i','','#'+String(page*6+n+1).padStart(2,'0')),make('b','',e.name));
+        cover.dataset.appearance=e.key;
+        cover.setAttribute('aria-label',e.name+(e.locked?' — Locked':''));
+        if(e.alt){
+          cover.classList.add('alternate');cover.style.setProperty('--accent',css(e.edge));
+          cover.append(make('small','variant-stamp',e.locked?'LOCKED':'ALT'));
+        }
+        cover.classList.toggle('variant-locked',e.locked);
+        cover.onmouseenter=()=>browse(e.key);
         return cover;
       }));
     }
-    [...covers.children].forEach((node, n) => node.classList.toggle('selected', n === at % 6));
-    const build = 'Build ' + (locker.at(f.id) + 1) + ' / 5';
-    bio.replaceChildren(fill(make('div'), make('b', '', f.name), make('span', '', f.ride + '  •  ' + build)),
-      make('p', '', BIOS[f.id]), make('strong', '', f.armor + ' ARMOR     /     ' + Math.round(f.topSpeed * 3.6)
-        + ' KM/H     /     ' + f.flipTime + 's FLIP'));
+    [...covers.children].forEach((node,n)=>node.classList.toggle('selected',n===at%6));
+    choose.disabled=entry.locked;
+    choose.textContent=entry.locked?'Locked':'Choose  ►';
+    const build='Build '+(locker.at(f.id)+1)+' / 5';
+    bio.replaceChildren(fill(make('div'),make('b','',entry.name),
+      make('span','',f.ride+'  •  '+(entry.alt?'Alternate • ':'')+build)),
+      make('p','',entry.locked?entry.unlock:entry.alt?entry.detail:BIOS[f.id]),
+      make('strong','',f.armor+' ARMOR     /     '+Math.round(f.topSpeed*3.6)+' KM/H     /     '+f.flipTime+'s FLIP'));
   }
   focus(0);
   return {

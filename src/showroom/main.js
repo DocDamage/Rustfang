@@ -1,3 +1,4 @@
+import { appearances, appearanceKey } from '../modes/appearance.js';
 import { PRIZES } from '../config/career.js';
 import { css } from '../core/color.js';
 import { ALL_IDS, FIGHTERS } from '../config/fighters.js';
@@ -19,21 +20,29 @@ const [route, query] = location.hash.slice(1).split('?');
 const [first, mode, cue] = route.split('/');
 const paint = el('paint');
 for (const p of PRIZES) paint.add(new Option(p.name, p.id));
-const initial = new URLSearchParams(query).get('paint');
+const params=new URLSearchParams(query);
+const initial=params.get('paint');
 if (PRIZES.some((p) => p.id === initial)) paint.value = initial;
-let id = ALL_IDS.includes(first) ? first : ALL_IDS[0];
+const entries=appearances(ALL_IDS);
+let id=ALL_IDS.includes(first)?first:ALL_IDS[0];
+let alternate=first===id&&params.get('alt')==='1';
 let form = mode === 'car' ? 'car' : 'robot';
 let app, active, replay, list, token = 0, last, ready = false;
 let paused = false, loop = false, tour = false, speed = 1;
 const buttons = new Map();
-const rosterButtons = ALL_IDS.map((name) => {
-  const button = document.createElement('button');
-  const image = new Image();
-  button.title = button.ariaLabel = FIGHTERS[name].name;
-  image.alt = '';
-  image.src = 'assets/covers/' + name + '.webp';
+const rosterButtons=entries.map(entry=>{
+  const button=document.createElement('button'), image=new Image();
+  button.title=button.ariaLabel=entry.name;
+  button.dataset.appearance=entry.key;
+  image.alt='';image.src='assets/covers/'+entry.id+'.webp';
   button.append(image);
-  button.onclick = () => select(name);
+  if(entry.alt){
+    button.classList.add('alternate');
+    button.style.setProperty('--accent',css(entry.edge));
+    const label=document.createElement('small');label.textContent='ALT';
+    button.append(label);
+  }
+  button.onclick=()=>select(entry);
   roster.append(button);
   return button;
 });
@@ -96,7 +105,10 @@ function mark(m) {
 }
 function share() {
   const move = list?.includes(replay) ? '/' + replay.key : '';
-  const tag = '#' + id + '/' + form + move + (paint.value ? '?paint=' + paint.value : '');
+  const options=new URLSearchParams();
+  if(alternate)options.set('alt','1');
+  if(paint.value)options.set('paint',paint.value);
+  const tag='#'+id+'/'+form+move+(options.size?'?'+options:'');
   if (location.hash !== tag) {
     try { history.replaceState(null, '', tag); } catch { /* Some file viewers disable history. */ }
   }
@@ -133,20 +145,21 @@ function fail(error) {
   loading.hidden = false;
   loading.textContent = 'Unable to display the machine. Check WebGL 2 and reload.';
 }
-async function select(name, key) {
+async function select(entry, key) {
+  const name=entry.id;
   const pending = ++token;
   if (!app) return;
   ready = false;
   loading.hidden = false;
-  loading.textContent = 'Building ' + FIGHTERS[name].name + '…';
+  loading.textContent = 'Building ' + entry.name + '…';
   setTour(false);
   try {
-    if (!await app.choose(name, form) || pending !== token) return;
-    id = name;
-    const i = ALL_IDS.indexOf(id), def = FIGHTERS[id];
-    el('number').textContent = 'Machine ' + number(i) + ' / ' + ALL_IDS.length;
-    document.querySelector('h1').textContent = def.name;
-    el('ride').textContent = def.ride;
+    if (!await app.choose(name, form, entry.alt) || pending !== token) return;
+    id=name;alternate=entry.alt;
+    const i=entries.indexOf(entry),def=FIGHTERS[id];
+    el('number').textContent='Appearance '+number(i)+' / '+entries.length;
+    document.querySelector('h1').textContent=entry.name;
+    el('ride').textContent=def.ride+(alternate?' • '+def.name+' alternate':'');
     rosterButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     rosterButtons[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     ready = true;
@@ -171,8 +184,8 @@ function transform() {
   mark({ key: 'transform', form: before, name: word(before) + ' → ' + word(form), seconds: 1.15 });
 }
 function step(delta) {
-  const i = ALL_IDS.indexOf(id);
-  select(ALL_IDS[(i + ALL_IDS.length + delta) % ALL_IDS.length]);
+  const i=entries.findIndex(e=>e.key===appearanceKey(id,alternate));
+  select(entries[(i+entries.length+delta)%entries.length]);
 }
 function frame(now) {
   const dt = Math.min(0.08, (now - (last ?? now)) / 1000);
@@ -262,7 +275,7 @@ async function start() {
   await installFont();
   app = viewer(canvas);
   previewPaint();
-  await select(id, cue);
+  await select(entries.find(e=>e.key===appearanceKey(id,alternate))??entries[0],cue);
   requestAnimationFrame(frame);
 }
 start().catch(fail);

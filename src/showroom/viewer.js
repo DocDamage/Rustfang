@@ -1,3 +1,4 @@
+import { variantOf } from '../modes/variants.js';
 import { Vector3 } from 'three';
 import { FACTORY } from '../config/paint.js';
 import { createEffects } from '../effects/effects.js';
@@ -31,22 +32,24 @@ export function viewer(canvas) {
   new ResizeObserver(stage.resize).observe(canvas);
   const orbit = { angle: 0.64, pitch: 0.18, zoom: 1, rotate: false };
   let move, running = false, elapsed = 0, accumulator = 0;
-  let id, form, request = 0;
+  let id, form, alternate=false, request = 0;
 
   function play(next) {
     move = next;
     deck.reset(id, next?.form ?? form, next);
+    hero.variant=alternate?id:null;
     cast.show();
     props.show(world.props);
     effects.follow();
     elapsed = accumulator = 0;
     running = true;
   }
-  async function choose(name, mode) {
+  async function choose(name, mode, alt=false) {
     const token = ++request;
     await cast.load([name, rivalOf(name)]);
     if (request !== token) return false;
     id = name;
+    alternate=Boolean(alt&&variantOf(name));
     form = mode;
     play();
     return true;

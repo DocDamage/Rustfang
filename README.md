@@ -69,7 +69,20 @@ Your form, approach and steering select the move.
 
 Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
 You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
-Every fighter is available there. Select a portrait, press **T** to transform and pick a move to play it.
+Every fighter and all 23 alternates (46 appearances) are available there, without unlock requirements.
+Select an original or ALT portrait, press **T** to transform and pick a move to play it.
+
+In the game, choose an ALT cover on the character select screen after earning its unlock.
+Locked covers explain their challenge; browsing an unlocked model previews it without equipping it.
+The original and alternate share the same chassis, moves, progression and garage builds.
+
+![Unlocked alternate selected in Quick Match](docs/images/alternates/character-select.jpg)
+
+![Locked alternate with its unlock condition](docs/images/alternates/locked-alternate.jpg)
+
+![Showroom alternate robot](docs/images/alternates/showroom-robot.jpg)
+
+![Showroom alternate vehicle transformation](docs/images/alternates/showroom-vehicle.jpg)
 
 ## Controls
 
