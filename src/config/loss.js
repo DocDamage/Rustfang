@@ -45,6 +45,9 @@ export const KEEPS = {
   tombhaul: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'earthquake_stomp', 'big_finish'],
   skidrift: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'spinKick', 'wallJab', 'skidrift_kick',
     'afterimage'],
+  skyreaver: ['cross', 'straight', 'haymaker', 'uppercut', 'sweep', 'airCross', 'spinKick', 'wallJab',
+    'thruster_punch',
+    'aerial_barrage'],
 };
 /** One arm is enough to carry something. */
 export const CARRYING = ['swing', 'swingBack', 'smash', 'hurl'];

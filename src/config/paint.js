@@ -3,7 +3,8 @@ export const KIT = { bones: 72 }; // the most separate pieces one build can bolt
 
 /** Colours in the rack. Dull enough, all of them, to leave the signature colours alone. */
 export const SPRAY = {
-  tar: { name: 'Tar', hex: 0x2a242c }, primer: { name: 'Primer', hex: 0x8d8a86 }, bone: { name: 'Bone', hex: 0xdcd0b0 },
+  tar: { name: 'Tar', hex: 0x2a242c }, primer: { name: 'Primer', hex: 0x8d8a86 },
+    bone: { name: 'Bone', hex: 0xdcd0b0 },
   rust: { name: 'Rust', hex: 0x8a4a2c }, olive: { name: 'Army Surplus', hex: 0x5d6238 },
   navy: { name: 'Funeral Blue', hex: 0x2c3f63 }, wine: { name: 'Spilled Wine', hex: 0x6d2338 },
   teal: { name: 'Swimming Pool', hex: 0x3c8580 }, plum: { name: 'Bruise', hex: 0x5c3f70 },
@@ -14,7 +15,8 @@ export const SPRAY = {
 /** Drawn over the signature colour in ink. The number is what the shader knows each one by. */
 export const PATTERNS = {
   none: { name: 'Plain', mode: 0 }, hatch: { name: 'Hatching', mode: 1 }, dots: { name: 'Newsprint', mode: 2 },
-  tiger: { name: 'Tiger', mode: 3 }, checks: { name: 'Taxi Checks', mode: 4 }, scales: { name: 'Fish Scales', mode: 5 },
+  tiger: { name: 'Tiger', mode: 3 }, checks: { name: 'Taxi Checks', mode: 4 },
+    scales: { name: 'Fish Scales', mode: 5 },
   splat: { name: 'Accident', mode: 6 }, bolts: { name: 'Lightning', mode: 7 },
 };
 
@@ -39,6 +41,7 @@ export const COATS = {
   greasetrap: { main: ['shade', 'tin'], trim: ['trim', 'linen'] },
   tombhaul: { main: ['shade', 'wood'], trim: ['bone', 'stone'] },
   skidrift: { main: ['body', 'spring'], trim: ['gun', 'hide'] },
+  skyreaver: { main: ['shade', 'night'], trim: ['warn', 'sky'] },
 };
 
 export const FACTORY = Object.freeze({ main: '', trim: '', pattern: 'none', decal: 'none', grime: 2 });

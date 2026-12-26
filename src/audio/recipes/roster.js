@@ -1,5 +1,6 @@
 // Sounds only one fighter makes: saws, ghosts, chains, a stomach and a kitchen.
 import { crackle, drive, dull, finish, hiss, ring, sheet, street, tone } from '../synth/kit.js';
+import { SKYREAVER } from './skyreaver.js';
 import { DRIFTER } from './skidrift.js';
 import { HAULER } from './tombhaul.js';
 
@@ -157,6 +158,7 @@ export const ROSTER = {
   },
   ...HAULER,
   ...DRIFTER,
+  ...SKYREAVER,
   // The public
   scream1: (rng) => voice(rng, 0.8, [[520, 0], [980, 0.14], [820, 0.5], [420, 0.8]], { rough: 0.2, shake: 11 }),
   scream2: (rng) => voice(rng, 0.95, [[380, 0], [700, 0.2], [760, 0.6], [300, 0.95]], { rough: 0.16, shake: 9 }),

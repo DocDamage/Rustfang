@@ -1,4 +1,5 @@
-// Finds the move that follows a string of presses. L light, H heavy, D dash, J jump, a in the air, w on a wall, F after
+// Finds the move that follows a string of presses. L light, H heavy, D dash, J jump, a in the air, w on a wall, F
+// after
 // a flip, C held down first, and a dot for a pause.
 import { COMBAT } from '../config/combat.js';
 import gallows from './books/gallows.js';
@@ -7,10 +8,11 @@ import guttermaw from './books/guttermaw.js';
 import hellblock from './books/hellblock.js';
 import pallbearer from './books/pallbearer.js';
 import sawtooth from './books/sawtooth.js';
+import skyreaver from './books/skyreaver.js';
 import skidrift from './books/skidrift.js';
 import tombhaul from './books/tombhaul.js';
 
-const BOOKS = { hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift };
+const BOOKS = { hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift, skyreaver };
 const STARTS = { ground: '', air: 'a', wall: 'w' };
 
 export const bookOf = (f) => BOOKS[f.def.id];

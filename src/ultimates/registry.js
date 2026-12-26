@@ -9,7 +9,9 @@ import { runCrusher, startCrusher, windCrusher } from './crusher.js';
 import { runCuts, startCuts, windCuts } from './cuts.js';
 import { runGrave, startGrave, windGrave } from './grave.js';
 import { runImpound, startImpound, windImpound } from './impound.js';
+import { runJudgement, startJudgement, windJudgement } from './judgement.js';
 import { runProcession, startProcession, windProcession } from './procession.js';
+import { runProtocol, startProtocol, windProtocol } from './protocol.js';
 import { runRound, startRound, windRound } from './round.js';
 import { runSkidchain, startSkidchain, windSkidchain } from './skidchain.js';
 import { runSkidlanes, startSkidlanes, windSkidlanes } from './skidlanes.js';
@@ -34,4 +36,6 @@ export const ULTIMATE_MOVES = {
   crawl: { form: BOT, start: startCrawl, wind: windCrawl, run: runCrawl },
   skidlanes: { form: CAR, start: startSkidlanes, wind: windSkidlanes, run: runSkidlanes },
   skidchain: { form: BOT, start: startSkidchain, wind: windSkidchain, run: runSkidchain },
+  protocol: { form: CAR, start: startProtocol, wind: windProtocol, run: runProtocol },
+  judgement: { form: BOT, start: startJudgement, wind: windJudgement, run: runJudgement },
 };

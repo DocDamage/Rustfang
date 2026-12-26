@@ -40,4 +40,7 @@ export const EXECUTIONS = {
   // One across the front, one across the back, once more round, out with the balance, and a kick to see what happens.
   skidrift: { way: 'whirled', blows: [0.26, 0.58, 0.9, 1.24, 1.72],
     place: [[2.4, 0], [2.4, 0], [2.4, 0], [2.0, 0.3]] },
+  // Run through, taken up, wrapped in both wings, held there for the announcement, and brought down head first.
+  skyreaver: { way: 'grounded', blows: [0.32, 0.74, 1.1, 1.5, 1.86],
+    place: [[2.7, 0], [1.9, 0.5], [1.15, 3.4], [1.05, 5.2]] },
 };

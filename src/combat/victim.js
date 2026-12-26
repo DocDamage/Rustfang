@@ -56,6 +56,7 @@ export function makeTarget(f, world) {
 }
 
 export function mend(f) {
+  if (f.lock) Object.assign(f.lock, { target: null, until: NEVER });
   Object.assign(f, { alive: true, state: 'ok', armor: f.def.armor, fate: null, rammedAt: NEVER, openUntil: NEVER,
     hurtAt: NEVER, wallHits: 0 });
   Object.assign(f.hurt, { time: 0, safe: NEVER, since: NEVER, last: NEVER, down: HURT.down });

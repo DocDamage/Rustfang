@@ -6,8 +6,10 @@ import pallbearer from './pallbearer.js';
 import sawtooth from './sawtooth.js';
 import skidrift from './skidrift.js';
 import tombhaul from './tombhaul.js';
+import skyreaver from './skyreaver.js';
 
-const ALL = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift];
+const ALL = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift,
+  skyreaver];
 
 /** Returns what to call every frame. */
 export function createRosterEffects(world, kit, out, viewOf) {

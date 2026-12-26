@@ -6,9 +6,10 @@ import { hearPallbearer } from './roster/pallbearer.js';
 import { hearSawtooth } from './roster/sawtooth.js';
 import { hearSkidrift } from './roster/skidrift.js';
 import { hearTombhaul } from './roster/tombhaul.js';
+import { hearSkyreaver } from './roster/skyreaver.js';
 
 const ALL = [hearSawtooth, hearPallbearer, hearGallows, hearGuttermaw, hearGreasetrap, hearTombhaul,
-  hearSkidrift];
+  hearSkidrift, hearSkyreaver];
 
 /** Returns what to call every frame, for sounds that go on for as long as something does. */
 export function hearRoster(world, cues, spill) {

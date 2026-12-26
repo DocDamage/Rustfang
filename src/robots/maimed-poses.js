@@ -13,6 +13,7 @@ const MANNERS = {
   greasetrap: { bow: 0.75, twist: 0.45, high: 0.55, belly: 1, spin: 0 }, // leads with the stomach
   tombhaul: { bow: 0.85, twist: 1.25, high: 0.7, belly: 0, spin: 0 }, // shoulders first
   skidrift: { bow: 1.05, twist: 1.3, high: 1.35, belly: 0, spin: 1 }, // heels first, and once round for the look of it
+  skyreaver: { bow: 1.1, twist: 0.9, high: 1.45, belly: 0, spin: 1 }, // long legs, and would rather not touch anybody
 };
 
 // What the body does. Hands stay where the fighter's own guard has them, except for `swing`, which moves both back.
@@ -35,7 +36,8 @@ const blows = ({ bow, twist, high, belly, spin }) => ({
     wind: [{ hip: [0.08, -0.12, -0.15], hipRot: [-0.1, -0.35 * twist, 0.06], chest: [0.16, 0.2, 0], head: [0.05, 0.1],
       footL: [0.42, 0, 0, 0], footR: [-0.36, 0.8 * high, 0.35, 0.9], plant: 0, spin: [0, spin * -1.4, 0] }, 0],
     hit: [{ hip: [0.08, -0.05, 0.3], hipRot: [-0.42, 0.25 * twist, 0.08], chest: [-0.2, -0.15, 0], head: [0.3, 0],
-      footL: [0.42, 0, -0.1, 0], footR: [-0.16, 1.6 * high, 1.85, -0.9], plant: 0, spin: [0, 0, 0], jetR: 0.8 }, -0.35],
+      footL: [0.42, 0, -0.1, 0], footR: [-0.16, 1.6 * high, 1.85, -0.9], plant: 0, spin: [0, 0, 0], jetR: 0.8 },
+        -0.35],
     follow: [{ hip: [0.04, -0.3, 0.32], hipRot: [0.05, 0.2 * twist, 0.02], chest: [0.2, 0, 0], head: [0.1, 0],
       footL: [0.42, 0, -0.15, 0], footR: [-0.34, 0.15, 0.95, 0.1], plant: 0 }, -0.1],
   },

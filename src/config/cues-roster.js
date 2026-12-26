@@ -43,6 +43,16 @@ export const ROSTER_CUES = {
   smokePop: [['smokePop'], 0.7, { near: 16, gap: 0.2 }],
   tailGun: [['tailGun'], 0.7, { near: 18, gap: 0.05 }],
   gyroDown: [['gyroDown'], 0.7, { near: 18, gap: 0.4, vary: 0.02 }],
+  // Skyreaver
+  turbine: [['turbine'], 0.55, { near: 15, gap: 0.3 }],
+  plasma: [['plasma1', 'plasma2'], 0.6, { near: 16, gap: 0.03, vary: 0.1 }],
+  plasmaCharge: [['plasmaCharge'], 0.6, { near: 17, gap: 0.1 }],
+  lockTone: [['lockTone'], 0.5, { near: 26, gap: 0.2, vary: 0 }],
+  wingCut: [['wingCut'], 0.6, { near: 14, vary: 0.1 }],
+  skyDive: [['skyDive'], 0.7, BIG],
+  skyMissile: [['skyMissile'], 0.5, { near: 15, gap: 0.03, vary: 0.14 }],
+  skyBeam: [['skyBeam'], 0.8, { near: 24, gap: 0.2, vary: 0.02 }],
+  thud: [['skyThud'], 0.9, BIG],
   // The public
   scream: [['scream1', 'scream2', 'scream3'], 0.6, { near: 14, gap: 0.12, vary: 0.2 }],
   yelp: [['yelp1', 'yelp2'], 0.5, { near: 11, gap: 0.08, vary: 0.25 }],

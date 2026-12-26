@@ -12,6 +12,8 @@ export const HABITS = {
   greasetrap: style(['HHH', 'LHJH'], { car: [6, 34], robot: [0, 9], carUlt: [8, 34], robotUlt: [6, 40] }),
   tombhaul: style(['HHH', 'LLHH'], { car: [6, 32], robot: [0, 9], carUlt: [5, 34], robotUlt: [0, 18] }),
   skidrift: style(['HH', 'LLDL', 'L.LLL'], { car: [6, 44], robot: [0, 13], carUlt: [6, 34], robotUlt: [2, 22] }),
+  skyreaver: style(['HL', 'HH', 'DHJLH', 'JLHH', 'DHJLH'], { car: [5, 50], robot: [3, 26], carUlt: [0, 60],
+    robotUlt: [3, 38] }),
 };
 
 /**
@@ -35,6 +37,8 @@ export const NATURES = {
   tombhaul: { stay: [9, 14], rest: [8, 13], spare: 'wreck', weak: 10, busy: 12, last: 22, calm: 0.35, shove: 20 },
   // Whoever is on their own. Gone again before anybody else arrives.
   skidrift: { stay: [4.5, 7], rest: [8, 13], spare: 'ride', weak: 16, busy: -8, last: 6, calm: 0.75, shove: 17 },
+  // Comes down, does something unforgivable, and goes back up to talk about it.
+  skyreaver: { stay: [5, 8], rest: [10, 15], spare: 'roof', weak: 24, busy: 14, last: 6, calm: 0.7, shove: 17 },
   // Never mind the people, look at that building.
   greasetrap: { stay: [8, 12], rest: [11, 17], spare: 'wreck', weak: 6, busy: 0, last: 18, calm: 0.45, shove: 17 },
 };

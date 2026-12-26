@@ -3,6 +3,8 @@ import { box, lathe, orbit, plate, ring, rod, row, twin } from '../../parts/piec
 import { HUES } from './palette.js';
 
 export const TROPHIES = {
+  skyreaver: [ring('skyreaver', [0.36, 0.045, 'z', 16], [0, 0.3, 0]),
+    ...twin(plate('steel', [[0, 0], [0.5, 0.5], [0.16, 0.05]], [0.1, 0.01, 'z'], [0, 0.2, 0]))],
   // An exhaust stack that still has some fire in it.
   hellblock: [rod('flame', [0.17, 0.2, 0.9, 'y', 12], [0, 0.4, 0]), ring('steel', [0.19, 0.05, 'y', 14], [0, 0.84, 0]),
     ring('steel', [0.21, 0.05, 'y', 14], [0, 0.1, 0]), rod('lit', [0.05, 0.14, 0.4, 'y', 8], [0, 1.0, 0],

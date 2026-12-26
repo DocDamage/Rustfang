@@ -85,6 +85,7 @@ export function createFighter(def, x, y, z, yaw) {
     tactic: { on: '', phase: '', time: 0, hits: [], met: false, target: null, way: 1, speed: 0, free: NEVER },
     ram: { target: null, at: NEVER },
     launched: { target: null, at: NEVER },
+    lock: { target: null, until: NEVER }, // whoever Skyreaver has pointed out to his missiles
     chase: createChase(), // whoever was just thrown, and whoever is being followed
     grab: createGrab(), // what is in its hands
     meat: createStore(), // who is on board

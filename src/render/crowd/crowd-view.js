@@ -10,7 +10,7 @@ import { BATTER, SEATS } from './passengers.js';
 const SEEN = 130; // metres from the camera
 const FLAT = Math.PI / 2;
 const LAID = { roundtrip: 1 }; // flat on their backs, whichever way it is going
-const FLYING = { body: 1, sling: 1, snack: 1, tyre: 1, roundtrip: 1 }; // the rest arrive in a box
+const FLYING = { body: 1, sling: 1, snack: 1, tyre: 1, roundtrip: 1, skydiver: 1 }; // the rest arrive in a box
 const ROLL = 15; // how fast a tyre turns, and whoever is in it
 const batter = new Color(BATTER);
 

@@ -27,6 +27,9 @@ export const SEATS = {
   // Stuck to the clips either side by whatever they had in their pockets, and one on the seat, which is worse.
   skidrift: [seat(0.72, 1.15, -0.5, 0.2, 1.4), seat(-0.72, 1.15, -0.5, 0.2, -1.4), seat(0.72, 1.45, 0.1, DOWN, 0.4),
     seat(-0.72, 1.45, 0.1, DOWN, -0.4)],
+  // Along the wings, flat, holding on to the front edge. There is no smoking.
+  skyreaver: [seat(1.0, 1.35, -0.3, DOWN, 0.1), seat(-1.0, 1.35, -0.3, DOWN, -0.1), seat(1.6, 1.35, -0.5, DOWN, 0.2),
+    seat(-1.6, 1.35, -0.5, DOWN, -0.2)],
 };
 
 export const BATTER = 0xe0a048;

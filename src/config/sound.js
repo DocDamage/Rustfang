@@ -38,6 +38,7 @@ export const VOICES = {
   greasetrap: { engine: 'van', pitch: 0.84, weight: 0.78, horn: 'hornGreasetrap', gear: 'rollLoop' },
   tombhaul: { engine: 'muscle_car', pitch: 0.74, weight: 0.8, horn: 'hornTombhaul', gear: 'rollLoop' },
   skidrift: { engine: 'chopper', pitch: 1.3, weight: 1.3, horn: 'hornSkidrift', gear: 'grindLoop' },
+  skyreaver: { engine: 'chopper', pitch: 1.5, weight: 1.12, horn: 'hornSkyreaver', gear: 'jetLoop' },
 };
 
 export const GEARBOX = {

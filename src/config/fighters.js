@@ -18,7 +18,9 @@ export const FIGHTERS = {
   tombhaul: { name: 'TOMBHAUL', ride: 'Monster truck', armor: 390, mass: 1.4, topSpeed: kmh(102), flipTime: 0.4,
     recharge: 14, lift: 4, signature: 0x8a3ff0 },
   skidrift: { name: 'SKIDRIFT', ride: 'Reverse trike', armor: 246, mass: 0.78, topSpeed: kmh(166), flipTime: 0.2,
-    recharge: 12, lift: 2, signature: 0xde2230 },
+    recharge: 12, lift: 2, passAttack: true, signature: 0xde2230 },
+  skyreaver: { name: 'SKYREAVER', ride: 'Strike craft', armor: 276, mass: 0.95, topSpeed: kmh(150), flipTime: 0.3,
+    recharge: 15, lift: 2, hovers: true, passAttack: true, signature: 0x5cc8ff },
 };
 for (const [id, def] of Object.entries(FIGHTERS)) def.id = id;
 

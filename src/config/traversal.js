@@ -33,6 +33,7 @@ export const TRAVERSAL = {
   greasetrap: { gear: 'meatball', dash: 'slam', climb: 0.9, tears: true, flips: 1, label: 'Meatball' },
   tombhaul: { gear: 'meatball', dash: 'slam', climb: 0.92, tears: true, flips: 1, label: 'Loose Wheel' },
   skidrift: { gear: 'skates', dash: 'slash', climb: 1.42, flips: 2, label: 'Heelies' },
+  skyreaver: { gear: 'vtol', dash: 'gust', climb: 0.75, flips: 2, label: 'Holding Pattern' },
 };
 
 // speed in m/s, time in seconds, lift is upward speed at the start, float keeps it level.
@@ -56,4 +57,5 @@ export const GEAR = {
   skates: { speed: 37, accel: 34, turn: 3.4, wall: 30, wallAccel: 85, gravity: 26, hop: 15 },
   hover: { drain: 11, height: 2.7, spring: 26, damp: 8, speed: 31, accel: 46, sink: 2.2, kick: 7 },
   meatball: { gravity: 46, bounce: 0.84, least: 14, most: 34, speed: 38, accel: 30, push: 2.5, slam: 52 },
+  vtol: { drain: 26, kick: 5, sink: 0.8, settle: 60, speed: 21, accel: 60 },
 };

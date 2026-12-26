@@ -16,6 +16,8 @@ import { startHighway, tickHighway } from './highway.js';
 import { startSixFeet, tickSixFeet } from './sixfeet.js';
 import { startThousandOne, tickThousandOne } from './thousandone.js';
 import { startWhirl, tickWhirl } from './whirl.js';
+import { startFuneral, tickFuneral } from './sky/funeral.js';
+import { startFallingStar, tickFallingStar } from './sky/falling-star.js';
 import casket from './flyers/casket.js';
 import cortege from './flyers/cortege.js';
 import ghost from './flyers/ghost.js';
@@ -23,9 +25,13 @@ import cooker from './flyers/cooker.js';
 import dish from './flyers/dish.js';
 import saw from './flyers/saw.js';
 import skull from './flyers/skull.js';
+import skyBolt from './flyers/skyBolt.js';
+import skyMark from './flyers/skyMark.js';
+import skyMicro from './flyers/skyMicro.js';
 import trash from './flyers/trash.js';
 import trashBall from './flyers/trashBall.js';
 import body from '../crowd/meat/body.js';
+import skydiver from '../crowd/meat/skydiver.js';
 import sling from '../crowd/meat/sling.js';
 import snack from '../crowd/meat/snack.js';
 import tomb from '../crowd/meat/tomb.js';
@@ -49,7 +55,9 @@ export const SUPER_MOVES = {
   sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
   pinwizard: { form: CAR, start: startPinwizard, tick: tickPinwizard },
   thousandone: { form: BOT, start: startThousandOne, tick: tickThousandOne },
+  funeral: { form: CAR, start: startFuneral, tick: tickFuneral },
+  fallingstar: { form: BOT, start: startFallingStar, tick: tickFallingStar },
 };
 
 export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
-  tyre, roundtrip };
+  tyre, roundtrip, skyBolt, skyMark, skyMicro, skydiver };

@@ -1,6 +1,8 @@
-// How each car gets rid of its passengers. `shoot` is called with where to start, a unit direction and who it leads to.
+// How each car gets rid of its passengers. `shoot` is called with where to start, a unit direction and who it leads
+// to.
 import { shootCannon } from './cannon.js';
 import { shootHood } from './hood.js';
+import { shootSkydiver } from './skydiver.js';
 import { shootSling } from './sling.js';
 import { shootSnack } from './snack.js';
 import { shootTomb } from './tomb.js';
@@ -16,4 +18,5 @@ export const LAUNCHERS = {
   greasetrap: { shoot: shootSnack },
   tombhaul: { shoot: shootTyre },
   skidrift: { shoot: shootRoundTrip },
+  skyreaver: { shoot: shootSkydiver },
 };

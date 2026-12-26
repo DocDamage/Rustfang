@@ -40,9 +40,13 @@ export function createHabits(own) {
       swing += (goal - swing) * damp(0.5, dt);
     },
     /** Where a part sits on the vehicle right now. */
-    onCar(out, i, frame, home, car, still) {
+    onCar(out, i, frame, home, car, still, replaced) {
       const part = parts[i];
       out.multiplyMatrices(frame, home);
+      if (part.hovers && !still && !replaced) return out.multiply(turn.makeRotationY(spun * part.side));
+      if (part.flap) {
+        out.multiply(turn.makeRotationZ(part.side * (0.04 * Math.sin(time * 8) + 0.22 * Math.abs(car.steer))));
+      }
       if (!part.axle && !part.steers) return out;
       const roll = part.axle && !still ? car.rolled / (part.radius ?? 0.45) : 0;
       euler.set(roll, part.axle === 'front' || part.steers ? car.steer : 0, 0);

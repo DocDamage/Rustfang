@@ -57,6 +57,10 @@ export function updateCarMotion(m, f, forward, alpha, dt, now, lean) {
   const stunt = u >= 0 && u < 1 ? STUNTS[name] : null;
   const spun = stunt ? (u * 0.4 + smooth(u) * 0.6) * Math.PI * 2 * way : 0;
   m.frame.makeTranslation(0, PIVOT + (stunt ? Math.sin(u * Math.PI) * stunt[3] : 0), 0);
+  if (f.def.hovers) {
+    m.frame.multiply(move.makeTranslation(0, 0.19 + Math.sin(now * 5) * 0.075, 0));
+    m.frame.multiply(turn.makeRotationFromEuler(euler.set(clamp(-b.vy * 0.014, -0.35, 0.65), 0, m.steer * 0.64)));
+  }
   m.frame.multiply(turn.makeRotationFromEuler(euler.set(pitch, 0, roll)));
   if (stunt) {
     m.frame.multiply(turn.makeRotationFromEuler(euler.set(stunt[0] * spun, stunt[1] * spun, stunt[2] * spun)));

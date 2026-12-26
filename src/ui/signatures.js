@@ -88,4 +88,17 @@ export const SIGNATURES = {
       skidlanes: 'Four straight lines with a skid between them', skidchain: 'Past them, round, and past them again',
       finisher: 'Takes out their balance, then gives them a push' },
   },
+  skyreaver: {
+    combos: [
+      { name: 'Wing Scythe', steps: ['heavy', 'light'], note: 'The spear, then the whole wing' },
+      { name: 'Thruster Punch', steps: ['heavy', 'heavy'], note: 'Miss, or hit a shield, and he is wide open' },
+      { name: 'Target Lock', steps: ['dash', 'heavy'], note: 'No damage. The next missiles will find them' },
+      { name: 'Aerial Barrage', steps: ['AIR', 'light', 'heavy'], note: 'Six small missiles. Lock on first' },
+      { name: 'Gravity Drop', steps: ['AIR', 'light', 'heavy', 'heavy'], note: 'And down on whoever is left' },
+    ],
+    notes: { meat: 'Flown over somebody and let go. The parachute is decorative',
+      funeral: 'Three runs along three marked lines', fallingstar: 'Up, a mark, and down. Hit him on the way up',
+      protocol: 'Marks the road six times. Stand between the marks', judgement: 'One beam. Get behind him',
+      finisher: 'Takes them up in his wings, and does not bring them back' },
+  },
 };

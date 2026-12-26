@@ -123,7 +123,7 @@ export function createPlacer(own, mesh, rig, lostWheels) {
         if (part.host !== undefined) ride(i, t, car);
         else {
           if (t < 1) {
-            habits.onCar(carSide, i, part.axle ? car.frame : car.body, carHome[i], car, kit?.still);
+            habits.onCar(carSide, i, part.axle ? car.frame : car.body, carHome[i], car, kit?.still, gone[i]);
             if (part.axle && size[i] !== 1) carSide.elements[13] += part.radius * (size[i] - 1);
           }
           if (t > 0) {
