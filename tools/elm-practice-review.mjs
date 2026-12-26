@@ -16,7 +16,7 @@ async function go(){
   const params=new URLSearchParams(location.search);
   const shop=params.get('shop');
   const york=['toads','yorkside'].includes(shop);
-  game.rounds.arena=shop?(york?'York Street':'Wooster Street'):params.get('view')||'Yale New Haven Hospital';
+  game.rounds.arena=params.get('view')||(shop?(york?'York Street':'Wooster Street'):'Yale New Haven Hospital');
   await game.begin('practice');
   await ready;
 
@@ -24,14 +24,17 @@ async function go(){
   stage.resize();stage.page.samples=0;
   stage.renderer.setPixelRatio(1);stage.renderer.setSize(innerWidth,innerHeight,false);
   const b=match.player.body;
-  const r=match.world.place.venues.find(t=>t.id===shop);
+  const r=match.world.place.indoorRooms.find(t=>t.id===shop);
   if(shop&&!r)throw Error('Unknown venue '+shop);
   if(r){
-    const [x,,z]=r.point(r.door,0,-4.9),[X,,Z]=r.point(r.door,0,5);
-    match.toSpot({x,z,y:match.world.place.colliders.land.heightAt(x,z),yaw:Math.atan2(X-x,Z-z)});match.rig.snap(b);
+    // The Hazell trophy cases divide the court entrance. Start inside the foyer facing the right aisle.
+    const court=r.id==='hazell',u=court?6.862:r.door;
+    const [x,,z]=r.point(u,0,court?4.7:-4.9),[X,,Z]=r.point(u,0,12);
+    const y=court?r.y+.03:match.world.place.colliders.land.heightAt(x,z);
+    match.toSpot({x,z,y,yaw:Math.atan2(X-x,Z-z)});match.rig.snap(b);
   }
   game.input.command.throttle=1;
-  const v={pepe:6,spot:5.8,sally:3.25,zeneli:3.4,toads:12,yorkside:7}[shop];
+  const v=Number(params.get('depth'))||{hazell:16,pepe:6,spot:5.8,sally:3.25,zeneli:3.4,toads:12,yorkside:7}[shop]||5;
   for(let i=0;i<85;i++){
     match.tick();
     if(i%6===0)match.draw(1,6/60,6/60,false);

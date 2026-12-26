@@ -31,6 +31,7 @@ export function createPages(input, act, nav) {
   const mains = {
     fighting: () => [
       { label: 'Resume', press: act.resume, value: () => (rounds.stale ? 'New match' : '') },
+      { label: 'Photo mode', press: act.photo },
       { label: 'Restart the match', press: act.fight }, fighter, level, place, moves, ...settings,
       { label: 'Practice', note: 'Leaves the match for the dummies.', press: act.practise },
       garage('Leaves the match for Mister Till\'s back lot.'),
@@ -42,6 +43,7 @@ export function createPages(input, act, nav) {
     ],
     playing: () => [
       { label: 'Resume', press: act.resume },
+      { label: 'Photo mode', press: act.photo },
       { label: 'Start a match', note: 'Six machines, four lives each. Last one standing wins.', press: act.fight },
       fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
       { label: 'Build an arena', note: 'Place ramps, loops, half-pipes and more, then drive them.', press: act.build },
@@ -111,4 +113,3 @@ export function createPages(input, act, nav) {
       back] }),
   };
 }
-

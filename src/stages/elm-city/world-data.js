@@ -1,3 +1,4 @@
+import { mapYaleHalls } from './yale-halls.js';
 import { mapYaleYork } from './yale-york.js';
 import { mapMedical } from './medical.js';
 import { mapSatellites } from './yale-satellites.js';
@@ -72,25 +73,35 @@ export async function loadElmWorld(){
   const ortho=await loadElmFile('ortho-manifest.json');
   const [west,south,campus,medical]=await Promise.all([
     loadWest(),loadSouth(),loadSouth(true),loadElmFile('hospital-streets.json.gz')]);
-  cover.push(...campus.tiles);
-  ortho.tiles.push(...campus.manifest.photos);
-  architecture.push(...campus.architecture);
-  canopy.push(...campus.canopy);
-  cover.push(...south.tiles);
-  ortho.tiles.push(...south.manifest.photos);
-  architecture.push(...south.architecture);
-  canopy.push(...south.canopy);
-  cover.push(...west.tiles);
-  ortho.tiles.push(...west.manifest.photos);
-  architecture.push(...west.architecture);
-  canopy.push(...west.canopy);
+  const [east,heights,interstate]=await Promise.all([
+    loadSouth(false,'shore'),loadSouth(false,'heights'),loadElmFile('interstate.json.gz')]);
+  for(const part of [campus,south,west,east,heights]){
+    cover.push(...part.tiles);
+    ortho.tiles.push(...part.manifest.photos);
+    architecture.push(...part.architecture);
+    canopy.push(...part.canopy);
+  }
   setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,
-    architecture,ortho,west,south,campus,medical});
+    architecture,ortho,west,south,campus,medical,east,heights,interstate});
 }
-const atTile=(x,z)=>Math.max(data?.campus&&z>=500&&z<3500?-3:data?.west?-1:0,Math.min(8,Math.floor((x+3400)/800)))+','+
-  (z>2700&&x< -1000&&data?.south?Math.min(9,7+Math.floor((z-2700)/800)):
-    Math.max(0,Math.min(6,Math.floor((z+2700)/800))));
+function atTile(x,z){
+  const left=data?.campus&&z>=500&&z<3500?-3:data?.west?-1:0;
+  const u=x>3400&&data?.heights&&z<=2700?Math.min(10,9+Math.floor((x-3400)/800)):
+    Math.max(left,Math.min(8,Math.floor((x+3400)/800)));
+  const last=data?.east&&x>=-1000?11:data?.south&&x< -1000?9:6;
+  const v=z>2700?Math.min(last,7+Math.floor((z-2700)/800)):Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
+  return u+','+v;
+}
 function sourceHeight(x,z){
+  if(x>3400&&data.heights&&z<=2700){
+    const y=data.heights.base(x,z);
+    return x>=3402?y:y*(x-3400)*.5+sourceHeight(3400,z)*(3402-x)*.5;
+  }
+  if(z>2700&&(x> -1000||x===-1000&&z>5100)&&data.east){
+    let y=data.east.base(x,z);
+    if(x< -998&&z<=5100)y=y*(x+1000)*.5+data.south.base(-1000,z)*(-998-x)*.5;
+    return z>=2702?y:y*(z-2700)*.5+sourceHeight(x,2700)*(2702-z)*.5;
+  }
   if(x< -4200&&data.campus){
     const y=data.campus.base(x,z);
     if(x<=-4202)return y;
@@ -107,7 +118,7 @@ function sourceHeight(x,z){
   return terrainHeight(data.grids.get(atTile(x,z)),x,z);
 }
 function coverAt(x,z){
-  const c=data.covers.get(atTile(x,z)),col=Math.floor(x+3400-c.meta.x*800),
+  const c=data.covers.get(atTile(x,z)),col=Math.floor(x+3400-c.meta.x*800+(c.meta.x>=9?400:0)),
     row=Math.floor(z+2700-c.meta.z*800+(c.meta.z>=7?200:0));
   return col>=0&&row>=0&&col<c.meta.width&&row<c.meta.height?c.bytes[row*c.meta.width+col]:0;
 }
@@ -119,7 +130,7 @@ function bridgeHeight(x,z){
   return (v>32767?v-65536:v)/100;
 }
 function roofGround(x,z){
-  if(z>2700&&data.south||x< -4200&&data.campus)return sourceHeight(x,z);
+  if(z>2700&&data.south||x< -4200&&data.campus||x>3400&&data.heights)return sourceHeight(x,z);
   if(x< -3400&&data.west)return data.west.ground(x,z);
   const base=sourceHeight(x,z);
   const deck=bridgeAt(data.bridges,x,z);
@@ -139,7 +150,8 @@ export function elmWorld(entry){
   if(!data)throw new Error('New Haven source layers have not loaded');
   const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
   const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
-  const limits={minX:data.campus?-5800:data.west?-4200:-3400,maxX:3400,minZ:-2700,maxZ:data.south?5100:2700};
+  const limits={minX:data.campus?-5800:data.west?-4200:-3400,maxX:data.heights?5000:3400,
+    minZ:-2700,maxZ:data.east?6700:data.south?5100:2700};
   const p=createWorldPlan('Elm City Armageddon','elm-city','elm',limits,land);
   p.geo=data;
   for(const {tile} of data.tiles)for(const b of tile.buildings){
@@ -168,6 +180,9 @@ export function elmWorld(entry){
   }
   mapWooster(p);
   mapVenues(p);
+  if(data.medical)mapYaleHalls(p);
+  p.indoorRooms=[...p.venues,...(p.hospitalRooms??[]),...(p.unhRooms??[])];
+  p.colliders.indoorRooms=p.indoorRooms;
   addChurchCrowns(p);
   bridgeStructures(p);
   elmStreets(p);
@@ -180,9 +195,12 @@ export function elmWorld(entry){
   const inRoad=clearStreets(p);
   const lamps=new Set(['938,586','1006,602','910,630','970,682','982,718']);
   for(const [x,z,h] of data.canopy){
-    if(p.venues.some(r=>{
-      if(Math.abs(x-r.x)>35||Math.abs(z-r.z)>35)return false;
-      const [u,v]=r.local(x,z);return u>=r.L&&u<=r.R&&v>-2&&v<r.D;
+    if(p.indoorRooms.some(r=>{
+      const range=Math.max(35,r.D+3,Math.abs(r.L),Math.abs(r.R))*1.5;
+      if(Math.abs(x-r.x)>range||Math.abs(z-r.z)>range)return false;
+      const [u,v]=r.local(x,z);
+      if(r.occupies&&v>=0&&!r.occupies(u,v))return false;
+      return u>=r.L&&u<=r.R&&v>-2&&v<r.D;
     }))continue;
     if(x< -3300&&(Math.hypot(x+3416,z-3257)<24||Math.hypot(x+3680.3,z-1468.5)<18))continue;
     if(data.campus&&x>=-3898&&x<=-3852&&z>=1873&&z<=1974)continue;
@@ -190,6 +208,7 @@ export function elmWorld(entry){
     if(data.medical&&Math.hypot(x+1064.31,z+758.3)<9.2)continue;
     if(data.medical&&(x>=-1722&&x<=-1704&&z>467&&z<490||x>=-1802&&x<=-1752&&z>537&&z<565||
       x>=-1840&&x<=-1810&&z>468&&z<510))continue;
+    if(p.interstate?.clear(x,z,Math.min(7.6,h*.35)))continue;
     if(p.corridors?.inRoad(x,z)||p.fuel?.some(s=>s.clear(x,z)))continue;
     if(inRoad(x,z)||p.edgewood?.clear(x,z))continue;
     if(x>=910&&x<=1006&&lamps.has(x+','+z))continue;

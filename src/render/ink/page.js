@@ -126,8 +126,8 @@ export function createPage(renderer, fog) {
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
       if (panel) {
-        panel.edges.forEach((edge, i) => uEdges.value[i].copy(edge));
-        paste(1, x, y, w, h);
+        if (!panel.split) panel.edges.forEach((edge, i) => uEdges.value[i].copy(edge));
+        paste(panel.split ? 0 : 1, x, y, w, h);
       }
       uPanel.value = 0;
       renderer.setRenderTarget(null);

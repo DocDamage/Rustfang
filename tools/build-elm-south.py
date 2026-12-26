@@ -1,4 +1,4 @@
-"""Run with /usr/bin/python3 tools/build-elm-south.py CACHE [--unh] after fetch-elm-south.py. GDAL, NumPy, Pillow."""
+"""Run with /usr/bin/python3 tools/build-elm-south.py CACHE [--unh|--shore|--heights] after fetch-elm-south.py. GDAL, NumPy, Pillow."""
 import base64, gzip, hashlib, importlib.util, json, math, shutil, sys
 from pathlib import Path
 import numpy as np
@@ -10,14 +10,16 @@ osr.UseExceptions()
 source=Path(sys.argv[1])
 master=Path(__file__).resolve().parents[1]/'assets/stages/elm-city'
 unh='--unh' in sys.argv
-folder='unh' if unh else 'south'
+sys.dont_write_bytecode=True
+from elm_extensions import chosen
+area=chosen()
+folder=area.name
 dest=master/folder
 dest.mkdir(exist_ok=True)
-sys.dont_write_bytecode=True
 spec=importlib.util.spec_from_file_location('master',Path(__file__).with_name('build-elm-city.py'))
 geo=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geo)
-geo.BOUNDS=(285200,201700,286800,204700) if unh else (286800,200100,290000,202500)
+geo.BOUNDS=area.bounds
 x0,_,x1,top=geo.BOUNDS
 width,height=x1-x0,top-geo.BOUNDS[1]
 rows,cols=height//4,width//4
@@ -60,7 +62,10 @@ for f in layer('cover'):
 mask=burn(1,classes[1:])
 west=json.loads(gzip.decompress((master/'west/terrain.json.gz').read_bytes()))
 known=set(b[0] for b in west['buildings'])
-if unh:
+if folder=='heights':
+    coast=json.loads(gzip.decompress((master/'shore/buildings.json.gz').read_bytes()))
+    known.update(b[0] for b in coast['buildings'])
+if folder!='south':
     south=json.loads(gzip.decompress((master/'south/buildings.json.gz').read_bytes()))
     known.update(b[0] for b in south['buildings'])
 for meta in json.loads((master/'manifest.json').read_text())['tiles']:
@@ -115,13 +120,10 @@ terrain=dict(rows=rows,cols=cols,origin=origin,step=4,cmLE=encode(np.rint(ground
 ct=pack('buildings.json.gz',dict(buildings=buildings,architecture=arch,canopy=canopy))
 heights=pack('ground.json.gz',dict(terrain=terrain,cover=encode(mask)))
 photos=[]
-for i in range(width//800):
-    for j,h in enumerate([800,800,600,800] if unh else [800,800,800]):
-        name=('u' if unh else 's')+f'{i}-{j}.webp'
-        assert Image.open(source/name).size==(1600,2*h)
-        shutil.copyfile(source/name,dest/name)
-        photos.append(dict(x=i-(3 if unh else 1),z=j+(4 if unh else 7),width=800,height=h,
-                           file=folder+'/'+name,sha256=sha(name)))
+for name,_,(w,h),x,z in area.photos():
+    assert Image.open(source/name).size==(w*2,h*2)
+    shutil.copyfile(source/name,dest/name)
+    photos.append(dict(x=x,z=z,width=w,height=h,file=folder+'/'+name,sha256=sha(name)))
 
 srs=osr.SpatialReference()
 srs.ImportFromEPSG(4326)
@@ -136,7 +138,21 @@ def extract(name):
         keys=['name','ref','surface','highway','bridge','tunnel','layer','oneway','lanes','junction','destination',
               'amenity','brand','addr:housenumber','addr:street','waterway','natural','water']
         yield [f['id'],{k:tags[k] for k in keys if k in tags},g]
-if unh:
+if folder=='shore':
+    roads=[]
+    signals=[]
+    # One projected street layer across both tilesets. Leave interstate alignments to the deck network.
+    keys=['name','highway','oneway','lanes','layer','bridge','tunnel','ref','maxspeed','junction','surface']
+    for f in json.loads((source/'streets.json').read_text())['elements']:
+        tags=f['tags']
+        g=[project(p) for p in f.get('geometry',[f])]
+        if not any(870<=x<=5000 and -2700<=z<(6700 if x<=3400 else 2700) for x,z in g):continue
+        line=[f['id'],{k:tags[k] for k in keys if k in tags},g]
+        (signals if tags['highway']=='traffic_signals' else roads).append(line)
+    net=pack('streets.json.gz',dict(roads=roads,points=signals))
+elif folder=='heights':
+    net=None
+elif unh:
     ways=[]
     for r in json.loads((source/'unh.json').read_text())['elements']:
         tags=r['tags']

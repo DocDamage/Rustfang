@@ -1,3 +1,4 @@
+import { openHalls } from './yale-portals.js';
 // Façades from the assessor's 1450 Chapel and Orchard Street cards, with the newer
 // curtain walls and garden facing the George entrance based on YNHH's 2025–26 views.
 import { Vector2,ShapeUtils } from 'three';
@@ -129,6 +130,7 @@ function top(q,rings,y,style){
 export function raphaelFront(q,s,detail){
   const site=s.raphael;
   if(!site)return false;
+  q=openHalls(q,s.hospital);
   for(const {rings,y0,y1,style,floors} of site.parts){
     top(q,rings,y1,style);
     const ground=y0<15;

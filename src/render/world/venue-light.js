@@ -64,6 +64,23 @@ const shaderCode=`
     diffuseColor.rgb*=.85+.27*noise;
     if(finish>3.5)diffuseColor.rgb*=power*vec3(1.12,1.12,2.27);
   }
+  if(finish<-.5&&abs(y)<.031&&uv.y>9.54){
+    // Reflected Hazell LED banks. Intersect the reflected view ray with the truss
+    // plane so the highlight tracks the viewer through a turn. Grain breaks up the lobes.
+    vec2 off=spot.xz-cameraPosition.xz;
+    vec2 ray=vec2(dot(off,spaceUV.zw),dot(off,vec2(-spaceUV.w,spaceUV.z))*spaceH.w);
+    vec2 p=uv+ray*8.84/max(cameraPosition.y-spot.y,.55);
+    float end=1.-smoothstep(13.,17.,abs(p.x));
+    float bounds=end*(1.-smoothstep(15.3,19.,abs(p.y-28.36)));
+    vec2 delta=vec2(mod(abs(p.x)-.5,5.)-2.5,mod(p.y-28.36+2.555,5.11)-2.555);
+    float ripple=texture2D(inkNoise,uv*vec2(.41,5.)).r;
+    delta+=vec2(.14,.53)*(ripple-.5);
+    float d=dot(delta*vec2(1.45,.92),delta);
+    float shine=bounds*(.12*exp(-d*.75)+.46*exp(-d*7.3));
+    float gloss=smoothstep(1.,18.,length(ray));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.104,.236,.504),gloss*.156);
+    diffuseColor.rgb+=vec3(.81,.9,1.07)*shine*(.4+.91*ripple);
+  }
   if(finish>3.5){
     diffuseColor.rgb*=vec3(.76,.74,1.38);
     if(uv.y>19.3)diffuseColor.rgb*=1.48;
@@ -81,7 +98,7 @@ export function roomMaterial(r,contacts){
     m.onBeforeCompile=shader=>{
       const uniforms={venueMap:map,spaceUV:new Vector4(r.x,r.z,r.c,r.t),
         spaceH:new Vector4(r.L,r.R-r.L,r.D,r.signum),venueFloor:r.y,venueCeiling:r.H,
-        finish:({pepe:0,spot:0,yorkside:3,zeneli:1,sally:2,toads:4})[r.id]};
+        finish:({pepe:0,spot:0,yorkside:3,zeneli:1,sally:2,toads:4})[r.id]??r.finish??3};
       for(const [key,value] of Object.entries(uniforms))shader.uniforms[key]={value};
       const decl='uniform sampler2D venueMap; uniform vec4 spaceUV,spaceH;'+
         'uniform float venueFloor,venueCeiling,finish;';

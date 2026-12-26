@@ -99,3 +99,10 @@ node tools/balance.mjs 72    # whole matches between bots, and who wins
 ## Licence
 
 The code is under the [MIT licence](LICENSE).
+
+### Modern controllers and optional desktop input
+
+See [Controller setup](docs/CONTROLLERS.md) for calibration, remapping, steering
+wheel/HOTAS controls, radio and ability wheels, photo mode, local two-player
+battles and the optional native SDL/Steam Input bridge. Browser play needs no
+native installation; to use SDL instead, run `python desktop/launch.py`.

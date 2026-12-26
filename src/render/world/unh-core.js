@@ -1,3 +1,4 @@
+import { unhRoomFront } from "./unh-residences.js";
 import { recExterior } from "./unh-rec.js";
 // Maxcy Hall, the original 1909 building. UNH's overhead and conference photographs
 // constrain the six dormers, gables, chimneys, radial fanlights and recessed entry.
@@ -169,6 +170,7 @@ function library(q,f,detail,i){
 }
 
 export function unhCore(q,s,detail){
+  if(s.unhRooms)return unhRoomFront(q,s,detail);
   if(!s.unhCore)return recExterior(q,s,detail);
   const ring=s.polygons[0][0],{eave,roofs}=s.unhCore;
   const pts=ring.slice(0,-1).map(([x,z])=>new Vector2(x,z));

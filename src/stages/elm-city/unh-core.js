@@ -1,3 +1,4 @@
+import { mapUnhRooms } from "./unh-rooms.js";
 import { mapUnhRec } from "./unh-rec.js";
 // Maxcy and the triangular Peterson Library share one CT footprint. Identify the main
 // spine, projecting gables and service wings by their measured end walls in w5.
@@ -5,6 +6,7 @@ import { addBlock,addPrism } from '../../physics/colliders.js';
 import { makeRoof } from '../../physics/roof-profile.js';
 
 export function mapUnhCore(plan){
+  mapUnhRooms(plan);
   mapUnhRec(plan);
   const set=plan.colliders,s=plan.structures.find(b=>b.id===1208959);
   if(!s)return;

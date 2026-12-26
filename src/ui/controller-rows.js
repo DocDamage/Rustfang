@@ -45,7 +45,7 @@ export function controllerRows(input, changed) {
   return [
     { heading: 'DEVICE' },
     row('Active controller', () => pad.device?.id ?? 'Not connected', (by) => {
-      if (!pad.devices.length) return;
+      if (!pad.devices.length || pad.locked) return;
       const at = pad.devices.findIndex((d) => d.index === pad.index);
       pad.preferred = pad.devices[(at + by + pad.devices.length) % pad.devices.length].index;
       changed();
@@ -75,6 +75,15 @@ export function controllerRows(input, changed) {
         save();
       } },
     toggle('enabled', 'Custom physical mapping'),
+    row('Device profile', () => profile().deviceMode, (by) => {
+      if (!pad.connected) return;
+      const modes = ['gamepad', 'wheel', 'hotas'];
+      const c = profile();
+      c.deviceMode = modes[(modes.indexOf(c.deviceMode) + by + modes.length) % modes.length];
+      if (c.deviceMode !== 'gamepad') c.enabled = true;
+      pad.neutral = true;
+      save();
+    }, 'Wheel: steering axis only; HOTAS: map stick, look, throttle and buttons manually.'),
     { label: 'Center sticks', note: 'Release both sticks and press to compensate for resting drift.',
       press() {
         if (!pad.device) return;

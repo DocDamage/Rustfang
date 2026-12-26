@@ -5,6 +5,8 @@ import { CONTEXT_LABELS, rebindContext } from '../core/input/context-bindings.js
 import { layoutButton, padButtonFor } from '../core/input/map-pad.js';
 import { PAD_TYPES, padButtonName, padButtonTint } from '../core/input/pad-type.js';
 import { GORE_CHOICES, resetOptions, saveOptions } from '../core/input/options.js';
+import { MOTION_CONTEXTS } from '../core/input/motion-layout.js';
+import { mergePadBindings } from '../core/input/bindings.js';
 import { make } from './dom.js';
 
 const ICON_NAMES = { auto: 'Automatic', xbox: 'Xbox', playstation: 'PlayStation', nintendo: 'Nintendo',
@@ -69,6 +71,15 @@ export function settingsRows(options, changed) {
     slider('aimSensitivity', 'Aiming sensitivity', 0.2, 2),
     toggle('cameraRecenter', 'Automatic camera recenter', 'On', 'Off'),
     toggle('weaponWheel', 'Hold next weapon for wheel', 'On', 'Off'),
+    toggle('quickWheels', 'Radio and ability wheels', 'On', 'Off'),
+    toggle('adaptiveTriggers', 'DualSense trigger resistance', 'On', 'Off'),
+    toggle('controllerLED', 'Native controller lights', 'On', 'Off'),
+    toggle('gyroAim', 'Native gyro aiming', 'On', 'Off'),
+    slider('gyroSensitivity', 'Gyro sensitivity', 0.2, 2),
+    { label: 'Local players (next match)', value: () => String(options.localPlayers),
+      note: 'Two split-screen players require two connected controllers before starting a match.',
+      press() { options.localPlayers = options.localPlayers === 2 ? 1 : 2; save(); },
+      adjust() { options.localPlayers = options.localPlayers === 2 ? 1 : 2; save(); } },
     toggle('rumble', 'Rumble', 'On', 'Off'),
     slider('rumbleIntensity', 'Rumble intensity', 0, 1),
     toggle('triggerRumble', 'Trigger vibration', 'On', 'Off'),
@@ -119,6 +130,23 @@ export function layoutRows(input, capture, changed) {
         }, ACTION_LABELS[action]),
       });
     }
+  }
+  for (const name of MOTION_CONTEXTS) {
+    rows.push({ heading: name.toUpperCase() });
+    rows.push({ label: 'Separate ' + name + ' layout', value: () => options.motionLayouts[name] ? 'On' : 'Inherit',
+      press() {
+        options.motionLayouts[name] = options.motionLayouts[name] ? null : mergePadBindings(options.pad);
+        saveOptions(options); changed();
+      } });
+    for (const [group, , actions] of LAYOUT) for (const action of actions) rows.push({
+      label: group + ' · ' + ACTION_LABELS[action],
+      value: () => padButtonName(input.padType, (options.motionLayouts[name] ?? options.pad)[group][action]),
+      press: () => capture(button => {
+        const layout = options.motionLayouts[name] ??= mergePadBindings(options.pad);
+        rebindPad(layout, group, action, layoutButton(options, button));
+        saveOptions(options); changed();
+      }, name + ' ' + action),
+    });
   }
   for (const [group, layout] of Object.entries(options.contexts)) {
     rows.push({ heading: group.toUpperCase() });

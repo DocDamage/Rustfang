@@ -97,4 +97,3 @@ export function createBuildPanel(input, edit, act) {
     },
   };
 }
-

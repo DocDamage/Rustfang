@@ -27,7 +27,10 @@ function readTurn(look, input, form, dt) {
   input.look.mouseX = 0;
   input.look.mouseY = 0;
   look.stirred = Math.abs(input.look.x) + Math.abs(input.look.y) > 0.02 || Math.abs(mouseX) + Math.abs(mouseY) > 0.001;
-  return { x: stickX + mouseX, y: stickY + mouseY };
+  const gyro = options.gyroAim && aiming ? input.pad?.device?.gyro : null;
+  const gain = (options.gyroSensitivity ?? 1) * dt;
+  return { x: stickX + mouseX + (gyro?.[1] ?? 0) * gain,
+    y: stickY + mouseY + (gyro?.[0] ?? 0) * gain * invert };
 }
 
 const settle = (look, yaw, pitch, rate, dt) => {
@@ -146,7 +149,7 @@ function onWall(look, f, turn, dt) {
 
 /** Runs once per drawn frame, then writes the aim into the player's command. */
 export function updateLook(look, input, f, world, dt) {
-  if (input.wheel?.open) {
+  if (input.wheel?.open || input.quick?.open) {
     input.look.mouseX = input.look.mouseY = 0;
     return;
   }

@@ -1,4 +1,5 @@
 // Reads a selected gamepad: normalized logical positions, hot-plugging, and analogue calibration.
+import { readGamepads } from './native-pad.js';
 import { INPUT } from '../../config/input.js';
 import { clamp01 } from '../maths.js';
 import { axisValue, cleanCalibration, deviceCalibration, deviceKey, unit } from './calibration.js';
@@ -20,10 +21,10 @@ export function shapeStick(rawX, rawY, curve, out, inner = INPUT.innerDeadzone, 
   return out;
 }
 
-export function createPadReader(getPads = () => globalThis.navigator?.getGamepads?.() ?? []) {
+export function createPadReader(getPads = readGamepads) {
   const state = {
     index: -1, type: 'generic', connected: false, lost: false, changed: false, key: '',
-    buttons: 0, previous: 0, values: new Float32Array(32), devices: [], preferred: -1,
+    buttons: 0, previous: 0, values: new Float32Array(32), devices: [], preferred: -1, locked: false,
     left: { x: 0, y: 0 }, right: { x: 0, y: 0 }, rawActive: false, device: null,
     calibration: cleanCalibration(), mapped: false, blocked: 0, neutral: true,
   };
@@ -36,6 +37,7 @@ export function createPadReader(getPads = () => globalThis.navigator?.getGamepad
   }
 
   function choose(pads) {
+    if (state.locked) return pads.find(p => p.index === state.preferred) ?? null;
     return pads.find((p) => p.index === state.preferred)
       ?? pads.find((p) => p.index === state.index && deviceKey(p) === state.key)
       ?? pads[0] ?? null;
@@ -76,7 +78,7 @@ export function createPadReader(getPads = () => globalThis.navigator?.getGamepad
     const axes = c.enabled ? c.axes : [0, 1, 2, 3];
     const a = (i) => axisValue(pad.axes[axes[i]]);
     const sign = (v) => v ? -1 : 1;
-    shapeStick((a(0) - c.leftX) * sign(c.invertLeftX), (a(1) - c.leftY) * sign(c.invertLeftY),
+    shapeStick((a(0) - c.leftX) * sign(c.invertLeftX), c.deviceMode === 'wheel' ? 0 : (a(1) - c.leftY) * sign(c.invertLeftY),
       c.leftCurve, options.stickSwap ? state.right : state.left, c.leftInner, c.leftOuter, c.leftAnti);
     shapeStick((a(2) - c.rightX) * sign(c.invertRightX), (a(3) - c.rightY) * sign(c.invertRightY),
       c.rightCurve, options.stickSwap ? state.left : state.right, c.rightInner, c.rightOuter, c.rightAnti);

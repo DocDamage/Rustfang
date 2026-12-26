@@ -92,7 +92,7 @@ function segmentShape(s, ax, ay, az, bx, by, bz) {
   const t = segmentBox(flat, x, ay, z, dx, dy, dz, 0);
   if (t > 1 || !s.rise) return t;
   // Above a wedge's slope there is only air: wait for the line to pass below it.
-  const over = ay + dy * t - (s.minY + (z + dz * t + s.hz) * s.rise);
+  const over = ay + dy * t - ((s.deckY ?? s.minY) + (z + dz * t + s.hz) * s.rise);
   if (over <= 0) return t;
   const sink = dz * s.rise - dy;
   if (sink <= 0) return 2;

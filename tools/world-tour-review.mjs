@@ -1,3 +1,6 @@
+import { unhCameras } from './unh-cameras.mjs';
+import { eastCameras } from './east-cameras.mjs';
+import { yaleCameras } from './yale-cameras.mjs';
 // Fixed camera positions for comparing the native streamed meshes and ink pass across revisions.
 import { DefaultLoadingManager } from 'three';
 import { createStage } from '../src/render/stage.js';
@@ -10,6 +13,8 @@ import { gildedWorld } from '../src/stages/world/gilded-world.js';
 
 // [eye across, eye height, eye depth, target across, height, depth, vertical field of view].
 const inside={
+  ...unhCameras,
+  ...yaleCameras,
   'toads-hall':['toads',.65,2.18,11.36,0,2.3,23,54],
   'yorkside-room':['yorkside',2.67,1.63,1.45,-.87,1.53,9.88,66],
   'sally-room':['sally',1.96,1.47,.74,1.95,1.36,6.6,65],
@@ -18,6 +23,14 @@ const inside={
   'spot-room':['spot',.23,1.57,.78,0,1.41,10.6,63],
 };
 const views={
+  "q-bridge":[elmWorld,848,23,1074,1035,104,886,52],
+  "q-north":[elmWorld,880,30,1131,743,26.6,983,59],
+  "mixmaster":[elmWorld,30,8,930,260,232,1150,62],
+  "long-wharf-95":[elmWorld,-796,5,2168,-568,108,2386,58],
+  "campbell-exit":[elmWorld,-3786,26,3190,-3963,31,3287,49],
+  "i95-grasso":[elmWorld,-1960,13,2788,-2179,74,2928,55],
+  "port-ramp":[elmWorld,1256,12,1872,1424,102,1699,53],
+  ...eastCameras(elmWorld),
   'ynhh-main':[elmWorld,-1713,19,478,-1692.8,15,503,45],
   'ynhh-er':[elmWorld,-1769,18,543,-1779,15,569,50],
   'ynhh-kids':[elmWorld,-1833,20,485,-1858,15.6,495,56],
@@ -107,7 +120,7 @@ async function inspect(){
   if(factory===elmWorld)await loadElmWorld();
   const plan=factory(),view=createWorldView(),stage=createStage(document.querySelector('canvas'));
   if(room){
-    const [id,a,b,c,i,j,k,angle]=room,r=plan.venues.find(r=>r.id===id);
+    const [id,a,b,c,i,j,k,angle]=room,r=plan.indoorRooms.find(r=>r.id===id);
     viewpoint.push(...r.point(i,j,k),...r.point(a,b,c),angle);
   }
   const [x,y,z,u,v,w,fov]=viewpoint;

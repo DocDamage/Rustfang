@@ -17,6 +17,7 @@ export function southSpans(plan,network){
   const {colliders}=plan,{land}=colliders;
   const spans=[];
   for(const [id,width,lanes,extra,h,k,rise,tail] of profiles){
+    if(plan.geo.interstate&&lanes===3)continue;
     const start=network.find(w=>w[0]===id),end=tail?network.find(w=>w[0]===tail):start;
     const [a,b]=start[2][0],[c,d]=end[2].at(-1);
     const l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l,yaw=Math.atan2(u,v);

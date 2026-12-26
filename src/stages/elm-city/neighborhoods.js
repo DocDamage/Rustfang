@@ -36,12 +36,24 @@ export const districts=[
     [-1739,755],[-1717,805]],[-1788,690]],
   ['Yale Health Center',[[-1063,-749],[-1000,-730],[-1028,-730],[-1135,-765],
     [-1164,-772],[-1188,-777]],[-1062,-791]],
+  ['Woodward Avenue',[[1726,2048],[1714,2090],[1737,2017],[1690,2179],
+    [1681,2214],[1753,1963]],[1698.47,2148.54]],
+  ['Townsend Avenue',[[1875,2102],[1870,2129],[1860,2186],[1852,2233],
+    [1884,2053],[1896,1929]],[1852.3,2232.8]],
+  ['Ferry Street Bridge',[[1790,655],[1771,619],[1755,584],[1866,810],
+    [1881,841],[1898,873]],[1831.4,739.3]],
+  ['I-95 North',[[-4066.08,3342.45],[-4039.27,3327.94],[-4012.47,3313.43],
+    [-3985.66,3298.92],[-4092.88,3356.97],[-4119.71,3371.44]],[-3958.85,3284.41]],
+  ['I-95 South',[[1906.05,2156.15],[1875.99,2150.01],[1845.93,2143.87],
+    [1815.91,2137.54],[1936.12,2162.29],[1966.18,2168.43]],[1785.95,2130.93]],
 ];
 export function neighborhoodStarts(p,entry){
   for(const [name,points,[tx,tz]] of districts){
     if(!p.geo.south&&name==='Ella T. Grasso Boulevard')break;
     if(!p.geo.campus&&name==='University of New Haven')break;
     if(!p.geo.medical&&name==='Yale New Haven Hospital')break;
+    if(!p.geo.east&&name==='Woodward Avenue')break;
+    if(!p.geo.interstate&&name==='I-95 North')break;
     if(name==='Edgewood Park'&&!p.geo.west)continue;
     const starts=points.map(([a,b],i)=>{
       const point=nearestOpen(p,a,b,2.5,30);

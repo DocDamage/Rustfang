@@ -23,7 +23,7 @@ export const unit = (value) => Number.isFinite(value) ? bound(value, 0, 1) : 0;
 
 export function cleanCalibration(saved) {
   const out = { ...CALIBRATION, buttons: indices(LIMIT), axes: indices(4), enabled: false,
-    triggerAxes: [-1, -1], triggerRest: [-1, -1] };
+    triggerAxes: [-1, -1], triggerRest: [-1, -1], deviceMode: 'gamepad' };
   for (const [key, value] of Object.entries(CALIBRATION)) {
     const got = saved?.[key];
     if (typeof value === 'boolean' && typeof got === 'boolean') out[key] = got;
@@ -43,6 +43,7 @@ export function cleanCalibration(saved) {
       out.triggerRest[i] = saved.triggerRest[i];
     }
   }
+  if (['wheel', 'hotas'].includes(saved?.deviceMode)) out.deviceMode = saved.deviceMode;
   out.enabled = saved?.enabled === true;
   out.layout = saved?.layout ? mergePadBindings(saved.layout) : null;
   return out;

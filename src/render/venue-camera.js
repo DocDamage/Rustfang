@@ -14,13 +14,15 @@ export function createVenueCamera(camera) {
   let blend = 0;
   let arm = 1;
 
-  function locate({ venues }, { x, y, z }, look, car) {
+  function locate({ venues, indoorRooms }, { x, y, z }, look, car) {
     const last = room;
     room = null;
     blend = 0;
-    if (venues) for (const r of venues) {
-      if (Math.abs(x - r.x) > 36 || Math.abs(z - r.z) > 36 || y >= r.y + r.H - .2 || y < r.y - 1.2) continue;
+    for (const r of indoorRooms ?? venues ?? []) {
+      const reach = Math.max(36, Math.hypot(r.D, Math.max(Math.abs(r.L), Math.abs(r.R))) + 2);
+      if (Math.abs(x - r.x) > reach || Math.abs(z - r.z) > reach || y >= r.y + r.H - .2 || y < r.y - 1.2) continue;
       const [u, v] = r.local(x, z);
+      if (r.occupies && v >= 0 && !r.occupies(u, v)) continue;
       if (u < r.L || u > r.R || v > r.D || v < -15) continue;
       // Crossing the entrance along the street should preserve the normal chase height.
       const yaw = look ? look.yaw + (look.back ? Math.PI : 0) : 0;

@@ -27,8 +27,16 @@ export async function loadElmBytes(file) {
 
 export async function loadElmFile(file){return JSON.parse(new TextDecoder().decode(await loadElmBytes(file)));}
 
+// Avoid materialising a JS array with one boxed element per pixel of the expanded land-cover atlas.
+export function decodeBytes(text){
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(text);
+  const data=atob(text),bytes=new Uint8Array(data.length);
+  for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+  return bytes;
+}
+
 export function decodeTerrain(terrain) {
-  const bytes = Uint8Array.from(atob(terrain.cmLE), c => c.charCodeAt(0));
+  const bytes = decodeBytes(terrain.cmLE);
   if (bytes.length !== terrain.rows * terrain.cols * 2) throw new Error('Corrupt Elm City terrain tile');
   const view = new DataView(bytes.buffer);
   const samples = new Float32Array(terrain.rows * terrain.cols);

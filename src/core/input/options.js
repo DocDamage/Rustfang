@@ -1,6 +1,7 @@
 // Player options, saved in the browser. Missing or damaged data falls back to defaults.
 import { recall, remember } from '../storage.js';
 import { cleanCalibration } from './calibration.js';
+import { loadMotionLayouts } from './motion-layout.js';
 import { mergeContexts } from './context-bindings.js';
 import { mergePadBindings } from './bindings.js';
 
@@ -19,6 +20,12 @@ const DEFAULTS = {
   invertX: false,
   menuNintendo: false,
   weaponWheel: true,
+  quickWheels: true,
+  gyroAim: false,
+  adaptiveTriggers: false,
+  controllerLED: true,
+  gyroSensitivity: 1,
+  localPlayers: 1,
   lockOn: true,
   aimStrength: 1,
   aimSensitivity: 1,
@@ -53,6 +60,8 @@ export function loadOptions() {
   options.pad = mergePadBindings(saved.pad);
   options.globalPad = options.pad;
   options.contexts = mergeContexts(saved.contexts);
+  options.motionLayouts = loadMotionLayouts(saved.motionLayouts);
+  options.localPlayers = options.localPlayers === 2 ? 2 : 1;
   return options;
 }
 
@@ -67,6 +76,6 @@ export function saveOptions(options) {
 export function resetOptions(options) {
   const pad = mergePadBindings(null);
   Object.assign(options, DEFAULTS, { pad, globalPad: pad, activeCalibration: null,
-    contexts: mergeContexts(null), calibrations: {} });
+    contexts: mergeContexts(null), motionLayouts: loadMotionLayouts(null), calibrations: {} });
   saveOptions(options);
 }

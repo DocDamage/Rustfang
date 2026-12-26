@@ -1,7 +1,9 @@
+import { eastDeck } from './east-spans.js';
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 import { drawBeam } from '../arena/boxes.js';
 
 export function spanMesh(s,detail){
+  if(s.east)return eastDeck(s,detail);
   const q=createMeshBuilder(),{at,l,extra,width,lanes,yaw}=s;
   const half=width*.5,black=0x3d4148,grey=0xa5a29c,steel=0x52585d;
   const sheet=(a,b,u,h,v,k,color)=>q.quad([at(a,u,h),at(a,v,k),at(b,v,k),at(b,u,h)],color);

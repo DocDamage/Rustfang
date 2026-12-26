@@ -53,13 +53,14 @@ function roadMask(x,z,w,l,ways,junctions,site){
   const tar='#ff0000',white='#ffff00',yellow='#ff00ff';
   if(site)campusWalks(c,site);
   // Draw in passes across all roads so every connecting side road opens through the gutter.
-  for(const {g,width,link,fast} of ways){
+  const surface=ways.filter(r=>!r.overpass);
+  for(const {g,width,link,fast} of surface){
     if(!fast&&!link)stroke(c,g,0,'#910000',width+.99);
   }
-  for(const {g,width} of ways)stroke(c,g,0,'#d30000',width+.39);
-  for(const {g,width} of ways)stroke(c,g,0,tar,width);
+  for(const {g,width} of surface)stroke(c,g,0,'#d30000',width+.39);
+  for(const {g,width} of surface)stroke(c,g,0,tar,width);
   c.lineCap='butt';
-  for(const {g,major,link,lanes,one,fast,width} of ways){
+  for(const {g,major,link,lanes,one,fast,width} of surface){
     if(!major&&!link)continue;
     if(!one&&lanes>1)for(const side of [-1,1])stroke(c,g,side*.225,yellow,.213);
     for(let j=1;j<lanes;j++){

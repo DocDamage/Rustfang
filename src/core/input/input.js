@@ -5,11 +5,14 @@ import { mapKeys } from './map-keys.js';
 import { createMenuInput, mapMenu } from './map-menu.js';
 import { mapPad } from './map-pad.js';
 import { cancelWeaponWheel, createWeaponWheel, updateWeaponWheel } from './weapon-wheel.js';
+import { motionContext, motionOptions } from './motion-layout.js';
+import { quickWheel, resetQuick, updateQuick } from './quick-wheel.js';
 import { createPadReader } from './pad.js';
 
-export function createInput(canvas, options) {
-  const pad = createPadReader();
-  const keys = createKeyboardMouse(canvas);
+export function createInput(canvas, options, { getPads, keyboard = true } = {}) {
+  const pad = createPadReader(getPads);
+  const keys = keyboard ? createKeyboardMouse(canvas) : { down: new Set(), pressed: new Set(), fresh: new Set(),
+    active: false, mouseX: 0, mouseY: 0, wheel: 0, endFrame() {} };
   const chord = { ultimate: false };
   let lastForm = '';
   let padRecent = 0;
@@ -19,7 +22,7 @@ export function createInput(canvas, options) {
   const input = {
     pad, keys, options, command: createCommand(), device: 'pad', padType: 'xbox',
     look: { x: 0, y: 0, mouseX: 0, mouseY: 0 }, latched: 0, lastHeld: 0, anyPress: false,
-    menu: createMenuInput(), wheel: createWeaponWheel(),
+    menu: createMenuInput(), wheel: createWeaponWheel(), quick: quickWheel(), stationCount: 0, context: '',
     eager: false, // while set, the keyboard's light and heavy key is heavy at once, for moments that ask for timing
   };
 
@@ -43,7 +46,9 @@ export function createInput(canvas, options) {
   }
 
   /** Reads devices once per rendered frame. Presses are latched until a tick uses them. */
-  input.poll = (form, dt, phase = 'playing') => {
+  input.poll = (fighter, dt, phase = 'playing') => {
+    const form = typeof fighter === 'string' ? fighter : fighter.form;
+    const context = motionContext(fighter);
     const focused = globalThis.document?.visibilityState !== 'hidden'
       && (typeof globalThis.document?.hasFocus !== 'function' || document.hasFocus());
     pad.poll(options, focused);
@@ -55,20 +60,29 @@ export function createInput(canvas, options) {
       pad.suppress();
       input.flush();
     }
+    if (context !== input.context && (options.motionLayouts?.[context] || options.motionLayouts?.[input.context])) {
+      input.flush();
+    }
+    input.context = context;
     lastForm = form;
     clearCommand(frame);
     if (pad.connected && pad.mapped && focused) {
-      mapPad(pad, options, form, chord, frame);
+      mapPad(pad, motionOptions(options, context), form, chord, frame);
       frame.moveX = pad.left.x;
       frame.moveY = pad.left.y;
     }
     updateWeaponWheel(input.wheel, frame, pad.right, dt,
       phase === 'playing' && options.weaponWheel !== false && pad.connected && focused && !pad.changed);
+    const quick = input.quick;
+    quick.held = Boolean(frame.held & (quick.kind === 'radio' ? ACT.horn : quick.kind === 'ability' ? ACT.taunt
+      : frame.pressed & ACT.horn ? ACT.horn : ACT.taunt));
+    updateQuick(quick, frame, pad.right, dt, phase === 'playing' && options.quickWheels !== false
+      && !input.wheel.open && pad.connected && focused && !pad.changed, input.stationCount);
     strike.eager = input.eager;
     if (focused) mapKeys(keys, form, strike, dt, frame);
     applyToggles();
-    input.look.x = (input.wheel.open ? 0 : pad.right.x) * (options.invertX ? -1 : 1);
-    input.look.y = input.wheel.open ? 0 : pad.right.y;
+    input.look.x = (input.wheel.open || quick.open ? 0 : pad.right.x) * (options.invertX ? -1 : 1);
+    input.look.y = input.wheel.open || quick.open ? 0 : pad.right.y;
     input.look.mouseX += focused ? keys.mouseX : 0;
     input.look.mouseY += focused ? keys.mouseY : 0;
     input.anyPress = (pad.buttons & ~pad.previous) !== 0 || keys.pressed.size > 0;
@@ -109,6 +123,7 @@ export function createInput(canvas, options) {
     input.look.mouseX = input.look.mouseY = 0;
     pad.suppress();
     cancelWeaponWheel(input.wheel);
+    resetQuick(input.quick);
     clearCommand(input.command);
   };
   return input;

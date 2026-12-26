@@ -1,3 +1,4 @@
+import { openHalls } from './yale-portals.js';
 // York Street campus. Bands of blue and lightly tinted glass run continuously across the
 // corners of South Pavilion. The later North Pavilion has a projecting multi-floor lantern.
 import { facade } from './facades.js';
@@ -146,6 +147,7 @@ function cedar(q,f,y,top,outer,detail){
 
 export function yaleYork(q,s,detail,triangles){
   if(!s.yaleYork)return false;
+  q=openHalls(q,s.hospital);
   const {wings,doors,deck,tunnel}=s.yaleYork;
   function roof(rings,h,color=0x787879){
     for(const v of triangles(rings,h))q.quad([...v,v[2]],color);
