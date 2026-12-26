@@ -1,6 +1,7 @@
 // Decks, steel through-trusses, guardrails and distinctive lift-bridge towers.
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 import { bridgePoint } from '../../stages/elm-city/bridge-structures.js';
+import { grandBridge } from './grand-bridge.js';
 import { Vector3 } from 'three';
 
 function beam(q,a,b,w,hex){
@@ -16,6 +17,7 @@ function beam(q,a,b,w,hex){
 }
 export function bridgeMesh(work){
   const q=createMeshBuilder(),{b,sections,towers}=work;
+  if(b.name==='Grand Avenue Bridge')return grandBridge(q,work,beam);
   const steel=0x62716e,dark=0x455052,deck=0x55555a,rail=0xb6ae90;
   const point=(a,k,up=0)=>bridgePoint(b,a.s,a[k],a.y+up);
   for(let i=1;i<sections.length;i++){

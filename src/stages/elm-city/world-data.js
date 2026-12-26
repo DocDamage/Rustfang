@@ -1,3 +1,6 @@
+import { addFairLibrary } from './fair-library.js';
+import { mapFairHaven,fairStarts } from './fair-haven.js';
+import { mapRiverPark } from './river-park.js';
 import { collegeStreet } from './college-street.js';
 // Loads authoritative New Haven layers once, then supplies fresh simulation plans without network fetches.
 import { mapGreen } from './green.js';
@@ -68,7 +71,10 @@ function roofGround(x,z){
   const base=sourceHeight(x,z);
   const deck=bridgeAt(data.bridges,x,z);
   if(deck)return Math.max(base,deck.height);
-  return coverAt(x,z)===10?Math.max(base,bridgeHeight(x,z)):base;
+  if(coverAt(x,z)!==10)return base;
+  // The coarse DSM picks up steelwork just outside the surveyed deck and can raise the river into spikes.
+  if(base<-.3&&data.bridges.some(b=>x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ))return base;
+  return Math.max(base,bridgeHeight(x,z));
 }
 function center(feature){
   if(feature.position)return feature.position;
@@ -76,7 +82,7 @@ function center(feature){
   if(!p.length)return null;
   return p.reduce(([x,z],q)=>[x+q[0]/p.length,z+q[1]/p.length],[0,0]);
 }
-export function elmWorld(){
+export function elmWorld(entry){
   if(!data)throw new Error('New Haven source layers have not loaded');
   const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
   const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
@@ -84,13 +90,16 @@ export function elmWorld(){
   p.geo=data;
   for(const {tile} of data.tiles)for(const b of tile.buildings){
     if(b[0]===BEINECKE_ID)addPublicHall(p,b);
-    else if(b[0]===UNITED_ID)addUnitedChurch(p,b);else if(!collegeStreet(p,b))addFootprint(p,b);
+    else if(b[0]===UNITED_ID)addUnitedChurch(p,b);
+    else if(!addFairLibrary(p,b)&&!collegeStreet(p,b))addFootprint(p,b);
   }
   annotateElm(p,data.architecture,data.osm);
   addChurchCrowns(p);
   bridgeStructures(p);
   elmStreets(p);
   mapGreen(p);
+  mapRiverPark(p);
+  mapFairHaven(p);
   for(const [x,z,h] of data.canopy){
     // One lidar canopy return is the WWI memorial itself.
     if(p.green&&Math.hypot(x-p.green.x,z-p.green.z)<5.5)continue;
@@ -113,5 +122,6 @@ export function elmWorld(){
     addSite(p,d.x+Math.sin(a)*125,d.z+Math.cos(a)*125,i%3?'lamp':'bench');
   }
   setCombatSites(p,p.districts.map(d=>[d.x,d.z]));
+  fairStarts(p,entry);
   return p;
 }

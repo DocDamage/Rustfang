@@ -9,6 +9,11 @@ import { timberWorld } from '../src/stages/world/timber-world.js';
 import { gildedWorld } from '../src/stages/world/gilded-world.js';
 
 const views={
+  poplar:[elmWorld,1479.45,11.41,-33,1487.6,9.27,-24.8,56],
+  'poplar-north':[elmWorld,1383,15.4,-633,1368,14.3,-622,57],
+  'river-park':[elmWorld,2119.5,3.85,116,2103.2,3.39,150,52],
+  'grand-bridge':[elmWorld,2255,6.7,-30,2213,7.5,-51,54],
+  'fair-library':[elmWorld,1723,14.3,-19,1738,13,-38,45],
   green:[elmWorld,-1000,18,92,-854,64,167,52],
   trinity:[elmWorld,-1033,25.5,183,-1001,20,212,60],
   harkness:[elmWorld,-1228,54,-87,-1175,42,-29,45],

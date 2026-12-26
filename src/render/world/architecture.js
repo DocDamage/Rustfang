@@ -1,3 +1,6 @@
+import { grandWall } from './grand-shops.js';
+import { houseWall } from './poplar-houses.js';
+import { fairFronts } from './fair-fronts.js';
 import { campus,financialCenter } from './green-fronts.js';
 import { taftWall,phelpsGate } from './college-street.js';
 import { harkness } from './harkness.js';
@@ -60,6 +63,7 @@ export function buildingMesh(structures,detail=true){
       }
       continue;
     }
+    if(fairFronts(q,s,detail))continue;
     if(s.carillon){harkness(q,s);continue;}
     if(s.crown){crownMesh(q,s);continue;}
     if(s.church){
@@ -81,9 +85,10 @@ export function buildingMesh(structures,detail=true){
           if(s.gate&&(a===s.gate.A||a===s.gate.C))continue;
           if(s.gate){campus(q,a,b,s.base,hi,normal,detail);continue;}
           if(s.id===1215373){financialCenter(q,a,b,s.base,hi,normal,detail);continue;}
+          if(grandWall(q,a,b,s,hi,normal,detail))continue;
           if(isCenterFront(s,a,b)){centerChurchFront(q,a,b,s.base,hi,profile);continue;}
           if(s.id===1191443)trinityWall(q,a,b,s,hi,normal,detail);
-          else facade(q,a,b,s.base,hi,s,detail,normal);
+          else if(!s.poplar||!houseWall(q,a,b,s,hi,normal,detail,profile))facade(q,a,b,s.base,hi,s,detail,normal);
           if(profile){
             const points=[a,b],u=a[0]*profile.nx+a[1]*profile.nz,v=b[0]*profile.nx+b[1]*profile.nz;
             if((u-profile.mid)*(v-profile.mid)<0){
@@ -96,7 +101,7 @@ export function buildingMesh(structures,detail=true){
               if(Math.max(ya,yb)<=hi+.001)continue;
               const v=[[A[0],hi,A[1]],[B[0],hi,B[1]],[B[0],yb,B[1]],[A[0],ya,A[1]]];
               if(ya<=hi+.001)v.push(v.shift());
-              q.quad(v,s.id===1191443?0x936442:p[0]);
+              q.quad(v,s.id===1191443?0x936442:s.poplar?.wall??p[0]);
             }
           }
         }

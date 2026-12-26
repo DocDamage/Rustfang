@@ -174,3 +174,8 @@ Run `node tools/test-elm-landmarks.mjs` for near and far geometry, roof heights,
 footprint separation, monument placement and passage clearance. The coverage is limited
 to these landmarks. Most buildings in the 6.8 × 5.4 km export still use procedural
 elevations and solid volumes. No private floor plans were inferred from the overhead image.
+
+## Fair Haven
+
+See [Poplar Street and the riverfront](FAIR-HAVEN.md) for the alternate start, source photography,
+bridge dimensions, library entrance, promenade and driving tests.

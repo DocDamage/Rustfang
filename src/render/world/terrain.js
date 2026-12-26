@@ -1,3 +1,6 @@
+import { fairFinish } from './fair-surface.js';
+import { elmWater } from './elm-water.js';
+import { riverParkFinish } from './river-park.js';
 import { shadeGround } from './ground-shade.js';
 import { greenFinish } from './green.js';
 import { BufferGeometry, Color, DataTexture, Float32BufferAttribute, LinearFilter, RGBAFormat, SRGBColorSpace,
@@ -51,6 +54,9 @@ export function terrainTile(plan,area,step=4){
     paintSurface(material,area,plan);
   }
   if(info)greenFinish(material,area,plan.green);
+  if(info)fairFinish(material,area,plan.fairHaven);
+  if(info)riverParkFinish(material,area,plan.riverPark);
+  if(info)elmWater(material,geo,waterMask);
   shadeGround(material,plan,area);
   inked(material);
   const mesh=new Mesh(geo,material);mesh.receiveShadow=true;

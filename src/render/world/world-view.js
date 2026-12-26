@@ -1,3 +1,5 @@
+import { poplarSigns,serviceMesh } from './poplar-view.js';
+import { riverParkMesh } from './river-park.js';
 import { indoorLight } from './exhibition-light.js';
 import { memorialMesh } from './green.js';
 // Bounded streaming of terrain and architecture. Geometry is built only near the camera and freed on departure.
@@ -45,6 +47,9 @@ export function createWorldView(place,skins,world){
     const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
     const geo=extra?.(group,plan,detail);
     if(geo)g.add(new Mesh(geo,solid));
+    if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
+    if(group.signs)poplarSigns(g,group.signs,solid,detail);
+    if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
     if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
     if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
@@ -69,7 +74,10 @@ export function createWorldView(place,skins,world){
     for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
     for(const b of plan.bridgeWorks??[])groupAt(b.x,b.z).bridges.push(b);
     for(const m of plan.streetMarks??[])groupAt(m.x,m.z).marks.push(m);
+    for(const p of plan.fairHaven?.poles??[])(groupAt(p.x,p.z).poles??=[]).push(p);
+    for(const s of plan.fairHaven?.signs??[])(groupAt(s.x,s.z).signs??=[]).push(s);
     if(plan.geo){
+      if(plan.riverPark)groupAt(plan.riverPark.x,plan.riverPark.z).riverPark=plan.riverPark;
       if(plan.green)groupAt(plan.green.x,plan.green.z).memorial=plan.green;
       const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));
       for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,

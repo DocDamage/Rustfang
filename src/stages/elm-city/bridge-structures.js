@@ -1,5 +1,10 @@
 // Section geometry derived from the mapped bridge boundary and the already verified deck profile.
 import { addBlock } from '../../physics/colliders.js';
+import { GRAND_ROAD } from './bridges.js';
+export function deckGrade(b,s){
+  const f=(s+36)/(b.length+72)*(b.heights.length-1),j=Math.floor(f);
+  return b.heights[j]*(1-f+j)+b.heights[j+1]*(f-j);
+}
 export function bridgeFrame(b){
   const sections=[];
   for(let i=1;i<b.length-1;i+=3){
@@ -13,8 +18,7 @@ export function bridgeFrame(b){
     }
     if(offsets.length<2)continue;
     offsets.sort((a,c)=>a-c);
-    const f=(i+36)/(b.length+72)*(b.heights.length-1),j=Math.floor(f);
-    const y=b.heights[j]*(1-f+j)+b.heights[j+1]*(f-j);
+    const y=deckGrade(b,i);
     sections.push({s:i,y,left:offsets[0],right:offsets.at(-1)});
   }
   return sections;
@@ -35,6 +39,18 @@ export function bridgeStructures(plan){
         addBlock(plan.colliders,{x:(p[0]+q[0])/2,z:(p[2]+q[2])/2,hx:.18,hz:length/2,
           y0:Math.min(a.y,c.y)-.1,y1:Math.max(a.y,c.y)+1.05,yaw:Math.atan2(q[0]-p[0],q[2]-p[2])});
       }
+    }
+    if(b.name==='Grand Avenue Bridge'){
+      // Rails separate the carriageway from the two outboard walks, including the fixed spans.
+      const yaw=Math.atan2(b.dx,b.dz);
+      for(const side of [-1,1])for(let i=0;i<b.length;i+=3){
+        const end=Math.min(i+3,b.length),mid=(i+end)/2;
+        const [x,y,z]=bridgePoint(b,mid,side*(GRAND_ROAD/2+.09),deckGrade(b,mid));
+        addBlock(plan.colliders,{x,z,hx:.09,hz:(end-i)/2,y0:y-.2,y1:y+.88,yaw});
+      }
+      const [x,y,z]=bridgePoint(b,b.length/2,0,deckGrade(b,b.length/2));
+      addBlock(plan.colliders,{x,z,hx:5.4,hz:2.5,y0:y+5.4,y1:y+5.8,yaw});
+      addBlock(plan.colliders,{x,z,hx:2.35,hz:2.2,y0:y+5.8,y1:y+9.2,yaw});
     }
     for(const t of towers){
       const a=sections[Math.round(t*(sections.length-1))];
