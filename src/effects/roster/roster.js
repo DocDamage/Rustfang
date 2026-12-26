@@ -5,8 +5,10 @@ import guttermaw from './guttermaw.js';
 import pallbearer from './pallbearer.js';
 import sawtooth from './sawtooth.js';
 import tombhaul from './tombhaul.js';
+import machwraith from './machwraith.js';
 
-const ALL = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul];
+const ALL = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul,
+  machwraith];
 
 /** Returns what to call every frame. */
 export function createRosterEffects(world, kit, out, viewOf) {

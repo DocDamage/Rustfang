@@ -43,6 +43,8 @@ export const KEEPS = {
   guttermaw: ['cross', 'airCross', 'wallJab', 'grind', 'garbageDisposal', 'bulkPickup'],
   greasetrap: ['cross', 'straight', 'haymaker', 'airCross', 'wallJab'],
   tombhaul: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'earthquake_stomp', 'big_finish'],
+  machwraith: ['cross', 'rushEnder', 'straight', 'haymaker', 'guardBreak', 'lunge', 'sweep', 'airCross', 'wallJab',
+    'tearDown', 'spinKick', 'machwraith_kick', 'exhaust_sweep', 'sonic_dash'],
 };
 /** One arm is enough to carry something. */
 export const CARRYING = ['swing', 'swingBack', 'smash', 'hurl'];

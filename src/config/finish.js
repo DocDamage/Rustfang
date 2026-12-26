@@ -37,4 +37,7 @@ export const EXECUTIONS = {
   // Knocked flat, a boot on the chest, a few words, one stamp to get them started, and then all of him.
   tombhaul: { way: 'buried', blows: [0.34, 0.66, 1.1, 1.4, 1.86],
     place: [[2.6, 0], [1.6, 0], [1.6, -0.1], [1.6, -0.3]] },
+  // Up they go, a lap on each side of them, a long look down, and then the ground. `rise` is how high he is for each.
+  machwraith: { way: 'lawndart', blows: [0.3, 0.66, 1.0, 1.36, 1.72],
+    place: [[2.3, 0], [2.6, 3.4], [2.6, 3.7], [2.3, 4.4], [1.9, 0]], rise: [0, 2.4, 3.4, 8, 0] },
 };

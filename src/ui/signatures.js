@@ -62,6 +62,19 @@ export const SIGNATURES = {
       dinner: 'Bombards an area with flaming food', special: 'Leaps out of sight. Watch the shadow',
       finisher: 'Cooks them, and serves them' },
   },
+  machwraith: {
+    combos: [
+      { name: 'Jet Fist', steps: ['heavy', 'heavy'], note: 'Straight through the guard' },
+      { name: 'Machwraith Kick', steps: ['light', 'light', 'light'], note: 'Leaps off the back foot' },
+      { name: 'Exhaust Sweep', steps: ['light', 'heavy', 'light'], note: 'A full circle with both burners' },
+      { name: 'Sonic Dash', steps: ['dash', 'heavy'], note: 'One narrow straight line' },
+      { name: 'Skyhook', steps: ['heavy', 'light'], note: 'Scoops them off the ground. Mash Flip to escape' },
+    ],
+    notes: { meat: 'Through three targets with a shockwave on either side',
+      mach_madness: 'Three passes. Dodge each time he turns', twin_turbine: 'Five punches rising into an uppercut',
+      redline_run: 'Three marked runs and a final charge', redline_dive: 'Six guided darts, then a marked dive',
+      finisher: 'Launch, two laps, and straight down' },
+  },
   tombhaul: {
     combos: [
       { name: 'Coffin Crusher', steps: ['heavy', 'heavy'], note: 'Both fists, from over his head' },

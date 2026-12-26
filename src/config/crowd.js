@@ -39,6 +39,12 @@ export const MEAT = {
   // `bounces` is how many it goes over before it comes apart.
   tombhaul: { name: 'Roll Call', carry: 4, wait: 0.9, nose: 3, wide: 1.9, damage: 11, speed: 38, knock: [13, 13],
     stop: 0.07, life: 2.8, radius: 1.8, gravity: 32, turn: 1.1, bounces: 3, blast: 3.4, wall: 6 },
+  // Nothing stops them but a wall. `wake` is how near somebody has to be to feel them go by, and `shove` what that
+  // does.
+  machwraith: { name: 'Nonstop Flight', carry: 4, wait: 0.6, nose: 2.4, wide: 1.4, damage: 9, speed: 112,
+    knock: [16, 8],
+    stop: 0.06, life: 0.5, radius: 1.5, wake: 4.2, through: 3, blast: 2.6, wall: 8,
+    shove: { damage: 3, knock: [11, 7], stop: 0.03, free: true, shot: true, kind: 'blast' } },
 };
 export const MEAT_RANGE = 48; // how far away somebody can be aimed at
 export const MEAT_CONE = 0.6; // and how far off the nose, in radians
