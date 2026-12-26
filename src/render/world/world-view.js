@@ -1,3 +1,7 @@
+import { exitFrame } from './exit-signs.js';
+import { pearlHarborMesh } from './q-bridge.js';
+import { hospitalView } from './yale-halls.js';
+import { freewayMesh } from './freeway.js';
 import { satelliteSigns } from './yale-signs.js';
 import { yaleYorkSigns } from './yale-york.js';
 import { unhSportsMesh } from './unh-sports.js';
@@ -64,6 +68,9 @@ export function createWorldView(place,skins,world){
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
+    if(group.freeway)g.add(new Mesh(freewayMesh(group.freeway,detail),solid));
+    if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
+    for(const s of group.exits??[])g.add(exitFrame(s));
     for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
     if(group.junctions)g.add(southSigns(group.junctions,detail));
     if(group.guides)g.add(guides(group.guides));
@@ -82,7 +89,9 @@ export function createWorldView(place,skins,world){
     if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
     if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
     if(detail&&group.structures.length){
+      for(const s of group.structures)if(s.hospital)g.add(hospitalView(s.hospital));
       for(const s of group.structures)if(s.venue)g.add(venueView(s.venue));
+      for(const s of group.structures)for(const r of s.unhRooms??[])g.add(venueView(r));
       const care=satelliteSigns(group.structures);
       if(care)g.add(care);
       const panels=yaleYorkSigns(group.structures);
@@ -108,6 +117,8 @@ export function createWorldView(place,skins,world){
     for(const s of plan.structures){
       if(s.fuelRoof||s.unhSport)continue;
       if(s.venue)rooms.push(s.venue.light);
+      if(s.unhRooms)for(const r of s.unhRooms)rooms.push(r.light);
+      if(s.hospital)rooms.push(...s.hospital.lights);
       if(s.hall||s.church)rooms.push(indoorLight(s));
       const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
     }
@@ -119,6 +130,9 @@ export function createWorldView(place,skins,world){
     for(const s of plan.fairHaven?.signs??[])(groupAt(s.x,s.z).signs??=[]).push(s);
     for(const o of plan.edgewood?.parts??[])(groupAt(o.x,o.z).edgewood??=[]).push(o);
     for(const s of plan.fuel??[])(groupAt(s.x,s.z).fuel??=[]).push(s);
+    for(const s of plan.interstate?.signs??[])(groupAt(s.x,s.z).exits??=[]).push(s);
+    if(plan.pearlHarbor)groupAt(plan.pearlHarbor.x,plan.pearlHarbor.z).qBridge=plan.pearlHarbor;
+    for(const s of plan.interstate?.sections??[])(groupAt(s.x,s.z).freeway??=[]).push(s);
     for(const s of plan.corridors?.spans??[])(groupAt(s.x,s.z).spans??=[]).push(s);
     for(const j of plan.corridors?.junctions??[])if(j.poles.length)(groupAt(j.x,j.z).junctions??=[]).push(j);
     for(const s of plan.guides??[])(groupAt(s.x,s.z).guides??=[]).push(s);
@@ -132,7 +146,7 @@ export function createWorldView(place,skins,world){
       if(plan.green)groupAt(plan.green.x,plan.green.z).memorial=plan.green;
       const photos=new Map((plan.geo.ortho?.tiles??[]).map(t=>[t.x+','+t.z,t]));
       for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
-        x:-3400+meta.x*800,z:meta.z>=7?2700+(meta.z-7)*800:-2700+meta.z*800,w:meta.width,l:meta.height,
+        x:-3400+meta.x*800-(meta.x>=9?400:0),z:-2700+meta.z*800-(meta.z>=7?200:0),w:meta.width,l:meta.height,
         cover:{meta,bytes},
         photo:photos.get(meta.x+','+meta.z)});
       if(photos.size)indexPhotoRoofs(areas,plan.structures);

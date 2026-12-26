@@ -1,11 +1,14 @@
 // Keep OSM node identities in projected metres, including T junctions in the middle of a way.
 // Clipping is done on each texture tile. Truncating a polyline at the boundary can sever a street.
+import { eastWays,eastSpans,eastStreets } from './east-shore.js';
+import { mapInterstate } from './interstate.js';
 import { universityWays,universitySigns } from './university.js';
 import { addBlock } from '../../physics/colliders.js';
 import { openGround } from '../world/plan.js';
 import { southSpans } from './south-spans.js';
 
-const mainRoutes=['Ella T. Grasso Boulevard','Boston Post Road','Campbell Avenue','First Avenue','Columbus Avenue'];
+const mainRoutes=['Ella T. Grasso Boulevard','Boston Post Road','Campbell Avenue','First Avenue','Columbus Avenue',
+  'Woodward Avenue','Townsend Avenue'];
 const majors=['motorway','trunk','primary','secondary','tertiary'];
 const cell=(x,z)=>Math.floor(x/50)*512+Math.floor(z/50);
 function dimensions(t){
@@ -51,6 +54,18 @@ export function mapCorridors(plan){
     }
     network.push(...universityWays(plan));
   }
+  const extra=plan.geo.interstate,ids=new Set(network.map(w=>w[0])),approaches=new Set();
+  if(extra){
+    for(const w of extra.roads){
+      if(!ids.has(w[0]))network.push(w);
+      approaches.add(w[0]);
+    }
+    const existing=new Set(network.map(w=>w[0]));
+    for(const [id,t,p] of extra.ways){
+      if(!existing.has(id))network.push([id,t,p.map(([x,z])=>[x,z])]);
+    }
+  }
+  const east=eastWays(plan,network);
   const medical=new Set();
   if(plan.geo.medical){
     const ids=new Set(network.map(r=>r[0]));
@@ -60,25 +75,30 @@ export function mapCorridors(plan){
       if(!ids.has(id))network.push([id,{...t,medical:true},g]);
     }
   }
+  const decks=new Set(extra?.ways.map(w=>w[0]));
   const roads=[],nodes=new Map(),junctions=[],signals=new Set();
-  const spans=southSpans(plan,network);
-  for(const [,t,g] of [...points,...(plan.geo.medical??[])])if(t.highway==='traffic_signals')signals.add(String(g[0]));
+  const spans=[...southSpans(plan,network),...eastSpans(plan,network)];
+  const lights=[...points,...(plan.geo.medical??[]),...(plan.geo.east?.points??[]),...(extra?.points??[])];
+  for(const [,t,g] of lights)if(t.highway==='traffic_signals')signals.add(String(g[0]));
   const primary=new Set();
   for(const [,t,g] of network)if(mainRoutes.includes(t.name))for(const p of g)primary.add(String(p));
+  const explicit=id=>medical.has(id)||approaches.has(id)||east.has(id);
   const names=new Set(['Alling Street','Dana Street','Kimberly Avenue','Congress Avenue','Elm Street']);
   for(const [,t,g] of network)if(g.some(p=>primary.has(String(p)))&&t.name)names.add(t.name);
   for(const [id,t,g] of network){
     if(g.length<2)continue;
     const style=dimensions(t);
-    if(!medical.has(id)&&!style.main&&!names.has(t.name)&&!g.some(p=>primary.has(String(p)))&&!style.link&&!style.fast&&
+    if(!explicit(id)&&!style.main&&!names.has(t.name)&&!g.some(p=>primary.has(String(p)))&&!style.link&&!style.fast&&
       !g.some(([x,z])=>x< -2500||z>2025))continue;
     const xs=g.map(p=>p[0]),zs=g.map(p=>p[1]);
     const road={id,t,g,...style,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
+    road.overpass=decks.has(id);
     roads.push(road);
     if(!t.name||style.fast)continue;
     for(let i=0;i<g.length;i++){
       const [x,z]=g[i],key=String(g[i]);
-      if(x<=-5790||z>=5090||x>=-1000&&z>=2690||x< -4190&&(z<510||z>=3490))continue;
+      if(x<=-5790||x>=4990||z>=6690||z<=-2690||x< -4190&&(z<510||z>=3490))continue;
+      if(x< -1000&&z>=5090||x>=3390&&z>=2690)continue;
       if(!nodes.has(key))nodes.set(key,[]);
       nodes.get(key).push({road,i});
     }
@@ -88,7 +108,7 @@ export function mapCorridors(plan){
     const {road:r,i}=arms.find(e=>e.road.main)??arms.find(e=>e.road.major)??arms[0];
     const cross=arms.find(e=>e.road.t.name!==r.t.name)?.road;
     const signal=signals.has(key)||cross?.t.name==='Pruden Street';
-    if(!cross||!r.main&&!signal&&!medical.has(r.id)&&!names.has(r.t.name))continue;
+    if(!cross||!r.main&&!signal&&!explicit(r.id)&&!names.has(r.t.name))continue;
     const [x,z]=r.g[i],a=r.g[Math.max(0,i-1)],b=r.g[Math.min(i+1,r.g.length-1)];
     const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(dist<.01)continue;
@@ -107,7 +127,10 @@ export function mapCorridors(plan){
     }
     junctions.push({x,z,dx,dz,signal,poles,width:r.width,along,main:r.t.name,side:cross.t.name});
   }
-  plan.corridors={roads,junctions,inRoad,spans};
+  const onStreet=laneIndex(roads.filter(r=>!r.fast&&r.t.highway!=='motorway_link'));
+  plan.corridors={roads,junctions,inRoad,spans,onStreet};
+  eastStreets(plan);
+  mapInterstate(plan);
   if(plan.university)universitySigns(plan);
   interstateSigns(plan);
 }

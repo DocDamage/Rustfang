@@ -41,8 +41,8 @@ export function mapYaleYork(plan){
   const span=(a,b)=>Array.from({length:b-a+1},(_,i)=>at(a+i));
   function wing(style,points,hi,lo=deck){
     const ring=closed(points);
-    wings.push({style,ring,lo,hi});
-    addPrism(set,[ring],lo,hi,s.group);
+    const shape=addPrism(set,[ring],lo,hi,s.group);
+    wings.push({style,ring,lo,hi,shape});
   }
   wing('south',[...span(54,55),...span(584,589),at(597),at(601),[-1774,471],[-1755,473],
     [-1730,487],at(37),at(40)],41.4);

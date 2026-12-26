@@ -1,13 +1,16 @@
-"""Fetch the southern data for build-elm-south.py. Pass a cache directory then optionally --unh."""
+"""Fetch the southern data for build-elm-south.py. Pass a cache directory then optionally --unh, --shore or --heights."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import sys, time, json, io
 from PIL import Image
+sys.dont_write_bytecode=True
+from elm_extensions import chosen
+area=chosen()
 
 unh='--unh' in sys.argv
-bounds=(285200,201700,286800,204700) if unh else (286800,200100,290000,202500)
+bounds=area.bounds
 cache=Path(sys.argv[1])
 cache.mkdir(parents=True,exist_ok=True)
 root='https://cteco.uconn.edu/ctraster/rest/services/'
@@ -62,14 +65,9 @@ def polygons(n):
 
 tasks=[]
 width,height=bounds[2]-bounds[0],bounds[3]-bounds[1]
-for i in range(width//800):
-    y=bounds[3]
-    for j,h in enumerate([800,800,600,800] if unh else [800,800,800]):
-        x=bounds[0]+i*800
-        name=('u' if unh else 's')+f'{i}-{j}.webp'
-        tasks.append((name,'images/Ortho_2023',[x,y-h,x+800,y],(1600,2*h),
-                      dict(format='jpg',compressionQuality=88,f='image',bandIds='0,1,2')))
-        y-=h
+for name,box,(w,h),_,_ in area.photos():
+    tasks.append((name,'images/Ortho_2023',box,(2*w,2*h),
+                  dict(format='jpg',compressionQuality=88,f='image',bandIds='0,1,2')))
 for name,service,step in [('ground','Statewide2023_CTspNAD83_2011',4),('tops','MaxSurfaceHeight_2023',4),
                           ('roof','MaxSurfaceHeight_2023',2)]:
     tasks.append((name+'.tif','elevation/'+service,bounds,(width//step,height//step),
@@ -99,7 +97,17 @@ def overpass(filename,statements,minimum,timeout,hosts):
 
 main='overpass-api.de'
 mirror='overpass.private.coffee'
-if unh:
+if area.name=='heights':
+    # Includes towns on both sides of the core/east seam. The coast snapshot below covers the entire east.
+    sys.exit(0)
+if area.name=='shore':
+    box='41.247,-72.930,41.335,-72.853'
+    types=('primary|trunk|secondary|tertiary|residential|unclassified|primary_link|secondary_link|'
+           'tertiary_link|trunk_link|living_street')
+    tags=[f'way["highway"~"^({types})$"]','node["highway"="traffic_signals"]']
+    statements=''.join(f'{tag}({box});' for tag in tags)
+    overpass('streets.json',statements,500,65,[main,mirror,main])
+elif unh:
     box='41.277,-72.984,41.304,-72.9527'
     tags=['highway','building','amenity','leisure','landuse','natural','sport','barrier']
     overpass('unh.json',''.join(f'way[{t}]({box});' for t in tags),250,75,[main,mirror,main])

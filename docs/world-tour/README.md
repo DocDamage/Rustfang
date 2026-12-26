@@ -184,6 +184,54 @@ The left column shows the public room in the game renderer. On the right, Hellbl
 
 ![Yale Health](yale-health.webp)
 
+## Hospital and campus interiors
+
+The first two frames show Hellblock in Practice. Both hospitals have vehicle routes on the public ground floor.
+See [hospital plans, photographs and driving directions](../Yale-Halls.md).
+
+| York Street campus | Saint Raphael campus |
+| --- | --- |
+| **Practice at 20 York** ![Practice at 20 York](practice-york-hall.webp) | **Practice on Chapel Street** ![Practice on Chapel Street](practice-saint-raphael.webp) |
+| **Atrium and fountain** ![Atrium and fountain](yale-court.webp) | **Main reception** ![Main reception](yale-raphael.webp) |
+| **Children’s Hospital** ![Children’s Hospital](yale-childrens.webp) | **Verdi connection** ![Verdi connection](yale-verdi.webp) |
+
+| York Street and Park Street | Inside the campus |
+| --- | --- |
+| **Smilow Cancer Hospital** ![Smilow Cancer Hospital](yale-smilow.webp) | **Café and counter** ![Café and counter](yale-cafe.webp) |
+
+[UNH plans, photographs and driving directions](../UNH-INTERIORS.md). Use vehicle form through the lower entrances.
+The court supports both forms. The Practice capture starts in the foyer facing the aisle to the right of the trophy cases.
+
+| Hazell Athletics Center | University of New Haven |
+| --- | --- |
+| **Practice on the court** ![Practice on the court](practice-hazell.webp) | **From the bleachers** ![From the bleachers](hazell-court.webp) |
+| **Hoop and folded supports** ![Hoop and folded supports](hazell-hoop.webp) | **Winchester Hall lobby** ![Winchester Hall lobby](winchester-lobby.webp) |
+| **Westside Hall dining** ![Westside Hall dining](westside-dining.webp) | **Westside Hall lounge** ![Westside Hall lounge](westside-lounge.webp) |
+
+The [20 York entrance](yale-atrium.webp) also has a fixed view. To reproduce the Practice frames, serve the repository and open
+
+- `tools/elm-practice-review.html?view=Yale%20New%20Haven%20Hospital&shop=yale-atrium&depth=8`
+- `tools/elm-practice-review.html?view=Saint%20Raphael%20Campus&shop=yale-raphael&depth=8`
+- `tools/elm-practice-review.html?view=DellaCamera%20Stadium&shop=hazell&depth=17`
+
+## I-95 and the East Shore
+
+[Interstate map and test coverage](../ELM-CITY-INTERSTATE.md) · [Fair Haven Heights and East Shore](../ELM-EAST-SHORE.md)
+
+| West Haven to Long Wharf | New Haven |
+| --- | --- |
+| **I-95 North in Practice** ![I-95 North in Practice](practice-i95.webp) | **Exit 43 at Campbell Avenue** ![Exit 43 at Campbell Avenue](campbell-exit.webp) |
+| **Boulevard interchange** ![Boulevard interchange](i95-grasso.webp) | **Long Wharf** ![Long Wharf](long-wharf-95.webp) |
+| **I-91 and downtown junction** ![I-91 and downtown junction](mixmaster.webp) | **Port and the Exit 50 ramps** ![Port and the Exit 50 ramps](port-ramp.webp) |
+| **Northbound across the Q Bridge** ![Northbound across the Q Bridge](q-north.webp) | **Pearl Harbor Memorial Bridge** ![Pearl Harbor Memorial Bridge](q-bridge.webp) |
+
+| Fair Haven and Woodward | East Shore |
+| --- | --- |
+| **Ferry Street crossing** ![Ferry Street crossing](ferry-deck.webp) | **River view** ![River view](ferry-bridge.webp) |
+| **Woodward Avenue** ![Woodward Avenue](woodward.webp) | **Townsend Avenue** ![Townsend Avenue](townsend.webp) |
+| **At the roundabout** ![At the roundabout](woodward-drive.webp) | **Woodward and Tuttle** ![Woodward and Tuttle](woodward-circle.webp) |
+| **Townsend from the east** ![Townsend from the east](townsend-east.webp) | **Morris Cove** ![Morris Cove](morris-cove.webp) |
+
 ## Timberfall
 
 Canyon Crossing and Ironwood Mill.

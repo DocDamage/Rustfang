@@ -159,7 +159,7 @@ export function unhSportsMesh(site,detail){
   const q=createMeshBuilder();
   for(const [items,draw] of [[site.stands,stand],[site.boards,board],[site.goals,post],[site.lamps,light],
     [site.nets,net],[site.booths,booth],[site.shelters,dugout],[site.fences,fence],[site.halls,northHall]]){
-    for(const s of items)draw(q,s,detail);
+    for(const s of items)if(!s.unhRooms)draw(q,s,detail);
   }
   return q.build();
 }

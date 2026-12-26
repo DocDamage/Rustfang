@@ -15,6 +15,7 @@ function clip(poly,axis,edge,sign){
   return out;
 }
 export function indexPhotoRoofs(areas,structures){
+  const column=x=>x>=3400?9+Math.floor((x-3400)/800):Math.floor((x+3400)/800);
   const row=z=>z>=2700?7+Math.floor((z-2700)/800):Math.floor((z+2700)/800);
   const lookup=new Map(areas.map(a=>[a.key,a]));
   for(const a of areas)a.roofs=[];
@@ -25,7 +26,7 @@ export function indexPhotoRoofs(areas,structures){
     if(s.crown||s.carillon||s.taft||s.hall||s.church||s.id===1191443||s.id===1160186)continue;
     for(const [i,rings] of s.polygons.entries()){
       const outer=rings[0],xs=outer.map(p=>p[0]),zs=outer.map(p=>p[1]);
-      const x0=Math.floor((Math.min(...xs)+3400)/800),x1=Math.floor((Math.max(...xs)+3400)/800);
+      const x0=column(Math.min(...xs)),x1=column(Math.max(...xs));
       const z0=row(Math.min(...zs)),z1=row(Math.max(...zs));
       for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
         const a=lookup.get('t'+x+','+z);

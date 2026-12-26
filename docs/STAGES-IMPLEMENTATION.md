@@ -11,7 +11,7 @@ same simulation as the original stages. All coordinates are in metres.
 
 | Stage | Extent | Geography |
 | --- | ---: | --- |
-| Elm City Armageddon | 53.52 km² | New Haven and West Haven at 1:1 horizontal scale |
+| Elm City Armageddon | 79.76 km² | New Haven and West Haven at 1:1 horizontal scale |
 | Timberfall | 2,500 x 2,500 m | Original Pacific Northwest region, eight districts |
 | Gilded Apocalypse | 2,000 x 2,000 m | Original Dubai-inspired city, seven districts |
 
@@ -36,7 +36,11 @@ The 7,600 × 5,400 m core connects to 3,200 × 2,400 m of West Haven to the sout
 a 1,600 × 3,000 m university extension to the west. [Driving routes and building references](ELM-CITY-INTERIORS-AND-ROUTES.md)
 cover the Boulevard, the flea market, nine gas stations, Columbus and Boston Post,
 Campbell, First, UNH, the hospital campuses and six playable venue interiors.
-Building details and indoor layouts include photo-based estimates.
+[I-95 from 43 through 50](ELM-CITY-INTERSTATE.md) crosses the Q Bridge to the
+[East Shore and Fair Haven Heights](ELM-EAST-SHORE.md). Two extensions add 26.24 km²
+including water, bringing the orthophoto count to 134. [Yale hospital concourses](Yale-Halls.md)
+and [three UNH buildings](UNH-INTERIORS.md) have playable routes. Building details and
+indoor layouts include photo-based estimates.
 
 Timberfall connects Ironwood Mill, Rainshadow, Blackpine Woods, Stormwatch
 Ridge, Cascade Quarry, Canyon Crossing, Breakwater and Ferry Terminal,

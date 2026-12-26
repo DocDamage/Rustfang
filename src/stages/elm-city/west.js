@@ -1,8 +1,7 @@
 import { addCoogan } from './coogan.js';
 // Separate west strip keeps the original 63 geographic tiles and their checksums intact.
-import { loadElmFile,decodeTerrain,terrainHeight } from './load.js';
+import { decodeBytes as bytes,loadElmFile,decodeTerrain,terrainHeight } from './load.js';
 import { addFootprint } from '../world/plan.js';
-const bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
 export async function loadWest(){
   const manifest=await loadElmFile('west/manifest.json');
   const [ct,features]=await Promise.all([manifest.ct,manifest.osm].map(m=>loadElmFile(m.file)));

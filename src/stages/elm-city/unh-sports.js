@@ -122,7 +122,7 @@ export function mapUnhSports(plan){
   // Preserve the surveyed irregular gym / training centre footprints, including their stepped entries.
   for(const id of [1194467,1215509]){
     const s=footprint(id);
-    if(s){s.unhSport=true;halls.push(s);}
+    if(s){s.unhSport=!s.unhRooms;halls.push(s);}
   }
   function clear(x,z){
     if(x< -4475||x> -4068||z<1250||z>1503)return false;

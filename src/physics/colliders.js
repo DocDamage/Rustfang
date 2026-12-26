@@ -92,7 +92,7 @@ export function surfaceY(shape, x, z) {
   if(shape.roofProfile)return roofHeight(shape.roofProfile,x,z);
   if (!shape.rise) return shape.maxY;
   const along = Math.max(-shape.hz, Math.min(shape.hz, alongOf(shape, x, z)));
-  return shape.minY + (along + shape.hz) * shape.rise;
+  return (shape.deckY ?? shape.minY) + (along + shape.hz) * shape.rise;
 }
 
 /** Half the shape's size in a direction that matches one of its sides. */

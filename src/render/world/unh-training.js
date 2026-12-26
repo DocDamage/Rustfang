@@ -19,14 +19,31 @@ function glass(q,face,x,w,y,top,detail){
 }
 export function northHall(q,s,detail){
   const p=s.polygons[0][0].slice(0,-1),peterson=s.id===1215509,points=p.map(([x,z])=>new Vector2(x,z));
-  const h=s.roof,y=s.base;
+  const room=s.unhRooms?.[0],h=s.roof,y=room?.y??s.base;
   const top=i=>[p[i][0],h,p[i][1]];
   const clockwise=ShapeUtils.isClockWise(points);
   for(const [a,b,c] of ShapeUtils.triangulateShape(points,[]))q.quad([top(a),top(c),top(b),top(b)],roof);
   for(let j=0;j<p.length;j++){
     const f=elevation(q,p[j],p[(j+1)%p.length],clockwise?-1:1);
     const {l,box,rect}=f,w=l*.5;
-    rect(-w,w,y-1,h,0,peterson?ash:0x988477);
+    if(room&&j===room.edge){
+      // Keep the central pair open in both levels of detail.
+      const {throat:r,clear}=room;
+      rect(-w,w,room.facadeBottom,y-.008,0,steel);
+      rect(-w,w,y+clear,h,0,0x988477);
+      for(const k of [-1,1]){
+        const u=k*(w+r)/2;
+        rect(u-(w-r)/2,u+(w-r)/2,y-.012,y+clear,0,steel);
+        glass(q,f,u,w-r-.146,y+.105,y+4.14,detail);
+      }
+      box(0,w,h-.22,h+.19,.192,navy);
+      box(0,w-.11,y+4.81,y+5.914,1.44,navy);
+      lettering(q,{at:(u,h,d)=>f.at(-u,h,d)},0,y+5.319,1.501,15.02,.72,'HAZELL ATHLETICS CENTER',white);
+      for(const k of [-1,1])box(k*8.93,.183,y-.44,y+4.84,1.29,steel);
+      glass(q,f,0,l-.81,h-3.7,h-2.02,detail);
+      continue;
+    }
+    rect(-w,w,room?.facadeBottom??y-1,h,0,peterson?ash:0x988477);
     box(0,w,h-.22,h+.19,.192,peterson?steel:navy);
     box(0,w,y-.77,y+.39,.107,steel);
     if(detail&&l>4){

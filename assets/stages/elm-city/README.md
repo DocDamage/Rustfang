@@ -212,3 +212,14 @@ python3 tools/build-elm-hospital.py /tmp/rustfang-medical
 node tools/test-elm-corridors.mjs
 node tools/test-elm-medical.mjs
 ```
+
+## Interstate, East Shore and Fair Haven Heights
+
+[Interstate and approaches](interstate.json.gz) and [East Shore streets](shore/streets.json.gz)
+are separately downloadable geographic databases based on © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+and distributed under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+The road layer incorporates elevations derived from [CT ECO](https://cteco.uconn.edu/ctraster/rest/services/elevation/).
+See the [interstate sources and build](../../../docs/ELM-CITY-INTERSTATE.md) and
+[East Shore attribution and build](../../../docs/ELM-EAST-SHORE.md).
+The [shore manifest](shore/manifest.json) and [heights manifest](heights/manifest.json) record
+the terrain, buildings and 44 additional 2023 orthophoto tiles. Follow the existing Connecticut source credits above.

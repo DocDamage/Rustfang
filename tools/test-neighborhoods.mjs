@@ -23,14 +23,14 @@ globalThis.fetch=async url=>new Response(await readFile(url));
 try{await loadElmWorld();}finally{globalThis.fetch=original;}
 for(const name of names)assert(worldNames().includes(name));
 const plan=worldByName(names[0])(),{edgewood:park,geo,colliders}=plan,{land}=colliders;
-assert.deepEqual(colliders.bounds,{minX:-5800,maxX:3400,minZ:-2700,maxZ:5100});
+assert.deepEqual(colliders.bounds,{minX:-5800,maxX:5000,minZ:-2700,maxZ:6700});
 assert(park.area.every(([x,z])=>x>=-4200&&x<=3400&&z>=-2700&&z<=2700));
 const {manifest,buildings,features,architecture,canopy}=geo.west;
 assert.equal(buildings.length,manifest.buildings);
 assert.equal(features.length,manifest.ways);
 assert.equal(architecture.length,manifest.profiles);
 assert.equal(canopy.length,manifest.crowns);
-assert.equal(geo.ortho.tiles.length,90);
+assert.equal(geo.ortho.tiles.length,134);
 for(const entry of [manifest.ct,manifest.osm,...manifest.photos]){
   const bytes=await readFile(new URL('../assets/stages/elm-city/'+entry.file,import.meta.url));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256);

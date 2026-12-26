@@ -37,25 +37,27 @@ function build(r){
     if(b<.1&&h>.12)contacts.push({u,v,w:r0*2,d:r0*2,rot:0});
   }
   const sign=(u,v,h,w,d,text,ink,bg,face='back')=>signs.push({u,v,h,w,d,text,ink,bg,face});
-  const bronze=0x503831;
-  box((L+R)/2,D/2,R-L,D,-.28,0,tile);
-  box((L+R)/2,D/2,R-L,D,H,H+.074,lid);
-  box((L+R)/2,D+.035,R-L,.07,-.08,H,wall);
-  for(const [u,dir] of [[L,-1],[R,1]]){
-    box(u+dir*.033,D/2,.066,D,-.21,H,wall);
-    box(u-dir*.026,D/2,.056,D,0,.13,bronze);
-    const edge=door+dir*throat;
-    box((u+edge)/2,.05,Math.abs(u-edge),.077,-.17,H,wall);
-    box(edge+dir*.044,-.043,.089,.49,-.16,clear+.1,bronze);
-    box(edge+dir*.032,-.292,.036,.026,.004,clear,0xc7a25c);
-    if(r.id==='toads'&&dir<0)box(L+.69,(D+12.19)/2,1.38,D-12.19,0,H,wall);
+  if(!r.customShell){
+    const bronze=0x503831;
+    box((L+R)/2,D/2,R-L,D,-.28,0,tile);
+    box((L+R)/2,D/2,R-L,D,H,H+.074,lid);
+    box((L+R)/2,D+.035,R-L,.07,-.08,H,wall);
+    for(const [u,dir] of [[L,-1],[R,1]]){
+      box(u+dir*.033,D/2,.066,D,-.21,H,wall);
+      box(u-dir*.026,D/2,.056,D,0,.13,bronze);
+      const edge=door+dir*throat;
+      box((u+edge)/2,.05,Math.abs(u-edge),.077,-.17,H,wall);
+      box(edge+dir*.044,-.043,.089,.49,-.16,clear+.1,bronze);
+      box(edge+dir*.032,-.292,.036,.026,.004,clear,0xc7a25c);
+      if(r.id==='toads'&&dir<0)box(L+.69,(D+12.19)/2,1.38,D-12.19,0,H,wall);
+    }
+    box(door,.05,throat*2,.16,clear,H,wall);
+    box(door,-.04,throat*2+.15,.48,clear,clear+.082,bronze);
+    box(door,-.11,throat*2,.39,-.17,.012,0xb6a080);
+    // Narrow light baffles around the roof and the four walls.
+    for(const u of [L+.045,R-.045])box(u,D/2,.091,D,H-.089,H,bronze);
+    for(const v of [.14,D-.048])box((L+R)/2,v,R-L,.096,H-.09,H,bronze);
   }
-  box(door,.05,throat*2,.16,clear,H,wall);
-  box(door,-.04,throat*2+.15,.48,clear,clear+.082,bronze);
-  box(door,-.11,throat*2,.39,-.17,.012,0xb6a080);
-  // Narrow light baffles around the roof and the four walls.
-  for(const u of [L+.045,R-.045])box(u,D/2,.091,D,H-.089,H,bronze);
-  for(const v of [.14,D-.048])box((L+R)/2,v,R-L,.096,H-.09,H,bronze);
   r.furnish({...r,sign,quad,box,post,solid:()=>{}});
   return {geometry:q.build(),signs,contacts};
 }
