@@ -114,9 +114,9 @@ export function createStage(canvas, options = {}) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
-    draw(panel = null) {
+    draw(panel = null, eye = camera) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
-      page.draw(scene, camera, panel);
+      page.draw(scene, eye, panel);
     },
   };
   stage.resize();

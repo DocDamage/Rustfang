@@ -244,16 +244,25 @@ export function createMatch(stage, input, buildOf) {
         local.rig.update(second.motion, local.look, world, dt, performance.now() / 1000);
       }
     },
-    drawSplit() {
+    drawSplit(display) {
       if (!local) return false;
-      stage.camera.aspect = stage.aspect / 2;
+      const separate = display.active();
+      stage.camera.aspect = separate ? stage.aspect : stage.aspect / 2;
       stage.camera.updateProjectionMatrix();
-      stage.drawHalf(stage.camera, 0);
+      if (!separate) stage.drawHalf(stage.camera, 0);
       const eye = local.camera.position;
       const seen = cast.viewOf(local.fighter);
       scenery.clearView(eye, local.rig.points(seen.motion), 0, world.time, -1, stage.camera.position);
       stage.follow(local.rig.focus.x, local.rig.focus.y, local.rig.focus.z, local.camera);
-      stage.drawHalf(local.camera, 1);
+      if (separate) {
+        local.camera.aspect = display.aspect;
+        local.camera.updateProjectionMatrix();
+        stage.draw(null, local.camera);
+        display.present(stage.renderer.domElement, local.fighter);
+        const focus = rig.focus;
+        stage.follow(focus.x, focus.y, focus.z);
+        stage.draw();
+      } else stage.drawHalf(local.camera, 1);
       return true;
     },
   };

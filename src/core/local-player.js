@@ -17,6 +17,7 @@ export function createLocalPlayer(owner, canvas, fighter, world) {
     const pads = Array.from(readGamepads()).filter(p => p?.connected);
     return pads.filter(p => p.index !== primary);
   } });
+  input.hasFocus = owner.hasFocus;
   input.pad.preferred = owner.pad.devices.find(p => p.index !== primary)?.index ?? -1;
   input.pad.locked = true;
   const rumble = createRumble(input);

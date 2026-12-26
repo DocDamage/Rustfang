@@ -24,6 +24,19 @@ reuse existing actions and movement mechanics.
   controllers. Player 2 replaces one rival AI; the remaining rivals remain AI.
   Each human has independent input, view and status. Disconnecting either pauses.
   Menus remain P1-operated. Both players share radio audio.
+
+### One monitor per player
+
+Start a local two-player Quick Match, pause, and select **Open Player 2 display** with the mouse.
+Allow pop-ups and window management if prompted. A supported browser can place the
+window on a second monitor. You can also drag it to the desired monitor.
+
+Select **Full screen · Player 1** in the pause menu and **Full screen · Player 2** in
+the second window. Resume from Player 1's menu. Close the Player 2 window or use
+**Return to split-screen** in the pause menu to play on one display again.
+Open the standalone game in a browser if the embedded preview blocks pop-ups.
+
+### Radio
 - Keyboard N/M in matches: next radio station / on-off. Hold M for the full dial.
   In Practice, N or a tap on D-pad up changes trials. Tap M to change stations.
 

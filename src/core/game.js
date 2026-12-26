@@ -58,7 +58,7 @@ export function createGame(canvas, uiRoot) {
       if (!input.options.volume || !input.options.voiceVolume) globalThis.speechSynthesis?.cancel();
     } });
   const controls = createMatchControls(game, act, audio, canvas, uiRoot, setPhase);
-  const ui = createUi(uiRoot, input, match, act, audio.radio);
+  const ui = createUi(uiRoot, input, match, act, audio.radio, controls.display);
   const tuner = createRadioWheel(uiRoot, input, audio);
   const loop = createLoop({ before, tick: match.tick, draw });
   loop.pace = (dt) => match.pace(dt) * (tuner.open ? 0.18 : 1);
@@ -68,6 +68,7 @@ export function createGame(canvas, uiRoot) {
   function setPhase(phase) {
     if (phase !== 'playing') tuner.cancel();
     game.phase = phase;
+    controls.phase(phase);
     match.world.calm = phase === 'title' || phase === 'garage';
     loop.running = !['comic', 'paused', 'building', 'photo'].includes(phase);
     ui.setPhase(phase, garage.testing ? 'garage' : shop.testing);
@@ -255,7 +256,7 @@ export function createGame(canvas, uiRoot) {
       ui.update(match, isHeld(command, ACT.aim) && match.isRobot(), isHeld(command, ACT.board), stage.camera, dt);
     }
     audio.update(dt, game, dt > 0 ? flow / dt : 1, stage.camera);
-    if (game.phase !== 'playing' || !match.drawSplit()) {
+    if (game.phase !== 'playing' || !match.drawSplit(controls.display)) {
       stage.draw(game.phase === 'building' ? null : match.panels.panel);
     }
     highlights.capture();
@@ -267,20 +268,18 @@ export function createGame(canvas, uiRoot) {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && game.phase === 'playing') pause('');
     });
-    addEventListener('blur', () => {
-      if (game.phase === 'playing' || game.phase === 'building') pause('');
-    });
+    addEventListener('blur', controls.blur);
     addEventListener('pagehide', () => shop.keep());
     canvas.addEventListener('mousedown', () => {
       if (game.phase === 'playing' && !input.keys.locked) input.keys.lock();
     });
     input.keys.onLockChange = (locked) => {
-      if (!locked && game.phase === 'playing') pause('');
+      if (!locked && game.phase === 'playing' && !controls.display.hasFocus()) pause('');
     };
     // A window in the background is slowed down by the browser, so its frame rate says nothing.
     loop.onSecond = (fps) => {
       ui.showFps(fps);
-      if (!document.hasFocus()) return;
+      if (!controls.focused()) return;
       stage.watchFrameRate(fps);
       match.scenery.weather.rain.thin(QUALITY.steps[stage.quality.step].rain);
     };

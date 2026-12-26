@@ -85,6 +85,19 @@ export function createPages(input, act, nav) {
         moves, ...settings, { label: 'Save and quit', press: act.home },
       ] };
       const rows = mains[mode]();
+      if (mode === 'fighting' && act.hasLocalPlayer()) {
+        const display = act.playerDisplay;
+        const openDisplay = { label: 'Open Player 2 display', press() {
+          const message = display.open();
+          nav.redraw();
+          nav.say(message);
+        } };
+        if (!display.active()) rows.splice(2, 0, openDisplay);
+        else rows.splice(2, 0,
+          { label: 'Full screen · Player 1', press: () => display.fullscreen().catch(
+            () => nav.say('Use your browser’s full-screen shortcut.')) },
+          { label: 'Return to split-screen', press() { display.close(); nav.redraw(); } });
+      }
       if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
       if (mode === 'playing') rows.splice(1, 0, act.introActive()
         ? { label: 'Restart intro', press: () => act.train(true) }
