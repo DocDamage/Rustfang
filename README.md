@@ -58,6 +58,10 @@ Hold **M** or **D-pad down** in play to preview a station. Release to tune. See 
 [Stage 10](docs/STAGE-10.md) covers fighter balance, bot tactics, animation, controller shortcuts and
 the Reduce motion option. See the guide for campaign tests and 1080p results.
 
+[Stage 11](docs/STAGE-11.md) adds **Profiles** at the ticket booth for separate saves and backups.
+Open **Scrapbook** to track challenges and unlock six prize paints. The guide also covers impact
+sounds, close combat framing and the **Hit feedback** setting.
+
 Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
 You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
 Every fighter is available there. Select a portrait, press **T** to transform and pick a move to play it.

@@ -108,7 +108,7 @@
   width: min(40vw, 74vh);
   height: 82%;
   display: grid;
-  grid-template-rows: 1.2fr repeat(9, 1fr);
+  grid-template-rows: 1.2fr repeat(10, 1fr);
   padding: 1.2vmin 4vmin 3vmin;
   gap: 1.15vmin;
   border: .65vmin solid #25141d;
@@ -144,7 +144,15 @@
   font: bold 2.5vmin/1.65 monospace;
 }
 .ticket b { font-size: calc(4vmin * var(--words, 1)); font-weight: 400; letter-spacing: .02em; }
-.ticket small { font: 800 1.75vmin/1 var(--body); margin-left: auto; transform: rotate(-4deg); }
+.ticket small {
+  font: 800 1.75vmin/1 var(--body);
+  margin-left: auto;
+  transform: rotate(-4deg);
+  max-width: 42%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .ticket:nth-child(odd) { transform: rotate(-1.3deg); --stock: #f6e6ba; }
 .ticket::after {
   content: '';

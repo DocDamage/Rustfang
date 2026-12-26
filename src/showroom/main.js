@@ -1,3 +1,5 @@
+import { PRIZES } from '../config/career.js';
+import { css } from '../core/color.js';
 import { ALL_IDS, FIGHTERS } from '../config/fighters.js';
 import { installFont } from '../lettering/font.js';
 import { library } from './library.js';
@@ -13,7 +15,12 @@ const pressed = (id, state) => el(id).setAttribute('aria-pressed', String(state)
 const number = (i) => String(i + 1).padStart(2, '0');
 const other = (form) => form === 'robot' ? 'car' : 'robot';
 const word = (form) => form === 'car' ? 'Vehicle' : 'Robot';
-const [first, mode, cue] = location.hash.slice(1).split('/');
+const [route, query] = location.hash.slice(1).split('?');
+const [first, mode, cue] = route.split('/');
+const paint = el('paint');
+for (const p of PRIZES) paint.add(new Option(p.name, p.id));
+const initial = new URLSearchParams(query).get('paint');
+if (PRIZES.some((p) => p.id === initial)) paint.value = initial;
 let id = ALL_IDS.includes(first) ? first : ALL_IDS[0];
 let form = mode === 'car' ? 'car' : 'robot';
 let app, active, replay, list, token = 0, last, ready = false;
@@ -84,12 +91,28 @@ function mark(m) {
   el('time').value = 0;
   if (m) replay = m;
   el('replay').disabled = !replay;
-  const tag = '#' + id + '/' + form + (list.includes(replay) ? '/' + replay.key : '');
+  share();
+  setPause(false);
+}
+function share() {
+  const move = list?.includes(replay) ? '/' + replay.key : '';
+  const tag = '#' + id + '/' + form + move + (paint.value ? '?paint=' + paint.value : '');
   if (location.hash !== tag) {
     try { history.replaceState(null, '', tag); } catch { /* Some file viewers disable history. */ }
   }
-  setPause(false);
 }
+
+function previewPaint() {
+  const job = PRIZES.find((p) => p.id === paint.value)?.paint;
+  const chip = paint.previousElementSibling;
+  chip.style.setProperty('--main', job ? css(job.main) : 'var(--paper)');
+  chip.style.setProperty('--trim', job ? css(job.trim) : 'var(--dim)');
+  app?.paint(job);
+}
+paint.onchange = () => {
+  previewPaint();
+  if (ready) share();
+};
 function play(m) {
   if (!ready) return;
   app.play(m);
@@ -226,7 +249,7 @@ canvas.onpointerdown = (e) => {
 };
 canvas.onlostpointercapture = () => { canvas.onpointermove = null; };
 addEventListener('keydown', (e) => {
-  if (e.target === search || !ready || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target === search || e.target === paint || !ready || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target.closest('button, a') && ['Enter', 'Space'].includes(e.code)) return;
   const actions = { ArrowLeft: 'previous', ArrowRight: 'next', KeyT: 'flip', Space: 'pause', KeyR: 'spin',
     Enter: 'replay', KeyH: 'clean', Escape: 'restore', Equal: 'in', Minus: 'out' };
@@ -238,6 +261,7 @@ addEventListener('keydown', (e) => {
 async function start() {
   await installFont();
   app = viewer(canvas);
+  previewPaint();
   await select(id, cue);
   requestAnimationFrame(frame);
 }

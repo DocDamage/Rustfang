@@ -1,5 +1,6 @@
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
 import { FIGHTERS } from '../config/fighters.js';
+import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
 import { fill, make, textSetter } from './dom.js';
@@ -31,7 +32,7 @@ const BIOS = {
   warbringer: 'The last tank left on the wrong side of town.',
 };
 const NAMES = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings', 'Credits',
-  'Showroom'];
+  'Showroom', 'Profiles'];
 const button = (cls, text, run) => {
   const b = make('button', cls, text);
   b.tabIndex = -1;
@@ -64,7 +65,7 @@ export function createTitleScreen(act, input, pause) {
   let shown = '';
   const tickets = NAMES.map((label, i) => {
     const status = i === 4 && !profile.storyCleared ? 'Locked' : '';
-    const ticket = fill(button('ticket', '', () => punch(i)), make('i', '', '0' + (i + 1)),
+    const ticket = fill(button('ticket', '', () => punch(i)), make('i', '', String(i + 1).padStart(2, '0')),
       make('b', '', label), make('small', '', status));
     ticket.classList.toggle('locked', Boolean(status));
     ticket.onmouseenter = () => focus(i);
@@ -96,11 +97,18 @@ export function createTitleScreen(act, input, pause) {
       ? 'Beat Story to enter!' : 'Step right up!';
   }
 
+  function driverTag() {
+    try { tickets[9].querySelector('small').textContent = drivers()?.active().name ?? ''; }
+    catch { tickets[9].querySelector('small').textContent = ''; }
+  }
+  driverTag();
+
   function open(name) {
     root.classList.add('under');
     pause.show('', name, () => {
       pause.hide();
       root.classList.remove('under');
+      driverTag();
     });
   }
 
@@ -123,6 +131,7 @@ export function createTitleScreen(act, input, pause) {
         { opacity: 1, clipPath: 'circle(110% at 72% 50%)', offset: 0.45 }, { opacity: 0 }], 360);
     }
     if (i === 2) return act.garage();
+    if (i === 9) return open('profiles');
     if (i === 8) return location.assign(new URL('showroom.html', location.href));
     act.speak(NAMES[i]);
     if (i >= 5) return open(['album', 'settings', 'credits'][i - 5]);
@@ -187,6 +196,7 @@ export function createTitleScreen(act, input, pause) {
         tickets[4].classList.toggle('locked', !profile.storyCleared);
         tickets[4].querySelector('small').textContent = profile.storyCleared ? '' : 'Locked';
         root.classList.remove('under');
+        driverTag();
         back();
         focus(0);
       }

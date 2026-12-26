@@ -46,7 +46,7 @@ export function createMatch(stage, input, buildOf) {
   let buildTime = 0;
   let changed = 0;
   let booth = null; // while somebody is in the garage, what holds the camera
-  const rig = createCameraRig(stage.camera, player, input.options);
+  const rig = createCameraRig(stage.camera, player, input.options, world);
   const rumble = createRumble(input);
   const flying = createFlyingView(world.tyres);
   stage.scene.add(flying.root);

@@ -22,15 +22,23 @@ export function createRivals(events) {
   let marks = [];
   const lines = [];
 
+  events.on('challenge', ({ name, count, goal }) => {
+    const line = fill(make('li'), make('b', '', name), make('em', '', count === goal ? 'CLEAR' : count + '/' + goal));
+    append(line);
+  });
+  function append(line) {
+    feed.append(line);
+    lines.push({ line, left: LASTS });
+    if (lines.length > LINES) lines.shift().line.remove();
+  }
+
   events.on('killed', ({ target, by, finished }) => {
     const line = make('li');
     const out = target.lives > 0 ? [] : [make('em', '', 'OUT')];
     const deed = finished ? 'FINISHED' : 'wrecked';
     if (by) fill(line, named(by), make('span', '', deed), named(target), ...out);
     else fill(line, named(target), make('span', '', 'wrecked itself'), ...out);
-    feed.append(line);
-    lines.push({ line, left: LASTS });
-    if (lines.length > LINES) lines.shift().line.remove();
+    append(line);
   });
   events.on('bout', () => {
     for (const { line } of lines.splice(0)) line.remove();

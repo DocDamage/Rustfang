@@ -25,7 +25,7 @@ const { outputFiles } = buildSync({
 const html = readFileSync(join(root, 'showroom.html'), 'utf8')
   .replace(/  <script type="importmap">[\s\S]*?<\/script>\s*/, '')
   .replace(/  <a id="back".*<\/a>\s*/, '')
-  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js"');
+  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=11"');
 mkdirSync(join(out, 'assets/covers'), { recursive: true });
 for (const file of ['fang.svg', 'LICENSE', 'styles/base.css', 'styles/showroom.css']) {
   cpSync(join(root, file), join(out, file));
@@ -49,6 +49,7 @@ The showroom works offline. It has no account, campaign data, radio downloads or
 ## Controls
 
 - Select a portrait or press the left and right arrows to change fighter.
+- Choose Factory paint or preview any of the six prize paints. The share link includes the selected finish.
 - Press T to transform. Select a move to demonstrate it. Play all runs the filtered list for the current form.
 - Drag to orbit. Use the wheel or the + and − controls to zoom. R toggles spin.
 - Pause with Space and replay with Enter while the canvas has focus. Cycle speed for slow motion.

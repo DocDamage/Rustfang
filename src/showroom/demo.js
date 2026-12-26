@@ -136,7 +136,7 @@ export function createDemo() {
     frame = 0;
     cmds = [createCommand(), createCommand()];
     cmds[1].aimYaw = Math.PI;
-    dress(hero, id, undefined, undefined, demo.socket);
+    dress(hero, id, undefined, hero.paint, demo.socket);
     const anchor = demo.key === 'gear' && ['gallows', 'skyhook'].includes(id);
     const fixture = demo.key === 'bar' ? bar : demo.key === 'wall' ? wall : place;
     startBout(world, anchor ? hook : fixture, [rivalOf(id)], 0);

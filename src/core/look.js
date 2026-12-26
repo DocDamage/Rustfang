@@ -110,6 +110,7 @@ function assist(look, input, f, world) {
 function onFoot(look, input, f, world, turn, dt) {
   const cmd = input.command;
   const aiming = isHeld(cmd, ACT.aim);
+  look.aiming = aiming;
   if (!aiming) look.lock = null;
   if (aiming && input.options.aimAssist && followLock(look, input, f, world, dt)) return;
   const slow = aiming ? assist(look, input, f, world) * 0.75 : 1;

@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { FACTORY } from '../config/paint.js';
 import { createEffects } from '../effects/effects.js';
 import { createArmsView } from '../render/arms/arms-view.js';
 import { createCast } from '../render/cast.js';
@@ -101,5 +102,6 @@ export function viewer(canvas) {
     effects.update(flow, now, camera);
     stage.draw();
   }
-  return { choose, play, draw, transform, orbit, resetCamera, get elapsed() { return elapsed; } };
+  function paint(job = FACTORY) { hero.paint = job; }
+  return { choose, play, draw, transform, orbit, resetCamera, paint, get elapsed() { return elapsed; } };
 }

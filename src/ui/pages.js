@@ -1,6 +1,7 @@
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
 import { placeIn } from '../core/bout.js';
+import { profilePages } from './profile-pages.js';
 import { boothPages } from './booth-pages.js';
 import { settingsPages } from './settings-rows.js';
 import { PARTS } from '../config/parts.js';
@@ -100,6 +101,7 @@ export function createPages(input, act, nav) {
     },
     ...settingsPages(input, act, nav, level),
     ...boothPages(act, nav, level, back),
+    ...profilePages(nav, back),
     arenas: () => ({ title: 'ARENAS',
       rows: [...act.arenas().map((name) => ({ label: name, press: () => act.goTo(name) })), back] }),
     open: () => ({ title: 'OPEN AN ARENA', rows: [

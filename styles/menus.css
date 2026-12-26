@@ -242,6 +242,8 @@
   user-select: text;
 }
 
+input.menu-text { height: auto; font: inherit; color: inherit; }
+
 .menu-text[hidden] {
   display: none;
 }

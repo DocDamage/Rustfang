@@ -1,5 +1,6 @@
 // Awards are overlays. A win never replaces the player's garage paint or consumes a build slot.
 import { ALL_IDS } from '../config/fighters.js';
+import { careerFrom, paintPrize, watchChallenges } from './career.js';
 import { placeIn } from './bout.js';
 import { allied } from './teams.js';
 import { recall, remember } from './storage.js';
@@ -11,12 +12,14 @@ const count = (n) => Number.isSafeInteger(n) && n > 0 ? n : 0;
 export function createProfile() {
   const raw = recall(KEY) ?? {};
   const records = {};
-  const profile = { records, storyCleared: raw.storyCleared === true, horn: raw.horn === true,
+  const profile = { records, career: careerFrom(raw.career), storyCleared: raw.storyCleared === true,
+    horn: raw.horn === true,
     crown: raw.crown === true, keep: () => remember(KEY, profile) };
   for (const id of ALL_IDS) {
     const r = raw.records?.[id] ?? {};
     const wins = count(r.wins);
     records[id] = {
+      prize: typeof r.prize === 'string' ? r.prize : '',
       wins, kills: count(r.kills), played: count(r.played),
       trials: Array.isArray(r.trials) ? r.trials.filter((v) => typeof v === 'string') : [],
       ending: typeof r.ending === 'string' ? r.ending : '',
@@ -29,7 +32,7 @@ export function createProfile() {
     ? [...new Set(raw.wonAt.filter((v) => typeof v === 'string' && v.length <= 48))].slice(0, 3) : [];
   profile.equip = (id, build) => {
     const badges = records[id];
-    return { ...build, paint: badges.paint ? paint : build.paint, badges };
+    return { ...build, paint: paintPrize(profile, id) ?? (badges.paint ? paint : build.paint), badges };
   };
   return profile;
 }
@@ -68,4 +71,5 @@ export function watchAwards(world, profile) {
     }
     profile.keep();
   });
+  watchChallenges(world, profile);
 }

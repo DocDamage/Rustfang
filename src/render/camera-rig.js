@@ -9,6 +9,7 @@ import { isAloft } from '../ultimates/special.js';
 import { createReading, nearCurve, readCurve } from '../physics/curves.js';
 import { groundAt } from '../physics/queries.js';
 import { createIntro } from './camera-intro.js';
+import { createCombatFrame } from './combat-frame.js';
 import { keepFacing } from './tilt.js';
 
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
@@ -44,7 +45,8 @@ function sideOn(f, yaw, now) {
   return clamp(turn, -CAMERA.asideMost, CAMERA.asideMost);
 }
 
-export function createCameraRig(camera, f, options = {}) {
+export function createCameraRig(camera, f, options = {}, scene) {
+  const melee = scene && createCombatFrame(scene, f);
   const frame = { ...CAMERA.car };
   const focus = new Vector3(f.body.x, f.body.y, f.body.z);
   const intro = createIntro(camera, focus);
@@ -82,12 +84,13 @@ export function createCameraRig(camera, f, options = {}) {
     camera.up.set(0, 1, 0).applyQuaternion(tilt);
   }
 
-  function place(look, distance) {
+  function place(look, distance, shift) {
     const yaw = look.yaw + back * Math.PI + around;
     const pitch = look.pitch + Math.atan2(frame.height - frame.look, frame.distance);
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
     pivot.set(-cos * frame.side, frame.look, sin * frame.side).applyQuaternion(tilt).add(focus);
+    if (shift) pivot.add(shift);
     const flat = Math.cos(pitch) * distance;
     camera.position.set(-sin * flat, Math.sin(pitch) * distance, -cos * flat).applyQuaternion(tilt).add(pivot);
   }
@@ -135,6 +138,7 @@ export function createCameraRig(camera, f, options = {}) {
     focus,
     shake: (amount) => { trauma = Math.min(1, trauma + amount); },
     snap(motion) {
+      melee?.reset();
       focus.set(motion.x, motion.y, motion.z);
     },
     /** Points on the fighter that buildings may not hide. */
@@ -163,7 +167,10 @@ export function createCameraRig(camera, f, options = {}) {
       lean(dt);
       if (options.reducedMotion) rush = close = 0;
       const distance = (frame.distance + rush * CAMERA.speedPull) * (1 - close * CAMERA.slowZoom);
-      place(look, distance * (options.cameraDistance ?? 1));
+      const free = goal === CAMERA.robot || goal === CAMERA.air;
+      const allow = free && speed < 22 && !look.aiming && !look.lock && !back && !f.body.ride.on;
+      const shift = melee?.update(dt, allow, options.reducedMotion);
+      place(look, (distance + (shift?.distance ?? 0)) * (options.cameraDistance ?? 1), shift);
       if (world.colliders.curves.length) {
         clearCurves(world.colliders);
       }

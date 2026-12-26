@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { bookOf } from '../src/combat/combo-book.js';
+import { PRIZES } from '../src/config/career.js';
+import { FACTORY } from '../src/config/paint.js';
 import { CAR_MOVES } from '../src/config/car-moves.js';
 import { ALL_IDS } from '../src/config/fighters.js';
 import { signOf } from '../src/config/signature.js';
@@ -20,6 +22,14 @@ world.events.on('swing', ({ by, move }) => { if (by === hero) attacks.add(move.i
 let count = 0;
 for (const id of ALL_IDS) {
   const { style } = await loadLook(id);
+  for (const { paint } of PRIZES) {
+    hero.paint = paint;
+    reset(id, 'robot');
+    reset(id, 'car', { key: 'transform' });
+    assert.equal(hero.paint, paint);
+    assert.equal(world.fighters[1].paint, FACTORY);
+  }
+  hero.paint = FACTORY;
   attacks.clear();
   for (const form of ['robot', 'car']) {
     reset(id, form, { key: 'transform' });

@@ -1,5 +1,6 @@
 // Everything on screen during play: gauges, weapons, radar, rivals, the combo callout and the aim marker.
 import { Vector3 } from 'three';
+import { trackContact } from '../combat/contact.js';
 import { createAlerts } from './alerts.js';
 import { createCue } from './cue.js';
 import { classSetter, fill, make, textSetter } from './dom.js';
@@ -32,6 +33,8 @@ export function createHud(world, input) {
   const calloutName = make('strong');
   const calloutHits = make('span');
   fill(callout, calloutName, calloutHits);
+  const contact = make('div', 'contact');
+  const recent = trackContact(world);
   const marker = make('div', 'marker');
   const reticle = make('div', 'reticle');
   const style = createStyleMeter();
@@ -39,7 +42,7 @@ export function createHud(world, input) {
   const lines = createSpeedLines();
   const [edge, ...notes] = alerts.nodes;
   const root = fill(make('div', 'hud'), edge, lines, status.root, loadout.root, radar.root, rivals.root, rivals.feed,
-    fps, callout, style.root, stunt.root, marker, reticle, sinking.root, parts.root, cue.root, ...notes);
+    fps, callout, style.root, stunt.root, contact, marker, reticle, sinking.root, parts.root, cue.root, ...notes);
   const setLines = classSetter(lines, 'open');
   const setFps = textSetter(fps);
   const setName = textSetter(calloutName);
@@ -66,6 +69,32 @@ export function createHud(world, input) {
     callout.classList.add('bump');
   }
 
+  function drawContact(camera, watch) {
+    const hit = recent();
+    if (!hit || watch.away) {
+      if (!contact.hidden) contact.hidden = true;
+      return;
+    }
+    const { x, y, z } = hit.target.body;
+    spot.set(x, y + (hit.target.form === 'car' ? 2.3 : 4.6), z).project(camera);
+    if (Math.abs(spot.z) > 1 || Math.abs(spot.x) > 1 || Math.abs(spot.y) > 1) {
+      contact.hidden = true;
+      return;
+    }
+    const left = Math.min(88, Math.max(12, spot.x * 50 + 50));
+    const top = Math.max(13, 50 - spot.y * 50);
+    const age = (world.time - hit.at) / hit.life;
+    const lift = input.options.reducedMotion ? 0 : age * 3;
+    contact.hidden = false;
+    contact.style.left = left + '%';
+    contact.style.top = (top - lift) + '%';
+    contact.style.opacity = Math.min(1, (1 - age) * 4);
+    contact.dataset.tone = hit.tone;
+    const damage = hit.damage ? Math.max(1, Math.round(hit.damage)) : '';
+    const label = (hit.label + ' ' + damage).trim();
+    if (contact.textContent !== label) contact.textContent = label;
+  }
+
   function drawAim(look, aiming, camera) {
     const lock = aiming ? look.lock : null;
     setReticle(aiming && !lock);
@@ -80,7 +109,8 @@ export function createHud(world, input) {
     groups: {
       ...status.groups, ...loadout.groups, ...alerts.groups,
       radar: [radar.root], rivals: [rivals.root], feed: [rivals.feed],
-      combat: [callout], style: [style.root], stunts: [stunt.root], performance: [fps], effects: [lines],
+      combat: [callout], contact: [contact], style: [style.root], stunts: [stunt.root],
+      performance: [fps], effects: [lines],
       aim: [marker, reticle], parts: [parts.root], collapse: [sinking.root], cue: [cue.root],
     },
     showFps: (value) => setFps(`${Math.round(value)} FPS`),
@@ -94,6 +124,7 @@ export function createHud(world, input) {
       parts.update(player, dt);
       cue.update(player, world);
       drawCallout(player);
+      drawContact(camera, watch);
       drawAim(look, aiming && player.alive, camera);
       camera.getWorldDirection(ahead);
       const yaw = Math.atan2(ahead.x, ahead.z);

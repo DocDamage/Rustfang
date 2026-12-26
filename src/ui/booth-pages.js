@@ -1,4 +1,5 @@
 // The other side of the counter. Pages share the same focus and input rules as pause.
+import { careerLinks, careerPages } from './career-pages.js';
 import { eligible } from '../story/progress.js';
 import { BUILDS } from '../build/locker.js';
 import { ALL_IDS } from '../config/fighters.js';
@@ -45,8 +46,9 @@ export function boothPages(act, nav, level, back) {
       act.nextFighter(dir);
       nav.redraw();
     } }];
+    rows.push(...careerLinks(profile, nav));
     for (const [key, label, reward, open, note] of [
-      ['paint', 'Paint', 'Blood money', record.wins, 'Win with this fighter.'],
+      ['paint', 'Win paint', 'Blood money', record.wins, 'Win with this fighter.'],
       ['finish', 'Finisher', 'Final toll', record.wins, 'Win with this fighter.'],
       ['horn', 'Horn', 'Double toot', profile.horn, 'Strike a rival with their own arm.'],
       ['crown', 'Ornament', 'Brass crown', profile.crown, 'Crush three rivals with a single tower.'],
@@ -54,6 +56,7 @@ export function boothPages(act, nav, level, back) {
       rows.push({ label, note: open ? 'Applies over your saved build. Choose again to restore it.' : note,
         value: () => open ? record[key] ? reward : 'Stock' : 'Locked', adjust() {
           if (!open) return;
+          if (key === 'paint') record.prize = '';
           record[key] = !record[key];
           profile.keep();
           act.pick(id);
@@ -91,7 +94,7 @@ export function boothPages(act, nav, level, back) {
     return { title: 'STORY', rows: [...rows, back] };
   }
 
-  return { setup, album, story,
+  return { setup, album, story, ...careerPages(act, nav, back),
     training: () => ({ title: 'PRACTICE', rows: [
       { label: 'City trials', value: act.fighterName, press: () => act.train(false) }, build,
       { label: 'Play the two-minute intro', press: () => act.train(true) },
