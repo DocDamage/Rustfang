@@ -3,6 +3,7 @@ import { ARENA_LOOK as HUE } from '../../config/arena-look.js';
 import { drawBeam, drawBlock, drawWedge } from './boxes.js';
 import { CURVED } from './curved-pieces.js';
 import { createMeshBuilder } from './mesh-builder.js';
+import { drawStageBlock } from '../stages/stage-pieces.js';
 
 const BLOCK_HUES = [HUE.concrete, HUE.teal, HUE.mustard, HUE.plum, HUE.olive];
 
@@ -19,7 +20,8 @@ export function drawPiece(part) {
   const draw = CURVED[k] ?? STRAIGHT[k];
   if (!draw && !part.blocks.length) return null;
   const q = createMeshBuilder();
-  if (draw) draw(q, part, part.piece);
+  if (k === 'block' && part.style) part.blocks.forEach(b => drawStageBlock(q, b, part.style));
+  else if (draw) draw(q, part, part.piece);
   else part.blocks.forEach((b) => drawBeam(q, b));
   return q.build();
 }

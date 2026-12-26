@@ -8,10 +8,11 @@ import { createFadeMaterial } from '../fade-material.js';
 import { createArenaAtlas } from './arena-atlas.js';
 import { drawPiece } from './draw-piece.js';
 import { createYard } from './yard.js';
+import { createStageSurround } from '../stages/stage-surround.js';
 import { createZoneView } from './zone-view.js';
 import { inked } from '../ink/shared.js';
 
-const keyOf = (piece) => JSON.stringify(piece);
+const keyOf = (part) => JSON.stringify([part.piece, part.style ?? '']);
 
 /** `surround` draws whatever stands round the pieces; for the stunt arena that is the stadium. */
 export function createArenaView(place, skins, world, surround = createYard) {
@@ -23,11 +24,22 @@ export function createArenaView(place, skins, world, surround = createYard) {
   const inTheWay = new Set();
   let items = [];
   let plan = null;
-  root.add(surround(atlas), zones.root);
+  const backdrops = new Map();
+  let backdrop = null;
+  root.add(zones.root);
+  function showBackdrop(next) {
+    const key = next.stage?.id ?? '';
+    if (!backdrops.has(key)) backdrops.set(key, next.stage ? createStageSurround(atlas, next.stage) : surround(atlas));
+    const scene = backdrops.get(key);
+    if (scene === backdrop) return;
+    if (backdrop) root.remove(backdrop);
+    backdrop = scene;
+    root.add(backdrop);
+  }
 
   function make(part) {
     const geometry = drawPiece(part);
-    const item = { key: keyOf(part.piece), show: 1, mesh: null, faded: null };
+    const item = { key: keyOf(part), show: 1, mesh: null, faded: null };
     if (!geometry) return item;
     item.mesh = new Mesh(geometry, solid);
     item.mesh.castShadow = true;
@@ -49,12 +61,13 @@ export function createArenaView(place, skins, world, surround = createYard) {
     /** Draws a new plan, keeping every piece that is still the same. */
     show(next) {
       plan = next;
+      showBackdrop(next);
       const spare = new Map();
       for (const item of items) {
         if (!spare.has(item.key)) spare.set(item.key, []);
         spare.get(item.key).push(item);
       }
-      items = plan.parts.map((part) => spare.get(keyOf(part.piece))?.pop() ?? make(part));
+      items = plan.parts.map((part) => spare.get(keyOf(part))?.pop() ?? make(part));
       for (const left of spare.values()) left.forEach(drop);
       zones.show(plan.zones);
     },

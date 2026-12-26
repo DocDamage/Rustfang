@@ -1,6 +1,7 @@
 // Which places can be played, and moving the fight between them.
 import { createLayouts, fromText, toText } from '../arena/layouts.js';
 import { arenaPlan, cityPlan } from './places.js';
+import { findStage, stageNames, stagePlan } from '../stages/registry.js';
 
 export function createArenas(match) {
   const city = match.world.place;
@@ -8,9 +9,13 @@ export function createArenas(match) {
   const arenas = {
     layouts,
     current: city.name,
-    names: () => [city.name, ...layouts.names()],
+    names: () => [...new Set([city.name, ...stageNames(), ...layouts.names()])],
     /** A fresh copy of a place, with nothing broken in it yet. */
-    plan: (name) => (name === city.name ? cityPlan() : arenaPlan(layouts.get(name))),
+    plan: (name) => {
+      if (name === city.name) return cityPlan();
+      const stage = findStage(name);
+      return stage ? stagePlan(stage) : arenaPlan(layouts.get(name));
+    },
     /** Goes to a place by name and puts the player at its start. */
     go(name) {
       arenas.current = name;
