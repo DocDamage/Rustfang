@@ -63,7 +63,8 @@ export function createLoadout(input, events, heroOf) {
   const setRaging = classSetter(root, 'raging');
   const setCharged = classSetter(root, 'charged');
   let icons = '';
-  events.on('notReady', ({ f, meter }) => f === heroOf() && nope(meter === 'rage' ? rage : charge));
+  events.on('notReady', ({ f, meter }) => meter !== 'signature' && f === heroOf()
+    && nope(meter === 'rage' ? rage : charge));
   events.on('overheat', (f) => f === heroOf() && nope(heat));
 
   /** In robot form the weapon needs the aim button held as well, on a controller. */

@@ -4,6 +4,7 @@ import { BREAK, SHIELD } from '../config/evade.js';
 import { CAR } from '../core/fighter.js';
 import { yawOf } from '../core/maths.js';
 import { push, tap } from './hands.js';
+import { trySign } from './signature.js';
 import { patience } from './repairs.js';
 
 const CLOSE = 9; // metres within which a car that is up to something is a worry
@@ -96,6 +97,7 @@ export function react(brain, world) {
     brain.seenAt = world.rng.next() < (patience(f) < 1 ? BOTS.wary : BOTS.guards) ? world.time + late : Infinity;
   }
   if (world.time < brain.seenAt) return false;
+  if (threat.time < 0.35 && trySign(brain, world, threat)) return true;
   if (kind === 'shot') {
     if (threat.time > 0.1 + brain.level.aim) return false;
     if (f.turbo.value < SHIELD.cost) sidestep(brain);

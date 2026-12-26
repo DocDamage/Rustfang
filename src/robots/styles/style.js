@@ -27,17 +27,18 @@ export const IDLE = { pace: 5.4, bob: 0.05, sway: 0.07, beat: clap };
 /**
  * The rest may replace base poses, and tune `gait`, `idle` and how far the body hangs from a wall. `attacks` are this
  * fighter's own blows; `supers`, `climb` and `finish` write the poses for those. One that `vanishes` cannot be seen
- * while it dashes. One that `reels` goes up walls on a hook.
+ * while it dashes. One that `reels` goes up walls on a hook. `signs` are the poses for signature parts, by part, and
+ * `wields` says how far one of them is unfolded while nothing is going on.
  */
 export function createStyle(id, rig, { base = {}, gait = {}, idle = {}, climbBack = 0, attacks = {}, supers = {},
-  climb = null, finish = null, vanishes = false, reels = false } = {}) {
+  climb = null, finish = null, signs = {}, wields = null, vanishes = false, reels = false } = {}) {
   rig.climbStep = RIG.climbStep * armScale(rig);
   const own = { ...adaptSet(BASE, rig), ...adaptSet(MOVES, rig), ...adaptSet({ CLUB, LIFT, STRAIN }, rig),
       ...adaptSet(GESTURES, rig), ...base };
   return {
     rig, climbBack, base: own, legs: legScale(rig), maimed: maimedPoses(id, rig, own.GUARD),
     attacks: { ...adaptSet(PUNCHES, rig), ...attacks },
-    supers, climb, finish, vanishes, reels,
+    supers, climb, finish, signs, wields, vanishes, reels,
     gait: { ...GAIT, ...gait },
     idle: { ...IDLE, ...idle },
   };

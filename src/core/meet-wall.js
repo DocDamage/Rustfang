@@ -26,7 +26,8 @@ export function meetWall(f, cmd, vx, vz, world) {
   const w = b.wall;
   if (!w.hit) return;
   noteImpact(f, world);
-  const busy = f.super.on || f.tie.kind || (f.attack.move && !(f.attack.phase === 'recovery' && !b.grounded));
+  const busy = f.sign.on || f.super.on || f.tie.kind
+    || (f.attack.move && !(f.attack.phase === 'recovery' && !b.grounded));
   if (busy || f.climb.active || (f.gear.on && gearOf(f) !== 'skates')) return;
   if (canStick(f, cmd, w, world)) {
     cancelAttack(f, true);

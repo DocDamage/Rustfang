@@ -6,7 +6,9 @@ import { statsOf } from '../build/stats.js';
 import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
 import { DECALS, FACTORY, GRIME, PATTERNS, SPRAY } from '../config/paint.js';
 import { PARTS, partsIn, SLOTS } from '../config/parts.js';
+import { DEEDS, SOCKETS, SOCKET_NAMES, signOf } from '../config/signature.js';
 import { createRng } from '../core/rng.js';
+import { describe } from '../ui/button-icon.js';
 import { createTillTalk } from './till-talk.js';
 
 const RACK = { main: ['', ...Object.keys(SPRAY)], trim: ['', ...Object.keys(SPRAY)], pattern: Object.keys(PATTERNS),
@@ -28,18 +30,19 @@ export function createBench(match, locker, view, input, act) {
   let parts = tidyParts(STOCK);
   let paint = FACTORY;
   let robot = false;
+  let sign = 'crest';
   let busy = false;
 
   /** Everything on the bench goes on the machine, earned or not. Only what is earned is kept. */
   function show(keep = true) {
-    match.wear(id, { parts, paint });
-    if (keep) locker.put(id, { parts, paint });
+    match.wear(id, { parts, paint, sign });
+    if (keep) locker.put(id, { parts, paint, sign });
   }
 
   function load() {
     const saved = locker.build(id);
     parts = tidyParts(saved.parts);
-    ({ paint } = saved);
+    ({ paint, sign } = saved);
     show(false);
   }
 
@@ -63,6 +66,22 @@ export function createBench(match, locker, view, input, act) {
     keptIn: () => locker.keptIn,
     paintName: (what) => NAMES[what](paint[what]),
 
+    signName: () => signOf(id, sign).name,
+    signLabel: () => SOCKET_NAMES[sign],
+    signNote() {
+      const { does, price, wait, turbo } = signOf(id, sign)[robot ? 'robot' : 'car'];
+      const left = DEEDS[sign] - locker.deeds(id);
+      const how = describe(input, robot ? 'robot' : 'car', 'signature').text;
+      const cost = left > 0 ? 'Preview only. Finish ' + left + ' more with ' + FIGHTERS[id].name
+        : how + ' / ' + wait + 's / ' + turbo + ' turbo';
+      return cost + '. ' + does + '. ' + price + '.';
+    },
+    nextSign(by) {
+      sign = step(SOCKETS, sign, by);
+      match.player.marks.signed = match.world.time;
+      view.look(sign);
+      show();
+    },
     async nextFighter(by) {
       if (busy) return;
       busy = true;
@@ -100,6 +119,7 @@ export function createBench(match, locker, view, input, act) {
     strip() {
       parts = tidyParts(STOCK);
       paint = FACTORY;
+      sign = 'crest';
       show();
       till.about('strip');
     },

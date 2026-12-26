@@ -2,10 +2,14 @@
 // robot.
 //   A piece either has its own way between the two (`car`, `bone`, `bot`), or it is bolted to another part (`on`, `at`)
 //   and goes wherever that goes. `on` names one of the fighter's own parts, or another piece in the same list.
+//   Pieces of signature parts may also have `work`: where they go while the part is at work, as { car, bot, bone } for
+//   the first kind and { at } for the second. Bone 'grip' is whatever both hands are holding.
 import { SLOTS } from '../config/parts.js';
+import { signOf, SOCKETS } from '../config/signature.js';
 import { decal } from './decal.js';
 import { MODELS } from './models.js';
 import { MOUNTS } from './mounts.js';
+import { SIGN_MODELS } from './signature.js';
 import { stumps } from './stumps.js';
 
 const PAIRED = new Set(['upperArm', 'foreArm', 'hand', 'thigh', 'calf', 'foot']);
@@ -23,12 +27,19 @@ function side(piece, suffix, find) {
   if (piece.on) {
     out.host = find(piece.on, suffix);
     out.at = place(piece.at ?? {}, flip);
+    if (piece.work) out.work = { at: place(piece.work.at ?? piece.at ?? {}, flip) };
     return out;
   }
   const swap = (flip && piece.right) || {};
-  out.bone = PAIRED.has(swap.bone ?? piece.bone) ? (swap.bone ?? piece.bone) + suffix : swap.bone ?? piece.bone;
+  const own = (bone) => (PAIRED.has(bone) ? bone + suffix : bone);
+  out.bone = own(swap.bone ?? piece.bone);
   out.car = swap.car ?? place(piece.car, flip);
   out.bot = place(swap.bot ?? piece.bot, flip);
+  if (piece.work) {
+    const { car, bot, bone } = piece.work;
+    out.work = { car: car ? place(car, flip) : out.car, bot: bot ? place(bot, flip) : out.bot,
+      bone: bone ? own(bone) : out.bone };
+  }
   return out;
 }
 
@@ -69,6 +80,11 @@ export function fitKit(id, parts, fit, sticker = 'none') {
     kit.pieces.push(...list);
   };
   add('stumps', stumps(mounts));
+  for (const socket of SOCKETS) {
+    const sign = signOf(id, socket);
+    if (!sign) continue;
+    add(sign.id, { pieces: SIGN_MODELS[sign.id](mounts, parts).map((piece) => ({ ...piece, sign: socket })) });
+  }
   for (const slot of SLOTS) if (fit[slot]) add(fit[slot], MODELS[fit[slot]](mounts, parts));
   if (sticker !== 'none') {
     const pieces = decal(mounts, sticker).pieces.filter(({ on }) => !kit.hides.has(on));

@@ -4,7 +4,8 @@ import { GARAGE_VIEW as VIEW, LOT } from '../../config/lot.js';
 import { clamp, damp } from '../../core/maths.js';
 
 const eye = new Vector3();
-const HIGH = { front: 0.1, engine: 0.2, junk: 0.3, armor: 0.1, guns: 0.2, wheels: -0.2 };
+const HIGH = { crest: 0.4, relic: 0.1, discipline: -0.2,
+  front: 0.1, engine: 0.2, junk: 0.3, armor: 0.1, guns: 0.2, wheels: -0.2 };
 
 export function createGarageView(canvas, camera, match) {
   const { player, world } = match;

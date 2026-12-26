@@ -9,7 +9,7 @@ import { createPadReader } from './pad.js';
 export function createInput(canvas, options) {
   const pad = createPadReader();
   const keys = createKeyboardMouse(canvas);
-  const chord = { ultimate: false };
+  const chord = { ultimate: false, signature: false };
   const strike = { time: 0, open: false, eager: false };
   const frame = createCommand();
   const toggles = { boost: false, aim: false };
@@ -17,6 +17,7 @@ export function createInput(canvas, options) {
     pad, keys, options, command: createCommand(), device: 'pad', padType: 'xbox',
     look: { x: 0, y: 0, mouseX: 0, mouseY: 0 }, latched: 0, lastHeld: 0, anyPress: false,
     menu: createMenuInput(),
+    signs: false, // whether whoever is being played has a signature part, and so a use for its chord
     eager: false, // while set, the keyboard's light and heavy key is heavy at once, for moments that ask for timing
   };
 
@@ -43,6 +44,7 @@ export function createInput(canvas, options) {
   input.poll = (form, dt) => {
     pad.poll(options.stickSwap);
     clearCommand(frame);
+    chord.signs = input.signs;
     if (pad.connected) {
       mapPad(pad, options, form, chord, frame);
       frame.moveX = pad.left.x;

@@ -24,9 +24,9 @@ function lineUp(world) {
   world.fighters.forEach((f, i) => {
     const [x, z, yaw] = startOf(world, (i + turn) % world.fighters.length);
     const { y } = groundAt(world.colliders, x, z, 200, 0, 0.5, ground);
-    const { build, paint } = f;
+    const { build, paint, signed } = f;
     // Nothing carries over from before, and everybody has their own parts back.
-    Object.assign(f, createFighter(f.def, x, y, z, yaw), { kills: 0, lives: BOUT.lives, build, paint });
+    Object.assign(f, createFighter(f.def, x, y, z, yaw), { kills: 0, lives: BOUT.lives, build, paint, signed });
     placeFighter(world, f, x, y, z, yaw);
     f.super.charge = 0;
   });
@@ -47,12 +47,14 @@ export function rivalsOf(id, rng = null) {
 
 /**
  * Starts a match in `place` between the fighter already here and one of each of `rivals`. `partsFor` picks what each
- * of those brings; without it they come as they are.
+ * of those brings and `signFor` the signature part it uses; without them they come as they are.
  */
-export function startBout(world, place, rivals, level, partsFor = () => undefined) {
+export function startBout(world, place, rivals, level, partsFor = () => undefined, signFor = () => undefined) {
   world.fighters.length = 1;
   world.bout = createBout(level);
-  for (const id of rivals) dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id));
+  for (const id of rivals) {
+    dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id), undefined, signFor(id));
+  }
   setPlace(world, place);
   lineUp(world);
   world.events.emit('bout', world.bout);

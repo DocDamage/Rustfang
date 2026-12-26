@@ -41,7 +41,7 @@ export function mapPad(pad, options, form, chord, out) {
   } else {
     mapRobotChords(out);
   }
-  mapStickClicks(pad, options, chord, out);
+  mapStickClicks(pad, options, form, chord, out);
   if (form !== 'car') mapTurn(pad, options, chord, out);
 }
 
@@ -82,17 +82,33 @@ function mapTurn(pad, options, chord, out) {
   if (chord.ultimate) chord.spent = true;
 }
 
+/** Holding the trigger that brakes and aims makes R3 the signature button at once. It stays one until let go. */
+function mapSignature(pad, options, form, chord, out) {
+  const button = 1 << options.pad.both.super;
+  const partner = 1 << options.pad.car.lookBack;
+  const down = (pad.buttons & button) !== 0;
+  const fresh = down && (pad.previous & button) === 0;
+  const trigger = (pad.buttons & (1 << padButtonFor(options, form, form === 'car' ? 'brake' : 'aim'))) !== 0;
+  if (chord.signs && fresh && trigger && !(pad.buttons & partner)) {
+    chord.signature = true;
+    out.pressed |= ACT.signature;
+  }
+  if (chord.signature && down) out.held |= ACT.signature;
+}
+
 /** R3 fires the super on release; L3 + R3 is the ultimate and cancels it. */
-function mapStickClicks(pad, options, chord, out) {
+function mapStickClicks(pad, options, form, chord, out) {
   const superBit = 1 << options.pad.both.super;
   const partnerBit = 1 << options.pad.car.lookBack;
+  mapSignature(pad, options, form, chord, out);
   const down = (pad.buttons & superBit) !== 0;
   const partner = (pad.buttons & partnerBit) !== 0;
-  if (down && partner && !chord.ultimate) {
+  if (down && partner && !chord.ultimate && !chord.signature) {
     chord.ultimate = true;
     out.pressed |= ACT.ultimate;
   }
   if (chord.ultimate) out.held |= ACT.ultimate;
-  if (!down && pad.previous & superBit && !chord.ultimate) out.pressed |= ACT.super;
+  if (!down && pad.previous & superBit && !chord.ultimate && !chord.signature) out.pressed |= ACT.super;
+  if (!down) chord.signature = false;
   if (!down && !partner) chord.ultimate = false;
 }

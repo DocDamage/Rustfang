@@ -3,6 +3,7 @@ import { CAR_SPECS } from '../config/car-moves.js';
 import { SUPERS } from '../config/supers.js';
 
 function braces(f) {
+  if (f.sign.braces) return f.sign.braces;
   if (f.super.on) return f.super.wind > 0 ? 0 : SUPERS[f.super.on]?.braces ?? 0;
   return f.tactic.phase === 'go' ? CAR_SPECS[f.tactic.on].braces ?? 0 : 0;
 }

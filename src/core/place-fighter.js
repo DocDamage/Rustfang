@@ -3,6 +3,7 @@ import { makeWhole } from '../build/dress.js';
 import { createStunt } from '../combat/stunts.js';
 import { mend } from '../combat/victim.js';
 import { emptyStore } from '../crowd/store.js';
+import { createSign } from '../signature/state.js';
 import { groundAt } from '../physics/queries.js';
 import { rememberPrevious } from './fighter.js';
 import { noTurn } from './turns.js';
@@ -28,6 +29,7 @@ export function placeFighter(world, f, x, y, z, yaw) {
   f.gear.on = false;
   f.slam = false;
   f.stunt = createStunt();
+  f.sign = createSign();
   f.yaw = yaw;
   rememberPrevious(f);
 }

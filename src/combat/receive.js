@@ -4,6 +4,7 @@ import { TURBO } from '../config/turbo.js';
 import { CAR } from '../core/fighter.js';
 import { yawOf } from '../core/maths.js';
 import { slowTo } from '../core/slow.js';
+import { meetWithSign } from '../signature/state.js';
 
 function slip(f, world) {
   if (world.time - f.evade.slipAt < 0.4) return;
@@ -53,6 +54,8 @@ export function receive(f, hit, world) {
     slip(f, world);
     return 'dodged';
   }
+  const met = meetWithSign(f, hit, world);
+  if (met) return met;
   if (!hit.pierce) {
     const parries = hit.shot ? now - f.evade.parryAt <= SHIELD.reflect : true;
     if (now < f.evade.parryUntil && parries) {

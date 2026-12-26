@@ -1,5 +1,6 @@
 // Everything a robot can pick up and hit people with.
 import { PARTS } from './parts.js';
+import { SIGN_PARTS } from './signature.js';
 
 // `size` 1 to 4 is how heavy it is, `hold` how it is carried: over the shoulder like a bat, or overhead. `swing` and
 // `toss` are damage, `swings` how many it lasts, `reach` and `wide` where a swing lands, `bulk` how big it is in
@@ -44,6 +45,13 @@ const LOOSE = {
 };
 for (const [id, { slot, name }] of Object.entries(PARTS)) {
   PROPS[id] = { ...LOOSE[slot], label: name, spare: true, part: id };
+}
+
+// Broken off signature parts. They mend that part of their owner's, and anybody can throw them.
+const BROKEN = { crest: club(1, 11, 14, 4, 3, { grip: 0.4 }), relic: club(2, 14, 19, 4, 4, { grip: 0.6 }),
+  discipline: lift(1, 11, 15, 4) };
+for (const [id, { socket, name }] of Object.entries(SIGN_PARTS)) {
+  PROPS[id] = { ...BROKEN[socket], label: `broken ${name}`, spare: true, sign: id };
 }
 
 export const HEAVY = 3; // things this size and up are large: they burst when they land and break walls open

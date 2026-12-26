@@ -106,6 +106,8 @@ export function fightPose(out, s, f, style) {
   if (f.tie.kind === 'clash') return strainPose(out, s, f, style);
   const upper = upperPose(out, s, f, style);
   if (upper) return upper;
+  const sign = f.sign.on && style.signs[f.sign.on];
+  if (sign) return sign(out, s, f, style);
   const since = s.now - Math.max(f.super.doneAt, f.clash.wonAt, f.finish.doneAt);
   if (since >= 0 && since < FINISH && !f.attack.move && f.state === 'ok') {
     mixPose(out, style.attacks.haymaker.hit, style.attacks.haymaker.follow, smooth(since / FINISH));
