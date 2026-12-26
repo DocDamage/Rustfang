@@ -118,7 +118,14 @@ Run `node tools/test-cast-variants.mjs` to verify every variant's rig,
 geometry, event and mastery awards, profile migration and equip/restore.
 The WebGL test `tools/test-cast-variants-browser.cjs` supports the same
 browser environment as the mode matrix, with optional comma-separated
-CAST_MODELS and optional CAST_CAPTURE screenshot directory.
+CAST_MODELS and optional CAST_CAPTURE screenshot directory. Use
+CAST_RENDER_ONLY=1 to seed existing mastery wins, exercise the equip/restore
+menu handlers and render both forms without replaying the unlock events.
+Run in small batches on software WebGL to avoid excess memory use.
+The verified run rendered all 17 new alternates in both forms, equipped and
+restored each original, and checked the live title menu using mouse clicks
+(CAST_CHECK_MENU=1). The event/mastery tests used scripted match victories;
+full-size map graphics and physical controller testing remain separate.
 
 ## Championships and custom matches
 Four championships track event positions (10/6/4/3/2/1 points), rival scores,
