@@ -77,6 +77,12 @@ export function createHud(world, input) {
 
   return {
     root,
+    groups: {
+      ...status.groups, ...loadout.groups, ...alerts.groups,
+      radar: [radar.root], rivals: [rivals.root], feed: [rivals.feed],
+      combat: [callout], style: [style.root], stunts: [stunt.root], performance: [fps], effects: [lines],
+      aim: [marker, reticle], parts: [parts.root], collapse: [sinking.root], cue: [cue.root],
+    },
     showFps: (value) => setFps(`${Math.round(value)} FPS`),
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;

@@ -2,7 +2,7 @@
 // it can still be hit, which sets the other one free.
 import { allied } from '../core/teams.js';
 import { DUMMY } from '../config/dummies.js';
-import { EXECUTIONS, FINISH } from '../config/finish.js';
+import { executionOf, FINISH } from '../config/finish.js';
 import { BOT, shapeBody } from '../core/fighter.js';
 import { ACT, isHeld, wasPressed } from '../core/input/actions.js';
 import { yawOf } from '../core/maths.js';
@@ -39,7 +39,7 @@ export function findVictim(f, world) {
 const lengthOf = ({ blows }) => blows[blows.length - 1] + 0.02;
 
 function start(f, t, world) {
-  const time = lengthOf(EXECUTIONS[f.def.id]);
+  const time = lengthOf(executionOf(f));
   f.halt();
   f.hitstop = 0;
   t.beHeld(f, time);
@@ -101,7 +101,7 @@ function endIt(f, t, way, world) {
 export function runFinisher(f, dt, world) {
   const t = f.tie.with;
   const b = f.body;
-  const { blows, place, way } = EXECUTIONS[f.def.id];
+  const { blows, place, way } = executionOf(f);
   const since = world.time - f.tie.at;
   b.vx = 0;
   b.vz = 0;

@@ -69,8 +69,9 @@ export function createCue(input) {
       const cue = cueFor(f, world);
       setOpen(Boolean(cue));
       if (!cue) return;
-      setText(cue.text);
-      setMash(cue.beat === 'mash');
+      const hold = cue.beat === 'mash' && input.options.holdMash;
+      setText(hold ? 'HOLD TO BREAK FREE' : cue.text);
+      setMash(!hold && cue.beat === 'mash');
       setNow(cue.beat === 'now');
       setWait(cue.beat === 'wait');
       setDanger(cue.beat === 'danger');
@@ -79,7 +80,7 @@ export function createCue(input) {
       const form = f.form === CAR ? 'car' : 'robot';
       // One key does both light and heavy on a keyboard, and only a plain press is asked for here.
       const action = cue.beat && cue.action === 'heavy' && input.device === 'keys' ? 'light' : cue.action;
-      const now = `${action}/${form}/${input.device}/${input.padType}`;
+      const now = `${action}/${form}/${input.device}/${input.padType}/${input.bindingVersion}`;
       if (now === shown) return;
       shown = now;
       key.replaceChildren(...(action ? [buttonIcon(input, form, action)] : []));

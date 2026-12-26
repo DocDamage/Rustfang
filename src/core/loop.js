@@ -14,10 +14,14 @@ export function createLoop({ before, tick, draw }) {
   let clock = 0;
   let handle = 0;
   let earlier = 0;
+  let due = 0;
   const loop = { fps: 60, running: true, onSecond: null, pace: null };
 
   function frame(stamp) {
     handle = requestAnimationFrame(frame);
+    if (loop.cap && stamp < due - 0.5) return;
+    const interval = loop.cap ? 1000 / loop.cap : 0;
+    due = (stamp - due >= interval ? stamp : due) + interval;
     const real = Math.min(0.25, Math.max(0, (stamp - last) / 1000));
     last = stamp;
     frames += 1;

@@ -1,5 +1,5 @@
 // What a finisher does to the shape of somebody who is still in it: how wide, tall and deep they are after each blow.
-import { EXECUTIONS } from '../../config/finish.js';
+import { executionOf } from '../../config/finish.js';
 import { damp } from '../../core/maths.js';
 
 const FOLDS = {
@@ -20,7 +20,7 @@ export function createFold(size) {
         return true;
       }
       const { kind, lead, with: by, step } = f.tie;
-      const steps = kind === 'finish' && !lead ? FOLDS[EXECUTIONS[by.def.id].way] : null;
+      const steps = kind === 'finish' && !lead ? FOLDS[executionOf(by).way] : null;
       if (!steps) {
         size.set(1, 1, 1);
         return false;

@@ -32,6 +32,8 @@ export function createStatus() {
 
   return {
     root,
+    groups: { meters: [armor, bar.track], lives: [name.parentElement],
+      turbo: [turbo.root], speed: [speed.parentElement] },
     update(f, inMatch) {
       if (f.def !== who) {
         who = f.def;

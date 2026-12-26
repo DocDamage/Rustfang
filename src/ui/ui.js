@@ -1,5 +1,7 @@
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
+import { preferences } from './preferences.js';
+import { createTraining } from './training.js';
 import { createTicker } from './ticker.js';
 import { createHud } from './hud.js';
 import { createMoveList } from './move-list.js';
@@ -19,9 +21,14 @@ export function createUi(root, input, match, act) {
   const hud = createHud(world, input);
   const practice = createPracticePanel(input);
   const prompts = createPrompts(input);
-  const moves = createMoveList(input, world.events);
+  const moves = createMoveList(input, world.events, match.player);
   const scores = createScores();
+  const training = createTraining(match, input, act);
+  training.stop();
   const refresh = () => {
+    apply();
+    input.bindingVersion = (input.bindingVersion ?? 0) + 1;
+    act.configure();
     prompts.refresh();
     moves.refresh();
   };
@@ -31,18 +38,23 @@ export function createUi(root, input, match, act) {
       moves.show(open, match.player.def);
     },
     turnMoves: moves.turn });
-  const title = createTitleScreen(act, input);
+  const title = createTitleScreen(act, input, pause);
+  moves.root.onclick = () => moves.turn(1);
   const card = createTitleCard(world, () => (match.watch.away ? match.watch.target : world.hero));
   const wayBack = make('span');
   const setPanels = classSetter(root, 'panels');
   root.append(card.root, hud.root, practice.root, prompts.root, testNote(wayBack), moves.root, scores.root, pause.root,
-    title.root);
+    training.root, title.root);
+  const apply = preferences(input.options, { ...hud.groups, practice: [practice.root],
+    trials: [training.root],
+    titles: [card.root], events: [ticker.root], prompts: [prompts.root], scores: [scores.root] });
+  apply();
   root.dataset.testing = false;
   root.dataset.phase = 'title';
   const showList = classSetter(root, 'list-open');
 
   return {
-    pause,
+    pause, title, training,
     landed: moves.landed,
     turnMoves: moves.turn,
     showFps: hud.showFps,
@@ -76,6 +88,7 @@ export function createUi(root, input, match, act) {
       if (world.bout) scores.show(listOpen, world, dt);
       else {
         practice.update(player);
+        training.update(dt);
         moves.show(listOpen, player.def);
       }
       prompts.update(player, world);

@@ -132,6 +132,13 @@ export function createProps(world) {
     items,
     /** Everything that is not standing where it belongs. */
     awake,
+    restock(inside) {
+      for (const item of items) {
+        if (item.home && inside(item.home.x, item.home.z) && !['held', 'thrown', 'home'].includes(item.state)) {
+          stand(item);
+        }
+      }
+    },
     /** Removes every solid thing, before the place changes. */
     leave: () => items.forEach((item) => item.shape && removeShape(colliders, item.shape)),
     /** A lump of wall or a torn-off part, thrown clear of whatever it came from. */

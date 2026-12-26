@@ -42,7 +42,8 @@ export function createInput(canvas, options) {
 
   /** Reads devices once per rendered frame. Presses are latched until a tick uses them. */
   input.poll = (form, dt) => {
-    pad.poll(options.stickSwap);
+    input.otherForm = form === 'car' ? 'robot' : 'car';
+    pad.poll(options.stickSwap, options);
     clearCommand(frame);
     chord.signs = input.signs;
     if (pad.connected) {
@@ -72,9 +73,16 @@ export function createInput(canvas, options) {
   };
 
   /** Hands latched presses to one tick, so a quick tap is never lost or doubled. */
+  let repeat = 0;
   input.beginTick = () => {
     const cmd = input.command;
     cmd.pressed = input.latched;
+    const mask = input.escaping ? ACT.transform : input.plunging ? ACT.heavy | ACT.light : 0;
+    if (!options.holdMash || !(cmd.held & mask)) repeat = 0;
+    else if (repeat-- <= 0) {
+      cmd.pressed |= cmd.held & mask;
+      repeat = 6;
+    }
     cmd.released = input.lastHeld & ~cmd.held;
     input.lastHeld = cmd.held | cmd.pressed;
     input.latched = 0;
@@ -85,6 +93,7 @@ export function createInput(canvas, options) {
   input.flush = () => {
     input.latched = 0;
     input.lastHeld = 0;
+    repeat = 0;
     toggles.boost = false;
     toggles.aim = false;
     strike.open = false;

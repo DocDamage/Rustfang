@@ -1,4 +1,6 @@
 // What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
+import { FIGHTER_IDS } from '../config/fighters.js';
+import { LEVEL } from '../config/bots.js';
 import { LEVELS } from '../config/bout.js';
 import { recall, remember } from './storage.js';
 
@@ -10,8 +12,23 @@ export function createRounds(match, arenas) {
   const rounds = {
     mode: saved.mode === 'practice' ? 'practice' : 'fight',
     level: Number.isInteger(saved.level) && LEVELS[saved.level] ? saved.level : 1,
-    arena: arenas.current,
-    fighter: match.player.def.id,
+    city: arenas.current, endless: false,
+    arena: arenas.names().includes(saved.arena) ? saved.arena : arenas.current,
+    fighter: FIGHTER_IDS.includes(saved.fighter) ? saved.fighter : match.player.def.id,
+    bots: [1, 2, 3, 4, 5].includes(saved.bots) ? saved.bots : 5,
+    sinking: saved.sinking !== false,
+    keep,
+    restore() {
+      const last = recall(KEY);
+      if (!last?.arena || !arenas.names().includes(last.arena)) return;
+      rounds.arena = last.arena;
+      arenas.rules = arenas.modes(last.arena).includes(last.rules) ? last.rules : 'Brawl';
+      if (FIGHTER_IDS.includes(last.fighter)) rounds.fighter = last.fighter;
+      if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
+      rounds.sinking = last.sinking !== false;
+      arenas.go(rounds.arena);
+      match.choose(rounds.fighter);
+    },
     /** Set while a match is waiting for the other machines to be put together. */
     waiting: false,
     get levelName() { return LEVELS[rounds.level]; },
@@ -33,7 +50,15 @@ export function createRounds(match, arenas) {
       keep();
     },
     nextLevel(direction) {
-      rounds.level = (rounds.level + direction + LEVELS.length) % LEVELS.length;
+      rounds.setLevel((rounds.level + direction + LEVELS.length) % LEVELS.length);
+    },
+    setLevel(index) {
+      rounds.level = index;
+      if (match.world.bout) match.world.bout.level = index;
+      for (const brain of match.crew?.brains ?? []) {
+        brain.level = LEVEL[index];
+        brain.f.aimError = brain.level.aim;
+      }
       keep();
     },
     /** Builds machines while nothing else is going on. Returns true once every one of them is ready. */
@@ -47,19 +72,33 @@ export function createRounds(match, arenas) {
       keep();
       await match.choose(rounds.fighter);
       arenas.current = rounds.arena;
-      await match.fight(arenas.plan(rounds.arena), rounds.level);
+      const place = arenas.plan(rounds.arena);
+      place.endless = rounds.endless && rounds.arena === rounds.city;
+      place.sinkOff = !rounds.sinking && !place.endless;
+      await match.fight(place, rounds.level, rounds.bots);
     },
     /** Leaves the match and goes back to the dummies. */
-    async practise() {
+    async practise(intro = false) {
       rounds.mode = 'practice';
       keep();
       await match.choose(rounds.fighter);
-      arenas.go(rounds.arena);
+      if (intro) {
+        const place = arenas.plan(rounds.city);
+        place.homes = place.homes.slice(0, 1);
+        arenas.current = rounds.city;
+        match.go(place);
+      } else arenas.go(rounds.arena);
     },
   };
 
   function keep() {
-    remember(KEY, { mode: rounds.mode, level: rounds.level });
+    const { mode, level, arena, fighter, bots, sinking, endless } = rounds;
+    if (mode === 'fight' && !endless) {
+      remember(KEY, { mode, level, arena, fighter, bots, sinking, rules: arenas.rules });
+    } else remember(KEY, { ...recall(KEY), mode, level });
   }
+  if (arenas.modes(rounds.arena).includes(saved.rules)) arenas.rules = saved.rules;
+  if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+  if (rounds.fighter !== match.player.def.id) match.choose(rounds.fighter);
   return rounds;
 }

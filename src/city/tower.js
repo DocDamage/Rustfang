@@ -144,6 +144,7 @@ export function createTower(world, name, flattened, empty) {
   }
 
   function crush(blocks) {
+    tower.crushed = [];
     for (const f of world.fighters) {
       const b = f.body;
       const under = blocks.filter((k) => b.x > k.x0 - 0.8 && b.x < k.x1 + 0.8 && b.z > k.z0 - 0.8 && b.z < k.z1 + 0.8
@@ -153,6 +154,7 @@ export function createTower(world, name, flattened, empty) {
       b.y = Math.max(...under.map((k) => k.y1)) + 0.05;
       f.prev.y = b.y;
       wound(f, f.def.armor * TOWER.crush, tower.by, world);
+      tower.crushed.push(f);
       world.events.emit('crushed', f);
       if (f.alive) knock(f, { from: null, vx: 0, vy: 9, vz: 0, heavy: true }, world);
     }
@@ -168,4 +170,3 @@ export function createTower(world, name, flattened, empty) {
 
   return tower;
 }
-

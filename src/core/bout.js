@@ -15,7 +15,7 @@ export function watchBout(world) {
     const { bout } = world;
     if (!bout || bout.phase === 'over') return;
     if (by) by.kills += 1;
-    const mode = world.show?.mode;
+    const mode = world.place?.endless ? 'Endless survival' : world.show?.mode;
     if (mode !== 'Endless survival' || target === world.hero) target.lives -= 1;
     if (mode === 'Endless survival' && target !== world.hero) target.lives = BOUT.lives;
     target.backAt = world.time + BOUT.back;

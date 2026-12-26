@@ -1,7 +1,7 @@
 // Burning instead of dying, being saved from it, and being finished off.
 import { Vector3 } from 'three';
 import { EFFECTS, SHAKE } from '../config/effects.js';
-import { EXECUTIONS, GASP } from '../config/finish.js';
+import { executionOf, GASP } from '../config/finish.js';
 
 const spot = new Vector3();
 const BEAT = 0.42; // seconds between thumps of the pad while burning
@@ -63,7 +63,7 @@ export function createFinishEffects(world, kit, { rings, words, feel, gore }, vi
         for (const f of [by, target]) feel.own(f, SHAKE.heavy, 'heavy');
         return;
       }
-      if (EXECUTIONS[by.def.id].way !== 'apart') return; // the others have their own ways of ending it
+      if (executionOf(by).way !== 'apart') return; // the others have their own ways of ending it
       // Out of the back: a jet of goo and parts chasing the engine.
       for (let i = 1; i < 4; i++) gore.spill(12, x + sin, y - 0.4, z + cos, 9 * i, target.body.y, { dx: sin, dz: cos });
       gore.spill(8, x + sin, y - 0.4, z + cos, 20, target.body.y, { oil: true, dx: sin, dz: cos });

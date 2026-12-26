@@ -11,7 +11,7 @@ import { createSky } from './sky.js';
 
 installInk();
 
-export function createStage(canvas) {
+export function createStage(canvas, options = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -31,7 +31,7 @@ export function createStage(canvas) {
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 320 });
   scene.add(sky, fill, sun, sun.target);
 
-  const page = createPage(renderer, scene.fog);
+  const page = createPage(renderer, scene.fog, options);
 
   const quality = { step: QUALITY.startStep, low: 0, high: 0 };
   let width = 0;
@@ -39,7 +39,7 @@ export function createStage(canvas) {
 
   function applyQuality() {
     const step = QUALITY.steps[quality.step];
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.ratio / 1.5);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.ratio * (options.resolution ?? 1) / 1.5);
     renderer.setSize(width, height, false);
     page.samples = step.samples;
     sun.castShadow = step.shadows;
@@ -47,6 +47,14 @@ export function createStage(canvas) {
 
   const stage = {
     renderer, scene, camera, quality, page,
+    configure() {
+      const setting = options.quality + ':' + options.resolution;
+      if (quality.setting === setting) return;
+      quality.setting = setting;
+      quality.step = ({ high: 0, medium: 2, low: 3 })[options.quality] ?? QUALITY.startStep;
+      quality.low = quality.high = 0;
+      applyQuality();
+    },
     resize() {
       width = canvas.clientWidth || innerWidth;
       height = canvas.clientHeight || innerHeight;
@@ -56,6 +64,8 @@ export function createStage(canvas) {
     },
     /** Called once a second with the measured frame rate. */
     watchFrameRate(fps) {
+      if (options.quality && options.quality !== 'auto') return;
+      if (options.cap && options.cap < 60) fps *= 60 / options.cap;
       quality.low = fps < QUALITY.lowFps ? quality.low + 1 : 0;
       quality.high = fps > QUALITY.highFps ? quality.high + 1 : 0;
       if (quality.low >= QUALITY.dropAfter && quality.step < QUALITY.steps.length - 1) {

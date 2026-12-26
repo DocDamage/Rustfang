@@ -44,7 +44,7 @@ function sideOn(f, yaw, now) {
   return clamp(turn, -CAMERA.asideMost, CAMERA.asideMost);
 }
 
-export function createCameraRig(camera, f) {
+export function createCameraRig(camera, f, options = {}) {
   const frame = { ...CAMERA.car };
   const focus = new Vector3(f.body.x, f.body.y, f.body.z);
   const intro = createIntro(camera, focus);
@@ -122,7 +122,7 @@ export function createCameraRig(camera, f) {
 
   function shake(now, dt) {
     trauma = Math.max(0, trauma - trauma * damp(CAMERA.shakeDecay, dt) - dt * 0.02);
-    const power = trauma * trauma * CAMERA.shakeMax;
+    const power = trauma * trauma * CAMERA.shakeMax * (options.shake ?? 1);
     camera.position.x += Math.sin(now * 71) * power;
     camera.position.y += Math.sin(now * 83 + 1) * power;
     stayAbove();
@@ -161,14 +161,14 @@ export function createCameraRig(camera, f) {
       close += ((world.slow.left > 0 ? 1 - world.slow.pace : 0) - close) * damp(CAMERA.slowZoomRate, dt);
       lean(dt);
       const distance = (frame.distance + rush * CAMERA.speedPull) * (1 - close * CAMERA.slowZoom);
-      place(look, distance);
+      place(look, distance * (options.cameraDistance ?? 1));
       if (world.colliders.curves.length) {
         clearCurves(world.colliders);
       }
       clearGround(world, dt);
       intro.blend(dt);
       shake(now, dt);
-      const fov = frame.fov + rush * CAMERA.speedFov;
+      const fov = frame.fov + rush * CAMERA.speedFov + (options.fov ?? 68) - 68;
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();

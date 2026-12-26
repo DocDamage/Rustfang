@@ -1,5 +1,5 @@
 // The finisher from both sides: the lesson being given, and the one being taught.
-import { EXECUTIONS } from '../config/finish.js';
+import { executionOf } from '../config/finish.js';
 import { clamp01, smooth } from '../core/maths.js';
 import { AT, copyPose, mixPose } from './pose.js';
 
@@ -7,12 +7,18 @@ const LESSON = ['jab', 'cross', 'hook', 'uppercut', 'haymaker'];
 
 /** Finds which of the five beats this is and how far into it. The rest is up to each fighter. */
 export function finishPose(out, s, f, style) {
-  const { blows } = EXECUTIONS[f.def.id];
+  const { blows } = executionOf(f);
   const u = s.now - f.tie.at;
   const next = blows.findIndex((at) => u < at);
   const i = next < 0 ? blows.length - 1 : next;
   const from = i ? blows[i - 1] : 0;
   const k = clamp01((u - from) / (blows[i] - from));
+  if (f.badges?.finish) {
+    const height = boxingLesson(out, s, i, k, style);
+    out[AT.chest + 1] += (i % 2 ? 1 : -1) * Math.sin(k * Math.PI) * 0.7;
+    if (i === 4) out[AT.hip + 1] += Math.sin(k * Math.PI) * 1.2;
+    return height;
+  }
   return style.finish ? style.finish(out, s, f, i, k) : boxingLesson(out, s, i, k, style);
 }
 

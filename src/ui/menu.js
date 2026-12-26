@@ -22,6 +22,7 @@ export function createMenu() {
     fill(node, button, value);
     if (row.adjust) fill(node, arrow(row, i, -1, '◀'), arrow(row, i, 1, '▶'));
     node.addEventListener('mousemove', () => focus(i));
+    value.addEventListener('click', () => button.click());
     button.addEventListener('click', () => {
       focus(i);
       press();

@@ -1,5 +1,6 @@
 // Draws one fighter: the car, the robot, and every part's trip between them.
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import { ornament } from './ornament.js';
 import { SLOTS } from '../config/parts.js';
 import { clamp, damp, smooth, wrapAngle } from '../core/maths.js';
 import { legScale } from '../robots/adapt.js';
@@ -46,6 +47,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
   const bones = createSkeleton();
   const base = new Matrix4(); // where the whole machine stands
   const spin = new Matrix4(); // whole-body turns: flips, swings and rolls
+  const crown = ornament(parts, mesh.group);
   const long = BUMPER - Math.min(...parts.map((part) => part.car.p[2])); // from its middle to its back bumper
   const hook = createHookLine(mesh, parts);
   const { cable } = hook;
@@ -208,6 +210,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
   /** Interpolates between ticks. A held fighter follows its holder's view. */
   view.update = (alpha, dt, time, holder) => {
     if (!f.alive) {
+      crown(base, false);
       if (!wreck.on) {
         placer.tidy();
         wreck.burst(f, motion, f.fate?.by ? view.meet?.(f.fate.by) : null);
@@ -255,6 +258,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     going.loss = f.loss;
     going.boosting = f.car.boosting;
     placer.place(base, spin, bones, going);
+    crown(base, f.badges?.crown && shown < 0.1);
     keepClear(base, motion.y, shown > 0.99 && f.body.grounded && !f.body.afloat && !curved
       && time - f.trick.at < f.trick.time, dt);
     if (hook.has) hook.update(f, style.reels, world.time, dt);

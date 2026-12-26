@@ -1,7 +1,8 @@
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
 import { placeIn } from '../core/bout.js';
-import { layoutRows, settingsRows } from './settings-rows.js';
+import { boothPages } from './booth-pages.js';
+import { settingsPages } from './settings-rows.js';
 import { PARTS } from '../config/parts.js';
 import { fill, make } from './dom.js';
 import { drawStandings, placeName } from './standings.js';
@@ -14,7 +15,7 @@ const kept = (spoils = []) => (spoils.length
 export function createPages(input, act, nav) {
   const back = { label: 'Back', press: nav.back };
   const page = (label, name, note) => ({ label, note, press: () => nav.open(name) });
-  const settings = [page('Settings', 'settings'), page('Controller buttons', 'layout')];
+  const settings = [page('Settings', 'settings')];
 
   const fighter = { label: 'Fighter', note: act.fighterNote, value: act.fighterName, adjust: act.nextFighter };
   const { rounds } = act;
@@ -24,7 +25,7 @@ export function createPages(input, act, nav) {
     note: 'Left and right to change, or press for the whole list.' };
   const rules = { label: 'Arena rules', value: act.rules, adjust: act.changeRules,
     note: 'Last machine standing turns off arena events.' };
-  const moves = { label: 'Moves', note: 'Every combo, dodge and signature move.', press: nav.moves };
+  const moves = { label: 'Move List', note: 'Every combo, dodge and signature move.', press: nav.moves };
 
   const garage = (note) => ({ label: 'Garage', note, press: act.garage });
 
@@ -36,13 +37,13 @@ export function createPages(input, act, nav) {
       garage('Leaves the match for Mister Till\'s back lot.'),
     ],
     results: () => [
-      { label: 'Fight again', press: act.fight }, fighter, level, place,
+      { label: 'Rematch', press: act.fight }, fighter, level, place,
       garage('Bolt on whatever you have just won.'),
       { label: 'Practice', note: 'Dummies, and nobody gets wrecked.', press: act.practise },
     ],
     playing: () => [
       { label: 'Resume', press: act.resume },
-      { label: 'Start a match', note: 'Six machines. Pick the arena and rules below.', press: act.fight },
+      { label: 'Start a match', note: 'Pick the arena and rules below.', press: act.fight },
       fighter, level, place, moves, garage('Swap parts, paint them, and try them out.'),
       { label: 'Build an arena', note: 'Place ramps, loops, half-pipes and more, then drive them.', press: act.build },
       ...settings,
@@ -77,6 +78,11 @@ export function createPages(input, act, nav) {
     main() {
       const mode = act.mode();
       const rows = mains[mode]();
+      if (!['testing', 'building'].includes(mode)) rows.push({ label: 'Quit to title', press: act.home });
+      if (mode === 'playing') rows.splice(1, 0, act.introActive()
+        ? { label: 'Restart intro', press: () => act.train(true) }
+        : { label: 'Restart practice', press: act.practise });
+      if (act.introActive()) rows.splice(1, 0, { label: 'Skip intro', press: act.home });
       if (rows.includes(place) && act.modes().length) rows.splice(rows.indexOf(place) + 1, 0, rules);
       if (mode !== 'results') return { title: mode === 'building' ? 'ARENA EDITOR' : 'PAUSED', rows };
       const { bout, hero, fighters } = act.world;
@@ -85,10 +91,11 @@ export function createPages(input, act, nav) {
       const result = rank === 1 ? 'LAST ONE STANDING' : 'WRECKED: ' + placeName(rank).toUpperCase();
       const label = bout.crews ? 'CREW' : 'FINISH';
       return { title: ranked ? label + ' / ' + placeName(rank).toUpperCase() : result, rows,
-        table: fill(make('div'), drawStandings(act.world), ...kept(bout.spoils)) };
+        table: fill(make('div', 'report'), act.highlights.page(), drawStandings(act.world),
+          ...kept(bout.spoils)) };
     },
-    settings: () => ({ title: 'SETTINGS', rows: [...settingsRows(input.options, nav.changed), back] }),
-    layout: () => ({ title: 'CONTROLLER BUTTONS', rows: [...layoutRows(input, nav.capture, nav.changed), back] }),
+    ...settingsPages(input, act, nav, level),
+    ...boothPages(act, nav, level, back),
     arenas: () => ({ title: 'ARENAS',
       rows: [...act.arenas().map((name) => ({ label: name, press: () => act.goTo(name) })), back] }),
     open: () => ({ title: 'OPEN AN ARENA', rows: [

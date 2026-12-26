@@ -1,13 +1,14 @@
 # RUSTFANG
 
-Car combat drawn like a living comic book, where every machine turns into its own fighting robot. Six fighters, four
-lives each, one rotting city. Last one standing wins.
+Car combat drawn like a living comic book, where every machine turns into its own fighting robot. Pick one of
+twelve fighters and go up against one to five rivals. In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
 ## The fighters
 
-Photographed in Mister Till's back lot.
+The first six rigs are shown below in both forms. The second rack in the booth holds Tombhaul, Skidrift,
+Skyreaver, Blacktop, Machwraith and Warbringer.
 
 | | On wheels | On foot |
 | --- | --- | --- |
@@ -27,7 +28,7 @@ Photographed in Mister Till's back lot.
 - **Damage changes how you fight.** Lose an arm and your punches become headbutts and boots. Bolt on whatever is
   lying in the road to patch yourself up.
 - **The city sinks.** After ten minutes the blocks start dropping into black water, one a minute. Swim for it.
-- **Mister Till's garage.** 24 parts that show in both forms, plus paint, patterns, decals and five saved builds per
+- **Mister Till's garage.** 24 shared parts and 36 signature parts, plus paint, patterns, decals and five saved builds per
   fighter. Finish a rival to keep one of their parts.
 - **Bots with personalities** who hold grudges, three difficulty levels, a stunt arena, an arena editor and practice.
 
@@ -72,12 +73,23 @@ Best with a controller. Keyboard and mouse work too.
 | Garage, from the title | Y | G |
 | Pause | Menu | Esc |
 
-Practice mode lists every move.
+At the ticket booth, move with the stick or arrows and choose with the bottom face button or Enter.
+Mouse users can click a ticket, cover or menu row. Three confirms start the last Quick Match.
+The bumpers or Tab switch between the two pages of covers. Pick a saved build before the bell.
+
+On first launch, set impact flashes before starting or skipping the seven-part introduction.
+Choose Practice to replay it or try combo trials in the city. Hold View or Tab for the move list.
+Press D-pad up or N to change trials. Settings save as you go. Each section has its own reset.
+
+Win with a fighter to open the Blood Money paint and Final Toll finisher in Scrapbook.
+The double horn rewards a hit with a rival's own arm. Drop a tower on three rivals for the crown.
+Toggle rewards on the fighter's Scrapbook page without changing the original garage build.
 
 ## Where it stands
 
-Six of eight planned stages are done. Still to come are the full menus and settings, then the story, the final boss
-and the endings. The plan is in [docs](docs), and it gives the story away.
+[Stage 7](docs/STAGE-7.md) adds Mister Till's booth, the settings, training and the Scrapbook.
+[Stage 8](docs/STAGE-8.md) covers Story, the final boss and the endings. The story plan contains spoilers.
+Finishing Story will unlock Endless in the city. The arenas also have their own survival rules.
 
 ## For developers
 
@@ -86,6 +98,7 @@ fight run separately from the drawing, so they can be tested without a browser. 
 
 ```
 node tools/check.mjs         # file sizes and imports
+node tools/test-booth.mjs    # controls, progression, setup and returning streets
 node tools/test-parts.mjs    # one of the suites in tools/test-*.mjs
 node tools/balance.mjs 72    # whole matches between bots, and who wins
 ```

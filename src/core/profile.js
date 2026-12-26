@@ -1,0 +1,65 @@
+// Awards are overlays. A win never replaces the player's garage paint or consumes a build slot.
+import { FIGHTER_IDS } from '../config/fighters.js';
+import { placeIn } from './bout.js';
+import { allied } from './teams.js';
+import { recall, remember } from './storage.js';
+
+const KEY = 'rustfang.scrapbook.v1';
+const paint = { main: 'wine', trim: 'bone', pattern: 'splat', decal: 'skull', grime: 3 };
+const count = (n) => Number.isSafeInteger(n) && n > 0 ? n : 0;
+
+export function createProfile() {
+  const raw = recall(KEY) ?? {};
+  const records = {};
+  const profile = { records, storyCleared: raw.storyCleared === true, horn: raw.horn === true,
+    crown: raw.crown === true, keep: () => remember(KEY, profile) };
+  for (const id of FIGHTER_IDS) {
+    const r = raw.records?.[id] ?? {};
+    const wins = count(r.wins);
+    records[id] = {
+      wins, kills: count(r.kills), played: count(r.played),
+      trials: Array.isArray(r.trials) ? r.trials.filter((v) => typeof v === 'string') : [],
+      ending: typeof r.ending === 'string' ? r.ending : '',
+      paint: wins > 0 && r.paint === true, finish: wins > 0 && r.finish === true,
+      horn: profile.horn && r.horn === true, crown: profile.crown && r.crown === true,
+    };
+  }
+  profile.equip = (id, build) => {
+    const badges = records[id];
+    return { ...build, paint: badges.paint ? paint : build.paint, badges };
+  };
+  return profile;
+}
+
+export function watchAwards(world, profile) {
+  let owners = new WeakMap();
+  const earn = (key, text) => {
+    if (profile[key]) return;
+    profile[key] = true;
+    (world.bout.awards ??= []).push(text);
+    profile.keep();
+  };
+  const { events } = world;
+  events.on('fight', () => { owners = new WeakMap(); });
+  events.on('torn', ({ what, item, target }) => {
+    if (what === 'arm' && item) owners.set(item, target);
+  });
+  events.on('hit', ({ attacker, target, weapon }) => {
+    if (world.bout && weapon && attacker === world.hero && target === owners.get(weapon)) earn('horn', 'Double toot');
+  });
+  events.on('towerFell', ({ by, crushed }) => {
+    if (!world.bout || by !== world.hero) return;
+    if (crushed?.filter((f) => f !== by && !allied(world, f, by)).length >= 3) earn('crown', 'Brass crown');
+  });
+  events.on('boutOver', (bout) => {
+    const { hero, fighters } = world;
+    const row = profile.records[hero.def.id];
+    row.played++;
+    row.kills += hero.kills;
+    if (placeIn(bout, hero, fighters.length) === 1) {
+      if (!row.wins) (bout.awards ??= []).push('Blood money paint', 'Final toll finisher');
+      row.wins++;
+    }
+    profile.keep();
+  });
+}

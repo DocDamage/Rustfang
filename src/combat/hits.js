@@ -90,6 +90,7 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
     attacker.launched.at = world.time;
   }
   world.events.emit('hit', {
+    weapon: spec.kind === 'swing' ? attacker.grab?.item : null,
     attacker, target, damage: hit.damage, heavy: hit.heavy, perfect, open, stop: spec.stop, shot: hit.shot,
     x: target.body.x - dirX * 0.6, y: target.body.y + 2.3, z: target.body.z - dirZ * 0.6, dirX, dirZ,
     up: spec.knock[1],

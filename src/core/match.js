@@ -46,7 +46,7 @@ export function createMatch(stage, input, buildOf) {
   let buildTime = 0;
   let changed = 0;
   let booth = null; // while somebody is in the garage, what holds the camera
-  const rig = createCameraRig(stage.camera, player);
+  const rig = createCameraRig(stage.camera, player, input.options);
   const rumble = createRumble(input);
   const flying = createFlyingView(world.tyres);
   stage.scene.add(flying.root);
@@ -117,7 +117,8 @@ export function createMatch(stage, input, buildOf) {
       if (other) show();
     },
     /** Puts parts and paint on the player: the ones chosen in the garage, unless told otherwise. */
-    wear(id = player.def.id, { parts, paint, sign } = buildOf(id)) {
+    wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id)) {
+      player.badges = badges;
       dress(player, id, parts, paint, sign);
     },
     /** Hands the camera to the garage: { frame(motion, dt) }, or null to have it back. */
@@ -126,8 +127,8 @@ export function createMatch(stage, input, buildOf) {
     },
     showcase,
     /** Starts a match in `place` against a handful of the others. Models load first if they have to. */
-    async fight(place, level) {
-      const rivals = rivalsOf(player.def.id, world.rng);
+    async fight(place, level, bots = 5) {
+      const rivals = rivalsOf(player.def.id, world.rng).slice(0, bots);
       await cast.load(rivals);
       startBout(world, place, rivals, level, () => randomParts(world.rng), (id) => randomSign(id, world.rng));
       crew = createCrew(world, world.fighters.slice(1), level);
@@ -181,6 +182,7 @@ export function createMatch(stage, input, buildOf) {
     draw(alpha, flow, dt, orbit) {
       const now = world.time - (1 - alpha) / 60;
       showcase.update(orbit ? (booth ? 'garage' : 'title') : '', orbit ? dt : flow);
+      stage.page.blurring = input.options.blur && player.car.boosting && !orbit;
       const eye = stage.camera.position;
       cast.update(alpha, flow, now, eye);
       const seen = watch.pick(cast.viewOf(player), cast, dt);

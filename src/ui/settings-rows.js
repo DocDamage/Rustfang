@@ -1,100 +1,116 @@
-// The rows of the settings and button layout pages.
+// Each chapter owns its reset and writes changes as the player makes them.
 import { ACTION_LABELS } from '../core/input/actions.js';
-import { rebindPad } from '../core/input/bindings.js';
+import { defaultPadBindings, PAD_BINDINGS, rebindPad } from '../core/input/bindings.js';
+import { bindKey, KEYS, restoreKeys } from '../core/input/keys.js';
 import { layoutButton, padButtonFor } from '../core/input/map-pad.js';
-import { PAD_TYPES, padButtonName, padButtonTint } from '../core/input/pad-type.js';
-import { GORE_CHOICES, resetOptions, saveOptions } from '../core/input/options.js';
-import { make } from './dom.js';
+import { keyName, padButtonName } from '../core/input/pad-type.js';
+import { CHOICES, DEFAULTS, HUD_PARTS, LIMITS, saveOptions } from '../core/input/options.js';
 
-const ICON_NAMES = { auto: 'Automatic', xbox: 'Xbox', playstation: 'PlayStation', nintendo: 'Nintendo',
-  generic: 'Numbered' };
-const ICON_CHOICES = ['auto', ...PAD_TYPES];
-const GORE_NAMES = { full: 'Full', reduced: 'Reduced', confetti: 'Confetti' };
+const chapters = {
+  Game: { aimAssist: 'Aim assist', cameraDistance: 'Camera distance', hints: 'Control hints' },
+  Controls: { icons: 'Controller icons', deadzone: 'Stick deadzone', curve: 'Response curve',
+    carSensitivity: 'Car sensitivity', robotSensitivity: 'Robot sensitivity', stickSwap: 'Swap sticks',
+    southpaw: 'Southpaw triggers', invertY: 'Invert look', boostToggle: 'Toggle boost', aimToggle: 'Toggle aim',
+    rumble: 'Rumble' },
+  Video: { quality: 'Quality', resolution: 'Resolution scale', cap: 'Frame cap', outline: 'Ink thickness',
+    fov: 'Field of view' },
+  Audio: { volume: 'Master', musicVolume: 'Music', effectVolume: 'Effects', voiceVolume: 'Mister Till' },
+  Gore: { gore: 'Gore' },
+  Comfort: { shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
+    palette: 'Colorblind palette', textScale: 'Text size', holdMash: 'Hold instead of mash' },
+  HUD: HUD_PARTS,
+};
+const sizes = [0, 0.75, 1, 1.25, 1.5];
+const names = { xbox: 'Xbox', playstation: 'PlayStation', auto: 'Automatic' };
+const groups = { both: 'Both forms', move: 'Movement', car: 'Car', robot: 'Robot' };
 
-// The actions that do something in this stage.
-const LAYOUT = [
-  ['both', 'BOTH FORMS', ['transform', 'jump', 'shield', 'horn', 'taunt', 'board', 'pause']],
-  ['car', 'CAR', ['throttle', 'brake', 'boost', 'lookBack']],
-  ['robot', 'ROBOT', ['light', 'heavy', 'dash', 'aim', 'turnAround']],
-];
-
-export function settingsRows(options, changed) {
-  const save = () => {
-    saveOptions(options);
-    changed();
-  };
-  const toggle = (key, label, on, off, note) => {
-    const flip = () => {
-      options[key] = !options[key];
-      save();
-    };
-    return { label, note, value: () => (options[key] ? on : off), press: flip, adjust: flip };
-  };
-  const slider = (key, label, least = 0.4, most = 2) => ({
-    label,
-    value: () => `${Math.round(options[key] * 100)}%`,
-    adjust(direction) {
-      options[key] = Math.min(most, Math.max(least, Math.round((options[key] + direction * 0.1) * 10) / 10));
-      save();
-    },
-  });
-  const choice = (key, label, choices, names, note) => {
-    const step = (direction) => {
-      options[key] = choices[(choices.indexOf(options[key]) + direction + choices.length) % choices.length];
-      save();
-    };
-    return { label, note, value: () => names[options[key]], press: () => step(1), adjust: step };
-  };
-  return [
-    slider('volume', 'Volume', 0, 1),
-    slider('musicVolume', 'Music', 0, 1),
-    slider('effectVolume', 'Sound effects', 0, 1),
-    choice('gore', 'Gore', GORE_CHOICES, GORE_NAMES, 'Confetti turns every drop into paper.'),
-    toggle('flashes', 'Impact flashes', 'On', 'Off', 'Black, white and red frames on the biggest hits.'),
-    choice('icons', 'Button icons', ICON_CHOICES, ICON_NAMES, 'Automatic matches the controller in your hands.'),
-    toggle('stickSwap', 'Sticks', 'Swapped', 'Standard', 'Trades the left and right sticks.'),
-    toggle('southpaw', 'Shoulders', 'Southpaw', 'Standard', 'Trades the left and right bumpers and triggers.'),
-    toggle('invertY', 'Look up and down', 'Inverted', 'Standard'),
-    slider('carSensitivity', 'Car look speed'),
-    slider('robotSensitivity', 'Robot look speed'),
-    toggle('boostToggle', 'Boost', 'Press to toggle', 'Hold'),
-    toggle('aimToggle', 'Aim', 'Press to toggle', 'Hold'),
-    toggle('aimAssist', 'Aim assist', 'On', 'Off', 'Soft lock and a slower look over targets.'),
-    toggle('rumble', 'Rumble', 'On', 'Off'),
-    {
-      label: 'Restore defaults',
-      note: 'Puts every setting and button back.',
-      press() {
-        resetOptions(options);
-        changed();
-      },
-    },
-  ];
+function valueOf(key, value) {
+  if (typeof value === 'boolean') return value ? 'On' : 'Off';
+  if (key === 'cap') return value ? value + ' fps' : 'Uncapped';
+  if (key === 'fov') return value + '°';
+  if (typeof value === 'string') return names[value] ?? value[0].toUpperCase() + value.slice(1);
+  return Math.round(value * 100) + '%';
 }
 
-/** `capture(done)` waits for the next controller button and passes it to `done`. */
-export function layoutRows(input, capture, changed) {
+export function settingsPages(input, act, nav, level) {
   const { options } = input;
-  const rows = [];
-  for (const [group, heading, actions] of LAYOUT) {
-    rows.push({ heading });
-    for (const action of actions) {
-      rows.push({
-        label: ACTION_LABELS[action],
-        note: 'Press to choose a new button. A button already in use trades places.',
-        value() {
-          const button = padButtonFor(options, group === 'both' ? 'car' : group, action);
-          const node = make('span', 'icon icon-wide', padButtonName(input.padType, button));
-          node.style.setProperty('--tint', padButtonTint(input.padType, button));
-          return node;
-        },
-        press: () => capture((button) => {
-          rebindPad(options.pad, group, action, layoutButton(options, button));
-          saveOptions(options);
-          changed();
-        }, ACTION_LABELS[action]),
-      });
-    }
+  const back = { label: 'Back', press: nav.back };
+  const link = (label) => ({ label, press: () => nav.open(label) });
+  const save = () => {
+    saveOptions(options);
+    nav.changed();
+  };
+  const reset = (fn) => ({ label: 'Reset this section', press() { fn(); save(); nav.say('Defaults restored.'); } });
+
+  function control(key, label, hud) {
+    const source = hud ? options.hud : options;
+    const choices = hud ? sizes : CHOICES[key];
+    const [lo, hi] = LIMITS[key] ?? [0, 1];
+    const step = key === 'fov' ? 2 : key === 'deadzone' ? 0.02 : 0.05;
+    return {
+      label, value: () => hud && !source[key] ? 'Hidden' : valueOf(key, source[key]),
+      note: key === 'voiceVolume' ? 'Uses a local English voice when available. Captions always stay on.' : '',
+      adjust(dir) {
+        const old = source[key];
+        if (choices) source[key] = choices[(choices.indexOf(old) + dir + choices.length) % choices.length];
+        else if (typeof old === 'boolean') source[key] = !old;
+        else source[key] = Math.max(lo, Math.min(hi, Math.round((old + dir * step) * 100) / 100));
+        save();
+        if (key === 'voiceVolume') act.speak('Step right up!');
+      },
+    };
   }
-  return rows;
+
+  const pages = { settings: () => ({ title: 'SETTINGS', rows: [...Object.keys(chapters).map(link), back] }) };
+  for (const [name, chapter] of Object.entries(chapters)) {
+    const hud = name === 'HUD';
+    pages[name] = () => {
+      const rows = Object.entries(chapter).map(([key, label]) => control(key, label, hud));
+      if (name === 'Game') rows.unshift(level);
+      if (name === 'Controls') rows.unshift(link('Keyboard and mouse'), link('Controller buttons'));
+      rows.push(reset(() => {
+        if (name === 'Game') act.rounds.setLevel(1);
+        for (const key in chapter) {
+          if (hud) options.hud[key] = key === 'performance' ? 0 : 1;
+          else options[key] = DEFAULTS[key];
+        }
+      }), back);
+      return { title: name.toUpperCase(), rows };
+    };
+  }
+
+  pages['Keyboard and mouse'] = () => {
+    const rows = [];
+    let last;
+    for (const k of KEYS) {
+      if (last !== k.group) rows.push({ heading: groups[k.group] });
+      last = k.group;
+      rows.push({ label: k.name, value: () => keyName(k.code()),
+        note: 'Choose an action, then press its new key or mouse button.',
+        press: () => nav.capture((code) => {
+          const error = bindKey(k, code);
+          if (error) nav.say(error);
+          else save();
+        }, k.name, true) });
+    }
+    return { title: 'KEYBOARD AND MOUSE', rows: [...rows, reset(() => restoreKeys()), back] };
+  };
+  pages['Controller buttons'] = () => {
+    const rows = [];
+    for (const [group, actions] of Object.entries(PAD_BINDINGS)) {
+      rows.push({ heading: groups[group] });
+      for (const id of Object.keys(actions)) {
+        const label = ACTION_LABELS[id];
+        rows.push({ label, value: () => padButtonName(input.padType, padButtonFor(options, group, id)),
+          note: 'Press a new button to swap it with this one. Combination moves follow their buttons.',
+          press: () => nav.capture((button) => {
+            rebindPad(options.pad, group, id, layoutButton(options, button));
+            save();
+          }, label) });
+      }
+    }
+    rows.push(reset(() => { options.pad = defaultPadBindings(); }), back);
+    return { title: 'CONTROLLER BUTTONS', rows };
+  };
+  return pages;
 }

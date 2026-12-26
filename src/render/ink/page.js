@@ -32,9 +32,10 @@ out vec4 ink;
 void main() { ink = texelFetch(tSheet, ivec2(gl_FragCoord.xy), 0); }
 `;
 
-export function createPage(renderer, fog) {
+export function createPage(renderer, fog, options = {}) {
   const none = new Vector3();
   const uniforms = {
+    uOutline: { value: 1 }, uBlur: { value: 0 },
     tColor: { value: null }, tInk: { value: null }, tDepth: { value: null }, tNoise: SHARED.inkNoise,
     uSize: { value: new Vector2() }, uUsed: { value: new Vector2(1, 1) }, uPenSize: { value: 1 }, uBoil: { value: 0 },
     uTime: SHARED.inkTime, uTan: { value: 0.001 }, uClip: { value: new Vector2() }, uHaze: { value: new Vector2() },
@@ -103,6 +104,8 @@ export function createPage(renderer, fog) {
      * rest stays as it was; a fresh one is laid over the picture that was up before it.
      */
     draw(scene, camera, panel) {
+      uniforms.uOutline.value = options.outline ?? 1;
+      uniforms.uBlur.value = this.blurring ? 1 : 0;
       fit();
       const { x: width, y: height } = size;
       if (panel?.fresh) {

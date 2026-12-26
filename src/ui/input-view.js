@@ -1,5 +1,6 @@
 // Draws the player's live inputs: a controller, or the keys in use.
-import { padButtonName, padButtonTint } from '../core/input/pad-type.js';
+import { KEYS } from '../core/input/keys.js';
+import { keyName, padButtonName, padButtonTint } from '../core/input/pad-type.js';
 
 const INK = '#1d1922';
 const PAPER = '#f2ecd8';
@@ -36,7 +37,7 @@ export function createInputView(input) {
     c.fill();
     c.fillStyle = on ? INK : tint;
     c.font = `700 ${h > 18 ? 12 : 9}px "Trebuchet MS", sans-serif`;
-    c.fillText(label, x + w / 2, y + h / 2 + 0.5);
+    c.fillText(label, x + w / 2, y + h / 2 + 0.5, w - 2);
   }
 
   function stick(x, y, value, pressed) {
@@ -67,7 +68,10 @@ export function createInputView(input) {
 
   function drawKeys() {
     const { down } = input.keys;
-    for (const [code, label, x, y, w] of KEY_LAYOUT) key(x, y, w, 26, down.has(code), label);
+    for (const [original, , x, y, w] of KEY_LAYOUT) {
+      const code = KEYS.find((k) => k.original === original && k.group !== input.otherForm)?.code() ?? original;
+      key(x, y, w, 26, down.has(code), keyName(code));
+    }
     key(176, 20, 30, 40, down.has('Mouse0'), 'L');
     key(210, 20, 30, 40, down.has('Mouse2'), 'R');
     key(176, 64, 64, 50, false, 'MOUSE');
