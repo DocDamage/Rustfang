@@ -51,6 +51,8 @@ function block(f, hit, world) {
  * 'hit'. Only the last two hurt.
  */
 export function receive(f, hit, world) {
+  if (world.show?.mode === 'Team battle' && hit.from && hit.from !== f && world.fighters.includes(hit.from)
+    && world.fighters.indexOf(f) % 2 === world.fighters.indexOf(hit.from) % 2) return 'missed';
   const now = world.time;
   if (now < f.evade.safe) {
     slip(f, world);

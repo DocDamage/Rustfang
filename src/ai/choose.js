@@ -20,6 +20,9 @@ export function pickTarget(brain, brains, world) {
   let bestScore = Infinity;
   for (const t of world.fighters) {
     if (t === f || !t.alive) continue;
+    if (world.show?.mode === 'Team battle' && world.fighters.indexOf(t) % 2 === world.fighters.indexOf(f) % 2) {
+      continue;
+    }
     const busy = hunters(brains, brain, t);
     // Nobody gang-beats the player, as long as there is somebody else left to fight.
     if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2) continue;

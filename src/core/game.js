@@ -156,7 +156,13 @@ export function createGame(canvas, uiRoot) {
       workOn();
       return;
     }
-    if (left || right) {
+    if (input.keys.fresh.has('KeyA') || input.menu.button === PAD.LB) {
+      act.nextArena(-1);
+    } else if (input.keys.fresh.has('KeyD') || input.menu.button === PAD.RB) {
+      act.nextArena(1);
+    } else if ((input.keys.fresh.has('KeyM') || input.menu.button === PAD.X) && act.modes().length) {
+      act.changeRules(1);
+    } else if (left || right) {
       act.nextFighter(left ? -1 : 1);
     } else if (up || down) {
       rounds.nextMode(up ? -1 : 1);
@@ -181,6 +187,11 @@ export function createGame(canvas, uiRoot) {
     if (input.poll(player.form, dt)) ui.deviceChanged();
     const wantsPause = (input.latched & ACT.pause) !== 0;
     const lost = input.pad.takeLost();
+    if (rounds.waiting && game.phase !== 'title') {
+      if (rounds.prepare()) begin('fight');
+      input.latched = 0;
+      return;
+    }
     if (game.phase === 'title') atTitle();
     else if (game.phase === 'garage') {
       garage.bench.update(dt);
@@ -189,8 +200,7 @@ export function createGame(canvas, uiRoot) {
     }
     else if (game.phase === 'building') shop.builder.update(dt);
     else if (game.phase === 'paused' || game.phase === 'results') {
-      if (rounds.waiting && rounds.prepare()) begin('fight');
-      else if (!rounds.waiting) ui.pause.update(wantsPause);
+      ui.pause.update(wantsPause);
       input.latched = 0;
       if (game.phase === 'results') clearCommand(input.command);
     } else if (lost && input.device === 'pad') {
@@ -247,6 +257,7 @@ export function createGame(canvas, uiRoot) {
     if (wants.has('fighter')) act.pick(wants.get('fighter'));
     if (arenas.names().includes(wants.get('arena'))) act.pickArena(wants.get('arena'));
     if (wants.get('mode') === 'practice') rounds.mode = 'practice';
+    if (act.modes().includes(wants.get('rules'))) arenas.rules = wants.get('rules');
     if (wants.has('hook')) import('./test-hook.js').then((hook) => hook.installHook(game));
   }
 

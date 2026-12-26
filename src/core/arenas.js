@@ -1,4 +1,6 @@
 // Which places can be played, and moving the fight between them.
+import { venue, VENUES, GRAND_PRIX } from '../arena/venues.js';
+import { ROME, RACE } from '../config/spectacle.js';
 import { createLayouts, fromText, toText } from '../arena/layouts.js';
 import { arenaPlan, cityPlan } from './places.js';
 
@@ -8,9 +10,20 @@ export function createArenas(match) {
   const arenas = {
     layouts,
     current: city.name,
-    names: () => [city.name, ...layouts.names()],
+    rules: 'Brawl',
+    modes: (name) => VENUES.includes(name) ? (name === GRAND_PRIX ? RACE : ROME) : [],
+    change(name, dir) {
+      const choices = arenas.modes(name);
+      if (!choices.length) return;
+      arenas.rules = choices[(choices.indexOf(arenas.rules) + dir + choices.length) % choices.length];
+    },
+    names: () => [city.name, ...VENUES, ...layouts.names()],
     /** A fresh copy of a place, with nothing broken in it yet. */
-    plan: (name) => (name === city.name ? cityPlan() : arenaPlan(layouts.get(name))),
+    plan(name) {
+      if (name === city.name) return cityPlan();
+      if (VENUES.includes(name)) return venue(name, arenas.rules);
+      return arenaPlan(layouts.get(name));
+    },
     /** Goes to a place by name and puts the player at its start. */
     go(name) {
       arenas.current = name;

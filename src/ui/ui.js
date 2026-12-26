@@ -1,5 +1,6 @@
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
+import { createTicker } from './ticker.js';
 import { createHud } from './hud.js';
 import { createMoveList } from './move-list.js';
 import { createPauseMenu } from './pause-menu.js';
@@ -13,6 +14,8 @@ const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE')
 
 export function createUi(root, input, match, act) {
   const { world } = match;
+  const ticker = createTicker(world);
+  root.append(ticker.root);
   const hud = createHud(world, input);
   const practice = createPracticePanel(input);
   const prompts = createPrompts(input);
@@ -66,6 +69,7 @@ export function createUi(root, input, match, act) {
       if (phase === 'title') title.update();
       if (phase !== 'playing') return;
       card.update(dt);
+      ticker.update();
       setPanels(current.panels.on);
       const { player } = current;
       hud.update(current, aiming, camera, dt);

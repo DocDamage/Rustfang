@@ -68,6 +68,15 @@ export function createStage(canvas) {
       quality.high = 0;
       applyQuality();
     },
+    conditions(event) {
+      const storm = event === 'dirt_storm';
+      const night = event === 'night_race';
+      scene.fog.near = storm ? 5 : LOOK.fogNear;
+      scene.fog.far = storm ? 62 : LOOK.fogFar;
+      scene.fog.color.setHex(storm ? 0xb37649 : night ? 0x272336 : LOOK.haze);
+      fill.intensity = LOOK.fillPower * (night ? 0.45 : 1);
+      sun.intensity = LOOK.sunPower * (night ? 0.32 : 1);
+    },
     /** Keeps the sky and the sun's shadow window around the action. */
     follow(x, y, z) {
       sky.position.copy(camera.position);

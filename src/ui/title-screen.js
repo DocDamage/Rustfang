@@ -28,6 +28,19 @@ export function createTitleScreen(act, input) {
     node.addEventListener('click', () => rounds.nextMode(direction));
     return node;
   };
+  const place = make('b', 'mode-name');
+  const rule = make('button', 'title-garage');
+  rule.type = 'button';
+  rule.addEventListener('click', () => act.changeRules(1));
+  const move = (direction) => {
+    const btn = make('button', 'pick-arrow', direction > 0 ? '▶' : '◀');
+    btn.setAttribute('aria-label', direction > 0 ? 'Next arena' : 'Previous arena');
+    btn.addEventListener('click', () => act.nextArena(direction));
+    return btn;
+  };
+  const setArena = textSetter(place);
+  const setRules = textSetter(rule);
+  const arena = fill(make('div', 'mode'), move(-1), fill(make('div'), place, rule), move(1));
   const press = make('p', 'title-press');
   const name = make('b', 'pick-name');
   const ride = make('span', 'pick-ride');
@@ -59,8 +72,8 @@ export function createTitleScreen(act, input) {
     step('▼', 'Next mode', 1));
   const root = fill(make('section', 'title open'),
     fill(make('h1'), lettered('RUSTFANG', '#ff7a1a', { lean: -0.03, seed: 3 })),
-    fill(make('div', 'title-choices'), card, play), press,
-    make('p', 'title-note', 'Best with a controller. Keyboard and mouse work too.'));
+    fill(make('div', 'title-choices'), card, fill(make('div', 'venue-pick'), arena, play)), press,
+    make('p', 'title-note', 'A / D or bumpers change arena. Arrows select fighter and difficulty.'));
   const setName = textSetter(name);
   const setRide = textSetter(ride);
   const setGear = textSetter(gear);
@@ -75,8 +88,11 @@ export function createTitleScreen(act, input) {
     show: setOpen,
     update() {
       const fight = rounds.mode === 'fight';
+      setArena(act.arenaName());
+      rule.hidden = !act.modes().length;
+      setRules(act.rules() + '  /  ' + (input.device === 'pad' ? padButtonName(input.padType, PAD.X) : 'M'));
       setMode(fight ? `FIGHT: ${rounds.levelName.toUpperCase()}` : 'PRACTICE');
-      setNote(fight ? 'Six machines. Last one standing wins.' : 'Dummies, no rivals, and nobody gets wrecked.');
+      setNote(fight ? 'Six machines. Four lives each.' : 'Practice with dummies.');
       setPress(rounds.waiting ? `Building your rivals: ${Math.round(rounds.ready * 100)}%`
         : input.device === 'pad' ? 'Press any button' : 'Press any key');
       setKey(input.device === 'pad' ? padButtonName(input.padType, PAD.Y) : 'G');

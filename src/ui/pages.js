@@ -22,6 +22,8 @@ export function createPages(input, act, nav) {
     note: 'How fast bots react and how well they aim. Armor and damage stay the same.' };
   const place = { label: 'Arena', value: act.arenaName, press: () => nav.open('arenas'), adjust: act.nextArena,
     note: 'Left and right to change, or press for the whole list.' };
+  const rules = { label: 'Arena rules', value: act.rules, adjust: act.changeRules,
+    note: 'Last machine standing turns off arena events.' };
   const moves = { label: 'Moves', note: 'Every combo, dodge and signature move.', press: nav.moves };
 
   const garage = (note) => ({ label: 'Garage', note, press: act.garage });
@@ -75,6 +77,7 @@ export function createPages(input, act, nav) {
     main() {
       const mode = act.mode();
       const rows = mains[mode]();
+      if (rows.includes(place) && act.modes().length) rows.splice(rows.indexOf(place) + 1, 0, rules);
       if (mode !== 'results') return { title: mode === 'building' ? 'ARENA EDITOR' : 'PAUSED', rows };
       const { bout, hero, fighters } = act.world;
       const place = placeIn(bout, hero, fighters.length);

@@ -141,3 +141,18 @@
     display: none;
   }
 }
+
+.venue-pick { display: grid; gap: 10px; }
+.arena-ticker {
+  position: absolute;
+  inset: auto 15% 18%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font: 400 clamp(16px, 2.8vmin, 32px)/1.15 var(--display);
+  text-align: center;
+  color: var(--paper);
+}
+#ui:not([data-phase="playing"]) .arena-ticker, .arena-ticker > :empty { display: none; }
+.arena-ticker > * { padding: 3px 10px; background: var(--ink); transform: skew(-6deg); }
+.arena-ticker > span { font: 700 14px var(--body); color: var(--hot); }

@@ -6,6 +6,10 @@ export function hearCity(world, cues, mixer) {
   const soundOf = (kind) => (POSTS.has(kind) ? 'lamppost' : TINS.has(kind) ? 'bins' : kind === 'bus' ? 'ram' : 'fence');
 
   const on = {
+    arenaWarning: () => cues.on('hornTombhaul', world.hero, 0.75, 0.8),
+    arenaBreak: ({ x, y, z }) => cues.at('collapse', x, y, z, 1, 0.9),
+    arenaStart: () => cues.on('groan', world.hero, 0.6, 1.2),
+    arenaHit: ({ target }) => cues.on('crunch', target),
     breach({ x, y, z }) {
       cues.at('wall', x, y, z);
       cues.at('glass', x, y, z, 1, 1, 0.05);

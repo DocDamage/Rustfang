@@ -30,6 +30,9 @@ const SETTLE = 40; // frames the camera gets to settle after a change made from 
 /** `buildOf` returns the parts and paint the player has chosen for a fighter. */
 export function createMatch(stage, input, buildOf) {
   const world = createWorld();
+  world.events.on('arenaStart', ({ id }) => stage.conditions(id));
+  world.events.on('arenaEnd', () => stage.conditions(''));
+  world.events.on('place', () => stage.conditions(''));
   const player = addFighter(world, FIRST);
   let crew = null;
   let commands = [input.command];

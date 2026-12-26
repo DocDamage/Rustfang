@@ -21,6 +21,7 @@ export function createRounds(match, arenas) {
     get stale() {
       const { bout } = match.world;
       return Boolean(bout) && (bout.level !== rounds.level || rounds.arena !== arenas.current
+        || (match.world.show && match.world.show.mode !== arenas.rules)
         || rounds.fighter !== match.player.def.id);
     },
     /** Steps through the three difficulties and practice, for the title. */

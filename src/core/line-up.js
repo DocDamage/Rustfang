@@ -10,7 +10,7 @@ import { addFighter, placeFighter, setPlace } from './sim.js';
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
 function startOf(world, i) {
-  const { starts } = world.place.plan ?? {};
+  const { starts } = world.place.plan ?? world.place;
   if (starts) return starts[i % starts.length];
   const angle = (i / world.fighters.length) * Math.PI * 2;
   const [x, z] = [Math.sin(angle) * BOUT.spread, Math.cos(angle) * BOUT.spread];

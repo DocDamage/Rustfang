@@ -136,7 +136,13 @@ export function think(brain, world) {
     if (!taken) {
       const spare = brain.mood.resting && brain.target && !brain.string && !brain.errand;
       const place = spare ? passTime(brain, world) : null;
-      if (brain.errand) travel(brain, world, brain.errand);
+      const race = world.show?.scores.get(f);
+      const racing = race && ['Time trial', 'Chariot competition'].includes(world.show.mode);
+      if (racing && f.armor > f.def.armor * 0.18) {
+        const path = world.place.show.course;
+        if (f.form !== CAR) toCar(brain, world);
+        travel(brain, world, path[race.checkpoint]);
+      } else if (brain.errand) travel(brain, world, brain.errand);
       else if (place) travel(brain, world, place);
       else if (spare) hands.cmd.throttle = 0;
       else if (brain.target) attack(brain, world);

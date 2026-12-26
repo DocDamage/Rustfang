@@ -14,12 +14,17 @@ const STRAIGHT = {
 };
 
 /** Returns a geometry, or null for pieces that are only pads, hoops or dummies. */
-export function drawPiece(part) {
+export function drawPiece(part, theme) {
   const { k } = part.piece;
   const draw = CURVED[k] ?? STRAIGHT[k];
   if (!draw && !part.blocks.length) return null;
   const q = createMeshBuilder();
-  if (draw) draw(q, part, part.piece);
+  if (theme && k === 'block') {
+    const p = part.piece;
+    const hex = theme.rome ? (p.y === 7 ? 0xbd8e57 : 0xb68e75) : (p.x < 0 ? 0x964927 : 0x75637f);
+    const top = theme.rome ? (p.y === 7 ? 0xdeaf68 : 0xdbc18c) : 0xb8915f;
+    for (const block of part.blocks) drawBlock(q, block, { hex, top, tile: 'plain', band: !theme.rome });
+  } else if (draw) draw(q, part, part.piece);
   else part.blocks.forEach((b) => drawBeam(q, b));
   return q.build();
 }

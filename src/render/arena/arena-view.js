@@ -7,6 +7,7 @@ import { groupsBetween } from '../../physics/queries.js';
 import { createFadeMaterial } from '../fade-material.js';
 import { createArenaAtlas } from './arena-atlas.js';
 import { drawPiece } from './draw-piece.js';
+import { createTheatre } from './theatre.js';
 import { createYard } from './yard.js';
 import { createZoneView } from './zone-view.js';
 import { inked } from '../ink/shared.js';
@@ -23,11 +24,12 @@ export function createArenaView(place, skins, world, surround = createYard) {
   const inTheWay = new Set();
   let items = [];
   let plan = null;
-  root.add(surround(atlas), zones.root);
+  const theatre = createTheatre(world);
+  root.add(surround(atlas), zones.root, theatre.root);
 
   function make(part) {
-    const geometry = drawPiece(part);
-    const item = { key: keyOf(part.piece), show: 1, mesh: null, faded: null };
+    const geometry = drawPiece(part, plan.show);
+    const item = { key: keyOf(part.piece), show: 1, mesh: null, faded: null, themed: !!plan.show };
     if (!geometry) return item;
     item.mesh = new Mesh(geometry, solid);
     item.mesh.castShadow = true;
@@ -49,6 +51,11 @@ export function createArenaView(place, skins, world, surround = createYard) {
     /** Draws a new plan, keeping every piece that is still the same. */
     show(next) {
       plan = next;
+      theatre.show(plan);
+      if (next.show || items[0]?.themed) {
+        items.forEach(drop);
+        items = [];
+      }
       const spare = new Map();
       for (const item of items) {
         if (!spare.has(item.key)) spare.set(item.key, []);
@@ -56,11 +63,17 @@ export function createArenaView(place, skins, world, surround = createYard) {
       }
       items = plan.parts.map((part) => spare.get(keyOf(part.piece))?.pop() ?? make(part));
       for (const left of spare.values()) left.forEach(drop);
+      for (const { mesh } of items) {
+        if (!mesh) continue;
+        mesh.visible = true;
+        mesh.position.y = 0;
+      }
       zones.show(plan.zones);
     },
     /** `points` are the spots on the fighter that must stay in sight; `ridden` is the group it is driving on. */
     update(eye, points, dt, now, ridden) {
       zones.update(dt, now);
+      if (plan.show) theatre.update(items);
       inTheWay.clear();
       for (const p of points) groupsBetween(plan.colliders, eye, p, inTheWay);
       inTheWay.delete(ridden);

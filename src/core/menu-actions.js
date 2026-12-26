@@ -35,9 +35,16 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
       act.pick(FIGHTER_IDS[(FIGHTER_IDS.indexOf(rounds.fighter) + direction + count) % count]);
     },
     arenaName: () => rounds.arena,
+    modes: () => arenas.modes(rounds.arena),
+    rules: () => arenas.rules,
+    changeRules(dir) {
+      arenas.change(rounds.arena, dir);
+      if (!inFight() && !garage.testing) arenas.go(rounds.arena);
+    },
     arenas: arenas.names,
     pickArena(name) {
       rounds.arena = name;
+      if (!arenas.modes(name).includes(arenas.rules)) arenas.rules = 'Brawl';
       if (!inFight() && !garage.testing) arenas.go(name); // the yard stays put until it is left
     },
     nextArena: (direction) => act.pickArena(arenas.beside(rounds.arena, direction)),

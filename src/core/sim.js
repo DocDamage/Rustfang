@@ -1,4 +1,5 @@
 // The match simulation. It never touches rendering, UI or audio; those listen to its events.
+import { tournament, watchShow, tickShow } from '../arena/venues/director.js';
 import { ARENA } from '../config/arena.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { SIM } from '../config/sim.js';
@@ -55,6 +56,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
     /** While set, dummies leave everyone alone. */
     calm: false,
   };
+  watchShow(world);
   watchStyle(world);
   watchBout(world);
   watchGasp(world);
@@ -88,6 +90,7 @@ export function setPlace(world, place) {
   world.tyres.forEach((tyre) => {
     tyre.life = 0;
   });
+  world.show = tournament(world);
   world.events.emit('place', place);
 }
 
@@ -142,6 +145,7 @@ export function stepWorld(world, commands) {
   tickWater(world, dt);
   tickFuel(dt, world);
   tickPickups(dt, world);
+  tickShow(world, dt);
   separate(world);
 }
 
