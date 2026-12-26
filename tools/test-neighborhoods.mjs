@@ -134,6 +134,10 @@ for(const name of names){
   addFighter(world,'hellblock');
   startBout(world,area,rivalsOf('hellblock'),1);
   assert.deepEqual(world.bout.stageStarts,starts);
+  for (const {body: {x, y, z}} of world.fighters) {
+    const street = area.colliders.land.heightAt(x, z);
+    assert(Math.abs(y - street) < 1, name + ' must start on the road below any overhead structures');
+  }
   const crew=createCrew(world,world.fighters.slice(1),1),commands=[createCommand(),...crew.commands];
   for(let i=0;i<420;i++){crew.think();stepWorld(world,commands);}
   assert.equal(world.fighters.length,6);

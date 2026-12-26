@@ -1,4 +1,5 @@
 // Robot running, air control, dashing and quick turns.
+import { inertia, wearOf } from '../combat/weight.js';
 import { ROBOT } from '../config/robot.js';
 import { COMBAT } from '../config/combat.js';
 import { paceWith } from '../combat/grip.js';
@@ -90,7 +91,7 @@ function groundSpeedLimit(f, cmd) {
   if (f.jump.charging && f.jump.time > ROBOT.tapWindow) return ROBOT.chargeSpeed;
   if (f.attack.holding) return ROBOT.chargeSpeed * 0.6;
   if (f.body.afloat) return SWIM.robot * paceWith(f);
-  return (isHeld(cmd, ACT.aim) ? ROBOT.aimSpeed : ROBOT.runSpeed * paceWith(f)) * f.tune.run;
+  return (isHeld(cmd, ACT.aim) ? ROBOT.aimSpeed : ROBOT.runSpeed * paceWith(f)) * f.tune.run * (1 - 0.18 * wearOf(f));
 }
 
 function run(f, cmd, w, dt) {
@@ -108,7 +109,7 @@ function run(f, cmd, w, dt) {
     b.vz = Math.cos(yaw) * next;
     return;
   }
-  const step = (w.size > 0.1 ? ROBOT.accel : ROBOT.stopDecel) * dt;
+  const step = (w.size > 0.1 ? ROBOT.accel : ROBOT.stopDecel) * dt / inertia(f);
   const dx = w.x * limit - b.vx;
   const dz = w.z * limit - b.vz;
   const gap = Math.hypot(dx, dz);

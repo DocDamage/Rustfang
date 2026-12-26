@@ -1,0 +1,21 @@
+{
+  "id": "lv-cb027-sports-2004-librivox-05",
+  "title": "05 - A cricket bowler by Edward Cracroft Lefroy",
+  "creator": "Edward Cracroft Lefroy",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 27 - Sports",
+  "kind": "complete spoken-word reading",
+  "category": "sports",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/cb027_sports_2004_librivox",
+  "source_audio": "https://archive.org/download/cb027_sports_2004_librivox/cb027_05_various_64kb.mp3",
+  "file": "public-domain/sports/lv-cb027-sports-2004-librivox-05.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 83.16,
+  "source_duration_seconds": 83.174,
+  "sha256": "5c04e77e1b2dfe17027ad7e8e3f5c66add853d84fbda66a9d739b11cc372990d",
+  "bytes": 499196,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

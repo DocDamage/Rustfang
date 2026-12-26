@@ -1,0 +1,20 @@
+{
+  "id": "hpr4702",
+  "title": "MakeACopy is an open-source document scanner app for Android",
+  "creator": "Ken Fallon",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4702/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4702/hpr4702.opus",
+  "file": "creative-commons/technology/hpr4702.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 489.717,
+  "source_duration_seconds": 489.717,
+  "sha256": "89333df4390f98e6802687bc4e2a1df8669a27f2d0d728af1ff6974e7bdff72d",
+  "bytes": 4410235,
+  "changes": "Original complete publisher Opus file, unedited."
+}

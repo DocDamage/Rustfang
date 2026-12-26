@@ -1,0 +1,20 @@
+// Skidrift on three wheels. `chance` tells a bot when a move that is not for hitting whoever is ahead is worth it.
+export const DRIFT_CAR = {
+  neutral: { id: 'death_spiral', name: 'Death Spiral', note: 'Spins on the spot, more or less. Jump over it',
+    wind: 0.16, time: 0.84, rest: 0.2, miss: 0.6, wait: 3.4, bot: [0, 7],
+    turns: 3, keep: 0.975, beat: 0.2, damage: 6, radius: 3.7, high: 1.3, knock: [5, 3], last: [26, 9], stop: 0.05,
+    seek: 9, pull: 15 },
+  ahead: { id: 'road_razor', name: 'Road Razor', note: 'Flat to the road and through their ankles. A hop clears it',
+    wind: 0.2, time: 0.46, rest: 0.2, miss: 0.62, wait: 3.6, bot: [5, 17],
+    speed: 54, turn: 0.7, reach: 1.3, radius: 2.1, high: 1.2, damage: 17, knock: [12, 17], stop: 0.1 },
+  back: { id: 'backfire', name: 'Backfire', note: 'Three out of the back. Slows whoever is chasing, and hurries him',
+    wind: 0.12, time: 0.3, rest: 0.12, miss: 0.12, wait: 4, bot: [3, 17], chance: 'behind',
+    shots: 3, range: 18, cone: 0.34, damage: 3, knock: [9, 2], stop: 0.03, kick: 9 },
+  side: { id: 'smoke_break', name: 'Smoke Break', note: 'Sidesteps into his own smoke. Nobody far off can aim at him',
+    wind: 0.06, time: 0.24, rest: 0.08, miss: 0.08, wait: 7, bot: [8, 40], chance: 'hurt',
+    speed: 31, hides: 1.7 },
+  air: { id: 'pinball', name: 'Pinball', note: 'Off the walls and at them. Every wall is worth a little less',
+    wind: 0.1, time: 1.5, rest: 0.16, miss: 0.5, wait: 4.5, bot: [4, 26],
+    speed: 40, lift: 5, gravity: 16, seek: 30, bend: 0.8, turn: 1.1, bounces: 3, hop: 7, damage: 14,
+    bonus: [0, 5, 8, 9.5], reach: 0.8, radius: 2.5, knock: [26, 13], stop: 0.1, scar: 1.4, wall: 8 },
+};

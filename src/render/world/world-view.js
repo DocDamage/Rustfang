@@ -1,4 +1,5 @@
 import { exitFrame } from './exit-signs.js';
+import { WORLD_REACH as REACH } from '../../config/look.js';
 import { pearlHarborMesh } from './q-bridge.js';
 import { hospitalView } from './yale-halls.js';
 import { freewayMesh } from './freeway.js';
@@ -34,7 +35,7 @@ import { timberTrees,timberDetail,timberPiece } from './timber-view.js';
 import { gildedDetail,gildedPiece,gildedTrees } from './gilded-view.js';
 import { mappedMarkMesh, treeMesh } from './dressing.js';
 
-const CHUNK=200,REACH=650;
+const CHUNK=200;
 const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
 const distance=(eye,item)=>Math.hypot(Math.max(item.x-eye.x,0,eye.x-item.x-item.w),
   Math.max(item.z-eye.z,0,eye.z-item.z-item.l));
@@ -61,7 +62,7 @@ export function createWorldView(place,skins,world){
   function makeGroup(group,detail){
     const g=new Group(),theme=plan.stage.theme;
     const trees=theme==='timber'?timberTrees:theme==='gilded'?gildedTrees:treeMesh;
-    const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:drawPiece;
+    const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:part=>drawPiece(part);
     const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
     const geo=extra?.(group,plan,detail);
     if(geo)g.add(new Mesh(geo,solid));
@@ -161,21 +162,24 @@ export function createWorldView(place,skins,world){
         areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
     }
     zones.show(plan.zones);
-    update({x:plan.spawn.x,z:plan.spawn.z},[],0,0,-1,true);
+    const start = world?.bout && world.hero ? world.hero.body : plan.spawn;
+    update(start,[],0,0,-1,null,true);
   }
-  function update(eye,points,dt,now,ridden,first=false){
+  function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
     const dist=b=>Math.hypot((b.x0+b.x1)*.5-eye.x,(b.z0+b.z1)*.5-eye.z);
     if(rooms.length>4)rooms.sort((a,b)=>dist(a)-dist(b));
+    // Both split-screen passes share one scene. Keep a tile while either driver can see it.
+    const nearest=otherEye ? area=>Math.min(distance(eye,area),distance(otherEye,area)) : area=>distance(eye,area);
     const desired=new Map();
-    for(const area of areas)if(distance(eye,area)<REACH)desired.set(area.key,{area,terrain:true});
-    for(const [key,group] of groups)if(distance(eye,group)<REACH)
-      desired.set(key,{area:group,terrain:false,detail:distance(eye,group)<260});
+    for(const area of areas)if(nearest(area)<REACH)desired.set(area.key,{area,terrain:true});
+    for(const [key,group] of groups)if(nearest(group)<REACH)
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<260});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);
     }
     const sorted=[...desired].filter(([k,v])=>!resident.has(k)||resident.get(k).detail!==v.detail)
-      .sort((a,b)=>distance(eye,a[1].area)-distance(eye,b[1].area));
+      .sort((a,b)=>nearest(a[1].area)-nearest(b[1].area));
     // First load is complete. Later updates limit new mesh work each frame.
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}

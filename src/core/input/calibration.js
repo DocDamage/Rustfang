@@ -52,8 +52,27 @@ export function cleanCalibration(saved) {
 /** Distinguish mappings and dimensions, but persist reconnects irrespective of port index. */
 export const deviceKey = (pad) => JSON.stringify([pad.id, pad.mapping, pad.axes.length, pad.buttons.length]);
 
+// New devices inherit the saved gameplay settings. A calibrated device keeps its independent axes.
+export function applyResponse(profile, options, key) {
+  if (key === 'deadzone') profile.leftInner = profile.rightInner = options.deadzone;
+  if (key === 'curve') {
+    const power = options.curve === 'precise' ? 2 : options.curve === 'linear' ? 1 : null;
+    profile.leftCurve = power ?? CALIBRATION.leftCurve;
+    profile.rightCurve = power ?? CALIBRATION.rightCurve;
+  }
+  if (key === 'triggerPress') {
+    profile.triggerPress = options.triggerPress;
+    profile.triggerRelease = Math.min(CALIBRATION.triggerRelease, options.triggerPress - 0.02);
+  }
+}
+
 export function deviceCalibration(options, key) {
   if (!options.calibrations) options.calibrations = {};
-  if (!Object.hasOwn(options.calibrations, key)) options.calibrations[key] = cleanCalibration();
+  if (!Object.hasOwn(options.calibrations, key)) {
+    const profile = options.calibrations[key] = cleanCalibration();
+    for (const name of ['deadzone', 'curve', 'triggerPress']) {
+      if (options[name] != null) applyResponse(profile, options, name);
+    }
+  }
   return options.calibrations[key];
 }

@@ -1,0 +1,21 @@
+{
+  "id": "lv-smsc09-2010-librivox-01",
+  "title": "01 - The Abandoned House",
+  "creator": "Beulah Poynter",
+  "reader": "LibriVox volunteer",
+  "series": "Short Mystery and Suspense Collection 009",
+  "kind": "complete spoken-word reading",
+  "category": "detective",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/smsc09_2010_librivox",
+  "source_audio": "https://archive.org/download/smsc09_2010_librivox/smsc09_01_various_64kb.mp3",
+  "file": "public-domain/detective/lv-smsc09-2010-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 2011.742,
+  "source_duration_seconds": 2011.742,
+  "sha256": "f5ccbaa8619fec372e7e837817106dfb84c42c3ba54b19d48d005a6f631fd3ee",
+  "bytes": 16111512,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

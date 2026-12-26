@@ -1,12 +1,11 @@
 // Every painted surface stacked into one array texture, so a whole machine still draws in one call.
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
+import { SKIN_LAYERS as ROOM } from '../../config/paint.js';
 import { createRng } from '../../core/rng.js';
 import { DECALS, paintDecal } from './decals.js';
 import { SHEET } from './marks.js';
 import { SURFACES } from './metal.js';
 import { STICKERS } from './stickers.js';
-
-const ROOM = 72; // layers set aside, so later fighters can add their own pictures
 
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toScreen = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);

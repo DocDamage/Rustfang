@@ -63,7 +63,8 @@ export function createLoadout(input, events, heroOf) {
   const setRaging = classSetter(root, 'raging');
   const setCharged = classSetter(root, 'charged');
   let icons = '';
-  events.on('notReady', ({ f, meter }) => f === heroOf() && nope(meter === 'rage' ? rage : charge));
+  events.on('notReady', ({ f, meter }) => meter !== 'signature' && f === heroOf()
+    && nope(meter === 'rage' ? rage : charge));
   events.on('overheat', (f) => f === heroOf() && nope(heat));
 
   /** In robot form the weapon needs the aim button held as well, on a controller. */
@@ -76,6 +77,8 @@ export function createLoadout(input, events, heroOf) {
 
   return {
     root,
+    groups: { weapons: [weapon.parentElement, slots[0].root.parentElement], passengers: [meat.root],
+      super: [charge.root, superKey.parentElement], rage: [rage.root, rageKey.parentElement], heat: [heat.root] },
     update(f) {
       const { slots: carried, pick, mine } = f.arms;
       meat.update(f);
@@ -92,7 +95,7 @@ export function createLoadout(input, events, heroOf) {
       setFull(f.rage >= RAGE.full);
       setRaging(f.rage >= RAGE.full);
       const form = f.form === CAR ? 'car' : 'robot';
-      const now = `${f.def.id}/${form}/${input.device}/${input.padType}/${usable}`;
+      const now = `${f.def.id}/${form}/${input.device}/${input.padType}/${usable}/${input.bindingVersion}`;
       if (now === icons) return;
       icons = now;
       weaponKey.replaceChildren(...(usable ? weaponKeys(form) : []));

@@ -17,9 +17,9 @@ const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, 
 const SIDEWAYS = Int16Array.from(STEPS, ([dx]) => dx);
 const UPDOWN = Int16Array.from(STEPS, ([, dz]) => dz * SIZE);
 
-export const cellAt = (v) => Math.max(0, Math.min(SIZE - 1, Math.floor(v / CELL) + HALF));
-export const middleOf = (i) => (i - HALF + 0.5) * CELL;
-export const indexOf = (x, z) => cellAt(z) * SIZE + cellAt(x);
+export const cellAt = (v, cell = CELL) => Math.max(0, Math.min(SIZE - 1, Math.floor(v / cell) + HALF));
+export const middleOf = (i, cell = CELL) => (i - HALF + 0.5) * cell;
+export const indexOf = (x, z, cell = CELL) => cellAt(z, cell) * SIZE + cellAt(x, cell);
 
 /** `shut[i]` is 1 where something stands in the way of a car at street level. */
 export function createStreets(world) {
@@ -32,10 +32,11 @@ export function createStreets(world) {
 export function mapStreets(streets, world) {
   if(streets.wide){streets.cache.clear();return;}
   const set = world.colliders;
-  const pad = CELL / 2 + 0.7;
+  const cell = streets.cell = Math.max(CELL, Math.ceil(set.limit / (HALF - 1)));
+  const pad = cell / 2 + 0.7;
   for (let cz = 0; cz < SIZE; cz++) {
     for (let cx = 0; cx < SIZE; cx++) {
-      streets.shut[cz * SIZE + cx] = isShut(set, middleOf(cx), middleOf(cz), pad) ? 1 : 0;
+      streets.shut[cz * SIZE + cx] = isShut(set, middleOf(cx, cell), middleOf(cz, cell), pad) ? 1 : 0;
     }
   }
 }
@@ -62,8 +63,8 @@ function isShut(set, x, z, pad) {
 
 /** Nearest open cell to a point, or -1. */
 export function openNear(streets, x, z, reach = 12) {
-  const cx = cellAt(x);
-  const cz = cellAt(z);
+  const cx = cellAt(x, streets.cell);
+  const cz = cellAt(z, streets.cell);
   for (let r = 0; r <= reach; r++) {
     let best = -1;
     let bestGap = Infinity;
@@ -72,7 +73,7 @@ export function openNear(streets, x, z, reach = 12) {
         if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
         const [nx, nz] = [cx + dx, cz + dz];
         if (nx < 0 || nz < 0 || nx >= SIZE || nz >= SIZE || streets.shut[nz * SIZE + nx]) continue;
-        const gap = Math.hypot(middleOf(nx) - x, middleOf(nz) - z);
+        const gap = Math.hypot(middleOf(nx, streets.cell) - x, middleOf(nz, streets.cell) - z);
         if (gap >= bestGap) continue;
         bestGap = gap;
         best = nz * SIZE + nx;
@@ -111,14 +112,15 @@ export function spread(streets, goal, far) {
 export function straight(streets, x0, z0, x1, z1) {
   if(streets.wide)return wideStraight(streets,x0,z0,x1,z1);
   const gap = Math.hypot(x1 - x0, z1 - z0);
-  const steps = Math.ceil(gap / (CELL * 0.5));
+  const steps = Math.ceil(gap / (streets.cell * 0.5));
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
-    if (streets.shut[indexOf(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)]) return false;
+    if (streets.shut[indexOf(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, streets.cell)]) return false;
   }
   return true;
 }
 
-export const isOpen = (streets, x, z) => streets.wide ? wideOpen(streets,x,z) : !streets.shut[indexOf(x,z)];
+export const isOpen = (streets, x, z) => streets.wide
+  ? wideOpen(streets, x, z) : !streets.shut[indexOf(x, z, streets.cell)];
 export const lost = (steps) => steps === NONE;
 export { STEPS };

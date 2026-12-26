@@ -8,9 +8,11 @@ import { HOVER } from './gear/hover.js';
 import { MEATBALL } from './gear/meatball.js';
 import { ROCKETS } from './gear/rockets.js';
 import { SKATES } from './gear/skates.js';
+import { VTOL } from './gear/vtol.js';
 import { WINGS } from './gear/wings.js';
 
-const KINDS = { rockets: ROCKETS, wings: WINGS, hook: HOOK, skates: SKATES, hover: HOVER, meatball: MEATBALL };
+const KINDS = { rockets: ROCKETS, wings: WINGS, hook: HOOK, skates: SKATES, hover: HOVER, meatball: MEATBALL,
+  vtol: VTOL };
 
 export const gearOf = (f) => TRAVERSAL[f.def.id].gear;
 

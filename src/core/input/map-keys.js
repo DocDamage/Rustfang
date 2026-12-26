@@ -5,7 +5,7 @@ import { KEY_BINDINGS, MOVE_KEYS } from './bindings.js';
 
 const DIGITAL = {
   both: Object.keys(KEY_BINDINGS.both),
-  car: ['handbrake', 'lookBack', 'boost', 'light', 'grab'],
+  car: ['handbrake', 'lookBack', 'boost', 'light', 'grab', 'finisher'],
   robot: ['light', 'grab', 'finisher', 'dash'],
 };
 

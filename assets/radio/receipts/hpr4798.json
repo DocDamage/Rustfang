@@ -1,0 +1,20 @@
+{
+  "id": "hpr4798",
+  "title": "Bluetooth Kit Review",
+  "creator": "Whiskeyjack",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4798/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4798/hpr4798.mp3",
+  "file": "creative-commons/technology/hpr4798.mp3",
+  "content_flag": "Clean",
+  "rights_basis": "Episode page declares CC-BY-SA and explicitly links CC BY-SA 4.0; notes reviewed for third-party music indicators.",
+  "duration_seconds": 1853.832,
+  "source_duration_seconds": 1853.808,
+  "sha256": "0d9a7ea0c867b8560fc36121bd3cc324d306ad259e574fa9a538142f0379a095",
+  "bytes": 11123228,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

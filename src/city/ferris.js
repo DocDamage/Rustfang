@@ -15,7 +15,10 @@ export function createFerris(world) {
   const wheel = { ...at, angle: 0, turned: 0, cars: [], tick };
   const spot = (i) => {
     const angle = wheel.angle + (i / FERRIS.cars) * Math.PI * 2;
-    return { x: at.x + Math.sin(angle) * FERRIS.radius, y: FERRIS.axle - Math.cos(angle) * FERRIS.radius - HANG };
+    const side = Math.sin(angle) * FERRIS.radius;
+    const yaw = wheel.yaw ?? 0;
+    return { x: at.x + side * Math.cos(yaw), z: at.z - side * Math.sin(yaw),
+      y: FERRIS.axle - Math.cos(angle) * FERRIS.radius - HANG };
   };
   for (let i = 0; i < FERRIS.cars; i++) {
     const { x, y } = spot(i);
@@ -24,7 +27,7 @@ export function createFerris(world) {
   }
 
   /** Whoever stands on one, or hangs from its side, goes along. */
-  function carry(shape, dx, dy) {
+  function carry(shape, dx, dy, dz) {
     for (const f of world.fighters) {
       const { body: b, climb } = f;
       if (!f.alive || Math.abs(b.x - shape.cx) > hx + CLING || Math.abs(b.z - shape.cz) > hz + CLING) continue;
@@ -33,18 +36,28 @@ export function createFerris(world) {
       if (!on && !hung) continue;
       b.x += dx;
       b.y += dy;
+      b.z += dz;
     }
   }
 
   function tick(dt) {
+    const round = world.bout?.story?.number;
+    if (round && world.hero) {
+      const h = world.hero.body;
+      const aim = Math.atan2(h.x - at.x, h.z - at.z);
+      const turn = aim - (wheel.yaw ?? 0);
+      wheel.yaw = (wheel.yaw ?? 0) + Math.sin(turn) * dt * round * 0.16;
+      wheel.haunted = round >= 4;
+    }
     wheel.turned = FERRIS.rate * dt;
     wheel.angle += wheel.turned;
     const drop = world.colliders.land?.drops[block] ?? 0;
     wheel.cars.forEach((car, i) => {
       const next = spot(i);
       const [dx, dy] = [next.x - car.x, next.y - drop - (car.shape.minY + hy)];
-      carry(car.shape, dx, dy);
-      slideBlock(car.shape, dx, 0);
+      const dz = next.z - car.z;
+      carry(car.shape, dx, dy, dz);
+      slideBlock(car.shape, dx, dz);
       car.shape.minY += dy;
       car.shape.maxY += dy;
       Object.assign(car, next);

@@ -9,6 +9,7 @@ import { isAloft } from '../ultimates/special.js';
 import { createReading, nearCurve, readCurve } from '../physics/curves.js';
 import { groundAt } from '../physics/queries.js';
 import { createIntro } from './camera-intro.js';
+import { createCombatFrame } from './combat-frame.js';
 import { createVenueCamera } from './venue-camera.js';
 import { keepFacing } from './tilt.js';
 
@@ -21,15 +22,10 @@ const reading = createReading();
 const shadow = new Vector3();
 const KEYS = ['distance', 'height', 'look', 'side', 'fov'];
 
-const STAGED = ['finish', 'round'];
-/** A finisher or a flurry, and the moment after the last blow of one. */
-const staged = (f, now) => STAGED.includes(f.tie.kind)
-  || (f.state === 'ok' && now - Math.max(f.finish.doneAt, f.super.uppedAt) < CAMERA.asideHold);
+const staged = (f, now) => f.tie.kind === 'finish' || now - f.finish.doneAt < CAMERA.asideHold;
 
-function framingFor(f, airTime, indoors, now) {
-  if (f.tie.kind === 'plunge') return CAMERA.plunge;
-  if (f.tie.kind === 'clash') return CAMERA.clash;
-  if (staged(f, now)) return CAMERA.ring;
+function framingFor(f, airTime, indoors, cinema) {
+  if (cinema) return CAMERA.ring;
   if (f.grab.item?.spec.size >= HEAVY) return CAMERA.haul;
   if (f.climb.active) return CAMERA.climb;
   if (indoors) return f.form === CAR ? CAMERA.roomCar : CAMERA.roomRobot;
@@ -39,13 +35,14 @@ function framingFor(f, airTime, indoors, now) {
 
 /** How far to swing round so that two fighters locked together are seen from the side. */
 function sideOn(f, yaw, now) {
-  if (f.tie.kind !== 'clash' && !staged(f, now)) return 0;
+  if (!staged(f, now)) return 0;
   const turns = [1, -1].map((side) => wrapAngle(f.yaw + side * CAMERA.aside - yaw));
   const turn = Math.abs(turns[0]) < Math.abs(turns[1]) ? turns[0] : turns[1];
   return clamp(turn, -CAMERA.asideMost, CAMERA.asideMost);
 }
 
-export function createCameraRig(camera, f) {
+export function createCameraRig(camera, f, options = {}, scene) {
+  const melee = scene && createCombatFrame(scene, f);
   const frame = { ...CAMERA.car };
   const focus = new Vector3(f.body.x, f.body.y, f.body.z);
   const intro = createIntro(camera, focus);
@@ -84,12 +81,13 @@ export function createCameraRig(camera, f) {
     camera.up.set(0, 1, 0).applyQuaternion(tilt);
   }
 
-  function place(look, distance) {
+  function place(look, distance, shift) {
     const yaw = look.yaw + back * Math.PI + around;
     const pitch = look.pitch + Math.atan2(frame.height - frame.look, frame.distance);
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
     pivot.set(-cos * frame.side, frame.look, sin * frame.side).applyQuaternion(tilt).add(focus);
+    if (shift) pivot.add(shift);
     const flat = Math.cos(pitch) * distance;
     camera.position.set(-sin * flat, Math.sin(pitch) * distance, -cos * flat).applyQuaternion(tilt).add(pivot);
   }
@@ -124,7 +122,8 @@ export function createCameraRig(camera, f) {
 
   function shake(now, dt, world, motion) {
     trauma = Math.max(0, trauma - trauma * damp(CAMERA.shakeDecay, dt) - dt * 0.02);
-    const power = trauma * trauma * CAMERA.shakeMax;
+    if (options.reducedMotion) trauma = 0;
+    const power = trauma * trauma * CAMERA.shakeMax * (options.shake ?? 1);
     camera.position.x += Math.sin(now * 71) * power;
     camera.position.y += Math.sin(now * 83 + 1) * power;
     stayAbove();
@@ -137,6 +136,7 @@ export function createCameraRig(camera, f) {
     focus,
     shake: (amount) => { trauma = Math.min(1, trauma + amount); },
     snap(motion) {
+      melee?.reset();
       focus.set(motion.x, motion.y, motion.z);
     },
     /** Points on the fighter that buildings may not hide. */
@@ -152,30 +152,35 @@ export function createCameraRig(camera, f) {
     },
     update(motion, look, world, dt, now) {
       airTime = f.body.grounded || f.climb.active ? 0 : airTime + dt;
+      const cinema = staged(f, world.time) && !options.reducedMotion;
       const room = venue.locate(world.colliders, motion, look, f.form === CAR);
       const inside = world.ruin?.hulls.roomAt(f.body.x, f.body.y, f.body.z);
-      const goal = framingFor(f, airTime, inside || (room && f.form !== CAR), world.time);
+      const goal = framingFor(f, airTime, inside || (room && f.form !== CAR), cinema);
       const k = damp(CAMERA.blend, dt);
       for (const key of KEYS) {
         const value = room && goal === CAMERA.car ? venue.frame(goal, key) : goal[key];
         frame[key] += (value - frame[key]) * k;
       }
       const speed = Math.hypot(f.body.vx, f.body.vz, Math.max(0, f.climb.up));
-      rush += (smooth(clamp01((speed - 22) / 36)) - rush) * damp(6, dt);
+      rush += ((f.state === 'ok' ? smooth(clamp01((speed - 22) / 36)) : 0) - rush) * damp(6, dt);
       back = look.back ? 1 : 0;
-      around += (sideOn(f, look.yaw, world.time) - around) * damp(CAMERA.asideRate, dt);
+      const angle = cinema ? sideOn(f, look.yaw, world.time) : 0;
+      around += (angle - around) * damp(CAMERA.asideRate, dt);
       follow(motion, dt);
-      close += ((world.slow.left > 0 ? 1 - world.slow.pace : 0) - close) * damp(CAMERA.slowZoomRate, dt);
+      const beat = cinema && f.tie.kind === 'finish' ? (f.tie.step ?? 0) / 5 : 0;
+      close += (beat - close) * damp(CAMERA.slowZoomRate, dt);
       lean(dt);
+      if (options.reducedMotion) rush = close = around = 0;
       const distance = (frame.distance + rush * CAMERA.speedPull) * (1 - close * CAMERA.slowZoom);
-      place(look, distance);
+      const shift = melee?.update(dt, cinema, options.reducedMotion);
+      place(look, (distance + (shift?.distance ?? 0)) * (options.cameraDistance ?? 1), shift);
       if (world.colliders.curves.length) {
         clearCurves(world.colliders);
       }
       clearGround(world, dt);
       intro.blend(dt);
       shake(now, dt, world, motion);
-      const fov = frame.fov + rush * CAMERA.speedFov;
+      const fov = frame.fov + rush * CAMERA.speedFov + (options.fov ?? 68) - 68;
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();

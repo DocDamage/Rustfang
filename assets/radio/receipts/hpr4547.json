@@ -1,0 +1,23 @@
+{
+  "id": "hpr4547",
+  "title": "Cheap Yellow Display Project Part 6: The speed and timing of Morse",
+  "creator": "Trey",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4547/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4547/hpr4547.opus",
+  "file": "creative-commons/hobbies/hpr4547-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 650.756,
+  "source_duration_seconds": 731.881,
+  "sha256": "199c80c43fea9ee90156149ef571550f7c00697b5634cb2fa88a861d51e69c34",
+  "bytes": 1990620,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4547/hpr4547.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 690.75
+}

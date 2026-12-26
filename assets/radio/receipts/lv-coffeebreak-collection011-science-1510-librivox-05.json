@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak-collection011-science-1510-librivox-05",
+  "title": "07 - An Eclipse From Arabia",
+  "creator": "Scientific American",
+  "reader": "LibriVox volunteer",
+  "series": "LibriVox Coffee Break Collection 011 - Science",
+  "kind": "complete spoken-word reading",
+  "category": "science",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/coffeebreak_collection011_science_1510_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak_collection011_science_1510_librivox/coffeebreak011_eclipseinarabia_scientificamerican_64kb.mp3",
+  "file": "public-domain/science/lv-coffeebreak-collection011-science-1510-librivox-05.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 115.032,
+  "source_duration_seconds": 115.043,
+  "sha256": "5d6ca6b8cde6a61dcc9642c28c3cd52be1d03961755398b606cc04eb2990a571",
+  "bytes": 690428,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

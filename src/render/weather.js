@@ -16,13 +16,13 @@ export function createWeather(scene, world) {
     /** `rooms` are the boxes of the open rooms nearest the camera. */
     update(eye, rooms, dt) {
       lightRooms(rooms);
-      rain.on=world.place.kind!=='world'||world.place.stage.theme==='timber';
+      const wet = !world.show && (world.place.kind !== 'world' || world.place.stage.theme === 'timber');
       wait -= dt;
       if (wait <= 0) {
         wait = EVERY;
         roof = castSegment(world.colliders, eye.x, eye.y, eye.z, eye.x, eye.y + LOOK_UP, eye.z) < 1 ? DRY : 0;
       }
-      rain.update(eye, roof, world.colliders.land);
+      rain.update(eye, roof, world.colliders.land, wet);
     },
   };
 }

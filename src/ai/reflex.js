@@ -2,10 +2,13 @@
 import { BOTS } from '../config/bots.js';
 import { BREAK, SHIELD } from '../config/evade.js';
 import { CAR } from '../core/fighter.js';
+import { allied } from '../core/teams.js';
 import { yawOf } from '../core/maths.js';
 import { push, tap } from './hands.js';
+import { trySign } from './signature.js';
 import { patience } from './repairs.js';
 
+const CLOSE = 9; // metres within which a car that is up to something is a worry
 const ARM = 0.15; // seconds a robot's reach takes off its run
 
 /** Seconds until something moving reaches a fighter, or Infinity when it is going elsewhere. */
@@ -13,12 +16,21 @@ function arrival(f, x, y, z, vx, vy, vz, width) {
   const dx = f.body.x - x;
   const dy = f.body.y + 1.6 - y;
   const dz = f.body.z - z;
-  const speed = Math.hypot(vx, vy, vz);
-  if (speed < 8) return Infinity;
-  const along = (dx * vx + dy * vy + dz * vz) / speed;
-  if (along <= 0) return Infinity;
-  const miss = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along));
-  return miss > width ? Infinity : along / speed;
+  const speed2 = vx * vx + vy * vy + vz * vz;
+  if (speed2 < 64) return Infinity;
+  const dot = dx * vx + dy * vy + dz * vz;
+  if (dot <= 0 || dot > speed2 * (0.9 + ARM)) return Infinity;
+  const time = dot / speed2;
+  return dx * dx + dy * dy + dz * dz - dot * time > width * width ? Infinity : time;
+}
+
+function consider(threat, kind, by, time, vx, vz) {
+  if (time >= threat.time) return;
+  threat.by = by;
+  threat.kind = kind;
+  threat.time = time;
+  threat.vx = vx;
+  threat.vz = vz;
 }
 
 function findThreat(brain, world) {
@@ -26,21 +38,26 @@ function findThreat(brain, world) {
   threat.kind = '';
   threat.time = 0.9;
   for (const s of world.shots) {
-    if (s.life <= 0 || s.by === f || s.stuck) continue;
+    if (s.life <= 0 || s.by === f || s.stuck || allied(world, f, s.by)) continue;
     const time = arrival(f, s.x, s.y, s.z, s.vx, s.vy, s.vz, 3);
-    if (time < threat.time) Object.assign(threat, { kind: 'shot', time, vx: s.vx, vz: s.vz, by: s });
+    consider(threat, 'shot', s, time, s.vx, s.vz);
   }
   for (const t of world.fighters) {
-    if (t === f || !t.alive || t.state !== 'ok') continue;
+    if (t === f || !t.alive || t.state !== 'ok' || allied(world, f, t)) continue;
     const b = t.body;
+    const dx = f.body.x - b.x, dz = f.body.z - b.z;
+    const close = dx * dx + dz * dz < CLOSE * CLOSE && Math.abs(b.y - f.body.y) < 5;
     if (t.form === CAR) {
+      if (close && t.tactic.phase === 'wind') consider(threat, 'car', t, 0.1, dx, dz);
       const time = arrival(f, b.x, b.y + 1, b.z, b.vx, 0, b.vz, 2.4);
-      if (time < threat.time) Object.assign(threat, { kind: 'car', time, vx: b.vx, vz: b.vz, by: t });
-    } else if (t.attack.move && t.attack.target === f && Math.hypot(b.x - f.body.x, b.z - f.body.z) < 9) {
-      Object.assign(threat, { kind: 'fist', time: 0.1, vx: f.body.x - b.x, vz: f.body.z - b.z, by: t });
+      consider(threat, 'car', t, time, b.vx, b.vz);
+    } else if (t.attack.move) {
+      if (close && t.attack.target === f && t.attack.phase !== 'recovery') {
+        consider(threat, 'fist', t, 0.1, dx, dz);
+      }
     } else {
-      const time = arrival(f, b.x, b.y + 1.6, b.z, b.vx, b.vy, b.vz, 2.6) - ARM; // running in to throw a punch
-      if (time < threat.time) Object.assign(threat, { kind: 'fist', time, vx: b.vx, vz: b.vz, by: t });
+      const time = arrival(f, b.x, b.y + 1.6, b.z, b.vx, b.vy, b.vz, 2.6) - ARM;
+      consider(threat, 'fist', t, time, b.vx, b.vz);
     }
   }
   return threat.kind;
@@ -83,16 +100,26 @@ export function react(brain, world) {
   }
   const kind = f.gasp.on ? '' : findThreat(brain, world); // nothing left to lose
   if (!kind) {
+    brain.seen = null;
     brain.seenAt = Infinity;
     return false;
   }
-  if (brain.seen !== threat.by) {
+  // A new swing or a recycled projectile can still belong to the same object.
+  const stamp = kind === 'shot' ? threat.by.age : threat.by.attack.startedAt;
+  const fresh = kind === 'shot' ? stamp < brain.stamp : stamp !== brain.stamp && !Number.isFinite(brain.seenAt);
+  brain.stamp = stamp;
+  if (brain.seen !== threat.by || brain.seenKind !== kind || fresh) {
+    brain.seenKind = kind;
     // Something new. Whether it will be answered is settled now; when, depends on how quick this bot is.
     brain.seen = threat.by;
     const late = world.rng.range(0.7, 1.4) * brain.level.react;
     brain.seenAt = world.rng.next() < (patience(f) < 1 ? BOTS.wary : BOTS.guards) ? world.time + late : Infinity;
   }
-  if (world.time < brain.seenAt) return false;
+  if (world.time < brain.seenAt || world.time < f.evade.restUntil) return false;
+  if (threat.time < 0.35 && trySign(brain, world, threat)) {
+    brain.seenAt = Infinity;
+    return true;
+  }
   if (kind === 'shot') {
     if (threat.time > 0.1 + brain.level.aim) return false;
     if (f.turbo.value < SHIELD.cost) sidestep(brain);

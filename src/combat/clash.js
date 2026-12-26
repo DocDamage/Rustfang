@@ -40,6 +40,7 @@ export function blowsMeet(a, t, spec, world) {
 
 /** Two boosted cars, nose to nose. */
 export function carsMeet(a, t, world) {
+  if (world.bout?.rule === 'car' || world.bout?.rule === 'race') return false;
   if (!a.clash || !t.clash || t.form !== CAR || !a.car.boosting || !t.car.boosting) return false;
   if (!able(a) || !able(t) || !rested(a, t, world.time)) return false;
   return Math.sin(a.yaw) * Math.sin(t.yaw) + Math.cos(a.yaw) * Math.cos(t.yaw) < CLASH.headOn;

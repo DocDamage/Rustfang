@@ -3,7 +3,8 @@ export const ACT = {
   transform: 1, shield: 2, jump: 4, super: 8, ultimate: 16, weaponPrev: 32, weaponNext: 64, horn: 128,
   taunt: 256, board: 512, pause: 1024, gun: 2048, fire: 4096, boost: 8192, lookBack: 16384,
   light: 32768, heavy: 65536, dash: 131072, aim: 262144, grab: 524288, turnAround: 1048576,
-  handbrake: 2097152, finisher: 4194304, slot1: 8388608, slot2: 16777216, slot3: 33554432,
+  handbrake: 2097152, finisher: 4194304, slot1: 8388608, slot2: 16777216, slot3: 33554432, carMove: 67108864,
+  signature: 134217728, radio: 268435456,
 };
 
 export const ACTION_NAMES = Object.keys(ACT);
@@ -14,14 +15,17 @@ export const ACTION_LABELS = {
   board: 'Scores and moves', pause: 'Pause', gun: 'Machine guns', fire: 'Selected weapon', boost: 'Boost',
   lookBack: 'Look back', light: 'Light attack', heavy: 'Heavy attack', dash: 'Dash / slide', aim: 'Aim',
   grab: 'Grab', turnAround: 'Turn around', handbrake: 'Handbrake', finisher: 'Finisher',
-  slot1: 'Weapon 1', slot2: 'Weapon 2', slot3: 'Weapon 3', throttle: 'Accelerate', brake: 'Brake / reverse',
+  slot1: 'Weapon 1', slot2: 'Weapon 2', slot3: 'Weapon 3', carMove: 'Special move', signature: 'Signature part',
+  radio: 'Radio wheel',
+  throttle: 'Accelerate',
+  brake: 'Brake / reverse',
 };
 
 /** Players and bots both fill one of these each tick. Aim angles are world space. */
 export function createCommand() {
   return {
     moveX: 0, moveY: 0, throttle: 0, brake: 0, aimYaw: 0, aimPitch: 0,
-    held: 0, pressed: 0, released: 0,
+    held: 0, pressed: 0, released: 0, padFire: false,
   };
 }
 
@@ -33,6 +37,7 @@ export function clearCommand(cmd) {
   cmd.held = 0;
   cmd.pressed = 0;
   cmd.released = 0;
+  cmd.padFire = false;
 }
 
 export const isHeld = (cmd, bit) => (cmd.held & bit) !== 0;

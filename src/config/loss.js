@@ -32,6 +32,17 @@ export const STAND_IN_NAMES = { headbutt: 'Headbutt', shoulder: 'Shoulder charge
 
 /** Attacks each fighter throws with the other arm alone, and so keeps. The missing one is always the left. */
 export const KEEPS = {
+  'till': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'earthmover': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'railreaper': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'frostbite': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'backdraft': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'skyhook': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'undertow': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'lowblow': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'graveworm': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'iron-tithe': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'prismwrit': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   hellblock: ['cross', 'rushEnder', 'uppercut', 'guardBreak', 'straight', 'haymaker', 'sweep', 'airCross', 'wallJab',
     'bodyHook'],
   sawtooth: ['jab', 'cross', 'hook', 'uppercut', 'guardBreak', 'lunge', 'sweep', 'airJab', 'airCross', 'spinKick',
@@ -42,6 +53,17 @@ export const KEEPS = {
     'chainBack', 'chainGang'],
   guttermaw: ['cross', 'airCross', 'wallJab', 'grind', 'garbageDisposal', 'bulkPickup'],
   greasetrap: ['cross', 'straight', 'haymaker', 'airCross', 'wallJab'],
+  blacktop: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'counterpunch', 'engine_block'],
+  tombhaul: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'earthquake_stomp', 'big_finish'],
+  skidrift: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'spinKick', 'wallJab', 'skidrift_kick',
+    'afterimage'],
+  skyreaver: ['cross', 'straight', 'haymaker', 'uppercut', 'sweep', 'airCross', 'spinKick', 'wallJab',
+    'thruster_punch',
+    'aerial_barrage'],
+  machwraith: ['cross', 'rushEnder', 'straight', 'haymaker', 'guardBreak', 'lunge', 'sweep', 'airCross', 'wallJab',
+    'tearDown', 'spinKick', 'machwraith_kick', 'exhaust_sweep', 'sonic_dash'],
+  warbringer: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'artillery_fist', 'bunker_buster',
+    'tank_tread', 'iron_wall'],
 };
 /** One arm is enough to carry something. */
 export const CARRYING = ['swing', 'swingBack', 'smash', 'hurl'];

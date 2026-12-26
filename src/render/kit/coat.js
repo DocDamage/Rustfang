@@ -14,10 +14,8 @@ export function createCoat(palette) {
   function spray({ geometry, coats }) {
     const { color: colors, finish } = geometry.attributes;
     for (const { key, from, count } of coats) {
-      if (key === 'body') {
-        if (finish.getY(from) >= PAINTED) continue;
+      if (key === 'body' && finish.getY(from) < PAINTED) {
         for (let i = from; i < from + count; i++) finish.setY(i, finish.getY(i) + PAINTED);
-        continue;
       }
       const look = palette[key];
       if (!look || !(key in sprayed)) continue;
@@ -41,7 +39,9 @@ export function createCoat(palette) {
       const old = sprayed;
       sprayed = {};
       for (const [keys, can] of [[main, next.main], [trim, next.trim]]) {
-        for (const key of keys) if (can || key in old) sprayed[key] = SPRAY[can]?.hex ?? null;
+        for (const key of keys) if (can || key in old) {
+          sprayed[key] = typeof can === 'number' ? can : SPRAY[can]?.hex ?? null;
+        }
       }
       uniforms.inkMode.value = PATTERNS[next.pattern].mode;
       uniforms.filth.value = GRIME[next.grime].wear;

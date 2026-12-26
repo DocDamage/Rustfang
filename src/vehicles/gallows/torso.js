@@ -1,8 +1,8 @@
 // Frame, hips and the small sour head that hides in the cab. Same format as nose.js.
 import { ram } from '../../parts/mechanics.js';
 import { box, lathe, loft, orbit, plate, rod, row, tube, twin } from '../../parts/pieces.js';
-import { arch } from './curves.js';
-import { coils } from './fittings.js';
+import { arch } from '../../parts/curves.js';
+import { coils } from '../../parts/fittings.js';
 
 const UP = Math.PI / 2;
 

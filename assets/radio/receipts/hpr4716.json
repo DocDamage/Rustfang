@@ -1,0 +1,20 @@
+{
+  "id": "hpr4716",
+  "title": "PocketMod",
+  "creator": "TrumpetJohn",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "hobbies",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4716/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4716/hpr4716.mp3",
+  "file": "creative-commons/hobbies/hpr4716.mp3",
+  "content_flag": "Clean",
+  "rights_basis": "Episode page declares CC-BY-SA license; HPR contributor rules require redistribution rights; notes screened for third-party music indicators.",
+  "duration_seconds": 672.216,
+  "source_duration_seconds": 672.192,
+  "sha256": "8692fa5ee3424a3a286e9581de990e2096e0cfa8451c5745f17a79d464536a98",
+  "bytes": 4033532,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

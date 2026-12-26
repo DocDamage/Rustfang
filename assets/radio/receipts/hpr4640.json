@@ -1,0 +1,23 @@
+{
+  "id": "hpr4640",
+  "title": "Robert A. Heinlein",
+  "creator": "Ahuka",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "variety",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4640/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4640/hpr4640.opus",
+  "file": "creative-commons/variety/hpr4640-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 647.756,
+  "source_duration_seconds": 728.895,
+  "sha256": "6161eaf156c478592333772a66243c81a40b162609021d49e3888328da731a67",
+  "bytes": 1995712,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4640/hpr4640.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 687.75
+}

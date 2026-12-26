@@ -9,7 +9,10 @@ export function spoilsOf(victim, has) {
 
 export function watchSpoils(world, locker) {
   world.events.on('killed', ({ target, by, finished }) => {
+    if (world.bout?.story?.boss) return;
     if (!finished || !world.bout || by !== world.hero) return;
+    const sign = locker.finish(by.def.id);
+    if (sign) world.events.emit('mastered', sign);
     const part = spoilsOf(target, locker.has);
     if (!part) return;
     locker.earn(part);

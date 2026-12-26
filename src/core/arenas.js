@@ -1,4 +1,6 @@
 // Which places can be played, and moving the fight between them.
+import { venue, VENUES, GRAND_PRIX } from '../arena/venues.js';
+import { ROME, RACE } from '../config/spectacle.js';
 import { createLayouts, fromText, toText } from '../arena/layouts.js';
 import { arenaPlan, cityPlan } from './places.js';
 import { findStage, stageNames, stagePlan } from '../stages/registry.js';
@@ -10,13 +12,20 @@ export function createArenas(match) {
   const arenas = {
     layouts,
     current: city.name,
-    names: () => [...new Set([city.name, ...worldNames(),
-      ...stageNames().filter(name=>!worldByName(name)), ...layouts.names()])],
+    rules: 'Brawl',
+    modes: (name) => VENUES.includes(name) ? (name === GRAND_PRIX ? RACE : ROME) : [],
+    change(name, dir) {
+      const choices = arenas.modes(name);
+      if (!choices.length) return;
+      arenas.rules = choices[(choices.indexOf(arenas.rules) + dir + choices.length) % choices.length];
+    },
+    names: () => [...new Set([city.name, ...VENUES, ...worldNames(), ...stageNames(), ...layouts.names()])],
     /** A fresh copy of a place, with nothing broken in it yet. */
-    plan: (name) => {
+    plan(name) {
       if (name === city.name) return cityPlan();
-      const wide=worldByName(name);
-      if(wide)return wide();
+      if (VENUES.includes(name)) return venue(name, arenas.rules);
+      const world = worldByName(name);
+      if (world) return world();
       const stage = findStage(name);
       return stage ? stagePlan(stage) : arenaPlan(layouts.get(name));
     },

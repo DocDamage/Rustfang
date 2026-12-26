@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-collection-001-0909-librivox-03",
+  "title": "The Boar-Pig",
+  "creator": "Saki",
+  "reader": "Recorded by Peter Yearsley",
+  "series": "Coffee Break Collection 001",
+  "kind": "complete spoken-word reading",
+  "category": "comedy",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/coffee_break_collection_001_0909_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_collection_001_0909_librivox/coffeebreak001_boarpig_saki_py_64kb.mp3",
+  "file": "public-domain/comedy/lv-coffee-break-collection-001-0909-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 653.136,
+  "source_duration_seconds": 653.166,
+  "sha256": "f0b4c87f73335a9f1d27765737fab6233494a32e02e54a9f904f2e017f71869d",
+  "bytes": 3919052,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

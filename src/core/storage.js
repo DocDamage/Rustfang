@@ -1,5 +1,15 @@
 // Remembers things between visits: in the browser's storage, or in the page's own address where that is refused.
+import { createArchive } from './archive.js';
+
 const MARK = '#keep=';
+let archive;
+
+export function drivers() {
+  try { return archive ??= createArchive(localStorage); }
+  catch { return null; }
+}
+
+function scoped(key) { return drivers()?.key(key) ?? key; }
 
 /** Everything held in the address, for pages that are not allowed any storage. */
 function readAddress() {
@@ -12,6 +22,7 @@ function readAddress() {
 }
 
 export function recall(key) {
+  key = scoped(key);
   try {
     return JSON.parse(localStorage.getItem(key));
   } catch {
@@ -24,6 +35,7 @@ export function recall(key) {
  * game sits inside another page, whose address nobody sees.
  */
 export function remember(key, value) {
+  key = scoped(key);
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return 'browser';

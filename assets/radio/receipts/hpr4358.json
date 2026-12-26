@@ -1,0 +1,23 @@
+{
+  "id": "hpr4358",
+  "title": "My linux journey",
+  "creator": "Jerm",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4358/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4358/hpr4358.opus",
+  "file": "creative-commons/technology/hpr4358-speech.opus",
+  "content_flag": "Explicit",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 449.757,
+  "source_duration_seconds": 531.048,
+  "sha256": "e0c6e78887d5b1b7ddd647addbac721d30fc0ed2a60c8a7c765f10875a06b5f8",
+  "bytes": 1381867,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4358/hpr4358.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 489.75
+}

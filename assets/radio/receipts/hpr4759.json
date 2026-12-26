@@ -1,0 +1,20 @@
+{
+  "id": "hpr4759",
+  "title": "Quine and the Application of Logic to Science",
+  "creator": "Trurl",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "science",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4759/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4759/hpr4759.mp3",
+  "file": "creative-commons/science/hpr4759.mp3",
+  "content_flag": "Clean",
+  "rights_basis": "Episode page declares CC-BY-SA license; HPR contributor rules require redistribution rights; notes screened for third-party music indicators.",
+  "duration_seconds": 2473.296,
+  "source_duration_seconds": 2473.272,
+  "sha256": "892c65abbab25c5ace8b372bc0da644d97fdfdc60735368c1bfbdfefa6657d06",
+  "bytes": 14840012,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

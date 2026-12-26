@@ -1,7 +1,7 @@
 // The rounded cab: roof, beacons, split windscreen, cowl and rear wall. Same format as nose.js.
 import { box, lathe, loft, rod, row, tube, twin } from '../../parts/pieces.js';
-import { arch } from './curves.js';
-import { band } from './fittings.js';
+import { arch } from '../../parts/curves.js';
+import { band } from '../../parts/fittings.js';
 
 const UP = Math.PI / 2;
 

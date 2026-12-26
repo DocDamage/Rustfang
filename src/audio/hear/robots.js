@@ -38,7 +38,10 @@ export function hearRobots(world, cues) {
     hook: (f) => cues.at('clang', f.gear.x, f.gear.y, f.gear.z, 0.7),
     bounce: (f) => cues.on('slab', f, 0.8, 0.9),
     horn(f) {
-      if (f.form === CAR) cues.on(VOICES[f.def.id].horn, f);
+      if (f.badges?.horn) {
+        cues.on(VOICES[f.def.id].horn, f, 1, 1.55);
+        cues.on(VOICES[f.def.id].horn, f, 0.9, 0.75, 0.16);
+      } else if (f.form === CAR) cues.on(VOICES[f.def.id].horn, f);
       else {
         cues.on('roar', f, 1, pitchOf(f));
         cues.on(VOICES[f.def.id].horn, f, 0.4, 0.55, 0.12); // the horn is still in there somewhere

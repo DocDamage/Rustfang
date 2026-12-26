@@ -1,0 +1,23 @@
+{
+  "id": "hpr4461",
+  "title": "Battle of the mic's",
+  "creator": "Lee",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4461/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4461/hpr4461.opus",
+  "file": "creative-commons/technology/hpr4461-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 350.757,
+  "source_duration_seconds": 432.512,
+  "sha256": "89a51a93945ea3be1c88788ae6fd6ff9dfafdcf6bf69a21661a192a5661ffc17",
+  "bytes": 1080888,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4461/hpr4461.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 390.75
+}

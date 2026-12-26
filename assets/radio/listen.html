@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rustfang Talk Radio</title><style>
+body{background:#181719;color:#f4e6cb;font:16px system-ui,sans-serif;max-width:780px;margin:40px auto;padding:0 20px}h1{color:#fb9e51;font-size:2.4rem;letter-spacing:.04em}select,button{font:inherit;background:#312b28;color:#fff;border:1px solid #88705f;padding:10px;margin:6px 0;border-radius:4px;max-width:100%}audio{width:100%;margin:16px 0}a{color:#ffb86b}small{color:#d7bfaa}#details{line-height:1.5}
+</style><h1>RUSTFANG RADIO</h1><p>Local broadcast archive • Full recordings</p><label>Station <select id="station"></select></label><br><label>Episode <select id="episode"></select></label><audio id="player" controls preload="none"></audio><button id="prev">Previous</button> <button id="next">Next</button><p id="details"></p><p><a href="CREDITS.md">All credits and licenses</a></p><script type="module">
+const $=id=>document.getElementById(id), station=$('station'),episode=$('episode'),player=$('player'),details=$('details');
+let m;try{const r=await fetch('manifest.json');if(!r.ok)throw Error(r.status);m=await r.json()}catch(e){details.textContent='Unable to load the catalog: '+e;throw e}
+function select(el, entries, text){el.replaceChildren(...entries.map((x,i)=>new Option(text(x),i)));}
+function setStation(){select(episode,m.stations[+station.value].tracks,t=>t.title);setTrack(false)}
+function setTrack(play){const t=m.stations[+station.value].tracks[+episode.value];player.src=t.file;details.replaceChildren(document.createTextNode(t.creator+' • '+t.series+' • '+t.license+' • '));for(const [label,url] of [['Source',t.source_page],['License',t.license_url]]){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';details.append(a,'  ')}if(play)player.play().catch(()=>{});}
+function step(n){episode.value=(+episode.value+n+episode.options.length)%episode.options.length;setTrack(true)}
+select(station,m.stations,s=>s.name+' ('+s.tracks.length+')');station.onchange=setStation;episode.onchange=()=>setTrack(false);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);player.onended=()=>step(1);setStation();
+</script></html>

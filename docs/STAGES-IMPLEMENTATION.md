@@ -2,6 +2,14 @@
 
 [World Tour render gallery](world-tour/README.md) · [New Haven landmark sources](ELM-LANDMARKS.md)
 
+## Choosing a level
+
+Select **Quick Match** or **Practice** at the ticket booth, choose a fighter
+and open **Arena**. Choose a map or a named Elm City starting area, then
+select **Fight!** or **Start practice**. The pause menu also offers **Arena**.
+Choose **Elm City Armageddon** for a random match district, or a named
+starting area such as **York Street** or **I-95 North** to begin there.
+
 ## Continuous maps
 
 These maps replace the prior small World Tour districts in the normal stage
@@ -76,15 +84,15 @@ through the college block. Enter United Church and Beinecke in vehicle form.
 Transform inside to use the gallery stairs. Most other buildings remain solid.
 Citywide measured facades, private interiors, traffic, crowds, city destruction
 and complete bridge underpasses remain outside this implementation.
-Match and practice gameplay are supported; the campaign is unchanged.
+The continuous maps support Quick Match and Practice. Regular Story duels stay in the original city.
 The browser loads the New Haven data once at startup. If source loading
 fails the map is omitted rather than replaced by invented geography.
 
-## Secret arenas (unchanged)
+## Secret arenas
 
-The Unpaid Vault and The Margin are still native authored arenas. Their
-boss characters, scripted attacks, challenge unlocks, phase logic and moving
-arena hazards are handled by separate encounter implementation.
+Iron Tithe fights in **The Unpaid Vault** and Prismwrit in **The Margin**
+when you unlock their tickets in Story. Both arenas can also host ordinary
+matches and practice sessions without unlocking the bosses.
 
 ## Verification
 

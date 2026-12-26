@@ -1,0 +1,23 @@
+{
+  "id": "hpr4477",
+  "title": "doodoo 3 a deuce plus 1",
+  "creator": "Jezra",
+  "series": "Hacker Public Radio",
+  "kind": "podcast program (branding omitted)",
+  "category": "comedy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4477/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4477/hpr4477.opus",
+  "file": "creative-commons/comedy/hpr4477-speech.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR submission rights rules; notes screened for third-party audio indicators.",
+  "duration_seconds": 610.756,
+  "source_duration_seconds": 692.204,
+  "sha256": "abba58a220dcb7e6b2a67447f4409d7982884fef5e55bf6d1f73af7d91a422be",
+  "bytes": 2031318,
+  "changes": "Publisher branding intro/outro omitted using published program duration and subtitle boundary; discussion retained, encoded mono Opus. Small transition safety pad.",
+  "source_subtitles": "https://archive.org/download/hpr4477/hpr4477.srt",
+  "trim_start_seconds": 40.0,
+  "trim_end_seconds": 650.75
+}

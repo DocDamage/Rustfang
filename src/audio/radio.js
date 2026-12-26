@@ -1,107 +1,210 @@
-// Optional, independently streamed talk radio for Rustfang.
-const DEFAULT_MANIFEST = new URL('../../assets/radio/manifest.json', import.meta.url);
-export function locateEpisode(station, seconds) {
-  const tracks = station.tracks;
-  if (!tracks.length) return null;
-  const total = tracks.reduce((a,t)=>a+t.duration_seconds,0);
-  if (!(total>0)) return null;
-  let time = ((seconds % total)+total)%total;
-  for (const track of tracks) {
-    if (time < track.duration_seconds) return { track, offset: time };
-    time -= track.duration_seconds;
-  }
-  return { track: tracks[0], offset: 0 };
-}
-export function createRadio(mixer, options, { manifestUrl = DEFAULT_MANIFEST, clock = ()=>Date.now()/1000 } = {}) {
-  let stations = [], enabled = false, selected = 0, element, gain, source, active, generation = 0;
-  let loaded = false, unavailable = false, failed = new Set(), lastAttempt = 0, requested = false;
-  let volume = .8, disposed = false;
-  const manifest = new URL(manifestUrl, globalThis.location?.href ?? DEFAULT_MANIFEST);
+// Two audible decks during the changeover. Only the station being tuned can have a pending fetch.
+import { CODES, DIAL, musicChannels } from '../config/radio.js';
+import { airing } from './airtime.js';
+import { presenter } from './presenter.js';
+export { locateEpisode } from './airtime.js';
+
+const MANIFEST = new URL('../../assets/radio/manifest.json', import.meta.url);
+const stations = DIAL.slice(1);
+const clock = () => Date.now() / 1000;
+
+export function createRadio(mixer, options, { manifestUrl = MANIFEST, time = clock } = {}) {
+  const manifest = new URL(manifestUrl, MANIFEST);
+  const channels = new Map(musicChannels().map((c) => [c.id, c]));
+  const blocked = new Set();
+  const dj = presenter(options);
+  let current, pending, fading;
+  let preview, changedAt = 0, retryAt = 0;
+  let loaded = false, loading = false, disposed = false;
+  let status = '';
+  let stationId = '';
+  let bus;
+  const index = () => preview ?? Math.max(0, CODES.indexOf(options.station));
+  const selected = () => DIAL[index()];
+  const position = (i, now = time()) => airing(channels.get(CODES[i]), now, i, blocked);
+
   async function load() {
-    if (requested || unavailable) return;
-    requested = true;
+    if (loading || loaded || disposed) return;
+    loading = true;
     try {
-      const res = await fetch(manifest);
-      if (!res.ok) throw Error('Radio pack unavailable');
-      const data = await res.json();
-      if (data.schema !== 1 || !Array.isArray(data.stations)) throw Error('Invalid radio manifest');
-      stations = data.stations.map(s => ({ ...s, tracks: (s.tracks ?? []).filter(t => {
-        try {
-          const url = new URL(t.file, manifest);
-          return url.origin === manifest.origin && url.pathname.startsWith(new URL('.', manifest).pathname)
-            && t.duration_seconds > 0;
-        } catch { return false; }
-      }) })).filter(s => s.tracks.length);
+      const response = await fetch(manifest);
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (data.schema !== 1 || !data.stations?.length) throw Error();
+      for (const s of data.stations) {
+        if (CODES.indexOf(s.id) < 4) continue;
+        const tracks = s.tracks.filter((t) => t.duration_seconds > 0 && t.id && t.title &&
+          /^(creative-commons|public-domain)\/[a-z0-9-]+\/[a-zA-Z0-9._-]+\.(mp3|opus)$/.test(t.file));
+        channels.set(s.id, { ...s, tracks });
+      }
       loaded = true;
-    } catch { requested = false; unavailable = true; }
+    } catch {
+      retryAt = time() + 15;
+    } finally { loading = false; }
   }
-  function init() {
-    if (element || !mixer.ctx || !mixer.bus.music || disposed) return;
-    element = new Audio();
-    element.preload = 'metadata';
-    gain = mixer.ctx.createGain();
-    gain.gain.value = 0;
-    source = mixer.ctx.createMediaElementSource(element);
-    source.connect(gain).connect(mixer.bus.music);
-    element.addEventListener('ended', ()=>{ active = null; });
-    element.addEventListener('error', ()=>{ if(active) failed.add(active.id); active=null; });
+
+  function release(deck) {
+    if (!deck) return;
+    deck.abort.abort();
+    const { audio } = deck;
+    audio.onerror = audio.onloadedmetadata = audio.onplaying = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    deck.source?.disconnect();
+    deck.gain?.disconnect();
+    if (deck.url) URL.revokeObjectURL(deck.url);
   }
-  function stop() {
-    generation++;
-    active = null;
-    if (element) { element.pause(); element.removeAttribute('src'); element.load(); }
+  function retire() {
+    if (!current) return;
+    release(fading);
+    fading = current;
+    current = null;
+    fading.until = mixer.ctx.currentTime + 0.42;
+    fading.gain.gain.setTargetAtTime(0, mixer.ctx.currentTime, 0.063);
   }
-  function tune(index) {
-    if (!stations.length) return false;
-    selected = ((index%stations.length)+stations.length)%stations.length;
-    stop(); return true;
+  function fail(deck) {
+    if (deck.abort.signal.aborted) return;
+    if (deck === pending) pending = null;
+    if (deck === current) current = null;
+    if (deck === fading) fading = null;
+    blocked.add(deck.track.id);
+    status = 'Signal lost';
+    release(deck);
   }
-  function update(dt, phase) {
-    if (disposed) return;
-    if (!enabled || !loaded || !stations.length || !mixer.ctx) return;
-    init();
-    if (!element) return;
-    const playing = phase === 'playing';
-    const target = playing ? volume : 0;
-    gain.gain.setTargetAtTime(target, mixer.ctx.currentTime, .12);
-    if (!playing) { element.pause(); return; }
-    const station = stations[selected];
-    const p = locateEpisode(station, clock() + selected*137);
-    if (!p || failed.has(p.track.id)) {
-      // Skip only the failed local file, without retrying every frame.
-      const good = station.tracks.find(t=>!failed.has(t.id));
-      if (!good) return;
-      if(active?.id===good.id && !element.ended) return;
-      start(good, 0); return;
+
+  function play(deck, now) {
+    if (deck.wait || now < deck.tryAt) return;
+    deck.wait = true;
+    deck.tryAt = now + 1;
+    deck.audio.play().catch((err) => {
+      if (deck.abort.signal.aborted) return;
+      if (err.name === 'NotAllowedError') status = 'Press a key for audio';
+      else if (err.name !== 'AbortError') fail(deck);
+    }).finally(() => { deck.wait = false; });
+  }
+
+  async function receive(station, track) {
+    const deck = { track, audio: new Audio(), abort: new AbortController(), tryAt: 0, since: time() };
+    pending = deck;
+    status = 'Tuning';
+    const { audio, abort } = deck;
+    try {
+      // A bounded file buffer also supports hosts that ignore HTTP Range, including the embedded preview.
+      const response = await fetch(new URL(track.file, manifest), { signal: abort.signal });
+      if (!response.ok) throw Error();
+      const data = await response.arrayBuffer();
+      if (abort.signal.aborted) return;
+      const type = track.file.endsWith('.mp3') ? 'audio/mpeg' : 'audio/ogg';
+      deck.url = URL.createObjectURL(new Blob([data], { type }));
+      deck.gain = mixer.ctx.createGain();
+      deck.gain.gain.value = 0;
+      deck.source = mixer.ctx.createMediaElementSource(audio);
+      deck.source.connect(deck.gain).connect(bus);
+      audio.onerror = () => fail(deck);
+      audio.onloadedmetadata = () => {
+        if (pending !== deck) return;
+        const point = position(station.index);
+        if (point?.track !== track) return;
+        audio.currentTime = Math.min(point.offset, Math.max(0, audio.duration - 0.07));
+        deck.ready = true;
+        play(deck, time());
+      };
+      audio.onplaying = () => {
+        if (pending !== deck || index() !== station.index) return;
+        retire();
+        current = deck;
+        pending = null;
+        status = '';
+        deck.gain.gain.setTargetAtTime(1, mixer.ctx.currentTime, 0.085);
+      };
+      audio.src = deck.url;
+      audio.load();
+    } catch { fail(deck); }
+  }
+
+  function update(phase, boss, speaking) {
+    if (disposed || !mixer.ctx) return;
+    const now = time(), ctx = mixer.ctx;
+    if (fading && ctx.currentTime >= fading.until) {
+      release(fading);
+      fading = null;
     }
-    if (active?.id !== p.track.id || element.ended) start(p.track,p.offset);
-    else if (element.paused && clock()-lastAttempt>1) {
-      lastAttempt=clock();
-      if (Math.abs(element.currentTime-p.offset)>3) { try { element.currentTime=p.offset; } catch {} }
-      element.play().catch(()=>{});
+    const station = selected();
+    const on = station.index && phase === 'playing' && !document.hidden && options.radioVolume > 0;
+    if (!on) {
+      stationId = '';
+      if (pending) { release(pending); pending = null; }
+      retire();
+      dj.stop();
+      status = '';
+      return;
     }
+    if (!bus) {
+      bus = ctx.createGain();
+      bus.connect(mixer.bus.music);
+    }
+    if (stationId !== station.id) {
+      stationId = station.id;
+      changedAt = now;
+      status = 'Tuning';
+      dj.stop();
+    }
+    if (!loaded && now >= retryAt) load();
+    const point = position(station.index, now);
+    const track = point?.track;
+    if (pending && pending.track !== track) { release(pending); pending = null; }
+    if (!track) {
+      dj.stop();
+      status = !loaded && loading ? 'Tuning' : 'Station unavailable';
+      retire();
+      return;
+    }
+    if (pending && now - pending.since > 18 && !pending.ready) {
+      fail(pending);
+      return;
+    }
+    if (pending?.ready && pending.audio.paused) play(pending, now);
+    if (current?.track === track) {
+      const el = current.audio;
+      if (Math.abs(el.currentTime - point.offset) > 1.2) el.currentTime = point.offset;
+      if (el.paused && !el.ended) play(current, now);
+      if (el.ended) {
+        retire();
+        // Compressed durations are rounded. Wait for the next slot instead of looping the last packet.
+        changedAt = now + Math.max(0, track.duration_seconds - point.offset - 0.1);
+      }
+      else status = '';
+    }
+    if (current?.track !== track && !pending && now - changedAt > 0.115) receive(station, track);
+    if (current?.track !== track && now - changedAt > 1.6) retire();
+    dj.update(station, now, current?.track === track && preview == null && !boss && !speaking);
+    const volume = dj.caption ? 0.18 : speaking ? 0.16 : boss ? 0.38 : 1;
+    bus.gain.setTargetAtTime(volume * options.radioVolume, ctx.currentTime, 0.065);
   }
-  function start(track, offset) {
-    const token = ++generation;
-    active = track;
-    element.pause();
-    element.src = new URL(track.file,manifest).href;
-    element.onloadedmetadata = ()=>{
-      if (token!==generation || !enabled || disposed) return;
-      try { element.currentTime = Math.min(offset,Math.max(0,element.duration-.05)); } catch {}
-    };
-    lastAttempt=clock();
-    element.play().catch(()=>{});
-  }
+
   return {
-    load, update, tune, next:()=>tune(selected+1), previous:()=>tune(selected-1),
-    setEnabled(value) { enabled=Boolean(value); if(!enabled) stop(); else load(); },
-    setVolume(value) { volume=Number.isFinite(value)?Math.max(0,Math.min(1,value)):.8; },
-    get enabled(){return enabled;}, get unavailable(){return unavailable;},
-    get audible(){return enabled && Boolean(active && element && !element.paused && element.readyState >= 2);},
-    get ready(){return loaded && stations.length>0;},
-    get station(){return stations[selected]??null;}, get nowPlaying(){return active??null;},
-    get stations(){return stations.slice();},
-    dispose(){ if(disposed)return; disposed=true; stop(); source?.disconnect(); gain?.disconnect(); }
+    load, update, position, stations,
+    get live() { return Boolean(current && !current.audio.paused); },
+    get status() { return status; },
+    get caption() { return dj.caption; },
+    get index() { return index(); },
+    get station() { return selected(); },
+    get nowPlaying() { return current?.track; },
+    audition(i) { preview = i; },
+    tune(i) {
+      preview = undefined;
+      options.station = CODES[(i + CODES.length) % CODES.length];
+      if (blocked.size) blocked.clear();
+      retryAt = 0;
+    },
+    dispose() {
+      disposed = true;
+      release(current);
+      release(fading);
+      release(pending);
+      dj.stop();
+      bus?.disconnect();
+    },
   };
 }

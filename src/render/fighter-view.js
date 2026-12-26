@@ -1,8 +1,10 @@
 // Draws one fighter: the car, the robot, and every part's trip between them.
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import { ornament } from './ornament.js';
 import { SLOTS } from '../config/parts.js';
 import { clamp, damp, smooth, wrapAngle } from '../core/maths.js';
 import { legScale } from '../robots/adapt.js';
+import { settleBody, shiftForm } from '../robots/weight-poses.js';
 import { animateRobot } from '../robots/animate.js';
 import { fitKit } from '../garage/fit.js';
 import { MOUNTS } from '../garage/mounts.js';
@@ -14,6 +16,7 @@ import { createFeet, updateFeet } from './rig/feet.js';
 import { createHookLine } from './rig/hook-line.js';
 import { createPlacer } from './rig/placer.js';
 import { createSkeleton, solveSkeleton } from './rig/skeleton.js';
+import { createUnfold } from './rig/unfold.js';
 import { createTilt } from './tilt.js';
 import { createMotion, updateMotion } from './view-motion.js';
 import { createViewState, readViewState } from './view-state.js';
@@ -35,16 +38,17 @@ const FLAT = { colliders: createColliders() };
 const createFootTarget = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
 
 /** `mesh` is the finished machine and `look` its { model, style } from the roster. `first` is who is inside it. */
-export function createFighterView(first, world, mesh, { model, style }) {
+export function createFighterView(first, world, mesh, { model, style }, owner = first.def.id) {
   let f = first;
   const { parts } = model;
   const { rig } = style;
   const legs = legScale(rig);
-  const placer = createPlacer(parts, mesh, rig, MOUNTS[f.def.id].lostWheels);
+  const placer = createPlacer(parts, mesh, rig, MOUNTS[owner].lostWheels);
   const { jets, habits } = placer;
   const bones = createSkeleton();
   const base = new Matrix4(); // where the whole machine stands
   const spin = new Matrix4(); // whole-body turns: flips, swings and rolls
+  const crown = ornament(parts, mesh.group);
   const long = BUMPER - Math.min(...parts.map((part) => part.car.p[2])); // from its middle to its back bumper
   const hook = createHookLine(mesh, parts);
   const { cable } = hook;
@@ -63,7 +67,8 @@ export function createFighterView(first, world, mesh, { model, style }) {
   const goal = createPose();
   const entry = createPose();
   const drawn = createPose();
-  Object.assign(going, { car, drawn });
+  const unfold = createUnfold(style);
+  Object.assign(going, { car, drawn, work: unfold.work });
   const footL = createFootTarget();
   const footR = createFootTarget();
   let lastMove = null;
@@ -148,6 +153,7 @@ export function createFighterView(first, world, mesh, { model, style }) {
     lastAttackTime = f.attack.time;
     if (!s.free) for (let i = 0; i < 3; i++) now[AT.spin + i] = wrapAngle(now[AT.spin + i]);
     const rate = animateRobot(goal, s, f, entry, style);
+    settleBody(goal, f, s);
     mixPose(now, now, goal, damp(rate, dt));
     dipSpeed += (-dip * rig.springRate - dipSpeed * rig.springDamp) * dt;
     dip = clamp(dip + dipSpeed * dt, -0.85, 0.25);
@@ -194,8 +200,9 @@ export function createFighterView(first, world, mesh, { model, style }) {
 
   /** Rears the whole machine up, or tumbles it, while it changes shape. */
   function tumble(shown) {
+    shiftForm(base, shift, shown, f);
     const { tip, somersault } = rig.flip;
-    const turn = tip * Math.sin(shown * Math.PI) + somersault * smooth(shown) * Math.PI * 2;
+    const turn = tip * Math.sin(shown * Math.PI) ** 2 + somersault * smooth(shown) * Math.PI * 2;
     if (!turn || shown <= 0 || shown >= 1) return;
     const height = somersault ? 1.5 : 0.5;
     const along = somersault ? 0 : -1.2;
@@ -203,9 +210,10 @@ export function createFighterView(first, world, mesh, { model, style }) {
     base.multiply(shift.makeTranslation(0, -height, -along));
   }
 
-  /** `alpha` is how far this frame sits between the last two ticks, and `holder` the view of whoever holds this one. */
+  /** Interpolates between ticks. A held fighter follows its holder's view. */
   view.update = (alpha, dt, time, holder) => {
     if (!f.alive) {
+      crown(base, false);
       if (!wreck.on) {
         placer.tidy();
         wreck.burst(f, motion, f.fate?.by ? view.meet?.(f.fate.by) : null);
@@ -225,21 +233,22 @@ export function createFighterView(first, world, mesh, { model, style }) {
     readViewState(s, view, world, alpha, dt, time);
     feelLanding();
     climbHolds(dt);
-    updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean);
-    habits.update(s, f, dt, world.time);
+    updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean, rig.bike);
+    habits.update(s, f, dt, world.time, world);
+    unfold.update(f, s, time, dt);
     gear += ((f.gear.on ? 1 : 0) - gear) * damp(16, dt);
     if (gear < 0.004) gear = 0;
     const shown = forced ?? f.prev.p + (f.flip.p - f.prev.p) * alpha;
     if (shown > 0 || f.flip.p > 0) solveRobot(dt);
-    const hop = f.body.grounded ? Math.sin(shown * Math.PI) * rig.flip.hop : 0;
-    const jolt = f.hitstop > 0 ? 0.05 : 0;
+    // Load the suspension, lift through the centre of the flip, then plant the new stance.
+    const arc = shown > 0 && shown < 1 ? Math.sin(shown * Math.PI) : 0;
+    const hop = f.body.grounded ? arc * arc * (1.28 * arc - 0.28) * rig.flip.hop : 0;
     outward += ((shown > 0.5 && f.climb.active ? s.outward : 0) - outward) * damp(14, dt);
-    point.set(Math.sin(time * 190) * jolt + f.climb.nx * outward, hop,
-      Math.cos(time * 170) * jolt + f.climb.nz * outward).applyQuaternion(tilt.q).add(motion);
+    point.set(f.climb.nx * outward, hop, f.climb.nz * outward).applyQuaternion(tilt.q).add(motion);
     base.compose(point, quat.setFromEuler(euler.set(0, motion.yaw, 0)).premultiply(tilt.q), ONE);
     tumble(shown);
     if (fold.update(f, dt, world.time)) base.scale(folded);
-    if (holder) {
+    if (holder && !f.tie.drag) {
       const shake = Math.max(0, 1 - (time - f.tie.shook) * 6) * Math.sin(time * 130) * 0.2;
       heldCarMatrix(base, holder, long + shake);
     }
@@ -252,6 +261,7 @@ export function createFighterView(first, world, mesh, { model, style }) {
     going.loss = f.loss;
     going.boosting = f.car.boosting;
     placer.place(base, spin, bones, going);
+    crown(base, f.badges?.crown && shown < 0.1);
     keepClear(base, motion.y, shown > 0.99 && f.body.grounded && !f.body.afloat && !curved
       && time - f.trick.at < f.trick.time, dt);
     if (hook.has) hook.update(f, style.reels, world.time, dt);

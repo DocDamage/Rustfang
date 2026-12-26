@@ -1,0 +1,20 @@
+{
+  "id": "hpr4599",
+  "title": "Women in digital and games event",
+  "creator": "Dave Hingley",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "variety",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4599/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4599/hpr4599.opus",
+  "file": "creative-commons/variety/hpr4599.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 309.895,
+  "source_duration_seconds": 309.895,
+  "sha256": "241f7afbbcae1db9bd6783a15dca2f0db49777c11eea700fa899fd03ed65cc5c",
+  "bytes": 2863885,
+  "changes": "Original complete publisher Opus file, unedited."
+}

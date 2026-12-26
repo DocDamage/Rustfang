@@ -3,7 +3,7 @@
 ## Browser setup
 Connect a USB/Bluetooth gamepad and press a button. Xbox, PlayStation, Nintendo,
 handhelds and generic devices work when exposed through the browser Gamepad API.
-Open Pause → Controller calibration to inspect raw axes/buttons, choose a device,
+Open Settings → Controller → Controller calibration to inspect raw axes/buttons, choose a device,
 configure raw mapping, center sticks, set trigger resting positions and curves,
 dead zones, inversion and device-specific gameplay buttons. Unmapped devices need
 manual mapping. Wheel mode uses steering only on the left stick; map separate
@@ -20,17 +20,16 @@ reuse existing actions and movement mechanics.
 - D-pad down: tap taunt, hold for abilities (super, ultimate, grab, shield, transform, jump).
 - Pause → Photo mode: frozen simulation, left stick moves camera, right stick
   adjusts view, triggers change height, bumpers change FOV, confirm saves PNG, cancel returns to pause.
-- Settings → Local players: choose 2 before starting a battle with two connected
+- Settings → Controller → Local players: choose 2 before starting a battle with two connected
   controllers. Player 2 replaces one rival AI; the remaining rivals remain AI.
   Each human has independent input, view and status. Disconnecting either pauses.
   Menus remain P1-operated. Both players share radio audio.
-- Keyboard N/M: next radio station / on-off.
+- Keyboard N/M in matches: next radio station / on-off. Hold M for the full dial.
+  In Practice, N or a tap on D-pad up changes trials. Tap M to change stations.
 
-Radio requires the optional Rustfang radio expansion at `assets/radio/manifest.json`
-with its accompanying tracks in that directory. The game works without the pack;
-the wheel displays its installation status. Only local same-origin tracks under
-the radio directory are accepted. Include the pack's license/attribution files
-when distributing; do not publish unverified recordings.
+The radio wheel includes the soundtrack channels and the stations in
+`assets/radio/manifest.json`. If a station is unavailable, the game keeps playing
+the selected score. See [Stage 9](STAGE-9.md) for audio credits and distribution terms.
 
 ## Desktop mode
 Install Python 3.10+, SDL2 (2.26+ recommended for sensor and extended gamepad

@@ -9,9 +9,11 @@ import { LIMB_PARTS } from './limbs.js';
 import { NOSE_PARTS } from './nose.js';
 import { PALLBEARER_COLORS } from './palette.js';
 import { RUNNING_PARTS } from './running-gear.js';
+import { ARMOR } from './samurai.js';
 
 export const MODEL = {
   colors: PALLBEARER_COLORS,
   decals: DECALS,
-  parts: assemble([NOSE_PARTS, FENDER_PARTS, CABIN_PARTS, CLOAK_PARTS, COFFIN_PARTS, LIMB_PARTS, RUNNING_PARTS]),
+  parts: assemble([NOSE_PARTS, FENDER_PARTS, CABIN_PARTS, CLOAK_PARTS, COFFIN_PARTS, LIMB_PARTS, RUNNING_PARTS,
+    ARMOR]),
 };

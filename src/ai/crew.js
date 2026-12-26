@@ -6,7 +6,8 @@ export function createCrew(world, bots, level) {
   const streets = createStreets(world);
   const brains = bots.map((f) => createBrain(f, level, streets, world.rng));
   for (const brain of brains) brain.brains = brains;
-  let shape = world.ruin?.shape ?? 0;
+  const revision = () => world.ruin?.shape ?? world.place.show?.revision ?? 0;
+  let shape = revision();
 
   return {
     brains,
@@ -14,7 +15,7 @@ export function createCrew(world, bots, level) {
     commands: brains.map((brain) => brain.hands.cmd),
     /** Fills every bot's command for the coming tick. */
     think() {
-      const now = world.ruin?.shape ?? 0;
+      const now = revision();
       if (now !== shape) {
         shape = now;
         mapStreets(streets, world);

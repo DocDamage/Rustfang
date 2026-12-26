@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-012-librivox-04",
+  "title": "Goliah",
+  "creator": "Jack London",
+  "reader": "Librivox Public Domain File",
+  "series": "Short Science Fiction Collection Vol. 012",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_012_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_012_librivox/goliah_london_gam_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-012-librivox-04.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 3430.478,
+  "source_duration_seconds": 3430.478,
+  "sha256": "f3b4b7baf83f24820d2cbee18246118ca43755545403133fa361b121cd3765f2",
+  "bytes": 27444291,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

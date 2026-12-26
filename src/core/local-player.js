@@ -21,12 +21,11 @@ export function createLocalPlayer(owner, canvas, fighter, world) {
   input.pad.locked = true;
   const rumble = createRumble(input);
   const camera = new PerspectiveCamera(68, 1, 0.3, 700);
-  const rig = createCameraRig(camera, fighter);
+  const rig = createCameraRig(camera, fighter, options, world);
   const look = createLook(fighter.yaw);
   rig.snap(fighter.body);
   return { fighter, input, camera, rig, look, rumble,
     poll(dt, phase, stationCount = 0) {
-      input.eager = fighter.tie.kind === 'clash' || fighter.tie.kind === 'plunge';
       input.stationCount = stationCount;
       input.poll(fighter, dt, phase);
       nativeEffects.update(input, fighter, phase, dt);

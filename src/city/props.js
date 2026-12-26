@@ -132,6 +132,13 @@ export function createProps(world) {
     items,
     /** Everything that is not standing where it belongs. */
     awake,
+    restock(inside) {
+      for (const item of items) {
+        if (item.home && inside(item.home.x, item.home.z) && !['held', 'thrown', 'home'].includes(item.state)) {
+          stand(item);
+        }
+      }
+    },
     /** Removes every solid thing, before the place changes. */
     leave: () => items.forEach((item) => item.shape && removeShape(colliders, item.shape)),
     /** A lump of wall or a torn-off part, thrown clear of whatever it came from. */
@@ -210,9 +217,10 @@ export function createProps(world) {
         gone(item);
       }
     },
-    /** A block has let go: everything standing on it tumbles. */
-    shake(inside) {
+    /** A block has let go: everything standing on it tumbles. `most` is the largest thing that does. */
+    shake(inside, most = Infinity) {
       for (const item of items) {
+        if (item.spec.size > most) continue;
         if ((item.state === 'home' || item.state === 'lying') && inside(item.x, item.z)) {
           send(item, 'loose', rng.range(-4, 4), rng.range(3, 9), rng.range(-4, 4));
         }

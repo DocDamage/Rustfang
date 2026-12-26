@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak-007-1205-librivox-01",
+  "title": "The Call of the Wild",
+  "creator": "Robert W. Service",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 007 - Travel",
+  "kind": "complete spoken-word reading",
+  "category": "travel",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "source_page": "https://archive.org/details/coffeebreak_007_1205_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak_007_1205_librivox/coffeebreak007_callofthewild_tg_64kb.mp3",
+  "file": "public-domain/travel/lv-coffeebreak-007-1205-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 199.728,
+  "source_duration_seconds": 199.732,
+  "sha256": "79811941f1cf4e6406b5ea61e60e3ebe871574fd000ed234e7e5a987d20be522",
+  "bytes": 1198604,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

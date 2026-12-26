@@ -3,7 +3,7 @@
 // +Z forward, and XYZ radians. `mirror: true` also makes the right-hand copy.
 import { letters } from '../../parts/letters.js';
 import { box, lathe, loft, plate, ring, rod, row, tube, twin } from '../../parts/pieces.js';
-import { arch, dome, wing } from './curves.js';
+import { arch, dome, wing } from '../../parts/curves.js';
 import { outward, sides, strokes } from './sides.js';
 
 const UP = Math.PI / 2; // turns a part's length to run down a limb or a chest

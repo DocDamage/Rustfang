@@ -1,0 +1,21 @@
+{
+  "id": "lv-nonfiction027-librivox-06",
+  "title": "Fifth Annual Message to Congress",
+  "creator": "George Washington",
+  "reader": "LibriVox volunteer",
+  "series": "Short Nonfiction Collection Vol. 027",
+  "kind": "complete spoken-word reading",
+  "category": "variety",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/nonfiction027_librivox",
+  "source_audio": "https://archive.org/download/nonfiction027_librivox/snf027_fifthannual1793_washington_pga_64kb.mp3",
+  "file": "public-domain/variety/lv-nonfiction027-librivox-06.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 720.274,
+  "source_duration_seconds": 720.274,
+  "sha256": "70431e46ac6379da18d78c76ad62fd978e3808d5b8cab6d69814f4850d145317",
+  "bytes": 5763584,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

@@ -25,12 +25,29 @@ export const PARKOUR = {
 // climb: speed on walls. tears: takes some of the wall along. flips: mid-air flips per jump. dash: how the dash
 // travels.
 export const TRAVERSAL = {
+  'till': { gear: 'skates', dash: 'rocket', climb: 0.93, flips: 1, label: 'Hop the Stile' },
+  'earthmover': { gear: 'meatball', dash: 'slam', climb: 0.93, flips: 1, label: 'Bucket Vault' },
+  'railreaper': { gear: 'skates', dash: 'rocket', climb: 1.22, flips: 1, label: 'Bogie Grind' },
+  'frostbite': { gear: 'skates', dash: 'slam', climb: 1.22, flips: 1, label: 'Ridge Climb' },
+  'backdraft': { gear: 'rockets', dash: 'gust', climb: 0.93, flips: 1, label: 'Jet Lift' },
+  'skyhook': { gear: 'hook', dash: 'reel', climb: 1.22, flips: 2, label: 'Outrigger Swing' },
+  'undertow': { gear: 'hover', dash: 'gust', climb: 1.22, flips: 1, label: 'Crest Hop' },
+  'lowblow': { gear: 'skates', dash: 'slash', climb: 1.22, flips: 2, label: 'Three-Wheel Hop' },
+  'graveworm': { gear: 'meatball', dash: 'slam', climb: 0.93, flips: 1, label: 'Surface Drill' },
+  'iron-tithe': { gear: 'rockets', dash: 'slam', climb: 0.93, flips: 1, label: 'Vault Step' },
+  'prismwrit': { gear: 'hover', dash: 'slash', climb: 1.22, flips: 2, label: 'Gimbal Step' },
   hellblock: { gear: 'rockets', dash: 'rocket', climb: 1, flips: 1, label: 'Afterburner' },
   sawtooth: { gear: 'skates', dash: 'slash', climb: 1.5, flips: 2, label: 'Blade skates' },
   pallbearer: { gear: 'wings', dash: 'blink', climb: 1.05, flips: 1, label: 'Shroud wings' },
   gallows: { gear: 'hook', dash: 'reel', climb: 0.95, flips: 1, label: 'Long Drop' },
   guttermaw: { gear: 'hover', dash: 'gust', climb: 1, flips: 1, label: 'Blowback' },
   greasetrap: { gear: 'meatball', dash: 'slam', climb: 0.9, tears: true, flips: 1, label: 'Meatball' },
+  tombhaul: { gear: 'meatball', dash: 'slam', climb: 0.92, tears: true, flips: 1, label: 'Loose Wheel' },
+  skidrift: { gear: 'skates', dash: 'slash', climb: 1.42, flips: 2, label: 'Heelies' },
+  skyreaver: { gear: 'vtol', dash: 'gust', climb: 0.75, flips: 2, label: 'Holding Pattern' },
+  blacktop: { gear: 'skates', dash: 'rocket', climb: 1.15, flips: 1, label: 'Rolling Stop' },
+  machwraith: { gear: 'hover', dash: 'rocket', climb: 1.3, flips: 2, label: 'Ground Effect' },
+  warbringer: { gear: 'rockets', dash: 'slam', climb: 0.9, tears: true, flips: 1, label: 'Lift Charges' },
 };
 
 // speed in m/s, time in seconds, lift is upward speed at the start, float keeps it level.
@@ -54,4 +71,5 @@ export const GEAR = {
   skates: { speed: 37, accel: 34, turn: 3.4, wall: 30, wallAccel: 85, gravity: 26, hop: 15 },
   hover: { drain: 11, height: 2.7, spring: 26, damp: 8, speed: 31, accel: 46, sink: 2.2, kick: 7 },
   meatball: { gravity: 46, bounce: 0.84, least: 14, most: 34, speed: 38, accel: 30, push: 2.5, slam: 52 },
+  vtol: { drain: 26, kick: 5, sink: 0.8, settle: 60, speed: 21, accel: 60 },
 };

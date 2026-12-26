@@ -1,0 +1,20 @@
+{
+  "id": "hpr4763",
+  "title": "Solving anagrams with bash",
+  "creator": "Ken Fallon",
+  "series": "Hacker Public Radio",
+  "kind": "full podcast episode",
+  "category": "technology",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source_page": "https://hackerpublicradio.org/eps/hpr4763/index.html",
+  "source_audio": "https://hub.hackerpublicradio.org/ccdn.php?filename=/eps/hpr4763/hpr4763.opus",
+  "file": "creative-commons/technology/hpr4763.opus",
+  "content_flag": "Clean",
+  "rights_basis": "Episode declares CC-BY-SA license; HPR contributor rights rules; show notes checked for music indicators.",
+  "duration_seconds": 504.764,
+  "source_duration_seconds": 504.764,
+  "sha256": "b7af37cba8b625a921dd5a736b8f50965a169d25ba82a76bb532f1bcdac8a026",
+  "bytes": 4554514,
+  "changes": "Original complete publisher Opus file, unedited."
+}

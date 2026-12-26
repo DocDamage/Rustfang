@@ -1,5 +1,5 @@
 // What the pause menu and title can ask of the game, in one place.
-import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
+import { FIGHTERS } from '../config/fighters.js';
 import { TRAVERSAL } from '../config/traversal.js';
 
 export function createMenuActions(game, match, arenas, shop, rounds, { resume, build, test, begin, garage, workOn }) {
@@ -26,18 +26,31 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     fighterName: () => def().name,
     fighterNote: () => `${def().ride}. Signature move: ${TRAVERSAL[rounds.fighter].label.toLowerCase()}.`,
     pick(id) {
-      if (!FIGHTERS[id]) return;
+      if (!act.roster().includes(id)) return;
       rounds.fighter = id;
       if (!inFight()) match.choose(id); // in a match it waits for the next one
     },
     nextFighter(direction) {
-      const count = FIGHTER_IDS.length;
-      act.pick(FIGHTER_IDS[(FIGHTER_IDS.indexOf(rounds.fighter) + direction + count) % count]);
+      const ids = act.roster();
+      const count = ids.length;
+      act.pick(ids[(ids.indexOf(rounds.fighter) + direction + count) % count]);
     },
     arenaName: () => rounds.arena,
+    modes: () => arenas.modes(rounds.arena),
+    rules: () => arenas.rules,
+    changeRules(dir) {
+      arenas.change(rounds.arena, dir);
+      if (!inFight() && !garage.testing && arenas.current === rounds.arena) arenas.go(rounds.arena);
+    },
     arenas: arenas.names,
-    pickArena(name) {
+    // Browsing districts at the booth should not rebuild a whole city on every arrow press.
+    selectArena(name) {
       rounds.arena = name;
+      if (!arenas.modes(name).includes(arenas.rules)) arenas.rules = 'Brawl';
+    },
+    browseArena: (direction) => act.selectArena(arenas.beside(rounds.arena, direction)),
+    pickArena(name) {
+      act.selectArena(name);
       if (!inFight() && !garage.testing) arenas.go(name); // the yard stays put until it is left
     },
     nextArena: (direction) => act.pickArena(arenas.beside(rounds.arena, direction)),

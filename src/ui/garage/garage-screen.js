@@ -48,9 +48,11 @@ export function createGarageScreen(input, bench) {
 
   const rows = [
     { label: 'Fighter', value: () => bench.fighter.name, adjust: bench.nextFighter,
-      note: 'Sets the driver, the supers, the ultimates and how it transforms. Everything below can be swapped.' },
+      note: 'Sets the driver, the supers, the ultimates and how it transforms. One signature can be active.' },
     { label: 'Build', value: () => `${bench.at + 1} of 5`, adjust: bench.nextBuild,
       note: 'Five for every fighter. Whatever you do is saved in the one that is showing.' },
+    { label: 'Signature', value: bench.signName, adjust: bench.nextSign,
+      note: () => bench.signLabel() + ' / ' + bench.signNote() },
     { heading: 'PARTS' },
     ...SLOTS.map((slot) => ({ label: SLOT_NAMES[slot], value: () => named(bench, slot),
       note: () => bench.partNote(slot), adjust: (by) => bench.nextPart(slot, by) })),
@@ -58,7 +60,6 @@ export function createGarageScreen(input, bench) {
     ...PAINT.map(([what, label]) => ({ label, value: () => bench.paintName(what),
       note: what === 'main' ? 'The signature color is not for sale. Everything round it is.' : '',
       adjust: (by) => bench.nextPaint(what, by) })),
-    { heading: 'DONE?' },
     { label: 'Take it all off', note: 'Back to how it came. This build only.', press: bench.strip },
     { label: 'Fight', note: 'Starts a match with this build.', press: bench.fight },
   ];
@@ -119,7 +120,10 @@ export function createGarageScreen(input, bench) {
     },
     close: () => setOpen(false),
     update() {
-      if (device !== input.device + input.padType + JSON.stringify(input.options.contexts?.garage)) drawHints();
+      if (device !== input.device + input.padType + JSON.stringify(input.options.contexts?.garage)) {
+        drawHints();
+        refresh();
+      }
       setSaying(bench.till.text);
       setTalking(bench.till.text !== '');
       for (const [what, button, key] of KEYS) {

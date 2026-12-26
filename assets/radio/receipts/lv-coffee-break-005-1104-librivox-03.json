@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffee-break-005-1104-librivox-03",
+  "title": "The Cactus",
+  "creator": "O. Henry",
+  "reader": "Recording by Bill Mosley, Frelsburg, Texas, USA",
+  "series": "Coffee Break Collection 005 - Love and Relationships",
+  "kind": "complete spoken-word reading",
+  "category": "daily-life",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/coffee_break_005_1104_librivox",
+  "source_audio": "https://archive.org/download/coffee_break_005_1104_librivox/coffeebreak005_cactus_bm_64kb.mp3",
+  "file": "public-domain/daily-life/lv-coffee-break-005-1104-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 771.936,
+  "source_duration_seconds": 771.918,
+  "sha256": "a1f255ec692ceda967e85c8cd9bb2c34b4d23b2c8e895b879b49b9e6e20601e0",
+  "bytes": 4631852,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

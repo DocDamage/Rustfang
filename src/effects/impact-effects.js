@@ -1,8 +1,8 @@
-// Impact frames: on the very biggest hits the world stops for a moment and the page goes black, white or red.
+// The optional red impact frame belongs to the last beat of a local finisher.
 import { Vector3 } from 'three';
 import { IMPACT } from '../config/comic.js';
 
-const { white, black, red } = IMPACT;
+const { red } = IMPACT;
 const spot = new Vector3();
 
 export function createImpactEffects(world, page, feel, options) {
@@ -12,29 +12,18 @@ export function createImpactEffects(world, page, feel, options) {
   let where = null;
 
   function strike(kind, x, y, z) {
-    if (!options.flashes || world.calm || quiet > 0 || feel.near(x, z) < IMPACT.near) return;
-    left = IMPACT.time;
+    if (options.reducedMotion || !options.flashes || world.calm || quiet > 0 || feel.near(x, z) < IMPACT.near) return;
+    if ((options.impactFX ?? 0.25) <= 0) return;
+    left = IMPACT.time * (options.impactFX ?? 0.25);
     quiet = IMPACT.apart;
     where = [x, y, z];
     card.y = kind;
     world.events.emit('impactFrame', kind);
   }
   const at = (kind, f, up = 2.4) => strike(kind, f.body.x, f.body.y + up, f.body.z);
-  const mine = (...fs) => fs.includes(world.hero);
-
-  const on = {
-    finishBlow({ target, last }) { if (last) at(red, target); },
-    ultEnd({ by }) { at(black, by); },
-    clashEnd({ x, y, z, by }) { if (by) strike(white, x, y, z); },
-    wrecked(f) { at(mine(f) ? red : black, f); },
-    gasp(f) { at(black, f); },
-    towerBreaks({ middle }) { strike(white, middle.x, 12, middle.z); },
-    hit({ attacker, target, damage, heavy, shot, x, y, z }) {
-      if (!heavy || shot || target.isDummy || !mine(attacker, target)) return;
-      if (damage >= target.def.armor * IMPACT.share) strike(white, x, y, z);
-    },
-  };
-  for (const [name, fn] of Object.entries(on)) world.events.on(name, fn);
+  world.events.on('finishBlow', ({ by, target, last }) => {
+    if (last && (by === world.hero || target === world.hero)) at(red, target);
+  });
 
   return {
     /** True while the world has to hold still. */

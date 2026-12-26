@@ -1,0 +1,21 @@
+{
+  "id": "lv-short-scifi-012-librivox-02",
+  "title": "The Big Fix",
+  "creator": "George O. Smith",
+  "reader": "LibriVox volunteer",
+  "series": "Short Science Fiction Collection Vol. 012",
+  "kind": "complete spoken-word reading",
+  "category": "scifi",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/licenses/publicdomain/",
+  "source_page": "https://archive.org/details/short_scifi_012_librivox",
+  "source_audio": "https://archive.org/download/short_scifi_012_librivox/bigfix_smith_aw_64kb.mp3",
+  "file": "public-domain/scifi/lv-short-scifi-012-librivox-02.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 3462.034,
+  "source_duration_seconds": 3462.034,
+  "sha256": "be838d9153b2b5947729adec4b6b698942490de94328ce771e1b2b83a2048710",
+  "bytes": 27696748,
+  "changes": "Complete publisher-supplied file; no edits or re-encoding."
+}

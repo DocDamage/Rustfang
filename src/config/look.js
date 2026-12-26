@@ -1,4 +1,5 @@
 // The city's paint box and quality steps.
+export const WORLD_REACH = 650;
 export const LOOK = {
   haze: 0xb0a47c,
   fogNear: 90,
@@ -52,7 +53,7 @@ export const QUALITY = {
     { ratio: 0.8, samples: 0, shadows: false, rain: 0.35 },
   ],
   startStep: 0,
-  lowFps: 50,
+  lowFps: 55,
   highFps: 58,
   dropAfter: 2,
   raiseAfter: 14,

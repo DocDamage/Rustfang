@@ -1,7 +1,7 @@
 // One bot: looks around, makes a plan, and works its controller. It knows nothing a player could not see.
 import { BOTS, LEVEL } from '../config/bots.js';
 import { CAR } from '../core/fighter.js';
-import { pickErrand, pickTarget } from './choose.js';
+import { pickErrand, pickTarget, pressing } from './choose.js';
 import { fetch, wield } from './carry.js';
 import { dodgeUltimate } from './dread.js';
 import { brawl } from './fists.js';
@@ -15,6 +15,7 @@ import { react } from './reflex.js';
 import { createRoute, forget } from './route.js';
 import { dryWay, evacuate, mindTheEdge } from './shore.js';
 import { passTime } from './spare-time.js';
+import { trySign } from './signature.js';
 import { shoot } from './trigger.js';
 import { createSnag, unstick } from './unstick.js';
 import { answerTie } from './ties.js';
@@ -30,11 +31,12 @@ export function createBrain(f, level, streets, rng) {
     planAt: rng.next() * BOTS.rethink, flipAfter: NEVER, footSince: NEVER, hopAfter: NEVER,
     asideUntil: NEVER, asideYaw: 0, asides: 0, hang: { y: 0, at: 0, until: NEVER, way: 1 }, leapAfter: NEVER,
     string: '', beat: 0, nextKey: 0, landed: 0, restUntil: NEVER, lookAt: 0, fireAfter: 0, firing: false,
-    threat: { kind: '', time: 0, vx: 0, vz: 0, by: null }, seen: null, seenAt: Infinity, pinned: 0, freeAt: Infinity,
+    threat: { kind: '', time: 0, vx: 0, vz: 0, by: null }, seen: null, seenKind: '', stamp: 0,
+    seenAt: Infinity, pinned: 0, freeAt: Infinity,
     fleeAt: Infinity, goAt: Infinity, spot: { x: 0, y: 0, z: 0 }, way: { x: 0, y: 0, z: 0 }, brains: null,
     grip: { at: NEVER, next: 0 }, tool: { item: null, look: 0, until: 0, use: 0 },
     chance: { throwAt: NEVER, goAt: 0, wheels: false, mark: null, markAt: 0, graspAt: 0, wreck: null, bold: false,
-      shyAt: 0 },
+      shyAt: 0, counter: null, answer: Infinity },
     exit: { room: null, last: null, lastAt: NEVER, nx: 0, nz: 0, tried: [], since: 0, dashAfter: 0 },
       dread: { by: null, at: 0, rolled: false },
     dare: { by: null, brave: false }, mood: createMood(f), planned: 0, returned: true,
@@ -55,14 +57,14 @@ function plan(brain, world) {
 }
 
 function toRobot(brain, world) {
-  if (world.time < brain.flipAfter) return;
+  if (world.bout?.rule === 'car' || world.time < brain.flipAfter) return;
   tap(brain.hands, 'transform');
   brain.flipAfter = world.time + 0.5;
   brain.footSince = world.time;
 }
 
 function toCar(brain, world) {
-  if (world.time < brain.flipAfter || brain.string) return;
+  if (world.bout?.rule === 'robot' || world.time < brain.flipAfter || brain.string) return;
   tap(brain.hands, 'transform');
   brain.flipAfter = world.time + 0.9;
 }
@@ -87,10 +89,18 @@ function travel(brain, world, goal) {
 }
 
 function attack(brain, world) {
+  if (trySign(brain, world)) return;
   const { f, target: t } = brain;
   const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
   const level = Math.abs(t.body.y - f.body.y);
   if (f.form === CAR) {
+    // A light car bogged down in front of a heavier rival cannot win a standing ram.
+    const outmatched = f.def.mass < t.def.mass && (f.def.passAttack || f.def.mass < 1);
+    if (outmatched && gap < 10 && level < 4 && f.body.grounded && world.time > brain.flipAfter
+      && f.body.vx ** 2 + f.body.vz ** 2 < 11 ** 2) {
+      toRobot(brain, world);
+      return;
+    }
     if (gap < BOTS.ram * 1.6 && charge(brain, world, t)) return;
     travel(brain, world, t.body);
     if (gap < BOTS.brawl && level < 5 && f.body.grounded) toRobot(brain, world);
@@ -101,7 +111,7 @@ function attack(brain, world) {
   const quiet = world.time - Math.max(brain.footSince, f.flip.lastHit);
   if (gap < BOTS.brawl + 3 && level < 6 && !f.climb.active) {
     brawl(brain, world, t);
-    if (quiet > BOTS.bored && !brain.string) toCar(brain, world);
+    if (quiet > BOTS.bored && gap > 7 && !brain.string) toCar(brain, world);
     return;
   }
   brain.string = '';
@@ -111,9 +121,10 @@ function attack(brain, world) {
 /** A new life starts with a clear head. Grudges are kept. */
 function renew(brain) {
   Object.assign(brain, { returned: true, target: null, errand: null, string: '', restUntil: NEVER, flipAfter: NEVER,
-    seen: null });
+    goAt: Infinity, seen: null });
   Object.assign(brain.mood, { resting: false, fought: 0, goal: null });
   Object.assign(brain.exit, { room: null, tried: [] });
+  brain.chance.counter = null;
   brain.snag = createSnag();
   forget(brain.route);
 }
@@ -125,23 +136,52 @@ export function think(brain, world) {
   if (!f.alive) Object.assign(brain, { returned: false, target: null });
   else if (!brain.returned) renew(brain);
   if (f.alive && world.bout.phase !== 'countdown') {
+    if (world.bout.rule === 'race') {
+      const progress = world.show.scores.get(f);
+      travel(brain, world, world.place.show.course[progress?.checkpoint ?? 0]);
+      unstick(brain, world);
+      closeHands(hands);
+      return;
+    }
+    // See a committed attack through. Steering still follows the target during a barrage or a pass.
+    if (f.super.on && f.state === 'ok' && !f.tie.kind && brain.target?.alive) {
+      const { x, z } = brain.target.body;
+      const angle = Math.atan2(x - f.body.x, z - f.body.z);
+      const off = angle - f.yaw;
+      hands.cmd.aimYaw = angle;
+      hands.cmd.moveX = -Math.sin(off);
+      hands.cmd.moveY = Math.cos(off);
+      mindTheEdge(brain, world);
+      closeHands(hands);
+      return;
+    }
     if (answerTie(brain, world)) {
       closeHands(hands);
       return;
     }
     plan(brain, world);
     const goal = brain.errand ?? brain.target?.body;
-    const taken = evacuate(brain, world) || dodgeUltimate(brain, world) || react(brain, world) || flee(brain, world)
+    const escaping = evacuate(brain, world);
+    const defending = !escaping && (dodgeUltimate(brain, world) || react(brain, world));
+    const taken = escaping || defending || flee(brain, world)
       || seizeChance(brain, world) || leaveRoom(brain, world, goal);
     if (!taken) {
-      const spare = brain.mood.resting && brain.target && !brain.string && !brain.errand;
+      const duel = (world.show && world.bout.left <= 2) || pressing(world);
+      const spare = !duel && brain.mood.resting && brain.target && !brain.string && !brain.errand;
       const place = spare ? passTime(brain, world) : null;
-      if (brain.errand) travel(brain, world, brain.errand);
+      const race = world.show?.scores.get(f);
+      const racing = race && ['Time trial', 'Chariot competition'].includes(world.show.mode);
+      if (racing && f.armor > f.def.armor * 0.18) {
+        const path = world.place.show.course;
+        if (f.form !== CAR) toCar(brain, world);
+        travel(brain, world, path[race.checkpoint]);
+      } else if (brain.errand) travel(brain, world, brain.errand);
       else if (place) travel(brain, world, place);
       else if (spare) hands.cmd.throttle = 0;
       else if (brain.target) attack(brain, world);
     }
-    shoot(brain, world);
+    // A new car move or super would take steering away on the way off a sinking block.
+    if (!escaping && !defending && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
     unstick(brain, world);
     mindTheEdge(brain, world);
   }

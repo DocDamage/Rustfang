@@ -3,51 +3,75 @@
 // With `novice`, the first fighter is a person who is hopelessly outmatched, which shows how long they get to play.
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { FIGHTER_IDS } from '../src/config/fighters.js';
 import { createReport } from './harness.mjs';
 import { playMatch } from './matches.mjs';
 
 const [, file, count = 180, level = 1, seed = 1, who = '', worker = ''] = process.argv;
 const NOVICE = { react: 0.9, aim: 0.25, wits: 0.05 };
-const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? NaN;
+function middle(list) {
+  const sorted = [...list].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
 if (worker) {
   for (let i = 0; i < Number(count); i++) {
-    // Everybody gets to start in every spot equally often.
-    const m = playMatch(Number(seed) + i, Number(level), FIGHTER_IDS[(Number(seed) + i) % FIGHTER_IDS.length],
-      who === 'novice' ? NOVICE : null);
+    const novice = who === 'novice';
+    const m = playMatch(Number(seed) + i, Number(level), undefined, novice ? NOVICE : null);
+    const expected = novice ? m.world.fighters[0] : null;
+    if (m.world.hero !== expected) throw new Error('Unexpected player protection in balance run');
     console.log(JSON.stringify({ winner: m.winner, time: m.time, stuck: m.snags.worst, cases: m.snags.cases,
       broken: m.broken, ...m.tale }));
   }
 } else {
-  const hands = Math.max(1, Math.min(12, availableParallelism() - 6));
-  const each = Math.ceil(Number(count) / hands);
-  const parts = await Promise.all(Array.from({ length: hands }, (_, i) => new Promise((done) => {
-    const child = spawn(process.execPath, [file ?? fileURLToPath(import.meta.url), each, level,
-      Number(seed) + i * each, who || 'bots', 'worker'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const total = Number(count);
+  if (!Number.isSafeInteger(total) || total < 1) throw new Error('Expected a positive match count');
+  const hands = Math.max(1, Math.min(total, 12, availableParallelism() - 6));
+  const parts = await Promise.all(Array.from({ length: hands }, (_, i) => new Promise((done, reject) => {
+    const first = Math.floor(i * total / hands);
+    const size = Math.floor((i + 1) * total / hands) - first;
+    const child = spawn(process.execPath, [file, size, level, Number(seed) + first, who || 'bots', 'worker'],
+      { stdio: ['ignore', 'pipe', 'inherit'] });
     let text = '';
     child.stdout.on('data', (d) => { text += d; });
-    child.on('close', () => done(text.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))));
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code !== 0) reject(new Error(`Simulation worker ${i} exited with code ${code}`));
+      else done(text.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)));
+    });
   })));
   const all = parts.flat();
   const { check, finish } = createReport('balance');
   const add = (key) => all.reduce((n, m) => n + m[key], 0);
   const per = (key) => (add(key) / all.length).toFixed(2);
   console.log(`${all.length} matches at level ${level}`);
-  for (const id of FIGHTER_IDS) {
-    const share = all.filter((m) => m.winner === id).length / all.length;
-    const of = (key) => (all.reduce((n, m) => n + (m[key][id] ?? 0), 0) / all.length).toFixed(1);
-    check(`${id} wins between 10% and 25%`, share >= 0.1 && share <= 0.25, `${(share * 100).toFixed(1)}%  dealt ${
-      of('dealt')}  taken ${of('taken')}  kills ${of('kills')}  swims ${of('splashed')}  lasted ${of('lasted')} s`);
-  }
+  check('all simulations returned', all.length === total);
+  console.log('mean duration:', per('time'), 'seconds');
   const times = all.map((m) => m.time);
   console.log(`length: middle ${middle(times).toFixed(0)} s, shortest ${Math.min(...times).toFixed(0)}, longest ${
     Math.max(...times).toFixed(0)}`);
   if (who === 'novice') {
-    const stays = all.map((m) => m.heroOut || m.time);
-    console.log(`the novice: in it for ${middle(stays).toFixed(0)} s, at least ${Math.min(...stays).toFixed(0)}, won ${
-      all.filter((m) => !m.heroOut).length}`);
+    const stays = all.map((m) => m.heroOut || m.end);
+    console.log('novice wins:', all.filter((m) => m.winner && !m.heroOut).length);
+    check('the novice lasts at least five minutes', Math.min(...stays) >= 300,
+      `median ${middle(stays).toFixed(0)} s, minimum ${Math.min(...stays).toFixed(1)} s`);
+  } else {
+    // Compare evenly matched bots. Each fighter's denominator is the number of bouts they entered.
+    for (const id of FIGHTER_IDS) {
+      const played = all.filter((m) => id in m.lasted);
+      if (!played.length) {
+        check(`${id} participated`, false, 'increase the number of matches');
+        continue;
+      }
+      const wins = played.filter((m) => m.winner === id).length;
+      const share = wins / played.length;
+      const of = (key) => (played.reduce((n, m) => n + (m[key][id] ?? 0), 0) / played.length).toFixed(1);
+      const rate = `${wins}/${played.length} (${(share * 100).toFixed(1)}%)`;
+      check(`${id} wins between 10% and 25%`, share >= 0.1 && share <= 0.25,
+        `${rate}  dealt ${of('dealt')}  taken ${of('taken')}  kills ${of('kills')}  swims ${of('splashed')}`
+        + `  lasted ${of('lasted')} s`);
+    }
   }
   const towers = all.map((m) => m.tower).filter((t) => t !== null);
   console.log(`first tower: middle ${middle(towers).toFixed(0)} s, in ${towers.length} of ${all.length} matches`);
@@ -62,6 +86,7 @@ if (worker) {
     `worst ${Math.max(...all.map((m) => m.stuck)).toFixed(2)} s, ${all.filter((m) => m.stuck > 2).length} matches`);
   const cases = all.flatMap((m) => m.cases);
   if (cases.length) console.log(`  ${cases.slice(0, 14).join('\n  ')}`);
-  check('every match ends', all.every((m) => m.winner));
+  const unfinished = all.flatMap((m, i) => m.winner ? [] : [Number(seed) + i]);
+  check('every match ends', !unfinished.length, unfinished.length ? 'seeds ' + unfinished.join(', ') : '');
   finish();
 }

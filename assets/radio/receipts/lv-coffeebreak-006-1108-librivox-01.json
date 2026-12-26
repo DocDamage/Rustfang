@@ -1,0 +1,21 @@
+{
+  "id": "lv-coffeebreak-006-1108-librivox-01",
+  "title": "Artistic Japan",
+  "creator": "Clarence Edgar Edwords",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 006 - Food and Drink",
+  "kind": "complete spoken-word reading",
+  "category": "food",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "source_page": "https://archive.org/details/coffeebreak_006_1108_librivox",
+  "source_audio": "https://archive.org/download/coffeebreak_006_1108_librivox/coffeebreak006_01artisticjapan_ava_64kb.mp3",
+  "file": "public-domain/food/lv-coffeebreak-006-1108-librivox-01.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 432.888,
+  "source_duration_seconds": 432.875,
+  "sha256": "1d14b08d0bbb029d7cba2cb6de74dd844dc28cda7baf841506ce63e191cc9f16",
+  "bytes": 2597564,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}

@@ -5,7 +5,7 @@ import { createMenu } from './menu.js';
 import { createPages } from './pages.js';
 
 const HINTS = [['Move', 'Stick', 'Arrows'], ['Choose', 0, 'Enter'], ['Back', 1, 'Esc']];
-const PARENT = { remove: 'open' };
+
 
 /** `act` holds what the menu can ask the game to do. */
 export function createPauseMenu(input, act) {
@@ -21,7 +21,24 @@ export function createPauseMenu(input, act) {
   const root = fill(make('section', 'pause'), box);
   let page = 'main';
   let capture = null;
-  let returnTo = 0;
+  const stack = [];
+  let exit;
+  let keyboard = false;
+  const close = make('button', 'page-close', '×');
+  close.tabIndex = -1;
+  close.ariaLabel = 'Back';
+  close.onclick = () => reading ? read(false) : capture ? endCapture() : goBack();
+  root.append(close);
+  root.addEventListener('mousedown', (e) => {
+    if (!keyboard || !capture || e.target === close) return;
+    e.preventDefault();
+    const done = capture;
+    endCapture();
+    done('Mouse' + e.button);
+    if (e.button === 0) {
+      root.addEventListener('click', (ev) => ev.stopPropagation(), { capture: true, once: true });
+    }
+  }, true);
   let reading = false; // the move list covers the menu
 
   const say = (words) => { alert.textContent = words; };
@@ -31,9 +48,10 @@ export function createPauseMenu(input, act) {
     text: () => text.value,
     moves: () => read(true),
     open(name) {
-      if (page === 'main') returnTo = menu.index();
+      stack.push([page, menu.index()]);
       turnTo(name);
     },
+    redraw: () => turnTo(page, menu.index()),
     changed() {
       act.optionsChanged();
       menu.refresh();
@@ -54,7 +72,7 @@ export function createPauseMenu(input, act) {
     root.classList.toggle('reading', open);
   }
 
-  function turnTo(name) {
+  function turnTo(name, index = 0) {
     page = name;
     say('');
     const next = pages[name]();
@@ -62,16 +80,21 @@ export function createPauseMenu(input, act) {
     text.hidden = !next.text;
     text.value = next.text ?? '';
     table.replaceChildren(...(next.table ? [next.table] : []));
-    menu.show(next.rows, name === 'main' ? returnTo : 0);
+    root.dataset.page = name === 'main' ? act.mode() : name;
+    menu.show(next.rows, Math.min(index, next.rows.length - 1));
+    drawHint();
   }
 
   function goBack() {
-    if (page === 'main') act.resume();
-    else turnTo(PARENT[page] ?? 'main');
+    if (stack.length) turnTo(...stack.pop());
+    else if (exit) exit();
+    else if (act.mode() === 'results') act.home();
+    else act.resume();
   }
 
-  function startCapture(done, label) {
-    if (!input.pad.connected) {
+  function startCapture(done, label, keys = false) {
+    keyboard = keys;
+    if (!keys && !input.pad.connected) {
       say('Connect a controller first, then press a button on it.');
       return;
     }
@@ -88,8 +111,7 @@ export function createPauseMenu(input, act) {
 
   function drawHint() {
     const pad = input.device === 'pad';
-    const usable = act.mode() === 'results' && page === 'main' ? HINTS.slice(0, 2) : HINTS; // nowhere to go back to
-    hint.replaceChildren(...usable.map(([label, button, key]) => {
+    hint.replaceChildren(...HINTS.map(([label, button, key]) => {
       if (input.options.menuNintendo && input.pad.type === 'nintendo' && typeof button === 'number') button ^= 1;
       const numbered = pad && typeof button === 'number';
       const words = numbered ? padButtonName(input.padType, button) : pad ? button : key;
@@ -101,11 +123,12 @@ export function createPauseMenu(input, act) {
 
   return {
     root,
-    show(message = '') {
-      returnTo = 0;
+    show(message = '', first = 'main', leave = null) {
+      stack.length = 0;
+      exit = leave;
       read(false);
       endCapture();
-      turnTo('main');
+      turnTo(first);
       drawHint();
       say(message);
       root.classList.add('open');
@@ -123,6 +146,13 @@ export function createPauseMenu(input, act) {
       if (capture) {
         const { button, back: cancelled } = input.menu;
         const done = capture;
+        if (keyboard) {
+          const [code] = input.keys.fresh;
+          if (!code && !cancelled) return;
+          endCapture();
+          if (code && code !== 'Escape') done(code);
+          return;
+        }
         if (button < 0 && !cancelled) return;
         endCapture();
         if (button >= 0) done(button);
@@ -136,7 +166,7 @@ export function createPauseMenu(input, act) {
         return;
       }
       if (input.menu.back) goBack();
-      else if (pausePressed) act.resume();
+      else if (pausePressed && !exit) act.resume();
       else menu.update(input);
     },
   };

@@ -19,9 +19,9 @@ export function createArmsView(scene, world, skins) {
   return {
     /** Builds one more of the big props. Returns false when all of them are ready. */
     warm: spectacle.warm,
-    update(alpha, flow, now, views, eye) {
+    update(alpha, flow, now, views, eye, otherEye) {
       shots.update(world.shots, alpha, now);
-      pickups.update(world.pickups, now, world.time, eye);
+      pickups.update(world.pickups, now, world.time, eye, otherEye);
       streaks.update(flow);
       spectacle.update(alpha, now, views, eye);
       shields.update(views, now);

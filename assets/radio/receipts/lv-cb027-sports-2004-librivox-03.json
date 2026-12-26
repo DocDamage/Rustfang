@@ -1,0 +1,21 @@
+{
+  "id": "lv-cb027-sports-2004-librivox-03",
+  "title": "03 - Casey At The Bat",
+  "creator": "Ernest Lawrence Thayer",
+  "reader": "LibriVox volunteer",
+  "series": "Coffee Break Collection 27 - Sports",
+  "kind": "complete spoken-word reading",
+  "category": "sports",
+  "license": "Public domain (US)",
+  "license_url": "https://librivox.org/pages/public-domain/",
+  "source_license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "source_page": "https://archive.org/details/cb027_sports_2004_librivox",
+  "source_audio": "https://archive.org/download/cb027_sports_2004_librivox/cb027_03_various_64kb.mp3",
+  "file": "public-domain/sports/lv-cb027-sports-2004-librivox-03.mp3",
+  "rights_basis": "Official LibriVox upload in librivoxaudio collection; catalog public-domain policy and item license metadata.",
+  "duration_seconds": 339.888,
+  "source_duration_seconds": 339.879,
+  "sha256": "48e213c2328b86e88772dab4c4196362a006047f03af9f842d1ac554a3bcfa52",
+  "bytes": 2039564,
+  "changes": "Full recording; mono MP3 re-encode and loudness normalization; no editorial cuts."
+}
