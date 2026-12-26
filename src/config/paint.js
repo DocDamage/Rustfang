@@ -1,5 +1,5 @@
 // The paint shop. A fighter's signature colour is not for sale: everything else can be sprayed.
-export const KIT = { bones: 72 }; // the most separate pieces one build can bolt on
+export const KIT = { bones: 110 }; // the most separate pieces one build can bolt on
 
 /** Colours in the rack. Dull enough, all of them, to leave the signature colours alone. */
 export const SPRAY = {

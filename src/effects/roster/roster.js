@@ -1,4 +1,5 @@
 // Everything only one fighter does, on screen. One file each; this one starts them all.
+import { signEffects } from './signs.js';
 import gallows from './gallows.js';
 import greasetrap from './greasetrap.js';
 import guttermaw from './guttermaw.js';
@@ -19,6 +20,7 @@ const ALL = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, ski
 
 /** Returns what to call every frame. */
 export function createRosterEffects(world, kit, out, viewOf) {
+  signEffects(world, kit, out);
   const running = ALL.map((create) => create(world, kit, out, viewOf)).filter(Boolean);
   return (dt) => { for (const tick of running) tick(dt); };
 }

@@ -4,6 +4,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { fitKit } from '../../garage/fit.js';
 import { MOUNTS } from '../../garage/mounts.js';
 import { PARTS } from '../../config/parts.js';
+import { SIGN_PARTS } from '../../config/signature.js';
 import { lookOf } from '../../vehicles/roster.js';
 import { groupOf } from '../kit/kit-mesh.js';
 import { buildPieces, joinGeometry } from '../shapes.js';
@@ -46,6 +47,31 @@ function partOf(id, from, skins) {
   return joinGeometry(list);
 }
 
+/** What comes off a broken signature part, the way it sits on the car, brought down to the ground. */
+function signOf(id, from, skins) {
+  const { model } = lookOf(from);
+  const group = fitKit(from, model.parts, {}).groups.find(({ key }) => key === `${from}/${id}`);
+  const first = model.parts.length + group.from;
+  const pieces = groupOf(group, { ...model.colors }, skins);
+  const places = [];
+  const list = [];
+  let middle = null;
+  group.list.forEach((piece, i) => {
+    const host = places[piece.host - first];
+    if (piece.when) return;
+    if (piece.host !== undefined) {
+      if (!host) return;
+      places[i] = host.clone().multiply(matrixAt(piece.at.p, piece.at.r));
+    } else {
+      middle ??= matrixAt(piece.car.p).invert().premultiply(matrixAt([0, 0.45, 0]));
+      places[i] = middle.clone().multiply(matrixAt(piece.car.p, piece.car.r));
+    }
+    if (!piece.breaks && !group.list[piece.host - first]?.breaks) return;
+    for (const { geo } of [...pieces[i].solid, ...pieces[i].bright]) list.push(geo.clone().applyMatrix4(places[i]));
+  });
+  return joinGeometry(list);
+}
+
 /** The left arm from the elbow down, stump end up in the air no longer: it is held by the elbow, fist out. */
 function armOf(from, skins) {
   const { model, style } = lookOf(from);
@@ -80,11 +106,12 @@ export function looseName({ kind, from }) {
   return owners.get(from);
 }
 
-export const isLoose = ({ kind, spec, from }) => Boolean(from) && (Boolean(spec.part) || kind === 'arm'
+export const isLoose = ({ kind, spec, from }) => Boolean(from) && (Boolean(spec.part ?? spec.sign) || kind === 'arm'
   || kind === 'wheel');
 
 export function looseModel(name, skins) {
   const [kind, from] = name.split('|');
+  if (SIGN_PARTS[kind]) return signOf(kind, from, skins);
   if (kind === 'arm') return armOf(from, skins);
   return kind === 'wheel' ? wheelOf(from, skins) : partOf(kind, from, skins);
 }

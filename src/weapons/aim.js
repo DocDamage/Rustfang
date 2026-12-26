@@ -41,9 +41,10 @@ export function aimFrom(f, cmd, world, muzzle, range, cone, out) {
   out.y = Math.sin(pitch);
   out.z = Math.cos(yaw) * Math.cos(pitch);
   out.target = null;
+  if (f.sign?.blind > world.time) return out;
   let best = Infinity;
   for (const t of world.targets) {
-    if (t === f || !t.canBeHit() || hidden(world, t, muzzle.x, muzzle.z)) continue;
+    if (t === f || t.sign?.muted > world.time || !t.canBeHit() || hidden(world, t, muzzle.x, muzzle.z)) continue;
     const dx = t.body.x - muzzle.x;
     const dy = chestOf(t) - muzzle.y;
     const dz = t.body.z - muzzle.z;

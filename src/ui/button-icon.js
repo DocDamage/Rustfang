@@ -9,8 +9,8 @@ const HOLDS = { finisher: 'heavy' }; // held down, on a controller
 const HELD = { lightHeld: ['light', 'Hold C'] };
 const STRIKES = { light: 'Tap E', heavy: 'Hold E' };
 // Two buttons at once, on a controller.
-const CHORDS = { grab: ['aim', 'light'], ultimate: ['lookBack', 'super'] };
-const CAR_CHORDS = { grab: ['brake', 'gun'], carMove: ['brake', 'fire'] };
+const CHORDS = { grab: ['aim', 'light'], ultimate: ['lookBack', 'super'], signature: ['aim', 'super'] };
+const CAR_CHORDS = { grab: ['brake', 'gun'], carMove: ['brake', 'fire'], signature: ['brake', 'super'] };
 const STICKS = { move: ['L', 'WASD'], look: ['R', 'Mouse'] };
 
 function keyLabel(form, action) {

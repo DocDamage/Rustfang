@@ -12,7 +12,7 @@ function stance(f) {
 }
 
 function faces(f, hit) {
-  const least = stance(f)?.braces ?? 0;
+  const least = f.sign.braces || stance(f)?.braces || 0;
   if (!least || hit.shattered) return false;
   const force = Math.hypot(hit.vx, hit.vz);
   return force > 0.1 && -(hit.vx * Math.sin(f.yaw) + hit.vz * Math.cos(f.yaw)) / force > least;
@@ -26,5 +26,5 @@ export function shrugsOff(f, hit, world) {
 }
 
 /** What is left of a blow that meets the thick end of him. */
-export const soaked = (f, hit) => (hit.kind !== 'ultimate' && faces(f, hit) ? hit.damage * (stance(f).soak ?? 1) :
+export const soaked = (f, hit) => (hit.kind !== 'ultimate' && faces(f, hit) ? hit.damage * (stance(f)?.soak ?? 1) :
   hit.damage);

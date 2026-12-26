@@ -1,0 +1,100 @@
+// Exercise the real owner and shared fittings for each signature.
+import assert from 'node:assert/strict';
+import { createLocker } from '../src/build/locker.js';
+import { breakSign } from '../src/combat/loss.js';
+import { salvage } from '../src/combat/salvage.js';
+import { FIGHTER_IDS } from '../src/config/fighters.js';
+import { PART_IDS, PARTS } from '../src/config/parts.js';
+import { KIT } from '../src/config/paint.js';
+import { SIGN_PARTS, signOf, SOCKETS } from '../src/config/signature.js';
+import { ACT } from '../src/core/input/actions.js';
+import { shapeBody } from '../src/core/fighter.js';
+import { fitKit } from '../src/garage/fit.js';
+import { SIGN_MODELS } from '../src/garage/signature.js';
+import { pressSignature, runSignature, signBlock } from '../src/signature/signature.js';
+import { loadLook } from '../src/vehicles/roster.js';
+import { createRun, lonelyDummy } from './harness.mjs';
+
+assert.equal(Object.keys(SIGN_PARTS).length, 36);
+assert.equal(PART_IDS.length, 24);
+let stored;
+const store = { recall: () => stored, remember: (key, state) => { stored = structuredClone(state); } };
+const locker = createLocker(store);
+let pairs = 0;
+let calls = 0;
+
+for (const owner of FIGHTER_IDS) {
+  const { model } = await loadLook(owner);
+  const build = locker.build(owner);
+  locker.put(owner, { ...build, sign: 'discipline' });
+  assert.equal(locker.build(owner).sign, 'crest');
+  for (let i = 0; i < 6; i++) locker.finish(owner);
+  locker.put(owner, { ...build, sign: 'discipline' });
+  assert.equal(createLocker(store).build(owner).sign, 'discipline');
+  locker.choose(owner, 1);
+  assert.equal(locker.build(owner).sign, 'crest');
+  locker.put(owner, { ...build, sign: 'oni_kabuto' });
+  assert.equal(locker.build(owner).sign, 'crest');
+
+  for (const socket of SOCKETS) {
+    const { id } = signOf(owner, socket);
+    assert.equal(locker.earn(id), false);
+    const { f, world } = createRun({ id: owner });
+    f.signed = socket;
+    let broken;
+    world.events.on('signLost', ({ item }) => { broken = item; });
+    breakSign(f, socket, null, world);
+    assert.equal(signBlock(f, world.time), 'lost');
+    const other = createRun({ id: owner === 'hellblock' ? 'gallows' : 'hellblock' });
+    breakSign(other.f, socket, null, other.world);
+    assert.equal(salvage(other.f, broken, other.world), false);
+    assert.equal(salvage(f, broken, world), true);
+    assert.equal(f.loss.sign[socket], false);
+
+    for (const shared of PART_IDS) {
+      const kit = fitKit(owner, model.parts, { [PARTS[shared].slot]: shared });
+      const group = kit.groups.find(({ key }) => key === owner + '/' + id);
+      assert.ok(group.list.some((piece) => piece.breaks));
+      assert.ok(group.list.some((piece) => piece.when === 'lost'));
+      assert.ok(group.list.some((piece) => piece.work));
+      assert.ok(kit.pieces.length <= KIT.bones);
+      assert.ok(group.list.every((p) => p.host >= 0 || (p.car && p.bot && p.bone)));
+      pairs++;
+    }
+  }
+}
+
+// Exercise both hooks through the real signature control, with enough energy and a standing target.
+for (const part of Object.values(SIGN_PARTS)) {
+  assert.ok(SIGN_MODELS[part.id]().every(({ shape }) => shape.flat(Infinity).every((p) => p.kind && p.color)));
+  for (const form of ['car', 'robot']) {
+    const run = createRun({ id: part.owner, x: 0, z: 0, yaw: 0 });
+    const { f, world, cmd } = run;
+    f.signed = part.socket;
+    f.body.grounded = true;
+    f.form = form;
+    shapeBody(f);
+    Object.assign(f.sign, { drift: 1, gyro: true, heat: 2, grime: 1 });
+    f.marks.dash = 0;
+    lonelyDummy(run, 0, 3);
+    world.props.spawn('door', 0, 1, 2, 0, 0, 0);
+    world.props.spawn('chunk', 2, 1, 0, 0, 0, 0);
+    cmd.moveX = part.id === 'bull_dojo' ? 0 : 1;
+    cmd.pressed = ACT.signature;
+    pressSignature(f, cmd, world);
+    assert.equal(f.sign.on, part.id);
+    cmd.pressed = 0;
+    cmd.held = ACT.signature;
+    for (let i = 0; i < 250 && f.sign.on; i++) {
+      world.time += 1 / 60;
+      if (i > 72) cmd.held = 0;
+      runSignature(f, cmd, 1 / 60, world);
+      assert.ok([f.yaw, f.body.vx, f.body.vy, f.body.vz].every(Number.isFinite), part.id);
+    }
+    assert.equal(f.sign.on, '', part.id);
+    assert.ok(f.sign.free > world.time, part.id);
+    assert.ok(signBlock(f, world.time), part.id);
+    calls++;
+  }
+}
+console.log('Signatures:', calls, 'form actions,', pairs, 'shared fittings, mastery, breakage and repair passed.');

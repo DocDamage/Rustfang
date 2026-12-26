@@ -9,6 +9,7 @@ import { approach } from '../core/maths.js';
 import { BOT, CAR } from '../core/fighter.js';
 import { makeWhole } from '../build/dress.js';
 import { leaveWall } from '../robots/climb.js';
+import { stopSignature } from '../signature/state.js';
 import { stopGear } from '../traversal/gear.js';
 import { startTrick } from '../traversal/tricks.js';
 import { cancelAttack } from './attack.js';
@@ -90,6 +91,7 @@ function drop(f, world) {
   breakUltimate(f);
   Object.assign(f.tactic, { on: '', phase: '' });
   f.car.jack = 0;
+  stopSignature(f, world);
   f.super.on = '';
   f.slam = false;
   f.line.until = NEVER;

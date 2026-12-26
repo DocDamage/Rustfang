@@ -4,6 +4,7 @@ import { ROBOT } from '../config/robot.js';
 import { SWIM } from '../config/swim.js';
 import { TURBO } from '../config/turbo.js';
 import { createOutfit } from '../build/dress.js';
+import { tidySign } from '../build/signature.js';
 import { createChase } from '../combat/chase.js';
 import { createGrab } from '../combat/grip.js';
 import { createStunt } from '../combat/stunts.js';
@@ -11,6 +12,7 @@ import { createStyleState } from '../combat/style.js';
 import { createClash, createTie } from '../combat/tie.js';
 import { createTravel } from '../combat/travel.js';
 import { createStore } from '../crowd/store.js';
+import { createSign } from '../signature/state.js';
 import { createLine } from '../traversal/line.js';
 import { createArms } from '../weapons/arms-state.js';
 import { createBody } from '../physics/body.js';
@@ -77,6 +79,8 @@ export function createFighter(def, x, y, z, yaw) {
     gear: { on: false, time: 0, at: NEVER, x: 0, y: 0, z: 0, length: 0, speed: 0, hooked: false },
     line: createLine(), // where a thrown hook is
     ...createOutfit(), // the parts it has on, what they do, and what battle has taken
+    signed: tidySign(def.id), // the socket of the signature part it uses
+    sign: createSign(), // and what it is doing with it
     turbo: { value: TURBO.max, wait: 0 },
     attack: createAttackState(),
     strike: { kind: '', time: 0, damage: 0, hits: [] },
@@ -98,7 +102,7 @@ export function createFighter(def, x, y, z, yaw) {
     hitstop: 0,
     // Moments the renderer animates from, in simulation time.
     marks: { land: NEVER, landSpeed: 0, vault: NEVER, stick: NEVER, crash: NEVER, crashSpeed: 0,
-      jump: NEVER, leap: 0, dash: NEVER, flip: NEVER, moved: 0, horn: NEVER, taunt: NEVER },
+      jump: NEVER, leap: 0, dash: NEVER, flip: NEVER, moved: 0, horn: NEVER, taunt: NEVER, signed: NEVER },
   };
   shapeBody(f);
   f.body.yaw = yaw;

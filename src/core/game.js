@@ -184,6 +184,7 @@ export function createGame(canvas, uiRoot) {
   function before(dt) {
     const { player } = match;
     input.eager = player.tie.kind === 'clash' || player.tie.kind === 'plunge';
+    input.signs = Boolean(player.signed);
     if (input.poll(player.form, dt)) ui.deviceChanged();
     const wantsPause = (input.latched & ACT.pause) !== 0;
     const lost = input.pad.takeLost();

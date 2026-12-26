@@ -1,7 +1,9 @@
 // Heavy blows take things off people: an arm, a wheel, or something they brought from the garage.
-import { takeOff, refit } from '../build/dress.js';
+import { markSign, takeOff, refit } from '../build/dress.js';
 import { LOOSE, LOSS } from '../config/loss.js';
+import { stopSignature } from '../signature/state.js';
 import { SLOTS } from '../config/parts.js';
+import { hasSigns, SIGN, signOf, SOCKETS } from '../config/signature.js';
 
 /** Sends a part off along the blow that took it. */
 function fling(f, kind, hit, world) {
@@ -35,6 +37,27 @@ export function loosen(f, slot, hit, world) {
   world.events.emit('loosened', { target: f, by: hit?.from ?? null, part, item: fling(f, part, hit, world) });
 }
 
+/** Breaks the signature part in a socket. What comes off is of no use to anybody else. */
+export function breakSign(f, socket, hit, world) {
+  const { id } = signOf(f.def.id, socket);
+  if (f.signed === socket) {
+    stopSignature(f, world);
+    Object.assign(f.sign, { zone: null, link: null, trace: null });
+  }
+  markSign(f, socket, true);
+  f.loss.signAt = world.time;
+  world.events.emit('signLost', { target: f, by: hit?.from ?? null, socket, id, item: fling(f, id, hit, world) });
+}
+
+/** Whether a heavy blow also breaks one of them. Fighters who have none never get to roll for it. */
+function crack(f, hit, share, world) {
+  if (!hasSigns(f.def.id) || share >= SIGN.below || world.time - f.loss.signAt < SIGN.apart) return false;
+  const whole = SOCKETS.filter((socket) => !f.loss.sign[socket]);
+  if (!whole.length || world.rng.next() >= SIGN.chance) return false;
+  breakSign(f, world.rng.pick(whole), hit, world);
+  return true;
+}
+
 /** What a heavy blow may do besides hurting. */
 export function batter(f, hit, world) {
   const { loss } = f;
@@ -47,6 +70,7 @@ export function batter(f, hit, world) {
       return;
     }
   }
+  if (crack(f, hit, share, world)) return;
   if (share >= LOOSE.below || time - loss.looseAt < LOOSE.apart) return;
   const on = SLOTS.filter((slot) => f.fit[slot]);
   if (on.length && rng.next() < LOOSE.chance) loosen(f, rng.pick(on), hit, world);

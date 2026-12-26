@@ -28,6 +28,11 @@ export function pickTarget(brain, brains, world) {
     if (t === world.hero && busy >= BOTS.onPlayer && world.bout.left > 2) continue;
     let score = gapOf(f, t) + busy * 14 + (t.armor / t.def.armor) * 16
       + (BOUT.lives - t.lives) * BOTS.mercy;
+    for (const ally of world.fighters) {
+      const zone = ally.sign.zone;
+      if (zone?.kind !== 'banner' || ally === t || !ally.alive) continue;
+      if (Math.hypot(zone.x - t.body.x, zone.z - t.body.z) < zone.reach) score -= 10;
+    }
     if (hidden(world, t, f.body.x, f.body.z)) score += BOTS.lostSight;
     else if (t === brain.target) score -= 22;
     if (t === f.credit.by && world.time - f.credit.at < 4) score -= 18;

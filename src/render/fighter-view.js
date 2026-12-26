@@ -14,6 +14,7 @@ import { createFeet, updateFeet } from './rig/feet.js';
 import { createHookLine } from './rig/hook-line.js';
 import { createPlacer } from './rig/placer.js';
 import { createSkeleton, solveSkeleton } from './rig/skeleton.js';
+import { createUnfold } from './rig/unfold.js';
 import { createTilt } from './tilt.js';
 import { createMotion, updateMotion } from './view-motion.js';
 import { createViewState, readViewState } from './view-state.js';
@@ -63,7 +64,8 @@ export function createFighterView(first, world, mesh, { model, style }) {
   const goal = createPose();
   const entry = createPose();
   const drawn = createPose();
-  Object.assign(going, { car, drawn });
+  const unfold = createUnfold(style);
+  Object.assign(going, { car, drawn, work: unfold.work });
   const footL = createFootTarget();
   const footR = createFootTarget();
   let lastMove = null;
@@ -227,6 +229,7 @@ export function createFighterView(first, world, mesh, { model, style }) {
     climbHolds(dt);
     updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean, rig.bike);
     habits.update(s, f, dt, world.time, world);
+    unfold.update(f, s, time, dt);
     gear += ((f.gear.on ? 1 : 0) - gear) * damp(16, dt);
     if (gear < 0.004) gear = 0;
     const shown = forced ?? f.prev.p + (f.flip.p - f.prev.p) * alpha;

@@ -3,6 +3,9 @@ import { tournament, watchShow, tickShow } from '../arena/venues/director.js';
 import { ARENA } from '../config/arena.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { SIM } from '../config/sim.js';
+import { tickChain } from '../signature/industry.js';
+import { tickFields } from '../signature/fields.js';
+import { watchCharge } from '../signature/resources.js';
 import { createProps, watchWreckage } from '../city/props.js';
 import { createFerris } from '../city/ferris.js';
 import { createFuel, tickFuel, watchFuel } from '../city/fuel.js';
@@ -57,6 +60,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
     calm: false,
   };
   watchShow(world);
+  watchCharge(world);
   watchStyle(world);
   watchBout(world);
   watchGasp(world);
@@ -128,11 +132,13 @@ export function stepWorld(world, commands) {
   for (let i = 0; i < world.fighters.length; i++) {
     stepFighter(world.fighters[i], held ? holdBack(commands[i]) : commands[i], dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
+    tickChain(world.fighters[i], world, dt);
     tickBleed(world.fighters[i], dt);
     tickMending(world.fighters[i], dt, world);
   }
   for (const d of world.dummies) stepDummy(d, dt, world);
   tickTyres(dt, world);
+  tickFields(world);
   tickShots(dt, world);
   tickFlyers(dt, world, FLYERS);
   tickFires(dt, world);

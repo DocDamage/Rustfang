@@ -20,6 +20,7 @@ import { warmUp } from '../render/warm-up.js';
 import { SHOWCASE } from '../config/gestures.js';
 import { loadLook } from '../vehicles/roster.js';
 import { randomParts } from '../build/builds.js';
+import { randomSign } from '../build/signature.js';
 import { dress } from '../build/dress.js';
 import { paceOf } from './slow.js';
 import { createWatch } from './watch.js';
@@ -116,8 +117,8 @@ export function createMatch(stage, input, buildOf) {
       if (other) show();
     },
     /** Puts parts and paint on the player: the ones chosen in the garage, unless told otherwise. */
-    wear(id = player.def.id, { parts, paint } = buildOf(id)) {
-      dress(player, id, parts, paint);
+    wear(id = player.def.id, { parts, paint, sign } = buildOf(id)) {
+      dress(player, id, parts, paint, sign);
     },
     /** Hands the camera to the garage: { frame(motion, dt) }, or null to have it back. */
     stand(next) {
@@ -128,7 +129,7 @@ export function createMatch(stage, input, buildOf) {
     async fight(place, level) {
       const rivals = rivalsOf(player.def.id, world.rng);
       await cast.load(rivals);
-      startBout(world, place, rivals, level, () => randomParts(world.rng));
+      startBout(world, place, rivals, level, () => randomParts(world.rng), (id) => randomSign(id, world.rng));
       crew = createCrew(world, world.fighters.slice(1), level);
       commands = [input.command, ...crew.commands];
       scenery.show();

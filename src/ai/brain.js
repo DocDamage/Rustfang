@@ -15,6 +15,7 @@ import { react } from './reflex.js';
 import { createRoute, forget } from './route.js';
 import { dryWay, evacuate, mindTheEdge } from './shore.js';
 import { passTime } from './spare-time.js';
+import { trySign } from './signature.js';
 import { shoot } from './trigger.js';
 import { createSnag, unstick } from './unstick.js';
 import { answerTie } from './ties.js';
@@ -87,6 +88,7 @@ function travel(brain, world, goal) {
 }
 
 function attack(brain, world) {
+  if (trySign(brain, world)) return;
   const { f, target: t } = brain;
   const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
   const level = Math.abs(t.body.y - f.body.y);
@@ -147,7 +149,7 @@ export function think(brain, world) {
       else if (spare) hands.cmd.throttle = 0;
       else if (brain.target) attack(brain, world);
     }
-    shoot(brain, world);
+    if (!f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
     unstick(brain, world);
     mindTheEdge(brain, world);
   }

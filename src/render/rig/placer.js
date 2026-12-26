@@ -38,15 +38,23 @@ export function createPlacer(own, mesh, rig, lostWheels) {
   let carHome = [];
   let botHome = [];
   let gearHome = [];
+  let workHome = [];
   let shownLoss = null;
 
   /** What one loss means for one part: 'gone', a replacement, or nothing. */
   function fate(part, i, loss) {
     const wheel = lostWheels[loss.side].includes(part.name);
-    if (part.when) return loss[part.when] && (part.when === 'arm' || part.side === loss.side) ? null : 'gone';
+    if (part.sign) {
+      const lost = Boolean(loss.sign[part.sign]);
+      if (part.when === 'lost' ? !lost : lost && part.breaks) return 'gone';
+    }
+    if (part.when && part.when !== 'lost') {
+      return loss[part.when] && (part.when === 'arm' || part.side === loss.side) ? null : 'gone';
+    }
     if (part.host !== undefined && part.host < i) {
       const host = parts[part.host];
-      return host.axle || onLostArm(host) || host.host !== undefined ? fate(host, part.host, loss) : null;
+      const follows = host.axle || onLostArm(host) || host.host !== undefined || host.sign;
+      return follows ? fate(host, part.host, loss) : null;
     }
     if (wheel) return loss.wheel ? 'gone' : loss.spare.wheel;
     if (onLostArm(part) && !part.axle) return loss.arm ? 'gone' : loss.spare.arm;
@@ -77,9 +85,11 @@ export function createPlacer(own, mesh, rig, lostWheels) {
     botSide.setPosition(pos);
   }
 
-  function ride(i, t, car) {
+  function ride(i, t, car, work) {
     const part = parts[i];
-    local[i].multiplyMatrices(local[part.host], botHome[i]);
+    if (work > 0 && workHome[i]) glide(slide, botHome[i], workHome[i].at, work);
+    else slide.copy(botHome[i]);
+    local[i].multiplyMatrices(local[part.host], slide);
     if (part.slide && t > 0) {
       const [x, y, z] = part.slide;
       local[i].multiply(slide.makeTranslation(x * t, y * t, z * t));
@@ -104,24 +114,34 @@ export function createPlacer(own, mesh, rig, lostWheels) {
         k === 1 ? v + up(part) : v)) }));
       botHome = parts.map((part) => matrixOf(part.at ?? part.bot));
       gearHome = parts.map((part) => part.gear && matrixOf(part.gear));
+      workHome = parts.map(({ work }) => work && Object.fromEntries(['car', 'bot', 'at'].filter((key) => work[key])
+        .map((key) => [key, matrixOf(key === 'car' ? { ...work.car, p: work.car.p.map((v, k) => (
+          k === 1 ? v + kit.lift : v)) } : work[key])])));
       shownLoss = null;
     },
-    /** `skeleton` holds the robot's bones, `spin` turns all of them, and `shown` runs from car to robot. */
-    place(base, spin, skeleton, { car, shown, gear, loss, drawn, boosting }) {
+    /**
+     * `skeleton` holds the robot's bones, `spin` turns all of them, and `shown` runs from car to robot. `work` is how
+     * far each signature part is unfolded.
+     */
+    place(base, spin, skeleton, { car, shown, gear, loss, drawn, boosting, work }) {
       if (shownLoss?.arm !== loss.arm || shownLoss.wheel !== loss.wheel || shownLoss.spareArm !== loss.spare.arm
-        || shownLoss.spareWheel !== loss.spare.wheel || shownLoss.side !== loss.side) {
+        || shownLoss.spareWheel !== loss.spare.wheel || shownLoss.side !== loss.side || shownLoss.sign !== loss.sign) {
         shownLoss = { arm: loss.arm, wheel: loss.wheel, spareArm: loss.spare.arm, spareWheel: loss.spare.wheel,
-          side: loss.side };
+          side: loss.side, sign: loss.sign };
         count(loss);
       }
       for (let i = 0; i < parts.length; i++) {
         const part = parts[i];
         const t = partProgress(shown, parts[part.host ?? i].delay, rig.flip.stagger);
-        if (part.host !== undefined) ride(i, t, car);
+        const busy = part.sign && workHome[i] ? work[part.sign] : 0;
+        if (part.host !== undefined) ride(i, t, car, busy);
         else {
           if (t < 1) {
             habits.onCar(carSide, i, part.axle ? car.frame : car.body, carHome[i], car,
               kit?.still || (part.tracked && !kit?.hides.has(part.name)), gone[i]);
+            if (busy > 0) {
+              glide(carSide, carSide, opened.multiplyMatrices(car.body, workHome[i].car), busy);
+            }
             if (part.axle && size[i] !== 1) carSide.elements[13] += part.radius * (size[i] - 1);
           }
           if (t > 0) {
@@ -129,6 +149,10 @@ export function createPlacer(own, mesh, rig, lostWheels) {
             if (size[i] !== 1 && onLostArm(part)) regrow(i, spin, skeleton);
             if (loss.arm && part.axle && onLostArm(part)) {
               botSide.setPosition(pos.setFromMatrixPosition(skeleton.foreArmL).applyMatrix4(spin));
+            }
+            if (busy > 0) {
+              opened.multiplyMatrices(spin, skeleton[part.work.bone]).multiply(workHome[i].bot);
+              glide(botSide, botSide, opened, busy);
             }
             if (gearHome[i] && gear > 0) openGear(i, spin, skeleton, gear);
           }

@@ -1,4 +1,5 @@
 // What has come off, what to do about it, and news of parts taken and put on.
+import { SIGN_PARTS, SOCKET_NAMES } from '../config/signature.js';
 import { PARTS, SLOT_NAMES } from '../config/parts.js';
 import { classSetter, fill, make, textSetter } from './dom.js';
 
@@ -21,6 +22,18 @@ export function createPartsNote(events, heroOf) {
     setText(text);
     left = NEWS;
   }
+  events.on('notReady', ({ f, meter, why }) => {
+    if (f !== heroOf() || meter !== 'signature') return;
+    const notes = { lost: 'Repair signature first', busy: 'Busy', rest: 'Recharging', turbo: 'Low turbo' };
+    say(notes[why] ?? why);
+  });
+  events.on('signLost', ({ target, id }) => {
+    if (target === heroOf()) say(SIGN_PARTS[id].name + ' shattered!');
+  });
+  events.on('mastered', ({ name }) => say(name + ' unlocked in the garage'));
+  events.on('signWind', ({ by, id }) => {
+    if (by === heroOf()) say(SIGN_PARTS[id].name);
+  });
   events.on('torn', ({ target, by, what }) => {
     if (target === heroOf()) say(what === 'arm' ? 'They tore your arm off!' : 'You lost a wheel!');
     else if (by === heroOf()) say(`You tore off ${target.def.name}'s ${what}!`);
@@ -47,13 +60,15 @@ export function createPartsNote(events, heroOf) {
       if (f.alive) {
         if (f.loss.arm) key += 'arm,';
         if (f.loss.wheel) key += 'wheel,';
+        for (const socket in f.loss.sign) if (f.loss.sign[socket]) key += socket + ',';
         for (const slot in f.lost) if (f.lost[slot]) key += `${slot},`;
       }
       if (key === shown) return;
       shown = key;
       setHurt(key !== '');
       tags.replaceChildren(...key.split(',').filter(Boolean).map((what) => (
-        make('b', MISSING[what] ? 'limb' : '', `NO ${MISSING[what] ?? SLOT_NAMES[what].toUpperCase()}`))));
+        make('b', MISSING[what] ? 'limb' : '',
+          `NO ${MISSING[what] ?? (SLOT_NAMES[what] ?? SOCKET_NAMES[what]).toUpperCase()}`))));
     },
   };
 }
