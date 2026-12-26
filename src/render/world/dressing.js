@@ -16,15 +16,22 @@ function tree(q,t,detail){
     }return;
   }
   if(kind==='broadleaf'){
-    // Overlapping asymmetrical crown lobes, shaded with the same ink palette as the city.
-    for(let l=0;l<(detail?3:1);l++){
-      const a=l*2.4,cx=x+Math.sin(a)*w*.55,cz=z+Math.cos(a)*w*.55;
-      const cy=y+h*(.68+l*.075),r=w*(1-.13*l),ry=h*.28;
-      for(let j=0;j<4;j++)for(let i=0;i<8;i++){
-        const point=(u,v)=>[cx+Math.sin(u)*Math.cos(v)*r,cy+Math.sin(v)*ry,cz+Math.cos(u)*Math.cos(v)*r];
-        const u=i*Math.PI/4,v=-Math.PI/2+j*Math.PI/4;
-        q.quad([point(u,v),point(u+Math.PI/4,v),point(u+Math.PI/4,v+Math.PI/4),
-          point(u,v+Math.PI/4)],l===1?0x56754d:0x4b6b4b,{shade:.83+(i%3)*.075});
+    // Irregular overlapping crowns, not repeated single-cone silhouettes. Near foliage retains a denser outline;
+    // the distance version is one broad canopy with the same footprint, shade and height.
+    const count=detail?6:1,rows=detail?6:4,sides=detail?10:8;
+    for(let l=0;l<count;l++){
+      const a=l*2.399+Math.sin(x*.31+z*.08),outer=l!==0;
+      const radius=outer?w*.54:w*.85;
+      const cx=x+(outer?Math.sin(a)*w*.54:0),cz=z+(outer?Math.cos(a)*w*.54:0);
+      const cy=y+h*(outer?.67+.09*Math.sin(l*1.8):.75),ry=h*(outer?.17:.25);
+      for(let j=0;j<rows;j++)for(let i=0;i<sides;i++){
+        const point=(u,v)=>{
+          const varied=radius*(1+.11*Math.sin(u*3+a)*Math.cos(v*2)+.08*Math.cos(u*5+z));
+          return [cx+Math.sin(u)*Math.cos(v)*varied,cy+Math.sin(v)*ry,cz+Math.cos(u)*Math.cos(v)*varied];
+        };
+        const du=2*Math.PI/sides,dv=Math.PI/rows,u=i*du,v=-Math.PI/2+j*dv;
+        q.quad([point(u,v),point(u+du,v),point(u+du,v+dv),point(u,v+dv)],
+          [0x486b47,0x526f48,0x607d4f][l%3],{shade:.83+(i%4)*.055+j*.014});
       }
     }return;
   }

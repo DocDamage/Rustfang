@@ -81,6 +81,11 @@ node tools/test-match.mjs
 roof/collision geometry, public-hall portal, bridge mesh and street geometry.
 It optionally exports the actual Three.js geometry for offline review via
 `node tools/test-elm-detail.mjs --mesh /tmp/elm-green-render.json`.
+Render that export with Blender CPU:
+`blender -b -P tools/render-elm-review.py -- /tmp/elm-green-render.json /tmp/elm-review.png`.
+An offline render revealed floating crown bases and overly angular near tree crowns;
+these were refined, and the geometry was rendered and inspected again. This offline
+render uses quantized vertex colors and does not reproduce the game shader or atlas.
 
 The native simulation tests pass. Chrome for Testing 131 was downloaded
 and the actual game was served over a local HTTP server with pinned Three.js

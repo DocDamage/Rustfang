@@ -35,8 +35,10 @@ export function facade(q,a,b,lo,hi,s,detail,normal=1){
   };
   const isGothic=['gothic','church','belltower'].includes(family);
   const stone=['classical','federal','station'].includes(family);
-  const floors=Math.max(1,Math.min(42,Number(s.arch?.tags?.['building:levels'])||Math.round((hi-lo)/story)));
-  const bays=Math.max(1,Math.round(length/bay));
+  const sacred=family==='federal'||family==='church'||s.arch?.name?.includes('Trinity Episcopal');
+  const ordinaryFloors=Number(s.arch?.tags?.['building:levels'])||Math.round((hi-lo)/story);
+  const floors=sacred?Math.max(1,Math.min(2,ordinaryFloors)):Math.max(1,Math.min(42,ordinaryFloors));
+  const bays=Math.max(1,Math.round(length/(sacred?4.8:bay)));
   if(!detail){panel(0,1,lo,hi,wall,0,TILE.panel);panel(0,1,hi-.27,hi,trim,.04);return;}
   for(let j=0;j<floors;j++){
     const low=lo+(hi-lo)*j/floors,high=lo+(hi-lo)*(j+1)/floors;
