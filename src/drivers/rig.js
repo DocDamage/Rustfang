@@ -1,3 +1,4 @@
+import {sculptOf,mount} from './sculpts.js';
 import {design} from "./atelier/cast.js";
 import {driverBody} from "./atelier/body.js";
 import {rewardWeapon,streetTool} from './armory.js';
@@ -42,9 +43,14 @@ function tools(hand,d,gun){
 export function buildDriver(id,alt){
   const d=suit(id,alt),{width:w,legs:l,skin:s,color:a,trim:b,coat:k,hat:h}=d;
   const root=new Group(),hips=joint(root,0,.81*l+.1),chest=joint(hips),face=joint(chest,0,.619,.036);
-  root.name=d.name;head(face,d);
+  root.name=d.name;
+  const model=sculptOf(d);
+  if(model){
+    root.userData.sculpt=id+(alt?'-alt':'');
+    mount(face,model.face);
+  }else head(face,d);
   const human=design(d);
-  if(human)return driverBody({root,hips,chest,face,d},human,joint,tools);
+  if(human)return driverBody({root,hips,chest,face,d},human,joint,tools,model);
   face.scale.set(1+(w-1)*.4,1/l**.32,1);
   sculpt(chest,(o,r,c,t)=>{
     o(k,0,.251,0,.568*w,.692,.401*w);o(a,0,.413,0,.693*w,.462,.42*w);

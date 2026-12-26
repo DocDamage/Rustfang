@@ -18,8 +18,9 @@ Fire uses the gun. Light and heavy attacks use the melee kit.
 - **Cash Run**, **Flag Job**, **Turf War** and **Rooftop Kings** reward extraction, theft and area control.
 - **Street Free Roam** gives you room to practice traversal.
 
-[Inspect Reef Ripper in the showroom](https://docdamage.github.io/Rustfang-Showroom/#sawtooth/driver?alt=1&kit=2).
-Select **Driver**, press **T** to cycle kits and use **Machine** to return to the vehicle and robot.
+[See all 46 in-game appearances](docs/images/sculpts/README.md) or [edit the Blender models](tools/sculpt/README.md).
+Open [the branch showroom](showroom.html#sawtooth/driver) on a local server. Choose **Driver**,
+press **T** to cycle kits and use **Machine** to return to the vehicle and robot.
 
 ![Vivi Gnash in the showroom](docs/images/drivers/vivi.jpg)
 

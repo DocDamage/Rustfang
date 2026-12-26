@@ -1,22 +1,33 @@
+import {mount} from '../sculpts.js';
 import {costume,extensions} from './costume.js';
 import {form,black,white,gold} from './forms.js';
 import {wardrobe,hem} from './wardrobe.js';
 
-export function driverBody(rig,d,joint,tools){
+export function driverBody(rig,d,joint,tools,model){
   const {face,chest,hips}=rig,{shoulder:w,hip:h,legs:l,skin:s,hat:t}=d;
   face.position.y=t==='cap'?.614:t==='truss'?.618:.634;
-  form(chest,api=>{
-    api.loft(s,[[.49,.122,.11],[.59,.075,.081],[.69,.076,.082,.027],[.721,.084,.091,.04]]);
-    if(d.height)costume(api,d);else wardrobe(api,d);
-  });
-  form(hips,({loft})=>loft(pants(d),[[-.084,h*.69,.081],[-.025,h,.12],[.045,h,.123],[.122,d.waist,.112]]));
-  if(t==='helmet'||t==='curls')form(hips,api=>hem(api,d));
+  if(model){
+    mount(chest,model.chest);
+    mount(hips,model.hips);
+  }else{
+    form(chest,api=>{
+      api.loft(s,[[.49,.122,.11],[.59,.075,.081],[.69,.076,.082,.027],[.721,.084,.091,.04]]);
+      if(d.height)costume(api,d);else wardrobe(api,d);
+    });
+    form(hips,({loft})=>loft(pants(d),[[-.084,h*.69,.081],[-.025,h,.12],[.045,h,.123],[.122,d.waist,.112]]));
+    if(t==='helmet'||t==='curls')form(hips,api=>hem(api,d));
+  }
   const limbs=[-1,1].map(q=>{
     const arm=joint(chest,q*w,.476),hand=joint(arm,0,-.323);
     const leg=joint(hips,q*h*.54),shin=joint(leg,0,-.401*l);
-    sleeve(arm,hand,d,q);
-    trousers(leg,shin,d,q);
-    if(d.height)extensions(arm,hand,leg,shin,d,q);
+    if(model){
+      const side=q<0?'0':'1';
+      for(const [key,node] of Object.entries({arm,hand,leg,shin}))mount(node,model[key+side]);
+    }else{
+      sleeve(arm,hand,d,q);
+      trousers(leg,shin,d,q);
+      if(d.height)extensions(arm,hand,leg,shin,d,q);
+    }
     const items=tools(hand,d,q<0);
     for(const item of items)item.scale.setScalar(.61+d.arm*1.4);
     return {arm,hand,leg,shin,items};

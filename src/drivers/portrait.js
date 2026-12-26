@@ -1,10 +1,14 @@
 import {design} from './atelier/cast.js';
-// Print a comic plate from the same sculpt the player sees in the arena.
+// Cached Blender portraits keep the menu independent of full 3D asset loading.
 import {Group,Color} from 'three';
 import {head} from './sculpt.js';
 import {suit} from './roster.js';
 const cache=new Map();
 export function portrait(id,alt){
+  const name=id+(alt?'-alt':'');
+  return globalThis.RUSTFANG_PORTRAITS?.[name]??('assets/drivers/'+name+'.webp');
+}
+export function fallbackPortrait(id,alt){
   const key=id+Boolean(alt);
   if(cache.has(key))return cache.get(key);
   const d=suit(id,alt),g=new Group(),canvas=document.createElement('canvas'),n=224;

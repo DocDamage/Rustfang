@@ -1,4 +1,4 @@
-import { portrait } from '../drivers/portrait.js';
+import { portrait,fallbackPortrait } from '../drivers/portrait.js';
 import { DRIVERS } from '../drivers/roster.js';
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
 import { appearances, appearanceKey } from '../modes/appearance.js';
@@ -194,6 +194,7 @@ export function createTitleScreen(act, input, pause) {
         const cover=fill(button('cover','',()=>{browse(e.key);accept();}),art,
           make('i','','#'+String(page*6+n+1).padStart(2,'0')),make('b','',e.name));
         const mug=make('img','driver-mug');
+        mug.onerror=()=>{mug.onerror=null;mug.src=fallbackPortrait(e.id,e.alt);};
         mug.src=portrait(e.id,e.alt);mug.alt=DRIVERS[e.id].name;cover.append(mug);
         cover.dataset.appearance=e.key;
         cover.setAttribute('aria-label',e.name+(e.locked?' — Locked':''));

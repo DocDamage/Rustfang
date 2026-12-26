@@ -1,3 +1,4 @@
+import {prepareSculpt,sculptOf} from './sculpts.js';
 import {sample} from './choreography.js';
 import {buildDriver} from './rig.js';
 const smooth=(a,b,k)=>a+(b-a)*k;
@@ -50,7 +51,15 @@ export function driverLayer(scene){
     draw(view,now,dt){
       const f=view.fighter;if(!f.driver)return;
       const key=f.def.id+(f.variant?'-alt':'');
+      // Reinforcements can enter after match loading. Swap in the bake on the next frame.
+      const old=cache.get(key);
+      if(old&&!old.root.userData.sculpt&&sculptOf(old.d)){
+        scene.remove(old.root);
+        old.root.traverse(o=>o.geometry?.dispose());
+        cache.delete(key);
+      }
       if(!cache.has(key)){
+        prepareSculpt(f.def.id,!!f.variant);
         try{
           const rig=buildDriver(f.def.id,!!f.variant);scene.add(rig.root);cache.set(key,rig);
         }catch(error){console.error('Driver unavailable, using original fighter',key,error);cache.set(key,null);}

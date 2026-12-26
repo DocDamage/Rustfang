@@ -1,3 +1,4 @@
+import {prepareSculpt} from '../drivers/sculpts.js';
 import { loadout } from '../drivers/kit.js';
 import { shapeBody } from '../core/fighter.js';
 import { variantOf } from '../modes/variants.js';
@@ -56,7 +57,7 @@ export function viewer(canvas) {
   }
   async function choose(name, mode, alt=false, foot=false) {
     const token = ++request;
-    await cast.load([name, rivalOf(name)]);
+    await Promise.all([cast.load([name,rivalOf(name)]),foot&&prepareSculpt(name,alt)]);
     if (request !== token) return false;
     id = name;pedestrian=foot;
     alternate=Boolean(alt&&variantOf(name));

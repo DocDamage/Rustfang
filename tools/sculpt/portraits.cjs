@@ -1,0 +1,46 @@
+// Render the actual indexed heads using the same postprocess as the arena.
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+(async()=>{
+  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+  try{
+    const p=await b.newPage({viewport:{width:256,height:256}});
+    if(process.env.THREE_DIR)await p.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({
+      path:process.env.THREE_DIR+'/build/three.module.min.js',contentType:'application/javascript'}));
+    const url=process.env.GAME_URL;
+    await p.route(url+'/portrait-bake',r=>r.fulfill({contentType:'text/html',body:
+      '<style>*{margin:0}canvas{width:256px;height:256px}</style><canvas></canvas><script type="importmap">'+
+      '{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>'}));
+    await p.goto(url+'/portrait-bake');
+    const ids=await p.evaluate(async()=>{
+      const {createStage}=await import('/src/render/stage.js');
+      const {prepareSculpt,mount,sculptOf}=await import('/src/drivers/sculpts.js');
+      const {suit}=await import('/src/drivers/roster.js');
+      const {OrthographicCamera,Color,Box3,Vector3}=await import('three');
+      const canvas=document.querySelector('canvas');
+      const stage=createStage(canvas,{quality:'medium',resolution:1.5,outline:.88});
+      stage.renderer.setPixelRatio(1);stage.page.samples=2;
+      stage.scene.userData.stageSky.visible=false;
+      const eye=new OrthographicCamera(-1,1,1,-1,.01,30);
+      eye.position.z=5;
+      window.bake=async(id,alt)=>{
+        await prepareSculpt(id,alt);
+        const d=suit(id,alt),mesh=mount(stage.scene,sculptOf(d).face);
+        stage.scene.background=new Color(d.color).lerp(new Color(0xffd4a2),.28);
+        mesh.rotation.set(.065,-.29,-.075);
+        const box=new Box3().setFromObject(mesh),size=box.getSize(new Vector3());
+        const scale=1.94/Math.max(size.y,size.x*.78);
+        mesh.scale.setScalar(scale);box.getCenter(mesh.position).multiplyScalar(-scale);
+        stage.draw(null,eye);
+        stage.scene.remove(mesh);
+        return canvas.toDataURL('image/webp',.96).split(',')[1];
+      };
+      return (await import('/src/config/fighters.js')).ALL_IDS;
+    });
+    for(const id of ids)for(const alt of [false,true]){
+      const bytes=await p.evaluate(([id,alt])=>window.bake(id,alt),[id,alt]);
+      fs.writeFileSync('assets/drivers/'+id+(alt?'-alt':'')+'.webp',Buffer.from(bytes,'base64'));
+    }
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

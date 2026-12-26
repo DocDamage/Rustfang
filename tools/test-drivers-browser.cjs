@@ -6,11 +6,12 @@ const path=require('node:path');
   args:['--no-sandbox','--disable-gpu-watchdog','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
  try{
   const page=await browser.newPage({viewport:{width:process.env.SHOWROOM?960:640,height:process.env.SHOWROOM?600:360}});
+  if(process.env.SCULPT_PHOTOS)await page.setViewportSize({width:768,height:768});
   page.setDefaultTimeout(180000);
   const errors=[];
   page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
   page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,400))});
-  page.on('console',m=>{if(/Shader Error|Driver unavailable/.test(m.text()))errors.push(m.text())});
+  page.on('console',m=>{if(/Shader Error|Driver unavailable|Driver sculpt fallback/.test(m.text()))errors.push(m.text())});
   const capture=async name=>page.screenshot({path:path.join(process.env.CAPTURE,name+'.jpg'),quality:91});
   if(process.env.SHOWROOM){
    await page.goto('file://'+process.env.SHOWROOM+'/index.html#sawtooth/driver?alt=1');
@@ -58,6 +59,7 @@ const path=require('node:path');
    const ids=await page.evaluate(async()=>(await import('/src/config/fighters.js')).ALL_IDS);
    assert.equal(ids.length,23);
    for(const id of ids)for(const alt of [false,true]){
+    if(process.env.ONLY&&!process.env.ONLY.split(',').includes(id))continue;
     const state=await page.evaluate(async({id,alt})=>{
      const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');
      const {rulesFor}=await import('/src/modes/catalog.js');
@@ -67,12 +69,39 @@ const path=require('node:path');
      m.wear(id,{badges:{...m.player.badges,altOwned:true}},alt);
      await m.fight(place,1,0,null,'hybrid',rulesFor('foot-roam'));g.play();
      for(let i=0;i<90;i++)m.tick();
-     m.draw(1,1/60,1/60,false);g.stage.draw();
+     for(let j=0;j<12;j++)m.draw(1,.065,.065,false);
+     g.stage.page.samples=0;g.stage.draw();
      const gl=g.stage.renderer.getContext();gl.finish();
      const model=g.stage.scene.getObjectsByProperty('name',DRIVERS[id].name).find(o=>o.visible);
+     if(model?.userData.sculpt!==id+(alt?'-alt':''))throw Error('Missing Blender model '+id);
      return [w.hero.def.id,!!w.hero.variant,!!w.hero.driver,!m.view.group.visible,!!model,!gl.isContextLost()];
     },{id,alt});
     console.log('Game',id,alt,state);
+    if(process.env.SCULPT_PHOTOS){
+     const label=id+(alt?'-alt':'');
+     for(const close of [true,false]){
+      const snap=await page.evaluate(({label,close})=>{
+       const {stage}=__omGame.game;
+       if(stage.renderer.getPixelRatio()!==1)stage.renderer.setPixelRatio(1);
+       const actor=stage.scene.children.find(o=>o.visible&&o.userData.sculpt===label);
+       const face=actor.children[0].children[0].children[0];
+       const eye=stage.camera.clone();
+       const target=actor.position.clone();
+       if(close){
+        face.getWorldPosition(target);
+        target.y+=.105;
+       }else target.y+=1.04;
+       eye.fov=33;eye.near=.032;eye.updateProjectionMatrix();
+       const side=close&&label.startsWith("prismwrit")?-.62:.294;
+       eye.position.set(side,.075,1).applyQuaternion(actor.quaternion);
+       eye.position.multiplyScalar(close?1.46:4.43).add(target);
+       eye.lookAt(target);stage.draw(null,eye);
+       return stage.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1];
+      },{label,close});
+      const file=path.join(process.env.SCULPT_PHOTOS,label+(close?'-detail':'')+'.jpg');
+      require('node:fs').writeFileSync(file,Buffer.from(snap,'base64'));
+     }
+    }
     assert.deepEqual(state,[id,alt,true,true,true,true]);assert.deepEqual(errors,[]);
    }
    console.log('PASS in-game driver matrix');return;

@@ -1,5 +1,5 @@
 <!doctype html>
-<meta charset="utf-8">
+<meta charset="utf-8"><base href="../">
 <title>Rustfang • Driver plates</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#221e28;color:#fff0ce;font-family:Impact,Arial,sans-serif}
@@ -15,15 +15,16 @@ span{color:#ff9e4e}
 </script>
 <header></header><canvas></canvas><main></main>
 <script type="module">
-import {humans} from '../src/drivers/atelier/cast.js';
+import {prepareSculpt} from './src/drivers/sculpts.js';
+import {humans} from './src/drivers/atelier/cast.js';
 import { OrthographicCamera,Color,Box3,Vector3 } from 'three';
-import { createStage } from '../src/render/stage.js';
-import { buildDriver } from '../src/drivers/rig.js';
-import { poseDriver } from '../src/drivers/motion.js';
-import { loadout } from '../src/drivers/kit.js';
-import { FIGHTERS,ALL_IDS } from '../src/config/fighters.js';
-import { createFighter } from '../src/core/fighter.js';
-import { variantOf } from '../src/modes/variants.js';
+import { createStage } from './src/render/stage.js';
+import { buildDriver } from './src/drivers/rig.js';
+import { poseDriver } from './src/drivers/motion.js';
+import { loadout } from './src/drivers/kit.js';
+import { FIGHTERS,ALL_IDS } from './src/config/fighters.js';
+import { createFighter } from './src/core/fighter.js';
+import { variantOf } from './src/modes/variants.js';
 const q=new URLSearchParams(location.search),start=q.has('second')?12:0,alt=q.has('alt');
 const stage=createStage(document.querySelector('canvas'),{quality:'high',resolution:1.5,outline:1});
 stage.scene.userData.stageSky.visible=false;stage.scene.background=new Color(0xf1c993);
@@ -39,6 +40,7 @@ if(people){
 }
 if(gear)document.querySelector('header').textContent='RUSTFANG   /   VIVI GNASH    •    ORIGINAL  /  REEF RIPPER';
 const ids=people?humans:gear?Array(12).fill('sawtooth'):ALL_IDS.slice(start,start+12);
+await Promise.all(ids.map(id=>prepareSculpt(id,alt)));
 ids.forEach((id,i)=>{
   const alt=gear?Boolean(i%2):q.has('alt'),slot=gear?Math.floor(i/2):i%3;
   const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0);

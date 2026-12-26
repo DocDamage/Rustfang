@@ -1,3 +1,4 @@
+import {prepareSculpt} from '../drivers/sculpts.js';
 import { bossShot } from '../render/boss-camera.js';
 import { activeCinema } from '../modes/boss-cinema.js';
 import { ACT } from './input/actions.js';
@@ -149,6 +150,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else await cast.load(rivals);
       startBout(world, place, rivals, level, () => story?.boss || modeRules?.boss ? undefined : randomParts(world.rng),
         (id) => story?.boss || modeRules?.boss ? '' : randomSign(id, world.rng), rule, modeRules);
+      if(modeRules?.foot)await Promise.all(world.fighters.filter(f=>f.driver)
+        .map(f=>prepareSculpt(f.def.id,!!f.variant)));
       if (story) {
         world.bout.story = story;
         for (const f of world.fighters) f.lives = 1;

@@ -25,7 +25,7 @@ const { outputFiles } = buildSync({
 const html = readFileSync(join(root, 'showroom.html'), 'utf8')
   .replace(/  <script type="importmap">[\s\S]*?<\/script>\s*/, '')
   .replace(/  <a id="back".*<\/a>\s*/, '')
-  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=15"');
+  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=16"');
 mkdirSync(join(out, 'assets/covers'), { recursive: true });
 for (const file of ['fang.svg', 'LICENSE', 'styles/base.css', 'styles/showroom.css']) {
   cpSync(join(root, file), join(out, file));
@@ -35,7 +35,15 @@ for (const id of ALL_IDS) {
   cpSync(join(root, file), join(out, file));
 }
 writeFileSync(join(out, 'index.html'), html);
-writeFileSync(join(out, 'showroom.js'), outputFiles[0].contents);
+const sculpts={},portraits={};
+for(const id of ALL_IDS)for(const suffix of ['','-alt']){
+  const name=id+suffix;
+  const image=readFileSync(join(root,'assets/drivers',name+'.webp'));
+  portraits[name]='data:image/webp;base64,'+image.toString('base64');
+  sculpts[name]=readFileSync(join(root,'assets/drivers',name+'.rfm')).toString('base64');
+}
+const data={RUSTFANG_SCULPTS:sculpts,RUSTFANG_PORTRAITS:portraits};
+writeFileSync(join(out,'showroom.js'),'Object.assign(globalThis,'+JSON.stringify(data)+');'+outputFiles[0].text);
 writeFileSync(join(out, '.nojekyll'), '');
 const license = join(three, 'LICENSE');
 const mit = readFileSync(join(root, 'LICENSE'), 'utf8');

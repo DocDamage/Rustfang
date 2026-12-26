@@ -1,3 +1,4 @@
+import './sculpt/preload.mjs';
 // Compare mesh coordinates without materials, weapon meshes or camera angle.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -12,6 +13,7 @@ const faces=new Set(),bodies=new Set(),stances=new Set();
 for(const id of ALL_IDS)for(const alt of [false,true]){
   const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0);
   assert.ok(design(rig.d),id);
+  assert.equal(rig.root.userData.sculpt,id+(alt?"-alt":""));
   f.driver=loadout(id,2);f.body.grounded=true;
   poseDriver(rig,f,{x:0,y:0,z:0,yaw:0,moved:0},2,1/60);
   const limbs=rig.limbs.flatMap(l=>[l.arm,l.hand,l.leg,l.shin]);

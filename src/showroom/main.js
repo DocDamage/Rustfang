@@ -1,4 +1,4 @@
-import { portrait } from '../drivers/portrait.js';
+import { portrait,fallbackPortrait } from '../drivers/portrait.js';
 import { DRIVERS } from '../drivers/roster.js';
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { PRIZES } from '../config/career.js';
@@ -37,6 +37,7 @@ const rosterButtons=entries.map(entry=>{
   const button=document.createElement('button'), image=new Image();
   button.title=button.ariaLabel=entry.name;
   button.dataset.appearance=entry.key;
+  image.onerror=()=>{if(foot&&!image.src.startsWith('data:'))image.src=fallbackPortrait(entry.id,entry.alt);};
   image.alt='';image.src='assets/covers/'+entry.id+'.webp';
   button.append(image);
   if(entry.alt){
