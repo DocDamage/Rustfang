@@ -3,6 +3,7 @@ import { CITY } from '../config/city.js';
 import { SWIM } from '../config/swim.js';
 import { CAR, flatSpeed } from '../core/fighter.js';
 import { endSlide } from '../traversal/slide.js';
+import { waterAt } from '../physics/land.js';
 
 /** Whatever comes in faster than a machine can swim is slowed by the water. */
 function drag(f, dt) {
@@ -16,14 +17,15 @@ function drag(f, dt) {
 }
 
 export function tickWater(world, dt) {
-  if (!world.sinking) return;
+  if (!world.sinking && !world.colliders.land?.waterAt) return;
   for (const f of world.fighters) {
     const { body: b } = f;
     const wet = f.alive && b.afloat;
     if (wet && !f.swims) {
       f.arms.burn = 0; // the one good thing about it
       if (f.slide.on) endSlide(f);
-      world.events.emit('splash', { target: f, x: b.x, y: CITY.water, z: b.z, speed: b.landSpeed });
+      world.events.emit('splash', { target: f, x: b.x, y: waterAt(world.colliders.land,b.x,b.z),
+        z: b.z, speed: b.landSpeed });
     }
     f.swims = wet;
     if (wet) drag(f, dt);

@@ -1,0 +1,85 @@
+// Loads authoritative New Haven layers once, then supplies fresh simulation plans without network fetches.
+import { decodeTerrain, loadElmFile, loadElmBytes, openElmCity, terrainHeight } from './load.js';
+import { addFootprint, addSite, createWorldPlan, setCombatSites } from '../world/plan.js';
+import { addBlock } from '../../physics/colliders.js';
+
+let data=null;
+export const elmReady=()=>Boolean(data);
+export function setElmData(value) {
+  const grids=new Map();
+  for(const {meta,tile} of value.tiles)grids.set(meta.x+','+meta.z,decodeTerrain(tile.terrain));
+  const covers=new Map();
+  for(const c of value.cover)covers.set(c.meta.x+','+c.meta.z,c);
+  data={...value,grids,covers};
+}
+export async function loadElmWorld(){
+  const manifest=await openElmCity();
+  const coverManifest=await loadElmFile('cover-manifest.json');
+  const tiles=[],cover=[];
+  for(let i=0;i<manifest.tiles.length;i+=8){
+    tiles.push(...await Promise.all(manifest.tiles.slice(i,i+8).map(async meta=>
+      ({meta,tile:await loadElmFile(meta.file)}))));
+  }
+  for(let i=0;i<coverManifest.tiles.length;i+=8){
+    cover.push(...await Promise.all(coverManifest.tiles.slice(i,i+8).map(async meta=>
+      ({meta,bytes:await loadElmBytes(meta.file)}))));
+  }
+  const dsm=await loadElmBytes(coverManifest.surfaceFile);
+  const osm=await loadElmFile(manifest.osm.file);
+  const canopy=await loadElmFile(coverManifest.canopy.file);
+  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy});
+}
+const atTile=(x,z)=>Math.max(0,Math.min(8,Math.floor((x+3400)/800)))+','+
+  Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
+function sourceHeight(x,z){
+  return terrainHeight(data.grids.get(atTile(x,z)),x,z);
+}
+function coverAt(x,z){
+  const c=data.covers.get(atTile(x,z)),col=Math.floor(x+3400-c.meta.x*800),row=Math.floor(z+2700-c.meta.z*800);
+  return col>=0&&row>=0&&col<c.meta.width&&row<c.meta.height?c.bytes[row*c.meta.width+col]:0;
+}
+function bridgeHeight(x,z){
+  const col=Math.max(0,Math.min(1699,Math.floor((x+3400)/4)));
+  const row=Math.max(0,Math.min(1349,Math.floor((z+2700)/4)));
+  const i=(row*1700+col)*2;
+  const v=data.dsm[i]+256*data.dsm[i+1];
+  return (v>32767?v-65536:v)/100;
+}
+function roofGround(x,z){
+  const base=sourceHeight(x,z);
+  return coverAt(x,z)===10?Math.max(base,bridgeHeight(x,z)):base;
+}
+function center(feature){
+  if(feature.position)return feature.position;
+  const p=(feature.geometry??feature.members?.flatMap(m=>m.geometry)??[]).filter(Boolean);
+  if(!p.length)return null;
+  return p.reduce(([x,z],q)=>[x+q[0]/p.length,z+q[1]/p.length],[0,0]);
+}
+export function elmWorld(){
+  if(!data)throw new Error('New Haven source layers have not loaded');
+  const land={heightAt:roofGround,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
+  const p=createWorldPlan('Elm City Armageddon','elm-city','elm',{minX:-3400,maxX:3400,minZ:-2700,maxZ:2700},land);
+  p.geo=data;
+  for(const {tile} of data.tiles)for(const b of tile.buildings)addFootprint(p,b);
+  for(const [x,z,h] of data.canopy){
+    const y=sourceHeight(x,z);
+    if(y<.1)continue;
+    p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf'});
+    addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
+  }
+  const names=['New Haven Green','Cross Campus','Old Campus','Whalley Avenue','Dixwell Avenue',
+    'Grand Avenue','Grand Avenue Bridge','Tomlinson Bridge','New Haven Union Station','Wooster Square'];
+  for(const name of names){
+    const features=data.osm.features.filter(f=>f.tags.name===name).map(center).filter(Boolean);
+    if(!features.length)continue;
+    const [x,z]=features.reduce(([a,b],q)=>[a+q[0]/features.length,b+q[1]/features.length],[0,0]);
+    p.districts.push({name,x,z});
+  }
+  // Resources are placed at open public outdoor surfaces; no changes to the measured footprint locations.
+  for(const d of p.districts)for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    addSite(p,d.x+Math.sin(a)*125,d.z+Math.cos(a)*125,i%3?'lamp':'bench');
+  }
+  setCombatSites(p,p.districts.map(d=>[d.x,d.z]));
+  return p;
+}

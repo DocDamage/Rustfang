@@ -1,5 +1,7 @@
 // Coming back after a wreck: a while later, somewhere open and out of the way, dropped in from above.
 import { BOUT } from '../config/bout.js';
+import { floorOf } from '../physics/land.js';
+import { wideOpen, wideStreets } from '../ai/wide-route.js';
 import { groundAt } from '../physics/queries.js';
 import { createFighter } from './fighter.js';
 import { yawOf } from './maths.js';
@@ -13,6 +15,7 @@ const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
 /** Nothing overhead, nothing underfoot, and not about to sink. */
 function isOpen(world, x, z) {
+  if(world.colliders.bounds)return AROUND.every(([dx,dz])=>wideOpen(wideStreets(world.colliders),x+dx,z+dz));
   const { sinking } = world;
   if (sinking && (!sinking.isSafe(x, z) || sinking.soon(x, z))) return false;
   if (world.ruin?.towers.some(({ danger: d }) => d && x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1)) return false;
@@ -24,10 +27,12 @@ function isOpen(world, x, z) {
 
 function placeFor(world, f) {
   const reach = world.colliders.limit - 8;
+  const anchor=world.colliders.bounds ? world.fighters.find(t=>t!==f&&t.alive)?.body : null;
   let best = null;
   let most = -Infinity;
   for (let i = 0; i < TRIES; i++) {
-    const [x, z] = [world.rng.range(-reach, reach), world.rng.range(-reach, reach)];
+    const [x,z]=anchor?[anchor.x+world.rng.range(-130,130),anchor.z+world.rng.range(-130,130)]
+      :[world.rng.range(-reach,reach),world.rng.range(-reach,reach)];
     if (!isOpen(world, x, z)) continue;
     let room = FAR;
     for (const t of world.fighters) {
@@ -47,11 +52,12 @@ function comeBack(world, f) {
   const best = f.combo.best;
   const [x, z] = spot;
   const yaw = yawOf(-x, -z);
-  Object.assign(f, createFighter(f.def, x, BOUT.drop, z, yaw), { kills, lives, rage, build,
+  const drop=BOUT.drop+(world.colliders.bounds?floorOf(world.colliders.land,x,z):0);
+  Object.assign(f, createFighter(f.def, x, drop, z, yaw), { kills, lives, rage, build,
     stolen });
   Object.assign(body, f.body); // everybody who was looking at the old one still is
   f.body = body;
-  placeFighter(world, f, x, BOUT.drop, z, yaw);
+  placeFighter(world, f, x, drop, z, yaw);
   f.body.grounded = false;
   f.super.charge = charge;
   f.combo.best = best;

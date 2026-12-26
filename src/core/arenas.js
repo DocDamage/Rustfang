@@ -2,6 +2,7 @@
 import { createLayouts, fromText, toText } from '../arena/layouts.js';
 import { arenaPlan, cityPlan } from './places.js';
 import { findStage, stageNames, stagePlan } from '../stages/registry.js';
+import { worldByName, worldNames } from '../stages/world/registry.js';
 
 export function createArenas(match) {
   const city = match.world.place;
@@ -9,10 +10,13 @@ export function createArenas(match) {
   const arenas = {
     layouts,
     current: city.name,
-    names: () => [...new Set([city.name, ...stageNames(), ...layouts.names()])],
+    names: () => [...new Set([city.name, ...worldNames(),
+      ...stageNames().filter(name=>!worldByName(name)), ...layouts.names()])],
     /** A fresh copy of a place, with nothing broken in it yet. */
     plan: (name) => {
       if (name === city.name) return cityPlan();
+      const wide=worldByName(name);
+      if(wide)return wide();
       const stage = findStage(name);
       return stage ? stagePlan(stage) : arenaPlan(layouts.get(name));
     },

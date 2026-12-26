@@ -1,6 +1,7 @@
 // Keeps upright bodies out of blocks and wedges that may face any way.
 import { clamp } from '../core/maths.js';
-import { acrossOf, alongOf, queryArea, surfaceY } from './colliders.js';
+import { acrossOf, alongOf, covers, queryArea, surfaceY } from './colliders.js';
+import { inPolygon, nearestEdge } from './prisms.js';
 import { ridesOver } from './ride.js';
 
 const near = [];
@@ -38,6 +39,16 @@ function pushFrom(b, s, across, along, depth) {
 }
 
 function resolveCircle(b, s, ox, oz) {
+  if(s.rings){
+    if(s.maxY<=b.y+b.step||s.minY>=b.y+b.height)return;
+    const x=b.x+ox,z=b.z+oz,inside=inPolygon(s.rings,x,z);
+    const e=nearestEdge(s.rings,x,z);
+    if(!e||(!inside&&e.distance>=b.radius))return;
+    const sign=inside?-1:1,d=e.distance;
+    const nx=d>1e-8?(x-e.x)/d*sign:e.nx,nz=d>1e-8?(z-e.z)/d*sign:e.nz;
+    pushOut(b,nx,nz,inside?b.radius+d:b.radius-d,e.nx,e.nz,s);
+    return;
+  }
   const across = acrossOf(s, b.x + ox, b.z + oz);
   const along = alongOf(s, b.x + ox, b.z + oz);
   if (Math.abs(across) > s.hx + b.radius || Math.abs(along) > s.hz + b.radius) return;
@@ -101,11 +112,12 @@ export function resolveWalls(set, b) {
       if (b.axle > 0) resolveCircle(b, near[i], -fx, -fz);
     }
   }
-  const limit = set.limit - b.radius;
-  if (b.x > limit) pushOut(b, -1, 0, b.x - limit, -1, 0, null);
-  if (b.x < -limit) pushOut(b, 1, 0, -limit - b.x, 1, 0, null);
-  if (b.z > limit) pushOut(b, 0, -1, b.z - limit, 0, -1, null);
-  if (b.z < -limit) pushOut(b, 0, 1, -limit - b.z, 0, 1, null);
+  const minX=(set.bounds?.minX??-set.limit)+b.radius,maxX=(set.bounds?.maxX??set.limit)-b.radius;
+  const minZ=(set.bounds?.minZ??-set.limit)+b.radius,maxZ=(set.bounds?.maxZ??set.limit)-b.radius;
+  if (b.x > maxX) pushOut(b, -1, 0, b.x - maxX, -1, 0, null);
+  if (b.x < minX) pushOut(b, 1, 0, minX - b.x, 1, 0, null);
+  if (b.z > maxZ) pushOut(b, 0, -1, b.z - maxZ, 0, -1, null);
+  if (b.z < minZ) pushOut(b, 0, 1, minZ - b.z, 0, 1, null);
 }
 
 /** Stops the body under anything overhead. Returns true when it bumped. */
@@ -117,7 +129,7 @@ export function hitCeiling(set, b) {
     const s = near[i];
     if (b.y >= s.minY || b.y + b.height <= s.minY || (s.under && b.rides && ridesOver(s.under,
     b))) continue;
-    if (Math.abs(acrossOf(s, b.x, b.z)) > s.hx + r || Math.abs(alongOf(s, b.x, b.z)) > s.hz + r) continue;
+    if (!covers(s,b.x,b.z,r)) continue;
     b.y = s.minY - b.height;
     b.vy = 0;
     bumped = true;

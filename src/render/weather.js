@@ -16,6 +16,7 @@ export function createWeather(scene, world) {
     /** `rooms` are the boxes of the open rooms nearest the camera. */
     update(eye, rooms, dt) {
       lightRooms(rooms);
+      rain.on=world.place.kind!=='world'||world.place.stage.theme==='timber';
       wait -= dt;
       if (wait <= 0) {
         wait = EVERY;

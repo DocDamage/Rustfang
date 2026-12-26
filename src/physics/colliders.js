@@ -1,17 +1,17 @@
 // Static world shapes in a spatial hash: boxes and ramps that may face any way, and curved pieces to ride on.
 import { SIM } from '../config/sim.js';
+import { nearestEdge, prismCovers } from './prisms.js';
 
 const CELL = 14;
-const HALF = 16; // cells either side of the origin
-const SPAN = HALF * 2;
 const RISES = { 'z+': 0, 'x+': Math.PI / 2, 'z-': Math.PI, 'x-': -Math.PI / 2 };
 
-const cellOf = (v) => Math.max(0, Math.min(SPAN - 1, Math.floor(v / CELL) + HALF));
+const cellOf = v => Math.floor(v / CELL);
+const cellKey = (x,z) => x+','+z;
 const tidy = (v) => (Math.abs(v) < 1e-9 ? 0 : v); // quarter turns stay exact
 
 /** `limit` is how far the world reaches from its middle, and `land` the ground it stands on. */
 export function createColliders(limit = SIM.worldLimit, land = null) {
-  const cells = Array.from({ length: SPAN * SPAN }, () => []);
+  const cells = new Map();
   return { list: [], curves: [], cells, stamp: 0, limit, land };
 }
 
@@ -19,10 +19,14 @@ export function createColliders(limit = SIM.worldLimit, land = null) {
 function insert(set, shape, room) {
   shape.index = set.list.length;
   shape.stamp = 0;
+  shape.cells = [];
   set.list.push(shape);
   for (let cz = cellOf(room.minZ); cz <= cellOf(room.maxZ); cz++) {
     for (let cx = cellOf(room.minX); cx <= cellOf(room.maxX); cx++) {
-      set.cells[cz * SPAN + cx].push(shape);
+      const key=cellKey(cx,cz);
+      if(!set.cells.has(key))set.cells.set(key,[]);
+      set.cells.get(key).push(shape);
+      shape.cells.push(key);
     }
   }
   return shape;
@@ -49,6 +53,15 @@ export function addBlock(set, { x, z, y0, y1, hx, hz, yaw = 0, wedge = false, gr
     maxZ: shape.maxZ + room } : shape);
 }
 
+/** A surveyed polygon extruded between two measured elevations. */
+export function addPrism(set,rings,minY,maxY,group=-1) {
+  const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+  const shape={rings,minX,maxX,minZ,maxZ,minY,maxY,cx:(minX+maxX)/2,cz:(minZ+maxZ)/2,
+    hx:(maxX-minX)/2,hz:(maxZ-minZ)/2,cos:1,sin:0,turned:true,rise:0,slopeX:0,slopeZ:0,group};
+  return insert(set,shape,shape);
+}
+
 /** Adds an upright box from its corners. */
 export function addBox(set, minX, minY, minZ, maxX, maxY, maxZ, group = -1) {
   return addBlock(set, { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, y0: minY, y1: maxY,
@@ -70,7 +83,8 @@ export const alongOf = (s, x, z) => (x - s.cx) * s.sin + (z - s.cz) * s.cos;
 
 /** True when a point lies over the shape's footprint, grown by `pad`. */
 export const covers = (s, x, z, pad) => (
-  Math.abs(acrossOf(s, x, z)) <= s.hx + pad && Math.abs(alongOf(s, x, z)) <= s.hz + pad);
+  s.rings ? prismCovers(s,x,z,pad) : Math.abs(acrossOf(s, x, z)) <= s.hx + pad &&
+    Math.abs(alongOf(s, x, z)) <= s.hz + pad);
 
 /** Height of a shape's top surface at a point, clamped to its footprint. */
 export function surfaceY(shape, x, z) {
@@ -83,11 +97,17 @@ export function surfaceY(shape, x, z) {
 export const reachToward = (s, nx, nz) => (Math.abs(nx * s.cos - nz * s.sin) > 0.7 ? s.hx : s.hz);
 
 /** How far a point is in front of the side facing (nx, nz). */
-export const gapToSide = (s, nx, nz, x, z) => (x - s.cx) * nx + (z - s.cz) * nz - reachToward(s, nx, nz);
+export const gapToSide = (s, nx, nz, x, z) => s.rings ? (nearestEdge(s.rings,x,z,nx,nz)?.gap ?? Infinity)
+  : (x - s.cx) * nx + (z - s.cz) * nz - reachToward(s, nx, nz);
 
 /** How far a point is beyond the ends of that side, or less than 0 when it is alongside it. */
-export const pastEnds = (s, nx, nz, x, z) => (
-  Math.abs((x - s.cx) * nz - (z - s.cz) * nx) - reachToward(s, nz, -nx));
+export const pastEnds = (s, nx, nz, x, z) => {
+  if(s.rings){
+    const e=nearestEdge(s.rings,x,z,nx,nz);
+    return e?Math.max(-e.t,e.t-1)*e.length:Infinity;
+  }
+  return Math.abs((x - s.cx) * nz - (z - s.cz) * nx) - reachToward(s, nz, -nx);
+};
 
 /** Fills `out` with shapes near a rectangle and returns how many. */
 export function queryArea(set, minX, minZ, maxX, maxZ, out) {
@@ -97,7 +117,8 @@ export function queryArea(set, minX, minZ, maxX, maxZ, out) {
   const z1 = cellOf(maxZ);
   for (let cz = cellOf(minZ); cz <= z1; cz++) {
     for (let cx = cellOf(minX); cx <= x1; cx++) {
-      const cell = set.cells[cz * SPAN + cx];
+      const cell = set.cells.get(cellKey(cx,cz));
+      if(!cell)continue;
       for (let i = 0; i < cell.length; i++) {
         const s = cell[i];
         if (s.stamp === stamp) continue;
@@ -117,9 +138,11 @@ export function removeShape(set, shape) {
     set.list[shape.index] = last;
     last.index = shape.index;
   }
-  for (const cell of set.cells) {
-    const at = cell.indexOf(shape);
-    if (at >= 0) cell.splice(at, 1);
+  for (const key of shape.cells) {
+    const cell=set.cells.get(key);
+    const at=cell.indexOf(shape);
+    if(at>=0)cell.splice(at,1);
+    if(!cell.length)set.cells.delete(key);
   }
 }
 

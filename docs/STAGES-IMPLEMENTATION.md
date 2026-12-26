@@ -1,57 +1,83 @@
-# Rustfang stage assets — implementation status
+# Rustfang — playable World Tour and secret-boss arenas
 
-## Playable arena modules
+## Continuous maps
 
-Four authored stages are implemented in `src/stages/` and selectable in the
-existing arena selector in practice and standard match modes.
+These maps replace the prior small World Tour districts in the normal stage
+selector. Practice, native vehicle/robot movement, combat, AI opponents,
+pickups, destructible movable props, wall collisions and respawns use the
+same simulation as the original stages. All coordinates are in metres.
 
-| Stage | Layout | Footprint | Pieces | Interactive props |
-| --- | --- | ---: | ---: | ---: |
-| Timberfall | Ironwood Mill combat district | 280 × 280 m | 30 | 18 |
-| Gilded Apocalypse | Original Dubai-inspired boulevard/fountain district | 280 × 280 m | 44 | 18 |
-| The Unpaid Vault | Circular vault/three shutter lanes | 260 × 260 m | 50 | 14 |
-| The Margin | Ink workshop/rehearsal lanes | 240 × 240 m | 33 | 12 |
+| Stage | Extent | Geography |
+| --- | ---: | --- |
+| Elm City Armageddon | 6,800 x 5,400 m | Real New Haven source data at 1:1 horizontal scale |
+| Timberfall | 2,500 x 2,500 m | Original Pacific Northwest region, eight districts |
+| Gilded Apocalypse | 2,000 x 2,000 m | Original Dubai-inspired city, seven districts |
 
-Each has six authored, connected street-level starts, 12 accessible pickups,
-three practice dummies, native collision, ramps, pads, bars, destructible/pickup
-props as supported by the existing arena simulation, and fresh match state.
-`src/render/stages/` defines original floor art, finishes, boundary geometry
-and skyline dressing. Solid scenery does not use the city's tower destruction
-or sinking simulation. The theme meshes share the arena piece collision geometry.
-The two world-tour modules are **playable districts**, not the planned full
-continuous 2–2.5 km worlds. No exact Dubai map claim is made.
+Elm City spans downtown, the Green, Old Campus, Cross Campus, Whalley,
+Dixwell, Grand Avenue, Grand Avenue Bridge, Tomlinson Bridge, Union Station
+and Wooster Square. It includes 17,724 actual footprints (17,721 measured
+representative roof elevations, three outlines with no usable elevation),
+2,670 road centerlines, 2,604 OSM context features, a 4 m terrain grid,
+1 m impervious surface classification from 23,122 official features,
+bridge-surface lidar samples and 35,759 lidar-derived canopy candidates.
+No synthetic building footprints or generic street widths substitute for
+the geographic source. Canopy candidates are not individual surveyed trees.
+Facade windows, materials and roof finishes are original stylized artwork,
+not individual photographic or surveyed reconstructions. The map is a
+metric gameplay reconstruction, not a complete photographic digital twin.
 
-The boss arenas are selectable for development/practice now. The story challenge,
-boss actors, phase attacks, unlock criteria, moving shutters and shifting ring
-mechanics belong to the encounter code and are intentionally not implemented here.
-The Margin's three marked floor lanes are permanent art, not attack hazards.
+Timberfall connects Ironwood Mill, Rainshadow, Blackpine Woods, Stormwatch
+Ridge, Cascade Quarry, Canyon Crossing, Breakwater and Ferry Terminal,
+with original sculpted terrain, connected routes, river crossings,
+forests and coastal terrain. Gilded Apocalypse connects Fountain Promenade,
+Central Skyline, Opera Quarter, Souk Courtyard, Grand Mall, Tower Canyon
+and Boulevard Loop, with linking streets, water, palms, tiered towers
+and additional mixed-use blocks. Dubai is intentionally original, not
+an exact real-world GIS replica.
+
+## Runtime
+
+- `src/stages/world/`: fresh world plans, district starts, native stunt pieces
+  and original world terrain.
+- `src/stages/elm-city/`: compressed geographic data loading and measured
+  ground, bridge, footprint, canopy and surface data.
+- `src/physics/`: sparse spatial hash, polygon prism and courtyard collision,
+  terrain elevation and rectangular boundaries.
+- `src/ai/wide-route.js`: bounded lazy A* routes and direct clearance checks.
+- `src/render/world/`: streamed terrain and architecture, near detailed
+  facades, distant massing, inked material, native arena atlas, batched
+  vegetation and road markings. Render geometry is released outside reach.
+- `assets/stages/elm-city/`: compressed geographic tiles and source credit.
+
+The wider stages retain the original game's inked visual system. City-sized
+buildings are exterior solid volumes; individual interiors, authentic
+facades, traffic, street furniture fidelity, multilayer bridge underpasses,
+city destruction/sinking and dynamic crowds are not implemented.
+Match and practice gameplay are supported; the campaign is unchanged.
+The browser loads the New Haven data once at startup. If source loading
+fails the map is omitted rather than replaced by invented geography.
+
+## Secret arenas (unchanged)
+
+The Unpaid Vault and The Margin are still native authored arenas. Their
+boss characters, scripted attacks, challenge unlocks, phase logic and moving
+arena hazards are handled by separate encounter implementation.
 
 ## Verification
 
-Run `node tools/test-stages.mjs`: 36 assertions covering map registration, starts,
-ground clearance, pickup and prop positions, connected AI routes, barriers,
-600 live simulation ticks per map and clean rebuilds.
-The existing arena tests and static checker also pass. Stage geometry was built
-using Three.js r170 and checked for finite position attributes.
-Interactive GPU/browser playthrough and performance are still to be verified.
-
-## Planned wider world
-
-The existing street grid covers 306 m, city sinking uses nine fixed blocks,
-and the collider spatial hash is a fixed-size grid. Do not treat an authored
-280 m district as a full continuous city.
-
-See [World Tour design](Rustfang_World_Tour_Level_Design.md) and
-[secret-boss design](ROSTER-22-SECRET-BOSSES.md).
-
-## Elm City geographic master
-
-The real New Haven data is checked in under
-[assets/stages/elm-city](../assets/stages/elm-city/README.md). 6.8 x 5.4 km
-at source-meter scale, 17,724 official footprints, 17,721 representative
-lidar roof estimates, 2,670 official road features, 2,604 OSM features,
-63 tiles with actual terrain samples. Required geographic names are validated.
-[Preview HTML](../tools/elm-city-preview.html) is a separate visual inspector.
-Do not mark Elm City as playable or claim a complete 1:1 replica: the master
-is real metric geometry with measured-height massing, not surveyed façades,
-bridge decks or street surfaces. A full-size stage engine is not included.
+From the repository root:
+```sh
+node tools/check.mjs
+node tools/test-elm-city.mjs
+node tools/test-world-tour.mjs
+node tools/test-arena.mjs
+node tools/test-city.mjs
+node tools/test-match.mjs
+node tools/test-lives.mjs
+node tools/test-stages.mjs
+```
+The World Tour test verifies compressed source hashes, geographic map
+loading, six-fighter match simulation, AI path construction and finite
+Three.js geometry on all three expanded maps. It is not a full GPU/browser
+playthrough or a performance certification. Use a local HTTP server and
+select each map in Practice and standard Match for visual acceptance.

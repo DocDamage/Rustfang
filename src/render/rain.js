@@ -131,7 +131,7 @@ export function createRain(scene) {
   return {
     /** `roof` is how far away the nearest open air is: 0 when the camera is out in the rain. `land` is what drops. */
     update(eye, roof, land) {
-      if (land) own.landDrop.value.set(land.drops);
+      if (land?.drops) own.landDrop.value.set(land.drops);
       else own.landDrop.value.fill(0);
       own.rainEye.value.copy(eye);
       own.rainShelter.value += (roof - own.rainShelter.value) * 0.2;

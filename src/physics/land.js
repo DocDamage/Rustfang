@@ -15,6 +15,7 @@ export function blockAt(x, z) {
 /** Height of the bare ground at a point. `land` is { drops, pits }, or null for flat ground. */
 export function floorOf(land, x, z) {
   if (!land) return 0;
+  if(land.heightAt)return land.heightAt(x,z);
   const i = blockAt(x, z);
   if (i < 0) return 0;
   const y = 0 - land.drops[i];
@@ -23,4 +24,5 @@ export function floorOf(land, x, z) {
 }
 
 /** Where anything thrown or dropped ends up at the latest: the ground, or the water where the ground has gone. */
-export const bottomAt = ({ land }, x, z) => (land ? Math.max(floorOf(land, x, z), CITY.water) : 0);
+export const waterAt=(land,x,z)=>land?.heightAt ? (land.waterAt?.(x,z)??-Infinity) : land ? CITY.water : -Infinity;
+export const bottomAt = ({ land }, x, z) => (land ? Math.max(floorOf(land, x, z), waterAt(land,x,z)) : 0);

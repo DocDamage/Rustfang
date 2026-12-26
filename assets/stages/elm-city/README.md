@@ -1,11 +1,11 @@
 # Elm City Armageddon — geographic master
 
 This is a **real, metrically scaled geographic source asset**, not a fabricated
-city or a completed match map. The master spans 6,800 × 5,400 m in Connecticut
+city. The geographic master now feeds the continuous playable stage. The master spans 6,800 × 5,400 m in Connecticut
 State Plane metres. Geographic features are selected by the WGS84 envelope
 west -72.955, south 41.285, east -72.875, north 41.332; the terrain raster is
 a slightly larger aligned rectangle. Features intersecting the envelope can
-extend beyond it. No horizontal scale factor or road-width assumption is used.
+extend beyond it. No horizontal scale factor or road-width assumption is used. See the runtime status in the stage documentation.
 
 ## Included data
 
@@ -14,7 +14,7 @@ extend beyond it. No horizontal scale factor or road-width assumption is used.
   roof and base elevations; 3 have no defensible roof sample and remain
   unextruded outlines. The geometry is massing, not surveyed individual façades.
 - 2,670 official CT DOT road centerline features. These are lines, not measured
-  pavement widths, bridge deck surfaces, or individual traffic lanes.
+  pavement widths or individual traffic lanes. The separate 2023 surface mask supplies pavement extents.
 - 4 m DEM samples, NAVD88 converted from US survey feet to metres, quantized
   to centimetres. Source data is more detailed than this game asset.
 - Separate OpenStreetMap context containing 2,604 features, including named
@@ -132,3 +132,25 @@ Do not register this master as a 280 m arena or scale it down. Full-map
 match integration needs large-world collision, terrain and navigation
 streaming and district-based match rules. The read-only preview is not
 a combat-ready New Haven stage.
+
+## Playable surface and vegetation layers
+
+The 2023 CT GIS Office impervious surface polygon service provides 23,122
+non-building features, rasterized at 1 metre into 63 cover tiles. Classification
+includes 5,227,745 road pixels, 598,652 sidewalk pixels, and 103,057 bridge
+pixels; lanes and markings are not independently surveyed. Source:
+[CT GIS impervious surface catalog](https://geodata.ct.gov/datasets/d4d26a43ebb141bcab0834ba21f04050_0).
+Ecopia AI produced the source imagery-derived mapping for the State of
+Connecticut; Dewberry performed quality review. Source service:
+https://services1.arcgis.com/6ItOFXGFmdtfeOZb/ArcGIS/rest/services/Impervious_Surface_2023/FeatureServer/0
+
+The bridge grid stores 4 m surface-elevation measurements in signed centimetres,
+only near mapped bridge pixels. It represents the upper driveable surface,
+not surveyed structural profiles or stacked carriageways. Canopy candidates
+come from local peaks in the surface minus terrain grid, excluding mapped
+buildings and impervious surfaces. Heights and locations are derived from
+lidar; species and foliage shapes are stylized. They are not a certified tree
+inventory. Both datasets are compressed and hashed in cover-manifest.json.
+
+Rebuild with GDAL using tools/build-elm-cover.py and tools/build-elm-canopy.py.
+The runtime integrity test is tools/test-world-tour.mjs.

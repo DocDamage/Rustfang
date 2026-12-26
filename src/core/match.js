@@ -134,6 +134,7 @@ export function createMatch(stage, input, buildOf) {
       watch.reset();
       panels.clear();
       face(player.yaw);
+      if(place.kind==='world')rig.snap(player.body);
     },
     tick() {
       input.beginTick();
@@ -155,6 +156,7 @@ export function createMatch(stage, input, buildOf) {
       panels.clear();
       scenery.show();
       if (!stay) toSpot(place.spawn);
+      if(place.kind==='world')rig.snap(player.body);
       changed = SETTLE;
     },
     toSpot,

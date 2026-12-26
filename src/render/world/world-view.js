@@ -1,0 +1,84 @@
+// Bounded streaming of terrain and architecture. Geometry is built only near the camera and freed on departure.
+import { DoubleSide, Group, Mesh, MeshLambertMaterial } from 'three';
+import { createArenaAtlas } from '../arena/arena-atlas.js';
+import { drawPiece } from '../arena/draw-piece.js';
+import { createZoneView } from '../arena/zone-view.js';
+import { inked } from '../ink/shared.js';
+import { buildingMesh } from './architecture.js';
+import { terrainTile } from './terrain.js';
+import { roadMarkMesh, treeMesh } from './dressing.js';
+
+const CHUNK=200,REACH=650;
+const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
+const distance=(eye,item)=>Math.hypot(Math.max(item.x-eye.x,0,eye.x-item.x-item.w),
+  Math.max(item.z-eye.z,0,eye.z-item.z-item.l));
+function free(root,shared){
+  root.traverse(o=>{
+    o.geometry?.dispose();
+    if(o.material&&o.material!==shared){o.material.map?.dispose();o.material.dispose();}
+  });
+}
+export function createWorldView(place,skins,world){
+  const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
+  const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
+  const content=new Group();root.add(content,zones.root);
+  let plan=null,areas=[],groups=new Map(),resident=new Map(),mark=null;
+  function groupAt(x,z){
+    const k=chunkKey(x,z);
+    if(!groups.has(k))groups.set(k,{key:k,x:Math.floor(x/CHUNK)*CHUNK,z:Math.floor(z/CHUNK)*CHUNK,
+      w:CHUNK,l:CHUNK,structures:[],parts:[],trees:[]});
+    return groups.get(k);
+  }
+  function makeGroup(group,detail){
+    const g=new Group();
+    if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
+    if(group.trees.length)g.add(new Mesh(treeMesh(group.trees),solid));
+    for(const part of group.parts){
+      const geo=drawPiece(part);if(geo)g.add(new Mesh(geo,solid));
+    }
+    g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
+    return g;
+  }
+  function show(next){
+    if(plan===next)return;
+    for(const item of resident.values())free(item.mesh,solid);
+    resident.clear();if(mark){free(mark,solid);mark=null;}content.clear();groups.clear();areas=[];plan=next;
+    for(const s of plan.structures){
+      const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
+    }
+    for(const part of plan.parts)groupAt(part.piece.x,part.piece.z).parts.push(part);
+    for(const t of plan.trees)groupAt(t.x,t.z).trees.push(t);
+    if(plan.geo){
+      for(const {meta,bytes} of plan.geo.cover)areas.push({key:'t'+meta.x+','+meta.z,
+        x:-3400+meta.x*800,z:-2700+meta.z*800,w:meta.width,l:meta.height,cover:{meta,bytes}});
+    }else{
+      const b=plan.colliders.bounds;
+      for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
+        areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
+    }
+    if(plan.roads.length){
+      mark=new Mesh(roadMarkMesh(plan.roads,plan.colliders.land),solid);content.add(mark);
+    }
+    zones.show(plan.zones);
+    update({x:plan.spawn.x,z:plan.spawn.z},[],0,0,-1,true);
+  }
+  function update(eye,points,dt,now,ridden,first=false){
+    zones.update(dt,now);
+    const desired=new Map();
+    for(const area of areas)if(distance(eye,area)<REACH)desired.set(area.key,{area,terrain:true});
+    for(const [key,group] of groups)if(distance(eye,group)<REACH)
+      desired.set(key,{area:group,terrain:false,detail:distance(eye,group)<260});
+    for(const [key,item] of resident)if(!desired.has(key)){
+      content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);
+    }
+    const sorted=[...desired].filter(([k,v])=>!resident.has(k)||resident.get(k).detail!==v.detail)
+      .sort((a,b)=>distance(eye,a[1].area)-distance(eye,b[1].area));
+    // First load is complete. Later updates limit new mesh work each frame.
+    for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
+      const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
+      const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover?4:5):makeGroup(item.area,item.detail);
+      content.add(mesh);resident.set(key,{mesh,detail:item.detail});
+    }
+  }
+  return {root,show,update};
+}

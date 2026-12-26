@@ -15,15 +15,17 @@ export async function openElmCity() {
   return manifest;
 }
 
-export async function loadElmFile(file) {
+export async function loadElmBytes(file) {
   const response = await fetchFile(file);
   if (!globalThis.DecompressionStream) throw new Error('This browser does not support gzip assets');
   const bytes = new Uint8Array(await response.arrayBuffer());
   // Some hosts send a Content-Encoding header, in which case fetch already decompresses.
-  if (bytes[0] !== 31 || bytes[1] !== 139) return JSON.parse(new TextDecoder().decode(bytes));
+  if (bytes[0] !== 31 || bytes[1] !== 139) return bytes;
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).json();
+  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
+
+export async function loadElmFile(file){return JSON.parse(new TextDecoder().decode(await loadElmBytes(file)));}
 
 export function decodeTerrain(terrain) {
   const bytes = Uint8Array.from(atob(terrain.cmLE), c => c.charCodeAt(0));

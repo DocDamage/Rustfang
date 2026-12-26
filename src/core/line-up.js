@@ -10,7 +10,7 @@ import { addFighter, placeFighter, setPlace } from './sim.js';
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
 function startOf(world, i) {
-  const { starts } = world.place.plan ?? {};
+  const starts = world.bout?.stageStarts ?? world.place.plan?.starts;
   if (starts) return starts[i % starts.length];
   const angle = (i / world.fighters.length) * Math.PI * 2;
   const [x, z] = [Math.sin(angle) * BOUT.spread, Math.cos(angle) * BOUT.spread];
@@ -23,7 +23,7 @@ function lineUp(world) {
   const turn = Math.floor(world.rng.next() * world.fighters.length);
   world.fighters.forEach((f, i) => {
     const [x, z, yaw] = startOf(world, (i + turn) % world.fighters.length);
-    const { y } = groundAt(world.colliders, x, z, 200, 0, 0.5, ground);
+    const { y } = groundAt(world.colliders, x, z, 1000, 0, 0.5, ground);
     const { build, paint } = f;
     // Nothing carries over from before, and everybody has their own parts back.
     Object.assign(f, createFighter(f.def, x, y, z, yaw), { kills: 0, lives: BOUT.lives, build, paint });
@@ -45,6 +45,7 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
   world.bout = createBout(level);
   for (const id of rivals) dress(addFighter(world, id, { x: 0, z: 0, yaw: 0 }), id, partsFor(id));
   setPlace(world, place);
+  if(place.plan?.startDistricts?.length)world.bout.stageStarts=world.rng.pick(place.plan.startDistricts);
   lineUp(world);
   world.events.emit('bout', world.bout);
 }
