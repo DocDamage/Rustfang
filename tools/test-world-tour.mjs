@@ -30,7 +30,8 @@ assert.equal(cover.reduce((n,c)=>n+c.bytes.length,0),6800*5400);
 assert.equal(dsm.length,1700*1350*2);
 const canopy=JSON.parse(checked(coverManifest.canopy.file,coverManifest.canopy.sha256));
 assert.equal(canopy.length,coverManifest.canopy.count);
-setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy});
+const bridgeProfiles=JSON.parse(read('bridge-profiles.json'));
+setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles});
 for(const factory of [elmWorld,timberWorld,gildedWorld]){
   const p=factory(),world=createWorld(81,p);
   assert.ok(p.plan.startDistricts.length>=7);
@@ -41,6 +42,16 @@ for(const factory of [elmWorld,timberWorld,gildedWorld]){
   const commands=[createCommand(),...crew.commands];
   for(let i=0;i<420;i++){crew.think();stepWorld(world,commands);}
   for(const {body} of world.fighters)assert.ok([body.x,body.y,body.z].every(Number.isFinite));
+  if(p.geo)for(const bridge of bridgeProfiles){
+    const land=p.colliders.land,axis=bridge.b.map((v,i)=>v-bridge.a[i]),length=Math.hypot(...axis);
+    let last=null;
+    for(let i=2;i<length-2;i+=2){
+      const [x,z]=bridge.a.map((v,j)=>v+axis[j]*i/length),y=land.heightAt(x,z);
+      assert.ok(y>land.waterAt(x,z),bridge.name+' deck above water');
+      if(last!==null)assert.ok(Math.abs(y-last)<1.5,bridge.name+' driveable deck grade');
+      last=y;
+    }
+  }
   const [a,b]=p.plan.stageStarts??p.plan.starts;
   const path=widePath(wideStreets(p.colliders),a[0],a[1],b[0],b[1]);
   assert.ok(path.length>1,p.name+' route');

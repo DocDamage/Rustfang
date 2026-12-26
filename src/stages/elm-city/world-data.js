@@ -2,6 +2,7 @@
 import { decodeTerrain, loadElmFile, loadElmBytes, openElmCity, terrainHeight } from './load.js';
 import { addFootprint, addSite, createWorldPlan, setCombatSites } from '../world/plan.js';
 import { addBlock } from '../../physics/colliders.js';
+import { bridgeAt, prepareBridges } from './bridges.js';
 
 let data=null;
 export const elmReady=()=>Boolean(data);
@@ -10,7 +11,14 @@ export function setElmData(value) {
   for(const {meta,tile} of value.tiles)grids.set(meta.x+','+meta.z,decodeTerrain(tile.terrain));
   const covers=new Map();
   for(const c of value.cover)covers.set(c.meta.x+','+c.meta.z,c);
-  data={...value,grids,covers};
+  const bridges=prepareBridges(value.bridgeProfiles);
+  // Paint the supplemental, mapped bridge outlines into the runtime surface textures.
+  for(const b of bridges)for(let z=Math.floor(b.minZ);z<b.maxZ;z++)for(let x=Math.floor(b.minX);x<b.maxX;x++){
+    if(!bridgeAt([b],x+.5,z+.5)?.deck)continue;
+    const c=covers.get(atTile(x,z)),col=Math.floor(x+3400-c.meta.x*800),row=Math.floor(z+2700-c.meta.z*800);
+    if(col>=0&&row>=0&&col<c.meta.width&&row<c.meta.height)c.bytes[row*c.meta.width+col]=10;
+  }
+  data={...value,grids,covers,bridges};
 }
 export async function loadElmWorld(){
   const manifest=await openElmCity();
@@ -27,7 +35,8 @@ export async function loadElmWorld(){
   const dsm=await loadElmBytes(coverManifest.surfaceFile);
   const osm=await loadElmFile(manifest.osm.file);
   const canopy=await loadElmFile(coverManifest.canopy.file);
-  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy});
+  const bridgeProfiles=await loadElmFile('bridge-profiles.json');
+  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles});
 }
 const atTile=(x,z)=>Math.max(0,Math.min(8,Math.floor((x+3400)/800)))+','+
   Math.max(0,Math.min(6,Math.floor((z+2700)/800)));
@@ -47,6 +56,8 @@ function bridgeHeight(x,z){
 }
 function roofGround(x,z){
   const base=sourceHeight(x,z);
+  const deck=bridgeAt(data.bridges,x,z);
+  if(deck)return Math.max(base,deck.height);
   return coverAt(x,z)===10?Math.max(base,bridgeHeight(x,z)):base;
 }
 function center(feature){
@@ -63,7 +74,7 @@ export function elmWorld(){
   for(const {tile} of data.tiles)for(const b of tile.buildings)addFootprint(p,b);
   for(const [x,z,h] of data.canopy){
     const y=sourceHeight(x,z);
-    if(y<.1)continue;
+    if(y<.1||bridgeAt(data.bridges,x,z))continue;
     p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf'});
     addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
   }

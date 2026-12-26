@@ -20,6 +20,8 @@ representative roof elevations, three outlines with no usable elevation),
 2,670 road centerlines, 2,604 OSM context features, a 4 m terrain grid,
 1 m impervious surface classification from 23,122 official features,
 bridge-surface lidar samples and 35,759 lidar-derived canopy candidates.
+Grand Avenue and Tomlinson use source-outline, grade-limited deck profiles
+to reject overhead steelwork returns and keep the driveable crossings continuous.
 No synthetic building footprints or generic street widths substitute for
 the geographic source. Canopy candidates are not individual surveyed trees.
 Facade windows, materials and roof finishes are original stylized artwork,
