@@ -36,11 +36,17 @@ export function viewer(canvas) {
   let move, running = false, elapsed = 0, accumulator = 0;
   let id, form, pedestrian=false, alternate=false, request = 0;
 
+  let slot=0;
+  function equip(index){
+    slot=index;
+    const kit=hero.driver=loadout(id,slot);
+    return kit.gunName+' + '+kit.melee;
+  }
   function play(next) {
     move = next;
     deck.reset(id, next?.form ?? form, next);
     hero.variant=alternate?id:null;
-    hero.driver=pedestrian?loadout(id,0):null;
+    hero.driver=pedestrian?loadout(id,slot):null;
     shapeBody(hero);
     cast.show();
     props.show(world.props);
@@ -111,5 +117,5 @@ export function viewer(canvas) {
     stage.draw();
   }
   function paint(job = FACTORY) { hero.paint = job; }
-  return { choose, play, draw, transform, orbit, resetCamera, paint, get elapsed() { return elapsed; } };
+  return { equip, choose, play, draw, transform, orbit, resetCamera, paint, get elapsed() { return elapsed; } };
 }

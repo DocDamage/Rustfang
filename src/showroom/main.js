@@ -7,7 +7,6 @@ import { ALL_IDS, FIGHTERS } from '../config/fighters.js';
 import { installFont } from '../lettering/font.js';
 import { library } from './library.js';
 import { viewer } from './viewer.js';
-
 const el = (id) => document.getElementById(id);
 const canvas = el('machine');
 const roster = el('roster');
@@ -28,7 +27,8 @@ if (PRIZES.some((p) => p.id === initial)) paint.value = initial;
 const entries=appearances(ALL_IDS);
 let id=ALL_IDS.includes(first)?first:ALL_IDS[0];
 let alternate=first===id&&params.get('alt')==='1';
-let foot=mode==='driver';
+let foot=mode==='driver',slot=Number(params.get('kit'));
+if(!Number.isInteger(slot)||slot<0||slot>5)slot=0;
 let form = mode === 'car' ? 'car' : 'robot';
 let app, active, replay, list, token = 0, last, ready = false;
 let paused = false, loop = false, tour = false, speed = 1;
@@ -49,7 +49,6 @@ const rosterButtons=entries.map(entry=>{
   roster.append(button);
   return button;
 });
-
 function showMoves() {
   const filter = search.value.trim().toLowerCase();
   moves.replaceChildren();
@@ -83,7 +82,6 @@ function showMoves() {
   moves.scrollTop = 0;
   el('tour').disabled = !buttons.size;
 }
-
 function setPause(value) {
   paused = value;
   el('pause').textContent = value ? 'Resume' : 'Pause';
@@ -109,6 +107,7 @@ function mark(m) {
 function share() {
   const move = list?.includes(replay) ? '/' + replay.key : '';
   const options=new URLSearchParams();
+  if(foot&&slot)options.set('kit',slot);
   if(alternate)options.set('alt','1');
   if(paint.value)options.set('paint',paint.value);
   const tag='#'+id+'/'+(foot?'driver':form)+move+(options.size?'?'+options:'');
@@ -116,7 +115,6 @@ function share() {
     try { history.replaceState(null, '', tag); } catch { /* Some file viewers disable history. */ }
   }
 }
-
 function previewPaint() {
   const job = PRIZES.find((p) => p.id === paint.value)?.paint;
   const chip = paint.previousElementSibling;
@@ -139,7 +137,10 @@ function refresh() {
   list = library(id, form);
   if(foot)list=list.filter(m=>!['super','ultimate','finisher','transform'].includes(m.key));
   el('mode').textContent = (foot?'Driver':word(form)) + ' moves';
-  el('flip').lastElementChild.textContent = '→ ' + word(other(form));
+  const flip=el('flip');
+  flip.firstChild.nodeValue=foot?'Kit ':'Transform ';
+  flip.title=foot?app.equip(slot)+' • Next kit (T)':'Transform (T)';
+  flip.lastElementChild.textContent=foot?(slot+1)+' / 6':'→ '+word(other(form));
   el('search').placeholder = 'Search ' + list.length + ' moves';
   showMoves();
 }
@@ -164,7 +165,6 @@ async function select(entry, key) {
     el('number').textContent='Appearance '+number(i)+' / '+entries.length;
     document.querySelector('h1').textContent=foot?DRIVERS[id].name:entry.name;
     el('driver').textContent=foot?'Machine':'Driver';
-    el('flip').disabled=foot;
     rosterButtons.forEach((button,j)=>{
       const e=entries[j];
       button.firstChild.src=foot?portrait(e.id,e.alt):'assets/covers/'+e.id+'.webp';
@@ -184,9 +184,9 @@ async function select(entry, key) {
     loading.hidden = true;
   } catch (error) { if (pending === token) fail(error); }
 }
-
 function transform() {
   if (!ready) return;
+  if(foot){slot=(slot+1)%6;refresh();share();return;}
   const before = form;
   form = other(form);
   app.transform(form);
@@ -219,7 +219,6 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-
 function clean() {
   const on = document.body.classList.toggle('clean');
   el('restore').hidden = !on;
@@ -286,7 +285,6 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   el(actions[e.code]).click();
 });
-
 async function start() {
   await installFont();
   app = viewer(canvas);

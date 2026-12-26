@@ -6,6 +6,40 @@ In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
+## Drivers on foot
+
+Open **Drivers on foot** to fight on foot as one of 23 drivers. Choose a machine or its unlocked ALT
+in character select. Each alternate changes the driver, headgear and weapon models while keeping combat stats.
+Use **Transform** to cycle three signature weapon pairs and three shared pairs while free to act.
+Fire uses the gun. Light and heavy attacks use the melee kit.
+
+- **Kill the Kaijus** pits one driver against six giant machines in succession. **Giant Killer** mixes robots and vehicles.
+- **Alley Duel**, **Street Fight**, **Pit Fight** and **Mob Rule** cover duels, brawls, ring survival and waves.
+- **Cash Run**, **Flag Job**, **Turf War** and **Rooftop Kings** reward extraction, theft and area control.
+- **Street Free Roam** gives you room to practice traversal.
+
+[Inspect Reef Ripper in the showroom](https://docdamage.github.io/Rustfang-Showroom/#sawtooth/driver?alt=1&kit=2).
+Select **Driver**, press **T** to cycle kits and use **Machine** to return to the vehicle and robot.
+
+![Vivi Gnash in the showroom](docs/images/drivers/vivi.jpg)
+
+| Roster | Original | Alternate |
+| --- | --- | --- |
+| 1–12 | [Full body](docs/images/drivers/first.jpg) · [Faces](docs/images/drivers/first-close.jpg) | [Full body](docs/images/drivers/first-alt.jpg) · [Faces](docs/images/drivers/first-alt-close.jpg) |
+| 13–23 | [Full body](docs/images/drivers/second.jpg) · [Faces](docs/images/drivers/second-close.jpg) | [Full body](docs/images/drivers/second-alt.jpg) · [Faces](docs/images/drivers/second-alt-close.jpg) |
+
+[Compare the six weapon pairs](docs/images/drivers/weapons.jpg)
+
+## New Haven cinematic flyover
+
+[![New Haven flyover](docs/world-tour/new-haven-trailer-poster.jpg)](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4)
+
+[Watch the 59.5-second flyover](docs/world-tour/Rustfang_New_Haven_Cinematic_Flyover.mp4) · [World Tour gallery and soundtrack credits](docs/world-tour/README.md)
+
+| West Haven Beach | West Shore hills |
+| --- | --- |
+| ![Beach](docs/images/haven/Beach.jpg) | ![Hills](docs/images/haven/Hills.jpg) |
+
 ## The fighters
 
 The first six rigs are shown below in both forms. The second rack in the booth holds Tombhaul, Skidrift,

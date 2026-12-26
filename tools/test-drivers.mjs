@@ -12,8 +12,13 @@ import {poseDriver} from '../src/drivers/motion.js';
 import {loadout} from '../src/drivers/kit.js';
 import {DRIVERS} from '../src/drivers/roster.js';
 assert.equal(new Set(Object.values(DRIVERS).flatMap(d=>d.items)).size,138);
+const baseMeshes=new Map();
 for(const id of ALL_IDS)for(const alt of [false,true]){
   const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0);
+  const parts=[rig.face,...rig.limbs.flatMap(l=>l.items)];
+  const meshes=parts.map(part=>part.children[0].geometry.attributes.position.array);
+  if(alt)meshes.forEach((mesh,i)=>assert.notDeepEqual(mesh,baseMeshes.get(id)[i],id+' geometry '+i));
+  else baseMeshes.set(id,meshes);
   for(let i=0;i<6;i++){
     f.driver=loadout(id,i);f.body.vx=i*3;f.body.grounded=i<3;
     f.slide.on=i===1;f.climb.active=i===3;f.gear.on=i===4;f.body.afloat=i===5;

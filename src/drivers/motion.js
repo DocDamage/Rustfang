@@ -7,6 +7,7 @@ const blend=(joint,x,y,z,k)=>{
 };
 export function poseDriver(rig,f,m,now,dt){
   const {root,hips,chest,face,d,limbs}=rig;
+  if(rig.flies)rig.flies.rotation.set(Math.sin(now*6)*.31,now*2.8,Math.cos(now*8)*.22);
   const k=rig.ready?1-Math.exp(-19*dt):1;rig.ready=true;
   rig.travel=(rig.travel??0)+m.moved;
   const stride=rig.travel*d.pace*2.62,run=sat(Math.hypot(f.body.vx,f.body.vz)/9),wave=Math.sin(stride)*run;

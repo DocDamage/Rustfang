@@ -50,6 +50,7 @@ The showroom works offline. It has no account, campaign data, radio downloads or
 ## Controls
 
 - Select Driver to inspect the driver for each machine. Machine returns to the mechanical forms.
+- In Driver view, use Kit or T to cycle six weapon pairs. Share a selection with #sawtooth/driver?alt=1&kit=2.
 - Select an original or ALT portrait, or press the left and right arrows to change appearance.
 - All alternates are available to preview without a game profile or unlock.
 - Choose Factory paint or preview any of the six prize paints. The share link includes the selected finish.

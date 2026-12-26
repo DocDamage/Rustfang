@@ -5,7 +5,7 @@ const path=require('node:path');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
   args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
  try{
-  const page=await browser.newPage({viewport:{width:960,height:540}});
+  const page=await browser.newPage({viewport:{width:process.env.SHOWROOM?960:640,height:process.env.SHOWROOM?600:360}});
   page.setDefaultTimeout(180000);
   const errors=[];
   page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
@@ -16,6 +16,8 @@ const path=require('node:path');
    await page.waitForFunction(()=>document.querySelector('#loading').hidden);
    assert.equal(await page.locator('h1').textContent(),'Vivi Gnash');
    await capture('driver-showroom');
+   for(let i=1;i<=6;i++){await page.keyboard.press('t');assert.equal(await page.locator('#flip span').textContent(),(i%6+1)+' / 6')}
+   assert.deepEqual(errors,[]);
    await page.click('#driver');
    await page.waitForFunction(()=>document.querySelector('h1').textContent==='Reef Ripper');
    console.log('PASS packaged driver viewer');return;
@@ -27,10 +29,10 @@ const path=require('node:path');
   await page.goto(process.env.GAME_URL+'/?hook&smallArenaTest&arena=Empty%20yard',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__omGame?.game);
   const modes=await page.evaluate(async()=>{
-   const g=__omGame.game;g.loop.stop();g.match.skipWarmUp=true;
+   const g=__omGame.game;g.loop.stop();g.match.skipWarmUp=true;g.match.world.rng.next=()=>.999;
    return (await import('/src/modes/catalog.js')).MODES.filter(r=>r.foot).map(r=>r.id);
   });
-  for(const id of modes){
+  for(const id of modes.slice(Number(process.env.START||0),Number(process.env.END)||undefined)){
    const result=await page.evaluate(async id=>{
     const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');
     const {rulesFor}=await import('/src/modes/catalog.js');

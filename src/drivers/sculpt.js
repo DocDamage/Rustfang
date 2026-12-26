@@ -1,3 +1,5 @@
+import {grotesque} from './grotesque.js';
+import { faceDetails } from './details.js';
 // Bake each articulated segment into a single inked vertex-colour mesh.
 import {BoxGeometry,Color,CylinderGeometry,Float32BufferAttribute,Group,Mesh,MeshLambertMaterial,
   SphereGeometry,BufferGeometry,Matrix4,Euler,Vector3} from 'three';
@@ -55,6 +57,8 @@ export function head(parent,d){
       o(a,0,.415,0,.614,.32,.561);c(k,0,.405,.099,.636,.052,.652);
       r(b,0,.49,.26,.144,.105,.051);r(ink,0,.49,.296,.09,.035,.029);
     }
+    faceDetails(d,o,r,c,t);
+    grotesque(d,o,r,c,t);
     switch(h){
       case 'pomp': case 'quiff':
         for(let i=0;i<6;i++)o(i===4?a:ink,0,.44+i*.023,.21-i*.09,.59-i*.033,.26,.26,.14);

@@ -8,7 +8,7 @@ export function portrait(id,alt){
   if(cache.has(key))return cache.get(key);
   const d=suit(id,alt),g=new Group(),canvas=document.createElement('canvas'),n=224;
   canvas.width=canvas.height=n;
-  const ctx=canvas.getContext('2d'),col=new Color();
+  const ctx=canvas.getContext('2d',{willReadFrequently:true}),col=new Color();
   ctx.fillStyle='#'+col.setHex(d.color).getHexString();ctx.fillRect(0,0,n,n);
   ctx.fillStyle='#20152664';
   for(let y=0;y<n;y+=7)for(let x=0;x<n;x+=7)ctx.fillRect(x,y,3,3);

@@ -1,3 +1,5 @@
+import {rewardWeapon,streetTool} from './armory.js';
+import { outfit } from './details.js';
 import {Group} from 'three';
 import {suit} from './roster.js';
 import {head,ink,ivory,joint,sculpt} from './sculpt.js';
@@ -8,6 +10,8 @@ function tools(hand,d,gun){
     const n=i%3,paint=i<3?a:0x84888a, size=i<3?d.width:1;
     const g=joint(hand,0,-.295,.04);
     sculpt(g,(o,r,c,t)=>{
+      if(i>=3&&!gun)return streetTool(n,d.alt,o,r,c,t);
+      if(d.alt)return rewardWeapon(d,i,gun,o,r,c,t);
       if(gun){
         const len=.37+n*.13;
         r(k,0,.062,.095,.139,.155,len);
@@ -39,12 +43,15 @@ export function buildDriver(id,alt){
   root.name=d.name;head(face,d);face.scale.set(1+(w-1)*.4,1/l**.32,1);
   sculpt(chest,(o,r,c,t)=>{
     o(k,0,.251,0,.568*w,.692,.401*w);o(a,0,.413,0,.693*w,.462,.42*w);
+    outfit(d,o,r,c,t);
     c(s,0,.609,0,.241,.236,.241);
     c(ink,0,.064,0,.602*w,.117,.445*w);r(b,0,.06,.231*w,.17,.118,.037);
     r(ink,0,.062,.255*w,.092,.056,.019);
     for(const q of [-1,1]){
-      r(k,q*.128*w,.405,.206*w,.093,.457,.061,-q*.38);
-      r(b,q*.133*w,.395,.242*w,.056,.099,.02,-q*.38);
+      if(["fin","beak","flare","toad","drill","lure"].includes(h)){
+        r(k,q*.128*w,.405,.206*w,.093,.457,.061,-q*.38);
+        r(b,q*.133*w,.395,.242*w,.056,.099,.02,-q*.38);
+      }
       for(let j=0;j<3;j++)r(b,q*.117*w,.295+j*.07,-.211*w,.176,.022,.036,q*.28);
       o(k,q*.337*w,.493,0,.249*w,.26,.345);
       if(alt)for(let j=0;j<3;j++)t(b,q*(.311+j*.047)*w,.616-j*.018,0,.072,.207,.092,-q*(.32+j*.31));
@@ -87,5 +94,13 @@ export function buildDriver(id,alt){
     });
     return {arm,hand,leg,shin,items:tools(hand,d,q<0)};
   });
-  return {root,hips,chest,face,limbs,d};
+  const flies=h==='toad'?joint(face,0,.327,0):null;
+  if(flies)sculpt(flies,(o)=>{
+    for(let i=0;i<3;i++){
+      const x=.456*Math.cos(i*2.1),z=.456*Math.sin(i*2.1);
+      o(ink,x,i*.087,z,.059,.049,.073);
+      for(const q of [-1,1])o(ivory,x+q*.031,i*.087+.022,z,.057,.026,.048,q*.61);
+    }
+  });
+  return {root,hips,chest,face,limbs,d,flies};
 }
