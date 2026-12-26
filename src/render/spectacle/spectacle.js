@@ -9,12 +9,14 @@ import * as greasetrap from './greasetrap.js';
 import * as guttermaw from './guttermaw.js';
 import * as pallbearer from './pallbearer.js';
 import * as sawtooth from './sawtooth.js';
+import * as blacktop from './blacktop.js';
 import * as skidrift from './skidrift.js';
 import * as tombhaul from './tombhaul.js';
 import * as skyreaver from './skyreaver.js';
 
 const CASTS = [sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift,
-  skyreaver];
+  skyreaver,
+  blacktop];
 const join = (name) => Object.assign({}, ...CASTS.map((cast) => cast[name] ?? {}));
 
 const MODELS = join('MODELS');

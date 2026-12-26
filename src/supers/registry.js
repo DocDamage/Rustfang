@@ -11,6 +11,9 @@ import { startGreasefire, tickGreasefire } from './greasefire.js';
 import { startReturns, tickReturns } from './returns.js';
 import { startRipper, tickRipper } from './ripper.js';
 import { startVortex, tickVortex } from './vortex.js';
+import { boulevard, eightcount } from './blacktop.js';
+import spitfire from '../crowd/meat/spitfire.js';
+import { lick, rearSpike } from './flyers/coupe.js';
 import { startPinwizard, tickPinwizard } from './pinwizard.js';
 import { startHighway, tickHighway } from './highway.js';
 import { startSixFeet, tickSixFeet } from './sixfeet.js';
@@ -51,6 +54,8 @@ export const SUPER_MOVES = {
   vortex: { form: BOT, start: startVortex, tick: tickVortex },
   cooker: { form: CAR, start: startCooker, tick: tickCooker },
   greasefire: { form: BOT, start: startGreasefire, tick: tickGreasefire },
+  boulevard: { form: CAR, ...boulevard },
+  eightcount: { form: BOT, ...eightcount },
   highway: { form: CAR, start: startHighway, tick: tickHighway },
   sixfeet: { form: BOT, start: startSixFeet, tick: tickSixFeet },
   pinwizard: { form: CAR, start: startPinwizard, tick: tickPinwizard },
@@ -60,4 +65,5 @@ export const SUPER_MOVES = {
 };
 
 export const FLYERS = { saw, casket, ghost, cortege, trash, trashBall, cooker, dish, body, sling, snack, tomb, skull,
-  tyre, roundtrip, skyBolt, skyMark, skyMicro, skydiver };
+  tyre, roundtrip, skyBolt, skyMark, skyMicro, skydiver,
+  spitfire, lick, rearSpike };

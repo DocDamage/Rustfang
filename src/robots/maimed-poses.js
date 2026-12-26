@@ -14,6 +14,7 @@ const MANNERS = {
   tombhaul: { bow: 0.85, twist: 1.25, high: 0.7, belly: 0, spin: 0 }, // shoulders first
   skidrift: { bow: 1.05, twist: 1.3, high: 1.35, belly: 0, spin: 1 }, // heels first, and once round for the look of it
   skyreaver: { bow: 1.1, twist: 0.9, high: 1.45, belly: 0, spin: 1 }, // long legs, and would rather not touch anybody
+  blacktop: { bow: 0.8, twist: 0.9, high: 1.1, belly: 0, spin: 1 }, // economical, even now
 };
 
 // What the body does. Hands stay where the fighter's own guard has them, except for `swing`, which moves both back.

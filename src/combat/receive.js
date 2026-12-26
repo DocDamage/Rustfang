@@ -4,6 +4,7 @@ import { TURBO } from '../config/turbo.js';
 import { CAR } from '../core/fighter.js';
 import { yawOf } from '../core/maths.js';
 import { slowTo } from '../core/slow.js';
+import { stringAfterGuard } from './combo-book.js';
 
 function slip(f, world) {
   if (world.time - f.evade.slipAt < 0.4) return;
@@ -25,6 +26,7 @@ function turnAside(f, from, world) {
   f.hitstop = PARRY.freeze;
   if (f === world.hero) slowTo(world, PARRY.slowPace, PARRY.slow);
   if (from) {
+    stringAfterGuard(f, world.time);
     const dx = from.body.x - f.body.x;
     const dz = from.body.z - f.body.z;
     const gap = Math.hypot(dx, dz) || 1;
@@ -40,6 +42,7 @@ function block(f, hit, world) {
   const force = Math.hypot(hit.vx, hit.vz) || 1;
   b.vx += (hit.vx / force) * SHIELD.push;
   b.vz += (hit.vz / force) * SHIELD.push;
+  if (hit.from && !hit.shot) stringAfterGuard(f, world.time);
   world.events.emit('blocked', { by: f, from: hit.from });
 }
 
@@ -54,6 +57,14 @@ export function receive(f, hit, world) {
     return 'dodged';
   }
   if (!hit.pierce) {
+    const s = f.super;
+    const waits = s.on === 'eightcount' && s.step === 0 || s.on === 'lastcount' && s.wind <= 0 && !s.stuck;
+    if (waits && !hit.shot && hit.from?.reel && !s.answer && s.time > 0) {
+      s.answer = hit.from;
+      hit.from.reel(0.3);
+      world.events.emit('parry', { by: f, perfect: false, from: hit.from });
+      return 'parried';
+    }
     const parries = hit.shot ? now - f.evade.parryAt <= SHIELD.reflect : true;
     if (now < f.evade.parryUntil && parries) {
       turnAside(f, hit.shot ? null : hit.from, world);

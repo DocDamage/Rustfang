@@ -11,6 +11,7 @@ const LOADERS = {
   tombhaul: () => Promise.all([import('./tombhaul/model.js'), import('../robots/styles/tombhaul.js')]),
   skidrift: () => Promise.all([import('./skidrift/model.js'), import('../robots/styles/skidrift.js')]),
   skyreaver: () => Promise.all([import('./skyreaver/model.js'), import('../robots/styles/skyreaver.js')]),
+  blacktop: () => Promise.all([import('./blacktop/model.js'), import('../robots/styles/blacktop.js')]),
 };
 
 const ready = new Map([['hellblock', { model: MODEL, style: STYLE }]]);

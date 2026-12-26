@@ -68,6 +68,16 @@ export function shoot(brain, world) {
   const gap = Math.hypot(dx, dz);
   const facing = f.form === CAR ? f.yaw : hands.cmd.aimYaw;
   const off = Math.abs(wrapAngle(yawOf(dx, dz) - facing));
+  if (f.def.id === 'blacktop' && gap < 10) {
+    if (f.tactic.on === 'dead_stop' && f.tactic.phase === 'go' && f.tactic.time < 0.5) {
+      tap(hands, 'light');
+      return;
+    }
+    if (f.form !== CAR && f.attack.string === 'G' && f.attack.stringUntil > world.time) {
+      tap(hands, 'heavy');
+      return;
+    }
+  }
   if (useMine(brain, world)) {
     tap(hands, 'fire');
     return;

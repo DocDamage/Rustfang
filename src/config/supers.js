@@ -1,6 +1,7 @@
 // Supers: one for each form, sharing a single timer (`recharge` in fighters.js). They ignore the limit on combo
 // damage.
 // Hellblock's are here; everybody else's are in the kits folder.
+import { COUPE_SUPERS } from './kits/blacktop.js';
 import { TOW_SUPERS } from './kits/gallows.js';
 import { TRUCK_SUPERS } from './kits/greasetrap.js';
 import { SWEEPER_SUPERS } from './kits/guttermaw.js';
@@ -19,6 +20,7 @@ export const SUPERS = {
   ...HAULER_SUPERS,
   ...DRIFT_SUPERS,
   ...SKY_SUPERS,
+  ...COUPE_SUPERS,
   nitro: {
     name: 'Hellfire Nitro', damage: 40, time: 1.15, speed: 74, turn: 1.7, seek: 55, reach: 1.2, radius: 3.1,
     knock: [58, 19], stop: 0.18, wall: 45, blast: 7,

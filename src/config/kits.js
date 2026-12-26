@@ -9,6 +9,7 @@ export const KITS = {
   tombhaul: { car: 'highway', robot: 'sixfeet', carUlt: 'crusher', robotUlt: 'crawl' },
   skidrift: { car: 'pinwizard', robot: 'thousandone', carUlt: 'skidlanes', robotUlt: 'skidchain' },
   skyreaver: { car: 'funeral', robot: 'fallingstar', carUlt: 'protocol', robotUlt: 'judgement' },
+  blacktop: { car: 'boulevard', robot: 'eightcount', carUlt: 'lastlap', robotUlt: 'lastcount' },
 };
 
 const ULTS = new Set(Object.values(KITS).flatMap((kit) => [kit.carUlt, kit.robotUlt]));

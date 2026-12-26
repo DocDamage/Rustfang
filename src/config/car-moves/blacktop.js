@@ -1,0 +1,21 @@
+// Blacktop on wheels: he stops better than most people drive. Same fields as Tombhaul's.
+export const COUPE_CAR = {
+  neutral: { id: 'apex_break', name: 'Apex Break', note: 'Brakes, pivots, hits back. Twice as hard if they were coming',
+    wind: 0.14, time: 0.3, rest: 0.2, miss: 0.5, wait: 3, bot: [2, 12],
+    pivot: 20, turn: 6, speed: 34, seek: 15, damage: 11, against: 22, reach: 1.7, radius: 2.5, knock: [24, 11],
+    hard: [40, 15], stop: 0.12 },
+  ahead: { id: 'full_throttle', name: 'Full Throttle', note: 'A straight line. Everything beside it is his weak spot',
+    wind: 0.32, time: 0.85, rest: 0.24, miss: 0.75, wait: 4.5, bot: [9, 26],
+    pace: 1.75, turn: 0.16, reach: 2, radius: 2.4, braces: 0.7, damage: 23, knock: [46, 13], stop: 0.15, wall: 40 },
+  back: { id: 'dead_stop', name: 'Dead Stop', note: 'Stops dead and waits. Press again to answer whoever fell for it',
+    wind: 0.1, time: 0.7, rest: 0.18, miss: 0.42, wait: 3, bot: [3, 10],
+    spike: { speed: 51, damage: 9, life: 0.8, radius: 1.35, knock: [12, 7], stop: 0.07 },
+    near: 11, answer: 0.26, turn: 24, speed: 42, damage: 13, against: 21, reach: 1.7, radius: 2.7, knock: [30, 14],
+    stop: 0.14 },
+  side: { id: 'blackout', name: 'Blackout', note: 'A lane over, behind his own smoke. It hides him; it does not help',
+    wind: 0.07, time: 0.32, rest: 0.1, miss: 0.1, wait: 3.5, bot: [4, 14],
+    speed: 27, puffs: 0.075, life: 2.2, radius: 3.4 },
+  air: { id: 'street_sweep', name: 'Street Sweep', note: 'Comes down broadside, guns first, and rakes the road',
+    wind: 0.1, time: 1.5, rest: 0.24, miss: 0.5, wait: 4.5, bot: [4, 16],
+    drop: 34, slide: 20, rake: 0.42, arc: 1.15, range: 17, high: 2.4, damage: 15, knock: [16, 9], stop: 0.06 },
+};

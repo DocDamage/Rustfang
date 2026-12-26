@@ -2,6 +2,7 @@
 // `share` of its full armor if that is less. Everything below is a share of that limit. `warn` says what is shouted at
 // whoever it is about to hit, and what kind of danger it is (see ai/dread.js).
 // Hellblock's two are here; everybody else's are in the kits folder.
+import { COUPE_ULTS } from './kits/blacktop.js';
 import { TOW_ULTS } from './kits/gallows.js';
 import { TRUCK_ULTS } from './kits/greasetrap.js';
 import { SWEEPER_ULTS } from './kits/guttermaw.js';
@@ -33,6 +34,7 @@ export const ULTIMATES = {
   ...HAULER_ULTS,
   ...DRIFT_ULTS,
   ...SKY_ULTS,
+  ...COUPE_ULTS,
   wheels: {
     name: 'Hell on Wheels', warn: { text: 'COMET! MOVE!', lane: 60 },
     seek: 70, time: 2.6, pace: 2, // times top speed

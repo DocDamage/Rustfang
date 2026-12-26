@@ -101,4 +101,17 @@ export const SIGNATURES = {
       protocol: 'Marks the road six times. Stand between the marks', judgement: 'One beam. Get behind him',
       finisher: 'Takes them up in his wings, and does not bring them back' },
   },
+  blacktop: {
+    combos: [
+      { name: 'Counterpunch', steps: ['shield', 'heavy'], note: 'Catch a blow before answering' },
+      { name: 'Low Blow', steps: ['dash', 'light'], note: 'Knock them out of a wind-up' },
+      { name: 'Engine Block', steps: ['heavy', 'heavy'], note: 'Leaves them seeing stars' },
+      { name: 'Double Barrel', steps: ['heavy', 'heavy', 'heavy'], note: 'A shotgun in each hand' },
+      { name: 'Hot Exhaust', steps: ['lightHeld'], note: 'Force them back unless they block' },
+    ],
+    notes: { meat: 'Hot Seat. The passenger trails burning fuel',
+      boulevard: 'Burn rubber, sweep the street, leave it burning', eightcount: 'Catch a punch and repay it eightfold',
+      lastlap: 'Four runs through the marked crossing', lastcount: 'Three chances to turn an attack against them',
+      finisher: 'No Contest. A feint, a trip, both barrels' },
+  },
 };

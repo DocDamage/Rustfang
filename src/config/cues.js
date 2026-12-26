@@ -31,6 +31,7 @@ export const CUE_LIST = {
   hornPallbearer: [['ship_horn'], 0.6, { near: 20, vary: 0.01 }],
   hornGallows: [['truck_air_horn_01'], 0.7, { near: 20, vary: 0.01 }],
   hornGuttermaw: [['bus_horn'], 0.75, { near: 20, vary: 0.01 }],
+  hornBlacktop: [['car_horn_angry'], 0.65, { near: 18, vary: 0.05 }],
   hornTombhaul: [['ship_horn'], 0.7, { near: 22, vary: 0.01 }],
   hornSkidrift: [['hornSkidrift'], 0.65, { near: 20, vary: 0.01 }],
   hornSkyreaver: [['skyHorn'], 0.7, { near: 24, vary: 0.01 }],

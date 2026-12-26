@@ -1,7 +1,7 @@
-// Finds the move that follows a string of presses. L light, H heavy, D dash, J jump, a in the air, w on a wall, F
-// after
-// a flip, C held down first, and a dot for a pause.
+// Finds the move that follows a string of presses. L light, H heavy, D dash, J jump, a in the air, w on a wall, F after
+// a flip, G after turning a blow aside, C held down first, and a dot for a pause.
 import { COMBAT } from '../config/combat.js';
+import blacktop from './books/blacktop.js';
 import gallows from './books/gallows.js';
 import greasetrap from './books/greasetrap.js';
 import guttermaw from './books/guttermaw.js';
@@ -12,7 +12,8 @@ import skyreaver from './books/skyreaver.js';
 import skidrift from './books/skidrift.js';
 import tombhaul from './books/tombhaul.js';
 
-const BOOKS = { hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift, skyreaver };
+const BOOKS = { hellblock, sawtooth, pallbearer, gallows, guttermaw, greasetrap, tombhaul, skidrift, skyreaver,
+  blacktop };
 const STARTS = { ground: '', air: 'a', wall: 'w' };
 
 export const bookOf = (f) => BOOKS[f.def.id];
@@ -42,3 +43,9 @@ export const stringAfterDash = (f, string) => (string && leadsOn(f, `${string}D`
 
 /** What is left of it after a jump: usually nothing. */
 export const stringAfterJump = (f, string) => (string && leadsOn(f, `${string}J`) ? `${string}J` : '');
+
+/** Somebody's blow has just come to nothing on this guard. For whoever has an answer to that, a string begins. */
+export function stringAfterGuard(f, now) {
+  if (f.attack.move || !leadsOn(f, 'G')) return;
+  Object.assign(f.attack, { string: 'G', stringUntil: now + COMBAT.answer });
+}

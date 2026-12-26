@@ -34,6 +34,7 @@ export const TRAVERSAL = {
   tombhaul: { gear: 'meatball', dash: 'slam', climb: 0.92, tears: true, flips: 1, label: 'Loose Wheel' },
   skidrift: { gear: 'skates', dash: 'slash', climb: 1.42, flips: 2, label: 'Heelies' },
   skyreaver: { gear: 'vtol', dash: 'gust', climb: 0.75, flips: 2, label: 'Holding Pattern' },
+  blacktop: { gear: 'skates', dash: 'rocket', climb: 1.15, flips: 1, label: 'Rolling Stop' },
 };
 
 // speed in m/s, time in seconds, lift is upward speed at the start, float keeps it level.

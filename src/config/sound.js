@@ -36,6 +36,7 @@ export const VOICES = {
   gallows: { engine: 'truck', pitch: 1, weight: 0.88, horn: 'hornGallows', gear: '' },
   guttermaw: { engine: 'truck', pitch: 1.18, weight: 0.84, horn: 'hornGuttermaw', gear: 'hoverLoop' },
   greasetrap: { engine: 'van', pitch: 0.84, weight: 0.78, horn: 'hornGreasetrap', gear: 'rollLoop' },
+  blacktop: { engine: 'muscle_car', pitch: 1.15, weight: 0.67, horn: 'hornBlacktop', gear: 'rollLoop' },
   tombhaul: { engine: 'muscle_car', pitch: 0.74, weight: 0.8, horn: 'hornTombhaul', gear: 'rollLoop' },
   skidrift: { engine: 'chopper', pitch: 1.3, weight: 1.3, horn: 'hornSkidrift', gear: 'grindLoop' },
   skyreaver: { engine: 'chopper', pitch: 1.5, weight: 1.12, horn: 'hornSkyreaver', gear: 'jetLoop' },

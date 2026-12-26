@@ -1,5 +1,6 @@
 // Sounds only one fighter makes: saws, ghosts, chains, a stomach and a kitchen.
 import { crackle, drive, dull, finish, hiss, ring, sheet, street, tone } from '../synth/kit.js';
+import { BLACKTOP } from './blacktop.js';
 import { SKYREAVER } from './skyreaver.js';
 import { DRIFTER } from './skidrift.js';
 import { HAULER } from './tombhaul.js';
@@ -156,6 +157,7 @@ export const ROSTER = {
     ring(out, { at: 0.16, modes: [[2093, 0.8, 1], [4190, 0.4, 0.5]] });
     return finish(out, 0.7);
   },
+  ...BLACKTOP,
   ...HAULER,
   ...DRIFTER,
   ...SKYREAVER,

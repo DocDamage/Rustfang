@@ -2,7 +2,8 @@
 
 /** The color everybody is known by. */
 export const HUES = { hellblock: 'flame', sawtooth: 'yellow', pallbearer: 'bone', gallows: 'blue', guttermaw: 'lime',
-  greasetrap: 'pink', tombhaul: 'violet', skidrift: 'scarlet', skyreaver: 'skyreaver' };
+  greasetrap: 'pink', tombhaul: 'violet', skidrift: 'scarlet', skyreaver: 'skyreaver',
+  blacktop: 'brass' };
 
 export const SPECTACLE_COLORS = {
   skyreaver: { hex: 0x5cc8ff, shine: 0.5, wear: 0.2 },

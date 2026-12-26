@@ -30,6 +30,8 @@ export const SEATS = {
   // Along the wings, flat, holding on to the front edge. There is no smoking.
   skyreaver: [seat(1.0, 1.35, -0.3, DOWN, 0.1), seat(-1.0, 1.35, -0.3, DOWN, -0.1), seat(1.6, 1.35, -0.5, DOWN, 0.2),
     seat(-1.6, 1.35, -0.5, DOWN, -0.2)],
+  blacktop: [seat(0.45, 1.27, -1.3, DOWN, 2.9), seat(-0.45, 1.27, -1.3, DOWN, -2.9),
+    seat(0.3, 1.71, -0.45, DOWN), seat(-0.3, 1.71, -0.45, DOWN)],
 };
 
 export const BATTER = 0xe0a048;

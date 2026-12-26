@@ -1,5 +1,6 @@
 // Every ultimate: its form, how it starts, what it does during the warning, and what it does after.
 import { BOT, CAR } from '../core/fighter.js';
+import { lastlap, lastcount } from './blacktop.js';
 import { runBuzzsaw, startBuzzsaw, windBuzzsaw } from './buzzsaw.js';
 import { runDinner, startDinner, windDinner } from './dinner.js';
 import { runSpecial, startSpecial, windSpecial } from './special.js';
@@ -38,4 +39,6 @@ export const ULTIMATE_MOVES = {
   skidchain: { form: BOT, start: startSkidchain, wind: windSkidchain, run: runSkidchain },
   protocol: { form: CAR, start: startProtocol, wind: windProtocol, run: runProtocol },
   judgement: { form: BOT, start: startJudgement, wind: windJudgement, run: runJudgement },
+  lastlap: { form: CAR, ...lastlap },
+  lastcount: { form: BOT, ...lastcount },
 };

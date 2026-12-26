@@ -42,6 +42,7 @@ export const KEEPS = {
     'chainBack', 'chainGang'],
   guttermaw: ['cross', 'airCross', 'wallJab', 'grind', 'garbageDisposal', 'bulkPickup'],
   greasetrap: ['cross', 'straight', 'haymaker', 'airCross', 'wallJab'],
+  blacktop: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'counterpunch', 'engine_block'],
   tombhaul: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'wallJab', 'earthquake_stomp', 'big_finish'],
   skidrift: ['cross', 'straight', 'haymaker', 'uppercut', 'airCross', 'spinKick', 'wallJab', 'skidrift_kick',
     'afterimage'],
