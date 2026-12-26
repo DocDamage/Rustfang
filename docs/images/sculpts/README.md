@@ -1,5 +1,10 @@
 # Street Free Roam • Driver gallery
 
+[Watch the skeletal animation and facial expressions in Street Free Roam](skidrift-motion.mp4).
+
+![Nell Switch in mid-leap](skidrift-leap.jpg)
+
+The stills below show the appearance reference captured before the skeletal update.
 These frames come from the running game in Empty Yard. A close camera shows each face and outfit.
 The second angle shows the armed idle stance. Select a name to open its editable Blender scene.
 

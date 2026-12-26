@@ -1,4 +1,4 @@
-// Indexed Blender parts use the same local pivots as the authored motion tracks.
+import {readBones,readWeights} from './skin.js';
 import {BufferGeometry,BufferAttribute,Mesh,MeshLambertMaterial,Color} from 'three';
 import {inked} from '../render/ink/shared.js';
 const material=inked(new MeshLambertMaterial({vertexColors:true}),{lift:.62,line:.81});
@@ -6,8 +6,8 @@ const models=new Map(),pending=new Map();
 const key=(id,alt)=>id+(alt?'-alt':'');
 export function decodeSculpt(buffer){
   const data=new DataView(buffer);
-  if(data.getUint32(0)!==0x52463233)throw Error('Invalid RF23 header');
-  let cursor=4;
+  if(data.getUint32(0)!==0x52463234)throw Error('Invalid RF24 header');
+  let [bones,cursor]=readBones(data);
   const parts={};
   const names=['hips','chest','face','arm0','hand0','leg0','shin0','arm1','hand1','leg1','shin1'];
   for(const name of names){
@@ -29,15 +29,17 @@ export function decodeSculpt(buffer){
     geo.setAttribute('position',new BufferAttribute(pos,3));
     geo.setAttribute('color',new BufferAttribute(colors,3));
     geo.setIndex(new BufferAttribute(index,1));
+    cursor=readWeights(geo,data,cursor,bones);
     geo.computeVertexNormals();
   }
   if(cursor!==data.byteLength)throw Error('Unexpected sculpt bytes');
+  Object.defineProperty(parts,'bones',{value:bones});
   return parts;
 }
 async function load(name){
   const embedded=globalThis.RUSTFANG_SCULPTS?.[name];
   const response=embedded?new Response(Uint8Array.from(atob(embedded),c=>c.charCodeAt(0))):
-    await fetch(new URL('assets/drivers/'+name+'.rfm',document.baseURI));
+    await fetch(new URL('assets/drivers/'+name+'.rfm?v=24',document.baseURI));
   if(!response.ok)throw Error(name+' '+response.status);
   const body=response.body.pipeThrough(new DecompressionStream('gzip'));
   models.set(name,decodeSculpt(await new Response(body).arrayBuffer()));
@@ -51,6 +53,10 @@ export function prepareSculpt(id,alt=false){
     pending.delete(name);
   }));
   return pending.get(name);
+}
+export function releaseSculpt(d){
+  const name=key(d.id,d.alt);
+  if(models.delete(name))pending.delete(name);
 }
 export function sculptOf(d){return models.get(key(d.id,d.alt));}
 export function mount(parent,geo){

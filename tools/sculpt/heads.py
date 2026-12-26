@@ -22,6 +22,7 @@ def bell(x,y,rx,ry):
 
 def sculpt(d,size):
     a=Brush((size*d['aspect'],size,size))
+    a.regions={}
     t=d['hat']
     w,smile,bridge,angle,flesh=expressions[t]
     female=t in ('tails','truss','helmet','curls','moth','rescue','lure','fin','prism','drill','rail')
@@ -89,6 +90,19 @@ def sculpt(d,size):
                 a.stroke(shadow,[(q*x,y,z(x,y)+.003,r) for x,y,r in [(.252,.393-j*.019,.001),
                     (.306,.39-j*.024,.004),(.337,.37-j*.022,.001)]])
     if t not in ('fin','drill','toad','beak','lure','top'):
+        # A strip behind the lip ink opens with the lower lip.
+        start=len(a.points)
+        rows=[]
+        for j in range(4):
+            row=[]
+            for i in range(-16,17):
+                u=i/16
+                x=w*u
+                y=.17+smile*u*u+.009*u+(-.012+.004*j)*(1-u*u)
+                row.append(a.add((x,y,z(x,y)+.006),0x551627 if j==0 else INK))
+            rows.append(row)
+        a.surface(rows)
+        a.regions['mouth']=(start,len(a.points))
         lips=0x91243c if female else shadow
         for k in range(2):
             path=[]
@@ -97,7 +111,9 @@ def sculpt(d,size):
                 x=u*w
                 y=.17+smile*u*u+.009*u+(.004 if k else -.02)*(1-u*u)
                 path.append((x,y,z(x,y)+.007,(.009 if k else .014)*(1-abs(u)**3)))
+            first=len(a.points)
             a.stroke(INK if k else lips,path,steps=1)
+            if k==0:a.regions['lip']=(first,len(a.points))
         if smile>.025:
             a.stroke(IVORY,[(x,y-.007,z(x,y)+.015,r*.86) for x,y,_,r in path],steps=1)
     if d['alt'] or t in ('pomp','helmet'):
@@ -112,6 +128,7 @@ def sculpt(d,size):
     return a
 
 def eye(a,d,q,z,angle,female,mature,shadow):
+    start=len(a.points)
     h=d['eye']*.94+.009
     t=d['hat']
     def bounds(u):
@@ -130,6 +147,7 @@ def eye(a,d,q,z,angle,female,mature,shadow):
             row.append(a.add(point(u,lo+(hi-lo)*j/8),blend(IVORY,0x8b637f,max(0,(j-5)*.19))))
         rows.append(row)
     a.surface(rows,reverse=q<0)
+    pupil=len(a.points)
     iris=d['iris']
     radius=min(.067,h*.72)
     for r,color,pad in [(1.04,INK,.004),(.88,iris,.008),(.52,INK,.013)]:
@@ -152,6 +170,7 @@ def eye(a,d,q,z,angle,female,mature,shadow):
         a.dot(iris,*point(u,.439-h*(.53+.04*cos(j)),.016),.0035,n=5)
     a.dot(0xffffff,*point(.474-q*.083,.445+h*.241,.019),.014,.014,.006)
     a.dot(IVORY,*point(.474+q*.08,.44-h*.32,.018),.005)
+    lashes=len(a.points)
     top=[]
     under=[]
     for i in range(21):
@@ -166,6 +185,7 @@ def eye(a,d,q,z,angle,female,mature,shadow):
         for i in range(3):
             x,y,v,_=top[16+i]
             a.stroke(INK,[(x,y,v,.008),(x+q*.037,y+.033+i*.007,v-.019,.001)])
+    brow_start=len(a.points)
     brow=[]
     for i in range(11):
         u=i/10
@@ -173,5 +193,6 @@ def eye(a,d,q,z,angle,female,mature,shadow):
         y=.53+h*.386+angle*(u-.24)+.027*sin(pi*u)
         brow.append((q*x,y,z(x,y)+.011,(.016 if female else .028)*sin((.16+u*.84)*pi)**.53))
     a.stroke(d['hair'] if mature and t!='helmet' else INK,brow)
+    a.regions[q]=(start,pupil,lashes,brow_start,len(a.points))
     if mature:
         a.stroke(shadow,[(q*x,y,z(x,y)+.004,r) for x,y,r in [(.101,.38,.001),(.198,.351,.005),(.251,.369,.001)]])

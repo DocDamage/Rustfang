@@ -1,3 +1,4 @@
+import {bindDriver} from './skin.js';
 import {sculptOf,mount} from './sculpts.js';
 import {design} from "./atelier/cast.js";
 import {driverBody} from "./atelier/body.js";
@@ -50,7 +51,10 @@ export function buildDriver(id,alt){
     mount(face,model.face);
   }else head(face,d);
   const human=design(d);
-  if(human)return driverBody({root,hips,chest,face,d},human,joint,tools,model);
+  if(human){
+    const rig=driverBody({root,hips,chest,face,d},human,joint,tools,model);
+    return model?bindDriver(rig,model.bones):rig;
+  }
   face.scale.set(1+(w-1)*.4,1/l**.32,1);
   sculpt(chest,(o,r,c,t)=>{
     o(k,0,.251,0,.568*w,.692,.401*w);o(a,0,.413,0,.693*w,.462,.42*w);

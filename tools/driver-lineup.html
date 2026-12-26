@@ -15,9 +15,9 @@ span{color:#ff9e4e}
 </script>
 <header></header><canvas></canvas><main></main>
 <script type="module">
-import {prepareSculpt} from './src/drivers/sculpts.js';
+import {prepareSculpt,mount,sculptOf} from './src/drivers/sculpts.js';
 import {humans} from './src/drivers/atelier/cast.js';
-import { OrthographicCamera,Color,Box3,Vector3 } from 'three';
+import { OrthographicCamera,Color,Box3,Vector3,Group } from 'three';
 import { createStage } from './src/render/stage.js';
 import { buildDriver } from './src/drivers/rig.js';
 import { poseDriver } from './src/drivers/motion.js';
@@ -54,7 +54,7 @@ ids.forEach((id,i)=>{
       stage.scene.add(g);
     }
   }else if(q.has('close')){
-    const g=rig.face;
+    const g=new Group();mount(g,sculptOf(rig.d).face);
     stage.scene.add(g);g.position.set(0,0,0);g.rotation.set(.09,i%2?.35:-.35,-.08);
     const box=new Box3().setFromObject(g),size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
     const zoom=2.43/Math.max(size.x,size.y);

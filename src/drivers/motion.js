@@ -1,4 +1,5 @@
-import {prepareSculpt,sculptOf} from './sculpts.js';
+import {perform} from './performance.js';
+import {prepareSculpt,sculptOf,releaseSculpt} from './sculpts.js';
 import {sample} from './choreography.js';
 import {buildDriver} from './rig.js';
 const smooth=(a,b,k)=>a+(b-a)*k;
@@ -43,20 +44,37 @@ export function poseDriver(rig,f,m,now,dt){
       if(item.visible)blend(item,i?1.18-pose.impact*1.2:-(lift+elbow)*.88,0,0,k);
     });
   }
+  if(rig.bones)perform(rig,pose,now,dt,hurt,down,run,special);
 }
 export function driverLayer(scene){
   const cache=new Map();
+  function retire(key,r){
+    cache.delete(key);
+    if(!r)return;
+    scene.remove(r.root);
+    r.root.traverse(o=>o.geometry?.dispose());
+    r.skeleton?.dispose();
+    if(r.root.userData.sculpt)releaseSculpt(r.d);
+  }
+  let frame=0;
   return {
-    clear(){for(const r of cache.values())if(r)r.root.visible=false;},
+    clear(fighters=[]){
+      // Keep the last match's active cast and a couple of fast switches. Never discard
+      // a model that was visible in the preceding render or is about to enter play.
+      for(const [key,r] of cache){
+        const unused=cache.size>8&&(!r||r.lastFrame<frame-1);
+        if(unused&&!fighters.some(f=>f.driver&&f.def.id+(f.variant?"-alt":"")===key))retire(key,r);
+        else if(r)r.root.visible=false;
+      }
+      frame++;
+    },
     draw(view,now,dt){
       const f=view.fighter;if(!f.driver)return;
       const key=f.def.id+(f.variant?'-alt':'');
       // Reinforcements can enter after match loading. Swap in the bake on the next frame.
       const old=cache.get(key);
       if(old&&!old.root.userData.sculpt&&sculptOf(old.d)){
-        scene.remove(old.root);
-        old.root.traverse(o=>o.geometry?.dispose());
-        cache.delete(key);
+        retire(key,old);
       }
       if(!cache.has(key)){
         prepareSculpt(f.def.id,!!f.variant);
@@ -65,6 +83,7 @@ export function driverLayer(scene){
         }catch(error){console.error('Driver unavailable, using original fighter',key,error);cache.set(key,null);}
       }
       const rig=cache.get(key);if(!rig)return;
+      rig.lastFrame=frame;
       rig.root.visible=view.group.visible;view.group.visible=false;
       poseDriver(rig,f,view.motion,now,dt);
     },

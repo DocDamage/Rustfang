@@ -25,7 +25,7 @@ const { outputFiles } = buildSync({
 const html = readFileSync(join(root, 'showroom.html'), 'utf8')
   .replace(/  <script type="importmap">[\s\S]*?<\/script>\s*/, '')
   .replace(/  <a id="back".*<\/a>\s*/, '')
-  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=16"');
+  .replace('type="module" src="src/showroom/main.js"', 'src="showroom.js?v=17"');
 mkdirSync(join(out, 'assets/covers'), { recursive: true });
 for (const file of ['fang.svg', 'LICENSE', 'styles/base.css', 'styles/showroom.css']) {
   cpSync(join(root, file), join(out, file));

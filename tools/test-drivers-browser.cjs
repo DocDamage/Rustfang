@@ -7,6 +7,13 @@ const path=require('node:path');
  try{
   const page=await browser.newPage({viewport:{width:process.env.SHOWROOM?960:640,height:process.env.SHOWROOM?600:360}});
   if(process.env.SCULPT_PHOTOS)await page.setViewportSize({width:768,height:768});
+  if(process.env.CLIP_ID){
+    await page.setViewportSize({width:448,height:448});
+    await page.exposeFunction('saveMotionFrame',(n,data)=>{
+      const filename=process.env.CLIP_ID+'-frame'+String(n).padStart(3,'0')+'.jpg';
+      require('node:fs').writeFileSync(path.join(process.env.CAPTURE,filename),Buffer.from(data,'base64'));
+    });
+  }
   page.setDefaultTimeout(180000);
   const errors=[];
   page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
@@ -59,6 +66,7 @@ const path=require('node:path');
    const ids=await page.evaluate(async()=>(await import('/src/config/fighters.js')).ALL_IDS);
    assert.equal(ids.length,23);
    for(const id of ids)for(const alt of [false,true]){
+    if(process.env.CLIP_ID&&process.env.CLIP_ID!==id+(alt?'-alt':''))continue;
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(id))continue;
     const state=await page.evaluate(async({id,alt})=>{
      const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');
@@ -68,7 +76,7 @@ const path=require('node:path');
      // Grant this session's test fighter the reward without writing to the save.
      m.wear(id,{badges:{...m.player.badges,altOwned:true}},alt);
      await m.fight(place,1,0,null,'hybrid',rulesFor('foot-roam'));g.play();
-     for(let i=0;i<90;i++)m.tick();
+     for(let i=0;i<210;i++)m.tick();
      for(let j=0;j<12;j++)m.draw(1,.065,.065,false);
      g.stage.page.samples=0;g.stage.draw();
      const gl=g.stage.renderer.getContext();gl.finish();
@@ -77,6 +85,17 @@ const path=require('node:path');
      return [w.hero.def.id,!!w.hero.variant,!!w.hero.driver,!m.view.group.visible,!!model,!gl.isContextLost()];
     },{id,alt});
     console.log('Game',id,alt,state);
+    if(process.env.MOTION_MATRIX){
+     const label=id+(alt?'-alt':'');
+     const clip=label===process.env.CLIP_ID;
+     const record=clip||!!process.env.RECORD_IDS?.split(',').includes(label);
+     const frames=await page.evaluate(require('./sculpt/exercise.cjs'),{id,alt,record,clip});
+     for(const [name,data] of Object.entries(frames)){
+      const file=path.join(process.env.CAPTURE,label+'-'+name+'.jpg');
+      require('node:fs').writeFileSync(file,Buffer.from(data,'base64'));
+     }
+     console.log('PASS skinned motion',label);
+    }
     if(process.env.SCULPT_PHOTOS){
      const label=id+(alt?'-alt':'');
      for(const close of [true,false]){

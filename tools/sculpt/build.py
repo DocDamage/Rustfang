@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from math import sin,cos,exp
 sys.path.insert(0,str(Path(__file__).parent))
-import heads, tailoring
+import heads, tailoring, bind, performance
 from brush import Brush,blend,INK
 src,out,*names=sys.argv[sys.argv.index('--')+1:]
 out=Path(out)
@@ -39,7 +39,16 @@ def make(name,a,parent,sub=False):
         mod.levels=mod.render_levels=1
     return obj
 
+def header():
+    import json
+    bones=bpy.data.objects['Driver'].data.bones
+    desc=[(b.name,b.parent.name if b.parent else None,[b.head_local.x,b.head_local.z,-b.head_local.y]) for b in bones]
+    info=json.dumps(desc,separators=(',',':')).encode()
+    return b'RF24'+struct.pack('<I',len(info))+info
+
 def export(objects):
+    skin=bytearray()
+    order=list(bpy.data.objects['Driver'].data.bones.keys())
     positions=[]
     faces=[]
     paint=[]
@@ -49,6 +58,7 @@ def export(objects):
         obj=original.evaluated_get(graph)
         mesh=obj.data
         mesh.calc_loop_triangles()
+        skin.extend(bind.pack_skin(mesh,original,order))
         n=len(mesh.vertices)
         p=np.empty(n*3,'f')
         mesh.vertices.foreach_get('co',p)
@@ -64,7 +74,7 @@ def export(objects):
         count+=n
     assert 0<count<65536
     i=np.concatenate(faces).astype('<u2')
-    return struct.pack('<II',count,len(i))+np.vstack(positions).tobytes()+np.vstack(paint).tobytes()+i.tobytes()
+    return struct.pack('<II',count,len(i))+np.vstack(positions).tobytes()+np.vstack(paint).tobytes()+i.tobytes()+skin+performance.stream(objects,graph)
 
 def bake(data):
     global mat
@@ -82,10 +92,12 @@ def bake(data):
     d=data['d']
     src=data['parts']
     joints={}
-    binary=b'RF23'
+    rig=bind.armature(data)
+    binary=header()
     for name,part in src.items():
         node=bpy.data.objects.new(name,None)
-        node.empty_display_size=.035
+        node.empty_display_size=.012
+        node.hide_select=True
         bpy.context.collection.objects.link(node)
         node.parent=joints.get({'chest':'hips','face':'chest','arm':'chest','hand':'arm'+name[-1],
             'leg':'hips','shin':'leg'+name[-1]}.get(name.rstrip('01')))
@@ -98,13 +110,19 @@ def bake(data):
             a.add(p,c)
         a.faces=part['triangles']
         objects=[make(name+' foundation',a,node,True)]
+        groom=0
         if name=='face':
             detail=heads.sculpt(d,data['size'])
+            groom=len(detail.points)
             tailoring.groom(detail,d)
         else:
             detail=Brush()
             tailoring.finish(name,detail,d)
+            if name=="hips":performance.sash(detail,d)
         if detail.faces:objects.append(make(name+' detail',detail,node))
+        if name=='face':performance.expressions(objects[-1],detail,d)
+        for obj in objects:bind.paint(obj,name,data,rig,groom)
+        bpy.context.view_layer.update()
         binary+=export(objects)
     label=data['file']
     packed=gzip.compress(binary,compresslevel=5,mtime=0)
@@ -128,7 +146,14 @@ def bake(data):
 
 if '--export' in names:
     label=bpy.context.scene['driver']
-    binary=b'RF23'
+    # The export rest pose must not depend on a pose or expression saved by an artist.
+    bpy.data.objects['Driver'].data.pose_position='REST'
+    for obj in bpy.data.objects:
+        if obj.type=='MESH' and obj.data.shape_keys:
+            for key in obj.data.shape_keys.key_blocks[1:]:
+                key.value=0
+    bpy.context.view_layer.update()
+    binary=header()
     for joint in 'hips chest face arm0 hand0 leg0 shin0 arm1 hand1 leg1 shin1'.split():
         objects=[o for o in bpy.data.objects[joint].children if o.type=='MESH']
         binary+=export(sorted(objects,key=lambda obj:('foundation' not in obj.name,obj.name)))

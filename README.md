@@ -18,6 +18,10 @@ Fire uses the gun. Light and heavy attacks use the melee kit.
 - **Cash Run**, **Flag Job**, **Turf War** and **Rooftop Kings** reward extraction, theft and area control.
 - **Street Free Roam** gives you room to practice traversal.
 
+[Watch Nell Switch in Street Free Roam](docs/images/sculpts/skidrift-motion.mp4).
+All 46 appearances share the same motion controls, with a weighted 32-bone rig per model.
+Watch the eyes and jaw during combat and the hair and loose fabric as the driver turns or lands.
+
 [See all 46 in-game appearances](docs/images/sculpts/README.md) or [edit the Blender models](tools/sculpt/README.md).
 Open [the branch showroom](showroom.html#sawtooth/driver) on a local server. Choose **Driver**,
 press **T** to cycle kits and use **Machine** to return to the vehicle and robot.
