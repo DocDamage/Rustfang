@@ -1,17 +1,27 @@
+import {inked} from "../ink/shared.js";
 import {Group,Mesh,MeshLambertMaterial,BoxGeometry,CylinderGeometry,OctahedronGeometry} from 'three';
-export function transitView(t){
+export function transitView(t,cityInk=false){
  const root=new Group(),pool=[],box=new BoxGeometry(),wheel=new CylinderGeometry(.47,.47,.32,10);
  const paints=new Map();
  function part(g,geo,color,x,y,z,w=1,h=1,d=1){
-  if(!paints.has(color))paints.set(color,new MeshLambertMaterial({color}));
+  if(!paints.has(color)){
+   const material=new MeshLambertMaterial({color});
+   paints.set(color,cityInk?inked(material):material);
+  }
   const o=new Mesh(geo,paints.get(color));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o;
  }
  function build(a){
-  const g=new Group(),col=a.police?0x172338:a.tanker?0xc54c27:[0xb93b37,0x5783ac,0xecd082,0x82a67e][a.road%4];
+  const g=new Group(),col=a.taxi?0xffbe00:a.police?0x172338:a.tanker?0xc54c27:[0xb93b37,0x5783ac,0xecd082,0x82a67e][a.road%4];
   const z=a.tanker?3:0;
   part(g,box,col,0,.74,0,2.34,.79,a.tanker?10:4.9);
   part(g,box,0x284353,0,1.45,z,2.08,.78,2.65);
   part(g,box,col,0,1.9,z,2.2,.16,2.8);
+  if(a.taxi){
+   part(g,box,0x232628,0,2.05,0,1.24,.16,.55);
+   part(g,box,0xfff3b1,0,2.24,0,1.12,.26,.45);
+   for(const side of [-1,1])for(let i=0;i<12;i++)
+    part(g,box,0x14161b,side*1.176,.85+i%2*.14,(i-6)*.16,.035,.14,.16);
+  }
   if(a.tanker){
    const tank=part(g,new CylinderGeometry(1.22,1.22,6.2,16),0xc6c9c8,0,2.14,-1.6);
    tank.rotation.x=Math.PI/2;
@@ -37,7 +47,7 @@ export function transitView(t){
   for(const o of pool)o.visible=false;
   for(const a of t.cars){
    if(Math.hypot(eye.x-a.x,eye.z-a.z)>350&&(!other||Math.hypot(other.x-a.x,other.z-a.z)>350))continue;
-   const key=a.road+':'+a.police+':'+a.tanker;
+   const key=a.road+':'+a.police+':'+a.tanker+':'+!!a.taxi;
    let g=pool.find(o=>!o.visible&&o.name===key);
    if(!g){g=build(a);g.name=key;pool.push(g);}
    g.visible=true;g.position.set(a.x,a.y+(a.crash?1.1:.08),a.z);

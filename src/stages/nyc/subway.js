@@ -38,8 +38,16 @@ export function subway(p){
     for(let h=1;h<path.length;h++)arc.push(arc[h-1]+Math.hypot(path[h][0]-path[h-1][0],path[h][1]-path[h-1][1]));
     if(arc.at(-1)>1)r.options.push({line,target,path,arc});
   }
+  // Only chain legs observed consecutively on the same feed trip.
+  for(const [line,seq] of routes)for(let j=2;j<seq.length;j++){
+    const [from,via,to]=seq.slice(j-2,j+1).map(([id])=>stations.get(id));
+    const leg=from.options.find(o=>o.line===line&&o.target===via);
+    const next=via.options.findIndex(o=>o.line===line&&o.target===to);
+    if(leg&&next>=0&&to!==from)leg.next??=next;
+  }
   const byEntrance=new Map();
   for(const r of stations.values()){
+    r.label=r.name;
     const key=r.x+','+r.z,shared=byEntrance.get(key);
     if(shared){shared.options.push(...r.options);r.hosts=shared.hosts;}
     else byEntrance.set(key,r);
@@ -47,7 +55,6 @@ export function subway(p){
   p.boarding=[];
   for(const r of byEntrance.values()){
     if(!r.options.length)continue;
-    r.label=r.name;
     r.hosts.push(entrance(p,r,r.name));
     p.boarding.push(r);
   }
@@ -71,8 +78,9 @@ export function selectTrip(a,cmd,dt){
 }
 export function metroText(a,r){
   if(!a)return r.label+'  •  H / D-pad ↑ to board';
-  const {line,target}=r.options[a.option];
-  return line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m');
+  const {line,target,next}=r.options[a.option];
+  const more=next===undefined?'':a.stay?'  •  H / ↑ exit next':'  •  H / ↑ stay to '+target.options[next].target.name;
+  return line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+more);
 }
 export function rideTrain(a,dt){
   a.boarding-=dt;

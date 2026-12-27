@@ -10,9 +10,15 @@ The imported inventory contains 1,083,085 closed building ways and 117,811 road 
 
 Widths use tags when present and estimates from lane count or street type otherwise. Bridge grades, suspension cables, approach heights and bore profiles are estimates. The road inventory includes a buffer around borough boundaries for crossings. Roads entering other states can end outside the city. The render and collision model cannot yet resolve every grade-separated junction or overlapping underground level. The five featured suspension bridges have tower and cable models. Other bridges generally use deck sections and piers.
 
+## Street life
+
+The OSM extract supplied 45,747 named location matches on 31,196 building records. Store signs use nearby edges. The renderer skips signs that overlap on an edge. The simulation cuts one accessible bay per suitable building after checking width, clearance, slope and the polygon boundary. The 7.6 × 7 m layouts, fixtures, awnings and entrances are generated gameplay spaces. A pin can represent an upper floor, a former tenant or a venue behind another storefront. Mapped businesses can be out of date. Other objects and terrain can still block access.
+
+35,081 bus stop, lamp and hydrant records stream and take damage locally. A fleet of up to 26 vehicles follows nearby named surface streets. The simulation checks endpoints against 18,632 mapped signals and alternates direction every 11 seconds. Vehicle counts, signal timing, taxi placement and police patrols are fictional. The static light models do not display the simulated phase. No traffic is routed through elevated decks or tunnels.
+
 ## Subway
 
-Approach a signed boarding point and press **H** or **D-pad up**. Steer left or right to select the displayed line and next stop during the four-second countdown. Accelerate to depart early. Press H again or jump before departure to cancel. A trip follows one GTFS segment and releases the vehicle near the next stop. Board again to continue. One rider uses each boarding fixture at a time.
+Approach a signed boarding point and press **H** or **D-pad up**. Steer left or right to select the displayed line and next stop during the four-second countdown. Accelerate to depart early. Press H again or jump before departure to cancel. By default a trip follows one GTFS segment and releases the vehicle near the next stop. During travel, press H or D-pad up to stay aboard for the displayed following stop, or press it again to cancel the extension. Each continuation follows consecutive stops on a feed trip. The next platform must be intact and available. Select again on each leg. One rider uses each boarding fixture at a time.
 
 The game includes 496 parent stop records, 491 boarding locations after grouping identical entrance coordinates, and 2,076 directed line links. Stop records can represent separate platforms in one complex. The game uses the GTFS horizontal alignments, an underground gameplay depth of 36 m below datum and a reusable train and tunnel scene. Trips use game acceleration, not live service, schedules or surveyed tunnel depth. Surface and elevated rail geometry is separate. No full commuter rail simulation is included.
 
@@ -31,7 +37,9 @@ Use Python with numpy, shapely 2.1, pyproj, osmium, scipy, rasterio and affine. 
 python tools/nyc/extract.py
 python tools/nyc/transit.py
 python tools/nyc/land.py
+python tools/nyc/streetlife.py
 node tools/test-nyc.mjs
+node tools/test-nyc-streets.mjs
 ```
 
-Each numbered binary series is one gzip stream split at 325,000 bytes. Concatenate in numeric order before decompressing. Manifest records give the series lengths. The landmark overrides use record indices from this extract. On a data refresh, compare the generated square report and check the five replacement footprints and Midtown height overrides before shipping. [In-game captures and logs](../../../docs/nyc/).
+Each numbered binary series is one gzip stream split at 325,000 bytes. Concatenate in numeric order before decompressing. The streetlife series has three pieces. Update its count in atlas.js if it changes. Manifest records give the remaining series lengths. The landmark overrides use record indices from this extract. On a data refresh, compare the generated square report and check the five replacement footprints and Midtown height overrides before shipping. [In-game captures and logs](../../../docs/nyc/).

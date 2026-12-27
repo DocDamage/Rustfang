@@ -1,3 +1,4 @@
+import {streetProp,storefront} from './nyc-streets.js';
 import {CanvasTexture,MeshBasicMaterial,Mesh,PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
 import {neonBatch} from './vegas-batch.js';
 import {roofTriangles} from './architecture.js';
@@ -69,6 +70,7 @@ function paintAd(index,heightClass){
 export function cityMesh(g,list,near){
   const q=neonBatch();
   for(const s of list){
+    if(s.prop){streetProp(q,s.prop);continue;}
     const {id,base:y,roof:Y}=s,ring=s.polygons[0][0],tall=Y-y>54;
     const color=tall?glass[id%5]:masonry[id%7];
     let area=0;
@@ -83,16 +85,22 @@ export function cityMesh(g,list,near){
         const n=Math.max(1,Math.round((b-a)/(tall?1.7:2.7))),l=Math.max(1,Math.round((H-h)/3.45));
         q.face([point(a,h,o),point(b,h,o),point(b,H,o),point(a,H,o)],col,m,[[0,0],[n,0],[n,l],[0,l]]);
       };
-      panel(0,w,y,Y,0,color,w<1.5?0:tall?9:8);
+      const room=near&&s.room?.i===i?s.room:null;
+      panel(0,w,room?room.ceil:y,Y,0,color,w<1.5?0:tall?9:8);
+      if(room){
+        panel(0,room.u-3.8,y,room.ceil,0,color);
+        panel(room.u+3.8,w,y,room.ceil,0,color);
+      }
+      if(near&&s.stores)for(const f of s.stores)if(f.i===i)storefront(g,q,f,point,f===room);
       if(w<3)continue;
       const mx=(x+X)/2,mz=(z+Z)/2;
       const strip=Math.abs(mx+.47*mz+28);
       const square=mz> -245&&mz<273&&strip<85;
       if(near||square){
         panel(0,w,Y-.6,Y+.2,.06,0x525056);
-        panel(0,w,y,y+Math.min(4,Y-y),.04,0x283e50,7);
-        for(let j=.25;j<w;j+=4.5)panel(j,j+.22,y,y+Math.min(4.2,Y-y),.12,0xc5b6a4);
-        if(Y-y>6)panel(0,w,y+4.1,y+4.67,.15,0xe0cfa4);
+        if(!room)panel(0,w,y,y+Math.min(4,Y-y),.04,0x283e50,7);
+        if(!room)for(let j=.25;j<w;j+=4.5)panel(j,j+.22,y,y+Math.min(4.2,Y-y),.12,0xc5b6a4);
+        if(!room&&Y-y>6)panel(0,w,y+4.1,y+4.67,.15,0xe0cfa4);
       }
       const facesStreet=(t-.47*c)*sign*(mx+.47*mz+28)<0;
       if(!square||!facesStreet||w<6||Y-y<14)continue;

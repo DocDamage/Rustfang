@@ -1,3 +1,4 @@
+import {fixture,fitStores} from './shops.js';
 import {buildingStream} from '../vegas/stream.js';
 import {addPrism} from '../../physics/colliders.js';
 
@@ -77,7 +78,11 @@ async function decode(){
   const blocks=buildings(await read('build',m.build),m.stats.buildings);
   const roads=network(await read('road',m.road),m);
   const [mask,terrain,transit,tracks]=await Promise.all(['mask','terrain','transit','tracks'].map((k,i)=>read(k,m[k],i>1)));
-  atlas={...m,...blocks,...roads,mask:new Uint8Array(mask),h:new Uint16Array(terrain),transit,tracks};
+  const [shops,signals,furniture]=await read('streetlife',3,true),fronts=new Map(),lights=new Map();
+  for(const [id,i,d,kind,name] of shops)index(fronts,id,{i,u:d/10,kind,name});
+  for(const [x,z] of signals)index(lights,Math.floor(x/10)*10000+Math.floor(z/10),[x,z]);
+  furniture.forEach(([x,z],j)=>index(blocks.index.tiles,Math.floor(x/100)*1000+Math.floor(z/100),blocks.refs.length+j));
+  atlas={...m,fronts,lights,furniture,...blocks,...roads,mask:new Uint8Array(mask),h:new Uint16Array(terrain),transit,tracks};
 }
 export function ground({mask,h}){
   function cover(x,z){
@@ -101,6 +106,7 @@ export function footprint(data,id){
   return {ring,tag:v.getUint16(k+9,true)*.1};
 }
 function build(p,id){
+  if(id>=p.nyc.refs.length)return fixture(p,id);
   const {ring,tag}=footprint(p.nyc,id),[x,z]=ring[0],land=p.colliders.land;
   let low=Infinity,high=-Infinity;
   for(const [u,v] of ring){
@@ -111,6 +117,7 @@ function build(p,id){
   const roof=high+({621765:111,128:223,294:175,189:227,57:247}[id]||tag||(midtown?20+id%28:7+id%6));
   const shapes=[addPrism(p.colliders,[ring],base,roof,group)];
   const s={id:20000000+id,base,roof,group,shapes,polygons:[[ring]],arch:{family:roof-high>35?'tower':'urban'}};
+  if(p.nyc.fronts.has(id))fitStores(p,s,ring,p.nyc.fronts.get(id));
   p.structures.push(s);
   return s;
 }

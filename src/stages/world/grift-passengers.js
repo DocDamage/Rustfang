@@ -86,6 +86,7 @@ export function parkCommand(f,cmd,dt,p){
   if(f.passenger){
     if(f.passenger.ride.metro){
       if(f.passenger.boarding>0&&wasPressed(cmd,ACT.horn|ACT.jump))exit(f,p,false);
+      else if(wasPressed(cmd,ACT.horn))f.passenger.stay=!f.passenger.stay;
       else selectTrip(f.passenger,cmd,dt);
       return true;
     }
@@ -122,7 +123,16 @@ export function followPassengers(world,dt){
     let x,y,z,yaw;
     if(r.metro){
       const stop=rideTrain(a,dt);
-      if(stop){a.ride=stop;exit(f,world.place,false);continue;}
+      if(stop){
+        const next=r.options[a.option].next;
+        a.ride=stop;
+        if(!a.stay||next===undefined||!available(stop)){exit(f,world.place,false);continue;}
+        s.rider=null;
+        a.seat=stop.seats[0];a.seat.rider=f;
+        a.option=next;a.boarding=4;a.lock=0;a.distance=0;a.stay=false;
+        rideTrain(a,0);
+        rememberPrevious(f);
+      }
       [x,y,z,yaw]=a.pose;
     }else if(r.slide){
       const path=r.slide.path,t=2*a.elapsed+.45*a.elapsed**2;

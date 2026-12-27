@@ -164,7 +164,7 @@ export function createWorldView(place,skins,world){
     if(trains)root.add(trains);
     if(transit){root.remove(transit.root);free(transit.root,solid);}
     const vehicles=plan.fleet??plan.transit;
-    transit=vehicles?transitView(vehicles):null;
+    transit=vehicles?transitView(vehicles,!!plan.nyc):null;
     if(transit)root.add(transit.root);
     rooms.length=0;
     if(plan.blocks){
@@ -299,7 +299,8 @@ export function createWorldView(place,skins,world){
               for(let u=Math.floor(x/100);u<=Math.floor((x+CHUNK)/100);u++)
                 for(let v=Math.floor(z/100);v<=Math.floor((z+CHUNK)/100);v++)
                   for(const id of index.tiles.get(u*1000+v)??[]){
-                    const X=xs[id]/4,Z=zs[id]/4;
+                    const prop=plan.nyc&&id>=xs.length?plan.nyc.furniture[id-xs.length]:null;
+                    const X=prop?prop[0]:xs[id]/4,Z=prop?prop[1]:zs[id]/4;
                     if(Math.floor(X/100)===u&&Math.floor(Z/100)===v&&
                       Math.floor(X/CHUNK)===i&&Math.floor(Z/CHUNK)===j)group.indices.push(id);
                   }

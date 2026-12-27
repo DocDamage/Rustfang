@@ -4,6 +4,24 @@ Choose **New York City · Times Square**. See the [controls, data sources and li
 
 [Test log](test-nyc.txt) · [Rio regression](test-rio-mobility.txt) · [Park regression](test-grift-passengers.txt)
 
+## Midtown at street level
+
+The [street simulation test](test-streets.txt) exercises the signal cycle, vehicle impacts, store entry and damage across tile reloads. [Subway checks](test-nyc.txt) include a ride from Times Square through 34 St–Penn Station to 28 St. Press H while the train is moving to continue for another stop.
+
+![Seventh Avenue](Strip.jpg)
+
+![Midtown taxi](Cab.jpg)
+
+### Drive-in restaurant and shop bays
+
+Business names come from map pins. These combat spaces use generated layouts and furniture.
+
+![Restaurant frontage](Dining.jpg)
+
+![Dining counters and menu boards](DiningRoom.jpg)
+
+![Midtown clothing racks](DenimRoom.jpg)
+
 ## Times Square at West 45th
 
 ![Times Square at West 45th](North.jpg)

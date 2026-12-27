@@ -1,3 +1,4 @@
+import {traffic} from '../vegas/traffic.js';
 import {terminal,railways} from './terminal.js';
 import {bridgeLevel,crossings} from './crossings.js';
 import {nycData,streamNYC,ground} from './atlas.js';
@@ -36,6 +37,7 @@ export function nycWorld(name=nycStarts[0][0]){
   setCombatSites(p,ordered.map(d=>[d.x,d.z,grid(p,d)]));
   p.plan.startDistricts=[p.plan.starts];
   p.blocks.trim(true);
+  p.fleet=traffic(p);
   return p;
 }
 // Aim each start along a clear lane. Nearest dry ground alone leaves the front

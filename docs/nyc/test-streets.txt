@@ -1,0 +1,23 @@
+Ground floor bays in six by six streamed Midtown tiles 401
+Cars 26 stopped on red 7 continued 5
+Drove in Jollibee 3.50
+Drove in Guy’s American Kitchen & Bar 3.50
+Drove in Virgil's Real BBQ 3.85
+Drove in Gap 3.51
+Drove in hotel mela 3.49
+Drove in Millennium Premier Hotel New York Times Squar 3.85
+Drove in Disney Store 3.51
+Drove in Bar 54 3.51
+Drove in Museum of Broadway 3.52
+Drove in Le Marais 3.85
+Drove in The Pocket Jazz Club 3.85
+Drove in Havana Central 3.48
+Drove in Palace Theater 3.35
+Drove in Express 3.53
+Drove in McDonald's 3.53
+Drove in Junior's 3.48
+Drove in Levi's 3.53
+Drove in Grand Slam New York 3.53
+Drove in Bond 45 3.54
+Drove in Dos Caminos 3.54
+PASS: signals, taxi damage, store entry, persistent building and fixture destruction
