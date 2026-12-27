@@ -133,6 +133,7 @@ export function createWorldRuin(world){
     if(!o||o.down)return false;
     if(!p.tokyo)return damage(o,power,by,vx,vz);
     if(world.bout?.mode?.rules.destructible===false||power<=0)return false;
+    if(vx||vz)p.tokyo.detail(x,y,z,radius,power);
     if(damage(o,p.tokyo.fatigue(o.object,power),by,vx,vz))return true;
     p.tokyo.impact(o,x,y,z,radius,power,(target,ratio)=>damage(target,target.strength*ratio,by,vx,vz));
     return o.down;
@@ -149,6 +150,8 @@ export function createWorldRuin(world){
     hulls:{roomAt(){return null;},blast(){}},
     hurt(x,y,z,radius,power,by){
       if(p.tokyo&&world.bout?.mode?.rules.destructible===false)return;
+      p.tokyo?.detail(x,y,z,radius,power);
+      p.tokyo?.debris.blast(x,y,z,radius,power);
       p.tokyo?.crater(x,y,z,radius,power);
       const n=queryArea(set,x-radius,z-radius,x+radius,z+radius,near),hits=new Set();
       for(let i=0;i<n;i++)if(hit(near[i],x,y,z,radius)){
@@ -174,7 +177,7 @@ export function createWorldRuin(world){
       if(!strike(o,f.body.x,f.body.y+1,f.body.z,1.4,wall.speed*3.1,f,vx,vz))return false;
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
-    tick(){},
+    tick(dt){p.tokyo?.debris.tick(world,dt);},
   };
   p.tokyo?.attach(api);
   return api;

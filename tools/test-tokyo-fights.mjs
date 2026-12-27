@@ -9,7 +9,9 @@ import {tokyoWorld} from '../src/stages/tokyo/world.js';
 import {destinations} from '../src/stages/tokyo/destinations.js';
 
 global.fetch=async url=>new Response(readFileSync(url));
-for(const [name] of destinations){
+const shards=Number(process.env.TOKYO_SHARDS??1),shard=Number(process.env.TOKYO_SHARD??0);
+assert(Number.isInteger(shards)&&shards>0&&Number.isInteger(shard)&&shard>=0&&shard<shards);
+for(const [name] of destinations.filter((_,i)=>i%shards===shard)){
   const p=await tokyoWorld(name).prepare();
   const world=createWorld(123,p),player=addFighter(world,'hellblock'),cmd=createCommand();
   startBout(world,p,rivalsOf('hellblock'),1);

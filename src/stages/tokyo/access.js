@@ -23,7 +23,7 @@ export function subway(f,cells){
   let best=Infinity,target,ref;
   for(const c of cells.values())for(const o of c.entries??[]){
     if(!o.gate||o.ruin?.down)continue;
-    const s=o.shapes[0],stop={x:s.cx,z:s.cz,y:(o.y0+o.y1)*.5,yaw:Math.atan2(s.sin,s.cos)};
+    const s=o.profile,stop={x:s.cx,z:s.cz,y:(o.y0+o.y1)*.5,yaw:Math.atan2(s.sin,s.cos)};
     for(const [a,b] of [[stop,o.gate],[o.gate,stop]]){
       if(Math.abs(y-a.y)>3||Math.hypot(x-a.x,z-a.z)>(a===stop?13:6))continue;
       const d=Math.hypot(x-a.x,z-a.z,y-a.y)-(f.lastMetro===o.ref?3:0);

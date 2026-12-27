@@ -1,5 +1,5 @@
 export function tube(q,o,near){
-  const {a,b,y0,y1,width,covered,lanes}=o,r=width/2,{sin,cos}=o.shapes[0];
+  const {a,b,y0,y1,width,covered,lanes}=o,r=width/2,{sin,cos}=o.profile;
   const pt=(t,u,h)=>[a[0]+(b[0]-a[0])*t+cos*u,y0+t*(y1-y0)+h,a[1]+(b[1]-a[1])*t-sin*u];
   function stripe(u,v,h,H,c,m=0,start=-.01,end=1.01){
     q.face([pt(start,u,h),pt(end,u,h),pt(end,v,H),pt(start,v,H)],c,m);

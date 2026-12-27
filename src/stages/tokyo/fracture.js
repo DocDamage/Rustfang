@@ -72,8 +72,7 @@ export function cutMember(plan,owner,x,y,z,radius,power,restore=null){
     cut.pieces=pieces;cut.holes=holes;cut.at=blow.at;
     if(!restore){
       (owner.breakSpec??=[]).push(blow);
-      const effects=o.cell.chips??=[];
-      effects.push({point:cut.point,depth:mat===materials.glass?.026:cut.depth,deck:cut.deck,mat,holes,at:blow.at});
+      plan.tokyo.debris.chips({point:cut.point,depth:mat===materials.glass?.026:cut.depth,deck:cut.deck,mat,holes},power);
     }
   }
   if(!changed)return;

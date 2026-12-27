@@ -7,7 +7,7 @@ import {createWorld} from '../src/core/sim.js';
 import {inPolygon} from '../src/physics/prisms.js';
 global.fetch=async url=>new Response(readFileSync(url));
 const seen=new Set(),types={};
-let shops=0,compact=0,count=0,missing=0,floors=0,items=0,short=0,empty=0;
+let posts=0,tenants=0,shops=0,compact=0,count=0,missing=0,floors=0,items=0,short=0,empty=0;
 for(const [name] of destinations){
   const p=await tokyoWorld(name).prepare(),w=createWorld(721,p);
   const near=o=>Math.hypot(o.shapes[0].cx-p.spawn.x,o.shapes[0].cz-p.spawn.z);
@@ -22,6 +22,12 @@ for(const [name] of destinations){
     }
     const {lift,levels}=o.storeys;
     assert(inPolygon(o.rings,lift.x,lift.z));
+    if(o.storeys.core){
+      assert(o.storeys.compact&&levels.length===1);
+      assert(levels[0].items.some(item=>item.model==='reinforcement'&&item.ruin));
+      posts++;continue;
+    }
+    if(o.survey?.tenants)tenants++;
     if(o.storeys.compact)compact++;
     types[o.use]=(types[o.use]||0)+1;
     for(const l of levels){
@@ -35,5 +41,6 @@ for(const [name] of destinations){
   }
 }
 assert.equal(empty,0);
+assert.equal(missing,0);assert(posts>0&&tenants>0);
 assert(compact>0&&Object.keys(types).length===10);
-console.log({count,compact,shops,missing,short,floors,items,empty,types});
+console.log({count,posts,tenants,compact,shops,missing,short,floors,items,empty,types});

@@ -1,3 +1,4 @@
+import {sections} from './section.js';
 import {inPolygon,nearestEdge} from '../../physics/prisms.js';
 
 // Work in a local frame parallel to the longest frontage. The point of
@@ -23,7 +24,38 @@ export function layout(o){
     const p=at(u,v),d=clearance(p);
     if(d>best+.025){best=d;lift=p;}
   }
+  // Very narrow or concave polygons can miss every sample. Every nonempty
+  // trapezoid has an interior point, even when the bounding centre is outside.
+  if(best<.66){
+    for(const face of sections(o.rings)){
+      const [x,z]=face.reduce(([x,z],[a,b])=>[x+a/4,z+b/4],[0,0]);
+      const d=clearance({x,z});
+      if(d>best){
+        best=d;lift=at((x-cx)*cos-(z-cz)*sin,(x-cx)*sin+(z-cz)*cos);
+      }
+    }
+  }
   const sites=[],partitions=[];
+  const h=o.roof-(o.room?.y??o.high+.055);
+  if(best<.025||h<.86)return;
+  if(best<.205){
+    // Surveyed posts have an outer jacket and a steel interior, no rooms.
+    sites.push({...lift,i:0,j:0,yaw,compact:true,half:best*.43,reinforced:true});
+    return {lift,sites,partitions,yaw,compact:true,core:true,clearance:best};
+  }
+  if(best<.66||h<1.7){
+    // Shallow recesses and equipment closets use fitted shelving. Never
+    // create human-sized rooms in a column or enlarge its surveyed outline.
+    const half=Math.min(.47,(best-.14)*.77);
+    const step=Math.max(1.15,(Z-D)/20);
+    for(let j=Math.ceil((D-lift.v)/step);j<=Math.floor((Z-lift.v)/step);j++){
+      const p=at(lift.u,lift.v+j*step);
+      if(clearance(p)<half*1.25+.13)continue;
+      sites.push({...p,i:0,j,yaw,compact:true,half});
+    }
+    if(!sites.length)sites.push({...lift,i:0,j:0,yaw,compact:true,half});
+    return {lift,sites,partitions,yaw,compact:true,clearance:best};
+  }
   // A narrow unit can be visible and breakable even without enough room
   // to transfer a vehicle. Fit free-standing storage along its long axis.
   if(best<1.33||o.roof-(o.room?.y??o.high+.055)<2.04){
@@ -33,7 +65,7 @@ export function layout(o){
       if(clearance(p)>=.66)sites.push({...p,i:0,j,yaw,compact:true,recessed:!!(j%2)});
     }
     if(!sites.length)return;
-    return {lift,sites,partitions,yaw,compact:true};
+    return {lift,sites,partitions,yaw,compact:true,clearance:best};
   }
   const pitch=Math.max(3.35,(X-W)/11,(Z-D)/12);
   for(let i=Math.ceil((W-lift.u)/pitch);i<=(X-lift.u)/pitch;i++){
@@ -83,9 +115,17 @@ const patterns={
   station:['bench','ticket','bench','rack','counter'],
   hotel:['bed','wardrobe','bath','desk','bed','sofa'],
   restaurant:['booth','table','booth','kitchen','counter','table'],
+  market:['chiller','produce','rack','chiller','counter','rack'],
+  fashion:['apparel','apparel','counter','wardrobe','apparel'],
+  salon:['mirror','mirror','sofa','counter'],
+  gym:['treadmill','treadmill','bench','wardrobe'],
+  chemists:['medicine','medicine','counter','medicine','rack'],
+  library:['bookcase','bookcase','student','bookcase','counter'],
   observatory:['scope','bench','ticket','scope','plant']
 };
 export function fitting(o,n,site,k){
+  if(site.reinforced)return 'reinforcement';
+  if(site.half)return 'locker';
   if(site.compact)return site.recessed?'cabinet':'console';
   if(o.okadaya){
     const range=[['rack','counter','wardrobe'],['rack','counter','sofa'],['counter','rack','rack'],
@@ -98,6 +138,19 @@ export function fitting(o,n,site,k){
     const floor=o.floors[n];
     if(floor===345||floor===145)return ['booth','counter','table','table','rack'][k%5];
     if(floor===150)return ['scope','rack','ticket','bench','altar'][k%5];
+  }
+  // OSM level zero is the street floor. Adjacent tenants divide a floor
+  // by site proximity. Never duplicate a street-level tenant upstairs.
+  let distance=Infinity,role;
+  const index=n-o.storeys.basement+(o.room?1:0);
+  for(const [x,z,level,kind] of o.survey?.tenants??[]){
+    if(level!==index)continue;
+    const d=(site.x-x*.1)**2+(site.z-z*.1)**2;
+    if(d<distance){distance=d;role=kind;}
+  }
+  if(role){
+    const set=patterns[role];
+    return set[k%set.length];
   }
   if(o.use==='hotel'&&n===0)return ['counter','sofa','plant','sofa'][k%4];
   if(o.use==='home'&&n===0&&o.storeys.count>1&&!o.style)return ['kitchen','table','sofa','media'][k%4];

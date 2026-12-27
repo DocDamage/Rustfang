@@ -1,3 +1,4 @@
+import {clipFractures} from './clip.js';
 import {fragments} from './fracture.js';
 import {Group,Mesh} from 'three';
 import {worldWreckMesh} from '../world/world-wreck.js';
@@ -20,15 +21,16 @@ export function tokyoView(plan,content,resident,solid,free,eye,second,first){
     const old=resident.get(key);
     if(old){content.remove(old.mesh);free(old.mesh,solid);resident.delete(key);}
   }
-  for(const key of resident.keys())if(!visible.has(key))release(key);
+  for(const key of resident.keys())if(key!=='debris'&&!visible.has(key))release(key);
   queue.sort((a,b)=>a.d-b.d);
   for(const {c,key,near} of queue.slice(0,first?queue.length:2)){
     release(key);
     const mesh=new Group();
-    mesh.add(streetMesh(plan,c,near));
+    const ground=streetMesh(plan,c,near);ground.userData.ground=true;mesh.add(ground);
     buildings(mesh,c,near,heights);
     if(c.objects.some(o=>o.ruin?.stage))mesh.add(new Mesh(worldWreckMesh(c.objects,near),solid));
-    content.add(mesh);resident.set(key,{band,interiors:c.objects.some(o=>o.storeys),mesh,cell:c,near,revision:c.revision,animate:fragments(c,mesh,plan.tokyo.time)});
+    clipFractures(mesh,c.scars);
+    content.add(mesh);resident.set(key,{band,interiors:c.objects.some(o=>o.storeys),mesh,cell:c,near,revision:c.revision});
   }
-  for(const item of resident.values())if(item.animate&&!item.animate(plan.tokyo.time))item.animate=null;
+  fragments(plan.tokyo.debris,content,resident,free,solid);
 }

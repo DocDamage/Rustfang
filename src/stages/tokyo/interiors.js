@@ -4,6 +4,7 @@ import {addBlock,addPrism} from '../../physics/colliders.js';
 // continuous lane fit. The long axis runs through the building.
 export function fitRoom(set,o,lo,hi){
   const ring=o.rings[0];
+  if(o.survey?.tenants||o.okadaya)return false;
   if(o.survey?.use&&!['retail','industrial','station','restaurant'].includes(o.use))return false;
   if(o.rings.length!==1||ring.length!==5||hi-lo>1.1||o.roof-hi<5.1||o.style===4)return false;
   const [x,z]=ring[0],length=i=>Math.hypot(ring[i][0]-x,ring[i][1]-z);

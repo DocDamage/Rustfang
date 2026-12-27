@@ -1,6 +1,6 @@
 // Shared running track section and platform module. Local +u is across the line.
 export function metro(q,o,near,labels){
-  const {a,b,y0,y1,color,station,entry}=o,{sin,cos,hz}=o.shapes[0];
+  const {a,b,y0,y1,color,station,entry}=o,{sin,cos,hz}=o.profile;
   const at=(u,h,t)=>[a[0]+(b[0]-a[0])*t+cos*u,y0+t*(y1-y0)+h,a[1]+(b[1]-a[1])*t-sin*u];
   const strip=(u,v,h,H,c,m=0)=>q.face([at(u,h,-.01),at(u,h,1.01),at(v,H,1.01),at(v,H,-.01)],c,m);
   const beam=(u,h,v,H,t,r,c,m=0)=>q.beam(at(u,h,t),at(v,H,t),r,c,m);

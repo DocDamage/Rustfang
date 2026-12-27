@@ -1,3 +1,4 @@
+import {truss} from './truss.js';
 import {addBlock} from '../../physics/colliders.js';
 
 // Width profile, observation levels and antenna sections in metres above local ground.
@@ -33,16 +34,6 @@ export function towerShapes(set,o,group){
     room.high=room.base;room.arch={name:room.name};
     o.rooms.push(room);o.cell.objects.push(room);
   }
-  for(let j=1;j<levels.length;j++){
-    const [a,r]=levels[j-1],[b,R]=levels[j];
-    for(let i=0;i<sides;i++){
-      const t=(i+.5)*Math.PI*2/sides;
-      for(let k=0;k<4;k++){
-        const bottom=a+(b-a)*k/4,top=a+(b-a)*(k+1)/4;
-        if(decks.some(([h,,d])=>bottom<h+d*.42&&top>h-d*.3))continue;
-        const u=r+(R-r)*(k+.5)/4;
-        o.shapes.push(box(Math.cos(t)*u,Math.sin(t)*u,a+(b-a)*k/4,a+(b-a)*(k+1)/4,1.8));
-      }
-    }
-  }
+  o.material='steel';
+  truss(set,o);
 }
