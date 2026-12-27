@@ -1,5 +1,5 @@
 import { portrait,fallbackPortrait } from '../drivers/portrait.js';
-import { DRIVERS } from '../drivers/roster.js';
+import { driverOf } from '../drivers/roster.js';
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { BOOTH_QUOTES, BOOTH_TICKETS as NAMES } from '../audio/voice-lines.js';
@@ -9,8 +9,10 @@ import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
 import { css, fill, make, textSetter } from './dom.js';
 import { lettered } from './lettered.js';
+import { nightly } from '../config/nightmares.js';
 
 const BIOS = {
+  ...nightly((row) => row.line),
   'punchline': 'Everybody sees it coming. That is the joke.',
   'highwire': 'Has never once looked down.',
   'till': 'Six tickets, one winner.',
@@ -197,7 +199,7 @@ export function createTitleScreen(act, input, pause) {
           make('i','','#'+String(page*6+n+1).padStart(2,'0')),make('b','',e.name));
         const mug=make('img','driver-mug');
         mug.onerror=()=>{mug.onerror=null;mug.src=fallbackPortrait(e.id,e.alt);};
-        mug.src=portrait(e.id,e.alt);mug.alt=DRIVERS[e.id].name;cover.append(mug);
+        mug.src=portrait(e.id,e.alt);mug.alt=driverOf(e.id,e.alt).name;cover.append(mug);
         cover.dataset.appearance=e.key;
         cover.setAttribute('aria-label',e.name+(e.locked?' — Locked':''));
         if(e.alt){
@@ -214,7 +216,7 @@ export function createTitleScreen(act, input, pause) {
     choose.textContent=entry.locked?'Locked':'Choose  ►';
     const build='Build '+(locker.at(f.id)+1)+' / 5';
     bio.replaceChildren(fill(make('div'),make('b','',entry.name),
-      make('span','',DRIVERS[f.id].name+' • '+build)),
+      make('span','',driverOf(f.id,entry.alt).name+' • '+build)),
       make('p','',entry.locked?entry.unlock:entry.alt?entry.detail:BIOS[f.id]),
       make('strong','',f.armor+' ARMOR     /     '+Math.round(f.topSpeed*3.6)+' KM/H     /     '+f.flipTime+'s FLIP'));
   }

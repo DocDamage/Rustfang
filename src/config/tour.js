@@ -1,5 +1,9 @@
 // Stunt cards in stick order. Combat, tutorials, AI and effects read the same timings and labels.
+import { nightly } from './nightmares.js';
+
 export const TOUR = {
+  ...nightly(({ car, robot, powers, hints, finish, tour }) => (
+    { car, robot, powers, hints, finish: finish.name, ...tour })),
   till: {
     car: [
       ['Loose Change', 4, 'short burst of coins'],

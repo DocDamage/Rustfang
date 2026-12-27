@@ -26,7 +26,8 @@ export function skinDamage(world){
   world.events.on('place',clear);
   world.events.on('bout',clear);
   world.events.on('hit',({target:f,x,y,z,damage,heavy,perfect,dirX,dirZ})=>{
-    if(!f?.body||perfect||!(damage>0)||!world.fighters.includes(f))return;
+    // Armor tears. People on foot stay in one piece.
+    if(!f?.body||f.driver||perfect||!(damage>0)||!world.fighters.includes(f))return;
     const b=f.body,h=b.height;
     const r=Math.min(h*.28,(heavy?.34:.14)+Math.sqrt(damage)*.045);
     const dx=Number.isFinite(x)?x-b.x:-(dirX??0)*b.radius;

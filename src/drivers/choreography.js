@@ -1,6 +1,8 @@
 // Hand-keyed poses in degrees. Combat keys are [shoulder, elbow, arm flare, spine twist, duck].
 // Air keys are [lead thigh, trailing thigh, forward arm, trailing arm, bank]. Last pair is gait lift and bounce.
+import {nightStances,nightTracks} from './nightmares.js';
 const tracks={
+  ...nightTracks,
   hellblock:['Bell hook',[-32,-107,51,-38,23],[-79,-14,-18,46,13],[-54,13,-81,-29,-9],32,7],
   sawtooth:['Reef breach',[-146,-31,38,49,-18],[-63,-19,17,-41,31],[-87,29,-164,26,18],54,12],
   pallbearer:['Pall sweep',[18,-71,77,-55,6],[-91,-9,-24,52,8],[-28,9,-56,-47,4],22,2],
@@ -30,6 +32,7 @@ const tracks={
 export const signature=id=>tracks[id][0];
 // Resting shoulders, elbows and outward angles in degrees, then spine bank and turn.
 const stances={
+  ...nightStances,
   sawtooth:[-28,-54,19,31,-43,42,9,-18],
   pallbearer:[7,-15,9,-55,-62,16,-4,12],
   guttermaw:[-25,-27,42,-36,-19,31,3,-9],

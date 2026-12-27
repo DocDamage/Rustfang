@@ -1,4 +1,5 @@
 // Small hand-selected changes on the native transforming bones. Wheels, pivots and hitboxes stay stock.
+import { nightly } from '../config/nightmares.js';
 import { box, plate, rod, row } from '../parts/pieces.js';
 const b=(size,at)=>box('bossEdge',size,at,{cut:.014});
 const fin=(size,at)=>plate('bossEdge',[[0,0],[size*.8,0],[size*.4,size],[-size*.3,size*.5]],
@@ -7,6 +8,10 @@ const bolts=(span,at)=>row(3,[span,0,0],rod('bossEdge',[.055,.055,.07,'z',6],at)
 const ribs=(span,at)=>row(3,[span,0,0],b([.10,.075,.25],at));
 
 export const CAST_VARIANT_PARTS={
+  ...nightly(()=>({
+    grille:[1.08],bonnet:[1.05],trunk:[1.06],crown:[1.1],load:[1.08],doorL:[1.04],doorR:[1.04],
+    wingL:[1.08,...bolts(.16,[.1,.16,0])],wingR:[1.08,...bolts(.16,[.1,.16,0])],bumperL:[1.1],bumperR:[1.1],
+  })),
   hellblock:{
     hoodL:[1.045],hoodR:[1.045],spoiler:[1.09,b([1.65,.065,.13],[0,.085,0])],
     helmet:[1.045,fin(.18,[0,.27,.04])],frontBumperL:[1.075],frontBumperR:[1.075],blower:[1.08],

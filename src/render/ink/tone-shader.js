@@ -54,9 +54,9 @@ float inkStrokes(vec2 p, float weight, float lean) {
 uniform mat4 directionalShadowMatrix[NUM_DIR_LIGHT_SHADOWS];
 
 /** x: 1 in the sun; y: metres between this point and whatever is in its light. The edge follows a shaky hand. */
-vec2 inkShadow(vec3 wander) {
+vec2 inkShadow(vec3 wander, float slack) {
   vec3 at = vDirectionalShadowCoord[0].xyz + mat3(directionalShadowMatrix[0]) * wander;
-  at.z += directionalLightShadows[0].shadowBias;
+  at.z += directionalLightShadows[0].shadowBias * slack;
   if (at.x < 0.002 || at.x > 0.998 || at.y < 0.002 || at.y > 0.998 || at.z > 1.0) return vec2(1.0, 99.0);
   vec2 size = directionalLightShadows[0].shadowMapSize;
   vec2 spot = at.xy * size - 0.5;
@@ -71,6 +71,19 @@ vec2 inkShadow(vec3 wander) {
   float lit = mix(mix(clear.x, clear.y, f.x), mix(clear.z, clear.w, f.x), f.y);
   float nearest = min(min(depth.x, depth.y), min(depth.z, depth.w));
   return vec2(smoothstep(0.34, 0.66, lit), (at.z - nearest) * 310.0);
+}
+
+/**
+ * Where a shadow starts it touches the feet of whoever casts it, or people seem to float. The hand only gets shaky
+ * further along, and level ground in full sun does without most of the slack that keeps walls from shading themselves.
+ */
+vec2 inkCast(vec3 wander, float sun, float level) {
+  float slack = mix(1.0, 0.33, smoothstep(0.4, 0.48, sun) * smoothstep(0.9, 0.98, level));
+  vec2 still = inkShadow(vec3(0.0), slack), middle = inkShadow(wander * 0.5, slack), loose = inkShadow(wander, slack);
+  if (still.x == middle.x && middle.x == loose.x) return loose;
+  vec3 far = vec3(still.y, middle.y, loose.y) + 99.0 * step(1.0, vec3(still.x, middle.x, loose.x));
+  float near = min(far.x, min(far.y, far.z));
+  return inkShadow(wander * smoothstep(0.3, 4.0, near), slack);
 }
 #endif
 
@@ -118,7 +131,8 @@ vec3 inkShade(vec3 paint, vec3 normal, vec3 spot, vec3 face, out float dark) {
   if (receiveShadow && sun > 0.0 && !inside) {
     vec3 across = normalize(abs(facing.y) > 0.9 ? cross(facing, vec3(1.0, 0.0, 0.0)) : vec3(-facing.z, 0.0, facing.x));
     vec2 shaky = (rough.rg - 0.5) * 0.55;
-    blocked = inkShadow(across * shaky.x + cross(facing, across) * shaky.y);
+    blocked = inkCast(across * shaky.x + cross(facing, across) * shaky.y,
+      dot(normal, directionalLights[0].direction), facing.y);
   }
   #endif
   float lit = smoothstep(0.03, 0.07, sun) * blocked.x;

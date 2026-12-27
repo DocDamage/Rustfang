@@ -26,8 +26,10 @@ import { MOUNTS as M9 } from './mounts/prismwrit.js';
 import { MOUNTS as TILL } from './mounts/till.js';
 import { MOUNTS as PUNCHLINE } from './mounts/punchline.js';
 import { MOUNTS as HIGHWIRE } from './mounts/highwire.js';
+import { NIGHTMARE_MOUNTS } from './mounts/nightmares.js';
 
 export const MOUNTS = {
+  ...NIGHTMARE_MOUNTS,
   punchline: PUNCHLINE,
   highwire: HIGHWIRE,
   till: TILL,

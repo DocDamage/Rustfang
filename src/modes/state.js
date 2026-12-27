@@ -60,7 +60,7 @@ export function spawnRules(world, f) {
     : r.objective === 'convoy' && f === m.convoy ? 2 : 1;
   if (scale !== 1) f.def = { ...f.def, armor: Math.round(f.def.armor * scale) };
   f.armor = f.def.armor;
-  f.driver = s.onFoot ? loadout(f.def.id,f.driver?.index??0) : null;
+  f.driver = s.onFoot ? loadout(f.def.id,f.driver?.index??0,Boolean(f.variant)) : null;
   if (s.lock) forceForm(f, s.lock);
   f.giant=r.id==='kaijus'&&f!==world.hero;
   if(f.driver||f.giant)shapeBody(f);

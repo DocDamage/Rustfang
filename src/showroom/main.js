@@ -1,5 +1,5 @@
 import { portrait,fallbackPortrait } from '../drivers/portrait.js';
-import { DRIVERS } from '../drivers/roster.js';
+import { driverOf } from '../drivers/roster.js';
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { PRIZES } from '../config/career.js';
 import { css } from '../core/color.js';
@@ -133,9 +133,8 @@ function play(m) {
   mark(m);
 }
 function refresh() {
-  replay = undefined;
-  search.value = '';
-  list = foot?driverLibrary(id,slot):library(id, form);
+  replay = undefined; search.value = '';
+  list = foot?driverLibrary(id,slot,alternate):library(id, form);
   el('mode').textContent = (foot?'Driver':word(form)) + ' moves';
   const flip=el('flip');
   flip.firstChild.nodeValue=foot?'Kit ':'Transform ';
@@ -163,7 +162,7 @@ async function select(entry, key) {
     id=name;alternate=entry.alt;
     const i=entries.indexOf(entry),def=FIGHTERS[id];
     el('number').textContent='Appearance '+number(i)+' / '+entries.length;
-    document.querySelector('h1').textContent=foot?DRIVERS[id].name:entry.name;
+    document.querySelector('h1').textContent=foot?driverOf(id,alternate).name:entry.name;
     el('driver').textContent=foot?'Machine':'Driver';
     rosterButtons.forEach((button,j)=>{
       const e=entries[j];
@@ -172,9 +171,10 @@ async function select(entry, key) {
       else setTimeout(()=>{
         if(foot&&pending===token)button.firstChild.src=portrait(e.id,e.alt);
       },j*35);
-      button.title=button.ariaLabel=foot?DRIVERS[e.id].name+' / '+e.name:e.name;
+      button.title=button.ariaLabel=foot?driverOf(e.id,e.alt).name+' / '+e.name:e.name;
     });
-    el('ride').textContent=foot?entry.name+' • '+DRIVERS[id].bio:def.ride+(alternate?' • '+def.name+' alternate':'');
+    el('ride').textContent=foot?entry.name+' • '+driverOf(id,alternate).bio
+      :def.ride+(alternate?' • '+def.name+' alternate':'');
     rosterButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     rosterButtons[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     ready = true;

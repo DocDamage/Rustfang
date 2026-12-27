@@ -1,5 +1,6 @@
 import { FIGHTERS } from '../config/fighters.js';
 import { variantOf } from '../modes/variants.js';
+import { fallen, nightRows } from './nightmares.js';
 
 // Body breadth, leg length, face, stride frequency, striking plane and headpiece.
 const rows = [
@@ -53,10 +54,16 @@ const rows = [
   'Horn Blaster|Seltzer|Cross Blaster|Boxing Gloves|Spring Gauntlet|Accordion Maul'],
  ['highwire','Colette Volant','32 · harlequin aerialist',.79,1.25,0xe9d8c4,1.21,3,'harlequin',
   'Tumbler|Ring Toss|Trapeze Bow|Crescent Hooks|Chain Sickle|Telescoping Scythe'],
+ ...nightRows,
 ];
 export const DRIVERS=Object.fromEntries(rows.map(([id,name,bio,width,legs,skin,pace,style,hat,items])=>
   [id,{id,name,bio,width,legs,skin,pace,style,hat,items:items.split('|'),color:FIGHTERS[id].signature}]));
+/** The driver as named on either appearance. Only the Nightmares become somebody else. */
+export function driverOf(id,alt){
+  const d=DRIVERS[id];
+  return alt?{...d,...fallen(id,d.items)}:d;
+}
 export function suit(id,alt){
-  const d=DRIVERS[id],v=variantOf(id);
+  const d=driverOf(id,alt),v=variantOf(id);
   return {...d,alt,color:alt?v.color:d.color,trim:alt?v.edge:0xffdc96,coat:alt?v.shade:0x282332};
 }

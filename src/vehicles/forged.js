@@ -11,11 +11,13 @@ const text = new TextDecoder();
 const looks = new Map();
 const pending = new Map();
 
-export function decodeMachine(buffer) {
+/** `name` is whose machine it is to be when the file is shared, so that each has pictures of its own. */
+export function decodeMachine(buffer, name) {
   const data = new DataView(buffer);
   if (data.getUint32(0) !== HEADER) throw new Error('Not a machine');
   const size = data.getUint32(4, true);
-  const { id, parts, art, colors, mounts, rig, shift } = JSON.parse(text.decode(new Uint8Array(buffer, 8, size)));
+  const { id: from, parts, art, colors, mounts, rig, shift } = JSON.parse(text.decode(new Uint8Array(buffer, 8, size)));
+  const id = name ?? from;
   let at = 8 + size;
   const take = (Type, length) => {
     const part = new Type(buffer.slice(at, at + length * Type.BYTES_PER_ELEMENT));
@@ -49,12 +51,13 @@ async function picturesOf({ id, pictures }) {
 
 async function load(key) {
   const id = key.replace(/-alt$/, '');
-  const embedded = globalThis.RUSTFANG_MACHINES?.[key];
+  const file = FORGED[key].file ?? key;
+  const embedded = globalThis.RUSTFANG_MACHINES?.[file];
   const response = embedded ? new Response(Uint8Array.from(atob(embedded), (c) => c.charCodeAt(0)))
-    : await fetch(new URL(`assets/machines/${key}.rfm`, document.baseURI));
+    : await fetch(new URL(`assets/machines/${file}.rfm`, document.baseURI));
   if (!response.ok) throw new Error(`${key} ${response.status}`);
   const body = response.body.pipeThrough(new DecompressionStream('gzip'));
-  const machine = decodeMachine(await new Response(body).arrayBuffer());
+  const machine = decodeMachine(await new Response(body).arrayBuffer(), key);
   const [first, ...rest] = machine.parts;
   looks.set(key, { ...machine, decals: await picturesOf(machine),
     parts: [{ ...first, mounts: { ...MOUNTS[id], ...machine.mounts, ...FORGED[key].mounts },

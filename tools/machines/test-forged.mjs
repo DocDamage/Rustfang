@@ -22,8 +22,8 @@ const MOST_TRIANGLES = 90000;
 const MOST_LAYERS = 8;
 // Machines the garage has been fitted to. The others only list the names it still looks for.
 const FITTED = new Set(['hellblock']);
-globalThis.RUSTFANG_MACHINES = Object.fromEntries(Object.keys(FORGED).map((id) => [id,
-  readFileSync(new URL(`../../assets/machines/${id}.rfm`, import.meta.url)).toString('base64')]));
+globalThis.RUSTFANG_MACHINES = Object.fromEntries(Object.entries(FORGED).map(([id, { file = id }]) => [file,
+  readFileSync(new URL(`../../assets/machines/${file}.rfm`, import.meta.url)).toString('base64')]));
 
 /** The smallest a bolted piece can get: its own size times that of everything it hangs from. */
 function smallest(all, i) {

@@ -154,7 +154,8 @@ def torus(name, centre, axis, R, r, seg=20, sides=8, arc=2*np.pi, ref=(0, 1, 0),
         + (r*np.sin(b)*np.ones_like(a))[..., None]*axis
     P[:, -1] = P[:, 0]
     if arc > 6.28: P[-1] = P[0]
-    return Grid(name, P, wrap=True, flip=False, tags=('ring',) if arc > 6.28 else (), **kw)
+    g = Grid(name, P, wrap=True, flip=False, tags=('ring',) if arc > 6.28 else (), **kw)
+    g.attrs.update(along=np.broadcast_to(a/arc, P.shape[:2]).astype('f'), angle=np.broadcast_to(b, P.shape[:2]).astype('f')); return g
 
 def sheet_strip(name, rows, **kw):
     """An open surface given directly as rows of points."""

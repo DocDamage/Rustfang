@@ -1,0 +1,44 @@
+"""The Hive Father of Bramble's fields: the bees moved in and never left."""
+from night import *
+from cast.bramble import straws
+
+SHEET, GROUND = '14_Drivers.png', 1056
+PAGE = dict(cols=[(26, 230, 424, 514), (818, 930, 1088, 520), (1118, 1310, 1514, 520)], feet=994)
+FUR, DENIM, STRAW, HONEY, CREAMY, BLUE = rgb(0x67402f), rgb(0xb07a2a), rgb(0xb08a4c), 0xd98c1c, rgb(0xb9ad9c), rgb(0x5a5f80)
+
+def build(sheet):
+    f = Person(sheet, 'bramble', .00216); f.axis_of_head(458, 1846, 0, -52); fur = pelt(f, FUR, 0x26140f, 8., light=0x8c5c44); tuft = lambda seed: pelt(f, np.clip(FUR*(1+.14*np.sin(seed*2.1)), 0, 1), 0x26140f, 7., light=0x8c5c44)
+    trunk = [(262, 356, 544, 990, 1190), (300, 290, 606, 1008, 1220), (350, 266, 632, 1002, 1250), (420, 258, 640, 985, 1280), (500, 250, 650, 955, 1308), (580, 238, 660, 948, 1318), (650, 230, 666, 955, 1326), (720, 234, 662, 985, 1326), (780, 246, 650, 1016, 1312), (842, 320, 576, 1076, 1256)]
+    f.pose(trunk, arm=[('top', 236, 330, 36), ('shoulder', 208, 380, 58), (170, 470, 66), ('elbow', 144, 560, 72), (128, 640, 68), (124, 690, 58), ('wrist', 128, 726, 46)], others={'left': [(658, 330, 36), (686, 380, 58), (720, 470, 66), (748, 560, 72), (764, 640, 68), (764, 690, 58), (758, 726, 46)]}, arm_side=[(1130, 330, 60), (1126, 380, 80), (1116, 470, 90), (1096, 560, 98), (1060, 640, 90), (1030, 690, 76), (1010, 728, 60)],
+           leg=[('hip', 322, 780, 84), (304, 850, 84), ('knee', 290, 902, 80), (288, 946, 74), ('ankle', 282, 985, 74), (270, 1016, 92), (268, 1054, 102)], leg_others={'left': [(574, 780, 84), (588, 850, 82), (596, 902, 80), (596, 946, 74), (598, 985, 74), (608, 1016, 94), (610, 1054, 108)]},
+           leg_side=[(780, 1030, 1310), (850, 1060, 1300), (902, 1084, 1296), (946, 1090, 1286), (985, 1060, 1276), (1016, 1004, 1272), (1054, 980, 1270)],
+           neck=300, chin=336, crown=180, head_col=1010, face_col=1040, shoulder_col=1124, waist=610, hip=740, arm_x=262, leg_x=140, chest=450)
+    w = f.trunk_weights(); f.torso(f.art(side='lit', heal=f.sleeves(8, 420, 6, FUR*.8)+side_arm(f, 10, DENIM*.8, 0)+[('back', [(1540, 180), (1800, 180), (1800, 470), (1560, 470)], FUR*.8), ('back', [(1880, 180), (2170, 180), (2150, 470), (1890, 470)], FUR*.8)])); f.neck(84, 960, 1130, FUR, top=280, paint=fur); f.arms(turn=54, joint=FUR, paint=grown(f.art(side='lit', turn=54), fur, lambda t: f.ground-t.P[..., 1]/f.k > 540)); f.legs(paint=f.art(turn=60, heal=[('side', [(900, 700), (1080, 700), (1080, 960), (900, 960)], FUR), ('side', [(1300, 780), (1420, 780), (1420, 960), (1300, 960)], FUR)])); f.hands(2.35, FUR, wide=.96, paint=fur, claw=(72, 0x5a3a2a))
+    for q in (-1, 1):
+        j = (q+1)//2; claws(f, f'toe claw {q}', [(q*(f.leg_x+u), 1018, z) for u, z in ((-66, 1010), (-24, 990), (22, 990), (66, 1010))], 62, 11, f'foot{j}', 0x5a3a2a, curl=(0, -.55, .3), out=(0, .1, 1), seg=8)
+    # Shirt and overalls gone to strings
+    plaid = check(f, CREAMY, BLUE, size=30); S = f.profile([(282, 340, 560, 1000, 1200), (320, 274, 624, 992, 1238), (380, 246, 654, 984, 1274), (460, 236, 664, 960, 1306), (560, 224, 676, 940, 1326)])
+    f.drape('shirt', S, 290, ragged(-180, 180, 43, 430, 560, 4), f.cape_weights(.45), opening=[(282, 372, 526), (340, 336, 566), (420, 318, 590), (560, 290, 620)], lining=CREAMY*.4, trim=CREAMY, thick=5, seg=80, step=11, paint=plaid, density=1.1)
+    T = f.profile([(590, 230, 666, 942, 1324), (680, 220, 676, 948, 1336), (780, 216, 682, 996, 1340), (900, 206, 692, 1040, 1336)]); f.drape('overall rags', T, 592, ragged(-180, 180, 41, 730, 900, 7), f.skirt_weights(620, 880, .7), lining=DENIM*.45, trim=DENIM*.6, thick=5, seg=84, step=13, paint=f.art(turn=58, heal=side_arm(f, 10, DENIM, 0)), density=1.25); rag = f.folds(DENIM, .5, 2.); fringe(f, 'overall strip', around(212, 740, 992, 1330, 21), 120, 18, 13, f.skirt_weights(620, 880, .7), rag, 9, .06, .5)
+    for q in (-1, 1): j = (q+1)//2; fringe(f, f'sleeve rag {q}', [(q*(f.arm_x+66*np.sin(a)), 424, 1122-88*np.cos(a)) for a in np.linspace(-np.pi, np.pi, 13)], 112, 28, 13, f'arm{j}', plaid, 20+q, .22, .5); f.blob(f'sleeve {q}', (q*(f.arm_x-4), 388, 1124), (72, 68, 92), f'arm{j}', plaid, n=13, seg=22, power=2.3)
+    f.rod('brace', f.lie(f.body, 'front', [(596, 300), (590, 350), (582, 400), (572, 440)], 9), [16]*4, w, f.cloth(DENIM, .6, 9), flat=.25, n=16); f.rod('brace loose', f.lie(f.body, 'front', [(300, 300), (278, 360), (272, 420), (286, 470)], 9), [16, 16, 15, 12], w, f.cloth(DENIM, .6, 9), flat=.25, n=16); box(f, 'brace buckle', (124, 420, f.lie(f.body, 'front', [(572, 420)], 14)[0][2]), (18, 20, 5), w, f.metal(0x8a6a44, 1.4)); f.drape('belt', f.body, {'front': [(230, 586), (448, 600), (666, 584)], 'back': [(1640, 596), (1840, 556), (2060, 588)]}, {'front': [(230, 612), (448, 626), (666, 610)], 'back': [(1640, 624), (1840, 588), (2060, 616)]}, 'hips', out=12, thick=7, lining=0x33241a, seg=52, step=7, paint=f.cloth(0x4a3026, .55, 9))
+    # The combs on his shoulders and back
+    for q in (-1, 1):
+        j = (q+1)//2; near = lambda P, g, j=j: {'chest': np.full(P.shape[:2], .5), f'clavicle{j}': np.full(P.shape[:2], .5)}
+        for i, (c, r) in enumerate((((q*206, 276, 1236), (92, 104, 106)), ((q*116, 372, 1330), (92, 96, 78)), ((q*172, 190, 1236), (62, 60, 66)))): f.blob(f'comb {q} {i}', c, r, near, comb_paint(f, c, HONEY, 25. if i < 2 else 21.), n=17, seg=30, power=2.2, density=1.5)
+        r = np.random.default_rng(5+j); drips(f, f'comb drip {q}', [(q*(206+np.sin(a)*80), 340+20*np.cos(a*3), 1236-np.cos(a)*92, r.uniform(56, 124)) for a in np.linspace(-.3, 2.6, 7)]+[(q*(116+u), 440, 1340+v, r.uniform(50, 110)) for u, v in ((-40, 34), (0, 46), (44, 38))], near, HONEY, half=9)
+    head(f, fur, tuft); return f
+
+def head(f, fur, tuft):
+    H = [(178, 46, 950, 1066), (196, 72, 930, 1088), (220, 85, 912, 1100), (246, 90, 902, 1102), (270, 88, 902, 1096), (296, 80, 912, 1080), (318, 64, 930, 1054), (338, 38, 958, 1020)]
+    f.head(H, FUR, eyes=[(427, 178, 11, 8), (489, 178, 11, 8)], mouth=dict(x=[426, 442, 458, 474, 490], y=[214, 207, 205, 207, 214], open=62, drop=20, fangs=1, gap=10, inside=0x3a120e, teeth=0xe0b85c), turn=62, density=2.4, area=ALL, side_area=ALL, brow=9, bumps=[bulge(0, 236, 30, 16, 14), bulge(34, 214, 18, 8, 5, True)])
+    f.blob('nose', (0, 234, 884), (17, 12, 11), 'face', lambda t: ink.over(np.broadcast_to(rgb(0x2a1814), t.P.shape), rgb(0x8a7468), ink.cover(np.hypot(t.P[..., 0]/f.k+5, (t.P[..., 1]-f.Y(228))/f.k)-3.4, .5)), 'face', n=9, seg=16, density=1.6); ivory = f.metal(0xdcb868, 1.15)
+    for q in (-1, 1):
+        f.blob(f'eye {q}', (q*31, 230, 908), (11, 8, 7), 'face', lambda t: np.broadcast_to(rgb(0xffd23a), t.P.shape), 'face', n=8, seg=12); f.blob(f'ear {q}', (q*82, 210, 1024), (22, 26, 13), 'face', fur, 'face', n=10, seg=16)
+        for i, (x, y, z, l, b) in enumerate(((22, 262, 900, 32, 6.5), (11, 258, 897, 16, 4.5), (32, 266, 906, 18, 5))): f.drum(f'fang {q} {i}', (q*x, y-4, z), (q*x*.95, y+l, z-2), [(0, b), (.5, b*.7), (1, .4)], 'face', ivory, 'face', seg=8)
+        for i, (x, y, z, l, b) in enumerate(((20, 326, 918, 26, 6), (9, 328, 914, 14, 4.5))): f.drum(f'low fang {q} {i}', (q*x, y+4, z), (q*x*1.05, y-l, z-3), [(0, b), (.5, b*.7), (1, .4)], 'jaw', ivory, 'face', seg=8)
+    drips(f, 'drool', [(x, 330, z, l) for x, z, l in ((-26, 922, 70), (-14, 914, 110), (-2, 910, 64), (10, 912, 122), (22, 918, 80))], 'jaw', HONEY, section='face', half=7)
+    f.fur('mane', [(86*np.sin(a), 262, 1000-100*np.cos(a)) for a in np.linspace(.75, 2*np.pi-.75, 23)], (.8, .8), 78, 18, 30, 'face', tuft, section='face', rows=2, droop=.35); f.fur('chest fur', [(x, 350, 1000+abs(x)*.25) for x in np.linspace(-110, 110, 11)], (.3, 1), 84, 19, 20, 'chest', tuft, rows=2, droop=.3)
+    weave = f.folds(STRAW, .6, 4.); brim = (196, 296, 622, 902, 1164, 2.1, 0, 4); f.stack('hat brim', [(176, 388, 528, 966, 1096, 2.1, 0, 2), (184, 356, 560, 942, 1122, 2.1, 0, 3), (192, 320, 598, 918, 1148, 2.1, 0, 4), brim, (200, 310, 608, 912, 1154, 2.1, 0, 4), (194, 366, 550, 950, 1112, 2.1, 0, 3)], 'face', f.cloth(STRAW, .55, 7), seg=46, density=1.4, crease=60); f.stack('hat crown', [(150, 432, 490, 1004, 1056, 2.1, 2, -5), (156, 412, 506, 986, 1074, 2.1, 3, -6), (168, 398, 520, 974, 1088, 2.1, 1, -2), (182, 390, 528, 966, 1096, 2.1, 0, 2)], 'face', f.cloth(STRAW*.92, .55, 7), seg=34, density=1.4, crease=50); f.stack('hat band', [(170, 394, 524, 968, 1092, 2.1, 0, 1), (171, 388, 530, 963, 1097, 2.1, 0, 1), (183, 385, 533, 960, 1100, 2.1, 0, 2), (184, 392, 526, 968, 1094, 2.1, 0, 2)], 'face', f.cloth(0x4a3026, .5, 7), seg=34)
+    straws(f, 'straw', brim, 58, 34, 'face', STRAW, 3); straws(f, 'crown straw', (158, 412, 506, 986, 1074, 2.1, 3, -6), 16, 40, 'face', STRAW, 8)
+    for i, (x, y, z, a) in enumerate(((-150, 150, 990, .6), (150, 130, 1010, -1), (-60, 110, 1110, 2.2), (90, 100, 1060, 1.2))): bee(f, f'bee {i}', (x, y, z), 9, 'face', a)

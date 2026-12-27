@@ -149,6 +149,9 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
         : rivalsOf(player.def.id, world.rng).slice(0, modeRules ? modeRules.players-1 : bots);
       if (modeRules?.boss) await cast.loadSkins(bossRivals(player.def.id,modeRules));
       else await cast.load(rivals);
+      // Before the bout, so that the game never runs with new fighters and the old commands.
+      if (modeRules?.foot) await Promise.all([prepareSculpt(player.def.id, !!player.variant),
+        ...rivals.map((id) => prepareSculpt(id, false))]);
       startBout(world, place, rivals, level, () => story?.boss || modeRules?.boss ? undefined : randomParts(world.rng),
         (id) => story?.boss || modeRules?.boss ? '' : randomSign(id, world.rng), rule, modeRules);
       if(modeRules?.foot)await Promise.all(world.fighters.filter(f=>f.driver)

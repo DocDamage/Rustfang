@@ -6,7 +6,7 @@ Start with the [Riverboat Captain](Sheets/11_Drivers.webp) and [Riverboat Belle]
 
 See the four stages of each Riverboat transformation in the [Captain’s sequence](Sheets/11_Sequence.png) and [Belle’s sequence](Sheets/12_Sequence.png).
 
-For offline viewing, open [Index.html](Index.html) from a local copy of this folder with the `Sheets` directory alongside it. Choose **Compare** to see the vehicle and robot together. [Transformation notes](Transformations.md) describe how the parts move. These sheets are modeling references.
+For offline viewing, open [Index.html](Index.html) from a local copy of this folder with the `Sheets` directory alongside it. Choose **Compare** to see the vehicle and robot together. [Transformation notes](Transformations.md) describe how the parts move. The sheets are the references for the 14 [Nightmares in the game](../../../NIGHTMARES-SPECS.md).
 
 | ID | Driver | Alternate | Vehicles | Robot forms | Weapons |
 |---|---|---|---|---|---|

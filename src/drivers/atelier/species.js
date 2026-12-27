@@ -1,5 +1,7 @@
 // The same measurements as the humans, plus costume fabric and head height.
+import {nightSpecies} from '../nightmares.js';
 export const species={
+  ...nightSpecies,
   sawtooth:[1,.171,.115,.079,0x123955,0x52e3e1,0xff4774,.217,.12,.171,.067,.094,0x19435a,.356],
   pallbearer:[.81,.196,.062,-.061,0xd9d7de,0xffffff,0xe74a5a,.188,.107,.126,.054,.071,0x433349,.373],
   guttermaw:[1.41,.349,.128,-.036,0x465325,0xd7b543,0xffae23,.32,.305,.24,.116,.148,0x675128,.413],

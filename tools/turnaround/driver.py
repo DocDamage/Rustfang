@@ -140,7 +140,7 @@ class Driver(Figure):
         """Long folds down a ribbon or tail of cloth."""
         color = hexed(color)
         def paint(t):
-            a, s = t.get('along'), np.sin(t.get('angle')); w = s+.25*np.sin(a*9)+.1*np.sin(a*23); c = ink.over(np.broadcast_to(color, t.P.shape), color*dark, ink.cover(np.abs(w-.45)-.2*np.sin(np.pi*np.modf(a*n)[0]), .06))
+            a = t.get('along') if 'along' in t.g.attrs else t.v; s = np.sin(t.get('angle') if 'angle' in t.g.attrs else t.u*2*np.pi); w = s+.25*np.sin(a*9)+.1*np.sin(a*23); c = ink.over(np.broadcast_to(color, t.P.shape), color*dark, ink.cover(np.abs(w-.45)-.2*np.sin(np.pi*np.modf(a*n)[0]), .06))
             return ink.over(c, INK, np.maximum(ink.cover(np.abs(w+.2)-.05*np.sin(np.pi*np.modf(a*n+.4)[0]), .04), ink.cover(-(np.abs(s)-.94), .04)))
         return paint
     def cloth(self, color, dark=.55, gap=13):
@@ -312,7 +312,7 @@ class Driver(Figure):
         """Horn, bone and wrapped cloth: rings across the length."""
         color = hexed(color)
         def paint(t):
-            a = t.get('along'); v = a*n+.12*np.sin(t.get('angle')*2+a*9); i = np.floor(v+.5); c = np.broadcast_to(color, t.P.shape); c = ink.over(c, color*dark, ink.cover(-(np.sin(t.get('angle'))-.62), .12)*.7)
+            a = t.get('along') if 'along' in t.g.attrs else t.v; th = t.get('angle') if 'angle' in t.g.attrs else t.u*2*np.pi; v = a*n+.12*np.sin(th*2+a*9); i = np.floor(v+.5); c = np.broadcast_to(color, t.P.shape); c = ink.over(c, color*dark, ink.cover(-(np.sin(th)-.62), .12)*.7)
             c = ink.over(c, INK, ink.cover(np.abs(v-i)-.07, .06)*(i > .5)*.85); return c if tip is None else ink.over(c, hexed(tip), (a > .82).astype('f'))
         return paint
     def quilt(self, color, dark=.55, gap=11.):

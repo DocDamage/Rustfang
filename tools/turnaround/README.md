@@ -20,6 +20,7 @@ with `-- skidrift-alt`. `--out folder` writes somewhere else, and `--blend` puts
 | `studio.py` | Paint atlas, Blender scene, export |
 | `driver.py`, `person.py` | Shared kit: limbs, cloth, straps, hair and heads, measured on a sheet and painted from it |
 | `circus.py` | Ruffs, bells, gloves, spikes and cut cloth for the two circus drivers |
+| `night.py` | What the Nightmares wear, and their creature parts |
 | `cast/NAME.py` | One driver. Numbers are pixels on that driver's sheet |
 | `cast/NAME_alt.py` | That driver's ALT, built from its own sheet in `alternate-turnarounds` |
 
@@ -41,9 +42,10 @@ machine, part by part, with where each part sits on the car and which bone it ri
 
 It writes `assets/machines/<id>.rfm` (shapes, normals, folds and up to eight pages of the sheet's paint) and, with
 `--blend`, `art/machines/<id>-forged.blend`. Colours and garage mounts travel in the file; a machine that needs a stance or
-mounts of its own has them in `src/vehicles/forged/<id>.js`. `src/vehicles/forged/index.js` lists all 25 machines and their
-alternates. An alternate is built with `-- hellblock-alt`, from the same spec and the other half of the sheet.
+mounts of its own has them in `src/vehicles/forged/<id>.js`. `src/vehicles/forged/index.js` lists all machines and their
+alternates. `vintage.py` has the coachwork, wire wheels, paddles and robot tin that the Nightmares' machines share. An alternate is built with `-- hellblock-alt`, from the same spec and the other half of the sheet.
 
 - Compare with the sheet: `tools/machine-turnaround.html?id=hellblock` (`&kit`, `&fit=armor:spiked`, `&shown`).
 - Check it: `node tools/machines/test-forged.mjs`, with names after it to check only those.
-- Take the menu pictures again: `node tools/machines/covers.cjs`, with the project on a local server.
+- Take the menu pictures again: `node tools/machines/covers.cjs`, with the project on a local server. The drivers' faces
+  beside them come from `node tools/sculpt/portraits.cjs`.

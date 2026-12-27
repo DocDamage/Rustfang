@@ -1,5 +1,7 @@
 // These alternates are tournament rewards for mastering their individual chassis.
 // Each also has the general three-victory mastery route; the booth retains its story gate.
+import { NIGHTMARES,NIGHTMARE_IDS } from '../config/nightmares.js';
+
 const alt=(id,name,color,shade,edge,events,route,accent,detail)=>({
   id,name,color,shade,edge,events,route,accent,detail,wins:3,
 });
@@ -42,11 +44,17 @@ export const CAST_VARIANTS=[
     ['trim'],'Black spiked hearse-roadster, jagged bone ruff, coffin shield and spiked bell mauls.'),
   alt('highwire','Death Trapeze',0x172337,0x744a9d,0xccd4da,['last-flip'],'Win Last Transformation',
     ['trim'],'Silver talon nose, one-eyed mask, trapeze wings with pendulum blades and a chain scythe.'),
+  ...NIGHTMARE_IDS.map(id=>{
+    const [name,color,shade,edge,event,route,detail]=NIGHTMARES[id].alt;
+    return alt(id,name,color,shade,edge,[event],route,['trim'],detail);
+  }),
 ];
 // Short pages remain readable on handheld screens and controller-only menus.
 export const CAST_VARIANT_GROUPS=[
   {id:'castOriginals',name:'Scrapyard originals',members:CAST_VARIANTS.slice(0,6)},
   {id:'castSpeed',name:'Speed and strike',members:CAST_VARIANTS.slice(6,11)},
   {id:'castSpecialists',name:'Utility and specialists',members:CAST_VARIANTS.slice(11,17)},
-  {id:'castMidway',name:'The midway',members:CAST_VARIANTS.slice(17)},
+  {id:'castMidway',name:'The midway',members:CAST_VARIANTS.slice(17,19)},
+  {id:'castNightmares',name:'Nightmares I',members:CAST_VARIANTS.slice(19,26)},
+  {id:'castNightmares2',name:'Nightmares II',members:CAST_VARIANTS.slice(26)},
 ];

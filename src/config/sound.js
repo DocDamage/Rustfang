@@ -1,4 +1,6 @@
 // How the game sounds overall. Loudness is 0 to 1 before the player's own volume settings.
+import { nightly } from './nightmares.js';
+
 export const SOUND = {
   voices: 30, // sounds in the world at once; the quietest gives way
   flat: 10, // sounds without a place: menus, signals, the player's own machine
@@ -30,6 +32,7 @@ export const ENGINES = {
 
 // `weight` lowers footsteps, servos and roars; `horn` is what the horn button plays on the road.
 export const VOICES = {
+  ...nightly((row) => row.drive),
   'punchline': { engine: 'van', pitch: 1.04, weight: 1.12, horn: 'hornGreasetrap',
     gear: 'rollLoop' },
   'highwire': { engine: 'chopper', pitch: 1.26, weight: 0.82, horn: 'hornSkyreaver',

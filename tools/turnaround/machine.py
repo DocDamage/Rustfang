@@ -247,8 +247,9 @@ def bone_views(L, k, **views):
 class Machine:
     """Parts by name, each with a place on the vehicle and one on the robot, and the solids that make it up."""
     half = None
+    paper = {}                                         # how the sheet is read
     draft = False                                      # quick, bulky pictures, for looking at
-    def __init__(self, id, art, **meta): self.id, self.meta, self.parts, self.now, self.sheet, self.atlas = id, meta, {}, None, Sheet(art), []
+    def __init__(self, id, art, **meta): self.id, self.meta, self.parts, self.now, self.sheet, self.atlas = id, meta, {}, None, Sheet(art, **self.paper), []
 
     def part(self, name, views, origin, car, bone, bot, fold=None, mirror=False, tuck=0, **extra):
         """`origin` is the point of the modelling space that sits at `car` and at `bot`; `fold` is its size on the robot.

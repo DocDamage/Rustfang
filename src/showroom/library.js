@@ -108,8 +108,8 @@ export function library(id, form) {
 }
 
 // Keep machine-only transformations out of driver playback. Use the live move book and loadout.
-export function driverLibrary(id,slot){
-  const kit=loadout(id,slot);
+export function driverLibrary(id,slot,alt=false){
+  const kit=loadout(id,slot,alt);
   const list=library(id,'robot').filter(m=>m.move||['Movement','Defense'].includes(m.group)||m.key==='gun');
   const opener=list.find(m=>m.move?.input==='L');
   const strike={...opener,group:'Driver',name:signature(id),key:'signature-strike',

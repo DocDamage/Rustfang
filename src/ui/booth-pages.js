@@ -93,7 +93,7 @@ export function boothPages(act, nav, level, back) {
     if (!FIGHTER_IDS.includes(id)) return { title: 'TICKET BOOTH', rows: [
       { label: 'Pick a challenger',
         note: id === 'till' ? 'Till runs the booth. Choose another fighter to challenge him.'
-        : 'The midway clowns only do guest spots. Choose another fighter for a story.',
+        : 'Guests have no story of their own. Choose another fighter for a story.',
         press: back.press }, back] };
     const { runs, enter } = act.story;
     const run = runs[id];

@@ -1,8 +1,11 @@
 // Where each car keeps the people it has caught, from left, up and forward of its middle, and how they are taking it.
+import { nightly } from '../../config/nightmares.js';
+
 const seat = (x, y, z, pitch = 0, yaw = 0, roll = 0, scale = 1) => ({ x, y, z, pitch, yaw, roll, scale });
 const DOWN = Math.PI / 2;
 
 export const SEATS = {
+  ...nightly((row) => [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, row.seat, j < 2 ? 1 : -1, DOWN, x))),
   'punchline': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.9, j < 2 ? 1 : -1, DOWN, x)),
   'highwire': [0.3, -0.3, 0.45, -0.45].map((x, j) => seat(x, 1, j < 2 ? 1 : -1, DOWN, x)),
   'till': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2, j < 2 ? 1 : -1, DOWN, x)),

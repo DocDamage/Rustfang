@@ -5,7 +5,7 @@ here = Path(__file__).resolve().parent; root = here.parent.parent
 sys.path.insert(0, str(here))
 import bpy
 import studio
-from sheet import Sheet
+from sheet import Sheet, page
 
 args = sys.argv[sys.argv.index('--')+1:]
 out = Path(args[args.index('--out')+1]) if '--out' in args else root/'assets/drivers'
@@ -15,8 +15,9 @@ else:
     skip = {args.index('--out')+1} if '--out' in args else set()
     for name in [a for i, a in enumerate(args) if not a.startswith('--') and i not in skip]:
         t = time.time(); cast = importlib.import_module('cast.'+name.replace('-', '_'))
-        folder = root/'docs/images/drivers'/('alternate-turnarounds' if name.endswith('-alt') else 'turnarounds')
-        figure = cast.build(Sheet(folder/cast.SHEET, cast.GROUND, **getattr(cast, 'PAGE', {})))
+        folder = root/'docs/images/drivers'; drawn = dict(getattr(cast, 'PAGE', {})); sheet = folder/('alternate-turnarounds' if name.endswith('-alt') else 'turnarounds')/cast.SHEET
+        if 'cols' in drawn: sheet, drawn['views'], drawn['split'] = page(folder/'nightmares/Sheets'/cast.SHEET, drawn.pop('cols'), drawn.pop('feet'), cast.GROUND+56, cast.GROUND, under=drawn.pop('under', False))      # two figures on a sheet
+        page_ = Sheet(sheet, cast.GROUND, **drawn); page_.weave = 'cols' in getattr(cast, 'PAGE', {}); figure = cast.build(page_)
         studio.scene(name, name, figure.grids, figure.bones, figure.meta, out)
         studio.export(out/(name+'.rfm'))
         if '--save' in args or '--blend' in args:

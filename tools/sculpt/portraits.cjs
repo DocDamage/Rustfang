@@ -26,7 +26,14 @@ const fs=require('node:fs');
       eye.position.z=5;
       // Wide hair would shrink these faces: [zoom, face across, face up] within the full framing.
       const near={punchline:[1.3,-.04,-.14],'punchline-alt':[1.25,-.06,-.06],
-        highwire:[1.65,-.03,.1],'highwire-alt':[1.55,-.4,.2]};
+        highwire:[1.65,-.03,.1],'highwire-alt':[1.55,-.4,.2],
+        whistlestop:[1.15,-.1,-.05],mayfly:[1.35,-.08,-.12],'tall-order':[1.6,.03,.2],'blue-note':[1.2,0,.08],
+        'scent-trail':[1.15,.05,.08],prometheus:[1.9,-.03,.4],'mayfly-ii':[1.25,.03,.05],bramble:[1.35,-.1,0],
+        'whistlestop-alt':[1.55,-.05,-.1],'mayfly-alt':[1.6,.02,-.12],'dock-brawler-alt':[1.45,-.03,.1],
+        'tall-order-alt':[1.4,.05,.15],'blue-note-alt':[1.6,0,.25],'scent-trail-alt':[1.5,.03,.28],
+        'honey-run-alt':[1.35,.05,-.15],'vesper-alt':[1.5,0,.25],'prometheus-alt':[1.8,-.03,.35],
+        'baker-street-alt':[1.2,0,0],'whistlestop-ii-alt':[1.35,0,.12],'mayfly-ii-alt':[1.15,0,0],
+        'ranger-alt':[1.4,0,.2],'bramble-alt':[1.6,0,.08]};
       window.bake=async(id,alt)=>{
         await prepareSculpt(id,alt);
         const d=suit(id,alt),mesh=mount(stage.scene,sculptOf(d).face);

@@ -43,4 +43,4 @@ These are proposed part paths for the [Rustfang vehicle and robot specifications
 | [09 · Frankenstein’s Creature](Sheets/09_Robots.png) | Prometheus raises its coil towers behind the shoulders and hinges the laboratory windows over the forearms. | Resurrection parts the plow into unequal gauntlets, rotates the reactor to face forward and aligns the bone rail with the spine. |
 | [10 · Sherlock Holmes](Sheets/10_Robots.png) | Baker Street raises the lanterns on the cab roof, unfolds the doors into coat tails and rolls the wheels against the back and calves. | Black Dog slides the lens onto the sternum, sweeps the haunch panels into dorsal fins and folds the rear suspension into angled legs. |
 
-Use the [roster](Roster.csv) to distinguish editions with the same names. These references have no runtime bindings.
+Use the [roster](Roster.csv) to distinguish editions with the same names. All of them are playable: see the [specifications](../../../NIGHTMARES-SPECS.md).

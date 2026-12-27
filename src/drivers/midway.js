@@ -1,17 +1,17 @@
 // The two circus drivers' own arsenal, after their weapon sheets. Barrels and shafts run along +Z from the grip.
 const dark=0x1b1521,cream=0xf0dfb8,gold=0xe0a733,brass=0x9c6d26,red=0xb32a2f,wine=0x7c2333,navy=0x3c4566;
 const bone=0xd8c9ad,steel=0x8d8f99,cyan=0x5fe0dc,plum=0x8d45b5,glass=0x8cc4d8;
-const round=(n,draw)=>{for(let i=0;i<n;i++)draw(i*Math.PI*2/n,i);};
+export const round=(n,draw)=>{for(let i=0;i<n;i++)draw(i*Math.PI*2/n,i);};
 /** An arc in the plane of the swing: `thick(u)` across, u running 0..1 from angle a to b. */
-function arc(c,color,y,z,R,a,b,n,thick,x=0,flat=.55){
+export function arc(c,color,y,z,R,a,b,n,thick,x=0,flat=.55){
   for(let i=0;i<n;i++){
     const u=(i+.5)/n,p=a+(b-a)*u,w=thick(u);
     c(color,x,y+R*Math.sin(p),z+R*Math.cos(p),w*flat,Math.abs(b-a)*R/n*1.35,w,0,-p);
   }
 }
 /** A hoop facing down the barrel. */
-const hoop=(c,color,y,z,R,w,n=14)=>round(n,a=>c(color,R*Math.cos(a),y+R*Math.sin(a),z,w,R*7/n,w,a));
-const shaft=(c,color,z0,z1,w,y=0)=>c(color,0,y,(z0+z1)/2,w,z1-z0,w,0,1.57);
+export const hoop=(c,color,y,z,R,w,n=14)=>round(n,a=>c(color,R*Math.cos(a),y+R*Math.sin(a),z,w,R*7/n,w,a));
+export const shaft=(c,color,z0,z1,w,y=0)=>c(color,0,y,(z0+z1)/2,w,z1-z0,w,0,1.57);
 function trumpet(c,y,z,long,from,to){
   for(let i=0;i<7;i++){
     const u=i/6,w=from+(to-from)*u**2.4;

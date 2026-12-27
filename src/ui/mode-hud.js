@@ -1,4 +1,4 @@
-import { DRIVERS } from '../drivers/roster.js';
+import { driverOf } from '../drivers/roster.js';
 import { activeCinema } from '../modes/boss-cinema.js';
 import { objectiveFor } from '../modes/objectives.js';
 import { distance, record } from '../modes/state.js';
@@ -54,7 +54,7 @@ export function createModeHud() {
       setNote([m.notice?.until>world.time?m.notice.message:'', m.patrol?.stages[m.patrol?.index]?.instruction,
         m.boss?.state==='windup'
         ? m.boss.spec.attack+' — DODGE!' : m.boss?.state==='recover' ? 'VULNERABLE — ATTACK!' : '',
-        f.driver ? DRIVERS[f.def.id].name+' · '+f.driver.gunName+' / '+f.driver.melee+
+        f.driver ? driverOf(f.def.id,f.variant).name+' · '+f.driver.gunName+' / '+f.driver.melee+
           ' · Transform changes kit' : s.lock
         ? `${s.lock.toUpperCase()} ONLY` : '',
         goal ? `${Math.round(distance(f.body, goal))} m to objective` : '',

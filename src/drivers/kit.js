@@ -1,11 +1,11 @@
-import { DRIVERS } from './roster.js';
+import { driverOf } from './roster.js';
 import { GUNS } from '../config/weapons.js';
 import { ACT } from '../core/input/actions.js';
 
 const shared=['Yard Pistol','Breaker Rifle','Scrap Scatter','Pipe','Street Sign','Crowbar'];
 const patterns=['twin','nailgun','shotgun','flamer'];
-export function loadout(id,index){
-  const d=DRIVERS[id], common=index>=3, slot=index%3, items=common?shared:d.items;
+export function loadout(id,index,alt=false){
+  const d=driverOf(id,alt), common=index>=3, slot=index%3, items=common?shared:d.items;
   const style=common?0:d.style, pace=common?1:d.pace;
   const type=patterns[common?slot:(slot+style)%4], base=GUNS[type];
   const rate=base.rate*(.87+.13*pace)*[1.3,1,.73][slot];
@@ -17,7 +17,7 @@ export function loadout(id,index){
 }
 export function changeKit(f,cmd,world){
   if(!f.driver||!(cmd.pressed&ACT.transform)||f.state!=='ok'||f.attack.move||f.tie.kind)return;
-  f.driver=loadout(f.def.id,(f.driver.index+1)%6);
+  f.driver=loadout(f.def.id,(f.driver.index+1)%6,Boolean(f.variant));
   world.events.emit('choose',f);
 }
 export function armedMove(move,k){

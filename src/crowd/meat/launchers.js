@@ -11,6 +11,7 @@ import { shootWarbringer } from './conscript.js';
 import { shootBlacktop } from './spitfire.js';
 import { shootRoundTrip } from './roundtrip.js';
 import { shootTyre } from './tyre.js';
+import { nightly } from '../../config/nightmares.js';
 
 function shootPassenger(f, spec, from, way, send) {
   send('body', from, { vx: way.x * spec.speed, vy: way.y * spec.speed + 1, vz: way.z * spec.speed },
@@ -18,6 +19,7 @@ function shootPassenger(f, spec, from, way, send) {
 }
 
 export const LAUNCHERS = {
+  ...nightly(() => ({ shoot: shootPassenger })),
   'punchline': { shoot: shootPassenger },
   'highwire': { shoot: shootPassenger },
   'till': { shoot: shootPassenger },

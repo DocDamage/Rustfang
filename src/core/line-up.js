@@ -6,6 +6,7 @@ import { applyForm, chooseRule } from './form-rules.js';
 import { dress } from '../build/dress.js';
 import { BOUT } from '../config/bout.js';
 import { FIGHTER_IDS, FIGHTERS } from '../config/fighters.js';
+import { NIGHTMARE_IDS } from '../config/nightmares.js';
 import { spawnHeight } from '../physics/queries.js';
 import { createBout } from './bout.js';
 import { createFighter } from './fighter.js';
@@ -36,9 +37,11 @@ function lineUp(world) {
   Object.assign(bout, { phase: 'countdown', clock: 0, left: world.fighters.length, winner: null, order: [] });
 }
 
+const DRAW = [...FIGHTER_IDS, ...NIGHTMARE_IDS]; // the clowns and Mister Till only come when chosen
+
 /** Everyone the first fighter has to beat: a handful of the others, never two of the same. `rng` shuffles them. */
 export function rivalsOf(id, rng = null) {
-  const others = FIGHTER_IDS.filter((other) => other !== id && !FIGHTERS[other].secret);
+  const others = DRAW.filter((other) => other !== id && !FIGHTERS[other].secret);
   if (rng) {
     for (let i = others.length - 1; i > 0; i--) {
       const j = Math.floor(rng.next() * (i + 1));

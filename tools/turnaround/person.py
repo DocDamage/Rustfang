@@ -16,18 +16,19 @@ def split(path):
 
 class Person(Driver):
     # Limbs ---------------------------------------------------------------
-    def follow(self, rows, step=5., level=False, find=True):
-        """Walks down a limb in one drawing, centring on it and measuring both edges. Rows are x, y, expected half width."""
+    def follow(self, rows, step=5., level=False, find=True, loose=False):
+        """Walks down a limb in one drawing, centring on it and measuring both edges. Rows are x, y, expected half width;
+        `loose` takes them as they are, for limbs whose edges are lost in cloth."""
         p = curve(rows, 300); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))])
         s = np.linspace(0, d[-1], max(4, int(round(d[-1]/step))+1)); c = np.stack([np.interp(s, d, p[:, i]) for i in (0, 1)], 1); h = np.interp(s, d, p[:, 2])
         T = unit(np.gradient(c, axis=0)); n = np.tile([1., 0.], (len(s), 1)) if level else np.stack([T[:, 1], -T[:, 0]], 1)
         def edges():
             L = np.array([self.sheet.reach(q, -m, w*1.7) for q, m, w in zip(c, n, h)]); R = np.array([self.sheet.reach(q, m, w*1.7) for q, m, w in zip(c, n, h)])
             return L, R, L < h*1.6, R < h*1.6
-        if find:
+        if find and not loose:
             L, R, a, b = edges(); move = np.where(a & b, (R-L)/2, np.where(a, h-L, np.where(b, R-h, 0))); move = np.clip(move, -h*.6, h*.6)
             pad = np.pad(move, 3, mode='edge'); move = np.convolve(pad, np.ones(7)/7, 'valid'); c = c+n*move[:, None]
-        L, R, a, b = edges(); L, R = np.where(a, L-1.5, h), np.where(b, R-1.5, h)
+        L, R, a, b = edges(); a, b = a & (not loose), b & (not loose); L, R = np.where(a, L-1.5, h), np.where(b, R-1.5, h)
         def calm(v):                            # no spikes where cloth or the other leg touches the limb
             v = np.clip(v, h*.55, h*1.4); pad = np.pad(v, 2, mode='edge'); return np.median(np.stack([pad[i:len(v)+i] for i in range(5)]), 0)
         L, R = calm(L), calm(R)
@@ -38,16 +39,17 @@ class Person(Driver):
         fl = np.asarray(others.get('left', m(rows)), 'f'); br = np.asarray(others.get('back right', b(rows)), 'f'); bl = np.asarray(others.get('back left', b(fl)), 'f')
         return {(-1, 'front'): self.follow(rows, **kw), (1, 'front'): self.follow(fl, **kw), (-1, 'back'): self.follow(br, **kw), (1, 'back'): self.follow(bl, **kw)}
     def pose(self, trunk, arm, leg, neck, chin, crown, power=2.2, arm_x=None, leg_x=None, arm_side=None, leg_side=None, shoulder_col=None, face_col=None,
-             chest=None, waist=None, hip=None, head_col=None, others=None, leg_others=None, toe=None, twin=()):
-        """Measures the limbs and sets every joint. Arms and legs are drawn at a slant but modelled hanging straight."""
+             chest=None, waist=None, hip=None, head_col=None, others=None, leg_others=None, toe=None, twin=(), loose=(), arm_top=None):
+        """Measures the limbs and sets every joint. Arms and legs are drawn at a slant but modelled hanging straight. `arm_top`
+        is the row they hang from where that is not the row they are drawn at: a beast's forelegs, worn as arms."""
         self.body = trunk if isinstance(trunk, Profile) else Profile(self, trunk, power); body = self.body; mid = lambda y: float((body.at(np.array([y]))[2]+body.at(np.array([y]))[3])[0]/2)
         self.arm_rows, A = split(arm); self.leg_rows, G = split(leg); self.arm_side, self.leg_side = arm_side, leg_side
-        self.arm_art = self.quad(self.arm_rows, others or {}); self.leg_art = self.quad(self.leg_rows, leg_others or {}, level=True)
+        self.arm_art = self.quad(self.arm_rows, others or {}, loose='arm' in loose); self.leg_art = self.quad(self.leg_rows, leg_others or {}, level=True, loose='leg' in loose)
         for a, n in ((self.arm_art, 'arm'), (self.leg_art, 'leg')):        # `twin` limbs both use the drawing of the right one
             if n in twin:
                 for v in ('front', 'back'): o = a[-1, v]; a[1, v] = dict(o, n=-o['n'], L=o['R'], R=o['L'])
         full = curve(self.arm_rows, 300); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(full[:, :2], axis=0).T))]); near = lambda i: d[np.argmin(np.hypot(*(full[:, :2]-self.arm_rows[i, :2]).T))]
-        self.arm_top = float(self.arm_rows[0, 1]); row = {n: self.arm_top+float(near(i)) for n, i in A.items()}; self.arm_low = self.arm_top+float(d[-1])
+        self.arm_top = float(self.arm_rows[0, 1] if arm_top is None else arm_top); row = {n: self.arm_top+float(near(i)) for n, i in A.items()}; self.arm_low = self.arm_top+float(d[-1])
         half = lambda y: float((body.at(np.array([y]))[1]-body.at(np.array([y]))[0])[0]/2); ah = float(self.arm_rows[A['elbow'], 2])
         self.arm_x = arm_x or max(abs(self.front-self.arm_rows[A['shoulder'], 0]), half(row['elbow'])+ah*.55); self.rows_ = row
         L = {n: float(self.leg_rows[i, 1]) for n, i in G.items()}; self.leg_x = leg_x or abs(self.front-self.leg_rows[G['hip'], 0])*.92; self.L = L

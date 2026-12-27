@@ -41,14 +41,14 @@ export function viewer(canvas) {
   let slot=0;
   function equip(index){
     slot=index;
-    const kit=hero.driver=loadout(id,slot);
+    const kit=hero.driver=loadout(id,slot,alternate);
     return kit.gunName+' + '+kit.melee;
   }
   function play(next) {
     move = next;
     deck.reset(id, next?.form ?? form, next);
     hero.variant=alternate?id:null;
-    hero.driver=pedestrian?loadout(id,slot):null;
+    hero.driver=pedestrian?loadout(id,slot,alternate):null;
     shapeBody(hero);
     cast.show();
     props.show(world.props);
