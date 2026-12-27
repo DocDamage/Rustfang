@@ -2,7 +2,7 @@
 
 The bike runs along x = 0 here; the whole vehicle sits to one side of its own middle.
 """
-from robot import *
+from suit import *
 
 Y, Z = 108, 78
 g = (373, 0, -Y, 0)
@@ -22,8 +22,8 @@ def eye(m, c, k=1., n='x', s=1):
     m.add('seam', hull([at(u*1.12, v*1.18, d) for u, v in slit for d in (-.01, .008)], .002)); m.add('belly', hull([at(u*.9, v*.8, d) for u, v in slit for d in (0, .014)], .002)); m.add('eye', hull([at(.03+.046*math.cos(a), .0+.05*math.sin(a), d) for a in np.arange(8)*math.pi/4 for d in (0, .021)], .002), glow=True); m.add('seam', hull([at(.03+.012*math.cos(a), .0+.042*math.sin(a), d) for a in np.arange(6)*math.pi/3 for d in (0, .025)], 0))
 
 
-def build(art, out):
-    m = Robot('sawtooth', art, den=(0, .70, .02, .20), shift=.46, rig=dict(hipHeight=2.42, thigh=.88, calf=1.17, ankle=.34, waist=.28, chestRise=.50, arms=dict(L=dict(shoulder=[.56, .34, 0], upper=.86, fore=.86), R=dict(shoulder=[-.56, .34, 0], upper=.86, fore=.8))),
+def build(art, out, alt=False):
+    m = Robot('sawtooth'+'-alt'*alt, art, den=(0, .70, .02, .20), shift=.46, rig=dict(hipHeight=2.42, thigh=.88, calf=1.17, ankle=.34, waist=.28, chestRise=.50, arms=dict(L=dict(shoulder=[.56, .34, 0], upper=.86, fore=.86), R=dict(shoulder=[-.56, .34, 0], upper=.86, fore=.8))),
               px=dict(K=121, f=150, s=402, b=624, chest=562, pelvis=656, head=489, arm=[(213, 522), (226.5, 608), (246, 677)], sarm=[(395, 520), (405, 594), (370, 687)], leg=[(182, 641), (200, 759), (223, 892)], sleg=[(364, 646), (384, 763), (400, 902)]))
     H, F, P = hull, facet, prism
 
@@ -151,4 +151,22 @@ def build(art, out):
     for name, r, car, bone, bot, extra in (('jet', .055, dict(p=[.255, .69, -1.27], r=[.33, math.pi, 0]), 'calf', dict(p=[.0, -.62, -.24], r=[UP+.3, 0, 0]), {}), ('jetRocket', .07, dict(p=[-.80, .50, -.78], r=[0, math.pi, 0]), 'pelvis', dict(p=[.20, .0, -.26], r=[UP+.5, 0, 0]), dict(burns='gear'))):
         if name == 'jetRocket': car['p'][0] = .10; car['p'][1:] = [.62, -.95]
         a, b = noz(r); m.part(name, {}, (0, 0, 0), car, bone, bot, mirror=True, delay=.16, **extra).add('iron', a); m.add('ember', b, glow=True)
-    return m.finish(out, [('noseR', 'side'), ('tank', 'side'), ('noseL', 'side'), ('tub', 'top'), ('sideFender', 'top')], COLORS, signs=dict(daikatanaUnit=dict(car=dict(p=[.80, .80, -.35])), scentUnit=dict(car=dict(p=[.38, .90, -.62])), kusariUnit=dict(car=dict(p=[.80, .62, -.55], r=[0, UP, 0]), bot=dict(p=[.30, -.06, .02], r=[0, UP, 0]))))
+    if alt: alternate(m)
+    return m.finish(out, [('noseR', 'side'), ('tank', 'side'), ('noseL', 'side'), ('tub', 'top'), ('sideFender', 'top')], ALT if alt else COLORS, signs=dict(daikatanaUnit=dict(car=dict(p=[.80, .80, -.35])), scentUnit=dict(car=dict(p=[.38, .90, -.62])), kusariUnit=dict(car=dict(p=[.80, .62, -.55], r=[0, UP, 0]), bot=dict(p=[.30, -.06, .02], r=[0, UP, 0]))))
+
+
+ALT = COLORS | dict(body=paint(0x287567, .25, .5), shade=paint(0x253f3e, .2, .6), belly=paint(0xdccda4, .15, .5), leather=paint(0x54382b, .15, .5, ''))
+
+
+def alternate(m):
+    """Reef Ripper: sea green and bone, with a long dorsal fin, flukes and a gown of fins."""
+    m.other((759, 774, 766), (766, 766, 767)); m.recolor(dict(body='belly', belly='body'), 'noseR', 'noseL'); m.recolor(dict(body='belly', belly='body'), 'bracer')
+    m.back('dorsalFin'); m.add('belly', shard((0, 1.30, -.22), (0, 1.86, -1.02), .30, .05, (1, 0, 0), .3), art='s'); m.add('body', shard((0, 1.42, -.05), (0, 1.98, -1.06), .22, .045, (1, 0, 0), .3), art='s')
+    m.panel('flukes', CAR, 'upperArm', (.10, 1.12, -1.0), (.06, .14, -.02), aim((0, .45, -1), (1, 0, 0), (1, .75, 0), (0, 0, 1)), .74, delay=.12); m.add('body', shard((.08, 1.12, -.86), (.16, 1.66, -1.72), .30, .045, (1, 0, 0), .3), art='s'); m.add('belly', shard((.09, 1.10, -.90), (.18, 1.20, -1.80), .24, .04, (1, 0, 0), .3), shard((.09, 1.18, -.90), (.17, 1.46, -1.78), .16, .05, (1, 0, 0), .4), art='s')
+    m.back('noseR'); m.add('body', *[shard((-1.0, .56-.0*i, .55-.42*i), (-1.16, .92+.06*i, .20-.50*i), .20, .05, (1, .2, 0), .3) for i in range(3)], art='s')
+    m.back('sideFender'); m.add('belly', shard((-1.36, .70, -.30), (-1.42, 1.24, -.86), .34, .06, (1, 0, 0), .3), shard((-1.38, .72, -.66), (-1.44, .96, -1.34), .28, .05, (1, 0, 0), .3), art='s')
+    m.on('foreArm', 'armFin'); m.add('body', shard((.13, -.66, .02), (.40, .46, -.20), .34, .05, (1, 0, .3), .35), art='fsb'); m.add('belly', *[shard((.15, -.52+.26*i, -.02), (.36+.05*i, -.26+.26*i, -.34), .15, .035, (1, 0, .3), .3) for i in range(3)], shard((.14, -.60, .04), (.33, .30, -.10), .16, .07, (1, 0, .3), .35), art='s')
+    m.on('pelvis', 'gown', (.24, .1, 0), t=.17); m.now['mirror'] = True; m.now['info']['sway'] = .12
+    for p, q, w, n, c in (((.20, .12, .10), (.58, -.66, .16), .30, (1, .3, .6), 'body'), ((.24, .12, -.02), (.72, -.96, -.10), .34, (1, .4, 0), 'belly'), ((.20, .12, -.14), (.60, -1.10, -.36), .34, (.6, .3, -1), 'body'), ((.12, .12, -.18), (.40, -.86, -.42), .28, (.3, .3, -1), 'belly')): m.add(c, shard(p, q, w, .03, n, .45), art='fsb')
+    m.on('pelvis', 'tailSpike', (0, .1, -.2), t=.17); m.now['info']['sway'] = .14; m.add('body', shard((0, .16, -.20), (0, -1.10, -.44), .30, .04, (0, .2, -1), .35), art='b'); m.add('belly', shard((0, -.40, -.32), (0, -1.60, -.52), .16, .035, (0, .2, -1), .35), art='b')
+    m.on('upperArm', 'finPauldron'); m.add('body', shard((-.14, .06, .10), (.46, .10, .06), .32, .05, (0, .8, 1), .35), shard((-.14, .08, -.06), (.48, .16, -.12), .32, .05, (0, 1, -.6), .35), art='fsb'); m.add('belly', shard((.0, .0, .16), (.42, -.16, .10), .18, .04, (0, .4, 1), .35), art='f')

@@ -24,7 +24,7 @@ const path=require('node:path');
    await page.goto('file://'+process.env.SHOWROOM+'/index.html#sawtooth/driver?alt=1');
    await page.waitForFunction(()=>document.querySelector('#loading').hidden);
    assert.equal(await page.locator('h1').textContent(),'Vivi Gnash');
-   await page.waitForFunction(()=>document.querySelectorAll('button[data-appearance] img[src^="data:"]').length===46);
+   await page.waitForFunction(()=>document.querySelectorAll('button[data-appearance] img[src^="data:"]').length===50);
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
    const live=()=>page.evaluate(()=>!document.querySelector('#machine').getContext('webgl2').isContextLost());
    assert.ok(await live());
@@ -40,7 +40,7 @@ const path=require('node:path');
    await page.waitForFunction(()=>document.querySelector('h1').textContent==='Vivi Gnash');
    const entries=await page.locator('button[data-appearance]').evaluateAll(nodes=>
      nodes.map(n=>[n.dataset.appearance,n.title.split(' / ')[0]]));
-   assert.equal(entries.length,46);
+   assert.equal(entries.length,50);
    for(const [key,name] of entries){
      await page.click('[data-appearance="'+key+'"]');
      await page.waitForFunction(name=>document.querySelector('#loading').hidden&&
@@ -50,7 +50,7 @@ const path=require('node:path');
      if(key==='skidrift'||key==='sawtooth')await capture(key+'-showroom');
      console.log('PASS viewer',key);
    }
-   console.log('PASS packaged driver viewer including all 46 driver appearances');return;
+   console.log('PASS packaged driver viewer including all 50 driver appearances');return;
   }
   await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({
    path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.170.0/')[1]),contentType:'application/javascript'}));
@@ -64,7 +64,7 @@ const path=require('node:path');
   });
   if(process.env.DRIVER_MATRIX){
    const ids=await page.evaluate(async()=>(await import('/src/config/fighters.js')).ALL_IDS);
-   assert.equal(ids.length,23);
+   assert.equal(ids.length,25);
    for(const id of ids)for(const alt of [false,true]){
     if(process.env.CLIP_ID&&process.env.CLIP_ID!==id+(alt?'-alt':''))continue;
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(id))continue;

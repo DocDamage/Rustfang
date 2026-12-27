@@ -1,5 +1,5 @@
 """Pallbearer, from 03-pallbearer.webp: a carriage-built hearse, and the undertaker who wears its walls for a cloak."""
-from robot import *
+from suit import *
 
 CAR = car_views(f=(112.2, 73.9), s=389.3, b=(668.7, 73.9), ground=315.4, k=73.9)
 COLORS = METAL | dict(body=paint(0xe6d8ba, .15, .6), shade=paint(0xb7a683, .15, .6), black=paint(0x332d34, .30, .45), plank=paint(0x3d373e, .15, .6), cloth=paint(0x2a252b, .05, .3, ''), linen=paint(0xd9c9a6, .05, .4, ''), glass=paint(0x39424a, .7, .2, ''), lamp=dict(hex=0xfff0c8), tail=dict(hex=0xff3a1e), rubber=paint(0x2a2628, .1, .3, ''))
@@ -12,8 +12,8 @@ def lantern(m, c, k=1.):
     m.add('body', *[rod((x+.060*k*math.cos(a), y-.10*k, z+.060*k*math.sin(a)), (x+.074*k*math.cos(a), y+.09*k, z+.074*k*math.sin(a)), .008*k, seg=5) for a in np.arange(6)*math.pi/3])
 
 
-def build(art, out):
-    m = Robot('pallbearer', art, den=(0, 1.02, .55, .26), rig=dict(hipHeight=3.05, thigh=1.05, calf=1.52, ankle=.42, waist=.30, chestRise=.57),
+def build(art, out, alt=False):
+    m = Robot('pallbearer'+'-alt'*alt, art, den=(0, 1.02, .55, .26), rig=dict(hipHeight=3.05, thigh=1.05, calf=1.52, ankle=.42, waist=.30, chestRise=.57),
               px=dict(K=110.5, f=188.4, s=414.5, b=609.2, chest=516, pelvis=612.7, head=436.8, arm=[(257.5, 485), (272, 552), (291, 627)], sarm=[(431, 485), (423, 552), (398, 623)], leg=[(226, 615), (232, 732), (241, 899.5)], sleg=[(412, 615), (398, 736), (419, 904)]))
     H, F, P = hull, facet, prism
 
@@ -134,4 +134,23 @@ def build(art, out):
     for s in (1, -1): m.add('body', F([(z, -.2-u, s*.012) for u, z in outer+inner], [[(z, -.2-u, s*.050) for u, z in mid]], .012, 'x', s, .003, 8))
     m.add('steel', H([(x, -.2-u, z) for x in (-.06, .06) for u, z in ((-.10, 1.96), (.08, 1.96), (.12, 2.20), (-.14, 2.22))], .012)); m.add('seam', disc(.055, .066, (0, -.08, 2.18), seg=12))
     jets(m, 'jet', .08, dict(p=[.30, .36, -2.42], r=[0, math.pi, 0]), 'calf', dict(p=[0, -1.10, -.24], r=[UP+.4, 0, 0]))
-    return m.finish(out, [('tailDoor', 'back'), ('door', 'side'), ('sill', 'side'), ('bonnetTop', 'top'), ('roofOuter', 'top')], COLORS, signs=dict(gateUnit=dict(bot=dict(p=[-.27, -.45, 0], r=[0, -UP, 0])), shroudUnit=dict(car=dict(p=[.68, .62, .14], r=[UP, UP, 0]), bot=dict(p=[.42, -.50, -.36], r=[.12, 0, .20]))))
+    if alt: alternate(m)
+    return m.finish(out, [('tailDoor', 'back'), ('door', 'side'), ('sill', 'side'), ('bonnetTop', 'top'), ('roofOuter', 'top')], ALT if alt else COLORS, signs=dict(gateUnit=dict(bot=dict(p=[-.27, -.45, 0], r=[0, -UP, 0])), shroudUnit=dict(car=dict(p=[.68, .62, .14], r=[UP, UP, 0]), bot=dict(p=[.42, -.50, -.36], r=[.12, 0, .20]))))
+
+
+ALT = COLORS | dict(body=paint(0xb9ab9f, .3, .6), shade=paint(0x84776f, .2, .6), black=paint(0x2e2834, .3, .45), plank=paint(0x4a3d55, .15, .6), cloth=paint(0x352c3e, .05, .3, ''), linen=paint(0x9d8fa0, .05, .4, ''))
+
+
+def alternate(m):
+    """Black Requiem: a crown for the hat, a chapel roof on each shoulder and the moon on the coffin's lid."""
+    m.other((771, 778, 777), (763, 780, 797)); m.drop('hat'); m.recolor(dict(body='plank'), 'pauldron', 'girdle', 'bracer', 'thighPlate'); m.recolor(dict(plank='cloth'), 'mantle')
+    m.back('tailDoor'); m.add('black', disc(.37, .02, (0, 1.16, -2.39), 'z', 28)); moon(m, (0, 1.16, -2.405), .22, 'z', -1)
+    m.panel('moonSide', CAR, 'chest', (.67, 1.26, -1.45), (.30, -.10, -.40), [0, UP, 0], .30, delay=.1); m.add('black', box((.672, 1.27, -1.45), (.02, .70, .80), .004), art='s'); moon(m, (.684, 1.27, -1.45), .20, 'x', 1)
+    m.panel('spires', CAR, 'chest', (.60, 1.9, -1.2), (.62, .60, -.24), [0, UP, 0], .40, delay=.1); m.add('body', *[spire((.62, 1.88+.10*abs(z+1.2), z), h, .040) for z, h in ((-2.36, .86), (-1.8, .44), (-1.2, .50), (-.6, .44), (-.02, .62))], *[tube([(.62, 1.90+.10*abs(z+1.2), z), (.62, 2.02+.10*abs(z+1.05), z-.15), (.62, 1.92+.10*abs(z+.9), z-.30)], .016, 6, 2) for z in np.arange(-.02, -2.2, -.30)], tube([(.62, 2.0+.10*abs(z+1.2), z) for z in np.linspace(0, -2.36, 9)], .020, 6, 1))
+    m.back('pauldron'); T = np.linspace(-1.15, 1.15, 7); P_ = lambda a, r=.44: (.02+r*.95*math.cos(a), r*.98*math.sin(a)); m.add('body', *[spire((P_(a)[0], .16-.10*abs(a), P_(a)[1]), .34+.22*(abs(a) > 1.1), .030) for a in T], *[tube([(P_(a, .45)[0], .24-.10*abs(a), P_(a, .45)[1]) for a in T], .022, 6, 2)], *[tube([(P_(a, .47)[0], .06-.10*abs(a), P_(a, .47)[1]) for a in T], .034, 6, 2)])
+    for a, b in zip(T, T[1:]): c = (a+b)/2; m.add('plank', hull([(P_(q, r)[0], y, P_(q, r)[1]) for r, y in ((.44, .08), (.52, -.44)) for q in (a+.02, b-.02)]+[(P_(q, r-.03)[0], y, P_(q, r-.03)[1]) for r, y in ((.44, .08), (.52, -.44)) for q in (a+.02, b-.02)]+[(P_(c, .53)[0], -.54, P_(c, .53)[1])], .004), art='fsb'); m.add('body', hull([(P_(q, r)[0], y, P_(q, r)[1]) for r in (.505, .53) for q, y in ((a+.02, -.42), (a+.02, -.45), (c, -.52), (c, -.56), (b-.02, -.42), (b-.02, -.45))], .002))
+    m.on('head', 'crown', (0, .3, 0)); m.add('black', hull([(s*x, y, z) for s in (1, -1) for x, y, z in ((.17, .22, .16), (.19, .16, -.18), (.13, .42, .04), (.12, .40, -.16), (.20, -.04, -.10), (.05, .30, .27))], .014), art='fsb'); m.add('body', shard((0, .24, .26), (0, 1.12, .06), .16, .05), *[shard((s*(.08+.05*i), .26, .22-.12*i), (s*(.16+.07*i), .82-.14*i, .04-.14*i), .12, .04, (s*.4*i, 0, 1)) for s in (1, -1) for i in range(3)], *[shard((s*.05, .18, .28), (s*.20, .04, .22), .10, .03) for s in (1, -1)], art='fb')
+    m.on('chest', 'highCollar'); m.add('plank', *[hull([(s*x, y, z) for x, y, z in ((.12, .50, .26), (.34, .46, .16), (.44, .98, .14), (.28, .78, .28), (.40, 1.0, -.16), (.30, .46, -.20), (.10, .46, .22), (.32, .48, .10))], .008) for s in (1, -1)], art='fsb'); m.add('body', *[tube([(s*.12, .50, .27), (s*.28, .78, .29), (s*.44, .99, .14), (s*.41, 1.01, -.16)], .016, 6, 1) for s in (1, -1)])
+    for i, (r0, r1, y0, y1) in enumerate(((.34, .64, .10, -.72), (.40, .80, -.10, -1.42), (.44, .92, -.40, -2.16))):
+        m.on('pelvis', f'gown{i}', (0, 0, 0)); m.now['mirror'] = True; m.now['info']['sway'] = .06+.05*i; planks(m, 'plank' if i % 2 == 0 else 'cloth', 7, -1.50, 1.05-.10*i, r0, r1, y0, y1, 'body', .82, .10)
+    m.recolor(dict(body='shade'), 'shaftLowR', 'shaftHighR')

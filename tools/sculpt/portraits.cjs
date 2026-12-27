@@ -38,7 +38,9 @@ const fs=require('node:fs');
       };
       return (await import('/src/config/fighters.js')).ALL_IDS;
     });
-    for(const id of ids)for(const alt of [false,true]){
+    // DRIVERS=punchline,highwire bakes only those.
+    const only=process.env.DRIVERS?.split(',');
+    for(const id of only??ids)for(const alt of [false,true]){
       const bytes=await p.evaluate(([id,alt])=>window.bake(id,alt),[id,alt]);
       fs.writeFileSync('assets/drivers/'+id+(alt?'-alt':'')+'.webp',Buffer.from(bytes,'base64'));
     }

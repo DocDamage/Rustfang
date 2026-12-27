@@ -32,6 +32,8 @@ export const STAND_IN_NAMES = { headbutt: 'Headbutt', shoulder: 'Shoulder charge
 
 /** Attacks each fighter throws with the other arm alone, and so keeps. The missing one is always the left. */
 export const KEEPS = {
+  'punchline': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'highwire': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   'till': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   'earthmover': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   'railreaper': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],

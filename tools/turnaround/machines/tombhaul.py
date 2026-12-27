@@ -21,8 +21,8 @@ def big_tyre(m, c, r, w):
         m.add('steel', *[lathe([(0, 0), (r*.028, 0), (r*.022, s*h*.14), (0, s*h*.14)], (c[0]+s*h*.59, c[1]+r*.20*math.cos(a), c[2]+r*.20*math.sin(a)), 'x', 6) for a in np.arange(8)*math.pi/4])
 
 
-def build(art, out):
-    m = Robot('tombhaul', art, den=(0, 2.1, -.35, .27), rig=dict(hipHeight=2.24, hipJoint=[.44, -.04, 0], thigh=.70, calf=1.08, ankle=.42, waist=.30, chestRise=.62, neck=[0, .28, .42], arms=dict(L=dict(shoulder=[1.04, .24, .0], upper=.92, fore=.94), R=dict(shoulder=[-1.04, .24, .0], upper=.92, fore=.94))),
+def build(art, out, alt=False):
+    m = Robot('tombhaul'+'-alt'*alt, art, den=(0, 2.1, -.35, .27), rig=dict(hipHeight=2.24, hipJoint=[.44, -.04, 0], thigh=.70, calf=1.08, ankle=.42, waist=.30, chestRise=.62, neck=[0, .28, .42], arms=dict(L=dict(shoulder=[1.04, .24, .0], upper=.92, fore=.94), R=dict(shoulder=[-1.04, .24, .0], upper=.92, fore=.94))),
               px=dict(K=118.5, f=153.9, s=416.6, b=631.4, chest=584.8, pelvis=694, head=551.6, arm=[(254, 571.6), (256.5, 632.6), (266.7, 698.6)], sarm=[(416.6, 571.6), (416.6, 632.6), (381, 701)], leg=[(195.6, 696), (213.4, 772.3), (231, 901.8)], sleg=[(401, 696), (401, 772), (386, 902)]))
     H, F, P = hull, facet, prism; q2 = lambda pts, b=.012: H([(s*x, y, z) for s in (1, -1) for x, y, z in pts], b)
 
@@ -84,4 +84,33 @@ def build(art, out):
     m.on('calf', 'ankleGuard'); m.add('body', F(sym([(0, -.80, .28), (.16, -.80, .26), (.38, -1.12, .24), (.34, -1.20, .26), (.18, -.98, .42), (0, -.99, .45)]), [[(.16, -.80, .26), (.18, -.98, .42)], [(-.16, -.80, .26), (-.18, -.98, .42)]], .07), F([(.36, -.80, .24), (-.14, -.84, .26), (-.20, -1.04, .30), (.26, -1.18, .34), (.42, -1.0, .32)], [], .06, 'x', 1), F([(.16, -.58, -.22), (-.16, -.58, -.22), (-.28, -.96, -.32), (.28, -.96, -.32)], [], .06, 'z', -1), art='fsb'); m.add('bare', lathe([(0, 0), (.055, 0), (.045, .03), (0, .03)], (.335, -1.02, .24), 'x', 12))
     boot(m, 'bare', 'steel', w=.34, toe=.72, heel=.44, rise=.9, cap=.70, split=2, art='fs'); m.on('foot', 'heelCap', (0, -.2, -.2)); m.add('body', q2([(.31, -.40, -.10), (.28, -.40, -.50), (.30, -.18, -.12), (.24, -.18, -.46)], .02), art='sb')
     m.rolls_up(['door', 'wingFront', 'bedside', 'pauldron', 'backShell', 'vambrace', 'cuisse', 'knee', 'breast', 'ankleGuard', 'shin', 'truss', 'bicep', 'cuffLow', 'rearWheel'])
-    return m.finish(out, [('door', 'side'), ('bedside', 'side'), ('tailgate', 'back'), ('bonnet', 'top'), ('wingFront', 'side')], COLORS, wheels=dict(frontWheel=dict(w=.76, out=.075), rearWheel=dict(w=.76, out=.075)), signs=dict(breakerUnit=dict(k=.42), faultUnit=dict(k=.45), spineUnit=dict(k=.5)))
+    if alt: alternate(m)
+    return m.finish(out, [('door', 'side'), ('bedside', 'side'), ('tailgate', 'back'), ('bonnet', 'top'), ('wingFront', 'side')], ALT if alt else COLORS, wheels=dict(frontWheel=dict(w=.76, out=.075), rearWheel=dict(w=.76, out=.075)), signs=dict(breakerUnit=dict(k=.42), faultUnit=dict(k=.45), spineUnit=dict(k=.5)))
+
+
+ALT = COLORS | dict(body=paint(0x74273a, .25, .6), shade=paint(0x4a1a28, .25, .6), stone=paint(0x8c8379, .1, .8, 'cast'), bare=paint(0x7f7068, .35, .8, 'machined'))
+
+
+def alternate(m):
+    """Bone Crusher: ribs round the shoulders, headstones on the back, mammoth tusks and tyres with teeth."""
+    m.other((772, 777, 768), (771, 768, 776)); m.recolor(dict(body='bone', bare='bone', white='body'), 'knee', 'ankleGuard'); m.recolor(dict(body='bone'), 'crown', 'loin')
+    m.back('stack', clear=True); m.now['mirror'] = True; X = .40; P_ = [(X+.30*math.cos(a), 3.42+.30*math.sin(a)) for a in np.linspace(0, math.pi, 11)]+[(X-.30, 2.60), (X+.30, 2.60)]
+    m.add('stone', hull([(x, y, z) for x, y in P_ for z in (-1.66, -1.50)], .012), art='b'); m.add('seam', *[hull([(X+(x-X)*q, 2.66+(y-2.66)*(.5+q/2), z) for x, y in P_[:11]+[(X-.30, 2.8), (X+.30, 2.8)] for z in (z0, z0+.012)], 0) for q in (.80,) for z0 in (-1.502, -1.672)])
+    for f, z in ((1, -1.486), (-1, -1.676)): k = .155; m.add('stone', flat([(k*u, k*v) for u, v in ((-.8, .2), (-.6, .9), (0, 1.15), (.6, .9), (.8, .2), (.42, -.3), (.36, -.8), (-.36, -.8), (-.42, -.3))], (X, 3.36, z), 1, 'z', f, (-.012, .012))); m.add('seam', *[flat(oval(k*.22, k*.26, (s*k*.34, k*.25), 8), (X, 3.36, z), 1, 'z', f, (-.01, .016)) for s in (1, -1)], *[flat([(k*x, -k*.40), (k*x+k*.07, -k*.40), (k*x+k*.07, -k*.80), (k*x, -k*.80)], (X, 3.36, z), 1, 'z', f, (-.01, .016)) for x in (-.24, -.02, .18)])
+    tooth = lambda p, d, w=.05: shard(p, tuple(np.array(p)+d), w*2, w*1.4, (d[2] if abs(d[2]) > .01 else .3, 0, 1), .15)
+    m.panel('mammoth', CAR, 'head', (.50, 2.0, 2.2), (.16, -.08, .22), None, .52, delay=.06); m.add('bone', loft([[tuple(np.array(c)+r*np.array([math.cos(a), math.sin(a)*u[1], math.sin(a)*u[2]])) for a in np.arange(10)*2*math.pi/10] for c, r, u in (((.42, 2.24, 2.02), .13, (0, .9, .4)), ((.50, 1.86, 2.22), .125, (0, .5, .86)), ((.62, 1.44, 2.46), .105, (0, .5, .86)), ((.74, 1.10, 2.78), .075, (0, .8, .6)), ((.80, .92, 3.12), .012, (0, .95, .3)))], .004), art='f')
+    m.on('upperArm', 'ribs')
+    for i in range(4): y = .34-.21*i; R = .40+.06*math.sin(i*.9+.4); m.add('bone', tube([(.10+R*.98*math.cos(a), y+.12*math.cos(a*1.0)-.05, R*1.05*math.sin(a)) for a in np.linspace(-1.9, 1.9, 11)], .062, 8, 1)); m.add('bone', *[shard((.10+R*.98*math.cos(a), y+.02, R*1.05*math.sin(a)), (.10+(R+.20)*math.cos(a), y+.14, (R+.20)*math.sin(a)), .12, .09, (0, 1, 0), .1) for a in ((-.7, .0, .7) if i < 2 else ())])
+    m.on('chest', 'ribcageBone')
+    for i in range(4): y = .30-.20*i; w = .56-.06*i; m.add('bone', *[tube([(s*.04, y-.10, .60), (s*w*.6, y-.04, .60), (s*w, y+.06, .42), (s*w*1.08, y+.14, .05)], .042, 7, 3) for s in (1, -1)])
+    m.add('bone', *[box((0, .16-.20*i, .60), (.14, .15, .10), .03) for i in range(4)]); m.add('bone', hull([(s*x, y, z) for s in (1, -1) for x, y, z in ((.20, .40, -.46), (.24, .10, -.48), (.16, -.24, -.46), (.18, .38, -.56), (.22, .08, -.58), (.14, -.22, -.56))], .02), art='b'); eight(m, (0, .08, -.585), .15, 'z', -1); m.recolor(dict(white='body'), 'ribcageBone')
+    m.panel('bedRibs', CAR, 'calf', (1.0, 2.3, -1.4), (.10, -.52, -.20), [UP, 0, 0], .36, delay=.12); m.add('bone', *[tube([(.74, 2.86, z), (1.02, 2.76, z-.03), (1.16, 2.44, z-.06), (1.12, 2.06, z-.02), (1.02, 1.84, z+.08)], .052, 7, 2) for z in (-.86, -1.22, -1.58, -1.94)])
+    m.back('wingFront'); m.add('bone', hull([(x, y, z) for x, y, z in ((.60, 2.70, .66), (1.04, 2.52, .70), (.62, 2.62, 1.9), (1.04, 2.40, 1.86), (.80, 2.44, 2.2), (.60, 2.78, 1.2), (1.06, 2.50, 1.2))], .02), art='fs'); m.add('bone', *[tooth((.98, 2.52, z), (.26, .20, 0), .07) for z in (.86, 1.24, 1.62)])
+    for name, z0 in (('frontWheel', 1.55), ('rearWheel', -1.55)):
+        m.back(name)
+        for a in (.55, 1.6, 2.65, 3.7, 4.75, 5.8):
+            for x in (.92, 1.08, 1.24, 1.40): q = np.array([x, .88+.90*math.sin(a), z0+.90*math.cos(a)]); m.add('bone', shard(tuple(q-[0, .05*math.sin(a), .05*math.cos(a)]), tuple(q+np.array([0, .16*math.cos(a), -.16*math.sin(a)])+.06*np.array([0, math.sin(a), math.cos(a)])), .15, .12, (0, math.sin(a), math.cos(a)), .2))
+            m.add('bone', tube([(.84, .88+.89*math.sin(a), z0+.89*math.cos(a)), (1.56, .88+.89*math.sin(a), z0+.89*math.cos(a))], .045, 6, 1))
+        for a in np.arange(8)*math.pi/4+.2: m.add('bone', shard((1.585, .88+.78*math.sin(a), z0+.78*math.cos(a)), (1.61, .88+.50*math.sin(a), z0+.50*math.cos(a)), .16, .05, (1, 0, 0), .2))
+    m.back('knee'); m.add('bone', *[shard((x, -.30, .33), (x*1.15, -.62, .42), .13, .10) for x in (-.18, -.06, .06, .18)])
+    m.on('foreArm', 'boneGuard'); m.add('bone', hull([(x, y, z) for x, y, z in ((.34, .10, .16), (.34, .10, -.16), (.42, -.10, .22), (.42, -.14, -.22), (.38, -.52, .20), (.38, -.60, -.16), (.30, -.66, .0), (.28, .0, .24), (.28, -.4, -.26))], .02), *[shard((.40, y, z), (.52, y+.06, z), .10, .08, (0, 1, 0), .1) for y, z in ((-.12, .12), (-.12, -.12), (-.36, 0))], art='s')

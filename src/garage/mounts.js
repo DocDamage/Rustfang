@@ -24,8 +24,12 @@ import { MOUNTS as M8 } from './mounts/iron-tithe.js';
 import { MOUNTS as M9 } from './mounts/prismwrit.js';
 
 import { MOUNTS as TILL } from './mounts/till.js';
+import { MOUNTS as PUNCHLINE } from './mounts/punchline.js';
+import { MOUNTS as HIGHWIRE } from './mounts/highwire.js';
 
 export const MOUNTS = {
+  punchline: PUNCHLINE,
+  highwire: HIGHWIRE,
   till: TILL,
   'earthmover': M0,
   'railreaper': M1,

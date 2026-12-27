@@ -3,6 +3,8 @@ const seat = (x, y, z, pitch = 0, yaw = 0, roll = 0, scale = 1) => ({ x, y, z, p
 const DOWN = Math.PI / 2;
 
 export const SEATS = {
+  'punchline': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.9, j < 2 ? 1 : -1, DOWN, x)),
+  'highwire': [0.3, -0.3, 0.45, -0.45].map((x, j) => seat(x, 1, j < 2 ? 1 : -1, DOWN, x)),
   'till': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2, j < 2 ? 1 : -1, DOWN, x)),
   'earthmover': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 2, j < 2 ? 1 : -1, DOWN, x)),
   'railreaper': [0.45, -0.45, 0.7, -0.7].map((x, j) => seat(x, 1.8, j < 2 ? 1 : -1, DOWN, x)),

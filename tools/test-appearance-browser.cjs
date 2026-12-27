@@ -44,8 +44,8 @@ const path=require('node:path');
  await s.route(/^https?:/,r=>r.abort());
  await s.goto('file://'+process.env.SHOWROOM+'/index.html#hellblock/robot?alt=1',{timeout:120000});
  await s.waitForFunction(()=>document.querySelector('#loading').hidden,{},{timeout:120000});
- assert.equal(await s.locator('#roster button').count(),46);
- assert.equal(await s.locator('#roster .alternate').count(),23);
+ assert.equal(await s.locator('#roster button').count(),50);
+ assert.equal(await s.locator('#roster .alternate').count(),25);
  assert.equal(await s.locator('#roster [aria-pressed="true"]').getAttribute('data-appearance'),'hellblock-alt');
  await s.screenshot({path:path.join(process.env.CAPTURE,'showroom-robot.jpg'),type:'jpeg',quality:88,timeout:120000});
  await s.locator('#flip').click();
@@ -60,6 +60,6 @@ const path=require('node:path');
  await s.locator('#next').click();
  await s.waitForFunction(()=>document.querySelector('#loading').hidden&&
   document.querySelector('#roster [aria-pressed="true"]').dataset.appearance==='sawtooth-alt');
- assert.deepEqual(errors,[]);console.log('PASS offline showroom, 46 appearances, transform, move demo, navigation, screenshots');
+ assert.deepEqual(errors,[]);console.log('PASS offline showroom, 50 appearances, transform, move demo, navigation, screenshots');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

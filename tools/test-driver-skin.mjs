@@ -68,4 +68,4 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   }
   skeleton.dispose();
 }
-console.log('PASS all 46 bind poses, skin weights, wrist sockets, active bones, variable timestep and teleport');
+console.log('PASS all bind poses, skin weights, wrist sockets, active bones, variable timestep and teleport');

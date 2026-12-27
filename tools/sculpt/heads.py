@@ -14,8 +14,23 @@ expressions={
  'moth':(.092,-.008,.044,-.015,.018),'rescue':(.151,.018,.05,.036,.026),
  'lure':(.225,-.022,.052,.078,.035),'drill':(.142,.011,.064,-.023,.034),
  'vault':(.145,-.026,.087,.105,.003),'prism':(.107,.003,.046,.029,.009),
- 'top':(.216,.07,.078,.098,.018)
+ 'top':(.216,.07,.078,.098,.018),
+ 'clown':(.213,.064,.058,-.041,.047),'harlequin':(.118,.021,.049,.019,.006)
 }
+
+def greasepaint(d,x,y,front,c):
+    """The midway's make-up, painted over the skin before the features go on."""
+    t=d['hat']
+    if t not in ('clown','harlequin') or front<=.02:return c
+    diamond=lambda q,w,h:abs(abs(x)-.181)/w+abs(y-.452)/h<1 and x*q>0
+    if t=='clown':
+        if ((x/.292)**2+((y-.165-.9*x*x)/.083)**2)<1:return d['jacket'] if d['alt'] else 0xb8262b
+        if diamond(1,.105,.235):return 0x2f4f9c if not d['alt'] else 0x241f2c
+        if diamond(-1,.105,.235):return 0xb8262b if not d['alt'] else 0x241f2c
+        return c
+    if x>0 and y<.9:c=blend(d['jacket'],0x000000,.12)
+    if x<0 and abs(abs(x)-.181)/.052+abs(y-.27)/.13<1:c=INK
+    return c
 
 def bell(x,y,rx,ry):
     return exp(-(x/rx)**2-(y/ry)**2)
@@ -25,7 +40,7 @@ def sculpt(d,size):
     a.regions={}
     t=d['hat']
     w,smile,bridge,angle,flesh=expressions[t]
-    female=t in ('tails','truss','helmet','curls','moth','rescue','lure','fin','prism','drill','rail')
+    female=t in ('tails','truss','helmet','curls','moth','rescue','lure','fin','prism','drill','rail','harlequin')
     mature=t in ('cap','helmet','hardhat','quiff','veil','drill','vault','lure','rail','pomp')
     skin=d['skin']
     rouge=blend(skin,0xc53744,.4)
@@ -62,9 +77,12 @@ def sculpt(d,size):
             color=blend(skin,rouge,front*(.86*bell(abs(x)-.224,y-.311,.104,.052)+.72*bell(x,y-.295,.06,.051)))
             color=blend(color,shadow,front*(.82*bell(abs(x)-.168,y-.49,.143,.065)+.6*bell(x,y-.255,.055,.018)))
             color=blend(color,IVORY,front*(.18*bell(x,y-.316,.019,.021)+.11*bell(x,y-.148,.061,.009)))
-            row.append(a.add((x,y,v),color))
+            row.append(a.add((x,y,v),greasepaint(d,x,y,front,color)))
         rings.append(row)
     a.surface(rings,True)
+    if t=='clown':
+        a.dot(0xd22a2a,0,.318,z(0,.318)+.03,.088,.084,.08,16)
+        a.dot(IVORY,-.03,.35,z(0,.318)+.096,.019,.015,.01)
     for q in (-1,1):
         a.dot(skin,.377*q,.367,0,.074,.112,.054)
         a.stroke(rouge,[(q*x,y,.052,r) for x,y,r in [(.395,.32,.001),(.427,.407,.011),(.39,.433,.007),(.37,.381,.001)]])

@@ -5,8 +5,8 @@ CAR = look(120.9, 402.6, 660.4, 321.7, 88.9, 88.9, 88.9)
 COLORS = METAL | dict(body=paint(0xda2630, .3, .5), shade=paint(0x9d1c26, .3, .5), white=paint(0xe6ded0, .2, .6, ''), bare=paint(0xc3bbae, .4, .7, 'machined'), blade=paint(0xd8d3c8, .7, .4, 'machined'), seat=paint(0x34343a, .1, .3, ''), spring=paint(0xd89a3a, .3, .3, ''), face=paint(0xd6d0c6, .4, .4, ''), eye=dict(hex=0x46d8ee), lamp=dict(hex=0xbfeaf2), tail=dict(hex=0xff3020), rubber=paint(0x36363a, .1, .3, ''))
 
 
-def build(art, out):
-    m = Robot('skidrift', art, den=(0, .72, -.25, .15), rig=dict(hipHeight=2.52, hipJoint=[.27, -.04, 0], thigh=.80, calf=1.24, ankle=.44, waist=.30, chestRise=.36, neck=[0, .56, .15], arms=dict(L=dict(shoulder=[.54, .32, 0], upper=.74, fore=.74), R=dict(shoulder=[-.54, .32, 0], upper=.74, fore=.74))),
+def build(art, out, alt=False):
+    m = Robot('skidrift'+'-alt'*alt, art, den=(0, .72, -.25, .15), rig=dict(hipHeight=2.52, hipJoint=[.27, -.04, 0], thigh=.80, calf=1.24, ankle=.44, waist=.30, chestRise=.36, neck=[0, .56, .15], arms=dict(L=dict(shoulder=[.54, .32, 0], upper=.74, fore=.74), R=dict(shoulder=[-.54, .32, 0], upper=.74, fore=.74))),
               px=dict(K=127, f=147.8, s=532, b=598.4, chest=531, pelvis=614.8, head=459.9, arm=[(214, 490), (231, 569), (250, 645)], sarm=[(556, 490), (551, 567), (546, 640)], leg=[(186.5, 615), (197, 716.4), (221, 876.4)], sleg=[(513, 615), (523.4, 716.4), (538.6, 876.4)]))
     H, F, P = hull, facet, prism; q2 = lambda pts, b=.010: H([(s*x, y, z) for s in (1, -1) for x, y, z in pts], b)
     side = lambda pts, x0, x1, b=.012, k=.05: H([(x, y, z) for z, y in pts for x in (x0, x1-k)]+[(x1, y+(cy-y)*.16, z+(cz-z)*.10) for cz, cy in [np.mean(pts, 0)] for z, y in pts], b)
@@ -57,4 +57,25 @@ def build(art, out):
     m.add('white', *[H([(.216, y, z) for y, z in P_]+[(.19, y, z) for y, z in P_], 0) for P_ in ([(-.30, -.02), (-.36, .0), (-.58, -.36), (-.54, -.38)], [(-.42, .0), (-.48, .0), (-.66, -.30), (-.62, -.33)])]); m.add('iron', q2([(.07, -.40, .08), (.08, -.40, -.08), (.05, -1.16, .06), (.07, -1.16, -.08)], .02), piston((.0, -.62, -.14), (.0, -1.14, -.10), .034))
     m.on('calf', 'ankleGuard'); m.add('bare', F(sym([(0, -1.10, .13), (.09, -1.10, .11), (.12, -1.24, .13), (.09, -1.34, .16), (0, -1.36, .18)]), [[(.09, -1.10, .11), (.06, -1.22, .20), (.09, -1.34, .16)], [(-.09, -1.10, .11), (-.06, -1.22, .20), (-.09, -1.34, .16)]], .05), H([(x, y, z) for x in (.09, .15) for y, z in ((-1.12, .08), (-1.12, -.08), (-1.32, .10), (-1.30, -.10))], .010), art='fs'); m.add('body', H([(x, y, z) for x, y, z in ((.15, -.98, .02), (.19, -1.16, .10), (.19, -1.18, -.10), (.16, -1.34, .02), (.12, -1.12, .08), (.12, -1.14, -.10))], .008), q2([(.11, -1.18, -.12), (.12, -1.18, -.26), (.11, -1.42, -.14), (.12, -1.38, -.30)], .015), art='fsb')
     boot(m, 'body', 'white', w=.20, toe=.70, heel=.24, rise=.62, cap=.55, split=1)
-    return m.finish(out, [('pod', 'side'), ('nose', 'top'), ('tailSide', 'side'), ('fender', 'top'), ('cowl', 'side')], COLORS, wheels=dict(frontWheel=dict(w=.40), rearWheel=dict(w=.46)), signs=dict(kamaUnit=dict(k=.55), latticeUnit=dict(k=.7), tantoUnit=dict(k=.7)))
+    if alt: alternate(m)
+    return m.finish(out, [('pod', 'side'), ('nose', 'top'), ('tailSide', 'side'), ('fender', 'top'), ('cowl', 'side')], ALT if alt else COLORS, wheels=dict(frontWheel=dict(w=.40), rearWheel=dict(w=.46)), signs=dict(kamaUnit=dict(k=.55), latticeUnit=dict(k=.7), tantoUnit=dict(k=.7)))
+
+
+ALT = COLORS | dict(body=paint(0x34354c, .3, .5), shade=paint(0x222334, .3, .5), edge=paint(0xe2475a, .3, .4), blade=paint(0xe2475a, .4, .4, ''))
+
+
+def lit(m, p, q, w, n, t=.03, belly=.4, flip=1):
+    """A dark blade with a red edge along one side."""
+    m.add('body', shard(p, q, w, t, n, belly), art='fsb'); a, b, N = (np.array(v, float) for v in (p, q, n)); D = b-a; S = np.cross(D, N); S *= flip/np.linalg.norm(S); N /= np.linalg.norm(N); mid = a+D*belly; m.add('edge', hull([tuple(v+N*e) for v in (a+D*.04+S*w*.03, mid+S*w*.52, mid+S*w*.30, b+D*.015, b-D*.10) for e in (-t*.62, t*.62)], .002))
+
+
+def alternate(m):
+    """Redline Phantom: midnight blue with one red edge on every blade, and wings where the ears were."""
+    m.other((758, 771, 780), (757, 761, 798)); m.drop('fin', 'barBlade'); m.recolor(dict(body='edge'), 'skull')
+    m.panel('fin', CAR, 'chest', (.44, 1.26, -1.1), (.26, .44, -.30), [.10, .55, -.30], .80, delay=.05); lit(m, (.40, 1.10, -.86), (.80, 2.02, -1.96), .46, (1, -.3, .1), .035, .42, 1); lit(m, (.38, 1.06, -1.0), (.60, 1.50, -2.10), .34, (1, -.2, .1), .03, .4, -1); m.add('iron', rod((.34, 1.0, -.90), (.46, 1.30, -1.10), .035, seg=8))
+    m.panel('sideBlade', CAR, 'foreArm', (.62, .50, .1), (.14, -.34, .0), [UP, 0, 0], .60, delay=.12); lit(m, (.60, .74, .72), (.70, .36, -.95), .34, (1, .1, 0), .04, .35, -1); lit(m, (.56, .40, .86), (.66, .22, -.60), .20, (1, .1, 0), .035, .35, 1); m.add('white', *[flat([(.02-.20*i, .48), (.14-.20*i, .48), (-.02-.20*i, .62), (-.14-.20*i, .62)], (.668, 0, 0), 1, 'x', 1, (-.03, .008)) for i in range(3)])
+    m.on('foreArm', 'armBlade'); lit(m, (.15, .34, -.04), (.26, -1.16, .02), .34, (1, 0, .2), .035, .45, 1); lit(m, (.14, -.10, -.06), (.24, .52, -.22), .20, (1, 0, .2), .03, .4, -1); m.add('white', *[hull([(.235, y, z) for y, z in ((-.20-.16*i, .06), (-.28-.16*i, .06), (-.38-.16*i, -.08), (-.30-.16*i, -.08))]+[(.255, y, z) for y, z in ((-.20-.16*i, .06), (-.28-.16*i, .06), (-.38-.16*i, -.08), (-.30-.16*i, -.08))], 0) for i in range(2)])
+    m.on('calf', 'calfBlade'); lit(m, (.18, .30, -.02), (.30, -.98, -.20), .46, (1, 0, .25), .04, .42, 1); lit(m, (.10, .06, -.16), (.20, -.86, -.50), .36, (1, 0, -.4), .035, .42, 1); m.add('white', *[hull([(x, y, z) for x in (.245, .275) for y, z in ((-.22-.14*i, .12), (-.30-.14*i, .12), (-.42-.14*i, -.10), (-.34-.14*i, -.10))], 0) for i in range(2)])
+    m.on('thigh', 'hipBlade'); lit(m, (.14, .16, .10), (.30, -.72, .06), .32, (1, 0, .7), .035, .42, 1); lit(m, (.10, .16, -.12), (.26, -.60, -.18), .30, (1, 0, -.8), .035, .42, 1)
+    m.on('head', 'crest', (0, .3, 0)); m.add('edge', *[shard((s*.05, .22, .20), (s*.42, .66, -.02), .14, .035) for s in (1, -1)], shard((0, .24, .24), (0, .70, .10), .10, .04), *[shard((s*.12, .10, .18), (s*.30, .28, .04), .10, .03) for s in (1, -1)])
+    m.on('chest', 'slash'); m.add('white', *[hull([(x, y, z) for x, y in ((.02+.12*i, .02), (.07+.12*i, .02), (.27+.12*i, .28), (.22+.12*i, .28)) for z in (.36+.30*(.28-y)*1.0, .40+.62*(.28-y))], .001) for i in range(0)]); m.add('body', *[shard((s*.10, .46, .12), (s*.56, .62, -.04), .26, .035, (0, .5, 1)) for s in (1, -1)], art='f'); m.add('edge', *[tube([(s*.06, .40, .20), (s*.34, .62, .08), (s*.57, .63, -.04)], .014, 5, 1) for s in (1, -1)])

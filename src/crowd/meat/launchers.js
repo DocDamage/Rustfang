@@ -18,6 +18,8 @@ function shootPassenger(f, spec, from, way, send) {
 }
 
 export const LAUNCHERS = {
+  'punchline': { shoot: shootPassenger },
+  'highwire': { shoot: shootPassenger },
   'till': { shoot: shootPassenger },
   'earthmover': { shoot: shootPassenger },
   'railreaper': { shoot: shootPassenger },

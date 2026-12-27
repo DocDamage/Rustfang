@@ -16,7 +16,7 @@ export function features({loft,line,oval,patch},d){
   const horn=(q,y,len,c)=>line(c,[[q*.331,y,-.008,.119],[q*.482,y+.066,.024,.096],
     [q*.552,y+len*.59,.013,.051],[q*.461,y+len,.021,0]]);
   const brim=(c,y,r)=>oval(c,0,y,.042,r,.052,r*1.12,24);
-  if(!['toad','hardhat','lure','rescue','vault'].includes(t)){
+  if(!['toad','hardhat','lure','rescue','vault','clown','harlequin'].includes(t)){
     oval(h,0,.659,-.128,.431,.426,.425,22);
     for(const q of sides)for(let i=0;i<4;i++){
       const end=['veil','prism','moth'].includes(t)?-.39:.185;
@@ -24,7 +24,32 @@ export function features({loft,line,oval,patch},d){
         [q*(.412+.077*Math.sin(i)),end-i*.057,-.013-.16*i,0]]);
     }
   }
-  if(t==='fin'){
+  if(t==='clown'){
+    // Bald on top, a cloud of hair over either ear and a bowler two sizes too small.
+    oval(s,0,.659,-.09,.418,.4,.42,22);
+    for(const q of sides)for(let i=0;i<11;i++){
+      const u=i*2.4,r=.052*Math.sqrt(i);
+      oval(i%3?h:g,q*(.47+.055*Math.sin(i*1.7)),.5+r*1.25*Math.sin(u),-.07+r*1.2*Math.cos(u),.145,.145,.145,10);
+    }
+    oval(a,.13,1.045,.03,.29,.032,.29,24);
+    loft(a,[[1.045,.193,.193,.03,.13],[1.17,.2,.2,.03,.14],[1.26,.13,.13,.03,.15]]);
+    loft(gold,[[1.06,.203,.203,.03,.131],[1.105,.205,.205,.03,.134]]);
+    line(e,[[.31,1.08,.05,.02],[.37,1.24,.04,.016],[.34,1.38,.03,.012]]);
+    for(let i=0;i<5;i++)oval(i%2?white:gold,.34+.07*Math.cos(i*1.257),1.4+.07*Math.sin(i*1.257),.04,.05,.05,.035,8);
+  }else if(t==='harlequin'){
+    // A cowl in two halves with a belled horn on each.
+    loft(black,[[.56,.41,.44,-.05],[.76,.43,.45,-.04],[.92,.36,.38,-.04],[1.03,.2,.21,-.04]],26);
+    for(const q of sides){
+      const c=q<0?a:black;
+      line(c,[[q*.2,.8,-.03,.24],[q*.42,1.12,-.06,.17],[q*.74,1.2,-.1,.105],
+        [q*.96,.98,-.12,.055],[q*1.0,.79,-.12,.02]],1,12);
+      for(let i=0;i<3;i++)oval(q<0?black:g,q*(.4+.16*i),1.1+.05*Math.sin(i*1.6),.09-.05*i,.05-.008*i,.075-.012*i,.05,4);
+      oval(gold,q*1.0,.745,-.12,.062,.066,.062);
+      line(gold,[[0,.79,.4,.022],[q*.2,.715,.385,.022],[q*.38,.6,.2,.02],[q*.41,.44,.02,.016]]);
+    }
+    oval(gold,0,.8,.41,.05,.075,.04,4);
+    if(alt)for(const q of sides)line(white,[[q*.12,1.0,-.04,.05],[q*.16,1.3,-.1,.03],[q*.12,1.5,-.16,0]]);
+  }else if(t==='fin'){
     for(let i=0;i<7;i++){
       const x=i*.105;
       lock([[x-.296,.822,.26,.126],[x-.39,.766+.075*i,.351,.117],[-.773+x,.308+i*.153,.24-i*.1,0]]);

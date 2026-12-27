@@ -1,14 +1,14 @@
 # RUSTFANG
 
 Car combat drawn like a living comic book, where every machine turns into its own fighting robot. The roster has
-23 playable fighters, including two secret challengers and the Mister Till reward. Fight one to five rivals.
+25 playable fighters, including two secret challengers, the Mister Till reward and two midway clowns. Fight one to five rivals.
 In a brawl, each machine gets four lives.
 
 ![Mister Till's garage](docs/images/garage.jpg)
 
 ## Drivers on foot
 
-Open **Game Modes → Drivers on foot** to fight on foot as one of 23 drivers. Choose a machine or its unlocked ALT
+Open **Game Modes → Drivers on foot** to fight on foot as one of 25 drivers. Choose a machine or its unlocked ALT
 in character select. Each alternate changes the driver, headgear and weapon models while keeping combat stats.
 Use **Transform** to cycle three signature weapon pairs and three shared pairs while free to act.
 Fire uses the gun. Light and heavy attacks use the melee kit.
@@ -19,7 +19,7 @@ Fire uses the gun. Light and heavy attacks use the melee kit.
 - **Street Free Roam** gives you room to practice traversal.
 
 [Watch Nell Switch in Street Free Roam](docs/images/sculpts/skidrift-motion.mp4).
-All 46 appearances share the same motion controls, with a weighted 32-bone rig per model.
+All 50 appearances share the same motion controls, with a weighted 32-bone rig per model.
 Watch the eyes and jaw during combat and the hair and loose fabric as the driver turns or lands.
 
 [See all 46 in-game appearances](docs/images/sculpts/README.md) or [edit the Blender models](tools/sculpt/README.md).
@@ -49,7 +49,7 @@ Choose a preset or build a **Custom Match**. Four championships track separate r
 **Patrol Dispatch** generates contracts until you bank a shift. **Sandbox** lets you change opponents and props.
 Try Foundry Loop, Quarry Run and Slag Switchback for circuit races.
 
-The 23 drivers use individual key poses for attacks and traversal, blended in real time with weapon timing,
+The 25 drivers use individual key poses for attacks and traversal, blended in real time with weapon timing,
 movement speed and combat state. The first move in each driver’s showroom list previews their signature strike.
 
 ## Recorded voices and radio
@@ -134,7 +134,7 @@ Your form, approach and steering select the move.
 
 Choose **Showroom** at the ticket booth or open [the showroom](showroom.html) directly.
 You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-Showroom/).
-Every fighter and all 23 alternates (46 appearances) are available there, without unlock requirements.
+Every fighter and all 25 alternates (50 appearances) are available there, without unlock requirements.
 Select an original or ALT portrait, press **T** to transform and pick a move to play it.
 
 In the game, choose an ALT cover on the character select screen after earning its unlock.

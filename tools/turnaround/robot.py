@@ -113,7 +113,7 @@ class Robot(Machine):
     def __init__(self, id, art, den, px=None, rig=None, shift=0., **meta):
         if rig: meta['rig'] = rig
         if shift: meta['shift'] = [shift, 0, 0]
-        super().__init__(id, art, **meta); n = NATIVE[id]; R = {**n['rig'], **(rig or {})}; self.shift = np.array([shift, 0, 0]); self.n, self.R, self.den = n, R, den; H = R['hipHeight']; chest = np.array([0, H+R['waist']+R['chestRise'], 0.]); hip = np.array([0, H, 0.])
+        super().__init__(id, art, **meta); n = NATIVE[id.removesuffix('-alt')]; R = {**n['rig'], **(rig or {})}; self.shift = np.array([shift, 0, 0]); self.n, self.R, self.den = n, R, den; H = R['hipHeight']; chest = np.array([0, H+R['waist']+R['chestRise'], 0.]); hip = np.array([0, H, 0.])
         self.root = {'chest': chest, 'pelvis': hip, 'head': chest+R['neck']}; low = np.array(R['hipJoint'])+hip
         self.root.update(thigh=low, calf=low-[0, R['thigh'], 0], foot=np.array([low[0], R['ankle'], 0]))
         for s in 'LR': a = R['arms'][s]; q = chest+a['shoulder']; self.root.update({'upperArm'+s: q, 'foreArm'+s: q-[0, a['upper'], 0], 'hand'+s: q-[0, a['upper']+a['fore'], 0]})

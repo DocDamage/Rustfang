@@ -13,6 +13,8 @@ import { createSkeleton, solveSkeleton } from '../../src/render/rig/skeleton.js'
 import { buildEach } from '../../src/render/shapes.js';
 import { withBlenderArmor } from '../../src/vehicles/blender-meshes.js';
 import { createCarMotion } from '../../src/vehicles/car-motion.js';
+import { variantLook } from '../../src/vehicles/boss-variants.js';
+import { prepareForged } from '../../src/vehicles/forged.js';
 import { FORGED } from '../../src/vehicles/forged/index.js';
 import { loadLook } from '../../src/vehicles/roster.js';
 
@@ -23,15 +25,28 @@ const FITTED = new Set(['hellblock']);
 globalThis.RUSTFANG_MACHINES = Object.fromEntries(Object.keys(FORGED).map((id) => [id,
   readFileSync(new URL(`../../assets/machines/${id}.rfm`, import.meta.url)).toString('base64')]));
 
-for (const id of Object.keys(FORGED)) {
-  const source = await loadLook(id);
-  const look = withBlenderArmor(id, source, false);
-  assert.notEqual(withBlenderArmor(id, source, true).model, look.model, 'The alternate keeps its own model');
+/** The smallest a bolted piece can get: its own size times that of everything it hangs from. */
+function smallest(all, i) {
+  const { fold = 1, rolled = fold, host } = all[i];
+  return Math.min(1, fold, rolled) * (host === undefined ? 1 : smallest(all, host));
+}
+
+// Every machine by default, or the ones named on the command line.
+const wanted = process.argv.slice(2);
+for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
+  const base = id.replace(/-alt$/, '');
+  const alt = id !== base;
+  const native = await loadLook(base);
+  await prepareForged(id);
+  const look = withBlenderArmor(base, alt ? variantLook(base, native) : native, alt);
+  if (alt) {
+    assert.notEqual(look.model.parts, withBlenderArmor(base, native, false).model.parts, 'An alternate of its own');
+  }
   const { model: { parts, colors, decals }, style } = look;
   assert.ok(parts[0].mounts, `${id} was not loaded`);
   const names = new Set(parts.map((part) => part.name));
   assert.equal(names.size, parts.length, 'Two parts share a name');
-  for (const name of Object.values(MOUNTS[id].lostWheels).flat()) assert.ok(names.has(name), name);
+  for (const name of Object.values(MOUNTS[base].lostWheels).flat()) assert.ok(names.has(name), name);
   const pages = Object.keys(decals).filter((name) => name.startsWith(`${id}-sheet-`)).length;
   assert.ok(pages > 0 && pages <= MOST_LAYERS, `${pages} pages of paint`);
 
@@ -68,16 +83,16 @@ for (const id of Object.keys(FORGED)) {
     return Object.fromEntries(slots.map((slot) => [slot, PART_IDS.filter((part) => PARTS[part].slot === slot)[n]]));
   })];
   for (const fit of sets) {
-    const kit = fitKit(id, parts, fit, 'skull');
+    const kit = fitKit(base, parts, fit, 'skull');
     const all = [...parts, ...kit.pieces];
     for (const name of kit.hides) {
-      const base = [...kit.hides].find((other) => name === `${other}L` || name === `${other}R`) ?? name;
-      if (['', 'L', 'R'].some((end) => names.has(base + end))) continue;
-      assert.ok(!FITTED.has(id), `Hides ${base}, which is not there`);
-      toFit.add(base);
+      const stem = [...kit.hides].find((other) => name === `${other}L` || name === `${other}R`) ?? name;
+      if (['', 'L', 'R'].some((end) => names.has(stem + end))) continue;
+      assert.ok(!FITTED.has(id), `Hides ${stem}, which is not there`);
+      toFit.add(stem);
     }
     const bones = all.map(() => ({ matrixWorld: new Matrix4() }));
-    const placer = createPlacer(parts, { bones, marks: { tint() {} } }, style.rig, MOUNTS[id].lostWheels);
+    const placer = createPlacer(parts, { bones, marks: { tint() {} } }, style.rig, MOUNTS[base].lostWheels);
     placer.wear(kit);
     const skeleton = createSkeleton();
     const loss = createLoss();
@@ -100,7 +115,8 @@ for (const id of Object.keys(FORGED)) {
             const { fold, rolled = fold } = all[i];
             // What is bolted to another part takes on its size as well.
             const [least, most] = fold && !all[i].on
-              ? [Math.min(1, fold, rolled) - 0.01, Math.max(1, fold, rolled) + 0.01] : [0.25, 1.6];
+              ? [Math.min(1, fold, rolled) - 0.01, Math.max(1, fold, rolled) + 0.01]
+              : [Math.min(0.25, smallest(all, i) - 0.01), 1.6];
             const right = placer.gone[i] ? size < 0.01 : size > least && size < most;
             assert.ok(right, `${all[i].name} is ${size} big`);
           });

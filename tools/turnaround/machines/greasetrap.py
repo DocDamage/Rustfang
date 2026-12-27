@@ -26,8 +26,8 @@ def toque(m, c, r, h, lean=0.):
     x, y, z = c; T = lambda s: s.turn((lean, 0, 0), c); m.add('hat', T(lathe([(0, 0), (r, 0), (r*1.03, h*.10), (r*1.0, h*.48), (0, h*.48)], c, 'y', 28)), T(orb((x, y+h*.70, z), r*1.22, 18, 10, (1, .62, 1))), *[T(orb((x+r*.98*math.cos(a), y+h*.63, z+r*.98*math.sin(a)), r*.62, 12, 8, (1, .82, 1))) for a in np.arange(8)*math.pi/4+.2]); m.add('seam', *[T(box((x+r*1.015*math.sin(a), y+h*.26, z+r*1.015*math.cos(a)), (.010, h*.30, .010), 0)) for a in np.arange(16)*math.pi/8], *[T(H_) for H_ in [ring(r*1.0, r*1.045, .008, (x, y+h*.03, z), 'y', 24)]])
 
 
-def build(art, out):
-    m = Robot('greasetrap', art, den=(0, 1.25, -.35, .27), rig=dict(hipHeight=1.66, hipJoint=[.50, -.03, 0], thigh=.66, calf=.70, ankle=.33, waist=.35, chestRise=.91, neck=[0, .64, .40], arms=dict(L=dict(shoulder=[1.0, .34, .02], upper=1.0, fore=1.06), R=dict(shoulder=[-1.0, .34, .02], upper=1.0, fore=1.06))),
+def build(art, out, alt=False):
+    m = Robot('greasetrap'+'-alt'*alt, art, den=(0, 1.25, -.35, .27), rig=dict(hipHeight=1.66, hipJoint=[.50, -.03, 0], thigh=.66, calf=.70, ankle=.33, waist=.35, chestRise=.91, neck=[0, .64, .40], arms=dict(L=dict(shoulder=[1.0, .34, .02], upper=1.0, fore=1.06), R=dict(shoulder=[-1.0, .34, .02], upper=1.0, fore=1.06))),
               px=dict(K=109.5, f=171.2, s=431.8, b=642, chest=634.6, pelvis=772, head=564.6, arm=[(266.7, 586.9), (284.5, 658), (289.6, 724)], sarm=[(442, 592), (447, 653), (421.6, 729)], leg=[(226, 772), (228.6, 825.6), (238.8, 907)], sleg=[(431.8, 772), (431.8, 825.6), (425, 907)]))
     H, F, P = hull, facet, prism; q2 = lambda pts, b=.012: H([(s*x, y, z) for s in (1, -1) for x, y, z in pts], b); W = 1.15; S = dict(delay=.06)
     stack = lambda i, x=.30, y=.02, spin=0.: ((x, y, -.26-.045*i), turned([0, UP, 0], [0, 0, spin]))   # leaves of the van, folded flat behind the ribs
@@ -121,4 +121,34 @@ def build(art, out):
     m.on('calf', 'cuffLow'); m.add('cream', F(sym([(0, -.54, .26), (.20, -.54, .24), (.34, -.70, .22), (.34, -.80, .26), (.18, -.74, .36), (0, -.76, .40)]), [[(.20, -.54, .24), (.18, -.74, .36)], [(-.20, -.54, .24), (-.18, -.74, .36)]], .06), F([(.24, -.54, .28), (.06, -.62, .30), (.0, -.80, .32), (.26, -.78, .32), (.34, -.66, .28)], [], .05, 'x', 1), art='fs')
     boot(m, 'body', 'steel', w=.36, toe=.84, heel=.48, rise=.95, cap=.70, split=2)
     m.rolls_up(['roofFront', 'doorTop', 'signWall', 'windscreen', 'cabSide', 'locker', 'roofMiddle', 'hatchFrame', 'frontArch', 'rearArch', 'doorLow', 'grin', 'roofRear', 'pauldron', 'rearWheel'])
-    return m.finish(out, [('signWall', 'side'), ('locker', 'side'), ('doorLow', 'back'), ('rearArch', 'side'), ('roofMiddle', 'top')], COLORS, signs=dict(kilnUnit=dict(k=.36, car=dict(p=[0, 3.11, 2.45]), bot=dict(p=[0, -.78, .72], r=[.2, 0, 0])), griddleUnit=dict(k=.62, car=dict(p=[1.17, .82, .74], r=[0, UP, 0]), bot=dict(p=[.36, .05, .02], r=turned([0, UP, 0], [0, 0, -.42]))), tongsUnit=dict(k=.8)))
+    if alt: alternate(m)
+    return m.finish(out, [('signWall', 'side'), ('locker', 'side'), ('doorLow', 'back'), ('rearArch', 'side'), ('roofMiddle', 'top')], ALT if alt else COLORS, signs=dict(kilnUnit=dict(k=.36, car=dict(p=[0, 3.11, 2.45]), bot=dict(p=[0, -.78, .72], r=[.2, 0, 0])), griddleUnit=dict(k=.62, car=dict(p=[1.17, .82, .74], r=[0, UP, 0]), bot=dict(p=[.36, .05, .02], r=turned([0, UP, 0], [0, 0, -.42]))), tongsUnit=dict(k=.8)))
+
+
+ALT = COLORS | dict(body=paint(0x8b2826, .25, .6), shade=paint(0x5a1c1c, .2, .6), cream=paint(0xa3332d, .2, .65), gold=paint(0xb0813f, .4, .6), cloth=paint(0x6a4a36, .05, .5, ''), hat=paint(0xe9d6b0, .1, .4, ''), awning=paint(0xc89a45, .3, .5, ''), linen=paint(0xc7a878, .05, .4, ''), ember=dict(hex=0xff7a22), blade=paint(0x8d8076, .5, .8, 'machined'), burn=paint(0xf09a35, .2, .3, ''), snout=paint(0x8f3034, .1, .3, ''), pink=paint(0xa8382f, .1, .3, ''))
+
+
+def embers(m, c, w, h, n, axis='z', face=1, case='iron'):
+    """A grate with the fire behind it."""
+    B = lambda u, v, su, sv, d, e: box((c[0]+(face*e if axis == 'x' else u), c[1]+v, c[2]+(face*e if axis == 'z' else u)), (d if axis == 'x' else su, sv, d if axis == 'z' else su), .006)
+    m.add('ember', B(0, 0, w, h, .02, 0), glow=True); m.add(case, *[B(-w/2+w*(i+.5)/n, 0, w/n*.42, h, .05, .02) for i in range(n)], *[B(0, s*h/2, w*1.06, h*.12, .06, .02) for s in (1, -1)], *[B(s*w/2, 0, w*.07, h*1.1, .06, .02) for s in (1, -1)])
+
+
+def torch(m, c, k, axis='z', face=1):
+    m.add('burn', flame(c, k, axis, face)); x, y, z = c
+    for s in (1, -1): m.add('burn', flat([(s*k*u, -k*v) for u, v in (((.10, .52), (.62, .16), (.80, .36), (.28, .72)) if s < 0 else ((.28, .72), (.80, .36), (.62, .16), (.10, .52)))], c, 1, axis, face, (-.012, .006)))
+
+
+def alternate(m):
+    """Inferno Chef: a brazier for the toque, grates full of embers and gilt round every door."""
+    m.other((768, 773, 771), (779, 773, 779)); art = ('pink', 'snout', 'hat', 'handle')
+    m.back('hat', clear=True); c = (0, 3.24, 1.86); m.add('iron', lathe([(0, -.04), (.42, -.04), (.42, .14), (.36, .14), (.36, .62), (.46, .62), (.46, .80), (.30, .80), (.30, .70), (0, .70)], c, 'y', 24), *[box((.40*math.cos(a), 3.24+.38, 1.86+.40*math.sin(a)), (.05, .52, .05), .008) for a in np.arange(14)*2*math.pi/14], *[box((.44*math.cos(a), 3.24+.84, 1.86+.44*math.sin(a)), (.15, .14, .15), .02, (0, -a, 0)) for a in np.arange(8)*math.pi/4]); m.add('ember', lathe([(0, .14), (.375, .14), (.375, .62), (0, .62)], c, 'y', 24), glow=True); m.add('steel', *bolts([(.42*math.cos(a), 3.28, 1.86+.42*math.sin(a)) for a in np.arange(10)*.628], .03, .02, 'y'))
+    m.back('signWall', without=(*art, 'cloth', 'blade', 'seam')); torch(m, (1.175, 2.10, -1.86), .60, 'x', 1)
+    m.back('apron', without=art); m.recolor(dict(cloth='cloth'), 'apron'); torch(m, (0, .02, .815), .34); m.add('gold', *[tube([(s*.44, .60, .70), (s*.51, .40, .77), (s*.54, .0, .82), (s*.56, -.50, .82)], .030, 6, 1) for s in (1, -1)], tube([(-.56, -.50, .82), (.56, -.50, .82)], .034, 6, 1), *bolts([(s*.55, y, .85) for s in (1, -1) for y in (-.4, -.1, .2)], .026, .02))
+    m.back('cleaver', without=('pink', 'snout', 'hat', 'cloth')); torch(m, (.165, 3.42, .20), .36, 'x', 1); torch(m, (.035, 3.42, .20), .36, 'x', -1)
+    m.recolor(dict(cream='gold'), 'grin', 'pauldron', 'oven', 'cuffLow'); m.recolor(dict(cream='body'), 'vambrace', 'greave'); m.recolor(dict(cloth='linen'), 'towel', 'bow')
+    m.back('vambrace'); m.add('iron', cuff([(-.10, -.31, .42, -.33, .34), (-.18, -.32, .43, -.34, .35)], .04, .008, .06), cuff([(-.54, -.31, .42, -.33, .34), (-.62, -.30, .41, -.32, .33)], .04, .008, .06)); m.add('ember', cuff([(-.17, -.285, .395, -.305, .315), (-.55, -.285, .395, -.305, .315)], .03, .004, .06), glow=True); m.add('iron', *[box((x, -.36, s*.335), (.05, .40, .04), .006) for x in np.linspace(-.22, .33, 6) for s in (1, -1)], *[box((x, -.36, z), (.04, .40, .05), .006) for x in (-.31, .42) for z in np.linspace(-.22, .22, 5)])
+    m.panel('rearGrate', CAR, 'chest', (0, 2.0, -2.60), (0, .10, -.62), None, .56, mirror=False, delay=.06); embers(m, (0, 2.12, -2.62), 1.50, .96, 11, 'z', -1); m.add('gold', *[box((s*.82, 1.95, -2.62), (.10, 1.60, .10), .02) for s in (1, -1)], box((0, 2.72, -2.62), (1.74, .12, .10), .02))
+    m.panel('browCap', CAR, 'chest', (0, 3.05, 2.5), (0, -.50, -.46), None, .30, mirror=False, delay=.06); m.add('body', hull([(s*x, y, z) for s in (1, -1) for x, y, z in ((1.16, 2.92, 2.90), (1.10, 3.34, 2.60), (1.16, 2.92, 1.2), (1.06, 3.30, 1.3), (.6, 3.40, 2.5))], .04), art='f'); torch(m, (0, 3.10, 2.80), .30); m.add('gold', box((0, 2.92, 2.90), (2.3, .08, .10), .02))
+    m.panel('ribsLow', CAR, 'thigh', (1.18, .82, .2), (.24, -.30, .04), [UP, 0, 0], .28, delay=.1); m.add('gold', *[hull([(x, y, z+e) for x in (1.17, 1.24) for y, z in ((.52, -.80+.26*i), (1.12, -.62+.26*i)) for e in (0, .12)], .008) for i in range(7)], box((1.20, 1.14, .16), (.10, .08, 1.94), .015), box((1.20, .50, .02), (.10, .08, 1.94), .015))
+    m.back('greave'); embers(m, (0, -.32, -.33), .40, .30, 5, 'z', -1, 'gold'); m.on('chest', 'spareStack'); m.add('iron', *[rod((s*.66, .30, -.50), (s*.66, 1.06, -.50), .085, seg=14) for s in (1, -1)], *[lathe([(.07, 0), (.115, 0), (.115, .12), (.07, .12)], (s*.66, 1.02, -.50), 'y', 14) for s in (1, -1)])

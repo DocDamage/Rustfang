@@ -30,6 +30,10 @@ export const ENGINES = {
 
 // `weight` lowers footsteps, servos and roars; `horn` is what the horn button plays on the road.
 export const VOICES = {
+  'punchline': { engine: 'van', pitch: 1.04, weight: 1.12, horn: 'hornGreasetrap',
+    gear: 'rollLoop' },
+  'highwire': { engine: 'chopper', pitch: 1.26, weight: 0.82, horn: 'hornSkyreaver',
+    gear: '' },
   'till': { engine: 'truck', pitch: 1.22, weight: 0.85, horn: 'hornTombhaul',
     gear: 'rollLoop' },
   'earthmover': { engine: 'truck', pitch: 0.70, weight: 1.48, horn: 'hornTombhaul',

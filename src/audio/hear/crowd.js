@@ -1,5 +1,7 @@
 // The public: what they have to say about it, and how each car sends them on.
 const LAUNCH = {
+  'punchline': [['launch', 0.9, 0.82], ['shift', 0.7, 0.8]],
+  'highwire': [['launch', 0.9, 1.34], ['shift', 0.7, 0.8]],
   'till': [['launch', 0.9, 0.65], ['shift', 0.7, 0.8]],
   'earthmover': [['launch', 0.9, 0.65], ['shift', 0.7, 0.8]],
   'railreaper': [['launch', 0.9, 0.73], ['shift', 0.7, 0.8]],

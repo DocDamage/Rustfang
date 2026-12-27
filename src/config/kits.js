@@ -1,5 +1,9 @@
 // Which super and which ultimate each fighter has in each form. The numbers behind them are in the kits folder.
 export const KITS = {
+  'punchline': { car: 'punchline_run', robot: 'punchline_kata',
+    carUlt: 'punchline_road', robotUlt: 'punchline_last' },
+  'highwire': { car: 'highwire_run', robot: 'highwire_kata',
+    carUlt: 'highwire_road', robotUlt: 'highwire_last' },
   'till': { car: 'till_run', robot: 'till_kata',
     carUlt: 'till_road', robotUlt: 'till_last' },
   'earthmover': { car: 'earthmover_run', robot: 'earthmover_kata',

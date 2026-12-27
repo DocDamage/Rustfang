@@ -4,7 +4,9 @@ import { readFileSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { MACHINE_MESHES } from '../../src/vehicles/blender-mesh/index.js';
-import { ALL_IDS } from '../../src/config/fighters.js';
+import { ALL_IDS as EVERYONE, GUESTS } from '../../src/config/fighters.js';
+// The midway clowns were only ever forged, so they have no meshes of this kind.
+const ALL_IDS = EVERYONE.filter((id) => !GUESTS.includes(id));
 const [dir,out]=process.argv.slice(2);
 const N=512,pp=42;
 function raster(mask,x0,y0,x1,y1,x2,y2) {

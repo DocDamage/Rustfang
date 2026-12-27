@@ -3,7 +3,7 @@ import { allowedForms, chooseRule, FORM_RULES } from '../core/form-rules.js';
 import { careerLinks, careerPages } from './career-pages.js';
 import { eligible } from '../story/progress.js';
 import { BUILDS } from '../build/locker.js';
-import { ALL_IDS } from '../config/fighters.js';
+import { ALL_IDS, FIGHTER_IDS } from '../config/fighters.js';
 import { fill, make } from './dom.js';
 
 export function boothPages(act, nav, level, back) {
@@ -90,8 +90,10 @@ export function boothPages(act, nav, level, back) {
 
   function story() {
     const id = rounds.fighter;
-    if (id === 'till') return { title: 'TICKET BOOTH', rows: [
-      { label: 'Pick a challenger', note: 'Till runs the booth. Choose another fighter to challenge him.',
+    if (!FIGHTER_IDS.includes(id)) return { title: 'TICKET BOOTH', rows: [
+      { label: 'Pick a challenger',
+        note: id === 'till' ? 'Till runs the booth. Choose another fighter to challenge him.'
+        : 'The midway clowns only do guest spots. Choose another fighter for a story.',
         press: back.press }, back] };
     const { runs, enter } = act.story;
     const run = runs[id];

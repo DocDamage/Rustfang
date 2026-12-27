@@ -76,4 +76,12 @@ export const CAST_VARIANT_PARTS={
     topper:[1.10],epauletL:[1.09,...bolts(.15,[0,.17,.07])],epauletR:[1.09,...bolts(.15,[0,.17,.07])],
     friezeL:[1.045],friezeR:[1.045],awning:[1.06],waistcoat:[1.04],whiskers:[1.09],
   },
+  punchline:{
+    tent:[1.06],ruff:[1.1],nose:[1.05],doorL:[1.04],doorR:[1.04],bumperL:[1.06],bumperR:[1.06],
+    wingL:[1.06,...bolts(.2,[.1,.16,0])],wingR:[1.06,...bolts(.2,[.1,.16,0])],
+  },
+  highwire:{
+    maskHelm:[1.06],ring:[1.07],truss:[1.05],hornL:[1.1],hornR:[1.1],coatL:[1.08],coatR:[1.08],
+    quarterL:[1.06],quarterR:[1.06],
+  },
 };

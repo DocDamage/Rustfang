@@ -153,6 +153,20 @@ def trim(a,d):
                 z=.184 if t=='pomp' else .22
                 a.stroke(blend(d['skin'],0x721b24,.42),[(q*x,.452,z-.008,.001),
                      (q*(x+.038),.398,z+.006,.005),(q*(x+.086),.368,z-.011,.001)])
+    if t in ('clown','harlequin'):
+        # A pleated ruff, and pompoms down the front.
+        n=22
+        big=1. if t=='clown' else .72
+        for i in range(n):
+            u=2*pi*i/n
+            x,z=sin(u),cos(u)
+            tone=IVORY if i%2 or t=='clown' else c
+            a.stroke(tone,[(x*.1,.545,z*.1-.01,.03),(x*.2*big,.553+.018*(i%2),z*.19*big-.01,.043*big),
+                (x*.29*big,.512+.03*(i%2),z*.27*big-.01,.012)],.45,4,7)
+        depth=max(.17,.232*d['width'])
+        for i in range(3):
+            for k in range(5):
+                a.dot((d['trim'],c,IVORY)[i%3],.018*cos(k*1.257),.39-i*.105+.018*sin(k*1.257),depth-.006*i,.026,.026,.022,8)
     if d['alt']:
         q=-1 if d['style']%2 else 1
         x=d['shoulder']*.823*q

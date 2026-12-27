@@ -1,7 +1,7 @@
 // Exercise the released meshes through the actual garage and native placement code.
 import assert from 'node:assert/strict';
 import { Matrix4 } from 'three';
-import { ALL_IDS } from '../../src/config/fighters.js';
+import { ALL_IDS as EVERYONE, GUESTS } from '../../src/config/fighters.js';
 import { loadLook } from '../../src/vehicles/roster.js';
 import { variantLook } from '../../src/vehicles/boss-variants.js';
 import { withBlenderArmor } from '../../src/vehicles/blender-meshes.js';
@@ -12,6 +12,8 @@ import { createPlacer } from '../../src/render/rig/placer.js';
 import { createSkeleton, solveSkeleton } from '../../src/render/rig/skeleton.js';
 import { createCarMotion } from '../../src/vehicles/car-motion.js';
 import { SOCKETS } from '../../src/config/signature.js';
+// The midway clowns were only ever forged, so they have no meshes of this kind.
+const ALL_IDS = EVERYONE.filter((id) => !GUESTS.includes(id));
 let poses=0;
 for(const id of ALL_IDS)for(const alt of [false,true]){
   const source=await loadLook(id);

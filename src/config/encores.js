@@ -46,6 +46,8 @@ export const ENCORES = {
   'iron-tithe': pair('REPOSSESSED', 'hoist', 'cube', 'DEBT CRUSHER', 'press', 'apart', 1.09, -1.13),
   prismwrit: pair('FRACTURE', 'twist', 'whirled', 'SPLIT IMAGE', 'sweep', 'halves', 0.91, -1.23),
   till: pair('FINAL AUDIT', 'hoist', 'boxed', 'CASH OUT', 'press', 'buckshot', 1.11, 1.3),
+  punchline: pair('SLAPSTICK', 'twist', 'boxed', 'PIE IN THE FACE', 'plough', 'cube', 1.07, 1.21),
+  highwire: pair('TRAPDOOR', 'hoist', 'lawndart', 'CENTER RING', 'sweep', 'apart', 0.9, -1.2),
 };
 
 export function routeFor(f, t, steer) {

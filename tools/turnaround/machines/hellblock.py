@@ -1,7 +1,7 @@
 """Hellblock, from docs/images/vehicles/turnarounds/01-hellblock.webp: a flamed muscle car, and the brawler inside it."""
 import math
 import numpy as np
-from machine import *
+from suit import *
 
 # ---- where things are on the sheet -----------------------------------------------------------------------------------
 CAR = car_views(f=(115, 85), s=395.5, b=(654.5, 79), ground=343, k=67.9)
@@ -58,8 +58,8 @@ def vault(c, x0, x1, r, thick, a0, a1, n=17, m=5, soft=0.):
     return sheet([[(x, c[1]+top(x)*math.sin(a), c[0]+top(x)*math.cos(a)) for x in xs] for a in [math.radians(v) for v in np.linspace(a0, a1, n)]][::-1], thick, .010, 40)
 
 
-def build(art, out):
-    m = Machine('hellblock', art); body = 'body'
+def build(art, out, alt=False):
+    m = Machine('hellblock'+'-alt'*alt, art); body = 'body'
 
     # ================================================================================================ the car's panels
     # ---- nose: grille, lamps and bumper, which end up as the chest
@@ -281,4 +281,32 @@ def build(art, out):
         for _, solid, *_ in m.parts[name]['pieces']: solid.warp(lambda x, y, z: (x*1.22, y*1.18, z*1.18))
     for name, x, z in (('foot', 1.22, 1.06), ('ankleGuard', 1.22, 1.08), ('shin', 1.14, 1.06), ('knee', 1.10, 1.), ('calfCore', 1.10, 1.)):
         for _, solid, *_ in m.parts[name]['pieces']: solid.warp(lambda a, b, c: (a*x, b, c*z))
+    if alt: alternate(m)
     m.write(out); return m
+
+
+ALT = METAL | dict(glass=paint(0x3a3f46, .7, .2, ''), rubber=paint(0x302d2c, .1, .3, ''), lamp=dict(hex=0xfff0c8), tail=dict(hex=0xff3a22), body=paint(0x55524f, .3, .7), shade=paint(0x3a3836, .3, .7), chrome=paint(0x8c867e, .6, .6, 'machined'), steel=paint(0x6b6660, .45, .7), accent=paint(0xc2592a, .3, .6), white=paint(0xe0d8c6, .1, .6, ''), amber=dict(hex=0xff8a2a))
+
+
+def alternate(m):
+    """Ash Marauder: scorched grey plates over glowing orange fins, one shoulder chequered and the other layered."""
+    m.other((771, 783, 784), (767, 758, 785)); m.meta['colors'] = ALT
+    m.back('gauntlet', clear=True)
+    for i in range(3): y = .06-.27*i; m.add('body', cuff([(y, -.20-.02*(i == 1), .30, -.23, .23), (y-.22, -.27-.02*(i == 1), .38, -.31, .31), (y-.30, -.24, .34, -.27, .27)], .045, .012, .08), art='fsb'); m.add('steel', *bolts([(x, y-.20, .315) for x in (-.14, .05, .24)], .022, .02))
+    m.back('shin'); m.add('accent', *[shard((.24, -.30-.17*i, .20), (.52, -.22-.17*i, .02), .16, .05, (.4, .2, 1)) for i in range(4)]); m.add('body', shard((.26, .10, .12), (.52, .42, -.06), .30, .05, (.5, 0, 1)), shard((.24, -.70, .24), (.50, -1.02, .10), .34, .05, (.5, 0, 1)), art='f')
+    m.back('calfPlate'); m.add('accent', *[hull([(s*x, y-.12*i, z) for s in (1, -1) for x, y, z in ((.13, -.10, -.29), (0, -.04, -.33), (.13, -.17, -.29), (0, -.12, -.33), (.12, -.13, -.22))], .008) for i in range(4)])
+    C = CHEST
+    m.part('plates', C, (.95, .7, 0), (0, .95, -1.0), 'chest', (.95, .7, 0), tuck=.45, delay=.09)
+    for i in range(4):
+        a0 = -.55+.50*i; Q = lambda R, a, z: (.84+R*math.sin(a), .56+R*1.05*math.cos(a), z)
+        m.add('body', hull([Q(R, a, z) for z in (-.66, .56) for R, a in ((.58, a0), (.70, a0+.28), (.80, a0+.62), (.72, a0+.62), (.56, a0+.1))], .014), art='fs'); m.add('steel', *bolts([Q(.80, a0+.50, z) for z in (-.4, 0, .4)], .022, .03, 'x'))
+    m.part('checkPlate', C, (-.95, .7, 0), (0, .95, -.6), 'chest', (-.95, .7, 0), tuck=.45, delay=.09)
+    Q = lambda R, a, z: (-.84-R*math.sin(a), .56+R*1.05*math.cos(a), z); A = np.linspace(-.35, 1.55, 6); Z = np.linspace(-.66, .58, 6); F_ = lambda i, j, r0, r1: hull([Q(R, a, z) for R in (r0, r1) for a in A[i:i+2] for z in Z[j:j+2]], .002)
+    m.add('body', *[hull([Q(R, a, z) for R in (.60, .70) for a in A[i:i+2] for z in (Z[0], Z[-1])], .006) for i in range(5)]); m.add('white', *[F_(i, j, .69, .712) for i in range(5) for j in range(5) if (i+j) % 2])
+    for i in range(5):                                   # the front edge is seen most: the same squares, facing forward
+        for j in range(3):
+            if (i+j) % 2: m.add('white', hull([Q(R, a, z) for R in (.60-.14*j, .46-.14*j) for a in A[i:i+2] for z in (.56, .60)], .002))
+            else: m.add('body', hull([Q(R, a, z) for R in (.60-.14*j, .46-.14*j) for a in A[i:i+2] for z in (.54, .59)], .002))
+    m.part('cowling', CAR, (0, 1.36, 1.75), (0, 1.36, 1.75), 'chest', dict(p=[0, .56, .52], r=[1.05, 0, 0]), .62, delay=.08); m.add('accent', *[hull([(s*(x+e), y, z) for e in (0, .055) for y, z in ((1.40-.10*x, 1.0), (1.47-.10*x, 1.1), (1.38-.12*x, 1.9), (1.24-.12*x, 2.26), (1.20-.12*x, 2.2))], .008) for s in (1, -1) for x in (.34, .42, .50, .58)]); m.add('body', hull([(s*x, y, z) for s in (1, -1) for x, y, z in ((.66, 1.30, 1.0), (.66, 1.34, 1.1), (.62, 1.18, 2.24), (.32, 1.26, 1.0), (.32, 1.18, 2.24))], .01))
+    m.part('fangs', CAR, (.85, .28, 2.4), (.85, .28, 2.4), 'foot', [.04, -.22, .46], .34, mirror=True, delay=.2); m.add('body', hull([(x, y, z) for x, y, z in ((.44, .46, 2.52), (1.10, .50, 2.20), (1.14, .12, 2.24), (.62, .08, 2.66), (.44, .30, 2.62), (1.04, .42, 2.0), (1.06, .12, 2.02))], .02), *[hull([(x+e, y, z) for e in (0, .07) for y, z in ((.46, 2.56), (.10, 2.74), (.10, 2.56), (.42, 2.44))], .008) for x in (.18, .50)], art='f')
+    m.part('sideBlade', CAR, (1.08, .24, -.1), (1.08, .24, -.1), 'thigh', dict(p=[.20, -.52, .0], r=[math.pi/2, 0, 0]), .34, mirror=True, delay=.2); m.add('body', hull([(x, y, z) for x in (1.02, 1.12) for y, z in ((.34, .84), (.10, .94), (.10, -.70), (.34, -.62), (.52, -.72), (.40, -.40))], .012), art='s'); m.add('accent', hull([(x, y, z) for x in (1.04, 1.13) for y, z in ((.30, .60), (.24, .62), (.24, -.36), (.30, -.32))], .004))

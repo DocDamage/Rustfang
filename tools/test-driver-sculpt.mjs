@@ -36,7 +36,7 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   stances.add(JSON.stringify(limbs.map(l=>l.rotation.toArray())));
   rig.root.traverse(o=>o.geometry?.dispose());
 }
-assert.equal(faces.size,46);
-assert.equal(bodies.size,46);
-assert.equal(stances.size,23);
-console.log('PASS distinct faces and unarmed body geometry for all 46, plus 23 idle stances');
+assert.equal(faces.size,ALL_IDS.length*2);
+assert.equal(bodies.size,ALL_IDS.length*2);
+assert.equal(stances.size,ALL_IDS.length);
+console.log('PASS distinct faces and unarmed body geometry for every appearance, plus stances');

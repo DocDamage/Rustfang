@@ -53,8 +53,8 @@ const notice = mit.replace(/^Copyright.*$/m, 'Copyright © 2010-2024 Three.js Au
 writeFileSync(join(out, 'THREE-LICENSE.txt'), existsSync(license) ? readFileSync(license) : notice);
 writeFileSync(join(out, 'README.md'), `# Rustfang Showroom
 
-Open **index.html** in a modern WebGL 2 browser. All 23 machines and 23 alternate chassis
-(46 appearances), their portraits and both forms are included.
+Open **index.html** in a modern WebGL 2 browser. All 25 machines and 25 alternate chassis
+(50 appearances), their portraits and both forms are included.
 The showroom works offline. It has no account, campaign data, radio downloads or server dependencies.
 
 ## Controls

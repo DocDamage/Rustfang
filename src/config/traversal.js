@@ -25,6 +25,8 @@ export const PARKOUR = {
 // climb: speed on walls. tears: takes some of the wall along. flips: mid-air flips per jump. dash: how the dash
 // travels.
 export const TRAVERSAL = {
+  'punchline': { gear: 'meatball', dash: 'rocket', climb: 0.98, flips: 1, label: 'Jack-in-the-Box' },
+  'highwire': { gear: 'hook', dash: 'reel', climb: 1.36, flips: 2, label: 'Trapeze' },
   'till': { gear: 'skates', dash: 'rocket', climb: 0.93, flips: 1, label: 'Hop the Stile' },
   'earthmover': { gear: 'meatball', dash: 'slam', climb: 0.93, flips: 1, label: 'Bucket Vault' },
   'railreaper': { gear: 'skates', dash: 'rocket', climb: 1.22, flips: 1, label: 'Bogie Grind' },

@@ -24,6 +24,10 @@ export const CROWD = {
 // `carry` is how many fit on board and `wait` the seconds between two shots. `nose` is how far ahead of its middle a
 // car catches people, and `wide` half the width it sweeps. Damage is in armor points, each time somebody lands.
 export const MEAT = {
+  'punchline': { name: 'Human Cannonball', carry: 4, wait: 1, nose: 2.4, wide: 1.5, damage: 7, speed: 46,
+    knock: [13, 6], stop: 0.05, life: 1.6, radius: 1.5, gravity: 8, spread: 0.07, blast: 2.4, wall: 4, kick: 8 },
+  'highwire': { name: 'Flying Family', carry: 2, wait: 1, nose: 3.2, wide: 1.5, damage: 7, speed: 54,
+    knock: [13, 6], stop: 0.05, life: 1.6, radius: 1.5, gravity: 6, spread: 0.07, blast: 2.4, wall: 4, kick: 8 },
   'till': { name: 'Gate Crashers', carry: 2, wait: 1, nose: 2.6, wide: 1.5, damage: 7, speed: 44,
     knock: [13, 6], stop: 0.05, life: 1.6, radius: 1.5, gravity: 4, spread: 0.07, blast: 2.4, wall: 4, kick: 8 },
   'earthmover': { name: 'Overburden', carry: 4, wait: 1, nose: 2.6, wide: 1.5, damage: 7, speed: 44,

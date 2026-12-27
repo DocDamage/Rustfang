@@ -11,6 +11,8 @@ import { css, fill, make, textSetter } from './dom.js';
 import { lettered } from './lettered.js';
 
 const BIOS = {
+  'punchline': 'Everybody sees it coming. That is the joke.',
+  'highwire': 'Has never once looked down.',
   'till': 'Six tickets, one winner.',
   'earthmover': 'A road should outlive its builder.',
   'railreaper': 'Never once delayed. Never once early.',

@@ -34,6 +34,8 @@ export const GRIME = [
 
 /** Which of a fighter's own colours each can of paint covers. */
 export const COATS = {
+  'punchline': { main: ['body', 'shade'], trim: ['trim'] },
+  'highwire': { main: ['body', 'shade'], trim: ['trim'] },
   'till': { main: ['body', 'shade'], trim: ['trim'] },
   'earthmover': { main: ['body', 'shade'], trim: ['trim'] },
   'railreaper': { main: ['body', 'shade'], trim: ['trim'] },

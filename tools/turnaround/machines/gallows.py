@@ -14,9 +14,9 @@ def drum(m, c, r, w, turns=16, plate='bare'):
     for s in (1, -1): m.add(plate, disc(r, .022, (x+s*(w+.02), y, z), seg=26, lip=.012)); m.add('steel', ring(r*.86, r*1.02, .034, (x+s*(w+.02), y, z), seg=26), disc(r*.42, .05, (x+s*(w+.04), y, z), seg=16)); m.add('iron', *[lathe([(0, 0), (.022, 0), (.018, s*.02), (0, s*.02)], (x+s*(w+.04), y+r*.64*math.cos(a), z+r*.64*math.sin(a)), 'x', 6) for a in np.arange(8)*math.pi/4])
 
 
-def build(art, out):
+def build(art, out, alt=False):
     arm = dict(upper=.86, fore=.86)
-    m = Robot('gallows', art, den=(0, 1.0, -.25, .27), rig=dict(hipHeight=2.42, hipJoint=[.42, -.05, 0], thigh=.85, calf=1.10, ankle=.42, waist=.28, chestRise=.50, neck=[0, .74, .10], arms=dict(L=dict(shoulder=[.86, .36, 0], **arm), R=dict(shoulder=[-.94, .40, -.02], upper=1.18, fore=1.5))),
+    m = Robot('gallows'+'-alt'*alt, art, den=(0, 1.0, -.25, .27), rig=dict(hipHeight=2.42, hipJoint=[.42, -.05, 0], thigh=.85, calf=1.10, ankle=.42, waist=.28, chestRise=.50, neck=[0, .74, .10], arms=dict(L=dict(shoulder=[.86, .36, 0], **arm), R=dict(shoulder=[-.94, .40, -.02], upper=1.18, fore=1.5))),
               px=dict(K=120, f=156.5, s=412.5, b=622.3, chest=569.4, pelvis=663, head=482, arm=[(249, 521), (254, 597), (259, 668)], sarm=[(412.5, 526), (414, 607), (376, 678)], leg=[(198, 663), (208, 754.5), (231, 886.6)], sleg=[(386, 663), (383.5, 745), (380, 895)]))
     H, F, P = hull, facet, prism; q2 = lambda pts, b=.012: H([(s*x, y, z) for s in (1, -1) for x, y, z in pts], b)
 
@@ -121,4 +121,22 @@ def build(art, out):
     m.on('calf', 'ankleGuard'); m.add('bare', F(sym([(0, -.92, .24), (.16, -.90, .22), (.27, -1.00, .20), (.30, -1.20, .26), (.16, -1.14, .33), (0, -1.15, .35)]), [[(.16, -.90, .22), (.16, -1.14, .33)], [(-.16, -.90, .22), (-.16, -1.14, .33)]], .06), art='f'); m.add('bare', F([(.16, -.94, .24), (-.12, -.94, .24), (-.16, -1.16, .27), (.18, -1.22, .28)], [], .05, 'x', 1), F([(.16, -.94, -.24), (-.12, -.94, -.24), (-.16, -1.16, -.27), (.18, -1.22, -.28)], [], .05, 'x', -1), art='s')
     boot(m, 'body', 'bare', w=.30, toe=.66, heel=.44, split=2)
     helmet(m, 'body', 'steel', 'bare', k=1.42, wide=1.0, brim=.05, crest=.05, ear=.062, at=(0, -.02, .02)); m.on('head', 'badge', (0, .3, .2)); m.add('amber', box((0, .335, .205), (.055, .05, .03), .008), glow=True)
-    return m.finish(out, [('door', 'side'), ('locker', 'side'), ('bonnetSide', 'side'), ('wingRear', 'side'), ('bonnet', 'top')], COLORS, signs=dict(boomUnit=dict(car=dict(p=[.78, 1.50, -.95], r=[UP, 0, 0]))))
+    if alt: alternate(m)
+    return m.finish(out, [('door', 'side'), ('locker', 'side'), ('bonnetSide', 'side'), ('wingRear', 'side'), ('bonnet', 'top')], ALT if alt else COLORS, signs=dict(boomUnit=dict(car=dict(p=[.78, 1.50, -.95], r=[UP, 0, 0]))))
+
+
+ALT = COLORS | dict(body=paint(0x5b6467, .3, .65), shade=paint(0x333c42, .25, .6), stripe=paint(0xe0a23c, .2, .6), bare=paint(0x7d776e, .4, .8, 'machined'), rust=paint(0x5f5a55, .4, .7, 'cast'), felt=paint(0x3b4246, .1, .5, ''))
+
+
+def alternate(m):
+    """Chain Marshal: a hat, a badge, a light bar on the shoulders and a square link on the chain."""
+    m.other((764, 768, 769), (759, 761, 769))
+    m.on('head', 'stetson', (0, .3, 0)); k = 1.3; n = 28; B = lambda R, y, up: [(R*1.08*k*math.sin(t), y*k+up*abs(math.sin(t))**2.2*k, R*.98*k*math.cos(t)) for t in np.linspace(0, 2*math.pi, n, endpoint=False)]
+    m.add('felt', loft([B(.20, .20, 0), B(.36, .185, .045), B(.40, .20, .075), B(.39, .225, .08), B(.20, .235, .0)], .004), loft([B(.20, .20, 0), B(.205, .30, 0), B(.185, .42, .02), B(.10, .44, .0)], .010), art='fsb'); m.add('stripe', loft([B(.21, .225, 0), B(.213, .255, 0)], .002), *star((0, .345*k, .205*k), .075*k, 'z', 1, .02)); m.now['pieces'] = [q for q in m.now['pieces']]
+    m.panel('lightBar', CAR, 'chest', (.36, 2.40, .70), (.56, .84, -.10), None, .86, delay=.06); m.add('iron', box((.36, 2.37, .70), (.66, .06, .26), .015), box((.03, 2.46, .70), (.08, .14, .20), .01)); m.add('amber', *[box((x, 2.47, .70), (.24, .14, .22), .03) for x in (.22, .50)], glow=True); m.add('steel', *[box((x, 2.47, .70), (.025, .17, .25), .006) for x in (.08, .36, .64)])
+    m.back('door'); m.add('stripe', *star((.79, 1.18, .60), .17, 'x', 1)); m.panel('badgeRight', CAR, 'chest', (-.72, 1.18, .60), (-.30, -.2, -.30), None, .4, mirror=False); m.add('stripe', *star((-.79, 1.18, .60), .17, 'x', -1))
+    m.back('pauldronL'); m.add('stripe', *star((.06, .10, .37), .17, 'z', 1, .03), *star((.37, .06, .0), .19, 'x', 1, .03))
+    m.back('hook', without=('rust',)); m.add('rust', *[box((0, 1.66+s*.15, -2.66), (.10, .08, .40), .018) for s in (1, -1)], *[box((0, 1.66, -2.66+s*.16), (.10, .34, .08), .018) for s in (1, -1)], *[box((0, 1.66+s*.12, -2.66+q*.13), (.09, .09, .09), .02, (.785, 0, 0)) for s in (1, -1) for q in (1, -1)], rod((0, 1.80, -2.66), (0, 1.96, -2.66), .045))
+    m.panel('bumperGuard', CAR, 'chest', (0, .72, 2.72), (0, -.02, .50), None, .50, mirror=False, delay=.1); m.add('iron', *[box((0, y, 2.74), (1.9, .07, .07), .015) for y in (.52, .74)], *[box((s*x, .72, 2.76), (.08, .62, .08), .015) for s in (1, -1) for x in (.36, .92)])
+    m.back('greave'); m.add('stripe', *[flat([(-.20, -.62), (0, -.44), (.20, -.62), (.20, -.76), (0, -.58), (-.20, -.76)][::-1], (.0, 0, .325), 1, 'z', 1, (-.03, .010))])
+    m.back('cuisse'); m.add('stripe', flat([(-.16, -.30), (.02, -.14), (.20, -.30), (.20, -.42), (.02, -.26), (-.16, -.42)][::-1], (.0, 0, .295), 1, 'z', 1, (-.03, .010)))

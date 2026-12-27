@@ -5,8 +5,8 @@ CAR = look(115.3, 402, 663, 294.3, 94.5, 78.7, 67.2)
 COLORS = METAL | dict(body=paint(0xb9672f, .3, .6), shade=paint(0x8b4a22, .3, .6), coal=paint(0x3b3a3d, .3, .6), bare=paint(0x8f877e, .5, .8, 'machined'), glass=paint(0x343940, .8, .2, ''), scarf=paint(0x8c4030, .05, .4, ''), cream=paint(0xd8c4a0, .2, .5, ''), blade=paint(0xcfc4b4, .6, .5, 'machined'), rim=paint(0xc07a48, .5, .4, ''), lamp=dict(hex=0xffeec4), eye=dict(hex=0xe8f6f4), tail=dict(hex=0xff3c24), rubber=paint(0x302f31, .1, .3, ''))
 
 
-def build(art, out):
-    m = Robot('blacktop', art, den=(0, .62, -.10, .17), rig=dict(hipHeight=2.69, hipJoint=[.28, -.05, 0], thigh=.92, calf=1.25, ankle=.48, waist=.32, chestRise=.35, neck=[0, .74, .10], arms=dict(L=dict(shoulder=[.62, .42, -.02], upper=.76, fore=.80), R=dict(shoulder=[-.62, .42, -.02], upper=.76, fore=.80))),
+def build(art, out, alt=False):
+    m = Robot('blacktop'+'-alt'*alt, art, den=(0, .62, -.10, .17), rig=dict(hipHeight=2.69, hipJoint=[.28, -.05, 0], thigh=.92, calf=1.25, ankle=.48, waist=.32, chestRise=.35, neck=[0, .74, .10], arms=dict(L=dict(shoulder=[.62, .42, -.02], upper=.76, fore=.80), R=dict(shoulder=[-.62, .42, -.02], upper=.76, fore=.80))),
               px=dict(K=126.3, f=153.9, s=396.2, b=630, chest=528.1, pelvis=612.8, head=434.6, arm=[(232.2, 475), (249, 556.4), (261.6, 625)], sarm=[(419, 475), (434.3, 543.7), (406.4, 622.4)], leg=[(189.3, 617.9), (216, 734.2), (238.8, 891.7)], sleg=[(396.2, 617.9), (401.3, 731.7), (406.4, 891.7)]))
     H, F, P = hull, facet, prism; q2 = lambda pts, b=.010: H([(s*x, y, z) for s in (1, -1) for x, y, z in pts], b)
     yh = lambda z: float(np.interp(z, [.72, 1.5, 2.36], [.99, .95, .84]))
@@ -68,4 +68,30 @@ def build(art, out):
     m.add('iron', q2([(.07, -.30, .08), (.09, -.30, -.10), (.06, -1.06, .06), (.08, -1.06, -.10)], .015), piston((.05, -.40, -.16), (.05, -1.02, -.12), .034), *[box((0, y, -.12), (.13, .08, .05), .012) for y in np.linspace(-.52, -.94, 4)])
     m.on('calf', 'ankleGuard'); m.add('bare', F(sym([(0, -.98, .20), (.13, -.98, .17), (.17, -1.10, .16), (.12, -1.16, .20), (0, -1.18, .25)]), [[(.13, -.98, .17), (.09, -1.08, .26), (.12, -1.16, .20)], [(-.13, -.98, .17), (-.09, -1.08, .26), (-.12, -1.16, .20)]], .05), F([(.14, -.98, .16), (-.12, -1.0, .17), (-.15, -1.14, .19), (.16, -1.14, .18)], [], .05, 'x', 1), F([(.14, -.98, -.13), (-.14, -.98, -.13), (-.16, -1.16, -.17), (.16, -1.16, -.17)], [], .05, 'z', -1), art='fsb'); m.add('body', H([(x, y, z) for x, y, z in ((.18, -.90, -.02), (.22, -1.10, .10), (.22, -1.10, -.12), (.23, -1.26, .02), (.17, -1.08, .12), (.17, -1.08, -.14))], .008), art='fsb')
     boot(m, 'body', 'bare', w=.25, toe=.62, heel=.40, rise=.72, cap=.55, split=1)
-    return m.finish(out, [('door', 'side'), ('hood', 'top'), ('fenderFront', 'side'), ('quarter', 'side'), ('tail', 'back')], COLORS, signs=dict(iaidoUnit=dict(k=.7), gyroUnit=dict(k=.6), feintUnit=dict(k=.7)))
+    if alt: alternate(m)
+    return m.finish(out, [('door', 'side'), ('hood', 'top'), ('fenderFront', 'side'), ('quarter', 'side'), ('tail', 'back')], ALT if alt else COLORS, signs=dict(iaidoUnit=dict(k=.7), gyroUnit=dict(k=.6), feintUnit=dict(k=.7)))
+
+
+ALT = COLORS | dict(body=paint(0x3a4045, .3, .55), shade=paint(0x24292c, .3, .6), coal=paint(0x2b3033, .3, .55), copper=paint(0xb27843, .4, .5), cream=paint(0xe4d6bc, .1, .5, ''), scarf=paint(0xb78255, .05, .4, ''), rope=paint(0xa47c4c, .05, .3, ''))
+
+
+def slash(P, c, axis, face=1, t=.008): return [flat([(x+.0, y) for x, y in q][::1], c, 1, axis, face, (-.03, t)) for q in P]
+
+
+def alternate(m):
+    """Midnight Ronin: near black with a white slash, copper scales at the shoulders and hips and a long pleated skirt."""
+    m.other((768, 770, 768), (768, 760, 774)); m.drop('scarf', 'sash', 'sashBack'); m.recolor(dict(body='copper'), 'louvre', 'tasset'); m.recolor(dict(bare='body'), 'greave')
+    m.on('upperArm', 'scales')
+    for i in range(5):
+        y = .36-.115*i; x = .14+.085*i
+        m.add('copper', hull([(x-.26+.03*i, y+.10, s*.29) for s in (1, -1)]+[(x+.10, y+.03, s*.34) for s in (1, -1)]+[(x+.16, y-.10, s*.36) for s in (1, -1)]+[(x+.08, y-.08, s*.35) for s in (1, -1)]+[(x-.26+.03*i, y-.02, s*.31) for s in (1, -1)], .012), art='fsb'); m.add('coal', *[box((x+.10, y-.035, z), (.14, .10, .012), 0) for z in np.linspace(-.28, .28, 6)])
+    m.on('chest', 'highCollar'); A = np.linspace(-.42, math.pi+.42, 15); R_ = lambda r, y, a, k=.86: (r*math.cos(a), y, -.02-r*k*math.sin(a))
+    m.add('coal', *[hull([R_(r+g, y+.10*math.sin(max(0, min(math.pi, q)))*(y > .7), q) for r, y in ((.26, .46), (.52, .98)) for q in (a, b) for g in (0, .03)], .002) for a, b in zip(A, A[1:])], art='fsb'); m.add('copper', tube([R_(.535, .98+.10*math.sin(max(0, min(math.pi, a))), a) for a in A], .020, 6, 1), *[tube([R_(.28, .46, a), R_(.535, .98, a)], .018, 6, 1) for a in (A[0], A[-1])]); m.add('cream', *[hull([R_(r+g, y, a) for g in (.028, .044) for r, y, a in ((.30+.18*u, .56+.34*u, 1.9-.5*u+o) for u, o in ((0, 0), (1, 0), (1, .14), (0, .14)))], 0) for _ in (0,)])
+    m.back('breast'); m.add('cream', *[hull([(x, y, z+e) for e in (0, .02) for x, y, z in ((-.20+.16*i, .10-.02*i, .50), (-.12+.16*i, .08-.02*i, .50), (.10+.13*i, .44, .455), (.02+.13*i, .44, .455))], .001) for i in range(2)]); m.add('copper', tube([(-.34, .52, .38), (.34, .52, .38)], .018, 6, 1))
+    m.on('pelvis', 'rope'); m.add('rope', *[tube([(.42*math.cos(a), .20+.02*math.sin(a*3+q), .36*math.sin(a)) for a in np.linspace(0, 2*math.pi, 25)], .026, 6, 1) for q in (0, math.pi)], orb((0, .20, .40), .07, 10, 8), *[tube([(s*.03, .18, .42), (s*.07, -.10, .47), (s*.05, -.46, .49)], .024, 6, 3) for s in (1, -1)], *[lathe([(0, 0), (.05, -.02), (.06, -.14), (0, -.14)], (s*.05, -.44, .49), 'y', 8) for s in (1, -1)])
+    for i in range(3): m.on('pelvis', f'hipScales{i}'); m.now['mirror'] = True; m.now['info']['sway'] = .03; planks(m, 'copper', 5, -1.35, 1.25, .36+.055*i, .44+.075*i, .17-.15*i, -.05-.15*i, None, .86, .02, .02, .03)
+    for i, (r0, r1, y0, y1) in enumerate(((.36, .60, -.10, -.86), (.42, .74, -.50, -1.36), (.48, .84, -.92, -1.72))):
+        m.on('pelvis', f'pleats{i}'); m.now['mirror'] = True; m.now['info']['sway'] = .05+.05*i; planks(m, 'coal' if i % 2 else 'body', 7, -1.55, 1.42, r0, r1, y0, y1, 'copper', .80, .07)
+    m.back('pleats1'); at = lambda r, y, a, g: ((r+g)*math.cos(a), y, (r*.80+g)*math.sin(a)); m.add('cream', *[hull([at(.42+.32*(-.5-y)/.86, y, a, g) for g in (.03, .045) for y, a in ((-.66-.0*j, .62+.16*j), (-.74, .56+.16*j), (-1.22, 1.02+.16*j), (-1.30, .98+.16*j))], 0) for j in range(1)])
+    m.panel('slashSide', CAR, 'chest', (1.06, .62, 0), (.10, -.10, -.34), [0, UP, 0], .10, delay=.1); m.add('cream', *[hull([(1.05-.10*max(0, y-.62), y, z) for z, y in q]+[(1.068-.10*max(0, y-.62), y, z) for z, y in q], 0) for q in ([(.30, .26), (.12, .26), (-.52, .92), (-.36, .92)], [(.02, .26), (-.06, .26), (-.66, .84), (-.58, .86)])])
+    m.panel('slashHood', CAR, 'chest', (0, 1.0, 1.6), (0, .10, -.30), None, .12, mirror=False, delay=.05); m.add('cream', *[hull([(x, 1.112-.085*(z-.8)-.03*abs(x), z) for x, z in q]+[(x, 1.095-.085*(z-.8)-.03*abs(x), z) for x, z in q], 0) for q in ([(-.36, 2.1), (-.22, 2.1), (.36, 1.0), (.20, 1.0)], [(-.10, 2.1), (-.04, 2.1), (.48, 1.1), (.40, 1.1)])])

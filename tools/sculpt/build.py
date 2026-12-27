@@ -120,7 +120,10 @@ def bake(data):
             tailoring.finish(name,detail,d)
             if name=="hips":performance.sash(detail,d)
         if detail.faces:objects.append(make(name+' detail',detail,node))
-        if name=='face':performance.expressions(objects[-1],detail,d)
+        if name=='face':
+            performance.expressions(objects[-1],detail,d)
+            # Blender 5 starts a new shape key at 1. The resting face has none of them on.
+            for key in objects[-1].data.shape_keys.key_blocks[1:]:key.value=0
         for obj in objects:bind.paint(obj,name,data,rig,groom)
         bpy.context.view_layer.update()
         binary+=export(objects)

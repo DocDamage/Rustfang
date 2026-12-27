@@ -11,7 +11,8 @@ import { readFileSync } from 'node:fs';
 const designs=JSON.parse(readFileSync(new URL('./sheet-designs.json',import.meta.url)));
 let meshes=0,triangles=0;
 assert.equal(Object.keys(MACHINE_MESHES).length,46);
-for(const id of ALL_IDS)for(const alt of [false,true]){
+// The midway clowns were only ever forged: test-forged.mjs looks at those.
+for(const id of ALL_IDS.filter((id)=>MACHINE_MESHES[id]))for(const alt of [false,true]){
   const key=id+(alt?'-alt':'');const native=alt?variantLook(id,await loadLook(id)):await loadLook(id);
   const look=withBlenderArmor(id,native,alt),base=native.model.parts,parts=look.model.parts;
   assert.equal(parts.length,base.length+7);

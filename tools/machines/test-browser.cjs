@@ -1,4 +1,4 @@
-// Real Rustfang WebGL renderer; native input/simulation flips both directions for all 46 appearances.
+// Real Rustfang WebGL renderer; native input/simulation flips both directions for every appearance.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -14,7 +14,7 @@ const {chromium}=require('playwright');
  await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({path:path.join(process.env.THREE_DIR||path.resolve('node_modules/three'),r.request().url().split('three@0.170.0/')[1]),contentType:'application/javascript'}));
  await page.route(/\/assets\/(music|radio|sfx)\//,r=>r.abort());
  await page.addInitScript(()=>{
-  const ids=['hellblock','sawtooth','pallbearer','gallows','guttermaw','greasetrap','tombhaul','skidrift','skyreaver','blacktop','machwraith','warbringer','earthmover','railreaper','frostbite','backdraft','skyhook','undertow','lowblow','graveworm','iron-tithe','prismwrit','till'];
+  const ids=['hellblock','sawtooth','pallbearer','gallows','guttermaw','greasetrap','tombhaul','skidrift','skyreaver','blacktop','machwraith','warbringer','earthmover','railreaper','frostbite','backdraft','skyhook','undertow','lowblow','graveworm','iron-tithe','prismwrit','till','punchline','highwire'];
   localStorage.setItem('rustfang.admission.v1','true');
   localStorage.setItem('rustfang.scrapbook.v1',JSON.stringify({storyCleared:true,records:Object.fromEntries(ids.map(id=>[id,{wins:3,altOwned:true}]))}));
  });
@@ -30,9 +30,10 @@ const {chromium}=require('playwright');
    m.go(g.arenas.plan('Empty yard'));await m.choose(id,alt);w.calm=true;
    const h=w.hero;forceForm(h,'car');h.body.grounded=true;
    const v=m.cast.viewOf(h);
-   return {shells:v.parts.filter(p=>p.role&&p.name.startsWith("folio")).length,variant:v.variant,parts:v.parts.length,detail:v.parts.filter(p=>p.shape.flat(4).some(s=>s.kind==='blenderMesh')).length};
+   return {shells:v.parts.filter(p=>p.role&&p.name.startsWith("folio")).length,variant:v.variant,parts:v.parts.length,detail:v.parts.filter(p=>p.shape.flat(4).some(s=>s.kind==='blenderMesh')).length,
+    forged:v.parts.filter(p=>p.shape.flat(4).some(s=>s.kind==='forged')).length};
   },{id,alt});
-  assert.equal(init.variant,alt?id:null);assert.ok(init.detail>0);assert.equal(init.shells,7);
+  assert.equal(init.variant,alt?id:null);assert.ok(init.forged>20,key+' is not the forged model');
   const draw=async form=>page.evaluate(async({form,id})=>{
    const g=__omGame.game,m=g.match,h=m.world.hero,view=m.cast.viewOf(h);
    for(let i=0;i<7;i++)m.draw(1,1/60,1/60,false);

@@ -3,7 +3,7 @@ import { articulated } from './articulation.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Matrix4 } from 'three';
-import { ALL_IDS,FIGHTERS } from '../../src/config/fighters.js';
+import { ALL_IDS,FIGHTERS,GUESTS } from '../../src/config/fighters.js';
 import { loadLook } from '../../src/vehicles/roster.js';
 import { variantLook } from '../../src/vehicles/boss-variants.js';
 import { fitKit } from '../../src/garage/fit.js';
@@ -17,7 +17,7 @@ import { SOCKETS } from '../../src/config/signature.js';
 import { COLORS } from '../../src/garage/colors.js';
 const dir=process.argv[2];if(!dir)throw Error('Supply extraction directory');fs.mkdirSync(dir,{recursive:true});
 const designs=JSON.parse(fs.readFileSync(new URL('./sheet-designs.json',import.meta.url)));
-for(const id of ALL_IDS){
+for(const id of ALL_IDS.filter((id)=>!GUESTS.includes(id))){
  for(const alt of [false,true]){
  const key=id+(alt?'-alt':'');const {model:base,style}=alt?variantLook(id,await loadLook(id)):await loadLook(id);
  const shells=articulated(id,alt,style.rig);

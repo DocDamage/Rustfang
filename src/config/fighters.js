@@ -52,10 +52,17 @@ export const FIGHTERS = {
 export const FIGHTER_IDS = Object.keys(FIGHTERS);
 FIGHTERS.till = { name: 'MISTER TILL', ride: 'Ticket booth', armor: 334, mass: 0.85, topSpeed: kmh(40),
   flipTime: 0.24, recharge: 11, lift: 2, signature: 0xffb537 };
+// The two clowns are open to everybody from the start. They stay out of the championship draw and the story, which are
+// written for the cast above, and have no signature parts.
+export const GUESTS = ['punchline', 'highwire'];
+FIGHTERS.punchline = { name: 'PUNCHLINE', ride: 'Clown car', armor: 346, mass: 1.12, topSpeed: kmh(128),
+  flipTime: 0.32, recharge: 14, lift: 4, signature: 0xd8402f };
+FIGHTERS.highwire = { name: 'HIGHWIRE', ride: 'Stunt streamliner', armor: 286, mass: 0.82, topSpeed: kmh(165),
+  flipTime: 0.23, recharge: 11, lift: 2, signature: 0x64c7d0, passAttack: true };
 // Ordinary robot strikes only. Keep the combo cap, knockback, guns and scripted moves independent.
 const punch = {
   lowblow: 1.28, till: 1.35, prismwrit: 1.12, machwraith: 1.28, skidrift: 1.22, blacktop: 1.21,
-  skyhook: 1.08, undertow: 1.10, railreaper: 1.06, greasetrap: 0.90, pallbearer: 0.90,
+  punchline: 1.06, highwire: 1.12, skyhook: 1.08, undertow: 1.10, railreaper: 1.06, greasetrap: 0.90, pallbearer: 0.90,
   gallows: 0.94, guttermaw: 0.94, tombhaul: 0.95,
 };
 for (const [id, def] of Object.entries(FIGHTERS)) {

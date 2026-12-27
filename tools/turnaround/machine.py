@@ -21,8 +21,12 @@ def euler(r):
     return X@Y@Z
 
 
+PAGES = 8                                                     # most pictures of paint for one machine
+
+
 class Solid:
     """A closed mesh."""
+    soft = False                                       # a curved plate is shaded as one surface
     def __init__(self, bm): self.bm = bm
 
     @staticmethod
@@ -242,6 +246,7 @@ def bone_views(L, k, **views):
 
 class Machine:
     """Parts by name, each with a place on the vehicle and one on the robot, and the solids that make it up."""
+    half = None
     draft = False                                      # quick, bulky pictures, for looking at
     def __init__(self, id, art, **meta): self.id, self.meta, self.parts, self.now, self.sheet, self.atlas = id, meta, {}, None, Sheet(art), []
 
@@ -259,8 +264,27 @@ class Machine:
             if isinstance(s, dict):
                 for c, some in s.items(): self.add(c, *some, both=both)
             elif isinstance(s, (list, tuple)): self.add(color, *s, art=art, glow=glow, soft=soft, both=both)
-            else: self.now['pieces'] += [(color, q, art, glow, soft) for q in ([s, s.flipped()] if both else [s])]
+            else: self.now['pieces'] += [(color, q, art, glow, soft or s.soft) for q in ([s, s.flipped()] if both else [s])]
         return self
+
+    # ---- an alternate built on the original's spec
+    def other(self, car, bot, row=400):
+        """The alternate is drawn `car` pixels further right in the row of vehicles, and `bot` in the row of robots (front, side, back)."""
+        self.half = car, bot, row
+
+    def drop(self, *names):
+        for n in names: del self.parts[n]
+
+    def back(self, name, clear=False, without=()):
+        """Goes back to a part to add to it, first taking out everything or some colours."""
+        p = self.now = self.parts[name]; p['pieces'] = [] if clear else [q for q in p['pieces'] if q[0] not in without]; return self
+
+    def recolor(self, colors, *names):
+        for n in names: p = self.parts[n]; p['pieces'] = [(colors.get(c, c), *q) for c, *q in p['pieces']]
+
+    def _across(self, w):
+        if not self.half: return 0
+        car, bot, row = self.half; return (car if w.v[0] < row else bot)[2 if w.n[2] < -.5 else 0 if w.n[2] > .5 or w.n[1] > .5 else 1]
 
     def _charts(self):
         """Which corners take which patch of the drawing, and where that patch goes in the layers."""
@@ -272,12 +296,16 @@ class Machine:
                 for j, w in enumerate(views): d = n@w.n; m = (d > w.least) & (d > score); best[m], score[m] = j, d[m]
                 for j, w in enumerate(views):
                     m = best == j
-                    if m.any(): uses.setdefault((p['name'], id(w)), []).append((i, m, w.at(C[m])))
-        for (name, _), some in uses.items(): q = np.concatenate([u[2].reshape(-1, 2) for u in some]); a, b = q.min(0)-1.5, q.max(0)+1.5; k = min(self.sheet.k if self.sheet.burns(*a, *b) else self.sheet.k*.6, 506/max(b-a)); boxes.append((name, a, b, np.ceil((b-a)*k).astype(int), some))
-        for name, a, b, (w, h), some in sorted(boxes, key=lambda b: -b[3][1]):
-            sh = next((s for s in shelves if s[2]+w <= 512 and h <= s[3]), None)
-            if not sh: used = lambda l: sum(s[3] for s in shelves if s[0] == l); l = next(l for l in range(99) if used(l)+h <= 512); sh = [l, used(l), 0, h]; shelves.append(sh)
-            l, y, x = sh[:3]; sh[2] += w
+                    if m.any(): uses.setdefault((p['name'], id(w)), []).append((i, m, w.at(C[m])+[self._across(w), 0]))
+        for (name, _), some in uses.items(): q = np.concatenate([u[2].reshape(-1, 2) for u in some]); a, b = q.min(0)-1.5, q.max(0)+1.5; boxes.append((name, a, b, self.sheet.k if self.sheet.burns(*a, *b) else self.sheet.k*.6, some))
+        for shrink in .95**np.arange(24):                      # a machine with a lot of armour is painted a little coarser
+            shelves, spots = [], []
+            for name, a, b, k, some in sorted(((name, a, b, np.ceil((b-a)*min(k*shrink, 506/max(b-a))).astype(int), some) for name, a, b, k, some in boxes), key=lambda b: -b[3][1]):
+                w, h = k; sh = next((s for s in shelves if s[2]+w <= 512 and h <= s[3]), None)
+                if not sh: used = lambda l: sum(s[3] for s in shelves if s[0] == l); l = next(l for l in range(99) if used(l)+h <= 512); sh = [l, used(l), 0, h]; shelves.append(sh)
+                spots.append((*sh[:3], name, a, b, w, h, some)); sh[2] += w
+            if max((s[0] for s in shelves), default=0) < PAGES: break
+        for l, y, x, name, a, b, w, h, some in spots:
             while len(self.atlas) <= l: self.atlas.append(np.zeros((512, 512, 4), 'f'))
             self.atlas[l][y:y+h, x:x+w] = self.sheet.patch(*a, *b, w, h)
             for i, m, q in some: r = ((q-a)/(b-a)*[w, h]+[x, y])/512; out.setdefault((name, i), []).append((m, r, l))

@@ -5,6 +5,8 @@ import { AT, copyPose, createPose, pose } from './pose.js';
 
 const PLAIN = { bow: 1, twist: 1, high: 1, belly: 0, spin: 0 };
 const MANNERS = {
+  'punchline': { bow: 1.12, twist: 0.74, high: 1, belly: 0, spin: 1 },
+  'highwire': { bow: 0.82, twist: 0.6, high: 1, belly: 0, spin: 1 },
   'till': { bow: 0.86, twist: 0.86, high: 1, belly: 0, spin: -1 },
   'earthmover': { bow: 1.48, twist: 0.86, high: 1, belly: 0, spin: -1 },
   'railreaper': { bow: 1.15, twist: 0.66, high: 1, belly: 0, spin: 1 },

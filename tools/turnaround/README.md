@@ -38,9 +38,11 @@ machine, part by part, with where each part sits on the car and which bone it ri
 
     blender -b --factory-startup --python-exit-code 3 -P tools/turnaround/forge.py -- hellblock [--blend]
 
-It writes `assets/machines/<id>.rfm` (shapes, normals, folds and up to six pages of the sheet's paint) and, with
-`--blend`, `art/machines/<id>-forged.blend`. `src/vehicles/forged/<id>.js` holds the skeleton, colours and mounts, and
-`src/vehicles/forged/index.js` lists who has been rebuilt. Anyone not listed, and every alternate, keeps the older model.
+It writes `assets/machines/<id>.rfm` (shapes, normals, folds and up to eight pages of the sheet's paint) and, with
+`--blend`, `art/machines/<id>-forged.blend`. Colours and garage mounts travel in the file; a machine that needs a stance or
+mounts of its own has them in `src/vehicles/forged/<id>.js`. `src/vehicles/forged/index.js` lists all 25 machines and their
+alternates. An alternate is built with `-- hellblock-alt`, from the same spec and the other half of the sheet.
 
 - Compare with the sheet: `tools/machine-turnaround.html?id=hellblock` (`&kit`, `&fit=armor:spiked`, `&shown`).
-- Check it: `node tools/machines/test-forged.mjs`.
+- Check it: `node tools/machines/test-forged.mjs`, with names after it to check only those.
+- Take the menu pictures again: `node tools/machines/covers.cjs`, with the project on a local server.

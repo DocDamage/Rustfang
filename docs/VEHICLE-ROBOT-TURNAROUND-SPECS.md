@@ -1,6 +1,6 @@
 # RUSTFANG — Vehicle and robot turnaround specifications
 
-Concept art companion to the [original driver sheets](DRIVER-TURNAROUND-SPECS.md) and [alternate driver sheets](DRIVER-ALTERNATE-TURNAROUND-SPECS.md). Every roster member has vehicle and robot references for the original and the unlocked alternate, including the special ticket booth. These are original concept designs, not existing in-game renders or production meshes. Canonical gameplay values and part names remain defined in source.
+Concept art companion to the [original driver sheets](DRIVER-TURNAROUND-SPECS.md) and [alternate driver sheets](DRIVER-ALTERNATE-TURNAROUND-SPECS.md). Every roster member has vehicle and robot references for the original and the unlocked alternate, including the special ticket booth. The two midway clowns, 24 and 25, have [a page of their own](VEHICLE-ROBOT-MIDWAY-SPECS.md). These are original concept designs, not existing in-game renders or production meshes. Canonical gameplay values and part names remain defined in source.
 
 ## Art and transformation contract
 
@@ -297,4 +297,4 @@ Concept art companion to the [original driver sheets](DRIVER-TURNAROUND-SPECS.md
 
 ## Integration review
 
-No replacement models, animations, collisions, code, or gameplay tuning are included in this art-reference commit. Verify every native part in the current work tree and obtain owner approval before applying the proposed visual changes.
+All 25 machines and their alternates are built from these sheets by `tools/turnaround/forge.py` and used in the game. See [how they are built](../tools/turnaround/README.md#machines).

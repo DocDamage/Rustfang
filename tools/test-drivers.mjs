@@ -11,7 +11,7 @@ import {buildDriver} from '../src/drivers/rig.js';
 import {poseDriver} from '../src/drivers/motion.js';
 import {loadout} from '../src/drivers/kit.js';
 import {DRIVERS} from '../src/drivers/roster.js';
-assert.equal(new Set(Object.values(DRIVERS).flatMap(d=>d.items)).size,138);
+assert.equal(new Set(Object.values(DRIVERS).flatMap(d=>d.items)).size,6*ALL_IDS.length);
 const baseMeshes=new Map();
 for(const id of ALL_IDS)for(const alt of [false,true]){
   const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0);
@@ -45,4 +45,4 @@ a.pressed=ACT.light;tick(1);a.pressed=0;tick(28);assert.ok(foe.armor<hp2);
 endBout(world,p);assert.equal(hero.driver,null);
 startBout(world,p,['warbringer'],1,undefined,rulesFor('kaijus'));
 assert.ok(world.fighters[1].body.height>9&&hero.body.height<2.5);
-console.log('PASS 46 rigs, 138 signature names, six loadouts, gun and melee hits, mode cleanup and boss sizing');
+console.log(`PASS ${2*ALL_IDS.length} rigs, ${6*ALL_IDS.length} signature names, six loadouts, gun and melee hits, mode cleanup and boss sizing`);

@@ -1,6 +1,7 @@
 // The viewer runs an isolated fixed-step fight. No player profiles, matchmaking or arena saves.
 import { EMPTY_YARD } from '../arena/plaza.js';
 import { dress } from '../build/dress.js';
+import { TRAVERSAL } from '../config/traversal.js';
 import { startMove } from '../combat/attack.js';
 import { noteThrow, startChase } from '../combat/chase.js';
 import { startClash } from '../combat/clash.js';
@@ -139,7 +140,7 @@ export function createDemo() {
     cmds = [createCommand(), createCommand()];
     cmds[1].aimYaw = Math.PI;
     dress(hero, id, undefined, hero.paint, demo.socket);
-    const anchor = demo.key === 'gear' && ['gallows', 'skyhook'].includes(id);
+    const anchor = demo.key === 'gear' && TRAVERSAL[id].gear === 'hook';
     const fixture = demo.key === 'bar' ? bar : demo.key === 'wall' ? wall : place;
     startBout(world, anchor ? hook : fixture, [rivalOf(id)], 0);
     hero.badges = demo.key === 'toll' ? { finish: true } : undefined;

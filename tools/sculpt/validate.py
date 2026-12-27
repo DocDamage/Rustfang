@@ -12,7 +12,7 @@ def evaluated(obj):
     return coords.reshape(-1,3)
 
 files=sorted(Path('art/drivers').glob('*.blend'))
-assert len(files)==46
+assert len(files)==50
 for f in files:
     bpy.ops.wm.open_mainfile(filepath=str(f.absolute()),load_ui=False)
     arm=bpy.data.objects['Driver']

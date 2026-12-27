@@ -47,20 +47,21 @@ async function picturesOf({ id, pictures }) {
     { aspect: 1, paint: (c, rng, w, h) => image && c.drawImage(image, 0, 0, w, h) }]));
 }
 
-async function load(id) {
-  const embedded = globalThis.RUSTFANG_MACHINES?.[id];
+async function load(key) {
+  const id = key.replace(/-alt$/, '');
+  const embedded = globalThis.RUSTFANG_MACHINES?.[key];
   const response = embedded ? new Response(Uint8Array.from(atob(embedded), (c) => c.charCodeAt(0)))
-    : await fetch(new URL(`assets/machines/${id}.rfm`, document.baseURI));
-  if (!response.ok) throw new Error(`${id} ${response.status}`);
+    : await fetch(new URL(`assets/machines/${key}.rfm`, document.baseURI));
+  if (!response.ok) throw new Error(`${key} ${response.status}`);
   const body = response.body.pipeThrough(new DecompressionStream('gzip'));
   const machine = decodeMachine(await new Response(body).arrayBuffer());
   const [first, ...rest] = machine.parts;
-  looks.set(id, { ...machine, decals: await picturesOf(machine),
-    parts: [{ ...first, mounts: { ...MOUNTS[id], ...machine.mounts, ...FORGED[id].mounts },
-      blenderArmorKey: `${id}-forged` }, ...rest] });
+  looks.set(key, { ...machine, decals: await picturesOf(machine),
+    parts: [{ ...first, mounts: { ...MOUNTS[id], ...machine.mounts, ...FORGED[key].mounts },
+      blenderArmorKey: `${key}-forged` }, ...rest] });
 }
 
-/** Fetches a machine that has been rebuilt. If that fails, the fighter keeps the older model. */
+/** Fetches a machine that has been rebuilt: a fighter's id, or that with -alt. If that fails, the older model stays. */
 export function prepareForged(id) {
   if (!FORGED[id] || (typeof document === 'undefined' && !globalThis.RUSTFANG_MACHINES)) return null;
   if (!pending.has(id)) {
@@ -80,12 +81,13 @@ function stand(style, own) {
 }
 
 /** The rebuilt machine in place of `look`, or null. */
-export function forgedLook(id, look) {
+export function forgedLook(id, look, alt = false) {
+  const key = alt ? `${id}-alt` : id;
   const { model } = look;
-  const machine = looks.get(id);
+  const machine = looks.get(key);
   if (!machine) return null;
-  const { style, colors } = FORGED[id];
+  const { style, colors } = FORGED[key];
   return { style: style ?? stand(look.style, machine.rig), model: { ...model, parts: machine.parts,
     colors: { ...model.colors, ...machine.colors, ...colors },
-    decals: machine.decals, painted: `${id}-sheet` } };
+    decals: machine.decals, painted: `${key}-sheet` } };
 }

@@ -49,6 +49,10 @@ const rows = [
   'Fine Print|Spectrum|Redaction|Glass Pen|Prism Lance|Mirror Edge'],
  ['till','Mister Till','Ageless · carnival host',.92,.82,0xe5ac6e,1.32,5,'top',
   'Admit One|Confetti Debt|House Cut|Ticket Punch|Velvet Cane|Prize Wheel'],
+ ['punchline','Barnaby Boff','48 · prizefighting clown',1.33,.87,0xf0dcc8,1.02,0,'clown',
+  'Seltzer|Cream Pie|Big Finish|Joy Buzzer|Rubber Chicken|Giant Mallet'],
+ ['highwire','Colette Volant','32 · harlequin aerialist',.79,1.25,0xe9d8c4,1.21,3,'harlequin',
+  'Tumbler|Ring Toss|Drum Roll|Crescent Hook|Balance Pole|Trapeze Bar'],
 ];
 export const DRIVERS=Object.fromEntries(rows.map(([id,name,bio,width,legs,skin,pace,style,hat,items])=>
   [id,{id,name,bio,width,legs,skin,pace,style,hat,items:items.split('|'),color:FIGHTERS[id].signature}]));

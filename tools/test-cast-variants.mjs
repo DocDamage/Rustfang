@@ -18,7 +18,7 @@ globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.
 const KEY='rustfang.scrapbook.v1';
 assert.deepEqual(new Set(VARIANTS.map(v=>v.id)),new Set(ALL_IDS));
 assert.equal(BOSS_VARIANTS.length,6);
-assert.equal(CAST_VARIANTS.length,17);
+assert.equal(CAST_VARIANTS.length,19);
 
 function play(id,event,win=true,storyCleared=false){
  const place=arenaPlan(EMPTY_YARD),w=createWorld(42,place),h=addFighter(w,id);
@@ -71,4 +71,4 @@ for(const v of CAST_VARIANTS){
  assert.equal(createProfile().records[v.id].altOwned,true);
  console.log('PASS geometry, defeat, mode award, mastery, old save, equip and restore:',v.id);
 }
-console.log('ALL 23 ROSTER ALTERNATES REGISTERED');
+console.log('ALL',VARIANTS.length,'ROSTER ALTERNATES REGISTERED');

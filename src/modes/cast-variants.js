@@ -38,10 +38,15 @@ export const CAST_VARIANTS=[
     ['trim'],'Wine lowrider paint, champagne crown and extended hood trim.'),
   alt('till','Gilded House',0x214b40,0x33271f,0xf0c77c,['rumble'],'Win Robot Royal Rumble',
     ['trim','gold','lapel'],'Green-and-gold booth, ornate top hat, frieze and epaulets.'),
+  alt('punchline','Funeral Funhouse',0x27252c,0x691c35,0xd9d1bd,['roulette'],'Win Transformation Roulette',
+    ['trim'],'Black spiked hearse-roadster, jagged bone ruff, coffin shield and spiked bell mauls.'),
+  alt('highwire','Death Trapeze',0x172337,0x744a9d,0xccd4da,['last-flip'],'Win Last Transformation',
+    ['trim'],'Silver talon nose, one-eyed mask, trapeze wings with pendulum blades and a chain scythe.'),
 ];
 // Short pages remain readable on handheld screens and controller-only menus.
 export const CAST_VARIANT_GROUPS=[
   {id:'castOriginals',name:'Scrapyard originals',members:CAST_VARIANTS.slice(0,6)},
   {id:'castSpeed',name:'Speed and strike',members:CAST_VARIANTS.slice(6,11)},
-  {id:'castSpecialists',name:'Utility and specialists',members:CAST_VARIANTS.slice(11)},
+  {id:'castSpecialists',name:'Utility and specialists',members:CAST_VARIANTS.slice(11,17)},
+  {id:'castMidway',name:'The midway',members:CAST_VARIANTS.slice(17)},
 ];

@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ALL_IDS } from '../../src/config/fighters.js';
+import { ALL_IDS as EVERYONE, GUESTS } from '../../src/config/fighters.js';
+// The midway clowns were only ever forged, so they have no meshes of this kind.
+const ALL_IDS = EVERYONE.filter((id) => !GUESTS.includes(id));
 const root=fileURLToPath(new URL('../../',import.meta.url)),tmp=mkdtempSync(join(tmpdir(),'rustfang-machines-'));
 const blender=process.env.BLENDER_PATH||'blender';
 function run(bin,args) {
