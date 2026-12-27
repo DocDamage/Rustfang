@@ -63,6 +63,7 @@ export function terrainTile(plan,area,step=4){
     if(floor<wet)color.copy(water);
     else if(!info){
       if(area.north)color.setHex(y>120?0x77766a:y>65?0x688253:0x80935d);
+      if(plan.stage.theme==='vegas')color.setHex(0x514459);
       if(plan.stage.theme==='timber')color.setHex(timberColor(px,pz,y));
       color.multiplyScalar(.94+.12*Math.sin(px*.023)*Math.cos(pz*.031));
     }

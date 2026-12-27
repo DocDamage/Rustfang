@@ -1,3 +1,4 @@
+import { vegasView } from './vegas-view.js';
 import {worldWreckMesh} from './world-wreck.js';
 import { westHavenSigns } from './westhaven-signs.js';
 import { upperView,updateUpperView } from './upper-view.js';
@@ -77,7 +78,9 @@ export function createWorldView(place,skins,world){
       ...(original.upper??[]),...(original.fuel??[]),...original.bridges,...(original.freeway??[]),
       ...(original.spans??[]),...(original.timberWorks??[])];
     if(wrecks.some(o=>o.ruin?.stage))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
-    const trees=theme==='timber'?timberTrees:theme==='gilded'?gildedTrees:treeMesh;
+    if(theme==='vegas')vegasView(g,group.parts,detail);
+    const palms=theme==='vegas'||theme==='gilded';
+    const trees=theme==='timber'?timberTrees:palms?gildedTrees:treeMesh;
     const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:part=>drawPiece(part);
     const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
     const geo=extra?.(group,plan,detail);
@@ -124,6 +127,7 @@ export function createWorldView(place,skins,world){
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
     if(group.trees.length)g.add(new Mesh(trees(group.trees,detail),solid));
     for(const part of group.parts){
+      if(part.vegas)continue;
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
     }
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
@@ -232,7 +236,8 @@ export function createWorldView(place,skins,world){
     // First load is complete. Later updates limit new mesh work each frame.
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
-      const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover||item.area.north?4:5):makeGroup(item.area,item.detail);
+      const step=item.area.cover||item.area.north?4:5;
+      const mesh=item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
     }

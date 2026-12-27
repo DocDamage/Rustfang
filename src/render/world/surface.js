@@ -45,7 +45,12 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
   }
   float grain=dot(noise.xyz,vec3(.24,.18,.31))-.365;
   vec3 grit=paint*(1.+grain*.93);
-  #ifdef BOULEVARD
+  #ifdef VEGAS
+    vec3 verge=vec3(.125,.089,.14)*(1.+grain);
+    verge+=vec3(.38,.048,.11)*stripe(abs(edge-.22),.19,aa);
+    float gutter=5.;
+    float lanes=w>15.?4.:2.;
+  #elif defined(BOULEVARD)
     vec3 verge=vec3(.53,.425,.32);
     float joint=abs(fract(s*.42)-.5);
     verge*=1.-.18*stripe(joint,.016,aa*.4);
@@ -62,6 +67,11 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
   float divider=abs(fract(d*lanes/w+.5)-.5)*w/lanes;
   float tracks=abs(abs(fract(d*lanes/w)-.5)*w/lanes-1.3);
   vec3 road=vec3(.083,.096,.122)*(1.+grain-.16*stripe(tracks,.37,aa));
+  #ifdef VEGAS
+    road*=vec3(.57,.5,.82);
+    float wash=.5+.5*sin(s*.141+noise.r*.9);
+    road+=mix(vec3(.13,.008,.037),vec3(.004,.07,.12),wash)*exp(-abs(edge)*.19);
+  #endif
   float edgeLine=stripe(abs(edge+.55),.095,aa);
   float dashed=stripe(divider,.095,aa)*step(1.,d)*step(1.1,-edge)*step(fract(s*.125),.44);
   float center=stripe(abs(d-.19),.086,aa);
@@ -81,13 +91,22 @@ float foam=smoothstep(.63,.71,.52*swell+.48*wave);
 vec3 river=mix(vec3(.017,.164,.207),vec3(.048,.361,.366),smoothstep(.38,.63,swell));
 river+=vec3(.26,.28,.26)*foam;
 river+=vec3(.25,.32,.33)*(1.-smoothstep(.34,.94,worldWet));
-diffuseColor.rgb=mix(dry,river,smoothstep(.25,.45,worldWet));
+#ifdef VEGAS
+  float radius=length((pos-vec2(-148.,223.))/vec2(110.,161.));
+  float lake=1.-smoothstep(.995,1.005,radius);
+  river=mix(vec3(.013,.042,.14),vec3(.02,.39,.47),wave*.82+swell*.26);
+  river+=vec3(.66,.16,.36)*pow(wave,5.);
+  diffuseColor.rgb=mix(dry,river,lake);
+#else
+  diffuseColor.rgb=mix(dry,river,smoothstep(.25,.45,worldWet));
+#endif
 `;
 export function paintSurface(material,area,plan){
   const {lines,sizes}=ribbonSegments(plan.roads,area);
   const n=2**Math.ceil(Math.log2(Math.max(1,lines.length)));
   while(lines.length<n){lines.push(new Vector4(0,0,0,0));sizes.push(new Vector4(-200,0,0,0));}
   material.defines={...material.defines,RIBBONS:n};
+  if(plan.stage.theme==='vegas')material.defines.VEGAS=1;
   if(plan.stage.theme==='gilded')material.defines.BOULEVARD=1;
   material.onBeforeCompile=shader=>{
     shader.uniforms.ribbonLine={value:lines};shader.uniforms.ribbonSize={value:sizes};

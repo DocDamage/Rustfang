@@ -1,0 +1,106 @@
+// Per streaming cell, one opaque batch. Mode is constant across each triangle.
+import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshLambertMaterial, Vector3 } from 'three';
+import { inked } from '../ink/shared.js';
+
+const vertex=`
+attribute float finish;
+varying float panel;
+varying vec3 street;
+uniform float inkTime;
+`;
+const deform=`
+panel=finish;
+street=position;
+if(panel==6.){
+  float beat=sin(inkTime*2.3+street.z*.115);
+  transformed.y*=.2+.8*beat*beat;
+}
+`;
+const finish=`
+float kind=floor(panel+.5);
+vec3 vLight=diffuseColor.rgb;
+if(kind==1.){
+  totalEmissiveRadiance+=vLight*.94;
+  inkGlow=.85;
+}else if(kind==2.||kind==3.){
+  vec2 grid=vec2(street.x+street.z,street.y)/vec2(kind==2.?3.4:2.45,3.54);
+  vec2 edge=abs(fract(grid)-.5);
+  vec2 aa=min(vec2(.22),fwidth(grid)*.52);
+  vec2 pane=1.-smoothstep(vec2(.394,.31)-aa,vec2(.396,.32)+aa,edge);
+  float seed=fract(52.982*fract(dot(floor(grid),vec2(.06711,.005837))));
+  float on=step(kind==2.?.67:.81,seed)*pane.x*pane.y;
+  vec3 lamps=mix(vec3(1.,.45,.14),vec3(.3,.75,1.),step(.93,seed));
+  diffuseColor.rgb*=1.-.65*pane.x*pane.y;
+  totalEmissiveRadiance+=(.095+.18*step(.42,edge.y))*vLight+lamps*on*.88;
+  inkGlow=on*.48;
+}else if(kind==4.||kind==5.){
+  bool globe=kind==4.;
+  vec2 uv=globe?vec2(atan(street.x-695.,street.z+960.)*63.,street.y-40.):vec2(street.x,street.z+7200.);
+  float t=inkTime*(globe?1.1:2.4);
+  float a=globe?uv.x*.127+uv.y*.052+2.6*sin(uv.y*.065+t):uv.x*.19+abs(uv.y)*.24-t;
+  vec3 led=.52+.48*cos(vec3(0.,2.,4.)+a+t*.5);
+  led*=.47+.53*pow(abs(sin(a*2.-t)),4.);
+  float dotMask=smoothstep(.1,.23,length(fract(uv*1.25)-.5));
+  totalEmissiveRadiance+=led*(1.-.35*dotMask);
+  inkGlow=.6;
+}else if(kind==6.){
+  totalEmissiveRadiance+=vec3(.32,.85,1.);
+  inkGlow=.77;
+}
+`;
+function material(){
+  const m=new MeshLambertMaterial({vertexColors:true,side:DoubleSide});
+  m.onBeforeCompile=s=>{
+    s.vertexShader=vertex+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+deform);
+    s.fragmentShader='varying float panel; varying vec3 street; uniform float inkTime;\n'+s.fragmentShader
+      .replace('#include <emissivemap_fragment>',finish);
+  };
+  m.customProgramCacheKey=()=>'vegas-neon-v1';
+  return inked(m,{line:.66,lift:.2});
+}
+export function neonBatch(){
+  const xyz=[],rgb=[],modes=[],indices=[],color=new Color();
+  function face(points,hex,mode=0){
+    const n=modes.length;
+    color.setHex(hex);
+    for(const v of points){
+      xyz.push(...v);rgb.push(color.r,color.g,color.b);modes.push(mode);
+    }
+    indices.push(n,n+1,n+2);
+    if(points.length===4)indices.push(n,n+2,n+3);
+  }
+  function box(x,y,z,w,h,l,c,m=0){
+    const pts=[];
+    for(const j of [-1,1])for(const [i,k] of [[-1,-1],[1,-1],[1,1],[-1,1]])pts.push([x+i*w/2,y+j*h/2,z+k*l/2]);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      face([pts[i],pts[i+4],pts[j+4],pts[j]],c,m);
+    }
+    face(pts.slice(0,4),c,m===1?1:0);face(pts.slice(4).reverse(),c,m===1?1:0);
+  }
+  function beam(a,b,r,c,m=0){
+    const axis=new Vector3().subVectors(new Vector3(...b),new Vector3(...a)).normalize();
+    const v=new Vector3(...(Math.abs(axis.y)<.98?[0,1,0]:[1,0,0])).cross(axis).normalize().multiplyScalar(r);
+    const u=new Vector3().crossVectors(axis,v);
+    const ring=p=>[v,u,v.clone().negate(),u.clone().negate()].map(d=>new Vector3(...p).add(d).toArray());
+    const f=ring(a),g=ring(b);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      face([f[i],f[j],g[j],g[i]],c,m);
+    }
+  }
+  function drum(x,z,y,Y,r,R,n,c,m=0){
+    const at=(i,h,d)=>[x+Math.cos(i*2*Math.PI/n)*d,h,z+Math.sin(i*2*Math.PI/n)*d];
+    for(let i=0;i<n;i++)face([at(i,y,r),at(i,Y,R),at(i+1,Y,R),at(i+1,y,r)],c,m);
+  }
+  function mesh(){
+    if(!xyz.length)return null;
+    const geo=new BufferGeometry();
+    geo.setAttribute('position',new Float32BufferAttribute(xyz,3));
+    geo.setAttribute('color',new Float32BufferAttribute(rgb,3));
+    geo.setAttribute('finish',new Float32BufferAttribute(modes,1));
+    geo.setIndex(indices);geo.computeVertexNormals();
+    return new Mesh(geo,material());
+  }
+  return {face,box,beam,drum,mesh};
+}

@@ -24,7 +24,17 @@ const inside={
   'pepe-room':['pepe',1.98,1.58,.81,2.1,1.55,9.3,68],
   'spot-room':['spot',.23,1.57,.78,0,1.41,10.6,63],
 };
+import { vegasWorld } from '../src/stages/world/vegas.js';
 const views={
+  'vegas-freeway':[vegasWorld,-780,10,1600,-779,6,2007,53],
+  'vegas-strip':[vegasWorld,0,53,199,7,14,411,65],
+  'vegas-lake':[vegasWorld,-120,28,200,-305,80,435,61],
+  'vegas-pyramid':[vegasWorld,-125,48,2110,-4,20,2287,58],
+  'vegas-fremont':[vegasWorld,-255,11,-7200,-112,4,-7201,70],
+  'vegas-sphere':[vegasWorld,680,53,-949,553,23,-744,59],
+  'vegas-wheel':[vegasWorld,414,75,-441,389,28,-241,59],
+  'vegas-sign':[vegasWorld,-29,9,3500,-17,3,3532,48],
+  'vegas-slots':[vegasWorld,174,5,-311,182,3,-277,68],
   'west-haven-beach':[elmWorld,-1780,3,5420,-1740,11,5340,56],
   'savin-rock':[elmWorld,-3477,6,5966,-3405,16,5890,54],
   'west-haven-park-street':[elmWorld,-2390,10,5273,-2260,16,5240,55],

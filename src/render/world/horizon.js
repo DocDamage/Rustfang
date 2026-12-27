@@ -4,6 +4,8 @@ import { createRng } from '../../core/rng.js';
 import { LOOK, WORLD_REACH } from '../../config/look.js';
 const W=4096,H=W/2,Y=H/2;
 const palettes={
+  vegas:{sky:['#090825','#221453','#742765','#fd7147'],mist:'#744471',
+    clouds:['#462257','#902c68','#d83b6a','#fc845c'],sun:.102,seed:702},
   elm:{sky:['#18395e','#3d80a6','#80bad0','#fee2ad'],mist:'#d0d4be',
     clouds:['#86a2b6','#c7d6d9','#ffeecc','#fff9e7'],sun:.33,seed:71},
   timber:{sky:['#142740','#27546c','#6796a0','#f8cd9a'],mist:'#a3bcba',
