@@ -1,3 +1,4 @@
+import {breachedFace} from '../ruin/breach.js';
 import {nearPlatform} from '../../stages/nyc/rail-combat.js';
 import {firefight} from './rail-damage.js';
 import {platform,stationHall} from './nyc-stations.js';
@@ -88,6 +89,22 @@ export function cityMesh(g,list,near){
         const n=Math.max(1,Math.round((b-a)/(tall?1.7:2.7))),l=Math.max(1,Math.round((H-h)/3.45));
         q.face([point(a,h,o),point(b,h,o),point(b,H,o),point(a,H,o)],col,m,[[0,0],[n,0],[n,l],[0,l]]);
       };
+      const wall=s.shell&&s.walls[i-1];
+      if(wall?.cut){
+        breachedFace(wall,q.face,color,w<1.5?0:tall?9:8);
+        // Clip ground-level cladding and mullions against the surviving piers.
+        for(const p of wall.panes){
+          const top=Math.min(y+4,p.Y),lo=p.u*w,hi=p.v*w;
+          if(top<=p.y)continue;
+          panel(lo,hi,p.y,top,.17,0x283e50,7);
+          for(let j=.25;j<w;j+=4.5){
+            const a=Math.max(lo,j),b=Math.min(hi,j+.22);
+            if(a<b)panel(a,b,p.y,top,.2,0xc5b6a4);
+          }
+        }
+        panel(0,w,s.eave,Y,0,0x514741);
+        continue;
+      }
       const room=near&&s.room?.i===i?s.room:null;
       panel(0,w,room?room.ceil:y,Y,0,color,w<1.5?0:tall?9:8);
       if(room){

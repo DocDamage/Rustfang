@@ -1,3 +1,4 @@
+import {cutShell,settleShell} from './load-path.js';
 import {leaveCurve} from '../physics/ride.js';
 // Persistent, spatially queried World Tour destruction. No mutation of the source GIS/cache.
 import {addBlock,covers,queryArea,removeShape} from '../physics/colliders.js';
@@ -18,6 +19,18 @@ export function createWorldRuin(world){
     groups.get(s.group).push(s);
   }
   p.ruinChanges=[];
+  const pending=new Map();
+  const shells=!!(p.nyc||p.rio||p.geo?.regionalData);
+  function resolveSupport(){
+    for(const [o,due] of pending){
+      if(world.time<due.at)continue;
+      pending.delete(o);
+      if(o.down)continue;
+      const result=settleShell(o,set,byShape,(box,edge)=>world.events.emit('wallFalls',{box,edge}));
+      if(result.failed)collapse(o,due.by);
+      else if(result.changed)changed(o);
+    }
+  }
   function bind(object,shapes,kind){
     const own=[...new Set(shapes)].filter(s=>active(set,s)&&!byShape.has(s)&&!s.indestructible);
     if(!own.length)return;
@@ -81,6 +94,7 @@ export function createWorldRuin(world){
   }
   function collapse(o,by,vx=0,vz=0){
     if(o.down)return false;
+    pending.delete(o);
     o.down=true;o.stage=3;o.health=0;
     for(const child of o.children??[])collapse(child,by,vx,vz);
     if(o.kind==='building'){
@@ -90,7 +104,7 @@ export function createWorldRuin(world){
     }
     const b=o.box,x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;
     for(const s of o.shapes)if(active(set,s)){
-      if(p.blocks?.breach&&o.kind==='building')byShape.delete(s);
+      if(o.object.shell||p.blocks?.breach&&o.kind==='building')byShape.delete(s);
       removeShape(set,s);
     }
     if(o.kind==='part'){
@@ -119,7 +133,7 @@ export function createWorldRuin(world){
         const u=x+w*radius*Math.sin(i*2.399+1),v=z+d*radius*Math.cos(i*2.399+1);
         const y=set.land.heightAt(u,v);
         if(y<(set.land.waterAt?.(u,v)??-Infinity))continue;
-        const footprint=p.blocks?.breach&&o.object.walls?o.object.outline:null;
+        const footprint=o.object.shell||p.blocks?.breach&&o.object.walls?o.object.outline:null;
         if(footprint?!covers(footprint,u,v,0):!o.shapes.some(s=>covers(s,u,v,0)))continue;
         const hx=Math.min(building?1.85:1.45,w*.16),hz=Math.min(1.45,d*.16);
         const high=Math.min(1.1,Math.max(building?.46:.22,h*.06))*(.55+(i%3)*.19);
@@ -145,17 +159,23 @@ export function createWorldRuin(world){
     return false;
   }
   function strike(o,x,y,z,radius,power,by,vx=0,vz=0){
-    if(!p.blocks?.breach||o?.kind!=='building'||power>=o.health||o.down||!(power>0))
+    if(!(shells||p.blocks?.breach)||o?.kind!=='building'||power>=o.health||o.down||!(power>0))
       return damage(o,power,by,vx,vz);
-    const open=p.blocks.breach(set,o,byShape,x,y,z,radius,power);
+    const open=p.blocks?.breach?p.blocks.breach(set,o,byShape,x,y,z,radius,power):
+      cutShell(o,x,y,z,radius,power,set,byShape);
     if(open){
+      if(o.object.shell){
+        if(!pending.has(o))pending.set(o,{at:world.time+.36,by});
+        const hit=o.object.breaks.at(-1);
+        world.events.emit('wallBreach',{...hit,impactY:y});
+      }
       changed(o);
       if(!o.shapes.length||o.object.walls.every(w=>!w.panes.length))return collapse(o,by,vx,vz);
     }
     return damage(o,power,by,vx,vz)||open;
   }
   function impact(o,b,r,power,by,vx,vz){
-    if(!p.blocks?.breach||o?.kind!=='building')return damage(o,power,by,vx,vz);
+    if(!(shells||p.blocks?.breach)||o?.kind!=='building')return damage(o,power,by,vx,vz);
     const d=(b.radius??1)+(b.axle??0);
     return strike(o,b.x-b.wall.nx*d,b.y+1.25,b.z-b.wall.nz*d,r,power,by,vx,vz);
   }
@@ -187,7 +207,7 @@ export function createWorldRuin(world){
       if(!impact(o,f.body,3.8,wall.speed*3.1,f,vx,vz))return false;
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
-    tick(){p.blocks?.trim();p.moveRides?.(world.time);},
+    tick(){resolveSupport();p.blocks?.trim();p.moveRides?.(world.time);},
   };
   return api;
 }

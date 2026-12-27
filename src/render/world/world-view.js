@@ -86,7 +86,7 @@ export function createWorldView(place,skins,world){
     const wrecks=[...original.structures,...original.parts,...original.trees,...(original.coast??[]),
       ...(original.upper??[]),...(original.fuel??[]),...original.bridges,...(original.freeway??[]),
       ...(original.spans??[]),...(original.timberWorks??[])];
-    if(wrecks.some(o=>o.ruin?.stage))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
+    if(wrecks.some(o=>o.ruin?.stage||o.shell))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
     if(plan.vegas)drawVegas(g,group,detail);
     else if((plan.nyc||plan.rio||plan.orlando)&&group.parts.some(p=>p.vegas))drawVegas(g,{structures:[],parts:group.parts.filter(p=>p.vegas)},detail);
     else if(theme==='vegas')vegasView(g,group.parts,detail);

@@ -29,6 +29,23 @@ export function createRuinEffects(world, kit, { rings, words, feel }) {
       chunks(3 + big * 8, s.x, s.y, s.z, EFFECTS.glass, 7, floor);
       dust(3 + big * 5, s.x, s.y, s.z, 5, 1.2 + big);
     },
+    wallBreach({x,y,z,c,t,l,r,impactY}){
+      const size=Math.min(3.6,Math.max(1,(l+r)*.48));
+      for(let i=0;i<7;i++){
+        const u=rng.range(-l,r),X=x+c*u,Z=z+t*u,side=i%2?1:-1;
+        cloud(X,Math.max(y,impactY+rng.range(-1,1)),Z,size,1.42,side*t*5,-side*c*5);
+        chunks(4,X,Math.max(y+.22,impactY),Z,i%3?EFFECTS.rubble:EFFECTS.glass,5,y);
+      }
+    },
+    wallFalls({box,edge}){
+      kit.walls?.(6,box,{polygons:[[edge]]});
+      for(const [x,z] of edge){
+        cloud(x,box.y0+.25,z,1.7,1.15);
+        if(settling.length<48)settling.push({x,z,y:box.floor,dx:0,dz:0,size:3.2,
+          wait:Math.sqrt((box.y0-box.floor)/4.905)});
+        chunks(6,x,box.y0+.15,z,EFFECTS.rubble,4,box.floor);
+      }
+    },
     smashed({ box: b, group, vx=0, vz=0 }) {
       kit.walls?.(24,b,group);
       const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2,floor=b.y0??0;

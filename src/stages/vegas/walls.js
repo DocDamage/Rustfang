@@ -99,7 +99,7 @@ function addPane(set,s,w,p){
       hz:.16+taper/(2*n),yaw:Math.atan2(o-O,M-m),group:s.group}));
   }
 }
-function rebuild(set,owner,byShape){
+export function rebuild(set,owner,byShape){
   const s=owner.object;
   for(const a of owner.shapes){
     byShape.delete(a);

@@ -1,3 +1,4 @@
+import {breachedFace} from '../ruin/breach.js';
 import {communityHouse} from './rio-houses.js';
 import { raphaelFront } from './yale-raphael.js';
 import { yaleYork } from './yale-york.js';
@@ -65,6 +66,14 @@ export function buildingMesh(structures,detail=true){
     if(s.coastalPavilion)continue;
     if(s.community){communityHouse(q,s,detail,roof);continue;}
     const p=styleOf(s);
+    if(s.shell){
+      roof(q,s.polygons[0],s.roof,p[3]);
+      for(const w of s.walls){
+        if(w.cut)breachedFace(w,(points,hex)=>q.quad(points,hex),p[0]);
+        else facade(q,w.a,w.b,s.base,s.roof,s,detail);
+      }
+      continue;
+    }
     if(s.gate)phelpsGate(q,s);
     if(s.taft){
       for(const [rings,lo,hi,base] of [[s.polygons[0],s.base,s.taft.podium,true],

@@ -1,4 +1,4 @@
-import {rubble,foundation} from '../ruin/fracture.js';
+import {rubble,foundation,fracture} from '../ruin/fracture.js';
 import {createMeshBuilder} from '../arena/mesh-builder.js';
 import {drawBeam} from '../arena/boxes.js';
 import {TILE} from '../arena/arena-atlas.js';
@@ -6,7 +6,22 @@ import {TILE} from '../arena/arena-atlas.js';
 export function worldWreckMesh(objects,detail){
   const q=createMeshBuilder();
   for(const a of objects){
-    const o=a.ruin;if(!o?.stage)continue;
+    const o=a.ruin;
+    if(detail&&a.shell&&!o.down){
+      const face=(points,hex,shade)=>q.quad(points,hex,{shade});
+      for(const {x,z,y,c,t,l,r} of a.breaks){
+        const count=Math.min(65,Math.ceil((l+r)*5));
+        for(let i=0;i<count;i++){
+          const d=(i+.5)/count*(l+r)-l;
+          const depth=Math.sin(i*35.7+x)*(.72+Math.cos(i*7.9)**2*1.6);
+          const w=.09+.36*Math.sin(i*11.1+z)**2;
+          const h=w*(.26+.6*Math.abs(2*i/count-1));
+          fracture(face,x+c*d-t*depth,y,z+t*d+c*depth,w,h,w*.73,i*.86,
+            [0x8e7865,0x514b46,0x655347,0x9e8368][i%4],i+x+z);
+        }
+      }
+    }
+    if(!o?.stage)continue;
     if(o.down){
       if(detail&&o.kind==='building'&&o.debris.length&&a.polygons){
         const base=o.debris.reduce((sum,v)=>sum+v.y0,0)/o.debris.length;
