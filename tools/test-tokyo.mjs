@@ -67,7 +67,14 @@ const travel=async()=>{
 };
 const restored=await travel();
 assert.equal(restored.health,target.health);
-strike(2000);
+// A restored hole no longer has collision. Hit the largest surviving
+// piece rather than firing the second shot into the empty shaft.
+if(restored.object.cut){
+  const piece=restored.shapes.reduce((a,b)=>a.hx*a.hz>b.hx*b.hz?a:b);
+  const ring=piece.rings[0].slice(0,-1);
+  const [u,v]=ring.reduce(([u,v],[x,z])=>[u+x/ring.length,v+z/ring.length],[0,0]);
+  w.ruin.hurt(u,piece.maxY-.08,v,.2,2000);
+}else strike(2000);
 assert(restored.down);
 assert(restored.debris.length);
 const count=p.colliders.list.length;

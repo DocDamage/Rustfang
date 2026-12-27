@@ -6,6 +6,7 @@ export function drawTower(q,o){
   for(let j=1;j<levels.length;j++){
     const [y,r]=levels[j-1],[Y,R]=levels[j],n=Math.ceil((Y-y)/15);
     for(let k=0;k<n;k++){
+      if(decks.some(([h,,d])=>y+(Y-y)*k/n<h+d*.42&&y+(Y-y)*(k+1)/n>h-d*.3))continue;
       const pt=(i,d)=>at(i,y+(Y-y)*(k+d)/n,r+(R-r)*(k+d)/n);
       const color=sky||j<4||k%4<2?steel:0xffeee4;
       for(let i=0;i<sides;i++){
@@ -17,11 +18,13 @@ export function drawTower(q,o){
     }
   }
   for(const [y,r,d] of decks){
+    const room=o.rooms.find(a=>a.id===o.id+':deck:'+y);
+    if(room?.ruin?.down)continue;
     const b=base+y;
-    q.drum(x,z,b-d*.8,b-d*.3,r*.45,r,24,steel);
-    q.drum(x,z,b-d*.3,b+d*.42,r,r,24,0x353862,2);
-    for(const u of [-.31,.1,.4])q.drum(x,z,b+u*d,b+u*d+1,r+.4,r+.4,24,light,1);
-    q.drum(x,z,b+d*.42,b+d*.5,r,.1,24,steel);
+    q.drum(x,z,room.base-4,room.base,r*.45,r,24,steel);
+    if(!room?.storeys)q.drum(x,z,b-d*.3,b+d*.42,r,r,24,0x353862,2);
+    for(const u of [room.base-.25,room.roof])q.drum(x,z,u,u+.4,r+.4,r+.4,24,light,1);
+    q.drum(x,z,room.roof,room.roof+1,r,.1,24,steel);
   }
   const top=levels.at(-1)[0],step=(h-top)/14;
   for(let i=0;i<14;i++)q.drum(x,z,base+top+i*step,base+top+(i+1)*step,

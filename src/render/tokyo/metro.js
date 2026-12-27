@@ -9,8 +9,8 @@ export function metro(q,o,near,labels){
   strip(-radius,radius,6,6,station?0x727688:0x383845);
   for(const side of [-1,1]){
     const u=side*radius;
-    strip(u,u,0,6,station?0xc6c2b4:0x5a5562);
-    strip(u*.989,u*.989,2.3,2.65,color,1);
+    if(!o.panels[side<0?0:1].cut)strip(u,u,0,6,station?0xc6c2b4:0x5a5562);
+    if(!o.panels[side<0?0:1].cut)strip(u*.989,u*.989,2.3,2.65,color,1);
     const track=side*2.15;
     strip(track-1.34,track+1.34,.02,.02,0x29222a);
     for(const j of [-1,1]){

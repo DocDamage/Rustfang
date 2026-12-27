@@ -35,6 +35,7 @@ export function shop(q,o,detail,trim){
   }
   for(const item of stock){
     if(item.ruin?.down)continue;
+    if(item.cut){remains(q,item);continue;}
     const {u,hz,style,top}=item;
     if(style==='freight'){
       for(let v=1-hz;v<hz-.7;v+=1.9){

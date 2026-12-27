@@ -6,7 +6,8 @@ Try **Tokyo • Ginza G09** for the subway or **Tokyo • Shinjuku Suites** to s
 
 - Press **H** (horn) at the middle of a platform or under its street marker to transfer between the two. At shared entrances the most recently visited line gets priority.
 - Within 4 m of an eligible building, press **H** to enter. Inside, press **H** to rise one floor or **Q + H** (shield and horn) to descend. Passing the last available floor takes you outside if a clear spot is available. The horn doubles as the interaction button.
-- To breach a wall, hit the same panel with a moderate attack before destroying it. A large enough blow can take the entire section down immediately.
+- At the base of Tokyo Tower or Skytree, use **H** to visit the observation levels. **Q + H** starts from the top. Transfers skip destroyed landings.
+- Aim at fresh material to open another hole, or hit an edge to widen a breach. A large enough blow can still take the entire section down immediately.
 
 ## What is mapped
 
@@ -34,7 +35,13 @@ The playable area contains roughly 325 km of mapped road tunnel linework across 
 
 Tokyo Metro and Toei have 14 direct starts. The map uses approximately 298 km of underground linework in 24,348 sections across 13 lines. The importer uses a running track from each selected OSM route, including two branches, and pairs the rails visually. It fits 241 station codes (181 distinct Japanese names) to nearby track sections. The platform modules, street transfers, tunnel cross-sections, separation at crossings and depths are generated. Aboveground stretches, missing route members and the edge of the eastern map can interrupt the tunnels. There is no train service or modeled stair route between levels.
 
-Rectangular, low-slope buildings at least 10 m wide and 13 m deep can have a drive-through ground floor. Shop shelving, counters and freight use generated layouts fitted to the footprint. On first entry or a surviving exterior hit, eligible footprints receive a stack of furnished floors with breakable walls, slabs, desks, sofas, beds, shelving, plants and cargo selected by building type. These floors follow polygon boundaries and courtyards. Floor counts use available height and a nominal 3.15 m pitch. Small or steep footprints without 2.85 m usable height, lift clearance or furnishing space stay solid, as do the custom landmark towers. Exact tenant layouts and facade surveys are unavailable. Window patterns, signage, materials and crossing paint are stylized. Water uses the local surface elevation. Shoreline masks are approximate. Offshore tiles without elevation data use sea level.
+## Architecture and interiors
+
+The architecture files add OSM attributes to 1,432,725 packed footprints. Of these, 1,296,697 have a use classification, 1,036,658 have level counts, 11,784 have roof types, 5,797 have colors and 2,938 have materials. These sets overlap. The importer matches page, vertex count and projected starting edge to the packed records and stores attributes by offset. Regenerate this layer whenever repacking footprints. Tag coverage is uneven. Untagged details use inferred styles. Near buildings can show storefront bands, balcony rails, pitched roofs and window bays.
+
+On entry or a surviving exterior impact, suitable buildings gain breakable perimeter walls, interior partitions, slabs and fittings. Each floor follows the footprint and courtyards. The generator aligns rooms to a long edge, reserves an access aisle and uses compact cabinets on narrow lots. Layouts cover homes, offices, stores, hotels, schools, medical facilities, industrial buildings, places of worship, stations and restaurants. Some low-slope rectangular sites at least 10 m wide and 13 m deep have drive-through ground floors. Above-ground level counts use mapped tags where the resulting floor pitch is between 2.18 and 8 m, with use-specific estimates elsewhere. Lift transfers require 2.04 m of height and 1.33 m of clearance around the landing. Smaller rooms with at least 1.7 m of height and 0.66 m of clearance can have breakable storage without a lift. Smaller or obstructed footprints stay solid.
+
+Shinjuku Suites starts in the Okadaya TF building. Its 12 levels include B1 and 1F through 11F. The upper floors include yarn, trim, sewing equipment, fabrics and workshop space. The Tokyo Tower decks have three playable levels and Skytree has five. Floor programs and dimensions use public references. Furniture placement, service areas, room boundaries and facades are generated approximations. The towers have simplified cores. Water uses local surface elevation. Shoreline masks are approximate. Offshore tiles without elevation data use sea level.
 
 ## Damage and streaming
 
@@ -42,7 +49,9 @@ Pages are 2 km square. Only nearby 250 m cells create collision and render geome
 
 All loaded building shells, towers, deck segments, support assemblies, trees and mapped fixtures participate in World Tour damage. Weapons, melee, ramming and slams use the normal combat events. Destruction removes the owner's colliders. Buildings and spans can leave colliding rubble. Heavy ground hits make local depressions in both rendering and physics. Health, fallen structures, rubble and craters survive cell eviction for that match. A new match restores Tokyo. A custom mode with destruction disabled takes precedence.
 
-Individual shop wall panels and fittings can break before the shell. Losing three support panels collapses the host. Destroying a Rainbow Bridge tower drops nearby loaded deck sections within 75 m. Tunnel floor, lining, lamps and ceiling fail together in mapped sections up to about 16 m long. Rubble stays at tunnel depth. Decorations and attached signs go with their owner. Wall panels and elevated deck sections each support one localized fracture before failure. An impact replaces the original collider with the strips surrounding the opening. The renderer extrudes the missing material into spinning fragments that expire after 2.25 seconds. These airborne pieces are cosmetic. Openings persist when the cell streams back in. Loss of half a generated floor’s wall sections or destruction of its slab takes down that floor and the ones above. The support model uses damage thresholds. Arbitrary mesh cuts, underground excavation and permanent save-file damage are outside this model.
+Walls, dividers, floor plates, roofs, fittings, tunnel side panels and elevated road decks accept repeated localized cuts without a fixed hit count. Each hit subtracts a material-dependent polygon from the remaining section. Glass, concrete, steel, brick and wood have distinct parameters. Rendered window bounds determine pane hits. Horizontal slabs use polygon collision. Upright and inclined sections approximate sloped cut edges with strips. Detailed fixtures use simple collision solids when fractured. Members can fail under overload or when less than 4% of their area survives.
+
+A floor loses capacity as its weakest wall cross-sections shrink and its slab is perforated. Load depends on the floors overhead. A failed floor drops the storeys above it and leaves a lower roof with colliding rubble. The airborne fragments are visual effects. Damage and cuts persist within the match. Drive-through supports, tower frames and tunnel assemblies also have whole-section failure rules. Taking out a Rainbow Bridge tower drops nearby loaded spans within 75 m. This is a gameplay model with finite resolution. It does not simulate arbitrary cuts to every decorative triangle, rigid-body contacts between airborne fragments, engineering stresses, free excavation or permanent save-file damage.
 
 ## Sources and redistribution
 
@@ -54,6 +63,8 @@ The derived map database in this directory is available under the [Open Database
 - Roof measurements processed from MLIT [Project PLATEAU Tokyo 23 wards 2020](https://www.geospatial.jp/ckan/dataset/plateau-tokyo23ku-citygml-2020), converted to [vector tiles by Indigo](https://github.com/indigo-lab/plateau-tokyo23ku-building-mvt-2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rasterized and matched to building polygons. The original sources do not endorse this game.
 - Suspension geometry informed by the [Metropolitan Expressway operator](https://www.shutoko.jp/ss/shutokodeikou/special/driving_tokyo/discover/tokyo/index.html).
 - Landmark dimensions from [Tokyo Tower](https://www.tokyotower.co.jp/) and [Tokyo Skytree](https://www.tokyo-skytree.jp/corporate/business/images/brochure.pdf).
+- Reference for [Shinjuku Okadaya departments](https://mimimiblog.com/okadaya-shinjuku/) and [building dimensions and frontage](https://skyskysky.net/construction/202599-30.html).
+- Public visitor guides for [Tokyo Tower decks](https://en.tokyotower.co.jp/maindeck/) and [Skytree floors](https://www.tokyo-skytree.jp/others/pdf/skytree_english.pdf).
 
 ## Rebuild and verify
 
@@ -86,6 +97,9 @@ done
 python tools/tokyo/bundle.py "$WORK"
 python tools/tokyo/tunnels.py "$WORK"
 python tools/tokyo/metro.py "$WORK"
+python tools/tokyo/architecture.py "$WORK/kanto.osm.pbf"
+node tools/test-tokyo-materials.mjs
+node tools/test-tokyo-coverage.mjs
 node tools/test-tokyo-depth.mjs
 node tools/test-tokyo-metro.mjs
 node tools/test-tokyo-extension.mjs

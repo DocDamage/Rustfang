@@ -27,7 +27,7 @@ for(const [name,x,z,region,ref] of destinations.filter(d=>d[4]?.length===3)){
   assert(Math.abs(b.y-stop.gate.y)<1.2&&Math.hypot(b.x-stop.gate.x,b.z-stop.gate.z)<3,name);
   step(ACT.horn);
   assert.equal(land.tubeAt(b.x,b.z,b.y)?.ref,ref);
-  const s=stop.shapes[1];
+  const s=stop.panels[0].shapes[0];
   w.ruin.hurt(s.cx,s.maxY-1,s.cz,.6,900);
   assert(stop.ruin.down&&stop.shapes.every(s=>w.colliders.list[s.index]!==s));
   console.log('PASS',name,stop.station[0]);
@@ -44,7 +44,7 @@ for(const [name,x,z,region,ref] of destinations.filter(d=>d[4]?.length===3)){
     assert(Math.abs(b.y-l.y)<.07,'floor '+i);
   }
   step(ACT.horn);
-  assert(b.y<levels[0].y+1,'street exit');
+  assert(Math.abs(b.y-p.colliders.land.heightAt(b.x,b.z))<.3,'street exit');
   const wall=levels[current].walls[0],s=wall.shapes[0],h=s.minY+1.5;
   w.ruin.hurt(s.cx,h,s.cz,1.38,29);
   assert(wall.cut&&!wall.ruin.down&&p.colliders.list[s.index]!==s);

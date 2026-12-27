@@ -1,3 +1,4 @@
+import {frontage,crown} from './frontage.js';
 import {remains} from './fracture.js';
 import {storey} from './storeys.js';
 import {metro} from './metro.js';
@@ -13,10 +14,12 @@ const accents=[0xff4a69,0x32e1da,0xffab37,0x7e9cff,0xffecd1,0xff421f];
 function house(q,o,detail,labels){
   const {base,roof,rings,style,ruin}=o,shape=o.shapes[0];
   const seed=Math.floor(Math.abs(shape.cx*3+shape.cz*13)),damaged=ruin?.stage>0;
-  const glass=o.h>21||style===1,color=damaged?0x49414a:glass?[0x54749a,0x888698,0x55607b][seed%3]:walls[seed%8];
+  const glass=o.h>21||style===1,color=damaged?0x49414a:o.colour??(glass?[0x54749a,0x888698,0x55607b][seed%3]:walls[seed%8]);
   const trim=accents[seed%6],shop=style===1||o.h>=13&&style!==2;
   if(o.room)drawShop(q,o,detail,trim);
-  for(const tri of roofTriangles(rings,roof))q.face(tri,style===4?0x2f5259:0x76737c);
+  if(o.cut)remains(q,o);
+  else for(const tri of roofTriangles(rings,roof))q.face(tri,style===4?0x2f5259:0x76737c);
+  if(detail&&!o.cut)crown(q,o);
   if(o.storeys)return;
   for(const ring of rings){
     let area=0;
@@ -32,6 +35,7 @@ function house(q,o,detail,labels){
         return [pt(u,h,r),pt(v,h,r),pt(v,H,r),pt(u,H,r)];
       }
       q.face(rect(0,l,o.room?.y??base,roof,0),color,style===3||style===4?0:glass?2:3);
+      if(detail)frontage(q,o,rect,l,o.room?.y??base,roof,seed+i);
       if(!detail||l<3||roof-base<3.5)continue;
       q.face(rect(0,l,roof-.38,roof,.08),0x464251);
       if(o.room){
@@ -121,19 +125,27 @@ function fixture(q,{x,y,z,h,mark,stop,wild},near){
     q.box(x+.5,y+h,z,.34,.34,.39,0x882f28);
   }else q.box(x,y+h,z,1.3,.23,.38,0xffdfa2,1);
 }
-export function buildings(group,c,detail){
-  const q=neonBatch(),labels=signs(),wayfinding=signs();
+export function buildings(group,c,detail,heights){
+  const q=neonBatch(),windows=neonBatch(),labels=signs(),wayfinding=signs();
   for(const o of c.objects){
     if(o.line&&!o.ruin?.down){metro(q,o,detail,wayfinding);continue;}
     if(o.bore){tube(q,o,detail);continue;}
     if(o.cable&&o.ruin?.down)brokenSpan(q,o);
-    if(o.interior&&o.cut&&!o.ruin?.down){remains(q,o);continue;}
-    if(o.interior&&!o.ruin?.down)storey(q,o,detail,wayfinding);
+    if((o.interior==='slab'||o.interior==='item'||o.tubeFace)&&o.cut&&!o.ruin?.down){remains(q,o);continue;}
+    if(o.interior&&!o.ruin?.down){
+      const near=detail&&heights.some(y=>Math.abs(y-o.level.y)<8);
+      storey(q,o,near,wayfinding,windows);
+    }
     if(o.fitting||o.ruin?.down)continue;
     if(o.tower)drawTower(q,o);
     else if(o.rings)house(q,o,detail,labels);
     else if(o.a)deck(q,o,detail);
     else if(detail||o.mark==='t')fixture(q,o,detail);
+  }
+  const glass=windows.mesh();
+  if(glass){
+    glass.material.transparent=true;glass.material.opacity=.26;
+    glass.material.depthWrite=false;group.add(glass);
   }
   const mesh=q.mesh(),ads=labels.mesh();
   if(mesh){mesh.castShadow=detail;mesh.receiveShadow=true;group.add(mesh);}

@@ -1,3 +1,6 @@
+import {loaded,ligament} from './supports.js';
+import {fatigue} from './materials.js';
+import {character} from './architecture.js';
 import {nearestEdge} from '../../physics/prisms.js';
 import {cutMember} from './fracture.js';
 import {furnish,cycleFloor} from './storeys.js';
@@ -8,7 +11,7 @@ import {bridgeProfile,pylons} from './bridge.js';
 import {tunnelGrid} from './tunnels.js';
 import {fitRoom} from './interiors.js';
 import {landmarks,towerShapes} from './towers.js';
-import {addBlock,addPrism,removeShape} from '../../physics/colliders.js';
+import {addBlock,addPrism,removeShape,covers} from '../../physics/colliders.js';
 import {fetchPage,readPage} from './pages.js';
 
 const pageKey=(x,z)=>Math.floor(x/2000)+'_'+Math.floor(z/2000);
@@ -62,14 +65,19 @@ export function createStream(plan,load=fetchPage){
   function bind(o){
     const owner=ruin.bind(o,o.shapes,o.kind,history.get(o.id));
     if(owner?.breakSpec&&!owner.down)cutMember(plan,owner,0,0,0,0,0,owner.breakSpec);
+    if(o.cut&&o.interior==='wall')o.ligament=ligament(o.cut);
     if(o.interior==='slab'&&owner?.down)lowerRoof(o);
     if(o.host&&owner)(o.host.ruin.children??=[]).push(owner);
   }
   function create(o,c){
     o.cell=c;
     if(o.fitting||o.bore){if(ruin)bind(o);return;}
-    if(o.tower)towerShapes(set,o,serial++);
+    if(o.observation){
+      o.shapes=[addPrism(set,o.rings,o.base,o.roof,o.group)];
+      activate(o,true);
+    }else if(o.tower)towerShapes(set,o,serial++);
     else if(o.rings){
+      character(o);
       const ring=o.rings[0];
       let lo=Infinity,hi=-Infinity;
       for(const [x,z] of ring){
@@ -115,6 +123,7 @@ export function createStream(plan,load=fetchPage){
   }
   function retire(c){
     for(const o of c.objects){
+      if(o.okadaya)set.land.basements.delete(o);
       if(o.bore)tubes.remove(o);
       if(o.ruin){
         const {health,strength,stage,down,debris,breakSpec}=o.ruin;
@@ -146,7 +155,7 @@ export function createStream(plan,load=fetchPage){
     for(const key of pages.keys())if(!wanted.has(key))pages.delete(key);
     for(const key of wanted)if(!pages.has(key)&&!pending.has(key)){
       pending.set(key,load(key).then(data=>{
-        if(wanted.has(key))pages.set(key,readPage(key,data));
+        if(wanted.has(key))pages.set(key,readPage(key,data,plan.details?.(key)));
         last='';
       }).catch(err=>{
         if(initial)throw err;
@@ -179,24 +188,55 @@ export function createStream(plan,load=fetchPage){
   function lowerRoof({host,level}){
     if(level.y>=host.roof)return;
     host.roof=level.y;
+    if(host.cut&&!host.ruin.down){
+      for(const s of host.shapes){plan.ruinMap.delete(s);removeShape(set,s);}
+      const slab=addPrism(set,host.rings,host.roof-.18,host.roof,host.group);
+      host.shapes=[slab];host.ruin.shapes=[slab];host.shell=slab;plan.ruinMap.set(slab,host.ruin);
+      host.cut=null;host.ruin.breakSpec=null;
+    }
     const top=host.shapes[0];top.maxY=host.roof;top.minY=host.roof-.18;
   }
   function supports(object,damage){
     // Each breached panel removes one third of the floor's support.
-    if(object.panel)damage(object.host.ruin,.34);
-    if(object.interior==='wall'){
-      const {walls,slab}=object.level;
-      damage(slab.ruin,2/walls.length);
+    if(object.storeys){
+      for(const l of object.storeys.levels){
+        const owner=l.slab.ruin;
+        for(const s of owner.fragments??[])if(set.list[s.index]===s)removeShape(set,s);
+        owner.fragments=[];owner.debris=[];
+      }
+      object.failure={at:plan.tokyo.time,base:object.storeys.levels[0].y,top:object.roof};
     }
+    if(object.panel)damage(object.host.ruin,.34);
+    if(object.tubeFace)damage(object.host.ruin,1);
+    if(object.interior==='wall')loaded(object,damage);
     if(object.interior==='slab'){
       const {host,level}=object;
       if(host.ruin.down||host.falling)return;
-      host.falling=true;lowerRoof(object);
+      host.falling=true;
+      for(const l of host.storeys.levels.slice(level.n+1)){
+        const owner=l.slab.ruin;
+        for(const s of owner.fragments??[])if(set.list[s.index]===s)removeShape(set,s);
+        owner.fragments=[];owner.debris=[];
+      }
+      host.failure={at:plan.tokyo.time,base:level.y,top:host.roof};
+      lowerRoof(object);
       for(const l of host.storeys.levels.slice(level.n)){
         for(const part of [...l.items,...l.walls])damage(part.ruin,1);
         if(!l.slab.ruin.down)damage(l.slab.ruin,1);
       }
       host.falling=false;
+      if(level.n>0){
+        // Only the newly exposed top can hold debris. Reuse the existing
+        // streaming rubble records so a lower failure can release it again.
+        const owner=object.ruin;
+        for(const [i,item] of level.items.slice(0,16).entries()){
+          const s=item.cut?.s??item.shapes[0];
+          const spec={x:s.cx,z:s.cz,y0:level.y,y1:level.y+.19+(i%5)*.11,
+            hx:Math.min(.74,s.hx),hz:Math.min(.5,s.hz),yaw:i*1.58+.32,color:[0x8b796f,0x554940,0x788292][i%3]};
+          (owner.fragments??=[]).push(addBlock(set,spec));
+          owner.debris.push(spec);
+        }
+      }
       if(level.n===0)damage(host.ruin,1);
     }
     if(!object.pylon)return;
@@ -208,12 +248,29 @@ export function createStream(plan,load=fetchPage){
     if(!(cmd.pressed&ACT.horn)||subway(f,cells))return;
     cycleFloor(plan,f,cmd.held&ACT.shield,activate);
   }
-  function impact(owner,x,y,z,radius,power){
+  function impact(owner,x,y,z,radius,power,damage){
     const o=owner.object;
-    if(!o.rings)return cutMember(plan,owner,x,y,z,radius,power);
+    if(!o.rings||o.storeys){
+      const spent=cutMember(plan,owner,x,y,z,radius,power);
+      if(spent)return damage(owner,1);
+      if(o.interior==='wall'&&o.cut)loaded(o,damage);
+      if(o.interior==='slab'&&o.cut&&o.level.walls.length)loaded(o.level.walls[0],damage);
+      if(o.interior==='slab'&&o.cut&&!o.ruin.down){
+        for(const item of o.level.items){
+          const s=item.cut?.s??item.shapes[0];
+          if(!item.ruin.down&&!o.shapes.some(a=>covers(a,s.cx,s.cz,0)))damage(item.ruin,1);
+        }
+      }
+      return;
+    }
     // Resolve first contact with an unvisited facade to the same wall that
-    // an occupant would hit from inside. Ignore roof and ground-only hits.
-    if(o.storeys||power<12||y>=o.roof-.24||y<(o.room?.y??o.high))return;
+    // an occupant would hit from inside. A rooftop strike can also open
+    // a previously unvisited structure without a prior horn interaction.
+    if(y>=o.roof-.24){
+      if(activate(o))impact(owner,x,y,z,radius,power,damage);
+      return;
+    }
+    if(y<(o.room?.y??o.high))return;
     const edge=nearestEdge(o.rings,x,z);
     if(!edge||edge.distance>radius+.4||!activate(o))return;
     const level=o.storeys.levels.find(l=>y>=l.y-.18&&y<=l.top);
@@ -221,7 +278,7 @@ export function createStream(plan,load=fetchPage){
       const s=w.shapes[0],u=edge.x-s.cx,v=edge.z-s.cz;
       return Math.abs(u*s.sin+v*s.cos)<=s.hz&&Math.abs(u*s.cos-v*s.sin)<.01;
     });
-    if(wall?.ruin)cutMember(plan,wall.ruin,x,y,z,radius,power);
+    if(wall?.ruin)impact(wall.ruin,x,y,z,radius,power,damage);
   }
-  return {time:0,impact,activate,interact,cells,pages,history,prime,tick,attach,crater,supports};
+  return {time:0,impact,fatigue,activate,interact,cells,pages,history,prime,tick,attach,crater,supports};
 }

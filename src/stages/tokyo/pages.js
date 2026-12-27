@@ -8,7 +8,7 @@ export async function fetchPage(key){
   if(data[0]!==31)return data;
   return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
-export function readPage(key,data){
+export function readPage(key,data,details){
   const [i,j]=key.split('_').map(Number),x=i*2000,z=j*2000;
   const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
   if(text.decode(data.subarray(0,4))!=='TYO1')throw Error('Invalid Tokyo page '+key);
@@ -36,7 +36,7 @@ export function readPage(key,data){
     const point=()=>[x+signed(),z+signed()];
     const roads=[],objects=[],marks=[];
     while(p<end){
-      const id=key+':'+p,k=byte();
+      const offset=p,id=key+':'+p,k=byte();
       if(k===1){
         const h=word()*.1,style=byte(),size=byte(),count=word(),rings=[];
         const name=size?text.decode(data.subarray(p,p+size)):'';p+=size;
@@ -44,7 +44,7 @@ export function readPage(key,data){
           const ring=Array.from({length:word()},point);
           ring.push(ring[0]);rings.push(ring);
         }
-        objects.push({id,kind:'building',h,style,name,rings});
+        objects.push({id,kind:'building',h,style,name,rings,survey:details?.(offset)});
       }else if(k===2||k===3){
         const type=byte(),width=word()*.1,lanes=byte(),a=point(),b=point();
         if(k===2)roads.push({type,width,lanes,a,b});

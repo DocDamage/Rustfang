@@ -30,7 +30,7 @@ async function run(page) {
   assert.deepEqual(booth, ['title', false, 0, true]);
   console.log('PASS full booth without hidden geometry uploads');
 
-  for (const label of ['Ginza G09','Shinjuku Suites','Mukojima','Ioto','Sofugan','Rainbow Bridge','Shibuya Underground','Hachioji Shops','Okutama','Chichijima','Oshima','Tachikawa']) {
+  for (const label of ['Shinjuku Suites','Skytree','Hachioji','Ginza G09','Mukojima','Ioto','Sofugan','Rainbow Bridge','Shibuya Underground','Hachioji Shops','Okutama','Chichijima','Oshima','Tachikawa']) {
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(label))continue;
     const arena='Tokyo • '+label, fight=label==='Tachikawa',mode=fight?'Quick Match':'Practice';
     console.log('Entering',arena);
@@ -96,22 +96,75 @@ async function run(page) {
       }else if(label==='Shinjuku Suites'){
         const storeys=p.suites.storeys,level=storeys.levels.find(l=>Math.abs(l.y-y)<.1);
         if(!level||!storeys.levels.every(l=>l.items.length))throw Error('Unfurnished floor');
-        take('Shinjuku_Office',at(2,-5,2.24),at(-6,1,1.16),81);
-        const wall=level.walls[0],s=wall.shapes[0],eye=at(-1,-3,1.85),aim=[s.cx,y+1.6,s.cz];
-        take('Intact',eye,aim,72);
+        take('Okadaya_6F',at(4,1,2.9),at(-6,.5,1.48),76);
+        take('Yarn',at(-5,0,1.72),at(-14,3,1.46),73);
+        take('Facade',at(22,25,8),at(-11,1,1),78);
+        take('Frontage',at(12,19,-18),at(-12,1,-6),84);
+        const wall=level.walls[0],s=wall.shapes[0],eye=at(-.4,.65,2.35),aim=[s.cx,y+1.6,s.cz];
+        take('Before',eye,aim,72);
         w.ruin.hurt(s.cx,y+1.42,s.cz,1.38,29,m.player);
         if(!wall.cut||wall.ruin.down||w.colliders.list[s.index]===s)throw Error('Wall failed to fracture');
         for(let j=0;j<12;j++)m.tick();
         m.draw(1,.016,.016,false);
-        take('Fracture',eye,aim,72);
+        take('Shards',eye,aim,72);
+        w.ruin.hurt(s.cx-4*s.sin,y+1.72,s.cz-4*s.cos,1.69,32,m.player);
+        if(wall.ruin.breakSpec?.length!==2)throw Error('Second opening missing');
         for(let j=0;j<140;j++)m.tick();
         m.draw(1,.016,.016,false);
-        take('Opening',eye,aim,72);
+        take('Two_Breaches',eye,aim,72);
         __omGame.sendAction({press:'horn'});
         for(let j=0;j<5;j++)m.tick();
         if(b.y<y+2.8)throw Error('Floor transfer failed');
         m.draw(1,.016,.016,false);
-        take('Next_Floor',at(-7,-2,b.y-y+2.14),at(0,0,b.y-y+1.2),79);
+        take('Ribbon_7F',at(-8,1,b.y-y+2.4),at(-1,4,b.y-y+1.1),79);
+        for(let i=0;i<2;i++){
+          __omGame.sendAction({press:'horn'});
+          for(let j=0;j<5;j++)m.tick();
+        }
+        m.draw(1,.016,.016,false);
+        take('Textiles_9F',at(-10,1,b.y-y+2.7),at(0,3,b.y-y+1.3),73);
+        const view=at(22,25,8),target=at(-11,1,1);
+        const {lift}=storeys;
+        w.ruin.hurt(lift.x,level.y-.06,lift.z,.08,500,m.player);
+        if(!level.slab.ruin.down)throw Error('Failed floor still collides');
+        for(let j=0;j<60;j++)m.tick();
+        m.draw(1,.016,.016,false);
+        take('Collapse',view,target,76);
+        for(let j=0;j<300;j++)m.tick();
+        m.draw(1,.016,.016,false);
+        take('Remaining',view,target,76);
+      }else if(label==='Hachioji'){
+        for(const [role,name] of [['home','Residence'],['office','Office'],['medical','Ward']]){
+          const host=objects.filter(o=>o.survey?.use===role&&!o.room&&o.h>=6&&Math.min(o.shapes[0].hx,o.shapes[0].hz)>7)
+            .sort((a,b)=>Math.abs(a.shapes[0].hx-10)-Math.abs(b.shapes[0].hx-10)).find(o=>p.tokyo.activate(o));
+          if(!host)throw Error('Missing '+role);
+          const {lift,levels,yaw}=host.storeys,l=levels[0];
+          const point=(u,v,h)=>[lift.x+Math.cos(yaw)*u+Math.sin(yaw)*v,l.y+h,lift.z-Math.sin(yaw)*u+Math.cos(yaw)*v];
+          const items=l.items.filter(o=>o.model);
+          const [focus]=items.sort((a,b)=>Math.abs(a.shapes[0].cx-lift.x)-Math.abs(b.shapes[0].cx-lift.x));
+          const a=focus.shapes[0];
+          take(name,point(0,0,1.86),[a.cx,l.y+1.14,a.cz],84);
+          take(name+'_Wide',point(0,-2.25,2.09),point(1,4,1.15),88);
+        }
+        const narrow=objects.filter(o=>o.rings&&!o.room&&o.h>=3&&Math.min(o.shapes[0].hx,o.shapes[0].hz)<2)
+          .find(o=>p.tokyo.activate(o)&&o.storeys.compact&&o.storeys.levels[0].items.length>1);
+        if(!narrow)throw Error('No compact storage');
+        const l=narrow.storeys.levels[0],a=l.items[0].shapes[0],v=l.items[1].shapes[0];
+        take('Storage',[v.cx,l.y+1.55,v.cz],[a.cx,l.y+.75,a.cz],87);
+        w.ruin.hurt(a.cx,a.minY+.44,a.cz,.15,45,m.player);
+        if(!l.items[0].ruin.down||l.slab.ruin.down)throw Error('Compact fixture could not break separately');
+      }else if(label==='Skytree'){
+        const tower=objects.find(o=>o.tower);
+        Object.assign(b,{x:tower.x+27,z:tower.z,y:tower.base});
+        for(const n of [340,345,350,445,450]){
+          __omGame.sendAction({press:'horn'});
+          for(let i=0;i<4;i++)m.tick();
+          if(Math.abs(b.y-tower.base-n)>.2)throw Error('Skytree '+n+' at '+(b.y-tower.base));
+          if(n===350||n===450){
+            m.draw(1,.016,.016,false);
+            take('Skytree_'+n,[b.x+3,b.y+2.1,b.z-3],[b.x-7,b.y+1.25,b.z+2],82);
+          }
+        }
       }else if(p.island&&['Ioto','Mukojima','Sofugan'].includes(label)){
         if(p.colliders.land.cover(b.x,b.z)===2)throw Error('Ocean start');
         if(label==='Ioto')take(label,[x-37,y+16,z+42],[x+30,y-1,z-9],65);
@@ -167,7 +220,7 @@ async function run(page) {
         take('Bridge_Collapse',[1518,108,4325],[1398,63,4168],55);
       }
       if(label==='Shibuya Underground'){
-        const tunnel=p.colliders.land.tubeAt(b.x,b.z,b.y),s=tunnel.shapes[1];
+        const tunnel=p.colliders.land.tubeAt(b.x,b.z,b.y),s=tunnel.panels[0].shapes[0];
         w.ruin.hurt(s.cx,s.maxY-1,s.cz,.7,1000,m.player);
         if(!tunnel.ruin.down)throw Error('Tunnel held');
       }

@@ -4,6 +4,7 @@ import {addBlock,addPrism} from '../../physics/colliders.js';
 // continuous lane fit. The long axis runs through the building.
 export function fitRoom(set,o,lo,hi){
   const ring=o.rings[0];
+  if(o.survey?.use&&!['retail','industrial','station','restaurant'].includes(o.use))return false;
   if(o.rings.length!==1||ring.length!==5||hi-lo>1.1||o.roof-hi<5.1||o.style===4)return false;
   const [x,z]=ring[0],length=i=>Math.hypot(ring[i][0]-x,ring[i][1]-z);
   const a=length(1)>length(3)?1:3,b=4-a,d=length(a),w=length(b);
@@ -29,7 +30,7 @@ export function fitRoom(set,o,lo,hi){
     const kind=o.style===3?'freight':sign===1?'counter':'shelves';
     const h=kind==='counter'?1.22:2.85;
     const shape=addBlock(set,{...at(u,0),hx:.69,hz,y0:o.base,y1:hi+h});
-    const child={id:o.id+':'+sign,kind:'fixture',fitting:true,host:o,shapes:[shape],u,hz,h,top:hi+h,style:kind};
+    const child={id:o.id+':'+sign,kind:'fixture',fitting:true,host:o,stock:true,material:'wood',shapes:[shape],u,hz,h,top:hi+h,style:kind};
     room.stock.push(child);o.cell.objects.push(child);
   }
   return true;

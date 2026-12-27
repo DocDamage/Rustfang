@@ -1,3 +1,4 @@
+import {inPolygon} from '../../physics/prisms.js';
 import {addBlock} from '../../physics/colliders.js';
 
 // One grid per match. Overlapping expressways must choose the bore at the
@@ -5,7 +6,11 @@ import {addBlock} from '../../physics/colliders.js';
 export function tunnelGrid(plan){
   const grid=new Map(),set=plan.colliders;
   const hash=(x,z)=>Math.floor(x/32)*10000+Math.floor(z/32);
+  set.land.basements=new Map();
   function find(x,z,y=Infinity){
+    if(Number.isFinite(y))for(const [o,space] of set.land.basements){
+      if(!o.ruin?.down&&y<space.ceiling-.4&&y>=space.at()-1&&inPolygon(o.rings,x,z))return space;
+    }
     const list=grid.get(hash(x,z));
     if(!list)return;
     let best=Infinity,road;
@@ -44,7 +49,9 @@ export function tunnelGrid(plan){
           shapes.push(platform);
         }
       }
-      c.objects.push(o);
+      o.panels=shapes.splice(1,2).map((s,j)=>({id:o.id+':side:'+j,host:o,tubeFace:true,material:'concrete',
+        fitting:true,shapes:[s],kind:'coast'}));
+      c.objects.push(o,...o.panels);
       for(let i=Math.floor((floor.minX-1)/32);i<=Math.floor((floor.maxX+1)/32);i++)
         for(let j=Math.floor((floor.minZ-1)/32);j<=Math.floor((floor.maxZ+1)/32);j++){
           const k=i*10000+j;

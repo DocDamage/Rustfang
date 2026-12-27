@@ -97,7 +97,7 @@ export function createWorldRuin(world){
     // Low, navigable fragments persist and have genuine collision. Don't leave debris in water or
     // replace a tall structure with a single impassable block.
     const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;
-    if(!o.object.interior&&(o.kind==='building'||o.kind==='part'||o.kind==='coast')){
+    if(!o.object.interior&&!o.object.tubeFace&&(o.kind==='building'||o.kind==='part'||o.kind==='coast')){
       const count=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(w*d)/3)));
       for(let i=0;i<count;i++){
         const u=x+w*.32*Math.sin(i*2.399+1),v=z+d*.32*Math.cos(i*2.399+1);
@@ -129,6 +129,14 @@ export function createWorldRuin(world){
     if(stage!==o.stage){o.stage=stage;changed(o);}
     return false;
   }
+  function strike(o,x,y,z,radius,power,by,vx=0,vz=0){
+    if(!o||o.down)return false;
+    if(!p.tokyo)return damage(o,power,by,vx,vz);
+    if(world.bout?.mode?.rules.destructible===false||power<=0)return false;
+    if(damage(o,p.tokyo.fatigue(o.object,power),by,vx,vz))return true;
+    p.tokyo.impact(o,x,y,z,radius,power,(target,ratio)=>damage(target,target.strength*ratio,by,vx,vz));
+    return o.down;
+  }
   const api={
     bind,
     unbind(o){
@@ -147,27 +155,23 @@ export function createWorldRuin(world){
         const o=byShape.get(near[i]);if(o)hits.add(o);
       }
       for(const o of hits){
-        if(!damage(o,power,by)&&!o.down)p.tokyo?.impact(o,x,y,z,radius,power);
+        strike(o,x,y,z,radius,power,by);
       }
     },
     burst(b,by){
-      const o=byShape.get(b.wall.shape);return damage(o,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
+      const o=byShape.get(b.wall.shape);return strike(o,b.x,b.y+1,b.z,1.35,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
     },
     punch(b,by){
       const n=queryArea(set,b.x-1,b.z-1,b.x+1,b.z+1,near);
       for(let i=0;i<n;i++)if(Math.abs(near[i].maxY-b.y)<.75&&covers(near[i],b.x,b.z,0)){
-        const o=byShape.get(near[i]);if(o)return damage(o,Math.max(25,Math.abs(b.vy)*3),by);
+        const o=byShape.get(near[i]);if(o)return strike(o,b.x,b.y,b.z,1.45,Math.max(25,Math.abs(b.vy)*3),by);
       }
       return false;
     },
     ram(f,wall,vx,vz){
       if(f.form!==CAR||wall.speed<SMALL.speed)return false;
       const o=byShape.get(wall.shape);
-      if(!damage(o,wall.speed*3.1,f,vx,vz)){
-        if(o&&!o.down&&world.bout?.mode?.rules.destructible!==false)
-          p.tokyo?.impact(o,f.body.x,f.body.y+1,f.body.z,1.4,wall.speed*3.1);
-        return false;
-      }
+      if(!strike(o,f.body.x,f.body.y+1,f.body.z,1.4,wall.speed*3.1,f,vx,vz))return false;
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
     tick(){},

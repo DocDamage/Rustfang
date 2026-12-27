@@ -18,6 +18,7 @@ export function tube(q,o,near){
   const dark=o.ruin?.stage?0x39303d:0x747181;
   if(covered)stripe(-r-.35,r+.35,6,6,0x343142);
   for(const s of [-1,1]){
+    if(o.panels[s<0?0:1].cut)continue;
     const u=s*r;
     stripe(u,u,-.55,6.3,dark);
     stripe(u-.5*s,u-.36*s,.03,.03,0xffb84e,1);

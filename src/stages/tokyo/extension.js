@@ -1,3 +1,4 @@
+import {architecture} from './architecture.js';
 import {fetchPage} from './pages.js';
 const root=new URL('../../../assets/stages/tokyo/extension/',import.meta.url);
 async function read(file){
@@ -9,12 +10,19 @@ async function inflate(bytes){
   if(bytes[0]!==31)return bytes;
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
+async function attributes(){
+  const parts=JSON.parse(new TextDecoder().decode(await read('architecture.json')));
+  const chunks=await Promise.all(parts.map(read));
+  return architecture(await inflate(new Uint8Array(await new Blob(chunks).arrayBuffer())));
+}
 let index;
 export async function extension(plan){
-  index??=Promise.all(['index.json','tunnels.json.gz','metro.json.gz'].map(async file=>
-    JSON.parse(new TextDecoder().decode(await inflate(await read(file)))))).catch(e=>{index=null;throw e;});
-  const [catalog,tubes,metro]=await index,region=plan.region,cache=new Map();
+  const json=async name=>JSON.parse(new TextDecoder().decode(await inflate(await read(name))));
+  index??=Promise.all([json('index.json'),json('tunnels.json.gz'),json('metro.json.gz'),attributes()])
+    .catch(e=>{index=null;throw e;});
+  const [catalog,tubes,metro,details]=await index,region=plan.region,cache=new Map();
   const {bounds:[minX,minZ,maxX,maxZ],pages}=catalog[region];
+  plan.details=key=>details(region,key);
   if(region!=='tama')Object.assign(plan.colliders.bounds,{minX,minZ,maxX,maxZ});
   if(!plan.island)plan.metro=metro;
   plan.tunnels=tubes[region]??{};

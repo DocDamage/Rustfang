@@ -23,7 +23,7 @@ export function tokyoWorld(name='Tokyo',load){
       const hotels=[...p.tokyo.cells.values()].flatMap(c=>c.objects).filter(o=>o.rings&&o.h>22&&o.h<100&&
         o.shapes[0].hx>10&&o.shapes[0].hz>10&&o.rings[0].length<35);
       const distance=o=>Math.hypot(o.shapes[0].cx-anchor.x,o.shapes[0].cz-anchor.z);
-      const host=hotels.sort((a,b)=>distance(a)-distance(b)).find(o=>p.tokyo.activate(o));
+      const host=hotels.sort((a,b)=>distance(a)-distance(b)).find(o=>p.tokyo.activate(o)&&!o.storeys.compact);
       if(!host)throw Error('High-rise unavailable');
       p.suites=host;
     }
