@@ -69,6 +69,7 @@ export function driverLayer(scene){
       frame++;
     },
     draw(view,now,dt){
+      view.driverRig=null;
       const f=view.fighter;if(!f.driver)return;
       const key=f.def.id+(f.variant?'-alt':'');
       // Reinforcements can enter after match loading. Swap in the bake on the next frame.
@@ -86,6 +87,7 @@ export function driverLayer(scene){
       rig.lastFrame=frame;
       rig.root.visible=view.group.visible;view.group.visible=false;
       poseDriver(rig,f,view.motion,now,dt);
+      view.driverRig=rig;
       return rig.root;
     },
   };

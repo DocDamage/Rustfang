@@ -1,3 +1,4 @@
+import {rigidVertex} from './rigid-shader.js';
 // Comic-book metal: hard-edged reflections, painted surface detail, grime, and paint chipped back along edges.
 import { Color, MeshLambertMaterial } from 'three';
 import { MARK } from '../config/ink.js';
@@ -126,6 +127,7 @@ export function createMachineMaterial(skins, ink = { mark: MARK.props }, marks =
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 objectNormalLocal = objectNormal;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX_BODY}${only(WOUND_VERTEX_DENT)}`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>${only(WOUND_VERTEX_SMEAR)}`);
+    if(marks) shader.vertexShader=rigidVertex(shader.vertexShader);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${FRAGMENT_TOP}${only(COAT_TOP)}${only(WOUND_FRAGMENT_TOP)}\nvoid main() {`)
       .replace('#include <color_fragment>', FRAGMENT_WEAR + only(COAT_PAINT) + only(WOUND_FRAGMENT_PAINT))

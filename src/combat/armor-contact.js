@@ -30,6 +30,18 @@ export function scriptedContact(world,f,t,spec={},dx,dz){
   if(gap){dx=x/gap;dz=z/gap;}
   const scale=f.driver?.height?Math.min(1,f.driver.height/4.4):1;
   const radius=(spec.radius>0?spec.radius:width*scale);
+  const pose=world.strikePoses?.get(f);
+  if(pose&&pose.placement===f.placement&&(f.driver||f.form==='robot')&&world.time>=pose.time&&
+      world.time-pose.time<=.25&&['punch','hammer','grip','jab','clash','finisher'].includes(profile)){
+    for(const {from,to,name} of pose.hands){
+      if((spec.hand==='handL'||spec.hand==='handR')&&spec.hand!==name)continue;
+      const hit=trace.capsule(a.x+from.x,a.y+from.y,a.z+from.z,
+        a.x+to.x,a.y+to.y,a.z+to.z,radius);
+      if(hit)return hit;
+    }
+    // Never retry a missed animated strike along the target centreline.
+    return null;
+  }
   const y=b.y+(spec.height??b.height*level);
   const depth=b.radius+(b.axle??0);
   const side=offset*scale;

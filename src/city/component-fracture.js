@@ -95,6 +95,10 @@ export function fracture(o,set,owners,x,y,z,radius,power,events){
     events.emit('fracture',{...q,y:(bottom+top)/2,hy:(top-bottom)/2,power,kind:o.kind});
     if(++count===12)break;
   }
+  // Decorative overlays extend beyond their backing colliders (counter
+  // tops, light strips, stools). Retain the impact before slab clamping.
+  if(count&&a.club)(o.detailCuts??=[]).push({x,z,hx:reach,hz:reach,
+    y0:y-reach,y1:y+reach,yaw:a.angle});
   return count?(mobile&&!a.bumper?'mobile':'static'):false;
 }
 

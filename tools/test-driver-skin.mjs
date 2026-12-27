@@ -1,3 +1,4 @@
+import {sampleHands} from '../src/render/strike-pose.js';
 import './sculpt/preload.mjs';
 import assert from 'node:assert/strict';
 import {Vector3} from 'three';
@@ -45,6 +46,7 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   f.driver=loadout(id,1);f.body.grounded=true;
   const m={x:0,y:0,z:0,yaw:0,moved:0};
   for(const [i,l] of r.limbs.entries())for(const item of l.items)assert.equal(item.parent,bones['wrist'+i]);
+  const world={time:0},view={fighter:f,driverRig:r};
   let clock=0;
   for(const dt of [1/30,1/60,1/120,.25,0]){
     for(let frame=0;frame<24;frame++){
@@ -55,6 +57,15 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
       if(frame===14)m.x+=40;
       poseDriver(r,f,m,clock,dt);
       root.updateMatrixWorld(true);skeleton.update();
+      world.time=clock;
+      Object.assign(f.body,{x:m.x,y:m.y,z:m.z});
+      sampleHands(world,view);
+      const hands=world.strikePoses.get(f).hands;
+      for(const [i,hand] of hands.entries()){
+        const joint=bones['wrist'+i].getWorldPosition(point).sub(root.position);
+        assert(hand.to.distanceTo(joint)<.1,label+' detached strike');
+        assert(hand.from.length()<4&&hand.to.length()<4,label+' invalid hand sweep');
+      }
       assert.ok(skeleton.boneMatrices.every(Number.isFinite),label);
       for(const {links} of r.dynamics.chains)for(const l of links){
         assert.ok(Math.abs(l.p.distanceTo(l.goal)-l.len)<1e-5,label+' stretched chain');

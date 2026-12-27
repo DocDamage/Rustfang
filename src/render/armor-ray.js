@@ -1,3 +1,4 @@
+import {rigidBlocks} from './rigid-blocks.js';
 import {capsuleTest} from './capsule-contact.js';
 import {posedReader} from './world/fracture-skin.js';
 import {Box3,Triangle,Raycaster,Vector3} from 'three';
@@ -54,37 +55,47 @@ export function armorRay(root,f){
       const g=m.geometry,n=g.attributes.position.count;
       let item=cache.get(m);
       if(item?.geometry!==g){
-        item={geometry:g,points:new Float32Array(n*3)};
+        item={geometry:g,points:new Float32Array(n*3),blocks:rigidBlocks(m),stamps:new Uint32Array(n)};
         cache.set(m,item);
       }
       const pts=item.points;
       if(item.revision!==revision){
-        const read=posedReader(m,false);
-        for(let i=0;i<n;i++)read(i,near).toArray(pts,3*i);
+        item.read=posedReader(m,false);
         item.revision=revision;
       }
       const idx=g.index?.array,{start,count}=g.drawRange;
       const end=Math.min(idx?.length??n,start+count);
-      for(let i=start;i+2<end;i+=3){
-        const a=(idx?idx[i]:i)*3,d=(idx?idx[i+1]:i+1)*3,e=(idx?idx[i+2]:i+2)*3;
-        if(Math.min(pts[a],pts[d],pts[e])>center.x+r||Math.max(pts[a],pts[d],pts[e])<center.x-r||
-           Math.min(pts[a+1],pts[d+1],pts[e+1])>center.y+r||Math.max(pts[a+1],pts[d+1],pts[e+1])<center.y-r||
-           Math.min(pts[a+2],pts[d+2],pts[e+2])>center.z+r||Math.max(pts[a+2],pts[d+2],pts[e+2])<center.z-r)continue;
-        tri.a.fromArray(pts,a);tri.b.fromArray(pts,d);tri.c.fromArray(pts,e);
-        let dist;
-        if(sweep!==undefined)dist=capsule.closest(tri,near);
-        else if(yaw===undefined)tri.closestPointToPoint(center,near);
-        else{
-          for(const p of [tri.a,tri.b,tri.c])p.sub(center).applyAxisAngle(up,-yaw);
-          if(!bounds.intersectsTriangle(tri))continue;
-          tri.closestPointToPoint(origin,near).applyAxisAngle(up,yaw).add(center);
+      function fetch(i){
+        if(item.stamps[i]!==revision){
+          item.read(i,near).toArray(pts,3*i);
+          item.stamps[i]=revision;
         }
-        dist??=near.distanceToSquared(center);
-        if(dist<=best){
-          best=dist;
-          hit={x:near.x+b.x-x,y:near.y+b.y-y,z:near.z+b.z-z};
+        return i*3;
+      }
+      function visit(start,end){
+        for(let i=start;i+2<end;i+=3){
+          const a=fetch(idx?idx[i]:i),d=fetch(idx?idx[i+1]:i+1),e=fetch(idx?idx[i+2]:i+2);
+          if(Math.min(pts[a],pts[d],pts[e])>center.x+r||Math.max(pts[a],pts[d],pts[e])<center.x-r||
+             Math.min(pts[a+1],pts[d+1],pts[e+1])>center.y+r||Math.max(pts[a+1],pts[d+1],pts[e+1])<center.y-r||
+             Math.min(pts[a+2],pts[d+2],pts[e+2])>center.z+r||Math.max(pts[a+2],pts[d+2],pts[e+2])<center.z-r)continue;
+          tri.a.fromArray(pts,a);tri.b.fromArray(pts,d);tri.c.fromArray(pts,e);
+          let dist;
+          if(sweep!==undefined)dist=capsule.closest(tri,near);
+          else if(yaw===undefined)tri.closestPointToPoint(center,near);
+          else{
+            for(const p of [tri.a,tri.b,tri.c])p.sub(center).applyAxisAngle(up,-yaw);
+            if(!bounds.intersectsTriangle(tri))continue;
+            tri.closestPointToPoint(origin,near).applyAxisAngle(up,yaw).add(center);
+          }
+          dist??=near.distanceToSquared(center);
+          if(dist<=best){
+            best=dist;
+            hit={x:near.x+b.x-x,y:near.y+b.y-y,z:near.z+b.z-z};
+          }
         }
       }
+      if(item.blocks)item.blocks(revision,center,r,start,end,visit);
+      else visit(start,end);
     });
     return hit;
   };

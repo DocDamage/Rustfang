@@ -1,13 +1,15 @@
+import {orientSheets} from './orient-sheets.js';
 import {BufferGeometry,BufferAttribute,Vector3} from 'three';
 
 // Close open, consistently wound sheets before cutting them. Weld geometric
 // seams for adjacency only. Keep separate paint, UV and skin indices.
 const cache=new WeakMap();
-export function shellGeometry(g){
+export function shellGeometry(g,oriented=false){
   if(g.userData.fractureSolid)return g;
   if(cache.has(g)){
     const r=cache.get(g);
-    if(r!==g){
+    if(r!==g&&!r.userData.fractureRange)r.setDrawRange(g.drawRange.start,g.drawRange.count);
+    else if(r!==g){
       const map=i=>r.userData.fractureRange[Math.floor(i/3)]??r.index.count;
       const {start,count}=g.drawRange;
       r.setDrawRange(map(start),map(start+count)-map(start));
@@ -37,6 +39,21 @@ export function shellGeometry(g){
     const k=a*n+b;
     if(edges.has(k))bad.push(a);
     if(!edges.delete(b*n+a))edges.set(k,i);
+  }
+  if(bad.length&&!oriented&&!joints){
+    const corrected=orientSheets(count,at,weld);
+    if(corrected){
+      // Retain the original attribute buffers, groups and draw order.
+      const copy=new BufferGeometry();
+      copy.attributes=g.attributes;copy.morphAttributes=g.morphAttributes;
+      copy.morphTargetsRelative=g.morphTargetsRelative;
+      copy.groups=g.groups;copy.userData=g.userData;
+      copy.setIndex(new BufferAttribute(corrected,1));
+      copy.setDrawRange(g.drawRange.start,g.drawRange.count);
+      const result=shellGeometry(copy,true);
+      cache.set(g,result);
+      return result;
+    }
   }
   const open=new Set(),rim=new Set(edges.values());
   for(const i of rim)open.add(root(weld[at(i)]));

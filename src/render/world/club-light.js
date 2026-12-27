@@ -8,12 +8,20 @@ function lighting(o,z){
   stage:{value:z},extent:{value:[o.W,o.D]}},vertexShader:`
  varying vec3 p,n,ink,eye;
  void main(){
+  #ifdef USE_INSTANCING
   p=(instanceMatrix*vec4(position,1.)).xyz;
   n=normalize(mat3(instanceMatrix)*normal);
   ink=instanceColor;
+  #else
+  // Fractured instances become meshes with baked vertex colors.
+  p=position;
+  n=normal;
+  ink=color;
+  #endif
   eye=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix)-p;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,fragmentShader:`
+ layout(location=1) out highp vec4 venueInk;
  varying vec3 p,n,ink,eye;
  uniform vec3 rose,accent;
  uniform float stage;
@@ -44,6 +52,7 @@ function lighting(o,z){
   }
   if(p.y>8.1||abs(p.x)>extent.x+.1||abs(p.z)>extent.y+.1)base+=ink*.75;
   gl_FragColor=vec4(base,1.);
+  venueInk=vec4(1./255.,0.,.55,0.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`});

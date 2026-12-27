@@ -1,3 +1,4 @@
+import {batchVenueCuts} from './venue-batch.js';
 import {cutIndex} from './cut-index.js';
 import {clubView} from './club-view.js';
 import {fragmentSink,localFragmentSink} from './fragment-body.js';
@@ -121,7 +122,6 @@ export function createWorldView(place,skins,world,quality){
     for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
-    if(detail)for(const o of group.coast??[])if(o.club)g.add(clubView(o));
     if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
@@ -178,6 +178,14 @@ export function createWorldView(place,skins,world,quality){
     if(plan.renderChild)g.position.set(plan.dx,0,plan.dz);
     const cuts=damage.query(g);
     if(cuts.length)clipFractures(g,cuts,false,fragmentSink(world));
+    if(detail)for(const o of group.coast??[])if(o.club){
+      const room=clubView(o);
+      g.add(room);
+      const strikes=o.ruin?.detailCuts;
+      if(strikes?.length)clipFractures(room,strikes,false,fragmentSink(world));
+      else if(cuts.length)clipFractures(room,cuts,false,fragmentSink(world));
+      if(strikes?.length||cuts.length)batchVenueCuts(room);
+    }
     if(plan.renderChild)g.position.set(0,0,0);
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     return g;

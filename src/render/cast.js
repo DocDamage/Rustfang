@@ -1,3 +1,4 @@
+import {sampleHands} from './strike-pose.js';
 import {shellGeometry} from './world/sheet-shell.js';
 import {skinDamage} from './skin-damage.js';
 import {debrisView} from './debris-view.js';
@@ -61,6 +62,7 @@ export function createCast({ scene, page }, world, skins) {
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
     const root=drivers.draw(view,now,flow)??view.group;
+    sampleHands(world,view);
     if(view.damageRoot&&(view.damageRoot!==root||view.damageOwner!==f||view.damagePlacement!==f.placement||(!view.wasAlive&&f.alive)))damage.reset(view.damageRoot);
     view.damageRoot=root;view.damageOwner=f;view.damagePlacement=f.placement;view.wasAlive=f.alive;
     damage.apply(f,root);

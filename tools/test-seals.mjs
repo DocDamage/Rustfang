@@ -85,3 +85,20 @@ for(const input of [new PlaneGeometry(4,4,3,3),new CylinderGeometry(2,2,4,24,1,t
  }
  console.log('PASS successive oblique openings');
 }
+
+// A reversed triangle used to disqualify the entire connected surface
+// from receiving a back face. Exercise both an open panel and a closed box.
+import {PlaneGeometry as Panel} from 'three';
+import {shellGeometry as orientShell} from '../src/render/world/sheet-shell.js';
+for(const original of [new Panel(4,3,3,2),new BoxGeometry(4,3,.012)]){
+  const indices=original.index.array;
+  [indices[4],indices[5]]=[indices[5],indices[4]];
+  const before=indices.slice(),closed=orientShell(original);
+  assert.deepEqual(before,indices);
+  assert(Math.abs(check(read(closed))-4*3*.012)<1e-5);
+  const fixture=new Mesh(original);
+  clipFractures(fixture,[{x:.13,z:0,hx:.31,hz:1,y0:-.38,y1:.24,yaw:.18}]);
+  const remaining=check(read(fixture.geometry));
+  assert(remaining>0&&remaining<4*3*.012);
+  console.log('PASS repaired reversed face without changing source',original.type);
+}

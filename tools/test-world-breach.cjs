@@ -47,7 +47,7 @@ async function run(){
       await m.choose('hellblock',false);
       globalThis.gc?.();
     },process.argv.includes('--district'));
-    const result=await page.evaluate(async record=>{
+    const result=await page.evaluate(async ({record,venue})=>{
       const {scar}=await import('/src/city/scars.js');
       const {placeFighter,stepWorld}=await import('/src/core/sim.js');
       const {createCommand}=await import('/src/core/input/actions.js');
@@ -66,8 +66,14 @@ async function run(){
           if(dist<best){best=dist;target={o,X,Z,y:s.minY+2,dx:(d-b)/len,dz:(a-c)/len};}
         }
       }
+      if(venue){
+        const room=w.place.clubs.find(a=>a.club.style==='island');
+        const {s,c}=room.club,[u,v]=room.layout.bar;
+        target={o:room.ruin,X:room.x+c*u+s*v,Z:room.z+c*v-s*u,y:room.y+1,dx:s,dz:c};
+        console.log('Breach: venue',room.club.title,room.ruin?.kind);
+      }
       const {o,X,Z,y,dx,dz}=target;
-      const sign=dx*(x-X)+dz*(z-Z)<0?-1:1;
+      const sign=venue?1:dx*(x-X)+dz*(z-Z)<0?-1:1;
       placeFighter(w,h,X+dx*sign*10,y,Z+dz*sign*10,Math.atan2(-dx*sign,-dz*sign));
       const cmds=w.fighters.map(()=>createCommand());
       m.rig.snap(h.body);
@@ -96,8 +102,9 @@ async function run(){
           await new Promise(requestAnimationFrame);
           const elapsed=(performance.now()-begin)/1000;
           while(ticks<Math.floor(elapsed*60)){
-            if(++ticks===75){
-              scar(w,X,y,Z,1.6,24,h);
+            if(++ticks===75||venue&&ticks===245){
+              const u=ticks===245?2.6:0;
+              scar(w,X+dz*u+(venue?dx*1.2:0),y,Z-dx*u+(venue?dz*1.2:0),1.6,24,h);
               console.log('Breach: impact');
             }
             stepWorld(w,cmds);
@@ -117,9 +124,9 @@ async function run(){
           meshes++;open+=unmatched(obj);
         }
       });
-      return {name:w.place.name,cut:o.cuts?.length??0,shell:o.object.shell,down:o.down,
+      return {name:venue?o.object.club.title:w.place.name,cut:o.cuts?.length??0,shell:o.object.shell,down:o.down,
         meshes,open,frames,ticks,elapsed:previous,frame:g.stage.renderer.domElement.toDataURL('image/jpeg',.93).split(',')[1]};
-    },process.argv.includes('--record'));
+    },{record:process.argv.includes('--record'),venue:process.argv.includes('--venue')});
     const {frame,frames,...report}=result;
     if(out&&frames.length){
       fs.writeFileSync(path.join(out,'times.json'),JSON.stringify(frames.map(f=>f[0])));
