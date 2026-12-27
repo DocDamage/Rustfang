@@ -3,9 +3,12 @@ import {removeShape} from '../../physics/colliders.js';
 import {venues} from './venues.js';
 import {clubLayout} from './club-layout.js';
 
+import {nyClubs} from './ny-clubs.js';
+import {nyLayout,H} from './ny-rooms.js';
+const all=venues.concat(nyClubs);
 const key=(x,z)=>Math.floor(x/80)*4096+Math.floor(z/80);
 const cells=new Map();
-for(const o of venues){
+for(const o of all){
  o.c=Math.cos(o.yaw);o.s=Math.sin(o.yaw);
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)cells.set(key(o.x,o.z)+i*4096+j,o);
 }
@@ -24,7 +27,7 @@ function overlaps(o,path){
 // Exclude replaced parcels from both the render and collision indexes, per world.
 export function parcels(index){
  const {entries}=index,omit=new Set(),tiles=new Map(index.tiles);
- for(const o of venues){
+ for(const o of all){
   for(let i=Math.floor((o.x-32)/100);i<=Math.floor((o.x+32)/100);i++)
    for(let j=Math.floor((o.z-32)/100);j<=Math.floor((o.z+32)/100);j++)
     for(const id of tiles.get(i*1000+j)??[]){
@@ -36,7 +39,7 @@ export function parcels(index){
  for(const [k,ids] of tiles)if(ids.some(i=>omit.has(i)))tiles.set(k,ids.filter(i=>!omit.has(i)));
  return {tiles,centers:index.centers.filter(([i])=>!omit.has(i))};
 }
-export function nightlife(p){
+export function nightlife(p,city){
  const set=p.colliders,land=set.land;
  const levels=new Map();
  p.clubs=[];
@@ -55,30 +58,38 @@ export function nightlife(p){
   if(!o||!overlaps(o,[[a.x,a.z]]))return true;
   remove(a.shape);return false;
  });
- for(const o of venues){
+ for(const o of all){
+  if(o.ny&&!city)continue;
   const {x,z,yaw,W,D,name,c,s}=o;
-  const y=land.heightAt(x+D*s,z+D*c);
+  const y=land.heightAt(x+D*s,z+D*c)+(o.style==='diamond' ? .21 : 0);
   levels.set(o,y);
   const b=site(p,x,z,yaw,y),a=b.a;
   a.club=o;
-  a.layout=clubLayout(o,b.box);
+  a.layout=o.ny?nyLayout(o,b.box):clubLayout(o,b.box);
   p.clubs.push(a);
   const [X,Z]=b.at(0,D);
   a.room={x:X,z:Z,y,c,t:-s,signum:-1,door:0,L:-W,R:W,H:8,D:D*2,clear:5.6,
    local:(u,v)=>{const [i,j]=local(o,u,v);return [i,D-j];},occupies:()=>!a.ruin?.down};
   p.indoorRooms.push(a.room);
+  a.layout.floors?.forEach((f,i)=>{
+   if(i&&!f.patio)p.indoorRooms.push({...a.room,y:y+H*i});
+  });
   p.districts.push({name,x:X,z:Z});
-  p.transit.starts.set(name,[[0,D+4],[0,D-2.5],[5,D-4],[-5,D-4],[W-4,-D+4],[-W+4,-D+4]]
-    .map(([u,v])=>[...b.at(u,v),yaw+(v>0?Math.PI:0)]));
+  const starts=o.ny?[[0,D+4],[0,D-3],[6,D+4],[-6,D+4],[5,-D+3],[-5,-D+3]]:
+    [[0,D+4],[0,D-2.5],[5,D-4],[-5,D-4],[W-4,-D+4],[-W+4,-D+4]];
+  p.transit.starts.set(name,starts.map(([u,v])=>[...b.at(u,v),yaw+(v>0?Math.PI:0)]));
  }
  for(const k of ['heightAt','visualHeightAt']){
   const base=land[k];
   land[k]=(x,z)=>{
    const o=cells.get(key(x,z)),h=base(x,z);
-   if(!o)return h;
+   if(!levels.has(o))return h;
    const [u,v]=local(o,x,z);
    const edge=Math.max(Math.abs(u)-o.W,Math.abs(v)-o.D);
-   return h+(levels.get(o)-h)*Math.min(1,Math.max(0,1-(edge-1)/6));
+   // A 5 m terrain triangle can span the uphill back corner in Hunts Point.
+   // Extend the visual grade behind the lounge, leaving the curb unchanged.
+   const pad=k==='visualHeightAt'&&o.style==='diamond'?1+6*Math.min(1,Math.max(0,-v/5)):1;
+   return h+(levels.get(o)-h)*Math.min(1,Math.max(0,1-(edge-pad)/6));
   };
  }
 }

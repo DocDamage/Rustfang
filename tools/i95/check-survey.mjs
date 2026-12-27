@@ -38,3 +38,23 @@ for(const [i,[tick,time,meters,x,y,z,armor,hits]] of positions.entries()){
 assert(positions.at(-1)[2]>99140);
 assert.equal(positions.at(-1)[6],340);
 console.log('Verified 912 probe locations and the complete one-second track log');
+
+const {nyClubs}=await import('../../src/stages/crossroads/ny-clubs.js');
+const {nyLayout}=await import('../../src/stages/crossroads/ny-rooms.js');
+const {clubStarts}=await import('../../src/stages/crossroads/venues.js');
+assert.equal(new Set(clubStarts.map(([n])=>n)).size,19);
+let destinations=0,levels=0;
+for(const o of nyClubs){
+ assert([o.x,o.z,o.yaw].every(Number.isFinite));
+ const {floors}=nyLayout(o,(u,v,w,d,b,h)=>assert([u,v,w,d,b,h].every(Number.isFinite)&&Math.min(w,d,h)>0));
+ levels+=floors.length;
+ destinations+=floors.reduce((sum,f)=>sum+f.goals.length,0);
+ if(o.style==='rick'){
+  assert.equal(floors.flatMap(f=>f.stages).length,4);
+  assert(floors.at(-1).patio);
+ }
+}
+assert.equal(nyClubs.length,6);
+assert.equal(levels,10);
+assert.equal(destinations,46);
+console.log('Verified 6 New York starts, 10 levels and 46 destinations');

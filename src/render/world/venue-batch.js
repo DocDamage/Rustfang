@@ -5,6 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // them in the same frame. Each fixture material needs just one draw.
 export function batchVenueCuts(room){
   for(const batch of room.children){
+    if(batch.isGroup){batchVenueCuts(batch);continue;}
     if(!batch.isInstancedMesh)continue;
     const pieces=batch.children.filter(m=>m.userData.splitInstance);
     const live=pieces.filter(m=>m.geometry.index.count);

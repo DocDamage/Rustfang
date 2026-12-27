@@ -100,7 +100,7 @@ export function joinHighways(p,data,entry,city){
  if(city)gradeEnds(p);
  signI95(p,city);
  if(data.inland)installInland(p,data.inland,ids);
- nightlife(p);
+ nightlife(p,city);
  for(const [name,X,z,r] of city?gates.concat(nyStarts):gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];

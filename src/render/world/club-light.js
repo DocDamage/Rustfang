@@ -60,8 +60,8 @@ function lighting(o,z){
 export function clubLights(a){
  const o=a.club,root=new Group(),items=new Map(),tmp=new Object3D();
  root.position.set(a.x,a.y,a.z);root.rotation.y=a.angle;
- function put(k,x,y,z,w,h,d,color,yaw=0,tilt=0){
-  tmp.rotation.set(tilt,yaw,0,'YXZ');tmp.scale.set(w,h,d);tmp.position.set(x,y,z);tmp.updateMatrix();
+ function put(k,x,y,z,w,h,d,color,yaw=0,tilt=0,roll=0){
+  tmp.rotation.set(tilt,yaw,roll,'YXZ');tmp.scale.set(w,h,d);tmp.position.set(x,y,z);tmp.updateMatrix();
   if(!items.has(k))items.set(k,[]);
   items.get(k).push([new Matrix4().copy(tmp.matrix),new Color(color)]);
  }
@@ -99,5 +99,6 @@ export function clubLights(a){
   }
   return root;
  }
- return {box,post,label,fixture,finish};
+ const slat=(x,y,z,w,h,d,col,roll,lit=false)=>put(lit?"led":"box",x,y,z,w,h,d,col,0,0,roll);
+ return {box,post,label,fixture,finish,slat};
 }

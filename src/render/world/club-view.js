@@ -1,7 +1,10 @@
+import {nyClubView} from './ny-club-view.js';
 import {houseDetails} from './house-details.js';
 import {clubLights} from './club-light.js';
 const pi=Math.PI,coal=0x151322,brass=0xe5a965,ivory=0xffecba,chrome=0xd1d4e9,oak=0x8d4934;
-export function clubView(a,lights=clubLights(a)){
+export function clubView(a,lights){
+ if(a.club.ny)return nyClubView(a);
+ lights??=clubLights(a);
  const {W,D,title,style,red,gold}=a.club;
  const {rear,stages,stageZ,bar,booths,pools,glass,twin,island,factory}=a.layout;
  const {box,post,fixture,label,finish}=lights;

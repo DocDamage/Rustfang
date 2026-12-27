@@ -1,7 +1,7 @@
-// NYC geometry stays in its native metre grid. These offsets preserve 250 m tile boundaries.
 import {loadElmFile,loadElmBytes} from '../elm-city/load.js';
 import {indexBuildings} from './sound.js';
-export const DX=-90250,DZ=60500;
+import {DX,DZ} from './ny-grid.js';
+export {DX,DZ};
 const file=k=>'westchester/'+k+'.gz';
 let survey,pending;
 export const westReady=()=>!!survey;

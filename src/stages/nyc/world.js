@@ -1,3 +1,4 @@
+import {venueParcels} from '../crossroads/ny-clubs.js';
 import {commuterRail} from './commuter.js';
 import {traffic} from '../vegas/traffic.js';
 import {terminal,railways} from './terminal.js';
@@ -26,8 +27,8 @@ export const nycStarts=[
   ['NYC · Grand Central Madison',817,315],['NYC · Metro-North',682,555],
   ['Queens · Jamaica Station',14926,6469],['Brooklyn · Atlantic Terminal',800,8262]
 ];
-export function nycWorld(name=nycStarts[0][0]){
-  const data=nycData(),land=ground(data);
+export function nycWorld(name=nycStarts[0][0],linked=false){
+  const atlas=nycData(),land=ground(atlas),data=linked?venueParcels(atlas,land):atlas;
   const p=createWorldPlan(name,'nyc','nyc',{minX:-25980,minZ:-18980,maxX:25980,maxZ:30980},land);
   p.nyc=data;p.streamTerrain=true;p.coast=[];p.roads=data.roads;
   tunnels(p);streamNYC(p);

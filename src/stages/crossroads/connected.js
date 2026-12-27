@@ -76,7 +76,7 @@ function sharedPhysics(p,c){
 }
 export function connectedWorld(name){
  const inCity=nycStarts.some(([n])=>n===name);
- const city=nycWorld(inCity?name:undefined);
+ const city=nycWorld(inCity?name:undefined,true);
  const p=elmWorld(inCity?undefined:name,city);
  p.nycPlan=city;
  Object.assign(city,{dx:DX,dz:DZ,local,streamTerrain:false,renderChild:true,ruinChanges:[]});

@@ -115,11 +115,11 @@ function build(p,id){
     const y=land.surfaceHeightAt(u,v);
     low=Math.min(low,y);high=Math.max(high,y);
   }
-  const midtown=Math.hypot(x,z)<1350,base=low-.28,group=100000+id;
+  const midtown=Math.hypot(x,z)<1350,base=p.nyc.podium?.get(id)??(low-.28),group=100000+id;
   const roof=high+({621765:111,128:223,294:175,189:227,57:247}[id]||tag||(midtown?20+id%28:7+id%6));
   const shapes=[addPrism(p.colliders,[ring],base,roof,group)];
   const s={id:20000000+id,base,roof,group,shapes,polygons:[[ring]],arch:{family:roof-high>35?'tower':'urban'}};
-  if(p.nyc.fronts.has(id))fitStores(p,s,ring,p.nyc.fronts.get(id));
+  if(!p.nyc.podium?.has(id)&&p.nyc.fronts.has(id))fitStores(p,s,ring,p.nyc.fronts.get(id));
   p.structures.push(s);
   return s;
 }

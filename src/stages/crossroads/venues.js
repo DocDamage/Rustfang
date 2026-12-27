@@ -1,3 +1,4 @@
+import {nyClubs} from './ny-clubs.js';
 // Centres in CT State Plane metres relative to Elm City. Heading faces the public street.
 // Width and depth are gameplay dimensions. Historic spaces are labelled on the map.
 export const venues=[
@@ -15,4 +16,4 @@ export const venues=[
  ['West Haven • Gin Dee’s',-4629,111,.611,24,28,'GIN DEE’S','cabaret',0xde2e77,0x7592ff],
  ['Stamford • Gallery at Beamers (historic)',-53668,28692,1.8,30,34,'GALLERY','runway',0x38afff,0xfd74ce]
 ].map(([name,x,z,yaw,w,d,title,style,red,gold])=>({name,x,z,yaw,W:w/2,D:d/2,title,style,red,gold}));
-export const clubStarts=venues.map(o=>[o.name]);
+export const clubStarts=venues.concat(nyClubs).map(o=>[o.name]);

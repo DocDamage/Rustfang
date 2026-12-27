@@ -5,6 +5,7 @@ export async function walk(p){
  const {ROBOT}=await import('../../src/config/robot.js');
  const failures=[];
  for(const a of p.clubs){
+  if(a.club.ny)continue;
   const {x,y,z,club:o,layout:l}=a,{W,D,c,s}=o;
   const point=(u,v)=>[x+c*u+s*v,z-s*u+c*v];
   const origin=point(0,D+3);
@@ -37,6 +38,6 @@ export async function walk(p){
   const missed=[...goal.keys()].filter(k=>!visiting.has(k));
   if(missed.length)failures.push([o.title,missed,queue.length]);
  }
- return {clubs:p.clubs.length,failures,exits:p.exitSurvey.length,added:p.exitSurvey.filter(a=>a.added).length,
+ return {clubs:p.clubs.filter(a=>!a.club.ny).length,failures,exits:p.exitSurvey.length,added:p.exitSurvey.filter(a=>a.added).length,
   maxOffset:Math.max(...p.exitSurvey.map(a=>a.offset)),north:p.exitSurvey.filter(a=>a.north).length};
 }
