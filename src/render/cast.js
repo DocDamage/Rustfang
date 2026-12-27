@@ -1,3 +1,4 @@
+import {debrisView} from './debris-view.js';
 import { syncWater } from "./water-surface.js";
 import { driverLayer } from '../drivers/motion.js';
 // Everyone on stage. Each machine is built once, a little at a time while the title is up, and then kept.
@@ -17,6 +18,7 @@ import { lendPictures } from './skins/lend.js';
 const opening = FIGHTER_IDS.slice(0, 1);
 export function createCast({ scene, page }, world, skins) {
   const drivers=driverLayer(scene);
+  const debris=debrisView(scene,world);
   const views = new Map();
   const steps = new Map(); // machines still being built
   let shown = [];
@@ -113,6 +115,7 @@ export function createCast({ scene, page }, world, skins) {
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
       syncWater(world);
+      debris();
       drivers.clear(world.fighters);
       held.length = 0;
       for (let i = 0; i < shown.length; i++) {

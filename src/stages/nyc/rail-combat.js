@@ -94,6 +94,11 @@ export function fightOnRail(f,w,dt){
     e.hp-=power;
     if(e.hp<=0){b.enemy=null;b.kills++;b.spawn=2.15;burst=true;}
   }
-  if(wall||burst)blast(a,x,z,heavy);
+  if(wall||burst){
+    blast(a,x,z,heavy);
+    const [X,Y,Z,t]=a.pose;
+    if(heavy)w.debris?.burst({x:X+x*Math.cos(t)+z*Math.sin(t),y:Y+1.8,
+      z:Z+z*Math.cos(t)-x*Math.sin(t),floor:Y,yaw:t,hx:.76,hy:.72,hz:.15});
+  }
   b.shots.push({x,y,z,burst,origin:[...a.pose],life:burst?2.2:.14,max:burst?2.2:.14});
 }

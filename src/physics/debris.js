@@ -1,0 +1,114 @@
+// cannon-es 0.20.0 (MIT). Secondary physics stays out of the combat RNG.
+import {floorOf} from './land.js';
+import {World,Body,Box,Vec3,SAPBroadphase} from '../vendor/cannon-es/cannon-es.js';
+import {queryArea} from './colliders.js';
+export const LIMIT=80;
+export function createDebris(game){
+  const sim=new World({gravity:new Vec3(0,-9.81,0),allowSleep:true});
+  sim.broadphase=new SAPBroadphase(sim);
+  sim.defaultContactMaterial.friction=.68;
+  sim.defaultContactMaterial.restitution=.09;
+  const pieces=[],fixed=new Map(),near=[];
+  function box(x,y,z,hx,hy,hz,yaw,mass=0){
+    const b=new Body({mass,shape:new Box(new Vec3(hx,hy,hz)),position:new Vec3(x,y,z),
+      angularDamping:.24,sleepSpeedLimit:.22,sleepTimeLimit:.45});
+    b.quaternion.setFromAxisAngle(new Vec3(0,1,0),yaw);
+    sim.addBody(b);return b;
+  }
+  function remove(i){sim.removeBody(pieces[i].body);pieces.splice(i,1);}
+  function clear(){
+    sources.length=0;
+    while(pieces.length)remove(0);
+    for(const b of fixed.values())sim.removeBody(b);
+    fixed.clear();
+  }
+  let lastTick=-1;
+  const sources=[];
+  function burst({x,y,z,hx=1.6,hy=1.4,hz=.3,yaw=0,floor,kind,color,power=16}){
+    if(![x,y,z,hx,hy,hz].every(Number.isFinite)||Math.min(hx,hy,hz)<=0)return;
+    // GIS shells and their hand-built interiors can overlap. Shed a single load
+    // at each contact instead of stacking identical volumes of rigid bodies.
+    if(lastTick!==game.tick){sources.length=0;lastTick=game.tick;}
+    if(sources.some(p=>Math.hypot(p.x-x,p.y-y,p.z-z)<Math.max(.45,p.r)))return;
+    sources.push({x,y,z,r:Math.min(3,Math.max(hx,hz,hy))});
+    const set=game.colliders,sub=floor!=null;
+    floor??=Math.min(y,floorOf(set.land,x,z));
+    // Retire distant collision islands during sustained fighting.
+    if(fixed.size>=156)for(const [s,b] of fixed){
+      if(pieces.some(p=>Math.hypot(p.body.position.x-b.position.x,p.body.position.z-b.position.z)<16+b.boundingRadius))continue;
+      sim.removeBody(b);fixed.delete(s);
+    }
+    const key=[Math.round(x/8),Math.round(z/8),Math.round(floor*4),sub].join('/');
+    if(!fixed.has(key)&&fixed.size>=164)clear();
+    if(!fixed.has(key))fixed.set(key,box(x,floor-.3,z,16,.3,16,0));
+    if(!sub){
+      const n=queryArea(set,x-6,z-6,x+6,z+6,near);
+      for(let i=0;i<n&&fixed.size<156;i++){
+        const s=near[i];
+        if(fixed.has(s)||!s.hx||!s.hz||s.under||s.rise||s.minY>=y+hy+3||s.maxY<=floor||s.maxY<=s.minY)continue;
+        fixed.set(s,box(s.cx,(s.maxY+s.minY)/2,s.cz,s.hx,(s.maxY-s.minY)/2,s.hz,Math.atan2(s.sin,s.cos)));
+      }
+    }
+    const wood=kind==='tree',metal=kind==='vehicle'||kind==='fixture';
+    const density=wood?580:metal?4200:2200;
+    const palette=wood?[0x936440,0x71442d]:metal?[0x525861,0x787e86]:[0x86796a,0xaca294,0x60594e];
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    // Fit inside the narrowest part of the stepped fracture.
+    hx*=.56;hz*=.56;hy*=.59;
+    const cells=[{u:0,v:0,w:0,a:Math.min(4,hx),b:Math.min(5,hy),d:Math.min(4,hz)}];
+    // Bisect the longest remaining span. Children start separated, with no overlap impulse.
+    for(let i=0;i<13;i++){
+      cells.sort((a,b)=>b.a*b.b*b.d-a.a*a.b*a.d);
+      const p=cells[0],k=p.a>=Math.max(p.b,p.d)?'a':p.b>=p.d?'b':'d';
+      if(p[k]<.22)break;
+      const j={a:'u',b:'v',d:'w'}[k],q={...p};
+      p[k]*=.5+.125*Math.sin(13*i+1);q[k]-=p[k];
+      p[j]-=q[k];q[j]+=p[k];cells.push(q);
+    }
+    for(const [i,{a,b,d,u,v,w}] of cells.entries()){
+      if(pieces.length>=LIMIT)remove(0);
+      const body=box(x+c*u+s*w,y+v,z-s*u+c*w,a*.96,b*.96,d*.96,yaw,8*a*b*d*density);
+      const speed=Math.min(6,Math.sqrt(power)*.94)*(w===0?(i%2?-1:1):Math.sign(w));
+      body.velocity.set(s*speed+u*.55,.5+.23*(i%5),c*speed+w*.55);
+      body.angularVelocity.set(Math.sin(i+1)*2,Math.cos(i),speed*.44);
+      body.addEventListener('collide',e=>{
+        if(!body.dusted&&Math.abs(e.contact.getImpactVelocityAlongNormal())>3){
+          body.dusted=true;game.events.emit('debrisContact',body.position);
+        }
+      });
+      pieces.push({body,color:color&&i%3===0?color:palette[i%palette.length],age:0,
+        life:Math.max(7,3+Math.sqrt(Math.max(0,y-floor)/4.905)),size:[a*1.92,b*1.92,d*1.92]});
+    }
+  }
+  const on=(type,fn)=>game.events.on(type,fn);
+  on('fracture',burst);
+  on('scar',({x,y,z,power,radius})=>{
+    if(game.place.kind==='city'&&power>=4){
+      const r=Math.min(1.6,radius*.6);
+      burst({x,y,z,hx:r,hy:r,hz:r,power});
+    }
+  });
+  on('wallBreach',({x,z,c,t,l,r,impactY})=>burst({x,y:impactY,z,hx:(l+r)*.5,yaw:Math.atan2(-t,c)}));
+  function fall(b,kind){
+    const low=b.y0??0,hy=Math.min(5,(b.y1-low)*.5);
+    burst({x:(b.x0+b.x1)/2,y:low+hy,z:(b.z0+b.z1)/2,hx:(b.x1-b.x0)/2,hz:(b.z1-b.z0)/2,hy,kind});
+  }
+  on('pieceLands',({piece,tower})=>{
+    const {x,z,dx,dz}=tower.plan.frame;
+    burst({x:x+dx*piece.s,y:piece.y+2,z:z+dz*piece.s,hx:3,hy:1.8,hz:2,power:36});
+  });
+  on('smashed',({box})=>fall(box));
+  on('fell',({shape:s,kind})=>fall({x0:s.minX,x1:s.maxX,y0:s.minY,y1:s.maxY,z0:s.minZ,z1:s.maxZ},kind));
+  on('wallFalls',({box:b,edge:[[x,z],[X,Z]]})=>burst({x:(x+X)/2,z:(z+Z)/2,y:(b.y0+b.y1)/2,
+    hx:Math.hypot(X-x,Z-z)/2,hy:(b.y1-b.y0)/2,yaw:Math.atan2(z-Z,X-x)}));
+  function tick(dt){
+    if(!pieces.length)return;
+    for(const [s,b] of fixed)if(typeof s!=='string'&&game.colliders.list[s.index]!==s){
+      sim.removeBody(b);fixed.delete(s);
+    }
+    sim.step(1/120,dt,8);
+    for(let i=pieces.length-1;i>=0;i--)if((pieces[i].age+=dt)>pieces[i].life)remove(i);
+    if(!pieces.length)clear();
+  }
+  return {tick,clear,pieces,burst};
+}

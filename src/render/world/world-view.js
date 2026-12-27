@@ -1,3 +1,4 @@
+import {clipFractures} from './fracture-clip.js';
 import {cityMesh,subwayView} from './nyc.js';
 import {summitView} from './corcovado-view.js';
 import {griftShow,parkTrains} from './grift-show.js';
@@ -150,6 +151,8 @@ export function createWorldView(place,skins,world){
       if(part.vegas)continue;
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
     }
+    const cuts=wrecks.flatMap(o=>o.ruin?.down?[]:o.ruin?.cuts??[]).filter(q=>!q.raw);
+    clipFractures(g,cuts);
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     return g;
   }

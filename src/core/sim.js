@@ -1,3 +1,4 @@
+import {createDebris} from '../physics/debris.js';
 import {followPassengers} from '../stages/world/grift-passengers.js';
 import { atmosphere, tickAir } from '../physics/atmosphere.js';
 import {tickTransit} from '../stages/crossroads/traffic.js';
@@ -85,12 +86,14 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
   watchWreckage(world);
   watchFuel(world);
   watchPeople(world);
+  world.debris=createDebris(world);
   setPlace(world, place);
   return world;
 }
 
 /** Swaps the scenery and its dummies for another place's. Fighters stay, and have to be moved by the caller. */
 export function setPlace(world, place) {
+  world.debris?.clear();
   world.rings = [];
   world.fluid = null;
   world.ruts=null;
@@ -188,6 +191,7 @@ export function stepWorld(world, commands) {
   world.props.tick(dt);
   tickSalvage(world);
   world.ruin?.tick(dt);
+  world.debris?.tick(dt);
   world.ferris?.tick(dt);
   world.sinking?.tick(dt);
   world.crowd?.tick(dt);

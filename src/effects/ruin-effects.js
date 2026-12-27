@@ -21,6 +21,8 @@ export function createRuinEffects(world, kit, { rings, words, feel }) {
   }
 
   const on = {
+    debrisContact({x,y,z}){cloud(x,y,z,.84,.8);},
+    fracture({x,y,z,hx,hy}){cloud(x,y,z,Math.min(2.5,.55+hx+hy),1.3);},
     scar(s) {
       if (s.power < 3 || feel.near(s.x, s.z) <= 0.05) return;
       const big = Math.min(1, s.power / 30);
@@ -38,7 +40,7 @@ export function createRuinEffects(world, kit, { rings, words, feel }) {
       }
     },
     wallFalls({box,edge}){
-      kit.walls?.(6,box,{polygons:[[edge]]});
+      if(!world.debris)kit.walls?.(6,box,{polygons:[[edge]]});
       for(const [x,z] of edge){
         cloud(x,box.y0+.25,z,1.7,1.15);
         if(settling.length<48)settling.push({x,z,y:box.floor,dx:0,dz:0,size:3.2,
@@ -47,7 +49,7 @@ export function createRuinEffects(world, kit, { rings, words, feel }) {
       }
     },
     smashed({ box: b, group, vx=0, vz=0 }) {
-      kit.walls?.(24,b,group);
+      if(!world.debris)kit.walls?.(24,b,group);
       const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2,floor=b.y0??0;
       const width=b.x1-b.x0,depth=b.z1-b.z0,height=b.y1-floor;
       const size=Math.max(1,Math.min(6,Math.sqrt(width*depth)*.35));

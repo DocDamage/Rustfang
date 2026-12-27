@@ -1,3 +1,4 @@
+import {fracture,dropSeveredPosts} from './component-fracture.js';
 import {cutShell,settleShell} from './load-path.js';
 import {leaveCurve} from '../physics/ride.js';
 // Persistent, spatially queried World Tour destruction. No mutation of the source GIS/cache.
@@ -26,6 +27,12 @@ export function createWorldRuin(world){
       if(world.time<due.at)continue;
       pending.delete(o);
       if(o.down)continue;
+      if(due.post){
+        dropSeveredPosts(o,set,byShape,world.events);
+        if(!o.shapes.length)collapse(o,due.by);
+        else changed(o);
+        continue;
+      }
       const result=settleShell(o,set,byShape,(box,edge)=>world.events.emit('wallFalls',{box,edge}));
       if(result.failed)collapse(o,due.by);
       else if(result.changed)changed(o);
@@ -159,10 +166,15 @@ export function createWorldRuin(world){
     return false;
   }
   function strike(o,x,y,z,radius,power,by,vx=0,vz=0){
-    if(!(shells||p.blocks?.breach)||o?.kind!=='building'||power>=o.health||o.down||!(power>0))
-      return damage(o,power,by,vx,vz);
-    const open=p.blocks?.breach?p.blocks.breach(set,o,byShape,x,y,z,radius,power):
-      cutShell(o,x,y,z,radius,power,set,byShape);
+    if(!o||power>=o.health||o.down||!(power>0))return damage(o,power,by,vx,vz);
+    const shell=o.kind==='building'&&(shells||p.blocks?.breach);
+    const open=shell&&(p.blocks?.breach?p.blocks.breach(set,o,byShape,x,y,z,radius,power):
+      cutShell(o,x,y,z,radius,power,set,byShape));
+    if(!open&&fracture(o,set,byShape,x,y,z,radius,power,world.events)){
+      if(!o.shapes.length)return collapse(o,by,vx,vz);
+      if(o.shapes.some(s=>s.post)&&!pending.has(o))pending.set(o,{at:world.time+.36,by,post:true});
+      changed(o);damage(o,power,by,vx,vz);return true;
+    }
     if(open){
       if(o.object.shell){
         if(!pending.has(o))pending.set(o,{at:world.time+.36,by});
@@ -175,7 +187,7 @@ export function createWorldRuin(world){
     return damage(o,power,by,vx,vz)||open;
   }
   function impact(o,b,r,power,by,vx,vz){
-    if(!(shells||p.blocks?.breach)||o?.kind!=='building')return damage(o,power,by,vx,vz);
+    if(!b.wall)return damage(o,power,by,vx,vz);
     const d=(b.radius??1)+(b.axle??0);
     return strike(o,b.x-b.wall.nx*d,b.y+1.25,b.z-b.wall.nz*d,r,power,by,vx,vz);
   }
@@ -197,7 +209,7 @@ export function createWorldRuin(world){
     punch(b,by){
       const n=queryArea(set,b.x-1,b.z-1,b.x+1,b.z+1,near);
       for(let i=0;i<n;i++)if(Math.abs(near[i].maxY-b.y)<.75&&covers(near[i],b.x,b.z,0)){
-        const o=byShape.get(near[i]);if(o)return damage(o,Math.max(25,Math.abs(b.vy)*3),by);
+        const o=byShape.get(near[i]);if(o)return strike(o,b.x,b.y,b.z,1.8,Math.max(25,Math.abs(b.vy)*3),by);
       }
       return false;
     },
