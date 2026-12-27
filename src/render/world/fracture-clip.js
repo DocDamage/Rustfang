@@ -1,3 +1,4 @@
+import {posedReader,skinChannels} from './fracture-skin.js';
 import {Matrix4,Mesh,Color,Box3,Vector3,BufferAttribute,BufferGeometry} from 'three';
 
 // Custom trim and surfaces built independently of the authored collision boxes.
@@ -9,17 +10,26 @@ export function clipFractures(root,cuts,localSpace=false){
   const instances=[];
   root.traverse(mesh=>{
     if(mesh.isInstancedMesh&&!localSpace)instances.push(mesh);
-    if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||mesh.isSkinnedMesh||mesh.userData.publicGate||
-       mesh.parent?.userData.publicLift)return;
+    if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||(!localSpace&&(mesh.userData.publicGate||mesh.parent?.userData.publicLift)))return;
     const geo=mesh.geometry,pos=geo.attributes.position;
     if(!pos?.count)return;
     if(!geo.boundingBox)geo.computeBoundingBox();
     box.copy(geo.boundingBox);if(!localSpace)box.applyMatrix4(mesh.matrixWorld);
-    const local=cuts.filter(q=>box.max.y>=q.y0&&box.min.y<=q.y1&&
+    const posed=mesh.isSkinnedMesh||geo.morphAttributes.position?.length;
+    const read=posedReader(mesh,localSpace);
+    const local=posed?cuts:cuts.filter(q=>box.max.y>=q.y0&&box.min.y<=q.y1&&
       box.min.x<=q.x+q.hx+q.hz&&box.max.x>=q.x-q.hx-q.hz&&
       box.min.z<=q.z+q.hx+q.hz&&box.max.z>=q.z-q.hx-q.hz);
     if(!local.length)return;
-    const attrs=Object.entries(geo.attributes).map(([name,a])=>{
+    // The forge gives each triangle one shared joint. Avoid general
+    // weight blending on that path and copy its palette slots exactly.
+    const rigid=geo.userData.rigidSkin;
+    const skin=rigid?null:skinChannels(geo);
+    const channels=Object.entries(geo.attributes).filter(([name])=>!skin||!['skinIndex','skinWeight'].includes(name));
+    for(const [key,list] of Object.entries(geo.morphAttributes)){
+      list.forEach((a,i)=>channels.push([{key,i},a]));
+    }
+    const attrs=channels.map(([name,a])=>{
       if(!a.isInterleavedBufferAttribute)return [name,a];
       const {itemSize:n,data,offset}=a,array=new data.array.constructor(a.count*n);
       for(let i=0;i<a.count;i++)for(let j=0;j<n;j++)array[n*i+j]=data.array[i*data.stride+offset+j];
@@ -28,29 +38,40 @@ export function clipFractures(root,cuts,localSpace=false){
     const extra=attrs.map(()=>[]),verts=[];
     function world(i){
       if(!verts[i]){
-        point.fromBufferAttribute(pos,i);
-        if(!localSpace)point.applyMatrix4(mesh.matrixWorld);
+        read(i,point);
         verts[i]=point.clone();
       }
       return verts[i];
     }
     function interpolate(i,j,t){
       const id=pos.count+extra[0].length/attrs[0][1].itemSize;
+      skin?.add(i,j,t);
       verts[id]=world(i).clone().lerp(world(j),t);
       for(let a=0;a<attrs.length;a++){
         const {array,itemSize:n}=attrs[a][1],out=extra[a];
         const read=k=>k<array.length?array[k]:out[k-array.length];
-        for(let k=0;k<n;k++)out.push(read(i*n+k)*(1-t)+read(j*n+k)*t);
+        for(let k=0;k<n;k++)out.push(rigid&&(attrs[a][0]==='skinIndex'||attrs[a][0]==='skinWeight')?
+          read(i*n+k):read(i*n+k)*(1-t)+read(j*n+k)*t);
       }
       return id;
     }
     let ids=geo.index?.array??Uint32Array.from({length:pos.count},(_,i)=>i),edited=false;
-    let groups=geo.groups;
+    let groups=geo.groups,range=geo.userData.fractureRange,draw=geo.drawRange;
+    const track=mesh.isSkinnedMesh||Number.isFinite(draw.count);
     for(const {x,z,hx,hz,y0,y1,yaw=0} of local){
       const c=Math.cos(yaw),s=Math.sin(yaw);
       const planes=[p=>c*(p.x-x)-s*(p.z-z)-hx,p=>s*(p.z-z)-c*(p.x-x)-hx,
         p=>p.y-y1,p=>y0-p.y,p=>s*(p.x-x)+c*(p.z-z)-hz,p=>-s*(p.x-x)-c*(p.z-z)-hz];
-      const out=[],ranges=[];
+      // Six-bit plane classification avoids allocating Vector3 objects and
+      // interpolation buffers for the vast majority of a moving machine.
+      const mask=posed?new Uint8Array(pos.count):null;
+      if(mask)for(let i=0;i<pos.count;i++){
+        read(i,point);
+        const dx=point.x-x,dz=point.z-z,u=dx*c-dz*s,v=dx*s+dz*c;
+        mask[i]=(u>hx+.002?1:u< -hx-.002?2:0)|(v>hz+.002?4:v< -hz-.002?8:0)|
+          (point.y>y1+.002?16:point.y<y0-.002?32:0);
+      }
+      const out=[],ranges=[],prefix=track?new Uint32Array(1+ids.length/3):null;
       let group=0;
       function record(){
         const g=groups[group++];
@@ -58,9 +79,13 @@ export function clipFractures(root,cuts,localSpace=false){
         ranges.push({start,count:out.length-start,materialIndex:g.materialIndex});
       }
       for(let start=0;start<ids.length;start+=3){
+        if(track)prefix[start/3]=out.length;
         while(group<groups.length&&start>=groups[group].start+groups[group].count)record();
         const a=ids[start],b=ids[start+1],d=ids[start+2];
-        if(planes.some(f=>f(world(a))>.002&&f(world(b))>.002&&f(world(d))>.002)){
+        if(mask&&a<pos.count&&b<pos.count&&d<pos.count){
+          if(mask[a]&mask[b]&mask[d]){out.push(a,b,d);continue;}
+          if(!(mask[a]|mask[b]|mask[d])){edited=true;continue;}
+        }else if(planes.some(f=>f(world(a))>.002&&f(world(b))>.002&&f(world(d))>.002)){
           out.push(a,b,d);continue;
         }
         edited=true;
@@ -83,6 +108,13 @@ export function clipFractures(root,cuts,localSpace=false){
         }
       }
       while(group<groups.length)record();
+      if(track){
+        prefix[ids.length/3]=out.length;
+        range=range?range.map(n=>prefix[n/3]):prefix;
+        const start=prefix[Math.floor(draw.start/3)]??0;
+        const end=prefix[Math.floor((draw.start+draw.count)/3)]??out.length;
+        draw={start,count:end-start};
+      }
       groups=ranges;ids=out;
     }
     if(!edited)return;
@@ -90,11 +122,21 @@ export function clipFractures(root,cuts,localSpace=false){
     attrs.forEach(([name,a],i)=>{
       const array=new a.array.constructor(a.array.length+extra[i].length);
       array.set(a.array);array.set(extra[i],a.array.length);
-      result.setAttribute(name,new BufferAttribute(array,a.itemSize,a.normalized));
+      const attr=new BufferAttribute(array,a.itemSize,a.normalized);
+      attr.name=a.name;attr.gpuType=a.gpuType;
+      if(typeof name==='string')result.setAttribute(name,attr);
+      else (result.morphAttributes[name.key]??=[])[name.i]=attr;
     });
     result.setIndex(ids);
     for(const g of groups)if(g.count)result.addGroup(g.start,g.count,g.materialIndex);
-    result.userData=geo.userData;
+    skin?.finish(result);
+    result.morphTargetsRelative=geo.morphTargetsRelative;
+    result.userData={...geo.userData};
+    if(track){
+      result.userData.fractureRange=range;
+      result.setDrawRange(draw.start,draw.count);
+    }
+    if(mesh.isSkinnedMesh)mesh.boundingBox=mesh.boundingSphere=null;
     mesh.geometry=result;
   });
   for(const batch of instances)splitInstances(batch,cuts);

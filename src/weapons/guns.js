@@ -48,7 +48,7 @@ function round(f, gun, first, world) {
     y: Math.max(0, muzzle.y + dy * reach * t), z: muzzle.z + dz * reach * t, wall: t < 1, target: hit ? target : null };
   if (hit) {
     spec.damage = gun.damage * bite(gun, gap);
-    const answer = deliver(world, f, target, spec, dx, dz);
+    const answer = deliver(world, f, target, spec, dx, dz, 1, shot);
     if (answer === 'parried' || answer === 'blocked') shot.target = null;
     else if (gun.burn && answer !== 'dodged') ignite(f, target, gun, world);
   }

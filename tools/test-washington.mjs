@@ -15,7 +15,10 @@ function count(){
  return near.slice(0,n).filter(a=>a.road==='ct-00327'&&covers(a,b.x,b.z,.2)).length;
 }
 p.transit.cars.length=0;
-const shapes=set.list.length,base=count();
+// The Sound building stream evicts distant prisms independently of the lift.
+const permanent=()=>set.list.length-p.structures.reduce((n,s)=>n+(s.sound?s.shapes.length:0),0);
+const shapes=permanent(),base=count();
+const decks=b.leaves.flatMap(l=>l.pieces.map(s=>s.collision[0]));
 assert(base>0);
 placeFighter(w,f,b.x,13,b.z,1.31);
 b.clock=47.99;stepWorld(w,[cmd]);stepWorld(w,[cmd]);assert(!b.closed);
@@ -29,7 +32,8 @@ for(let j=0;j<2;j++){
  console.log('raised',b.angle,tips);
  for(let i=0;i<21*60;i++)stepWorld(w,[cmd]);
  assert(!b.closed&&b.angle===0);
- assert.equal(count(),base);assert.equal(set.list.length,shapes);
+ assert.equal(count(),base);assert.equal(permanent(),shapes);
+ assert(decks.every(q=>set.list[q.index]===q));
  b.clock=48;
 }
 console.log('two lift cycles, occupancy, gate and collider restoration passed',w.tick);

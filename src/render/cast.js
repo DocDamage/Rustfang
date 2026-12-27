@@ -1,3 +1,4 @@
+import {skinDamage} from './skin-damage.js';
 import {debrisView} from './debris-view.js';
 import { syncWater } from "./water-surface.js";
 import { driverLayer } from '../drivers/motion.js';
@@ -18,6 +19,7 @@ import { lendPictures } from './skins/lend.js';
 const opening = FIGHTER_IDS.slice(0, 1);
 export function createCast({ scene, page }, world, skins) {
   const drivers=driverLayer(scene);
+  const damage=skinDamage(world);
   const debris=debrisView(scene,world);
   const views = new Map();
   const steps = new Map(); // machines still being built
@@ -57,7 +59,10 @@ export function createCast({ scene, page }, world, skins) {
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
-    drivers.draw(view,now,flow);
+    const root=drivers.draw(view,now,flow)??view.group;
+    if(view.damageRoot&&(view.damageRoot!==root||view.damageOwner!==f||view.damagePlacement!==f.placement||(!view.wasAlive&&f.alive)))damage.reset(view.damageRoot);
+    view.damageRoot=root;view.damageOwner=f;view.damagePlacement=f.placement;view.wasAlive=f.alive;
+    damage.apply(f,root);
   }
 
   const cast = {

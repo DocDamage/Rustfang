@@ -45,7 +45,7 @@ function partsBite(f, t, hit, world) {
  * `pierce` goes through shields, and `exact` does exactly the damage it says. Two heavy blows that meet answer
  * 'clash', and neither lands.
  */
-export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
+export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1, contact = null) {
   if (allied(world, attacker, target)) return 'missed';
   if (blowsMeet(attacker, target, spec, world)) {
     startClash(attacker, target, world);
@@ -101,7 +101,9 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
     kind: hit.kind,
     weapon: spec.kind === 'swing' ? attacker.grab?.item : null,
     attacker, target, damage: hit.damage, heavy: hit.heavy, perfect, open, stop: spec.stop, shot: hit.shot,
-    x: target.body.x - dirX * 0.6, y: target.body.y + 2.3, z: target.body.z - dirZ * 0.6, dirX, dirZ,
+    x: contact?.x ?? target.body.x - dirX * 0.6,
+    y: contact?.y ?? target.body.y + 2.3,
+    z: contact?.z ?? target.body.z - dirZ * 0.6, dirX, dirZ,
     up: spec.knock[1],
   });
   return answer;

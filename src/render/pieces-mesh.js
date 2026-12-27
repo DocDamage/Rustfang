@@ -38,6 +38,7 @@ export function tie(entries, free = false) {
       weight[at * 4] = 255;
     }
   }
+  geo.userData.rigidSkin=true;
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(index, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4, true));
   return { geo, coats };

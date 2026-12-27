@@ -94,3 +94,17 @@ for(const form of ['car','robot','traffic']){
   assert(!ray(17).length&&ray(18.5).length&&ray(7).length);
   console.log('PASS instanced opening and surviving copy');
 }
+{
+  const w=createWorld(42,make()),f=addFighter(w,'hellblock');
+  Object.assign(f.body,{x:0,y:0,z:0,vx:0,vy:0,vz:0,grounded:true});
+  const before=f.armor;
+  w.events.emit('hit',{attacker:f,target:f,x:0,y:.8,z:0,heavy:true,damage:24});
+  assert(w.debris.pieces.length>0);
+  assert(w.debris.pieces.every(p=>!(p.body.collisionFilterMask&2)));
+  for(let j=0;j<45;j++){w.time+=1/60;w.tick++;w.debris.tick(1/60);}
+  assert.equal(f.armor,before);
+  f.body.x=20;
+  w.debris.tick(1/60);
+  assert(w.debris.pieces.every(p=>p.body.collisionFilterMask&2));
+  console.log('PASS armor clears its source hull before actor collisions');
+}

@@ -28,7 +28,7 @@ export function createDebris(game){
   }
   let lastTick=-1;
   const sources=[];
-  function burst({x,y,z,hx=1.6,hy=1.4,hz=.3,yaw=0,floor,kind,color,power=16}){
+  function burst({x,y,z,hx=1.6,hy=1.4,hz=.3,yaw=0,floor,kind,color,source,power=16}){
     if(![x,y,z,hx,hy,hz].every(Number.isFinite)||Math.min(hx,hy,hz)<=0)return;
     // GIS shells and their hand-built interiors can overlap. Shed a single load
     // at each contact instead of stacking identical volumes of rigid bodies.
@@ -81,11 +81,18 @@ export function createDebris(game){
           body.dusted=true;game.events.emit('debrisContact',body.position);
         }
       });
-      pieces.push({body,color:color&&i%3===0?color:palette[i%palette.length],age:0,
+      // The detached armor begins inside the fighter's simplified hull.
+      if(source)body.collisionFilterMask=~2;
+      pieces.push({body,source,color:color&&i%3===0?color:palette[i%palette.length],age:0,
         life:Math.max(7,3+Math.sqrt(Math.max(0,y-floor)/4.905)),size:[a*1.92,b*1.92,d*1.92]});
     }
   }
   const on=(type,fn)=>game.events.on(type,fn);
+  on("hit",({target:f,x,y,z,heavy,damage,perfect})=>{
+    if(!heavy||perfect||!f?.body||!game.fighters?.includes(f)||!(damage>0)||![x,y,z].every(Number.isFinite))return;
+    const r=Math.min(.56,f.body.height*.2);
+    burst({x,y,z,hx:r,hy:r,hz:r*.45,power:damage,kind:"vehicle",source:f});
+  });
   on('fracture',burst);
   on('scar',({x,y,z,power,radius})=>{
     if(game.place.kind==='city'&&power>=4){
@@ -114,6 +121,15 @@ export function createDebris(game){
     for(const [s,b] of fixed)if(s.mobile){
       b.position.set(s.cx,(s.minY+s.maxY)/2,s.cz);
       b.quaternion.setFromAxisAngle(up,Math.atan2(s.sin,s.cos));b.aabbNeedsUpdate=true;
+    }
+    for(const piece of pieces)if(piece.source){
+      const b=piece.source.body,{position:p,boundingRadius:r}=piece.body;
+      const dx=p.x-b.x,dz=p.z-b.z,c=Math.cos(b.yaw??0),s=Math.sin(b.yaw??0);
+      if(!piece.source.alive||p.y>b.y+b.height+r||p.y<b.y-r||
+        Math.abs(dx*c-dz*s)>b.radius+r||Math.abs(dx*s+dz*c)>b.radius+b.axle+r){
+        piece.source=null;
+        piece.body.collisionFilterMask=-1;
+      }
     }
     contacts.begin(pieces);
     // Keep the number of steps independent of the wall clock and CPU load.

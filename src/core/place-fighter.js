@@ -15,6 +15,7 @@ const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 export function placeFighter(world, f, x, y, z, yaw) {
   const b = f.body;
   releaseSeat(f);
+  f.placement=(f.placement??0)+1;
   makeWhole(f);
   mend(f);
   f.arms.burn = 0;

@@ -1,6 +1,6 @@
 // Gameplay mezzanines in the documented public multilevel atrium and the UNH athletic hall.
 // These are Rustfang circulation designs, not clinical, residential or restricted floor plans.
-import { addBlock,covers } from '../../physics/colliders.js';
+import { addBlock,covers,moveCabin } from '../../physics/colliders.js';
 
 function upper(plan,room,opts){
   const {colliders:set}=plan,{point,y,yaw}=room;
@@ -52,6 +52,7 @@ function upper(plan,room,opts){
   for(const u of [-1,1])for(const v of [-1,1]){
     box(lu+u*(lw*.5+.15),lv+v*(ld*.5-.1),.17,.17,0,opts.floors.at(-1)+1.3,0x879699);
   }
+  for(const part of [floor,...lift.moving.map(a=>a.shape),...lift.gates.map(a=>a.shape)])part.mobile=true;
   item.collision=set.list.slice(before);
   item.lifts.push(lift);
   plan.upperPublic.push(item);
@@ -67,7 +68,19 @@ export function mapUpperPublic(plan){
 }
 
 // 60 Hz, collision-bearing car with automatic service, a gated landing at every stop and passenger carry.
+function raise(set,s,b,h){
+  const mid=(h+b)/2;
+  if(s.fragments)moveCabin(set,s,s.cx,mid,s.cz,Math.atan2(s.sin,s.cos));
+  s.minY=b;s.maxY=h;
+}
+function supported(floor,b){
+  if(floor.gone)return false;
+  if(!floor.fragments)return covers(floor,b.x,b.z,-Math.min(.2,b.radius*.12));
+  for(const s of floor.fragments)if(s.maxY>=floor.maxY-.02&&covers(s,b.x,b.z,0))return true;
+  return false;
+}
 export function tickPublicLifts(world,dt){
+  const set=world.place.colliders;
   for(const site of world.place.upperPublic??[])if(!site.ruin?.down)for(const l of site.lifts){
     let next=l.height;
     if(l.dwell>0){
@@ -82,16 +95,16 @@ export function tickPublicLifts(world,dt){
     if(delta){
       for(const f of world.fighters){
         const b=f.body;
-        if(Math.abs(b.y-l.height)<.24&&covers(l.floor,b.x,b.z,-Math.min(.2,b.radius*.12))){
+        if(Math.abs(b.y-l.height)<.24&&supported(l.floor,b)){
           b.y+=delta;b.vy=0;
         }
       }
-      l.height=next;l.floor.minY=next-.27;l.floor.maxY=next;
-      for(const part of l.moving){part.shape.minY=next+part.b;part.shape.maxY=next+part.h;}
+      l.height=next;raise(set,l.floor,next-.27,next);
+      for(const part of l.moving)raise(set,part.shape,next+part.b,next+part.h);
     }
     for(const [i,g] of l.gates.entries()){
       g.open=l.dwell>0&&i===l.at;
-      g.shape.minY=g.open?l.base-3:g.b;g.shape.maxY=g.open?l.base-2:g.h;
+      raise(set,g.shape,g.open?l.base-3:g.b,g.open?l.base-3+(g.h-g.b):g.h);
     }
   }
 }

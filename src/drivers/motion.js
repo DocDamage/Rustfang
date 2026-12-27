@@ -86,6 +86,7 @@ export function driverLayer(scene){
       rig.lastFrame=frame;
       rig.root.visible=view.group.visible;view.group.visible=false;
       poseDriver(rig,f,view.motion,now,dt);
+      return rig.root;
     },
   };
 }

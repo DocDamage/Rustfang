@@ -1,4 +1,5 @@
-import {addBlock,removeShape,reindexDeck} from '../../physics/colliders.js';
+import {moveStrip} from '../../physics/leaf-damage.js';
+import {addBlock,removeShape} from '../../physics/colliders.js';
 
 const west=99.72,east=145.74,mid=(west+east)/2;
 const limit=t=>Math.max(0,Math.min(1,t));
@@ -46,12 +47,6 @@ export function installWashington(p){
   }
  }
 }
-function raised([x,z,h],leaf){
- const [a,b,y]=leaf.hinge,{u,v,angle}=leaf;
- const along=(x-a)*u+(z-b)*v,s=Math.sin(angle),c=Math.cos(angle);
- const shift=along*(c-1)-(h-y)*s;
- return [x+u*shift,z+v*shift,y+along*s+(h-y)*c];
-}
 export function tickWashington(w,dt){
  const p=w.place,b=p.washington;
  if(!b)return;
@@ -71,9 +66,8 @@ export function tickWashington(w,dt){
   for(const leaf of b.leaves){
    leaf.angle=angle;
    for(const s of leaf.pieces){
-    const shape=s.collision[0];
-    if(s.ruin?.down||p.colliders.list[shape.index]!==shape)continue;
-    reindexDeck(p.colliders,shape,raised(s.a,leaf),raised(s.b,leaf));
+    if(s.ruin?.down)continue;
+    for(const q of s.collision)if(q.road&&p.colliders.list[q.index]===q)moveStrip(p.colliders,s,q);
    }
   }
  }

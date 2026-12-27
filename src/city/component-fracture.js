@@ -1,3 +1,4 @@
+import {cutLeaf} from '../physics/leaf-damage.js';
 import {cutPrism} from './prism-fracture.js';
 import {addBlock,removeShape} from '../physics/colliders.js';
 
@@ -9,13 +10,16 @@ export function fracture(o,set,owners,x,y,z,radius,power,events){
   let count=0;
   // A wheel's coarse backing collider overlaps the gondolas. A direct
   // gondola hit belongs to the moving assembly, not the entire wheel.
-  const moving=a.motion||a.thrill||a.bumper||a.shape?.mobile;
+  const moving=a.lifts||a.motion||a.thrill||a.bumper||a.shape?.mobile;
   const mobile=moving&&o.shapes.some(s=>s.mobile&&
     Math.abs(x-s.cx)<=s.hx+.12&&Math.abs(z-s.cz)<=s.hz+.12&&y>=s.minY-.12&&y<=s.maxY+.12);
   for(const s of [...o.shapes]){
     if(mobile&&!s.mobile)continue;
     if(!s.hx||!s.hz||set.list[s.index]!==s||s.maxY<=s.minY)continue;
-    if(a.lifts?.some(l=>s===l.floor||l.moving.some(p=>s===p.shape)||l.gates.some(p=>s===p.shape)))continue;
+    if(a.leaf&&s.road){
+      if(cutLeaf(o,set,owners,s,x,y,z,reach,power,events)&&++count===12)break;
+      continue;
+    }
     if(s.rise){
       if(cutRamp(o,set,owners,s,x,y,z,reach,power,events)&&++count===12)break;
       continue;

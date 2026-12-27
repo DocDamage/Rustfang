@@ -1,3 +1,4 @@
+import {rangeFor} from '../world/fracture-skin.js';
 // Draws whatever is bolted onto a machine: one more skinned mesh on the same bones, put together from pieces that are
 // each built only once.
 import { Group } from 'three';
@@ -35,7 +36,7 @@ export function createKitMesh({ skeleton, solid, bright, first, palette, skins }
     get geometry() { return body?.geometry ?? null; },
     setDetail(step) {
       detail = step;
-      body?.geometry.setDrawRange(0, counts[step]);
+      body&&rangeFor(body,counts[step]);
     },
     /** Puts these pieces on. Returns the painted stretches of the mesh, for the paint shop. */
     wear(kit) {
@@ -55,9 +56,9 @@ export function createKitMesh({ skeleton, solid, bright, first, palette, skins }
       body = skinned(geo, solid, skeleton);
       body.castShadow = true;
       body.receiveShadow = true;
-      body.onBeforeShadow = () => geo.setDrawRange(0, counts[Math.max(detail, DETAIL.shadow)]);
-      body.onAfterShadow = () => geo.setDrawRange(0, counts[detail]);
-      geo.setDrawRange(0, counts[detail]);
+      body.onBeforeShadow = () => rangeFor(body,counts[Math.max(detail, DETAIL.shadow)]);
+      body.onAfterShadow = () => rangeFor(body,counts[detail]);
+      rangeFor(body,counts[detail]);
       lamps = skinned(tie(lists.bright).geo, bright, skeleton);
       group.add(body, lamps);
       return coats;

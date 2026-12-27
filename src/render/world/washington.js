@@ -1,3 +1,4 @@
+import {clipFractures} from './fracture-clip.js';
 import {Mesh,Vector3} from 'three';
 import {freewayMesh} from './freeway.js';
 import {drawBeam} from '../arena/boxes.js';
@@ -27,6 +28,9 @@ export function bridgeParts(g,sections,detail,material){
   const geo=freewayMesh(parts,detail);
   geo.translate(-x,-y,-z);
   const mesh=new Mesh(geo,material);mesh.position.set(x,y,z);g.add(mesh);
+  const cuts=parts.flatMap(s=>s.leafCuts??[]);
+  if(cuts.length){clipFractures(mesh,cuts);if(mesh.geometry!==geo)geo.dispose();}
+  mesh.userData.cabin=true;
   state.push({mesh,leaf,axis:new Vector3(-leaf.v,0,leaf.u)});
  }
  return fixed;
