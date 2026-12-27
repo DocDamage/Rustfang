@@ -30,13 +30,14 @@ const AIMS = {
 export function createPool(geometry, material, count, { shape, aim = 'spin', hold = 0, cell = null, onFloor = null,
   shy = true }) {
   const mesh = new InstancedMesh(geometry, material, count);
+  mesh.count = 0;
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
   mesh.frustumCulled = false;
   mesh.renderOrder = 2; // in front of the sound words
   const cells = cell && new InstancedBufferAttribute(new Float32Array(count), 1);
   if (cells) geometry.setAttribute('cell', cells);
   const bits = Array.from({ length: count }, (_, i) => ({
-    i, life: 0, span: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, gravity: 0, drag: 0, floor: -1e9,
+    i, slot: -1, tint: 0xffffff, life: 0, span: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, gravity: 0, drag: 0, floor: -1e9,
     ax: 1, ay: 0, az: 0, turn: 0, spin: 0, fresh: false, frame: 0, kind: 0,
   }));
   for (let i = 0; i < count; i++) {
@@ -45,15 +46,11 @@ export function createPool(geometry, material, count, { shape, aim = 'spin', hol
   }
   const turned = AIMS[aim];
   let next = 0;
-  let recolored = true;
+  let recolored = false;
   let wait = 0;
 
   function draw(b, camera) {
-    const { i } = b;
-    if (b.life <= 0) {
-      mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
-      return;
-    }
+    const i = b.slot;
     const k = b.life / b.span;
     shape(k, b, scale);
     const eye = camera.position;
@@ -73,7 +70,7 @@ export function createPool(geometry, material, count, { shape, aim = 'spin', hol
       next = (next + 1) % count;
       Object.assign(bit, { life: span, span, x, y, z, vx: 0, vy: 0, vz: 0, size, gravity: 0, drag: 0, floor: -1e9,
         fresh: true, frame: bit.i });
-      mesh.setColorAt(bit.i, color.setHex(hex));
+      bit.tint = hex;
       recolored = true;
       return bit;
     },
@@ -81,7 +78,9 @@ export function createPool(geometry, material, count, { shape, aim = 'spin', hol
       wait -= dt;
       const redraw = wait <= 0;
       if (redraw) wait = Math.max(0, hold + Math.max(wait, -hold));
+      if (!mesh.count && !recolored) return;
       let moved = false;
+      let live = 0;
       for (const b of bits) {
         if (b.life <= 0) continue;
         b.life -= dt;
@@ -101,11 +100,20 @@ export function createPool(geometry, material, count, { shape, aim = 'spin', hol
           b.spin *= b.restitution ? .28 : .6;
         }
         b.turn += b.spin * dt;
-        if (!redraw && !b.fresh && b.life > 0) continue;
+        if (b.life <= 0) { moved = true; continue; }
+        // Pack live particles at the front, retaining held frames when a slot is unchanged.
+        const old = b.slot;
+        b.slot = live++;
+        if (old !== b.slot || b.fresh) {
+          mesh.setColorAt(b.slot, color.setHex(b.tint));
+          recolored = moved = true;
+        }
+        if (!redraw && !b.fresh && old === b.slot) continue;
         b.fresh = false;
         moved = true;
         draw(b, camera);
       }
+      mesh.count = live;
       if (!moved) return;
       mesh.instanceMatrix.needsUpdate = true;
       if (cells) cells.needsUpdate = true;

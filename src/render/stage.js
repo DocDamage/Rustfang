@@ -55,6 +55,9 @@ export function createStage(canvas, options = {}) {
     renderer.setSize(width, height, false);
     page.samples = step.samples;
     sun.castShadow = step.shadows;
+    page.compact=quality.step===3;
+    scene.userData.lowRoad=page.compact;
+    SHARED.inkCompact.value=page.compact?1:0;
   }
 
   const clubPass=createClubPass(renderer);

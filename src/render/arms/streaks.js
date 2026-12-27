@@ -68,6 +68,7 @@ export function createStreaks(root, events) {
 
   return {
     update(dt) {
+      mesh.count = 0;
       items.forEach((item, i) => {
         if (item.life <= 0) return;
         item.life -= dt;
@@ -75,6 +76,7 @@ export function createStreaks(root, events) {
           mesh.setMatrixAt(i, matrix.makeScale(0, 0, 0));
           return;
         }
+        mesh.count = i + 1;
         const k = item.life / item.span;
         way.subVectors(item.b, item.a);
         const whole = way.length() || 0.01;
@@ -87,7 +89,7 @@ export function createStreaks(root, events) {
         const wide = item.wide * (item.runs ? 1 : k);
         mesh.setMatrixAt(i, matrix.compose(pos, quat, size.set(wide, wide, long)));
       });
-      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.count) mesh.instanceMatrix.needsUpdate = true;
     },
   };
 }

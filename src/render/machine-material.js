@@ -80,14 +80,21 @@ float filthy = min(1.0, vFinish.y * filth);
 #else
 float filthy = vFinish.y;
 #endif
-float worn = grain(vLocal * 9.0) * 0.62 + grain(vLocal * 27.0) * 0.38;
+float worn, chipped;
+if (inkCompact>.5) {
+  worn=texture2D(inkNoise,vLocal.xy*.092+vLocal.z*.03).a;
+  chipped=0.;
+  diffuseColor.rgb*=1.-filthy*.12*worn;
+} else {
+worn = grain(vLocal * 9.0) * 0.62 + grain(vLocal * 27.0) * 0.38;
 diffuseColor.rgb = mix(diffuseColor.rgb, grime, edge(1.0 - filthy * 0.42, worn) * 0.6);
 diffuseColor.rgb *= 1.0 - edge(0.56, grain(vLocal * 3.1)) * filthy * 0.14;
 float rim = min(vCrease.x, min(vCrease.y, vCrease.z));
 float soft = fwidth(vLocal.x) + fwidth(vLocal.y) + fwidth(vLocal.z);
 float reach = 0.034 * smoothstep(0.3, 0.8, grain(vLocal * 7.0)) * grain(vLocal * 38.0 + 7.0);
-float chipped = (1.0 - smoothstep(reach - soft * 0.5, reach + soft * 0.5, rim)) * step(0.05, vFinish.x);
+chipped = (1.0 - smoothstep(reach - soft * 0.5, reach + soft * 0.5, rim)) * step(0.05, vFinish.x);
 diffuseColor.rgb = mix(diffuseColor.rgb, bareMetal * (0.4 + 0.6 * diffuseColor.rgb), chipped * 0.7);
+}
 float gloss = vFinish.x * (1.0 - art.a * 0.7);
 inkPart = vPart;
 `;

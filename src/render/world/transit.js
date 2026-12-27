@@ -1,8 +1,38 @@
 import {inked} from "../ink/shared.js";
-import {Group,Mesh,MeshLambertMaterial,BoxGeometry,CylinderGeometry,OctahedronGeometry} from 'three';
+import {Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshLambertMaterial,BoxGeometry,CylinderGeometry,OctahedronGeometry} from 'three';
+// Simulation maintains a 1150 m margin around the fighters. A detached
+// camera or changed fleet must fall back to the complete list.
+export function visibleFleet(t,eye,other){
+ const covered=e=>t.focus?.some(([x,z])=>Math.abs(e.x-x)<450&&Math.abs(e.z-z)<450);
+ return t.buffer&&t.count===t.cars.length&&covered(eye)&&(!other||covered(other))?t.buffer:t.cars;
+}
 export function transitView(t,cityInk=false){
  const root=new Group(),pool=[],box=new BoxGeometry(),wheel=new CylinderGeometry(.47,.47,.32,10);
- const paints=new Map();
+ const paints=new Map(),bodies=new Map(),finish=new MeshLambertMaterial({vertexColors:true});
+ if(cityInk)inked(finish);
+ // One reusable body per paint and silhouette. Flashing lamps stay independent.
+ function batch(g,key){
+  const parts=g.children.filter(m=>![0xff2e1b,0x278eff].includes(m.material.color.getHex()));
+  if(!bodies.has(key)){
+   const points=[],colors=[],indices=[],normals=[];
+   for(const m of parts){
+    m.updateMatrix();
+    const copy=m.geometry.clone().applyMatrix4(m.matrix),base=points.length/3;
+    points.push(...copy.attributes.position.array);
+    normals.push(...copy.attributes.normal.array);
+    for(const i of copy.index.array)indices.push(base+i);
+    for(let i=0;i<copy.attributes.position.count;i++)colors.push(...m.material.color.toArray());
+    copy.dispose();
+   }
+   const geo=new BufferGeometry();
+   for(const [name,values] of [['position',points],['normal',normals],['color',colors]])
+    geo.setAttribute(name,new Float32BufferAttribute(values,3));
+   geo.setIndex(indices);
+   bodies.set(key,geo);
+  }
+  g.remove(...parts);
+  g.add(new Mesh(bodies.get(key),finish));
+ }
  function part(g,geo,color,x,y,z,w=1,h=1,d=1){
   if(!paints.has(color)){
    const material=new MeshLambertMaterial({color});
@@ -36,6 +66,7 @@ export function transitView(t,cityInk=false){
     part(g,box,s>0?0xff2e1b:0x278eff,s*.45,2.1,0,.85,.28,.4);
    }
   }
+  batch(g,[col,!!a.tanker,!!a.taxi,!!a.police].join(':'));
   root.add(g);return g;
  }
  const water=t.floods.map(f=>{
@@ -45,8 +76,9 @@ export function transitView(t,cityInk=false){
  const tokens=t.relics.map(r=>part(root,new OctahedronGeometry(1.2),0xffb32a,r.x,2,r.z));
  function update(eye,other){
   for(const o of pool)o.visible=false;
-  for(const a of t.cars){
-   if(Math.hypot(eye.x-a.x,eye.z-a.z)>350&&(!other||Math.hypot(other.x-a.x,other.z-a.z)>350))continue;
+  for(const a of visibleFleet(t,eye,other)){
+   if((eye.x-a.x)**2+(eye.z-a.z)**2>350**2&&
+      (!other||(other.x-a.x)**2+(other.z-a.z)**2>350**2))continue;
    const key=a.road+':'+a.police+':'+a.tanker+':'+!!a.taxi;
    let g=pool.find(o=>!o.visible&&o.name===key);
    if(!g){g=build(a);g.name=key;pool.push(g);}

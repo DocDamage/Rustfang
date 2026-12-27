@@ -18,7 +18,8 @@ if abs(duration - capture['last']) > 1:
 samples = array('h', subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(sound),
     '-ac', '1', '-ar', '8000', '-f', 's16le', '-']))
 marks = {tag: float(t) for t, tag, _ in capture['log']}
-for label in ('Drinks', 'House regular', 'Live', 'Curtain call'):
+labels = ['Facade'] if capture.get('road') else ['Drinks', 'House regular', 'Live', 'Curtain call']
+for label in labels:
     start = int(marks[label] * 8000)
     segment = samples[start:start + 16000]
     if not segment or sum(x*x for x in segment) / len(segment) < 100**2:

@@ -143,9 +143,9 @@ function deck(q,p,detail){
     const d=i*width/road.lanes-w;stripe(d-.075,d+.075,.03,road.oneway?cream:0xffb442);
   }
 }
-function street(q,g,p,detail){
+function street(q,g,p,detail,compact){
   const {kind,y,w,h,d,piece:{x,z}}=p;
-  if(kind==='nightPalm'||kind==='nightArch'||kind==='nightValet')return nightFixture(q,g,p,detail);
+  if(kind==='nightPalm'||kind==='nightArch'||kind==='nightValet')return nightFixture(q,g,p,detail&&!compact);
   if(kind==='deck')return deck(q,p,detail);
   if(kind==='canopy'){
     const vault=neonBatch(fremont);
@@ -188,9 +188,9 @@ function street(q,g,p,detail){
     }
   }
 }
-export function drawVegas(g,group,detail){
+export function drawVegas(g,group,detail,compact=false){
   const q=neonBatch();
-  for(const s of group.structures)building(q,g,s,detail);
-  for(const p of group.parts)street(q,g,p,detail);
+  for(const s of group.structures)building(q,g,s,detail&&!(s.night&&compact));
+  for(const p of group.parts)street(q,g,p,detail,compact);
   const mesh=q.mesh();if(mesh)g.add(mesh);
 }

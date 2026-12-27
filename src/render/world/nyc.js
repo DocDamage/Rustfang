@@ -3,7 +3,7 @@ import {nearPlatform} from '../../stages/nyc/rail-combat.js';
 import {firefight} from './rail-damage.js';
 import {platform,stationHall} from './nyc-stations.js';
 import {streetProp,storefront} from './nyc-streets.js';
-import {CanvasTexture,MeshBasicMaterial,Mesh,PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
+import {BufferGeometry,Float32BufferAttribute,CanvasTexture,MeshBasicMaterial,Mesh,PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
 import {neonBatch} from './vegas-batch.js';
 import {roofTriangles} from './architecture.js';
 const masonry=[0xac6045,0x985541,0xd3ac82,0xb29070,0x956049,0xc78b67,0x8c493c];
@@ -71,7 +71,44 @@ function paintAd(index,heightClass){
   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;
   return map;
 }
-export function cityMesh(g,list,near){
+// One atlas per renderer shared by streamed blocks. Clone the texture handle
+// so unloading a single block never disposes another block's material.
+let atlas;
+function adBatch(){
+  const vertices=[],uv=[],indices=[];
+  function add([x,z],[u,v],h,H,index){
+    const i=vertices.length/3,col=index%4,row=Math.floor(index%16/4);
+    const left=(col+.008)/4,right=(col+.992)/4,top=1-(row+.01)/4,bottom=1-(row+.99)/4;
+    vertices.push(x,h,z,u,h,v,u,h+H,v,x,h+H,z);
+    uv.push(left,bottom,right,bottom,right,top,left,top);
+    indices.push(i,i+1,i+2,i,i+2,i+3);
+  }
+  function finish(g){
+    if(!indices.length)return;
+    if(!atlas){
+      const sheet=document.createElement('canvas');
+      sheet.width=1024;sheet.height=768;
+      const ctx=sheet.getContext('2d');
+      for(let i=0;i<ads.length;i++){
+        const art=paintAd(i,384);
+        ctx.drawImage(art.image,i%4*256,Math.floor(i/4)*192,256,192);
+        art.dispose();
+      }
+      atlas=new CanvasTexture(sheet);atlas.colorSpace=SRGBColorSpace;
+    }
+    const geo=new BufferGeometry();
+    geo.setAttribute('position',new Float32BufferAttribute(vertices,3));
+    geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
+    geo.setIndex(indices);geo.computeVertexNormals();
+    const m=new MeshBasicMaterial({map:atlas.clone(),side:DoubleSide});
+    const mesh=new Mesh(geo,m);
+    mesh.onBeforeRender=()=>m.color.setScalar(.91+.09*Math.sin(performance.now()*.004+vertices[0]));
+    g.add(mesh);
+  }
+  return {add,finish};
+}
+export function cityMesh(g,list,near,compact=false){
+  const boards=compact?adBatch():null;
   const q=neonBatch();
   for(const s of list){
     if(s.prop){streetProp(q,s.prop);continue;}
@@ -135,13 +172,15 @@ export function cityMesh(g,list,near){
           panel(a,b,h-.09,h+.12,.48,0xffdd63,1);
           const A=point(a,h,.51),B=point(b,h,.51);
           const ends=sign>0?[[B[0],B[2]],[A[0],A[2]]]:[[A[0],A[2]],[B[0],B[2]]];
-          billboard(g,...ends,h,H,seed);
+          if(boards)boards.add(...ends,h,H,seed);
+          else billboard(g,...ends,h,H,seed);
           h+=H+.51;
         }
       }
     }
     for(const tri of roofTriangles([ring],Y))q.face(tri,0x736f68);
   }
+  boards?.finish(g);
   const mesh=q.mesh();if(mesh)g.add(mesh);
 }
 function consist(service){

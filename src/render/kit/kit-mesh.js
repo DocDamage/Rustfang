@@ -21,6 +21,7 @@ export function groupOf({ key, list }, palette, skins) {
 export function createKitMesh({ skeleton, solid, bright, first, palette, skins }) {
   const group = new Group();
   let body = null;
+  let road=null;
   let lamps = null;
   let counts = [0, 0, 0];
   let detail = 0;
@@ -34,6 +35,7 @@ export function createKitMesh({ skeleton, solid, bright, first, palette, skins }
   return {
     group,
     get geometry() { return body?.geometry ?? null; },
+    get road(){return road;},
     setDetail(step) {
       detail = step;
       body&&rangeFor(body,counts[step]);
@@ -54,6 +56,7 @@ export function createKitMesh({ skeleton, solid, bright, first, palette, skins }
       counts = DETAIL.least.map((least) => countFrom(lists.solid, least));
       const { geo, coats } = tie(lists.solid);
       body = skinned(geo, solid, skeleton);
+      road={body,source:geo,limit:counts[2]};
       body.castShadow = true;
       body.receiveShadow = true;
       body.onBeforeShadow = () => rangeFor(body,counts[Math.max(detail, DETAIL.shadow)]);

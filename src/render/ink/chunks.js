@@ -47,5 +47,5 @@ export function installInk() {
       inkHaze: { value: 1 } });
   }
   Object.assign(lambert.uniforms, { inkMark: { value: MARK.scenery }, inkLine: { value: 1 },
-    inkLift: { value: 0 }, inkPen: { value: new Color(INK.pen) } });
+    inkCompact:{value:0},inkLift: { value: 0 }, inkPen: { value: new Color(INK.pen) } });
 }

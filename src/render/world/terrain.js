@@ -120,3 +120,42 @@ export function terrainTile(plan,area,step=4){
   const mesh=new Mesh(geo,material);mesh.receiveShadow=true;
   return mesh;
 }
+
+// Restrict large ground tiles to a padded rectangle on low. Keep the original
+// height samples, normals and crater boundaries. Both cameras share the mesh.
+const windows=new WeakMap();
+export function groundWindow(geo,area,step,eye,other,reach){
+  const {x,z,w,l}=area;
+  const cols=Math.ceil(w/step),rows=Math.ceil(l/step);
+  let state=windows.get(geo);
+  if(!reach||Math.max(w,l)<=2*reach){
+    if(state){
+      geo.index.array.set(state.full);
+      geo.index.clearUpdateRanges();geo.index.needsUpdate=true;
+      geo.setDrawRange(0,Infinity);windows.delete(geo);
+    }
+    return;
+  }
+  if(!state){
+    state={full:geo.index.array.slice(),key:''};
+    windows.set(geo,state);
+  }
+  const pad=reach+12;
+  other??=eye;
+  const lo=(a,b,start)=>Math.max(0,8*Math.floor((Math.min(a,b)-start-pad)/step/8));
+  const hi=(a,b,start,n,span)=>Math.min(n,8*Math.ceil((Math.max(a,b)-start+pad)*n/span/8));
+  const left=lo(eye.x,other.x,x),right=hi(eye.x,other.x,x,cols,w);
+  const top=lo(eye.z,other.z,z),bottom=hi(eye.z,other.z,z,rows,l);
+  const key=[left,right,top,bottom].join(',');
+  if(key===state.key)return;
+  state.key=key;
+  const full=state.full,count=(right-left)*6;
+  const dest=geo.index;
+  for(let j=top;j<bottom;j++){
+    const at=(j*cols+left)*6;
+    dest.array.set(full.subarray(at,at+count),(j-top)*count);
+  }
+  const size=(bottom-top)*count;
+  dest.clearUpdateRanges();dest.addUpdateRange(0,size);dest.needsUpdate=true;
+  geo.setDrawRange(0,size);
+}

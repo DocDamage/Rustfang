@@ -9,6 +9,7 @@ const n = (v) => Number(v).toFixed(4);
 export const TONE_TOP = `
 uniform sampler2D inkNoise;
 uniform vec3 inkPen;
+uniform float inkCompact;
 uniform vec3 inkSun;
 uniform vec3 inkShadeTint;
 uniform vec3 inkRoom;
@@ -89,6 +90,19 @@ bool inkIndoors(vec3 p) {
 vec3 inkShade(vec3 paint, vec3 normal, vec3 spot, vec3 face, out float dark) {
   vec3 place = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz;
   vec3 facing = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
+  // On low quality keep the two lighting bands, room lamps and underbody shade.
+  if(inkCompact>.5){
+    float sun = 0.;
+    #if NUM_DIR_LIGHTS > 0
+      sun=dot(normal,directionalLights[0].direction);
+    #endif
+    vec3 shade=mix(inkShadeTint*(.86+.3*facing.y),inkLiftTint,inkLift);
+    vec3 light=inkSun*mix(.76,1.,step(.35,sun));
+    vec3 tone=mix(shade,light,smoothstep(.01,.09,sun));
+    if(inkIndoors(place))tone=mix(inkRoomShade,inkRoom,step(0.,dot(facing,vec3(.34,.86,.38))));
+    dark=.42*(1.-inkLift)*step(facing.y,-.46);
+    return mix(paint*tone,inkPen,dark);
+  }
   vec2 plane = inkPlane(spot, face);
   vec4 rough = texture2D(inkNoise, plane * 0.06);
   float uneven = (rough.a - 0.5) * 0.24;

@@ -36,13 +36,31 @@ Vegas uses its existing neighborhood cash. Connecticut and New York share a sepa
 
 [Watch Walt, Pip and Night Shift with sound](Club-faces.mp4) • 48.7 seconds of real-time gameplay. The [earlier recording](Club-sound.mp4) predates facial animation.
 
-The mixer drives jaw opening, lip rounding and teeth from speech energy in three frequency bands. Each character has mouth and eye coordinates on their own head texture. Blinks, smiles, head movement and listening poses continue between lines. The dialogue reels use the longer story takes as references for pitch, tone and level. Some generic replies use alternate takes shared across roles. Lip sync follows the audio envelope and spectrum without a phoneme transcript.
+The mixer drives jaw opening, lip rounding and teeth from speech energy in three frequency bands. Each character has mouth and eye coordinates on their own head texture. Blinks, smiles, head movement and listening poses continue between lines. The dialogue reels use the longer story takes as references for pitch, tone and level. All 540 synthetic takes now have exclusive assignments. The 90 source sessions predate this mix. Greetings, stories and tips stay with the original role. Of the short generic replies, 92 were reassigned once to match the longer reads more closely. Some still change delivery or tone. The median across characters of the range in line pitch medians fell from 2.89 to 1.18 semitones. That measurement cannot establish a speaker’s identity.
+
+In `tools/i95/club-takes.json`, session hashes identify the original WAVs. Each cue records the zero-based source session, start and end in hundredths of a second, and SHA-256 of the mono 24 kHz float32 take before processing. The face test checks for overlapping source cuts, repeated hashes and duplicate decoded output. Raw recordings are separate from the game. Lip sync follows the audio envelope and spectrum without a phoneme transcript.
 
 The single-player interaction camera reuses the room's color and depth while the shot holds. Actors, props and spotlights render live. On Chromium with SwiftShader at low quality (512 × 288 game canvas), the normal game loop after a one-second warmup averaged 59.3 FPS at the bar and 60.0 on stage. The 95th percentile frame times were 19.5 and 18.6 ms. The capture received 2,906 compositor frames over a 48.79-second game run. This measures an occupied club with scripted controls. City driving, split-screen and combat have separate rendering workloads.
 
 Each club has a distinct cast of three. The bartender has eight voice cues, and each regular has five. The 540 short synthetic recordings cover greetings, orders, local stories, reunions and stage advice. Text adds live details such as your name, order, balance and past scores. Selecting the next reply interrupts the current line.
 
 Each room's three shows use different selections from six original instrumental tracks. Playback follows the show tempo. The crowd applauds the entrance, responds to early and on-time cheers, and gives the loudest ovation for a perfect finish. The Speech, Music and Effects sliders control club voices, backing tracks and the crowd respectively. The game loads a single room's dialogue reel on entry and shares the music and crowd recordings between rooms.
+
+## Street test with sound
+
+[Watch the latest 90-second capture](Street-test.mp4). The three street runs use the normal game loop with scripted driving, guns, traffic and an injected impact through the game’s building damage handler. Each run registered a collapse. The player enters the footage at the bar around 0:42. The final set ends with four cheers.
+
+| Start | Location | Average FPS | 95th percentile frame time | Peak cars within 350 m | Peak debris pieces |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0:00 | Downtown New Haven | 9.6 | 275 ms | 6 | 14 |
+| 0:14 | Times Square | 6.0 | 781 ms | 26 | 32 |
+| 0:28 | Vegas Red Light District | 11.6 | 183 ms | 14 | 14 |
+| 0:42 | Bar | 59.3 | 17.8 ms | — | — |
+| 1:10 | Stage | 59.5 | 17.8 ms | — | — |
+
+Chromium used SwiftShader, low settings and a 512 × 288 game canvas. Each street measurement includes capture overhead over 14 seconds. Indoor measurements used separate runs after a one-second warmup. The video holds the last compositor image until the next timestamp. Slowdowns are visible, including simulation time lost when the catch-up limit is exceeded. The audio comes from the game mixer with synthesized road effects because the optional vehicle samples are absent. The street tests cover three starting districts. They do not establish sustained 60 FPS across the open world or performance on a hardware GPU.
+
+Serve the repository and configure Playwright as below. Run `node tools/i95/road-live.cjs --film --software` for Vegas. Add `--east` for New Haven or `--nyc` for Times Square. Use a separate `TRIP_CAPTURE` directory per run. Omit `--software` to allow hardware acceleration and check the logged renderer name. Omit `--film` for timing alone. Use `--drive` without filming for a drive without the scripted attack. Run `python tools/i95/encode-club.py /tmp/road-live road.mp4` to encode one capture. Run `node tools/i95/test-road-render.mjs` for traffic, held particles, armor restoration and two-camera terrain coverage.
 
 ## Checks
 

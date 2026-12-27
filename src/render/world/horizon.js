@@ -112,7 +112,8 @@ export function setWorldSky(scene,theme){
   if(!state.defaultMap){state.defaultMap=sky.material.map;state.defaultGeo=sky.geometry;}
   if(sky.material.map!==state.defaultMap)sky.material.map.dispose();
   if(p&&!state.globe)state.globe=new SphereGeometry(480,96,48);
-  sky.geometry=p?state.globe:state.defaultGeo;
+  if(p&&!state.lowGlobe)state.lowGlobe=new SphereGeometry(480,48,24);
+  sky.geometry=p?(scene.userData.lowRoad?state.lowGlobe:state.globe):state.defaultGeo;
   sky.material.map=p?skyArt(theme):state.defaultMap;
   state.theme=theme;
 }

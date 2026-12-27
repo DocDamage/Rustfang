@@ -19,7 +19,7 @@ import { lendPictures } from './skins/lend.js';
 
 // The booth displays one machine. choose() and load() fetch the selected roster on demand.
 const opening = FIGHTER_IDS.slice(0, 1);
-export function createCast({ scene, page }, world, skins) {
+export function createCast({ scene, page, quality }, world, skins) {
   const drivers=driverLayer(scene);
   const damage=skinDamage(world);
   const debris=debrisView(scene,world);
@@ -56,7 +56,12 @@ export function createCast({ scene, page }, world, skins) {
   function pose(view, holder, alpha, flow, now, eye) {
     const { x, y, z } = view.motion;
     const distance2 = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2;
+    const compact=world.place.kind==='world'&&quality?.step===3;
     view.setDetail(distance2 < near2 ? 0 : distance2 < far2 ? 1 : 2);
+    if(compact && distance2>20 && view.road){
+      page.lightModels.push(view.road);
+      if(view.road.kit.road)page.lightModels.push(view.road.kit.road);
+    }
     view.update(alpha, flow, now, holder);
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
@@ -131,6 +136,7 @@ export function createCast({ scene, page }, world, skins) {
       syncWater(world);
       drivers.clear(world.fighters);
       held.length = 0;
+      if(page.lightModels)page.lightModels.length=0;
       for (let i = 0; i < shown.length; i++) {
         const view = shown[i];
         const { alive, gasp, tie } = view.fighter;

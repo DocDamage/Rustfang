@@ -27,6 +27,7 @@ uniform vec2 uUsed; // share of the picture that was drawn into
 uniform float uPenSize; // pixels per pixel of a 1080 line screen
 uniform float uBoil;
 uniform float uOutline;
+uniform float uCompact;
 uniform float uBlur;
 uniform float uTime;
 uniform float uTan; // height of the view one metre away, divided by its pixels
@@ -89,6 +90,22 @@ void main() {
   }
   vec2 px = uPenSize / uSize;
   vec2 at = vUv * uUsed;
+  // Four immediate neighbours keep the ink silhouette. Keep the full pass for
+  // impacts, burning machines, boost streaks and comic panels.
+  if(uCompact>.5 && uPanel==0. && uAnyBurn==0. && uImpact.x==0. && uBlur==0.){
+    vec2 sx=vec2(1./uSize.x,0.), sy=vec2(0.,1./uSize.y);
+    vec4 mark=texture(tInk,at);
+    vec4 adjacent=vec4(inkAt(at+sx),inkAt(at-sx),inkAt(at+sy),inkAt(at-sy));
+    vec4 change=abs(adjacent-mark.r);
+    float edge=max(max(change.x,change.y),max(change.z,change.w));
+    float z=texture(tDepth,at).r;
+    float crease=abs(texture(tDepth,at+sx).r+texture(tDepth,at-sx).r-2.*z)
+      +abs(texture(tDepth,at+sy).r+texture(tDepth,at-sy).r-2.*z);
+    float line=max(.85*step(.012,edge),.58*mark.b*smoothstep(.001,.006,crease));
+    vec3 paint=texture(tColor,at).rgb;
+    page=vec4(mix(paint,uPen,min(1.,line*uOutline)),1.);
+    return;
+  }
   vec2 screen = at * uSize / uPenSize;
   vec4 wander = texture(tNoise, screen * 0.0042 + uBoil * vec2(0.37, 0.61));
   vec2 p = at + (wander.rg - 0.5) * ${n(INK.wobble)} * px;

@@ -61,7 +61,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const rumble = createRumble(input);
   const flying = createFlyingView(world.tyres);
   stage.scene.add(flying.root);
-  const arms = createArmsView(stage.scene, world, skins);
+  const arms = createArmsView(stage.scene, world, skins, stage.quality);
   const crowd = createCrowdView(stage.scene, world, skins, stage.compact);
   const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery,
     getLocal: () => local });

@@ -1,4 +1,5 @@
 // node tools/i95/test-club-faces.mjs (requires ffmpeg)
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -12,6 +13,10 @@ const dir=new URL('../../assets/club-audio/',import.meta.url);
 const index=JSON.parse(readFileSync(new URL('speech.json',dir)));
 assert.equal(new Set(faces.map(f=>f[0])).size,90);
 assert.equal(index.length,30);
+const takes=JSON.parse(readFileSync(new URL('club-takes.json',import.meta.url)));
+assert.equal(takes.length,90);
+assert.equal(new Set(takes.map(t=>t.session)).size,90);
+const source=new Set(),output=new Set(),ranges=takes.map(()=>[]);
 const pose=createPose();pose.face={};
 const hz=24000;
 let count=0;
@@ -31,6 +36,13 @@ for(const [house,cast] of index.entries()){
   for(const [cue,[offset,d]] of Object.entries(lines)){
    assert.ok(offset>=end-.002&&offset+d<=pcm.length/hz+.004);
    end=offset+d;
+   const [session,start,stop,hash]=takes[role].cuts[cue];
+   assert.match(hash,/^[a-f0-9]{64}$/);
+   if(['hello','story','tip'].includes(cue))assert.equal(session,role,name+' '+cue);
+   assert.ok(start>=0&&start<stop&&ranges[session].every(([a,b])=>stop<=a||start>=b),name+' reused cut');
+   ranges[session].push([start,stop]);
+   source.add(hash);
+   output.add(createHash('sha256').update(pcm.subarray(Math.round(offset*hz),Math.round(end*hz))).digest('hex'));
    const item={src,offset,now:0};
    s.panel={voice:{actor,cue}};
    bindLine(s.panel,item,d);
@@ -51,4 +63,5 @@ for(const [house,cast] of index.entries()){
  }
 }
 assert.equal(count,540);
-console.log('PASS 90 faces, 540 clips, jaw motion, clean stops and interruption');
+assert.equal(source.size,540);assert.equal(output.size,540);
+console.log('PASS 90 faces, 540 exclusive takes, jaw motion, clean stops and interruption');

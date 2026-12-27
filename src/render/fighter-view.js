@@ -87,7 +87,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
   let forced = null; // the title screen shows either form without touching the simulation
 
   const rear = parts.filter((part) => part.axle === 'rear').map(({ car: { p } }) => [p[0], p[2]]);
-  const view = { style, group: mesh.group, motion, jets, feet, rear, parts, cable, wreck,
+  const view = { style, road: mesh.road, group: mesh.group, motion, jets, feet, rear, parts, cable, wreck,
     onHold: null, onShake: null, meet: null, champion: false,
     /** Rubble has just come down on it. */
     dust: () => { s.dusted = s.now; },

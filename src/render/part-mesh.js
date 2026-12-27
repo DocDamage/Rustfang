@@ -53,6 +53,7 @@ function createPartMesh(parts, { geo: solidGeo, coats }, brightGeo, { counts, pa
   group.add(body, skinned(brightGeo, bright, skeleton), kit.group);
   return {
     group, bones, solid, marks, geometry: body.geometry,
+    road: {body,source:solidGeo,limit:counts[2],kit},
     /** Vertices worth looking at when working out the shape of the whole machine. */
     outline: counts[1],
     /** Bolts these pieces on in place of the last ones. */

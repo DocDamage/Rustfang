@@ -1,3 +1,4 @@
+import {drawRoad} from '../road-detail.js';
 // The page everything is printed on. The scene is drawn into two pictures, then inked onto the screen in one pass.
 import {
   BufferAttribute, BufferGeometry, Camera, Color, DepthTexture, GLSL3, LinearFilter, Mesh, NearestFilter,
@@ -35,7 +36,7 @@ void main() { ink = texelFetch(tSheet, ivec2(gl_FragCoord.xy), 0); }
 export function createPage(renderer, fog, options = {}) {
   const none = new Vector3();
   const uniforms = {
-    sunScreen:{value:new Vector3()}, uOutline: { value: 1 }, uBlur: { value: 0 },
+    uCompact:{value:0},sunScreen:{value:new Vector3()}, uOutline: { value: 1 }, uBlur: { value: 0 },
     tColor: { value: null }, tInk: { value: null }, tDepth: { value: null }, tNoise: SHARED.inkNoise,
     uSize: { value: new Vector2() }, uUsed: { value: new Vector2(1, 1) }, uPenSize: { value: 1 }, uBoil: { value: 0 },
     uTime: SHARED.inkTime, uTan: { value: 0.001 }, uClip: { value: new Vector2() }, uHaze: { value: new Vector2() },
@@ -85,6 +86,7 @@ export function createPage(renderer, fog, options = {}) {
   }
 
   return {
+    lightModels: [],
     uniforms,
     get target() {
       fit();
@@ -104,6 +106,7 @@ export function createPage(renderer, fog, options = {}) {
      * rest stays as it was; a fresh one is laid over the picture that was up before it.
      */
     draw(scene, camera, panel) {
+      uniforms.uCompact.value=this.compact?1:0;
       uniforms.uOutline.value = options.outline ?? 1;
       uniforms.uBlur.value = this.blurring ? 1 : 0;
       fit();
@@ -137,7 +140,8 @@ export function createPage(renderer, fog, options = {}) {
       renderer.info.reset();
       target.viewport.set(0, 0, w, h);
       renderer.setRenderTarget(target);
-      renderer.render(scene, camera);
+      if(this.compact&&this.lightModels.length)drawRoad(this.lightModels,renderer,scene,camera);
+      else renderer.render(scene, camera);
       if (panel) {
         if (!panel.split) panel.edges.forEach((edge, i) => uEdges.value[i].copy(edge));
         paste(panel.split ? 0 : 1, x, y, w, h);

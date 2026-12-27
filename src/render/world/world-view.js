@@ -51,7 +51,7 @@ import { drawPiece } from '../arena/draw-piece.js';
 import { createZoneView } from '../arena/zone-view.js';
 import { inked } from '../ink/shared.js';
 import { buildingMesh } from './architecture.js';
-import { terrainTile } from './terrain.js';
+import { terrainTile, groundWindow } from './terrain.js';
 import { attachOrthophoto, indexPhotoRoofs } from './orthophoto.js';
 import { bridgeMesh } from './bridge-works.js';
 import { timberTrees,timberDetail,timberPiece } from './timber-view.js';
@@ -59,6 +59,16 @@ import { gildedDetail,gildedPiece,gildedTrees } from './gilded-view.js';
 import { mappedMarkMesh, treeMesh } from './dressing.js';
 
 
+// At street level only stream interiors within sight of a door or a breach.
+function roomInRange(r,eye,other,s){
+  if(s?.here?.room===r)return true;
+  const near=e=>{
+    if(!e)return false;
+    const [u,v]=r.camera.local(e.x,e.z);
+    return Math.abs(u)<r.club.W+7 && v>-12 && v<2*r.club.D+7;
+  };
+  return near(eye)||near(other);
+}
 const distance=(eye,item)=>Math.hypot(Math.max(item.x-eye.x,0,eye.x-item.x-item.w),
   Math.max(item.z-eye.z,0,eye.z-item.z-item.l));
 function free(root,shared){
@@ -120,12 +130,12 @@ export function createWorldView(place,skins,world,quality){
       'poles','signs','guides','exits','edgewood'])if(group[key])group[key]=group[key].filter(alive);
     for(const key of ['unhSports','unhEntry','flea','sundial','chapelPark','riverPark','memorial',
       'qBridge'])if(group[key]&&!alive(group[key]))group[key]=null;
-    const g=new Group(),theme=plan.stage.theme;
+    const g=new Group(),theme=plan.stage.theme,lowDetail=quality?.step===3;
     const wrecks=[...original.structures,...original.parts,...original.trees,...(original.coast??[]),
       ...(original.upper??[]),...(original.fuel??[]),...original.bridges,...(original.freeway??[]),
       ...(original.spans??[]),...(original.timberWorks??[])];
     if(wrecks.some(o=>o.ruin?.stage||o.shell))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
-    if(plan.vegas)drawVegas(g,group,detail);
+    if(plan.vegas)drawVegas(g,group,detail,lowDetail);
     else if((plan.nyc||plan.rio||plan.orlando)&&group.parts.some(p=>p.vegas))drawVegas(g,{structures:[],parts:group.parts.filter(p=>p.vegas)},detail);
     else if(theme==='vegas')vegasView(g,group.parts,detail);
     const palms=theme==='vegas'||theme==='gilded';
@@ -177,12 +187,12 @@ export function createWorldView(place,skins,world,quality){
       const signs=woosterSigns(group.structures);
       if(signs)g.add(signs);
     }
-    if(plan.nyc&&group.structures.length)cityMesh(g,group.structures,detail);
+    if(plan.nyc&&group.structures.length)cityMesh(g,group.structures,detail,lowDetail);
     else if(!plan.vegas&&group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
     if(group.trees.length){
-      const near=detail&&(!(plan.extensionTiles||plan.rio)||group.trees.length<100);
+      const near=!lowDetail&&detail&&(!(plan.extensionTiles||plan.rio)||group.trees.length<100);
       g.add(new Mesh(trees(group.trees,near),solid));
     }
     for(const part of group.parts){
@@ -212,7 +222,7 @@ export function createWorldView(place,skins,world,quality){
       root.remove(child.root);free(child.root,solid);child=null;
     }
     damage=cutIndex();
-    CHUNK=next.nyc?90:next.rio?52:200;
+    CHUNK=next.nyc?90:next.rio?52:quality?.step===3&&(next.sound||next.vegas||next.geo)?80:200;
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
@@ -316,7 +326,7 @@ export function createWorldView(place,skins,world,quality){
     if(onPeak&&panorama&&Math.hypot(onPeak.x-panorama.userData.x,onPeak.z-panorama.userData.z)>(plan.nyc?155:215)){
       root.remove(panorama);free(panorama,solid);panorama=null;
     }
-    if(onPeak&&!panorama){panorama=summitView(plan,onPeak.x,onPeak.z);root.add(panorama);}
+    if(onPeak&&!panorama){panorama=summitView(plan,onPeak.x,onPeak.z,quality?.step===3);root.add(panorama);}
     if(panorama)panorama.visible=!!onPeak;
     transit?.update(eye,otherEye);
     trains?.userData.sync();
@@ -324,7 +334,7 @@ export function createWorldView(place,skins,world,quality){
     // Reduce resident draw batches under sustained GPU pressure without
     // changing terrain scale, damage persistence or simulation distances.
     const low=quality?.step===3;
-    const reach=low?Math.min(range,235):range;
+    const reach=low?Math.min(range,195):range;
     const detailReach=plan.nyc?155:plan.rio?36:plan.extensionTiles?150:260;
     let visibleAreas=nearbyTerrain(eye,otherEye,reach);
     if(plan.streamTerrain){
@@ -401,13 +411,15 @@ export function createWorldView(place,skins,world,quality){
     }
     for(const [key,group] of candidates){
       const d=nearest(group);
-      if(d<reach)desired.set(key,{area:group,terrain:false,detail:d<(low?Math.min(105,detailReach):detailReach)});
+      if(d<reach)desired.set(key,{area:group,terrain:false,detail:d<(low?Math.min(58,detailReach):detailReach)});
     }
     if(plan.night&&typeof document!=='undefined')for(const r of plan.night.rooms){
       const key='night:'+r.club.title;
       const area={x:r.x-18,z:r.z-18,w:36,l:36};
       if(nearest(area)>(resident.has(key)?64:52))continue;
-      if(!plan.blocks.get(r.index).ruin?.down)desired.set(key,{area,night:r});
+      const host=plan.blocks.get(r.index);
+      if(low&&!host.ruin?.stage&&!host.detailCuts?.length&&!roomInRange(r,eye,otherEye,world?.clubs))continue;
+      if(!host.ruin?.down)desired.set(key,{area,night:r});
     }
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
@@ -433,10 +445,12 @@ export function createWorldView(place,skins,world,quality){
         if(cuts.length){clipFractures(mesh,cuts,false,fragmentSink(world));batchVenueCuts(mesh);}
       }
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
-      content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
+      content.add(mesh);resident.set(key,{mesh,step,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
     }
+    for(const item of resident.values())if(item.terrain&&(item.area.cover||item.area.north))
+      groundWindow(item.mesh.geometry,item.area,item.step,eye,otherEye,low?reach:0);
     if(world?.clubs&&world.place===plan&&skins?.layerOf&&typeof document!=='undefined'){
-      const near=world.clubs.rooms.filter(a=>(!a.camera||resident.has('night:'+a.club.title))&&
+      const near=world.clubs.rooms.filter(a=>(!a.camera||resident.has('night:'+a.club.title)||world.clubs.here?.room===a)&&
         (Math.hypot(eye.x-a.x,eye.z-a.z)<69||(otherEye&&Math.hypot(otherEye.x-a.x,otherEye.z-a.z)<69)));
       if(!clubPlayers&&near.length){clubPlayers=clubCast(skins,world.clubs.rooms);root.add(clubPlayers.root);}
       clubPlayers?.update(near,eye,now,world);

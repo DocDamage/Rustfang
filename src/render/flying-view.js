@@ -28,14 +28,16 @@ export function createFlyingView(tyres) {
   return {
     root,
     update(alpha, line) {
-      tyres.forEach((t, i) => {
+      mesh.count = 0;
+      tyres.forEach(t => {
+        if (t.life <= 0) return;
         const flat = Math.hypot(t.vx, t.vz) || 1;
         quat.setFromAxisAngle(way.set(t.vz / flat, 0, -t.vx / flat), t.spin);
         quat.multiply(tilt.setFromAxisAngle(UP, Math.atan2(t.vz, -t.vx)));
         pos.set(lerp(t.px, t.x, alpha), lerp(t.py, t.y, alpha), lerp(t.pz, t.z, alpha));
-        mesh.setMatrixAt(i, matrix.compose(pos, quat, size.setScalar(t.life > 0 ? 1 : 0.0001)));
+        mesh.setMatrixAt(mesh.count++, matrix.compose(pos, quat, size.setScalar(1)));
       });
-      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.count) mesh.instanceMatrix.needsUpdate = true;
       cable.visible = line.on;
       if (!line.on) return;
       way.subVectors(line.to, line.from);

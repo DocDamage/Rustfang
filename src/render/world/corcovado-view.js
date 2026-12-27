@@ -3,7 +3,7 @@ import {X as summitX,Z as summitZ} from '../../stages/rio/redeemer.js';
 
 // Distant relief is sampled in the same coordinates as the collision grid. Reserve
 // the last slice of depth for the panorama without changing the gameplay camera.
-export function summitView(plan,X=summitX,Z=summitZ){
+export function summitView(plan,X=summitX,Z=summitZ,compact=false){
   const {land}=plan.colliders,{xs,zs,refs,survey}=plan.nyc??plan.rio;
   const level=plan.nyc?land.surfaceHeightAt:land.heightAt;
   const vertices=[],colors=[],indices=[],color=new Color(),haze=new Color(0xbebdb4);
@@ -13,9 +13,9 @@ export function summitView(plan,X=summitX,Z=summitZ){
     vertices.push(x,y,z);colors.push(color.r,color.g,color.b);
     return vertices.length/3-1;
   }
-  const n=384;
-  for(let j=0;j<=104;j++){
-    const r=135*1.05**j;
+  const n=compact?96:384,rows=compact?52:104;
+  for(let j=0;j<=rows;j++){
+    const r=135*1.05**(104*j/rows);
     for(let i=0;i<n;i++){
       const a=i*Math.PI*2/n,x=X+r*Math.cos(a),z=Z+r*Math.sin(a);
       const y=level(x,z),water=land.waterAt(x,z)>y;
@@ -45,12 +45,12 @@ export function summitView(plan,X=summitX,Z=summitZ){
     if(refs[i]===0xffffffff)continue;
     const x=xs[i]/4,z=zs[i]/4,d=(x-X)**2+(z-Z)**2;
     if(d<(city?(plan.viewDistance??440)-30:480)**2||d>10500**2)continue;
-    const step=city?(d<2500**2?40:d<4900**2?88:185):d<3300**2?38:85,key=Math.floor(x/step)*10000+Math.floor(z/step);
+    const step=compact?(d<1400**2?75:d<3800**2?180:420):city?(d<2500**2?40:d<4900**2?88:185):d<3300**2?38:85,key=Math.floor(x/step)*10000+Math.floor(z/step);
     if(occupied.has(key))continue;
     occupied.add(key);
     const h=level(x,z);
     if(h<0||h>300)continue;
-    const top=h+(city?(city.view.getUint16(refs[i]+9,true)/10||11):survey[i]??(h<45?12+i%33:6+i%9)),w=step*.34;
+    const top=h+(city?(city.view.getUint16(refs[i]+9,true)/10||11):survey[i]??(h<45?12+i%33:6+i%9)),w=Math.min(compact?54:Infinity,step*.34);
     const col=[0xe9d4b0,0xb2b9b9,0xdcba98,0xc8c6b8][i%4];
     const k=vertices.length/3;
     for(const y of [h-22,top])for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])point(x+a*w,y,z+b*w,col,y===top?1:.45);

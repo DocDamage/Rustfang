@@ -23,6 +23,7 @@ export function syncRuts(world){
 
 const wetGround=`
 {
+  if(roadWeather.x>0. || dirtRoad>.5){
   vec3 groundSpot=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;
   vec2 road=groundSpot.xz;
   float depth=max(0.,roadWeather.x-1.95-.68*sin(dot(road,vec2(.67,.32)))
@@ -53,6 +54,7 @@ const wetGround=`
       outgoingLight=mix(outgoingLight,vec3(.041,.016,.008)*(.57+rib*.74),trench*.92);
       outgoingLight+=edge*(1.-trench)*vec3(.12,.065,.031);
     }
+  }
   }
 }
 `;
