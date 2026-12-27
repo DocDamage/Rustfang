@@ -1,3 +1,4 @@
+import { withPuddles } from '../ink/puddles.js';
 // Everything round the back lot: oily ground, a tin fence, heaps of cars, containers, bulbs on strings, and the city.
 import { Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry } from 'three';
 import { ARENA_LOOK as HUE } from '../../config/arena-look.js';
@@ -132,7 +133,7 @@ export function drawSurround(atlas) {
   for (const [x, z, size] of [[-31, -47, 9], [-3, -48, 8], [13, -49, 11], [34, -46, 8], [-48, -30, 9], [49, 0, 9],
     [-49, 30, 10], [10, 49, 9]]) drawHeap(q, rng, x, z, size);
   const solid = (builder, more) => {
-    const mesh = new Mesh(builder.build(), inked(new MeshLambertMaterial({ map: atlas, vertexColors: true, ...more })));
+    const mesh = new Mesh(builder.build(), inked(withPuddles(new MeshLambertMaterial({ map: atlas, vertexColors: true, ...more }))));
     mesh.receiveShadow = true;
     return mesh;
   };

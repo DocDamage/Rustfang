@@ -251,6 +251,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
       const gain = 1 - .65 * shown;
       quat.premultiply(shiftQuat.setFromEuler(euler.set(-gain * (f.body.waterZ || 0), 0, gain * (f.body.waterX || 0))));
     }
+    point.y -= f.body.sink || 0;
     base.compose(point, quat, ONE);
     tumble(shown);
     if(f.giant)base.scale(point.setScalar(2.1));

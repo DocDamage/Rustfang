@@ -20,6 +20,7 @@ layout(location = 0) out vec4 page;
 uniform sampler2D tColor;
 uniform sampler2D tInk;
 uniform sampler2D tDepth;
+uniform vec3 sunScreen;
 uniform sampler2D tNoise;
 uniform vec2 uSize; // pixels
 uniform vec2 uUsed; // share of the picture that was drawn into
@@ -191,6 +192,18 @@ void main() {
     }
   }
 
+  // March toward the projected sun. Roofs and machines occlude the shafts.
+  if(sunScreen.z>.01 && uImpact.x==0.){
+    vec2 travel=sunScreen.xy-vUv;
+    float rays=0.;
+    for(int i=0;i<14;i++){
+      vec2 sampleAt=vUv+travel*((float(i)+wander.r)*.064);
+      if(any(lessThan(sampleAt,vec2(0)))||any(greaterThan(sampleAt,vec2(1))))break;
+      float z=textureLod(tDepth,sampleAt*uUsed,0.).r;
+      rays+=smoothstep(.9996,1.,z)*(1.-float(i)*.047);
+    }
+    color.rgb+=vec3(1.,.78,.44)*(.025*rays*sunScreen.z*exp(-3.*length(travel)));
+  }
   if (uImpact.x > 0.0) {
     // Two flat tones and one colour, as if the panel had been cut out of paper.
     float value = dot(texture(tColor, at).rgb, vec3(0.3, 0.59, 0.11));

@@ -1,13 +1,29 @@
-import { Vector4 } from 'three';
+import { reflectedScene } from './reflections.js';
+import { N } from '../physics/fluid.js';
+import { DataTexture, LinearFilter, Vector4 } from 'three';
 import { MAX_RINGS, spectrum, LIFETIME } from '../physics/waves.js';
 import { SHARED } from './ink/shared.js';
 
+const pixels=new Uint8Array(N*N*4);
+const local=new DataTexture(pixels,N,N);
+local.minFilter=local.magFilter=LinearFilter;
+local.needsUpdate=true;
 const uniforms = {
+  ...reflectedScene,
+  seaAir:{value:new Vector4(.6,.32,-.73,1)},
+  flowMap:{value:local},flowArea:{value:new Vector4()},
   seaTime: { value: 0 }, seaNoise: SHARED.inkNoise,
   ringCount: { value: 0 },
   rings: { value: Array.from({length: MAX_RINGS}, () => new Vector4()) },
 };
 export function syncWater(world) {
+  const g=world.fluid,a=world.air;
+  if(a)uniforms.seaAir.value.set(a.sx,a.sy,a.sz,a.light);
+  uniforms.flowArea.value.set(g?.x??0,g?.z??0,1/N,g?1:0);
+  if(g) {
+    for(let i=0;i<N*N;i++)pixels[4*i]=Math.max(0,Math.min(255,Math.round(128+g.h[i]*255)));
+    local.needsUpdate=true;
+  }
   uniforms.seaTime.value = world.time;
   const rings = world.rings ?? [];
   uniforms.ringCount.value = rings.length;
@@ -17,6 +33,14 @@ export function syncWater(world) {
 // Generate the analytic gradient along with elevation from the simulation's spectrum.
 const waves = `
 uniform float seaTime;
+uniform sampler2D flowMap;
+uniform vec4 flowArea;
+float displacement(vec2 p){
+  vec2 uv=(p-flowArea.xy+.5)*flowArea.z;
+  vec2 edge=min(uv,1.-uv);
+  float weight=smoothstep(0.,.09,min(edge.x,edge.y))*flowArea.w;
+  return weight*(texture2D(flowMap,uv).r-128./255.);
+}
 vec3 waveField(vec2 p) {
   vec3 field = vec3(0.);
   ${spectrum.map(({x,z,w,amplitude}) => `{
@@ -24,17 +48,21 @@ vec3 waveField(vec2 p) {
     float phase = dot(k,p) - seaTime * ${w};
     field += ${amplitude} * vec3(sin(phase), k * cos(phase));
   }`).join('\n')}
+  field.x+=displacement(p);
   return field;
 }
 `;
 
 const shade = `
 if (seaMask > .02) {
+  if(mirrorActive<0.)discard;
   vec3 ray = (vec4(-vViewPosition,0.) * viewMatrix).xyz;
   vec2 p = cameraPosition.xz + ray.xz;
   vec3 eye = -normalize(ray);
   float nearSea = 1. - smoothstep(28., 150., length(ray));
   vec3 field = waveField(p);
+  field.yz+=.5*vec2(displacement(p+vec2(1,0))-displacement(p-vec2(1,0)),
+    displacement(p+vec2(0,1))-displacement(p-vec2(0,1)));
   vec2 drift = vec2(.018,-.013) * seaTime;
   vec2 ripple = texture2D(seaNoise, p*vec2(.037,.105) - drift).rg - .5;
   vec2 grain = texture2D(seaNoise, p.yx*vec2(.075,.19) + drift*1.7 + ripple*.023).ga - .5;
@@ -58,15 +86,23 @@ if (seaMask > .02) {
   float fresnel = .021 + .979*pow(1.-clamp(dot(eye,n),0.,1.),5.);
   float bank = 1.-smoothstep(.39,.98,seaMask);
   vec3 sky = mix(vec3(.64,.75,.84),vec3(.09,.24,.46),smoothstep(.0,.8,reflected.y));
-  float glint = max(0.,dot(reflected,normalize(vec3(.603,.324,-.729))));
+  float glint = max(0.,dot(reflected,normalize(seaAir.xyz)));
   vec3 body = mix(vec3(.006,.043,.066),vec3(.016,.146,.16),clamp(.46+field.x*2.+ripple.x,0.,1.));
   body = mix(body,vec3(.06,.26,.22),bank);
-  vec3 sea = mix(body,sky,fresnel);
-  sea += vec3(1.,.78,.47)*(.34*pow(glint,34.) + 2.8*pow(glint,410.));
+  sky*=seaAir.w;
+  if(mirrorActive>0. && abs(cameraPosition.y+ray.y-mirrorLevel)<.6){
+    vec4 uvw=mirrorMatrix*vec4(p.x,mirrorLevel,p.y,1.);
+    vec2 uv=uvw.xy/uvw.w*.5+.5+slope*.087;
+    vec2 edge=min(uv,1.-uv);
+    vec3 capture=texture2D(mirrorImage,uv).rgb;
+    sky=mix(sky,pow(capture,vec3(2.2)),smoothstep(.0,.045,min(edge.x,edge.y)));
+  }
+  vec3 sea = mix(body*seaAir.w,sky,.18+.82*fresnel);
+  sea += seaAir.w*vec3(1.,.78,.47)*(.34*pow(glint,34.) + 2.8*pow(glint,410.));
   float froth = texture2D(seaNoise,p*.074+drift*.52+grain*.016).b;
   float bubbles = clamp(.4 + 1.4*(froth-.42) + grain.x*.58, .09, .96);
   float foam = smoothstep(.27, 1.12, spray + bank*.84 + grain.x*.71 + ripple.y*.36) * bubbles;
-  sea = mix(sea,vec3(.78,.92,.92),foam*.89);
+  sea = mix(sea,seaAir.w*vec3(.78,.92,.92),foam*.89);
   outgoingLight = mix(outgoingLight,sea,smoothstep(.18,.54,seaMask));
 }
 `;
@@ -82,6 +118,10 @@ export function waterShader(shader, city = false) {
       transformed.${city ? 'z' : 'y'} += seaMask * waveField(seaPoint).x;
     }`);
   shader.fragmentShader = waves + varying + `
+    uniform sampler2D mirrorImage;
+    uniform mat4 mirrorMatrix;
+    uniform float mirrorActive,mirrorLevel;
+    uniform vec4 seaAir;
     uniform sampler2D seaNoise;
     uniform int ringCount;
     uniform vec4 rings[${MAX_RINGS}];

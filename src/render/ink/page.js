@@ -35,7 +35,7 @@ void main() { ink = texelFetch(tSheet, ivec2(gl_FragCoord.xy), 0); }
 export function createPage(renderer, fog, options = {}) {
   const none = new Vector3();
   const uniforms = {
-    uOutline: { value: 1 }, uBlur: { value: 0 },
+    sunScreen:{value:new Vector3()}, uOutline: { value: 1 }, uBlur: { value: 0 },
     tColor: { value: null }, tInk: { value: null }, tDepth: { value: null }, tNoise: SHARED.inkNoise,
     uSize: { value: new Vector2() }, uUsed: { value: new Vector2(1, 1) }, uPenSize: { value: 1 }, uBoil: { value: 0 },
     uTime: SHARED.inkTime, uTan: { value: 0.001 }, uClip: { value: new Vector2() }, uHaze: { value: new Vector2() },
@@ -124,6 +124,16 @@ export function createPage(renderer, fog, options = {}) {
       uniforms.uClip.value.set(camera.near, camera.far);
       uniforms.uHaze.value.set(fog.near, fog.far);
       uniforms.uHazeColor.value = onScreen(fog.color);
+      const air=scene.userData.air,shaft=uniforms.sunScreen.value;
+      shaft.set(0,0,0);
+      if(air?.sy>0){
+        camera.updateMatrixWorld();
+        shaft.set(air.sx,air.sy,air.sz).transformDirection(camera.matrixWorldInverse);
+        if(shaft.z<-.1){
+          shaft.applyMatrix4(camera.projectionMatrix);
+          shaft.set(.5+.5*shaft.x,.5+.5*shaft.y,air.light*(1-air.cloud*.84));
+        }else shaft.z=0;
+      }
       renderer.info.reset();
       target.viewport.set(0, 0, w, h);
       renderer.setRenderTarget(target);

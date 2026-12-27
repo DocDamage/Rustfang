@@ -260,7 +260,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       world.bout?.story?.draw?.(stage, cast, flow);
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);
-      if (world.place.life) stage.vegasTime(world.place.life.minutes);
+      stage.atmosphere(world);
       scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1,
         local?.camera.position);
       if (booth) stage.follow(seen.motion.x, 0, seen.motion.z);

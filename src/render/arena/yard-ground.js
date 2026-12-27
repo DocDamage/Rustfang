@@ -1,3 +1,4 @@
+import { withPuddles } from '../ink/puddles.js';
 // The arena floor: worn concrete up close, and one big painted picture of slabs, stains, tyre marks and lettering.
 import {
   CanvasTexture, Group, Mesh, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace,
@@ -134,7 +135,7 @@ export function createYardGround() {
     mesh.receiveShadow = true;
     root.add(mesh);
   };
-  flat(600, inked(new MeshLambertMaterial({ map, color: HUE.ground })), 0);
+  flat(600, inked(withPuddles(new MeshLambertMaterial({ map, color: HUE.ground }))), 0);
   flat(REACH * 2, inked(new MeshLambertMaterial({ map: bigPicture(rng), transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })), 0);
   return root;

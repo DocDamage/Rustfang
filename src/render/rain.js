@@ -14,6 +14,7 @@ const TOP = `
 attribute vec4 drop;
 uniform vec3 rainEye;
 uniform float rainShelter;
+uniform vec3 windFall;
 uniform float inkTime;
 uniform float landDrop[9];
 uniform vec4 inkRoomLow[4];
@@ -44,12 +45,12 @@ varying float vTone;
 const STROKE = `
 vTone = drop.w;
 vec3 box = vec3(${f(RAIN.reach * 2)}, ${f(RAIN.tall)}, ${f(RAIN.reach * 2)});
-vec3 fall = vec3(${f(RAIN.slant[0])}, -1.0, ${f(RAIN.slant[1])});
+vec3 fall = windFall;
 vec3 at = drop.xyz * box + fall * inkTime * ${f(RAIN.speed)} * (0.85 + 0.3 * drop.w);
 at = mod(at - rainEye, box) - box * 0.5 + rainEye;
 vec3 side = normalize(cross(at - rainEye, fall));
 float far = distance(at, rainEye);
-bool hidden = far < max(1.5, rainShelter) || at.y < 0.05 || underRoof(at);
+bool hidden = far < max(1.5, rainShelter) || at.y < rainEye.y - 14. || underRoof(at);
 vec3 transformed = hidden ? vec3(0.0) : at - normalize(fall) * position.y * ${f(RAIN.long)} * (0.6 + 0.7 * drop.w)
   + side * position.x * max(${f(RAIN.wide)}, far * 0.0011);
 `;
@@ -115,7 +116,7 @@ function createLook(body, own, strength) {
 
 export function createRain(scene) {
   const rng = createRng(31);
-  const own = { rainEye: { value: new Vector3() }, rainShelter: { value: 0 },
+  const own = { windFall:{value:new Vector3()}, rainEye: { value: new Vector3() }, rainShelter: { value: 0 },
     landDrop: { value: new Float32Array(9) } };
   const group = new Group();
   const add = (geo, count, body, strength) => {
@@ -130,9 +131,13 @@ export function createRain(scene) {
   scene.add(group);
   return {
     /** `roof` is how far away the nearest open air is: 0 when the camera is out in the rain. `land` is what drops. */
-    update(eye, roof, land, wet = true) {
+    update(eye, roof, land, wet = true, air) {
       group.visible = wet;
       if (!wet) return;
+      own.windFall.value.set((air?.wx??3)/9,-1,(air?.wz??1)/9);
+      drops.material.opacity=RAIN.strength*(air?.rain??1);
+      splashes.visible=!!land?.drops;
+      splashes.material.opacity=drops.material.opacity;
       if (land?.drops) own.landDrop.value.set(land.drops);
       else own.landDrop.value.fill(0);
       own.rainEye.value.copy(eye);

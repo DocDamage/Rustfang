@@ -1,3 +1,4 @@
+import { tickFluid, sampleFluid } from '../physics/fluid.js';
 // The contact solver keeps swimming controls and shore collisions. A damped
 // waterplane spring moves the support above/below the nominal loaded draft.
 import { SWIM } from '../config/swim.js';
@@ -29,6 +30,7 @@ function buoyancy(f, dt) {
 }
 
 export function tickWater(world, dt) {
+  tickFluid(world, dt);
   const rings = world.rings;
   while (rings?.length && (world.time < rings[0].time || world.time - rings[0].time > LIFETIME)) rings.shift();
   if (!world.sinking && !world.colliders.land?.waterAt) return;
@@ -40,6 +42,7 @@ export function tickWater(world, dt) {
       continue;
     }
     sampleWaves(b.x, b.z, world.time, wave);
+    sampleFluid(world.fluid, b, wave);
     if (!f.swims || !Number.isFinite(b.bob)) {
       f.arms.burn = 0;
       if (f.slide.on) endSlide(f);

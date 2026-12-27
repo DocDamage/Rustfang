@@ -1,4 +1,5 @@
 import {followPassengers} from '../stages/world/grift-passengers.js';
+import { atmosphere, tickAir } from '../physics/atmosphere.js';
 import {tickTransit} from '../stages/crossroads/traffic.js';
 import { watchObjectives, filterCommand } from '../modes/objectives.js';
 import { forceForm, formLock } from '../modes/state.js';
@@ -54,6 +55,7 @@ const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
 export function createWorld(seed = SIM.seed, place = cityPlan()) {
   const world = {
+    air:atmosphere(seed),sprays:[],
     time: 0, tick: 0, place, colliders: null, events: createEvents(), rng: createRng(seed),
     fighters: [], dummies: [], targets: [], tyres: createTyres(), slow: createSlow(), perches: null,
     zones: [], shots: createShots(), flyers: createFlyers(), fires: createFires(), pickups: [],
@@ -90,6 +92,9 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
 /** Swaps the scenery and its dummies for another place's. Fighters stay, and have to be moved by the caller. */
 export function setPlace(world, place) {
   world.rings = [];
+  world.fluid = null;
+  world.ruts=null;
+  world.sprays.length=0;
   leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
   world.dummies.length = 0;
@@ -156,6 +161,7 @@ export function stepWorld(world, commands) {
   const dt = SIM.tick;
   world.time += dt;
   world.tick += 1;
+  tickAir(world,dt);
   tickPublicLifts(world,dt);
   tickBout(world, dt);
   if (world.bout) tickReturns(world);

@@ -18,6 +18,7 @@ export const SHARED = {
   inkStroke: { value: INK.stroke }, // pixels between strokes on this screen
   inkNeon: { value: 1 }, // how hard the signs burn, with the music
   inkTime: { value: 0 },
+  roadWeather: { value: new Vector4() },
 };
 
 /**

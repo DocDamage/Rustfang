@@ -1,3 +1,5 @@
+import { outdoorLighting } from './atmosphere.js';
+import { createReflection } from './reflections.js';
 // The renderer, the lights, and quality that steps down by itself when the frame rate drops.
 import {
   Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
@@ -54,6 +56,9 @@ export function createStage(canvas, options = {}) {
     sun.castShadow = step.shadows;
   }
 
+  const reflect=createReflection(renderer,scene,compact);
+  let land,override=false;
+  const daylight=outdoorLighting(scene,sky,sun,fill);
   const stage = {
     renderer, scene, camera, quality, page, compact,
     configure() {
@@ -75,6 +80,10 @@ export function createStage(canvas, options = {}) {
     watchFrameRate(fps) {
       if (adjustQuality(quality, options, fps)) applyQuality();
     },
+    atmosphere(world){
+      land=world.colliders.land;
+      daylight.update(world.air,!override);
+    },
     vegasTime(minutes) {
       const hour=minutes/60;
       const daylight=Math.min(1,Math.max(0,Math.cos((hour-12)*Math.PI/12)*3));
@@ -88,6 +97,7 @@ export function createStage(canvas, options = {}) {
       fill.intensity=LOOK.fillPower*(1-night*.45);
     },
     conditions(event) {
+      override=['night_race','last_ride','dirt_storm'].includes(event);
       const storm = event === 'dirt_storm';
       const night = event === 'night_race';
       const midway = event === 'last_ride';
@@ -119,7 +129,7 @@ export function createStage(canvas, options = {}) {
       const sy = Math.round(y / snap) * snap;
       const sz = Math.round(z / snap) * snap;
       sun.target.position.set(sx, sy, sz);
-      sun.position.set(sx + 62, sy + 118, sz - 74);
+      sun.position.copy(sun.target.position).add(daylight.direction);
     },
     /** Thins the haze, so the arena editor can see from one end to the other. */
     clearAir(on) {
@@ -131,10 +141,12 @@ export function createStage(canvas, options = {}) {
     /** With a `panel`, draws only that part of a comic page. */
     drawHalf(eye, side) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      reflect(eye,land);
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
     draw(panel = null, eye = camera) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      reflect(eye,land);
       page.draw(scene, eye, panel);
     },
   };
