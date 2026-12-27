@@ -1,5 +1,7 @@
 # New York City in Rustfang
 
+[Commuter rail, station damage and combat](Rail.md)
+
 [Penn Station and Times Square transfers, controls and gallery](Transfers.md)
 
 Choose **New York City · Times Square**. See the [controls, data sources and limitations](../../assets/stages/nyc/README.md). Free-camera captures use the Rustfang renderer and running simulation.

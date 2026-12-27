@@ -1,3 +1,4 @@
+import {commuterRail} from './commuter.js';
 import {traffic} from '../vegas/traffic.js';
 import {terminal,railways} from './terminal.js';
 import {bridgeLevel,crossings} from './crossings.js';
@@ -21,7 +22,9 @@ export const nycStarts=[
   ['Brooklyn · Barclays Center',856,8329],['Brooklyn · Coney Island',-661,20154],
   ['Queens · Astoria',4632,-1558],['Queens · Flushing',14159,-839],['Queens · Bayside',17566,-1180],
   ['Bronx · Yankee Stadium',4988,-7942],['Bronx · Fordham',7307,-11249],['Bronx · Hunts Point',8531,-6068],
-  ['Staten Island · St. George',-7602,12700],['Staten Island · Richmond',-12944,20477]
+  ['Staten Island · St. George',-7602,12700],['Staten Island · Richmond',-12944,20477],
+  ['NYC · Grand Central Madison',817,315],['NYC · Metro-North',682,555],
+  ['Queens · Jamaica Station',14926,6469],['Brooklyn · Atlantic Terminal',800,8262]
 ];
 export function nycWorld(name=nycStarts[0][0]){
   const data=nycData(),land=ground(data);
@@ -32,6 +35,7 @@ export function nycWorld(name=nycStarts[0][0]){
   p.bridgeLevel=bridgeLevel;
   decks(p,p.roads.filter(r=>r.flag===1).map(r=>({...r,layer:Math.max(1,r.layer)})));
   viaducts(p);crossings(p);
+  commuterRail(p);
   p.districts=nycStarts.map(([name,x,z])=>({name,x,z}));
   const ordered=p.districts.slice().sort((a,b)=>Number(b.name===name)-Number(a.name===name));
   setCombatSites(p,ordered.map(d=>[d.x,d.z,grid(p,d)]));

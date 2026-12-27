@@ -1,3 +1,5 @@
+import {nearPlatform,platformOffset} from '../../stages/nyc/rail-combat.js';
+import {firefight} from './rail-damage.js';
 import {platform,stationHall} from './nyc-stations.js';
 import {streetProp,storefront} from './nyc-streets.js';
 import {CanvasTexture,MeshBasicMaterial,Mesh,PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
@@ -125,10 +127,18 @@ export function cityMesh(g,list,near){
   }
   const mesh=q.mesh();if(mesh)g.add(mesh);
 }
-function consist(){
+function consist(service){
   const q=neonBatch(),root=new Group();
   for(let i=-1;i<=1;i++){
     const z=i*17.7;
+    if(service){
+      for(const s of [-1,1]){
+        q.box(s*1.77,-1.99,z,.06,.42,17.24,service==='LIRR'?0x126bc3:0xb02d2a);
+        q.box(s*1.77,-2.33,z,.06,.13,17.24,0xffc029);
+        for(const k of [-1,1])q.box(s*1.79,-1.74,z+k*7.24,.08,2.86,1.1,0x636e7c);
+      }
+      for(let j=-4;j<=4;j++)q.box(0,.045,z+j*1.8,2.73,.09,.09,0x3f5058);
+    }
     q.box(0,-1.78,z,3.45,3.5,17.3,0xa8b3b8);
     q.box(0,-.05,z,3.6,.15,17.5,0x707a82);
     for(const k of [-1,1]){
@@ -156,7 +166,7 @@ function consist(){
   return root;
 }
 export function subwayView(p){
-  const root=new Group(),riders=new Map();
+  const root=new Group(),riders=new Map(),effects=new Map();
   function discard(g){
     g.removeFromParent();
     g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
@@ -167,21 +177,27 @@ export function subwayView(p){
       if(!a?.ride.metro){p.metroRiders.delete(f);continue;}
       if(!a.pose)continue;
       let g=riders.get(f);
-      if(g&&g.userData.hall!==a.walk?.hall){discard(g);g=null;}
-      if(!g){g=a.walk?stationHall(a.walk.hall):consist();root.add(g);riders.set(f,g);}
+      if(a.battle){
+        if(!effects.has(f)){const fx=firefight();root.add(fx);effects.set(f,fx);}
+        effects.get(f).userData.show(a.battle,a.pose);
+      }else if(effects.has(f)){discard(effects.get(f));effects.delete(f);}
+      if(g&&(g.userData.hall!==a.walk?.hall||g.userData.service!==a.ride.service||
+        (a.walk&&g.userData.revision!==((a.walk.hall.platform??a.walk.hall).revision??0)))){discard(g);g=null;}
+      if(!g){g=a.walk?stationHall(a.walk.hall):consist(a.ride.service);g.userData.service=a.ride.service;root.add(g);riders.set(f,g);}
       if(a.walk)continue;
       const [x,y,z,yaw]=a.pose,t=g.userData;
-      g.position.set(x,y,z);g.rotation.y=yaw;t.tube.position.z=-a.distance%9;
+      g.position.set(x,y,z);g.rotation.y=yaw;t.tube.position.z=-a.distance%9;t.tube.visible=a.tunnel;
       const leg=a.ride.options[a.option];
-      const station=a.distance<75?a.ride:a.remaining<75?leg.target:null;
-      const key=station&&station.id+':'+leg.line;
+      const station=nearPlatform(a);
+      const key=station&&station.id+':'+leg.line+':'+station.revision;
       if(t.key!==key){
         if(t.platform)discard(t.platform);
-        t.key=key;t.platform=station&&platform(station.name,leg.line);
+        t.key=key;t.platform=station&&platform(station,leg.line);
         if(t.platform)g.add(t.platform);
       }
-      if(t.platform)t.platform.position.z=station===a.ride?-a.distance:a.remaining;
+      if(t.platform)t.platform.position.z=platformOffset(a,station);
     }
+    for(const [f,g] of effects)if(!p.metroRiders.has(f)){discard(g);effects.delete(f);}
     for(const [f,g] of riders)if(!p.metroRiders.has(f)){discard(g);riders.delete(f);}
   };
   return root;

@@ -1,3 +1,4 @@
+import {fightOnRail,railInput} from '../nyc/rail-combat.js';
 import {cycleHall,driveHall,enterHall} from '../nyc/concourse.js';
 import {beginTrip,selectTrip,rideTrain,platformExit} from '../nyc/subway.js';
 import {liftAt} from './grift-rooms.js';
@@ -103,6 +104,7 @@ function hallControl(f,cmd,dt,p){
 export function parkCommand(f,cmd,dt,p){
   if(f.passenger){
     if(f.passenger.ride.metro){
+      railInput(f.passenger,cmd);
       if(f.passenger.walk)hallControl(f,cmd,dt,p);
       else if(f.passenger.boarding>0&&wasPressed(cmd,ACT.horn|ACT.jump))exit(f,p,false);
       else if(wasPressed(cmd,ACT.horn))f.passenger.stay=!f.passenger.stay;
@@ -139,7 +141,7 @@ export function followPassengers(world,dt){
   for(const f of world.fighters){
     if(!f.passenger)continue;
     const a=f.passenger,{ride:r,seat:s}=a,b=f.body;
-    if(!f.alive||f.state!=='ok'||r.hosts.some(down)||s.car?.ruin?.down){exit(f,world.place,true);continue;}
+    if(!f.alive||(r.metro&&f.gasp.on)||f.state!=='ok'||r.hosts.some(down)||s.car?.ruin?.down){exit(f,world.place,true);continue;}
     if(r.station&&r.arrived){
       a.ride=world.place.boarding.find(stop=>stop!==r&&stop.seats[0]===s);
       exit(f,world.place,false);
@@ -181,6 +183,7 @@ export function followPassengers(world,dt){
     }
     Object.assign(b,{x,y,z,vx:0,vy:0,vz:0,grounded:true});
     f.yaw=yaw;
+    if(r.metro)fightOnRail(f,world,dt);
     if(!a.elapsed)rememberPrevious(f);
     a.elapsed+=dt;
   }

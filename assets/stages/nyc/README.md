@@ -1,6 +1,6 @@
 # New York City geography
 
-This is a playable first pass across all five boroughs. **New York City · Times Square** starts at Seventh Avenue and West 45th Street. The 26 other starts change the spawn, keeping the same continuous world.
+This is a playable first pass across all five boroughs. **New York City · Times Square** starts at Seventh Avenue and West 45th Street. The 30 other starts change the spawn, keeping the same continuous world.
 
 ## Scale and accuracy
 
@@ -22,7 +22,11 @@ The OSM extract supplied 45,747 named location matches on 31,196 building record
 
 Approach a signed boarding point and press **H** or **D-pad up**. Steer left or right to select the displayed line and next stop during the four-second countdown. Accelerate to depart early. Press H again or jump before departure to cancel. By default a trip follows one GTFS segment and releases the vehicle near the next stop. During travel, press H or D-pad up to stay aboard for the displayed following stop, or press it again to cancel the extension. Each continuation follows consecutive stops on a feed trip. The next platform must be intact and available. Select again on each leg. One rider uses each boarding fixture at a time.
 
-The game includes 496 parent stop records, 491 boarding locations after grouping identical entrance coordinates, and 2,076 directed line links. Stop records can represent separate platforms in one complex. The game uses the GTFS horizontal alignments, an underground gameplay depth of 36 m below datum and a reusable train and tunnel scene. Trips use game acceleration, not live service, schedules or surveyed tunnel depth. Surface and elevated rail geometry is separate. No full commuter rail simulation is included.
+The game includes 496 parent stop records, 491 boarding locations after grouping identical entrance coordinates, and 2,076 directed line links. Stop records can represent separate platforms in one complex. The game uses the GTFS horizontal alignments, an underground gameplay depth of 36 m below datum and a reusable train and tunnel scene. Trips use game acceleration, not live service, schedules or surveyed tunnel depth. See the [commuter controls, station combat and limitations](../../../docs/nyc/Rail.md).
+
+## Commuter service
+
+The [LIRR feed](https://rrgtfsfeeds.s3.amazonaws.com/gtfslirr.zip) and [Metro-North feed](https://rrgtfsfeeds.s3.amazonaws.com/gtfsmnr.zip) are modified for gameplay. No agency endorsement. Place them in the rebuild directory as lirr.zip and mnr.zip. Only consecutive local links with usable shapes are kept. Sampled coordinates use the same projection as the subway with decimetre rounding. The importer excludes Highbridge Yard and Hillside Facility.
 
 ## Source data
 
@@ -40,9 +44,11 @@ python tools/nyc/extract.py
 python tools/nyc/transit.py
 python tools/nyc/land.py
 python tools/nyc/streetlife.py
+python tools/nyc/commuter.py
 node tools/test-nyc.mjs
 node tools/test-nyc-streets.mjs
 node tools/test-nyc-transfer.mjs
+node tools/test-nyc-rail.mjs
 ```
 
-Each numbered binary series is one gzip stream split at 325,000 bytes. Concatenate in numeric order before decompressing. The streetlife series has three pieces. Update its count in atlas.js if it changes. Manifest records give the remaining series lengths. The landmark overrides use record indices from this extract. On a data refresh, compare the generated square report and check the five replacement footprints and Midtown height overrides before shipping. [In-game captures and logs](../../../docs/nyc/).
+Each numbered binary series is one gzip stream split at 325,000 bytes. Concatenate in numeric order before decompressing. The commuter series has one piece. The streetlife series has three pieces. Update its count in atlas.js if it changes. Manifest records give the remaining series lengths. The landmark overrides use record indices from this extract. On a data refresh, compare the generated square report and check the five replacement footprints and Midtown height overrides before shipping. [In-game captures and logs](../../../docs/nyc/).

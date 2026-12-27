@@ -1,0 +1,120 @@
+node tools/test-nyc-rail.mjs
+Commuter boarding 40 directional legs sampled 326
+Full simulated trip LIRR · Penn Station Port Washington Woodside 8247.1 m
+Full simulated trip Metro-North · Grand Central New Haven Harlem-125 St 6617.0 m
+Station records with destructible sections 536
+Enemy return fire 340 333
+PASS: damage, station re-entry, enemy fire, shield, kills, boarding and roof weapons
+PASS: entered, fired in and exited 531 boarding locations
+PASS: 57 Grand Central interior sections destroyed
+PASS: opposing riders in the same Times Square passage dealt damage 4
+PASS: 158th Street underpass, train base 25.70 m
+
+node tools/test-nyc-transfer.mjs
+128 34 St-Penn Station -482 855 283.0834682562724
+Transfer A28 261.2 m
+A28 34 St-Penn Station -674 645 283.0834682562724
+Transfer 128 261.3 m
+127 Times Sq-42 St -190 311 282.91131560968006
+Transfer A27 261.0 m
+A27 42 St-Port Authority Bus Terminal -365 67 282.91131560968006
+Transfer 127 261.1 m
+725 Times Sq-42 St -214 271 282.91131560968006
+Transfer A27 261.0 m
+902 Times Sq-42 St -107 201 282.91131560968006
+Transfer A27 261.0 m
+R16 Times Sq-42 St -164 388 282.91131560968006
+Transfer A27 261.0 m
+PASS: seven station entries, transfers in both directions and seat release
+PASS: Times Square 2 to Penn, concourse to A/C/E, East End Gateway entry and damage
+
+node tools/test-nyc.mjs
+New York City · Times Square spawn -34 4 travel 5.78
+NYC · Duffy Square spawn 3 -91 travel 5.40
+NYC · Times Sq–42 St spawn -101 201 travel 5.77
+NYC · Empire State Building spawn -21 1021 travel 5.75
+NYC · One World Trade Center spawn -2322 5019 travel 5.79
+NYC · Liberty Island spawn -4981 7671 travel 5.79
+NYC · Grand Central Terminal spawn 645 664 travel 5.70
+NYC · Penn Station spawn -684 767 travel 5.79
+NYC · Bryant Park spawn 129 489 travel 5.70
+NYC · Central Park spawn 1024 -1122 travel 5.80
+NYC · Harlem spawn 3347 -5537 travel 5.68
+NYC · SoHo spawn -1148 3893 travel 5.80
+NYC · Chinatown spawn -940 4621 travel 5.80
+NYC · Tribeca spawn -2043 4733 travel 5.81
+NYC · Wall Street spawn -2180 5679 travel 5.77
+Brooklyn · DUMBO spawn -373 6074 travel 5.81
+Brooklyn · Williamsburg spawn 2673 4817 travel 5.81
+Brooklyn · Barclays Center spawn 856 8329 travel 5.81
+Brooklyn · Coney Island spawn -661 20154 travel 5.76
+Queens · Astoria spawn 4632 -1558 travel 5.78
+Queens · Flushing spawn 14159 -839 travel 5.82
+Queens · Bayside spawn 17566 -1180 travel 5.82
+Bronx · Yankee Stadium spawn 4988 -7942 travel 5.82
+Bronx · Fordham spawn 7307 -11245 travel 5.82
+Bronx · Hunts Point spawn 8531 -6068 travel 5.79
+Staten Island · St. George spawn -7591 12688 travel 5.83
+Staten Island · Richmond spawn -12944 20477 travel 5.83
+NYC · Grand Central Madison spawn 817 315 travel 5.88
+NYC · Metro-North spawn 682 555 travel 5.98
+Queens · Jamaica Station spawn 14930 6469 travel 5.81
+Brooklyn · Atlantic Terminal spawn 800 8262 travel 5.89
+Subway 496 stop records 531 boarding locations 2402 directional links
+Full simulated trip Times Sq-42 St 2 50 St 782.6 m
+Two stops Times Sq-42 St 2 34 St-Penn Station 28 St
+Brooklyn Bridge deck drive 9.6 m
+Manhattan Bridge deck drive 9.6 m
+Verrazzano deck drive 9.6 m
+George Washington Bridge deck drive 9.6 m
+Williamsburg Bridge deck drive 9.6 m
+7106 motorway and link records 34041 bridge sections 709 tunnel chains
+motorway -1300 7988 travel 16.3
+motorway -18236 24970 travel 16.3
+motorway -18343 25031 travel 16.3
+motorway 8426 -9118 travel 16.3
+motorway 10994 -8183 travel 16.3
+motorway 13439 -9376 travel 16.3
+motorway_link 6405 17992 travel 16.3
+motorway_link 13889 10502 travel 16.3
+motorway_link -14097 16207 travel 16.3
+motorway_link 4647 2381 travel 16.3
+motorway_link 12521 -8186 travel 16.3
+motorway_link 15015 8001 travel 16.3
+Brooklyn–Battery Tunnel tunnel travel 9.6
+Brooklyn–Battery Tunnel tunnel travel 9.6
+Holland Tunnel tunnel travel 9.6
+Lincoln Tunnel tunnel travel 7.0
+Lincoln Tunnel tunnel travel 7.0
+Lincoln Tunnel tunnel travel 9.6
+PASS: five boroughs, map integrity, subway, bridge samples and persistent damage
+
+node tools/test-nyc-streets.mjs
+Ground floor bays in six by six streamed Midtown tiles 420
+Cars 26 stopped on red 7 continued 5
+Drove in Jollibee 3.50
+Drove in Guy’s American Kitchen & Bar 3.50
+Drove in Virgil's Real BBQ 3.85
+Drove in Gap 3.51
+Drove in hotel mela 3.49
+Drove in Millennium Premier Hotel New York Times Squar 3.85
+Drove in Disney Store 3.51
+Drove in Bar 54 3.51
+Drove in Museum of Broadway 3.52
+Drove in Le Marais 3.85
+Drove in The Pocket Jazz Club 3.85
+Drove in Havana Central 3.48
+Drove in Palace Theater 3.35
+Drove in Express 3.53
+Drove in McDonald's 3.53
+Drove in Junior's 3.48
+Drove in Levi's 3.53
+Drove in Grand Slam New York 3.53
+Drove in Bond 45 3.54
+Drove in Dos Caminos 3.54
+PASS: signals, taxi damage, store entry, persistent building and fixture destruction
+
+node tools/test-grift-passengers.mjs
+Boarding tests 249 failures 0 []
+Destroyed car ejected rider
+Hotel and shop lifts 27 floor stops 152

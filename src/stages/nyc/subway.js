@@ -67,7 +67,7 @@ export function subway(p){
 }
 export function beginTrip(p,f){
   const a=f.passenger;
-  a.option=0;a.boarding=4;a.lock=0;a.distance=0;
+  a.option=0;a.boarding=a.ride.service?8:4;a.lock=0;a.distance=0;
   p.metroRiders.add(f);
 }
 export function selectTrip(a,cmd,dt){
@@ -76,22 +76,26 @@ export function selectTrip(a,cmd,dt){
   if(Math.abs(cmd.moveX)>.6&&a.lock<=0){
     const n=a.ride.options.length;
     a.option=(a.option+(cmd.moveX>0?1:n-1))%n;
-    a.lock=.38;
+    a.lock=a.ride.service?.21:.38;
+    if(a.ride.service)a.boarding=8;
   }
   if(cmd.throttle>.2)a.boarding=0;
 }
 export function metroText(a,r){
   if(!a)return r.label+'  •  H / D-pad ↑ to board'+(r.hall?'  •  Brake + H concourse':'');
-  if(a.walk)return hallText(a);
+  const b=a.battle;
+  const status=b?.active?'  •  KOs '+b.kills+'  •  Shield '+Math.round(100*b.energy)+'%':'';
+  if(a.walk)return hallText(a)+status;
   const {line,target,next}=r.options[a.option];
   const transfer=target.hall&&a.remaining<180?(a.transfer?'  •  Entering concourse':'  •  Hold brake for concourse'):'';
   const more=next===undefined?'':a.stay?'  •  H / ↑ exit next':'  •  H / ↑ stay to '+target.options[next].target.name;
-  return line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+(transfer||more));
+  return (r.service?r.service+' '+(a.option+1)+'/'+r.options.length+'  ':'')+line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+(transfer||more))+status;
 }
 export function rideTrain(a,dt){
   a.boarding-=dt;
-  const {arc,path,target}=a.ride.options[a.option],length=arc.at(-1);
-  const elapsed=Math.max(0,-a.boarding),speed=Math.min(23,Math.sqrt(length*3)),ramp=speed/3;
+  const leg=a.ride.options[a.option];
+  const {arc,path,target}=leg,length=arc.at(-1);
+  const elapsed=Math.max(0,-a.boarding),speed=Math.min(a.ride.service?34:23,Math.sqrt(length*3)),ramp=speed/3;
   const duration=length/speed+ramp;
   if(elapsed>=duration)return target;
   const d=elapsed<ramp?1.5*elapsed**2:elapsed>duration-ramp?length-1.5*(duration-elapsed)**2:speed*(elapsed-ramp/2);
@@ -99,7 +103,10 @@ export function rideTrain(a,dt){
   let i=1;
   while(i<arc.length-1&&arc[i]<=d)i++;
   const t=(d-arc[i-1])/(arc[i]-arc[i-1]||1),[x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z;
-  a.pose=[x+dx*t,-36,z+dz*t,Math.atan2(dx,dz)];
+  if(leg.profile)leg.grade??=leg.profile(leg);
+  const elevation=leg.grade?.(d);
+  a.tunnel=elevation?.tunnel??true;
+  a.pose=[x+dx*t,elevation?.y??-36,z+dz*t,Math.atan2(dx,dz)];
 }
 export function platformExit(p,r){
   return nearestOpen(p,r.x,r.z,2.35,85)??r.origin;

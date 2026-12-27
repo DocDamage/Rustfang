@@ -1,10 +1,11 @@
 import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace} from 'three';
-import {neonBatch} from './vegas-batch.js';
+import {stationBatch} from './rail-damage.js';
 
 const black=0x151924,white=0xf9efde,steel=0x929ba1,navy=0x113f79;
 const bullets={1:'#da2627',2:'#da2627',3:'#da2627',7:'#a32a98',A:'#1757c1',C:'#1757c1',E:'#1757c1',
   S:'#697280',N:'#edb721',Q:'#edb721',W:'#edb721',R:'#edb721'};
 function sign(g,x,y,z,yaw,width,height,title,lines=[],bg='#12161c'){
+  if(g.userData.lost(x,y,z))return;
   const canvas=document.createElement('canvas');
   canvas.width=768;canvas.height=128;
   const ctx=canvas.getContext('2d');
@@ -24,7 +25,12 @@ function sign(g,x,y,z,yaw,width,height,title,lines=[],bg='#12161c'){
 }
 
 export function stationHall(h){
-  const g=new Group(),q=neonBatch(),{width,height:H,length:L,penn}=h,R=width/2;
+  if(h.platform){
+    const r=h.platform,g=platform(r,r.options[0].line);
+    g.userData.hall=h;g.position.set(r.origin[0],-36,r.origin[1]);g.rotation.y=h.yaw;
+    return g;
+  }
+  const g=new Group(),q=stationBatch(g,h,h),{width,height:H,length:L,penn}=h,R=width/2;
   g.position.set(h.x,-16,h.z);g.rotation.y=h.yaw;g.userData.hall=h;
   const {box}=q;
   box(0,-.16,L/2,width,.32,L+26,penn?0xb6b4ae:0x897f76);
@@ -108,8 +114,21 @@ export function stationHall(h){
 }
 
 // Local platform sections are visible during boarding and the final approach.
-export function platform(name,line){
-  const g=new Group(),q=neonBatch();
+export function platform(station,line){
+  const name=station.name;
+  const g=new Group(),q=stationBatch(g,station);
+  q.box(0,-3.08,0,8.22,.56,117,0x42444c);
+  q.box(0,6.58,0,14.6,.26,117,0x26252b);
+  for(let j=-14;j<=14;j++){
+    q.box(0,6.32,j*4,7.84,.26,.4,0x343740);
+    q.box(0,6.12,j*4,4.8,.16,.32,0xffedc8,1);
+    q.box(0,-2.78,j*4,3.15,.06,.36,0x262221);
+  }
+  for(const k of [-1,1]){
+    q.box(k*.74,-2.72,0,.14,.15,117,steel);
+    q.box(k*3.89,-2.745,0,.27,.12,117,0xffb31d);
+    q.box(k*6.05,-2.95,0,4.08,.27,117,0x656974);
+  }
   for(const s of [-1,1]){
     for(let i=-6;i<=6;i++){
       const z=i*9;
@@ -119,7 +138,7 @@ export function platform(name,line){
       q.box(s*7.21,1,z,.22,9,8.98,0xe1d7c4);
       q.box(s*7.04,1,z,.18,.74,8.98,navy);
       q.box(s*4.88,5.46,z,.23,.16,8.97,white,1);
-      if(i%2===0)sign(g,s*6.83,1,z+3,-s*Math.PI/2,5.33,.92,name,[line]);
+      if(i%2===0)sign(g,s*6.83,1,z+3,-s*Math.PI/2,5.33,.92,station.service?station.service+'  •  '+name:name,station.service?[]:[line]);
     }
   }
   g.add(q.mesh());return g;
