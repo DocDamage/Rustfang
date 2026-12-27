@@ -1,3 +1,6 @@
+import {gardens} from './grift-gardens.js';
+import {orlandoReady,orlandoBounds} from './grift-orlando.js';
+import {installPassengers} from './grift-passengers.js';
 import {expand,expansionStarts} from './grift-expansion.js';
 import {townEdge} from './grift-town.js';
 import {resortGround,stuntGates} from './grift-ground.js';
@@ -96,7 +99,7 @@ function promenade(p){
 }
 export function griftworld(name='Griftworld'){
   const land=resortGround();
-  const p=createWorldPlan(name,'griftworld','circus',{minX:-townEdge,maxX:townEdge,minZ:-townEdge,maxZ:townEdge},land);
+  const p=createWorldPlan(name,'griftworld','circus',orlandoReady()?orlandoBounds:{minX:-townEdge,maxX:townEdge,minZ:-townEdge,maxZ:townEdge},land);
   p.resort=true;p.coast=[];p.streamTerrain=true;p.viewDistance=410;
   circus(p);backlot(p);orbit(p,310,-363);spinner(p,240,-294,true);spinner(p,380,-294);
   wild(p,-310,260);splash(p,-310,0,false);splash(p,310,0,true);hotels(p);promenade(p);
@@ -118,6 +121,8 @@ export function griftworld(name='Griftworld'){
   expand(p);
   stuntGates(p);
   installRides(p);
+  installPassengers(p);
+  gardens(p);
   const ordered=[...p.districts].sort((a,b)=>Number(b.name===name)-Number(a.name===name));
   setCombatSites(p,ordered.map(d=>[d.x,d.z]));
   return p;

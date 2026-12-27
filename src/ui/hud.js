@@ -1,3 +1,5 @@
+import {liftAt} from '../stages/world/grift-rooms.js';
+import {closestRide} from '../stages/world/grift-passengers.js';
 // Everything on screen during play: gauges, weapons, radar, rivals, the combo callout and the aim marker.
 import { Vector3 } from 'three';
 import { trackContact } from '../combat/contact.js';
@@ -43,6 +45,10 @@ export function createHud(world, input) {
   const [edge, ...notes] = alerts.nodes;
   const root = fill(make('div', 'hud'), edge, lines, status.root, loadout.root, radar.root, rivals.root, rivals.feed,
     fps, callout, style.root, stunt.root, contact, marker, reticle, sinking.root, parts.root, cue.root, ...notes);
+  const sign=make('div','park-prompt');
+  sign.style.cssText='position:absolute;bottom:14%;left:50%;transform:translateX(-50%);background:#17152dee;border:2px solid #ffbf43;padding:8px 16px;color:#fff1bc;font:bold 16px sans-serif;text-align:center';
+  sign.hidden=true;root.append(sign);
+  const setRide=textSetter(sign);
   const setLines = classSetter(lines, 'open');
   const setFps = textSetter(fps);
   const setName = textSetter(calloutName);
@@ -117,6 +123,11 @@ export function createHud(world, input) {
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;
       setLines(!input.options.reducedMotion && player.tie.kind === 'finish' && world.slow.left > 0.1);
+      const ride=world.place.boarding&&player.alive&&(player.passenger?.ride??closestRide(world.place,player.body));
+      sign.hidden=!ride;
+      if(ride)setRide(ride.label+'  •  '+(player.passenger?'H / D-pad ↑ to exit   •   Jump to launch':'H / D-pad ↑ to board'));
+      const lift=world.place.lifts&&!player.passenger&&liftAt(world.place,player.body);
+      if(lift){sign.hidden=false;setRide(`Floor ${1+Math.round(player.body.y/4)} / ${lift.levels}  •  H / D-pad ↑ to ascend  •  Brake + tap to descend`);}
       style.update(player);
       stunt.update();
       status.update(seen, Boolean(world.bout));

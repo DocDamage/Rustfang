@@ -1,3 +1,4 @@
+import {releaseSeat} from '../stages/world/grift-passengers.js';
 // Moving a fighter somewhere else in one go.
 import { makeWhole } from '../build/dress.js';
 import { createStunt } from '../combat/stunts.js';
@@ -13,6 +14,7 @@ const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 /** Moves a fighter somewhere else, whole again, and stops everything it was doing. */
 export function placeFighter(world, f, x, y, z, yaw) {
   const b = f.body;
+  releaseSeat(f);
   makeWhole(f);
   mend(f);
   f.arms.burn = 0;

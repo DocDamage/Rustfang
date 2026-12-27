@@ -1,3 +1,4 @@
+import {followPassengers} from '../stages/world/grift-passengers.js';
 import {tickTransit} from '../stages/crossroads/traffic.js';
 import { watchObjectives, filterCommand } from '../modes/objectives.js';
 import { forceForm, formLock } from '../modes/state.js';
@@ -193,6 +194,7 @@ export function stepWorld(world, commands) {
   if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);
   tickShow(world, dt);
   separate(world);
+  if(world.place.boarding)followPassengers(world,dt);
 }
 
 export { placeFighter };

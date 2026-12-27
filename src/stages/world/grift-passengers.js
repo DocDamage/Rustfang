@@ -1,0 +1,128 @@
+import {liftAt} from './grift-rooms.js';
+import {ACT,wasPressed} from '../../core/input/actions.js';
+import {rememberPrevious} from '../../core/fighter.js';
+import {nearestOpen} from './plan.js';
+import {moveCabin} from '../../physics/colliders.js';
+import {unit,gold,cyan,ink} from './grift-kit.js';
+
+const down=a=>a.ruin?.down;
+const names={wheel:'Last Penny Wheel',spin:'Merry Go Broke',orbit:'Orbital Junk',drop:'Freefall',
+  ship:'Pirate Ship',swing:'Sky Chairs',scrambler:'Scrambler',windmill:'Windmill',saucer:'Saucer'};
+export function installPassengers(p){
+  p.boarding=[];
+  function stop(label,x,z,hosts,seats,extra={}){
+    const spot=nearestOpen(p,x,z,3,55);
+    if(!spot)throw Error('Missing entrance '+label);
+    const [u,v]=spot;
+    const ride={label,x:u,z:v,hosts,seats,...extra};
+    p.boarding.push(ride);
+    if(!ride.bumper){
+      const b=unit(p,u,v,'boarding beacon');
+      for(const k of [-1,1]){
+        b.box(5*k,0,.4,.4,0,7,ink);b.ball(5*k,7,0,.65,gold);
+        b.paint(4*k,0,.25,8,.045,.045,cyan);
+      }
+      b.banner('BOARD',6.4,0,9,1.7,0x154060);
+      ride.beacon=b.a;
+    }
+  }
+  for(const route of p.trains){
+    const a=route.segments.reduce((a,b)=>a.trackHeight<b.trackHeight?a:b);
+    stop(route.title??(route.rail?'Sky Shuttle':'Panic Pier'),a.x+16*Math.cos(a.angle),a.z-16*Math.sin(a.angle),
+      route.segments,route.cars.map(car=>({shape:car.shape,car})),{route});
+  }
+  for(const a of [...p.coast]){
+    if(a.motion||a.thrill){
+      const type=a.motion??a.thrill.type,pods=a.pods??a.thrill.pods;
+      stop(names[type],a.x,a.z+(type==='wheel'?18:26),[a],pods.map(shape=>({shape})),{type});
+    }
+    if(a.bumper)stop('Bumper Cars',a.x,a.z+7,[a],[{}],{bumper:a});
+  }
+  for(const slide of p.slides)stop(slide.label,slide.path[0][0],slide.path[0][2]-48,slide.hosts,[{}],{slide});
+}
+function available(ride){
+  return !ride.hosts.some(down)&&ride.seats.some(s=>!s.rider&&!down(s.car??{}));
+}
+export function closestRide(p,b){
+  let best=null,d=18;
+  for(const r of p.boarding){
+    const dist=Math.hypot(b.x-r.x,b.z-r.z);
+    if(dist<d&&available(r)){best=r;d=dist;}
+  }
+  return best;
+}
+export function releaseSeat(f){
+  if(f.passenger)f.passenger.seat.rider=null;
+  f.passenger=null;
+}
+function exit(f,p,eject){
+  const {ride:r}=f.passenger,b=f.body;
+  releaseSeat(f);
+  if(eject){
+    b.vy=12;b.vx=12*Math.sin(f.yaw);b.vz=12*Math.cos(f.yaw);b.grounded=false;
+  }else{
+    const [x,z]=nearestOpen(p,r.x,r.z,2.5,60)??[r.x,r.z];
+    Object.assign(b,{x,z,y:p.colliders.land.heightAt(x,z),vx:0,vy:0,vz:0,grounded:true});
+    rememberPrevious(f);
+  }
+}
+function bumperStep(p,a,cmd,dt){
+  a.angle+=cmd.moveX*dt*2.7;
+  a.speed+=(14*(cmd.throttle-cmd.brake)-a.speed)*Math.min(1,dt*6);
+  const {x,z}=a.bumper;
+  const X=a.x+Math.sin(a.angle)*a.speed*dt,Z=a.z+Math.cos(a.angle)*a.speed*dt;
+  if(Math.abs(X-x)>42||Math.abs(Z-z)>27||p.bumpers.some(o=>o!==a&&!down(o)&&Math.hypot(X-o.x,Z-o.z)<8)){
+    a.speed*=-.9;return;
+  }
+  a.x=X;a.z=Z;
+  for(const [i,s] of a.collision.entries()){
+    const v=i===2?-1:0;
+    moveCabin(p.colliders,s,X+Math.sin(a.angle)*v,(s.minY+s.maxY)/2,Z+Math.cos(a.angle)*v,a.angle);
+  }
+}
+export function parkCommand(f,cmd,dt,p){
+  if(f.passenger){
+    if(wasPressed(cmd,ACT.horn|ACT.jump)){exit(f,p,wasPressed(cmd,ACT.jump));return true;}
+    if(f.passenger.ride.bumper)bumperStep(p,f.passenger.ride.bumper,cmd,dt);
+    return true;
+  }
+  if(!wasPressed(cmd,ACT.horn)||f.tie.kind||f.state!=='ok'||f.body.ride.on)return false;
+  const lift=liftAt(p,f.body);
+  if(lift){
+    const level=(Math.round(f.body.y/4)+(cmd.brake>.1?-1:1)+lift.levels)%lift.levels;
+    Object.assign(f.body,{x:lift.x,z:lift.z,y:level*4,vx:0,vy:0,vz:0,grounded:true});
+    rememberPrevious(f);return true;
+  }
+  const ride=closestRide(p,f.body);
+  if(!ride)return false;
+  const seat=ride.seats.find(s=>!s.rider&&!s.car?.ruin?.down);
+  seat.rider=f;
+  f.passenger={ride,seat,elapsed:0};
+  f.gear.on=false;f.climb.active=false;f.swing.kind='';
+  return true;
+}
+export function followPassengers(world,dt){
+  for(const f of world.fighters){
+    if(!f.passenger)continue;
+    const a=f.passenger,{ride:r,seat:s}=a,b=f.body;
+    if(!f.alive||f.state!=='ok'||r.hosts.some(down)||s.car?.ruin?.down){exit(f,world.place,true);continue;}
+    let x,y,z,yaw;
+    if(r.slide){
+      const path=r.slide.path,t=2*a.elapsed+.45*a.elapsed**2;
+      if(t>=path.length-1){exit(f,world.place,true);continue;}
+      const i=Math.floor(t),A=path[i],B=path[i+1];
+      [x,y,z]=A.map((v,j)=>v+(B[j]-v)*(t-i));y+=2.5;
+      yaw=Math.atan2(B[0]-A[0],B[2]-A[2]);
+    }else if(r.bumper){
+      ({x,z,angle:yaw}=r.bumper);y=3.9;
+    }else{
+      const q=s.shape;
+      x=q.cx;z=q.cz;y=q.maxY+.05;
+      yaw=s.car?.yaw??(Math.hypot(x-b.x,z-b.z)>.002?Math.atan2(x-b.x,z-b.z):f.yaw);
+    }
+    Object.assign(b,{x,y,z,vx:0,vy:0,vz:0,grounded:true});
+    f.yaw=yaw;
+    if(!a.elapsed)rememberPrevious(f);
+    a.elapsed+=dt;
+  }
+}

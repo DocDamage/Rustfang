@@ -1,43 +1,36 @@
-# Griftworld
+# Griftworld and Orlando
 
-Choose **Griftworld** in World Tour for the circus entrance. All 28 entries share one world. The park is 3,200 × 3,200 m (10.24 km²). The surrounding fictional town expands the playable square to 4,160 × 4,160 m (17.3056 km²). Roads skirt each district. Follow the elevated shuttle to the central lagoon and line up with any of the four piers to take a jump.
+Choose **Griftworld** in World Tour. The 24 park entries and four Orlando starts load one continuous world. The exterior street network replaces the previous fictional town. Its 15 × 16 km coverage includes the 3.2 × 3.2 km fictional park. The game uses one metre per world unit. Orlando is a regional reconstruction, with approximate elevations and building treatments. The extract does not cover every city neighborhood.
 
-![Park map](griftworld/Guide.svg)
+![Orlando region](griftworld/Orlando_Coverage.png)
 
-## Getting there
+## Getting around
 
-Start in Downtown to approach from the south, Old Town from the north, Milltown from the west or Boardwalk from the east. Head to either signed entrance on the straight roads 155 m either side of the centre line. Continue straight across the outer ring and the inner ring to the circus district. There is no transfer or loading gate. This town is local to Griftworld and separate from Elm City.
+The Orlando starts are Downtown, Church Street, Sand Lake Road and International Drive. Follow the entrance approaches to the eight Griftworld gates. Both southern gates join International Drive. The western gates connect to Sand Pines Estates Boulevard and Dowdy Court, the eastern gates to Major Boulevard and Belz Parkway, and the northern gates to Winder Lynne Lane and Oak Chase Court. Gate roads and the east causeway are fictional connections. The exterior uses [Orlando data described here](../assets/stages/orlando/README.md).
 
-## Outer park
+![East approach](griftworld/Causeway.jpg)
 
-Twelve new circuits surround Panic Pier. Their combined track length with Panic Pier is 16.126 km, excluding the 1.024 km lagoon shuttle. The track profiles include elevated crossings, repeated hills, trestles and multi-lobed bends. Train spacing follows the full 3D path. The trains use fixed route speeds. The scenery and moving cabins can be struck and destroyed.
+## Boarding
 
-![Time Share](griftworld/TimeShare.jpg)
+Tap the horn beside a **BOARD** sign or a bumper car. The default keys are **H** and **D-pad up**. Tap again for a return to the boarding area or use **Jump** to eject. The player rides in their current form on top of the moving vehicle. Trains and flat rides run automatically. Steer, accelerate and reverse on bumper cars. Each flume releases the rider at the pool. A destroyed train car, track, flume or supporting ride interrupts the trip.
 
-The four new ride plazas are Ransom Reef, Clown Heights, Crash Carnival and Spin City. These plazas and the four approaches distribute 40 moving rides across six new mechanisms — freefall towers, swinging ships, chair swings, scramblers, windmills and saucers. The bumper cars are stationary props in drive-through arenas.
+![Afterburn](griftworld/Ride.jpg)
 
-![Town entrance](griftworld/TownGate.jpg)
+There are 249 boarding choices. These include 13 coasters, the Sky Shuttle, 69 other moving rides, six flume lanes and 160 individually controlled bumper cars. The coaster circuits have 16.126 km of combined track. A damaged track section removes its train. Seats on the same ride share the ride's destruction state.
 
-## Original park
+![Park layout](griftworld/Guide.svg)
 
-![Circus gate](griftworld/Gate.jpg)
+## Interiors
 
-| District | Fight space |
-| --- | --- |
-| Griftworld | Drive between the clown gate and parade elephants, through the striped big top and around breakable seating. |
-| Backlot | Cross two soundstages beneath the Plot Hole tank. Oversized movie cameras line the approach. |
-| Orbit | Fight between twin rockets, spinning cabins and the ringed planet. |
-| Jungle | Climb temple steps and fight under the money tree. |
-| Midway | Break the Panic Pier coaster, wheel and spinners. |
-| Splash | Drive between the curved flumes, pool and striped cabanas. |
-| Frost | Race along the parallel slides and ice formations. |
-| Hotels | Fight in the shopping plaza below Default Deluxe. |
+Drive through the central doorway of a hotel or store. On the cyan pad, tap the horn to ascend or hold brake while tapping to descend. Floors wrap at both ends. The 27 buildings have 152 accessible levels, with shop displays, counters, lounge furniture and guest rooms. Furnishings can be destroyed independently by floor and are removed when their host collapses. Soundstages and bumper halls have lighting trusses and score booths. The surrounding city has 926 procedurally fitted ground-floor galleries. Other city buildings use exterior shells.
 
-The resort uses the existing world damage system. Trim, signs and decorations collapse with their host. Each wheel or spinner is one damage target including its moving cabins. Train cars and track sections take separate hits. Removing a track section takes the affected train out of service. Large ground blasts carve local depressions. Water, map limits and residual rubble remain. The rides are moving combat scenery without passenger controls. Shops and hotels use exterior shells. The soundstages and circus tent have drive-through interiors.
+![Suite](griftworld/Suite.jpg)
 
-Run `node tools/test-griftworld.mjs` from the game root. It checks six fighters at each start, car movement and damage, destruction of all 6,121 assemblies, collider removal after further simulation, terrain deformation and four throttle-driven hoop jumps.
+## Reproducing the checks
 
-[After the blast](griftworld/Wreck.jpg) · [Circus](griftworld/Circus.jpg) · [Midway](griftworld/Midway.jpg) · [Lagoon ramp](griftworld/Jump.jpg)
+From the repository root, use a modern Node runtime with fetch and DecompressionStream.
 
-
-Run `node tools/test-grift-town.mjs` for 115,472 road clearance samples, complete simulated laps, ride motion and eight 1,350 m throttle runs from town into the original park. Run `node tools/grift-guide.mjs` to rebuild the guide from current coordinates.
+- `node tools/test-grift-passengers.mjs` checks boarding and movement at every attraction, ejection on damage and all hotel and store lifts.
+- `node --expose-gc --max-old-space-size=2150 tools/test-griftworld.mjs` checks 28 six-fighter bouts, destruction, terrain deformation and four lagoon jumps. The park-only bouts use the isolated park geometry. The city bouts and destruction sweep use the full geographic data. Add `--damage` to skip bouts.
+- `node tools/test-grift-town.mjs` checks park roads, eight connectors, full train circuits, flat ride motion and throttle runs. The car is reoriented at the turn from each connector onto its gate boulevard.
+- `node tools/grift-guide.mjs` updates the park plan. `node tools/orlando-guide.mjs` writes the regional overview to `/tmp/Orlando_Coverage.svg`.

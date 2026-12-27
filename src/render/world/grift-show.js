@@ -1,3 +1,4 @@
+import {coastMesh} from './coast-view.js';
 import {Vector3,CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace} from 'three';
 import {createMeshBuilder} from '../arena/mesh-builder.js';
 import {tube} from './freeway.js';
@@ -111,10 +112,16 @@ export function parkTrains(plan,solid){
 export function griftShow(g,items,detail,solid){
   const q=createMeshBuilder(),motions=[];
   for(const a of items){
+    if(a.bumper){
+      const m=new Mesh(coastMesh([a],detail),solid),yaw=a.boxes[0].yaw;
+      m.geometry.translate(-a.bumper.startX,0,-a.bumper.startZ);
+      motions.push(()=>{m.position.set(a.x,0,a.z);m.rotation.y=a.angle-yaw;});
+      g.add(m);
+    }
     if(a.thrill)motions.push(thrillView(g,a,solid));
     if(a.motion)motions.push(carousel(g,a,solid));
     if(a.board&&(detail||a.board.w>7))board(g,a);
-    for(const [kind,...args] of a.art){
+    for(const [kind,...args] of a.art??[]){
       if(kind==='pipe')tube(q,...args);
       if(kind==='panel')q.quad(...args);
       if(kind==='ball')oval(q,...args,args[1]>6?24:detail?12:8);

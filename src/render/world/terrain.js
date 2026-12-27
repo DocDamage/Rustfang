@@ -69,8 +69,8 @@ export function terrainTile(plan,area,step=4){
       if(plan.resort){
         const outer=Math.max(Math.abs(px),Math.abs(pz));
         if(outer>1600){
-          const lane=Math.abs((outer-1600)%160-65);
-          color.setHex(lane<12?0x706d70:lane>50?0xbeb59e:pz< -1600?0x748859:0x948779);
+          const lane=29+23*Math.cos(px*.034)*Math.sin(pz*.041);
+          color.setHex(lane<12?0x6a8c51:lane>50?0xbeb59e:0x89a267);
         }else if(outer>465){
           const offset=v=>v<465?Math.abs(v-310*Math.round(v/310)):Math.abs(v-(v<1025?745:1305));
           const a=offset(Math.abs(px)),b=offset(Math.abs(pz)),r=Math.hypot(a,b);

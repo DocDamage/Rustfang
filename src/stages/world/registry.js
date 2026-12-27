@@ -1,3 +1,4 @@
+import {loadOrlando,orlandoReady} from './grift-orlando.js';
 import {parkStarts,griftworld} from './griftworld.js';
 import { vegasReady } from '../vegas/map.js';
 import { neonCircuit } from './neon-circuit.js';
@@ -17,7 +18,7 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   [FAIR_ENTRY,()=>elmWorld(FAIR_ENTRY),true],
   ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),
   ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
-  ...parkStarts.map(([name])=>[name,()=>griftworld(name)])];
+  ...parkStarts.map(([name])=>[name,()=>griftworld(name),false,false,true])];
 // A district shares its parent city's data. Keep the arena list available before either city is decoded.
 let loaders;
 const pending=new Map();
@@ -25,6 +26,7 @@ export function registerWorldLoaders(elm,vegas,show){loaders={elm,vegas,show};}
 export function coldWorld(name){
   const entry=entries.find(([label])=>label===name);
   if(!loaders||!entry)return;
+  if(entry[4]&&!orlandoReady())return loadOrlando;
   if(entry[2]&&!elmReady())return loaders.elm;
   if(entry[3]&&!vegasReady())return loaders.vegas;
 }

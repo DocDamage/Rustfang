@@ -6,34 +6,30 @@
 <text x="1176" y="87" text-anchor="end" font-size="22">N ↑</text>
 <rect x="48" y="136" width="1144" height="1144" rx="8" fill="#34425a"/>
 <rect x="180" y="268" width="880" height="880" fill="#17464c"/>
-<polyline points="48,665.4 1192,665.4" stroke="#829394" stroke-width="5.28"/>
-<polyline points="577.4,136 577.4,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,750.6 1192,750.6" stroke="#829394" stroke-width="5.28"/>
-<polyline points="662.6,136 662.6,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,580.1 1192,580.1" stroke="#829394" stroke-width="5.28"/>
-<polyline points="492.1,136 492.1,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,835.9 1192,835.9" stroke="#829394" stroke-width="5.28"/>
-<polyline points="747.9,136 747.9,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,426.1 1192,426.1" stroke="#829394" stroke-width="5.28"/>
-<polyline points="338.1,136 338.1,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,989.9 1192,989.9" stroke="#829394" stroke-width="5.28"/>
-<polyline points="901.9,136 901.9,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,272.1 1192,272.1" stroke="#829394" stroke-width="5.28"/>
-<polyline points="184.1,136 184.1,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,1143.9 1192,1143.9" stroke="#829394" stroke-width="5.28"/>
-<polyline points="1055.9,136 1055.9,1280" stroke="#829394" stroke-width="5.28"/>
-<polyline points="48,228.1 1192,228.1" stroke="#829394" stroke-width="3.96"/>
-<polyline points="140.1,136 140.1,1280" stroke="#829394" stroke-width="3.96"/>
-<polyline points="48,1187.9 1192,1187.9" stroke="#829394" stroke-width="3.96"/>
-<polyline points="1099.9,136 1099.9,1280" stroke="#829394" stroke-width="3.96"/>
-<polyline points="48,184.1 1192,184.1" stroke="#829394" stroke-width="3.96"/>
-<polyline points="96.1,136 96.1,1280" stroke="#829394" stroke-width="3.96"/>
-<polyline points="48,1231.9 1192,1231.9" stroke="#829394" stroke-width="3.96"/>
-<polyline points="1143.9,136 1143.9,1280" stroke="#829394" stroke-width="3.96"/>
-<polyline points="48,140.1 1192,140.1" stroke="#829394" stroke-width="3.96"/>
-<polyline points="52.1,136 52.1,1280" stroke="#829394" stroke-width="3.96"/>
-<polyline points="48,1275.9 1192,1275.9" stroke="#829394" stroke-width="3.96"/>
-<polyline points="1187.9,136 1187.9,1280" stroke="#829394" stroke-width="3.96"/>
+<polyline points="169,665.4 1071,665.4" stroke="#829394" stroke-width="5.28"/>
+<polyline points="577.4,257 577.4,1159" stroke="#829394" stroke-width="5.28"/>
+<polyline points="169,750.6 1071,750.6" stroke="#829394" stroke-width="5.28"/>
+<polyline points="662.6,257 662.6,1159" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,580.1 1055.9,580.1" stroke="#829394" stroke-width="5.28"/>
+<polyline points="492.1,272.1 492.1,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,835.9 1055.9,835.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="747.9,272.1 747.9,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,426.1 1055.9,426.1" stroke="#829394" stroke-width="5.28"/>
+<polyline points="338.1,272.1 338.1,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,989.9 1055.9,989.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="901.9,272.1 901.9,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,272.1 1055.9,272.1" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,272.1 184.1,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="184.1,1143.9 1055.9,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="1055.9,272.1 1055.9,1143.9" stroke="#829394" stroke-width="5.28"/>
+<polyline points="169,665.4 164,666.1" stroke="#829394" stroke-width="3.96"/>
+<polyline points="169,750.6 166.9,764.1" stroke="#829394" stroke-width="3.96"/>
+<polyline points="1071,665.4 1074,588.6" stroke="#829394" stroke-width="3.96"/>
+<polyline points="1071,750.6 1114.8,748.5" stroke="#829394" stroke-width="3.96"/>
+<polyline points="577.4,257 572,236.1" stroke="#829394" stroke-width="3.96"/>
+<polyline points="662.6,257 662.2,235.3" stroke="#829394" stroke-width="3.96"/>
+<polyline points="577.4,1159 606.7,1228.9" stroke="#829394" stroke-width="3.96"/>
+<polyline points="662.6,1159 606.7,1228.9" stroke="#829394" stroke-width="3.96"/>
 <rect x="180" y="268" width="880" height="880" fill="none" stroke="#ffbc40" stroke-width="3"/>
 <circle cx="620" cy="708" r="26" fill="#229fce"/>
 <circle cx="597.7" cy="609.5" r="4" fill="#59efe0"/>
@@ -179,10 +175,10 @@
 <text x="978.9" y="1072.9" text-anchor="middle" font-size="18">13</text>
   <text x="1232" y="997" font-size="21">13   Final Notice</text>
   <text class="small" x="1273" y="1021">1683 m</text>
-<text class="city" transform="translate(620 1207.1) rotate(0)" text-anchor="middle">DOWNTOWN</text>
-<text class="city" transform="translate(120.9 708) rotate(-90)" text-anchor="middle">MILLTOWN</text>
-<text class="city" transform="translate(1119.1 708) rotate(-90)" text-anchor="middle">BOARDWALK</text>
-<text class="city" transform="translate(620 208.9) rotate(0)" text-anchor="middle">OLD TOWN</text>
+<text class="city" transform="translate(620 1258) rotate(0)" text-anchor="middle">INTERNATIONAL DR</text>
+<text class="city" transform="translate(103 708) rotate(-90)" text-anchor="middle">SAND PINES ESTATES BLVD</text>
+<text class="city" transform="translate(1131.5 708) rotate(-90)" text-anchor="middle">MAJOR BLVD</text>
+<text class="city" transform="translate(620 204.7) rotate(0)" text-anchor="middle">OAK CHASE CT</text>
 <text x="620" y="627.8" text-anchor="middle" class="city" style="font-size:13px">BIG TOP</text>
 <text x="415.1" y="508.1" text-anchor="middle" class="city" style="font-size:13px">RANSOM REEF</text>
 <text x="824.9" y="508.1" text-anchor="middle" class="city" style="font-size:13px">CLOWN HEIGHTS</text>

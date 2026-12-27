@@ -1,7 +1,9 @@
 // Export the same roads, track centre lines and ride locations the game instantiates.
-import {writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {griftworld} from '../src/stages/world/griftworld.js';
-import {townStarts} from '../src/stages/world/grift-town.js';
+import {loadOrlando} from '../src/stages/world/grift-orlando.js';
+global.fetch=async url=>new Response(readFileSync(url));
+await loadOrlando();
 const p=griftworld();
 const svg=[`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1390" viewBox="0 0 1600 1390">
 <rect width="1600" height="1390" fill="#131c31"/>
@@ -13,7 +15,7 @@ const svg=[`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1390" v
 <rect x="180" y="268" width="880" height="880" fill="#17464c"/>`];
 const X=x=>+(620+.275*x).toFixed(1),Z=z=>+(708+.275*z).toFixed(1);
 const circle=(x,z,r,col)=>svg.push(`<circle cx="${X(x)}" cy="${Z(z)}" r="${r}" fill="${col}"/>`);
-for(const {path,width} of p.roads)svg.push(`<polyline points="${path.map(([x,z])=>X(x)+','+Z(z)).join(' ')}" stroke="#829394" stroke-width="${width*.22}"/>`);
+for(const {path,width} of p.roads.filter(r=>r.name===undefined))svg.push(`<polyline points="${path.map(([x,z])=>X(x)+','+Z(z)).join(' ')}" stroke="#829394" stroke-width="${width*.22}"/>`);
 svg.push('<rect x="180" y="268" width="880" height="880" fill="none" stroke="#ffbc40" stroke-width="3"/>');
 circle(0,0,26,'#229fce');
 for(const a of p.coast){
@@ -31,7 +33,9 @@ routes.forEach((r,i)=>{
   <text x="1232" y="${y}" font-size="21">${String(i+1).padStart(2,'0')}   ${r.title??'Panic Pier'}</text>
   <text class="small" x="1273" y="${y+24}">${Math.round(r.length)} m</text>`);
 });
-for(const [name,x,z] of townStarts)svg.push(`<text class="city" transform="translate(${X(x*1.04)} ${Z(z*1.04)}) rotate(${x?-90:0})" text-anchor="middle">${name.slice(8).toUpperCase()}</text>`);
+for(const [label,x,z] of [['INTERNATIONAL DR',0,2000],['SAND PINES ESTATES BLVD',-1880,0],['MAJOR BLVD',1860,0],['OAK CHASE CT',0,-1830]]){
+  svg.push(`<text class="city" transform="translate(${X(x)} ${Z(z)}) rotate(${x?-90:0})" text-anchor="middle">${label}</text>`);
+}
 for(const [x,z,name] of [[0,-310,'BIG TOP'],[-745,-745,'RANSOM REEF'],[745,-745,'CLOWN HEIGHTS'],[-745,745,'CRASH CARNIVAL'],[745,745,'SPIN CITY']]){
   svg.push(`<text x="${X(x)}" y="${Z(z)+5}" text-anchor="middle" class="city" style="font-size:13px">${name}</text>`);
 }

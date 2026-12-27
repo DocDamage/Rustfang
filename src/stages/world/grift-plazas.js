@@ -75,11 +75,11 @@ export function plazas(p,starts){
     for(const k of [-1,1]){
       festival(p,x+k*61,z+91,c);
       vendor(p,x+k*29,z+103,k+2);
-      for(let i=0;i<3;i++)garden(p,x+k*(99-i*19),z+72,c,i);
+      for(let i=0;i<3;i++)garden(p,x+k*(99-i*19),z+(!x&&z===310?87:72),c,i);
       if(z!==0){
         festival(p,x+k*52,z+22,c);
         vendor(p,x+k*55,z+39,k+3);
-        for(let i=0;i<3;i++)garden(p,x+k*(110-i*33),z+4,c,i);
+        for(let i=0;i<3;i++)garden(p,x+k*(110-i*33),z+(!x&&z===310?-20:4),c,i);
       }
     }
     if(!z)beach(p,x);

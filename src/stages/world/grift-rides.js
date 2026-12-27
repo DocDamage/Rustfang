@@ -56,8 +56,12 @@ export function splash(p,x,z,ice){
   canopy(b,41,14,10,col);
   for(const j of [-1,1])b.box(j*8,-6,1,1,34,7,cyan);
   const at=(i,j)=>[x+j*6+Math.sin(i*Math.PI/9)*(ice?5:34),2+32*(1-i/27)**2,z-46+i*4];
+  const lanes=[-1,0,1].map(j=>({label:(ice?'Frostbite':'Splash Tax')+' • '+(j+2),
+    path:Array.from({length:28},(_,i)=>at(i,j)),hosts:[b.a]}));
+  (p.slides??=[]).push(...lanes);
   for(let j=-1;j<=1;j++)for(let i=0;i<27;i+=3){
     const [X,H,Z]=at(i,j),s=unit(p,X,Z,'flume section');
+    lanes[j+1].hosts.push(s.a);
     s.box(0,0,.65,.65,0,H,ink);
     for(let k=i;k<i+3;k++){
       const [u,h,v]=at(k,j),[U,L,V]=at(k+1,j);

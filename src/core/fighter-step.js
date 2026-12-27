@@ -1,3 +1,4 @@
+import {parkCommand} from '../stages/world/grift-passengers.js';
 import { changeKit } from '../drivers/kit.js';
 // One simulation tick for a fighter, in either form.
 import { racingInput } from './form-rules.js';
@@ -196,6 +197,7 @@ export function stepFighter(f, given, dt, world) {
   let cmd = order;
   rememberPrevious(f);
   if (!f.alive) return;
+  if(world.place.boarding&&parkCommand(f,order,dt,world.place))return;
   if (f.riding) {
     carryRider(f, order, f.riding.tower, dt, world);
     return;

@@ -151,6 +151,15 @@ export function createCameraRig(camera, f, options = {}, scene) {
       return seen;
     },
     update(motion, look, world, dt, now) {
+      if(f.passenger){
+        const yaw=motion.yaw+(look.back?Math.PI:0),s=Math.sin(yaw),c=Math.cos(yaw);
+        const d=f.passenger.ride.bumper?8:12;
+        focus.set(motion.x,motion.y+1.5,motion.z);
+        camera.up.set(0,1,0);
+        camera.position.set(motion.x-d*s,motion.y+5,motion.z-d*c);
+        camera.lookAt(motion.x+4*s,motion.y+1,motion.z+4*c);
+        return;
+      }
       airTime = f.body.grounded || f.climb.active ? 0 : airTime + dt;
       const cinema = staged(f, world.time) && !options.reducedMotion;
       const room = venue.locate(world.colliders, motion, look, f.form === CAR);

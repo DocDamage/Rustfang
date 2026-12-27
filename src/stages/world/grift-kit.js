@@ -1,3 +1,4 @@
+import {interiors} from './grift-rooms.js';
 import {site} from '../elm-city/region/kit.js';
 
 export const gold=0xffbc26,red=0xd42043,milk=0xfff2cb,ink=0x252041,cyan=0x16bac4,pink=0xff5385,
@@ -42,15 +43,16 @@ export function booth(p,x,z,i,yaw=0){
 }
 export function lodge(p,x,z,i,yaw=0,levels=2,title=''){
   const b=unit(p,x,z,'facade',yaw),h=4*levels+1,c=candy[i%5];
-  b.box(0,0,23,17,0,h,c);
+  interiors(p,b,levels,c,title);
   for(const side of [-1,1]){
     for(let r=0;r<levels;r++){
-      b.paint(0,side*8.62,23.6,.56,r*4,.42,milk);
+      if(r||side<0)b.paint(0,side*8.62,23.6,.56,r*4,.42,milk);
       for(let j=-2;j<=2;j++){
+        if(!r&&side===1&&Math.abs(j)<2)continue;
         b.paint(j*4,side*8.56,3,.15,r*4+.6,2.9,ink);
         b.paint(j*4,side*8.68,2.72,.16,r*4+.8,2.5,(i+j+r)%3?sky:gold);
         b.paint(j*4,side*8.8,.14,.12,r*4+.7,2.8,milk);
-        if(levels>4){
+        if(levels>4&&r){
           b.paint(j*4,side*9.4,3.8,2,r*4+.48,.22,milk);
           b.paint(j*4,side*10.3,3.8,.15,r*4+1.3,.19,ink);
         }

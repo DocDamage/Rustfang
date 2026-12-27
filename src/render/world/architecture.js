@@ -100,6 +100,7 @@ export function buildingMesh(structures,detail=true){
     for(const [index,rings] of s.polygons.entries()){
       const profile=s.shapes[index]?.roofProfile;
       roof(q,rings,s.roof,p[3],profile);
+      if(s.arcade)roof(q,rings,s.base,0xe7d6ba);
       for(const ring of rings){
         const area=ring.slice(1).reduce((v,b,i)=>v+ring[i][0]*b[1]-b[0]*ring[i][1],0);
         const normal=(area>0?1:-1)*(ring===rings[0]?1:-1);

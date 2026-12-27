@@ -1,3 +1,7 @@
+import {loadOrlando,orlandoReady} from '../src/stages/world/grift-orlando.js';
+import {townStarts} from '../src/stages/world/grift-town.js';
+import fs from 'node:fs';
+global.fetch=async url=>new Response(fs.readFileSync(url));
 import assert from 'node:assert/strict';
 import {parkStarts} from '../src/stages/world/griftworld.js';
 import {worldNames,worldByName} from '../src/stages/world/registry.js';
@@ -7,10 +11,13 @@ import {startBout,rivalsOf} from '../src/core/line-up.js';
 import {createCrew} from '../src/ai/crew.js';
 import {openGround} from '../src/stages/world/plan.js';
 
-for(const [name,x,z] of parkStarts){
+if(process.argv.includes('--damage'))await loadOrlando();
+for(const [name,x,z] of process.argv.includes('--damage')?[]:parkStarts){
+  global.gc?.();
+  if(townStarts.some(a=>a[0]===name))await loadOrlando();
   assert(worldNames().includes(name));
   const p=worldByName(name)(),w=createWorld(93,p);
-  assert.equal(p.plan.startDistricts.length,parkStarts.length);
+  assert.equal(p.plan.startDistricts.length,parkStarts.length-(orlandoReady()?0:townStarts.length));
   for(const [u,v] of p.plan.starts){
     assert(Math.hypot(x-u,z+37-v)<130);
     assert(openGround(p,u,v,2));
@@ -26,6 +33,8 @@ for(const [name,x,z] of parkStarts){
   }
   console.log(name,'six fighters',w.tick);
 }
+global.gc?.();
+{
 const p=worldByName('Griftworld')(),w=createWorld(93,p);
 const original=p.coast.flatMap(a=>a.collision);
 original.push(...p.destructibleFixtures.flatMap(f=>f.shapes));
@@ -47,6 +56,15 @@ for(const a of p.coast){
   w.ruin.hurt(...args,1000,null);
   assert(a.ruin.down,a.asset);
 }
+for(const a of [...p.structures,...p.trees]){
+  assert(a.ruin);
+  if(a.ruin.down)continue;
+  const s=a.ruin.shapes[0],[x,z]=a.polygons?.[0][0][0]??[s.cx,s.cz];
+  w.ruin.hurt(x,(s.minY+s.maxY)/2,z,.25,2000,null);
+  assert(a.ruin.down,'damage '+a.id);
+}
+assert(w.ruin.owners.every(o=>o.down));
+console.log('All damage owners destroyed',w.ruin.owners.length);
 const active=new Set(p.colliders.list);
 assert(!original.some(s=>active.has(s)));
 console.log('Destroyed',p.coast.length+p.destructibleFixtures.length,'assemblies and removed',original.length,'colliders');
@@ -56,10 +74,14 @@ w.ruin.hurt(155,0,155,9,200,null);
 assert(land.heightAt(155,155)<-2);
 assert.equal(land.heightAt(175,155),0);
 for(let i=0;i<60;i++)stepWorld(w,[]);
-assert(!p.colliders.list.some(s=>original.includes(s)));
+const removed=new Set(original);
+assert(!p.colliders.list.some(s=>removed.has(s)));
 console.log('Ground deformation passed. No destroyed rides reappeared.');
+}
+global.gc?.();
+const jumps=worldByName('Griftworld')(),run=createWorld(93,jumps),driver=addFighter(run,'hellblock');
 for(let j=0;j<4;j++){
-  const p=worldByName('Griftworld')(),w=createWorld(93,p),f=addFighter(w,'hellblock'),cmd=createCommand();
+  const w=run,f=driver,cmd=createCommand();
   const angle=j*Math.PI/2,u=Math.sin(angle),v=Math.cos(angle);
   placeFighter(w,f,119*u,0,119*v,angle+Math.PI);
   cmd.throttle=1;

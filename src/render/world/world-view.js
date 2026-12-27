@@ -94,7 +94,7 @@ export function createWorldView(place,skins,world){
     if(geo)g.add(new Mesh(geo,solid));
     for(const site of group.upper??[])g.add(upperView(site,solid));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
-    if(group.coast){g.add(new Mesh(coastMesh(group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
+    if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
     if(plan.resort&&group.coast)griftShow(g,group.coast,detail,solid);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);

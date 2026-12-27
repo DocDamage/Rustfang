@@ -30,6 +30,8 @@ function arcade(p,x,z,i){
   b.banner('DENTAL PLAN',12,33,33,5,ink);
   for(const k of [-1,1])for(let j=-2;j<=2;j++){
     const t=unit(p,x+j*16,z+k*16,'bumper car',i+j);
+    t.a.bumper={x,z,startX:t.a.x,startZ:t.a.z};t.a.speed=0;
+    (p.bumpers??=[]).push(t.a);
     t.box(0,0,6,8,0,1.4,ink);t.box(0,0,5,6,1.4,1.3,candy[j+2]);
     t.box(0,-1,3,2,2.7,1.2,milk);t.pipe([0,2,-2],[0,12,-2],.15,cyan);
   }
