@@ -1,0 +1,54 @@
+New York City · Times Square spawn -34 4 travel 5.78
+NYC · Duffy Square spawn 3 -91 travel 5.40
+NYC · Times Sq–42 St spawn -101 201 travel 5.77
+NYC · Empire State Building spawn -21 1021 travel 5.75
+NYC · One World Trade Center spawn -2322 5019 travel 5.79
+NYC · Liberty Island spawn -4981 7671 travel 5.79
+NYC · Grand Central Terminal spawn 645 664 travel 5.79
+NYC · Penn Station spawn -684 767 travel 5.79
+NYC · Bryant Park spawn 129 489 travel 5.70
+NYC · Central Park spawn 1024 -1122 travel 5.80
+NYC · Harlem spawn 3347 -5537 travel 5.68
+NYC · SoHo spawn -1148 3893 travel 5.80
+NYC · Chinatown spawn -940 4621 travel 5.80
+NYC · Tribeca spawn -2043 4733 travel 5.81
+NYC · Wall Street spawn -2180 5679 travel 5.77
+Brooklyn · DUMBO spawn -373 6074 travel 5.81
+Brooklyn · Williamsburg spawn 2673 4817 travel 5.81
+Brooklyn · Barclays Center spawn 856 8329 travel 5.81
+Brooklyn · Coney Island spawn -661 20154 travel 5.76
+Queens · Astoria spawn 4632 -1558 travel 5.78
+Queens · Flushing spawn 14159 -839 travel 5.82
+Queens · Bayside spawn 17566 -1180 travel 5.82
+Bronx · Yankee Stadium spawn 4988 -7942 travel 5.82
+Bronx · Fordham spawn 7307 -11245 travel 5.82
+Bronx · Hunts Point spawn 8531 -6068 travel 5.79
+Staten Island · St. George spawn -7591 12688 travel 5.83
+Staten Island · Richmond spawn -12944 20477 travel 5.83
+Subway 496 stop records 491 boarding locations 2076 directional links
+Full simulated trip Times Sq-42 St 2 50 St 782.6 m
+Brooklyn Bridge deck drive 9.6 m
+Manhattan Bridge deck drive 9.6 m
+Verrazzano deck drive 9.6 m
+George Washington Bridge deck drive 9.6 m
+Williamsburg Bridge deck drive 9.6 m
+7106 motorway and link records 34041 bridge sections 709 tunnel chains
+motorway -1300 7988 travel 16.2
+motorway -18236 24970 travel 16.2
+motorway -18343 25031 travel 16.2
+motorway 8426 -9118 travel 16.2
+motorway 10994 -8183 travel 16.2
+motorway 13439 -9376 travel 16.2
+motorway_link 6405 17992 travel 16.2
+motorway_link 13889 10502 travel 16.2
+motorway_link -14097 16207 travel 16.2
+motorway_link 4647 2381 travel 16.2
+motorway_link 12521 -8186 travel 16.2
+motorway_link 15015 8001 travel 16.2
+Brooklyn–Battery Tunnel tunnel travel 9.6
+Brooklyn–Battery Tunnel tunnel travel 9.6
+Holland Tunnel tunnel travel 9.6
+Lincoln Tunnel tunnel travel 7.0
+Lincoln Tunnel tunnel travel 7.0
+Lincoln Tunnel tunnel travel 9.6
+PASS: five boroughs, map integrity, subway, bridge samples and persistent damage

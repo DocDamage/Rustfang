@@ -1,3 +1,4 @@
+import {cityMesh,subwayView} from './nyc.js';
 import {summitView} from './corcovado-view.js';
 import {griftShow,parkTrains} from './grift-show.js';
 import {bridgeParts,updateLeaves} from './washington.js';
@@ -87,7 +88,7 @@ export function createWorldView(place,skins,world){
       ...(original.spans??[]),...(original.timberWorks??[])];
     if(wrecks.some(o=>o.ruin?.stage))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
     if(plan.vegas)drawVegas(g,group,detail);
-    else if((plan.rio||plan.orlando)&&group.parts.some(p=>p.vegas))drawVegas(g,{structures:[],parts:group.parts.filter(p=>p.vegas)},detail);
+    else if((plan.nyc||plan.rio||plan.orlando)&&group.parts.some(p=>p.vegas))drawVegas(g,{structures:[],parts:group.parts.filter(p=>p.vegas)},detail);
     else if(theme==='vegas')vegasView(g,group.parts,detail);
     const palms=theme==='vegas'||theme==='gilded';
     const trees=theme==='timber'?timberTrees:palms?gildedTrees:treeMesh;
@@ -98,7 +99,7 @@ export function createWorldView(place,skins,world){
     for(const site of group.upper??[])g.add(upperView(site,solid));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
-    if((plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid);
+    if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
@@ -137,7 +138,8 @@ export function createWorldView(place,skins,world){
       const signs=woosterSigns(group.structures);
       if(signs)g.add(signs);
     }
-    if(!plan.vegas&&group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
+    if(plan.nyc&&group.structures.length)cityMesh(g,group.structures,detail);
+    else if(!plan.vegas&&group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
     if(group.trees.length){
@@ -153,12 +155,12 @@ export function createWorldView(place,skins,world){
   }
   function show(next){
     if(plan===next)return;
-    CHUNK=next.rio?52:200;
+    CHUNK=next.nyc?90:next.rio?52:200;
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
     if(trains){root.remove(trains);free(trains,solid);}
-    trains=plan.resort?parkTrains(plan,solid):plan.services?rioCars(plan,solid):null;
+    trains=plan.nyc?subwayView(plan):plan.resort?parkTrains(plan,solid):plan.services?rioCars(plan,solid):null;
     if(trains)root.add(trains);
     if(transit){root.remove(transit.root);free(transit.root,solid);}
     const vehicles=plan.fleet??plan.transit;
@@ -166,7 +168,7 @@ export function createWorldView(place,skins,world){
     if(transit)root.add(transit.root);
     rooms.length=0;
     if(plan.blocks){
-      if(!plan.rio)for(const [id,x,z] of plan.blocks.centers)(groupAt(x,z).indices??=[]).push(id);
+      if(!plan.rio&&!plan.nyc)for(const [id,x,z] of plan.blocks.centers)(groupAt(x,z).indices??=[]).push(id);
     }
     if(!plan.blocks||plan.sound)for(const s of plan.structures){
       if(s.sound)continue;
@@ -233,17 +235,17 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
-    const onPeak=plan.rio&&[eye,otherEye].find(e=>e&&(
+    const onPeak=plan.nyc?eye:plan.rio&&[eye,otherEye].find(e=>e&&(
       Math.hypot(e.x-24567,e.z-3555)<155||
       (e.y>65&&e.x>28900&&e.x<30200&&e.z>3200&&e.z<4100)));
-    if(onPeak&&panorama&&Math.hypot(onPeak.x-panorama.userData.x,onPeak.z-panorama.userData.z)>215){
+    if(onPeak&&panorama&&Math.hypot(onPeak.x-panorama.userData.x,onPeak.z-panorama.userData.z)>(plan.nyc?155:215)){
       root.remove(panorama);free(panorama,solid);panorama=null;
     }
     if(onPeak&&!panorama){panorama=summitView(plan,onPeak.x,onPeak.z);root.add(panorama);}
     if(panorama)panorama.visible=!!onPeak;
     transit?.update(eye,otherEye);
     trains?.userData.sync();
-    const reach=plan.rio?(plan.viewDistance??350):plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
+    const reach=plan.nyc?(plan.viewDistance??440):plan.rio?(plan.viewDistance??350):plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
     let visibleAreas=areas;
     if(plan.streamTerrain){
       const tiles=new Map();
@@ -283,14 +285,14 @@ export function createWorldView(place,skins,world){
     for(const area of visibleAreas)if(nearest(area)<reach)desired.set(area.key,{area,terrain:true});
     // Query only nearby cells in the municipal index, including both split-screen players.
     let candidates=groups;
-    if(plan.rio){
+    if(plan.nyc||plan.rio){
       candidates=new Map();
       for(const e of [eye,otherEye])if(e)
         for(let i=Math.floor((e.x-reach)/CHUNK);i<=Math.floor((e.x+reach)/CHUNK);i++)
           for(let j=Math.floor((e.z-reach)/CHUNK);j<=Math.floor((e.z+reach)/CHUNK);j++){
             const key=i+','+j;
             // Reuse the map's spatial index instead of allocating 948k render entries at startup.
-            const {xs,zs,index}=plan.rio,x=i*CHUNK,z=j*CHUNK;
+            const {xs,zs,index}=plan.nyc??plan.rio,x=i*CHUNK,z=j*CHUNK;
             const group=groupAt(x,z);
             if(!group.indices){
               group.indices=[];
@@ -306,7 +308,7 @@ export function createWorldView(place,skins,world){
           }
     }
     for(const [key,group] of candidates)if(nearest(group)<reach)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.rio?36:plan.extensionTiles?150:260)});
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.nyc?155:plan.rio?36:plan.extensionTiles?150:260)});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }

@@ -4,7 +4,8 @@ import {X as summitX,Z as summitZ} from '../../stages/rio/redeemer.js';
 // Distant relief is sampled in the same coordinates as the collision grid. Reserve
 // the last slice of depth for the panorama without changing the gameplay camera.
 export function summitView(plan,X=summitX,Z=summitZ){
-  const {land}=plan.colliders,{xs,zs,refs,survey}=plan.rio;
+  const {land}=plan.colliders,{xs,zs,refs,survey}=plan.nyc??plan.rio;
+  const level=plan.nyc?land.surfaceHeightAt:land.heightAt;
   const vertices=[],colors=[],indices=[],color=new Color(),haze=new Color(0xbebdb4);
   function point(x,y,z,col,gain=1){
     const d=Math.hypot(x-X,z-Z);
@@ -17,9 +18,9 @@ export function summitView(plan,X=summitX,Z=summitZ){
     const r=135*1.05**j;
     for(let i=0;i<n;i++){
       const a=i*Math.PI*2/n,x=X+r*Math.cos(a),z=Z+r*Math.sin(a);
-      const y=land.heightAt(x,z),water=land.waterAt(x,z)>y;
-      const bright=Math.max(.56,Math.min(1.5,1+(land.heightAt(x+30,z-30)-y)*.017));
-      const ink=water?0x438da2:y>650?0x52604f:y>90?0x346044:y>40?0x577856:0x9e9b84;
+      const y=level(x,z),water=land.waterAt(x,z)>y;
+      const bright=Math.max(.56,Math.min(1.5,1+(level(x+30,z-30)-y)*.017));
+      const ink=water?0x438da2:plan.nyc?(land.cover(x,z)&8?0x578650:0x92867b):y>650?0x52604f:y>90?0x346044:y>40?0x577856:0x9e9b84;
       const k=point(x,Math.max(0,y)-Math.max(0,(430-r)*.18),z,ink,water?.95:bright);
       if(j){
         const l=i===n-1?k+1-n:k+1;
@@ -28,17 +29,28 @@ export function summitView(plan,X=summitX,Z=summitZ){
     }
   }
   // Aggregate occupied cells into a distant skyline. Exclude the local playable meshes.
-  const occupied=new Set();
-  for(let i=0;i<xs.length;i++){
+  const occupied=new Set(),city=plan.nyc;
+  // The skyline uses one representative per occupied cell and preserves tall towers.
+  if(city&&!city.skyline){
+    const cells=new Map();
+    for(let i=0;i<xs.length;i++){
+      const key=Math.floor(xs[i]/180)*10000+Math.floor(zs[i]/180);
+      const h=city.view.getUint16(refs[i]+9,true);
+      if(!cells.has(key)||cells.get(key).height<h)cells.set(key,{id:i,height:h});
+    }
+    city.skyline=Int32Array.from(cells.values(),a=>a.id);
+  }
+  for(let index=0;index<(city?city.skyline.length:xs.length);index++){
+    const i=city?city.skyline[index]:index;
     if(refs[i]===0xffffffff)continue;
     const x=xs[i]/4,z=zs[i]/4,d=(x-X)**2+(z-Z)**2;
-    if(d<480**2||d>10500**2)continue;
-    const step=d<3300**2?38:85,key=Math.floor(x/step)*10000+Math.floor(z/step);
+    if(d<(city?(plan.viewDistance??440)-30:480)**2||d>10500**2)continue;
+    const step=city?(d<2500**2?40:d<4900**2?88:185):d<3300**2?38:85,key=Math.floor(x/step)*10000+Math.floor(z/step);
     if(occupied.has(key))continue;
     occupied.add(key);
-    const h=land.heightAt(x,z);
+    const h=level(x,z);
     if(h<0||h>300)continue;
-    const top=h+(survey[i]??(h<45?12+i%33:6+i%9)),w=step*.34;
+    const top=h+(city?(city.view.getUint16(refs[i]+9,true)/10||11):survey[i]??(h<45?12+i%33:6+i%9)),w=step*.34;
     const col=[0xe9d4b0,0xb2b9b9,0xdcba98,0xc8c6b8][i%4];
     const k=vertices.length/3;
     for(const y of [h-22,top])for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])point(x+a*w,y,z+b*w,col,y===top?1:.45);
@@ -72,7 +84,7 @@ export function summitView(plan,X=summitX,Z=summitZ){
   mesh.onBeforeRender=(_renderer,_scene,camera)=>{
 
     const {x,z}=camera.position;
-    geo.setDrawRange(0,Math.hypot(x-X,z-Z)<270?Infinity:0);
+    geo.setDrawRange(0,city||Math.hypot(x-X,z-Z)<270?Infinity:0);
   };
   return mesh;
 }

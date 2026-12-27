@@ -1,3 +1,4 @@
+import {metroText} from '../stages/nyc/subway.js';
 import {liftAt} from '../stages/world/grift-rooms.js';
 import {closestRide} from '../stages/world/grift-passengers.js';
 // Everything on screen during play: gauges, weapons, radar, rivals, the combo callout and the aim marker.
@@ -127,10 +128,11 @@ export function createHud(world, input) {
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;
       setLines(!input.options.reducedMotion && player.tie.kind === 'finish' && world.slow.left > 0.1);
-      credit.hidden=!(world.place.rio||world.place.orlando);
+      credit.hidden=!(world.place.nyc||world.place.rio||world.place.orlando);
       const ride=world.place.boarding&&player.alive&&(player.passenger?.ride??closestRide(world.place,player.body));
       sign.hidden=!ride;
-      if(ride)setRide(ride.label+'  •  '+(ride.wait&&!player.passenger?'Arrives in '+ride.wait+' s':player.passenger?'H / D-pad ↑ to exit   •   Jump to launch':'H / D-pad ↑ to board'));
+      if(ride?.metro)setRide(metroText(player.passenger,ride));
+      else if(ride)setRide(ride.label+'  •  '+(ride.wait&&!player.passenger?'Arrives in '+ride.wait+' s':player.passenger?'H / D-pad ↑ to exit   •   Jump to launch':'H / D-pad ↑ to board'));
       const lift=world.place.lifts&&!player.passenger&&liftAt(world.place,player.body);
       if(lift){sign.hidden=false;setRide(`Floor ${1+Math.round(player.body.y/4)} / ${lift.levels}  •  H / D-pad ↑ to ascend  •  Brake + tap to descend`);}
       style.update(player);

@@ -160,8 +160,9 @@ export function viaducts(p){
     const ground=p.colliders.land.surfaceHeightAt(x,z),top=Math.min(a[1],b[1])-.68;
     if(top-ground<1.6)continue;
     part.parapet=true;
+    if(p.nyc&&Number.isFinite(p.colliders.land.waterAt(x,z))&&top>22)continue;
     if(last&&Math.hypot(x-last.x,z-last.z)<29)continue;
-    const below=p.rio.streets.get(Math.floor(x/250)*1000+Math.floor(z/250))??[];
+    const below=(p.nyc??p.rio).streets.get(Math.floor(x/250)*1000+Math.floor(z/250))??[];
     if(below.some(r=>{
       if(r===road||r.wayId===road.wayId||r.flag===2)return false;
       for(let i=1;i<r.path.length;i++){

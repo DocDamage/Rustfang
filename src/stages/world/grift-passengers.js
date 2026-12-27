@@ -1,3 +1,4 @@
+import {beginTrip,selectTrip,rideTrain,platformExit} from '../nyc/subway.js';
 import {liftAt} from './grift-rooms.js';
 import {ACT,wasPressed} from '../../core/input/actions.js';
 import {rememberPrevious} from '../../core/fighter.js';
@@ -57,11 +58,12 @@ export function releaseSeat(f){
 }
 function exit(f,p,eject){
   const {ride:r}=f.passenger,b=f.body;
+  if(r.metro){p.metroRiders.delete(f);eject=false;}
   releaseSeat(f);
   if(eject){
     b.vy=12;b.vx=12*Math.sin(f.yaw);b.vz=12*Math.cos(f.yaw);b.grounded=false;
   }else{
-    const [x,z]=nearestOpen(p,r.x,r.z,2.5,60)??[r.x,r.z];
+    const [x,z]=r.metro?platformExit(p,r):nearestOpen(p,r.x,r.z,2.5,60)??[r.x,r.z];
     Object.assign(b,{x,z,y:p.colliders.land.heightAt(x,z),vx:0,vy:0,vz:0,grounded:true});
     rememberPrevious(f);
   }
@@ -82,6 +84,11 @@ function bumperStep(p,a,cmd,dt){
 }
 export function parkCommand(f,cmd,dt,p){
   if(f.passenger){
+    if(f.passenger.ride.metro){
+      if(f.passenger.boarding>0&&wasPressed(cmd,ACT.horn|ACT.jump))exit(f,p,false);
+      else selectTrip(f.passenger,cmd,dt);
+      return true;
+    }
     if(wasPressed(cmd,ACT.horn|ACT.jump)){exit(f,p,wasPressed(cmd,ACT.jump)||(f.passenger.ride.station&&!f.passenger.ride.docked));return true;}
     if(f.passenger.ride.bumper)bumperStep(p,f.passenger.ride.bumper,cmd,dt);
     return true;
@@ -98,6 +105,7 @@ export function parkCommand(f,cmd,dt,p){
   const seat=ride.seats.find(s=>!s.rider&&!s.car?.ruin?.down);
   seat.rider=f;
   f.passenger={ride,seat,elapsed:0};
+  if(ride.metro)beginTrip(p,f);
   f.gear.on=false;f.climb.active=false;f.swing.kind='';
   return true;
 }
@@ -112,7 +120,11 @@ export function followPassengers(world,dt){
       continue;
     }
     let x,y,z,yaw;
-    if(r.slide){
+    if(r.metro){
+      const stop=rideTrain(a,dt);
+      if(stop){a.ride=stop;exit(f,world.place,false);continue;}
+      [x,y,z,yaw]=a.pose;
+    }else if(r.slide){
       const path=r.slide.path,t=2*a.elapsed+.45*a.elapsed**2;
       if(t>=path.length-1){exit(f,world.place,true);continue;}
       const i=Math.floor(t),A=path[i],B=path[i+1];
