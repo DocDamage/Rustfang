@@ -1,3 +1,5 @@
+import { pinball } from './vegas-lettering.js';
+import { style,facade,masonry,cutEdges,tapered,roofCap } from './vegas-fronts.js';
 import { roofTriangles } from './architecture.js';
 import { neonBatch } from './vegas-batch.js';
 import { icons } from './vegas-icons.js';
@@ -8,26 +10,25 @@ const stucco=[0xe6bf98,0xcba490,0xb18279,0xefd8ad,0xd6af82];
 const cream=0xffe8aa,asphalt=0x433f50,steel=0x42384b;
 
 function feature(g,type,x,y,z,angle,scale,detail){
-  const q=neonBatch(),globe=type==='sphere';
-  // The LED shader works in the original artwork's local coordinate system.
-  icons[type](q,globe?695:0,globe?-960:0,type==='jets'?false:detail);
+  const q=neonBatch();
+  icons[type](q,0,0,type==='jets'?false:detail);
   const mesh=q.mesh();
   mesh.scale.set(...scale);mesh.rotation.y=angle;
-  mesh.position.set(x-(globe?695*scale[0]:0),y,z+(globe?960*scale[2]:0));
+  mesh.position.set(x,y,z);
   g.add(mesh);
 }
 function building(q,g,s,detail){
-  const {base:y,roof:Y,arch,icon,house}=s,a=s.shapes[0],x=a.cx,z=a.cz;
+  const {base:y,roof:Y,arch,icon,house}=s,a=s.outline,x=a.cx,z=a.cz;
   const h=Y-y,i=Math.abs(s.id)%5,tall=h>23,tint=hues[i];
-  if(icon&&icon!=='gate'){
-    const scales={pyramid:[a.hx/94,h/105,a.hz/94],paris:[1,h/166,1],
-      sphere:[a.hx/79,h/119,a.hz/79],needle:[1,h/352,1]};
-    feature(g,icon,x,y,z,0,scales[icon],detail);return;
+  if(s.curved)return tapered(q,s);
+  if(icon==='paris'){
+    feature(g,icon,x,y,z,0,[1,h/166,1],detail);return;
   }
   const walls=house?stucco[i]:tall?glass[i]:[0xc49583,0x857798,0xc29660,0x689398,0xb86467][i];
   const rings=s.polygons[0],outer=rings[0];
-  const pitch=house&&outer.length===5&&h>3?Math.min(h*.27,1.8):0;
-  const eave=Y-pitch;
+  const eave=s.eave,pitch=Y-eave;
+  const design=style(s,walls,tint);
+  let edge=0;
   let front=0,longest=0;
   for(let j=1;j<outer.length;j++){
     const [u,v]=outer[j-1],l=Math.hypot(outer[j][0]-u,outer[j][1]-v);
@@ -38,16 +39,20 @@ function building(q,g,s,detail){
     const side=(area<0?-1:1)*(index?-1:1);
     for(let j=1;j<ring.length;j++){
       const [u,v]=ring[j-1],[U,V]=ring[j],dx=U-u,dz=V-v,l=Math.hypot(dx,dz);
+      const wall=s.walls?.[edge++];
       if(l<.001)continue;
       const at=(t,b,d=0)=>[u+t*dx+side*d*dz/l,b,v+t*dz-side*d*dx/l];
-      const panel=(m,n,b,c,d,color,mode=0)=>q.face([at(m,b,d),at(m,c,d),at(n,c,d),at(n,b,d)],color,mode);
-      panel(0,1,y,eave,0,walls,house||h<3?0:tall?2:3);
-      if(pitch)q.face([at(0,eave),[x,Y,z],at(1,eave)],i%2?0x8d4938:0x805c50);
-      if(tall||(!house&&arch.name&&detail)){
-        panel(0,1,eave-.45,eave+.1,.09,tint,1);
-        if(l>12&&detail)q.beam(at(0,y),at(0,eave),.16,tint,1);
+      const panel=facade(q,s,wall,at,l,design);
+      if(s.id===1038023891){
+        pinball(panel,(u+U)/2<x-24,y,eave);
+        if(wall?.cut)cutEdges(q,wall,at,l);
+        continue;
       }
-      if(!detail||l<3||h<3)continue;
+      panel(0,1,y,eave,0,design.paint,design.mode);
+      if(wall?.cut)cutEdges(q,wall,at,l);
+
+      if(!house&&(tall||arch.name||design.mode===10))masonry(panel,design,l,y,eave,detail);
+      if(!detail||l<3||h<3||design.mode===10)continue;
       const facing=j===front&&ring===outer;
       if(house){
         const slots=Math.max(1,Math.floor(l/3));
@@ -63,21 +68,22 @@ function building(q,g,s,detail){
             panel(start,start+2.85/l,y,y+2.7,.2,0xc6af96);
             for(let f=1;f<6;f++)panel(start,start+2.85/l,y+f*.44,y+f*.44+.045,.22,0x6b5246);
           }
-          if(door)q.beam(at(t-1/l,eave-.4,.5),at(t+1/l,eave-.4,.5),.25,0x914d43);
+          if(door&&!wall?.cut)q.beam(at(t-1/l,eave-.4,.5),at(t+1/l,eave-.4,.5),.25,0x914d43);
         }
         panel(0,1,eave-.21,eave,.12,0x674335);
       }else if(l>5){
         panel(.02,.98,y+.3,y+2.7,.13,0x203751);
         for(let k=1;k<l-1;k+=4)panel(k/l,(k+.16)/l,y,y+2.85,.16,0xceaa92);
         panel(0,1,y+2.8,y+3.2,.23,tint,1);
-        if(facing&&arch.name&&l>7){
+        if(!wall?.cut&&facing&&arch.name&&l>7){
           const w=Math.min(l*.85,28),b=at(.5,Math.min(Y-1.5,y+5.6),.4);
           marquee(g,...b,w,Math.min(w*.22,4),Math.atan2(side*dz,-side*dx),arch.name.toUpperCase(),i);
         }
       }
     }
   }
-  if(!pitch)for(const tri of roofTriangles(rings,Y))q.face(tri,house?0xaa684b:0x81747a);
+  if(pitch)roofCap(q,s,outer,i);
+  else for(const tri of roofTriangles(rings,Y))q.face(tri,house?0xaa684b:0x81747a);
   if(icon==='gate'){
     for(const side of [-1,1])q.drum(x+side*9.5,z,y-8.8,y,.58,.49,10,0xce2433);
     for(let k=0;k<3;k++){
@@ -87,8 +93,8 @@ function building(q,g,s,detail){
     }
     marquee(g,x,y-.48,z-4,12,2.2,Math.PI,'CHINATOWN PLAZA',2);
   }
-  for(const post of s.shapes.slice(1))q.box(post.cx,(post.minY+post.maxY)/2,post.cz,
-    .42,post.maxY-post.minY,.42,steel);
+  for(const post of s.posts)q.box(post.x,(post.y0+post.y1)/2,post.z,
+    .42,post.y1-post.y0,.42,steel);
 }
 function deck(q,p,detail){
   const {a,b,angle,width,road}=p,w=width/2;

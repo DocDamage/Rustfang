@@ -45,7 +45,7 @@ const paths = new Set(['footway','pedestrian','steps','cycleway','path','bridlew
 async function preload(){
   // Keep the booth's copy packed. Other arenas never allocate Vegas coordinate objects.
   const data={};
-  for(const file of ['heights.bin','places.json','roads.json','buildings.json'])data[file]=await read(file);
+  for(const file of ['heights.bin','roofs.bin','places.json','roads.json','buildings.json'])data[file]=await read(file);
   assets=data;
 }
 function decode() {
@@ -68,9 +68,14 @@ function decode() {
     return road;
   });
   const buildings=json('buildings.json');
-  for(const b of buildings)b[6].forEach(metres);
+  const roofs=new Uint16Array(assets['roofs.bin']);
+  if(roofs.length!==5*buildings.length)throw Error('Wrong Vegas roof count');
+  buildings.forEach((b,i)=>{
+    if((b[0]&65535)!==roofs[i*5])throw Error('Outdated Vegas roof index');
+    b[6].forEach(metres);
+  });
   assets=null;
-  source={roads,areas,streets,points,water,heights,buildings,index:indexBuildings(buildings)};
+  source={roads,areas,streets,points,water,heights,roofs,buildings,index:indexBuildings(buildings)};
 }
 export function loadVegas() { return loading ??= preload().catch(e=>{loading=null;throw e;}); }
 export function vegasMap() {

@@ -4,12 +4,15 @@ import { inked } from '../ink/shared.js';
 
 const vertex=`
 attribute float finish;
+attribute vec2 bay;
+varying vec2 moduleUV;
 varying float panel;
 varying vec3 street;
 uniform float inkTime;
 `;
 const deform=`
 panel=finish;
+moduleUV=bay;
 street=position;
 if(panel==6.){
   float beat=sin(inkTime*2.3+street.z*.115);
@@ -33,9 +36,36 @@ if(kind==1.){
   diffuseColor.rgb*=1.-.65*pane.x*pane.y;
   totalEmissiveRadiance+=(.095+.18*step(.42,edge.y))*vLight+lamps*on*.88;
   inkGlow=on*.48;
-}else if(kind==4.||kind==5.){
+}else if(kind>=7.&&kind<=13.){
+  vec2 tile=floor(moduleUV);
+  vec2 f=fract(moduleUV)-.5;
+  vec2 e=abs(f);
+  vec2 a=clamp(fwidth(moduleUV)*.52,vec2(.002),vec2(.2));
+  float seed=fract(52.982*fract(dot(tile,vec2(.06711,.005837))));
+  bool stone=kind==8.||kind==11.;
+  bool deck=kind==10.;
+  vec2 edge=stone?vec2(.266,.326):deck?vec2(.47,.284):vec2(.48,.422);
+  if(kind==11.&&f.y>.08)e.y=.08+length(vec2(f.x*.93,f.y-.08));
+  vec2 aperture=1.-smoothstep(edge-a,edge+a,e);
+  float pane=kind==7.?aperture.y:aperture.x*aperture.y;
+  float band=smoothstep(.43-a.y,.43+a.y,e.y);
+  float accent=step(.98,fract((tile.y+.99)/4.));
+  float gleam=.46+.41*pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);
+  float reflection=.5+.5*sin(street.y*.056+sin(dot(street.xz,vec2(.078,.045))));
+  vec3 glazing=mix(vLight*.29,vLight*1.42,reflection)*gleam;
+  if(stone)glazing=vec3(.027,.052,.082)+.045*reflection;
+  if(deck)glazing=vec3(.025,.014,.025);
+  float lamp=step(stone?.67:kind==7.?.982:.89,seed)*pane;
+  vec3 edgeColor=kind==7.?vec3(.95,.62,.31):vLight;
+  diffuseColor.rgb=mix(vLight,glazing,pane);
+  totalEmissiveRadiance+=glazing*pane*.3+lamp*vec3(.8,.43,.18)*(.35+.6*seed);
+  if(kind==7.||kind==9.)totalEmissiveRadiance+=band*edgeColor*(.18+accent*.85);
+  if(kind==13.)totalEmissiveRadiance+=vec3(.56,.02,.14)*band;
+  inkGlow=.33*lamp+.25*accent*band;
+}else if(kind==4.||kind==5.||kind==14.){
   bool globe=kind==4.;
   vec2 uv=globe?vec2(atan(street.x-695.,street.z+960.)*63.,street.y-40.):vec2(street.x,street.z+7200.);
+  if(kind==14.){globe=true;uv=moduleUV;}
   float t=inkTime*(globe?1.1:2.4);
   float a=globe?uv.x*.127+uv.y*.052+2.6*sin(uv.y*.065+t):uv.x*.19+abs(uv.y)*.24-t;
   vec3 led=.52+.48*cos(vec3(0.,2.,4.)+a+t*.5);
@@ -52,18 +82,21 @@ function material(){
   const m=new MeshLambertMaterial({vertexColors:true,side:DoubleSide});
   m.onBeforeCompile=s=>{
     s.vertexShader=vertex+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+deform);
-    s.fragmentShader='varying float panel; varying vec3 street; uniform float inkTime;\n'+s.fragmentShader
+    s.fragmentShader='varying vec2 moduleUV; '+
+      'varying float panel; varying vec3 street; uniform float inkTime;\n'+s.fragmentShader
       .replace('#include <emissivemap_fragment>',finish);
   };
-  m.customProgramCacheKey=()=>'vegas-neon-v1';
+  m.customProgramCacheKey=()=>'vegas-neon-v2';
   return inked(m,{line:.66,lift:.2});
 }
 export function neonBatch(){
-  const xyz=[],rgb=[],modes=[],indices=[],color=new Color();
-  function face(points,hex,mode=0){
+  const xyz=[],layout=[],rgb=[],modes=[],indices=[],color=new Color();
+  function face(points,hex,mode=0,uv=null){
     const n=modes.length;
     color.setHex(hex);
     for(const v of points){
+      const tex=uv?.[modes.length-n];
+      layout.push(tex?.[0]??0,tex?.[1]??0);
       xyz.push(...v);rgb.push(color.r,color.g,color.b);modes.push(mode);
     }
     indices.push(n,n+1,n+2);
@@ -98,6 +131,7 @@ export function neonBatch(){
     const geo=new BufferGeometry();
     geo.setAttribute('position',new Float32BufferAttribute(xyz,3));
     geo.setAttribute('color',new Float32BufferAttribute(rgb,3));
+    geo.setAttribute('bay',new Float32BufferAttribute(layout,2));
     geo.setAttribute('finish',new Float32BufferAttribute(modes,1));
     geo.setIndex(indices);geo.computeVertexNormals();
     return new Mesh(geo,material());

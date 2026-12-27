@@ -38,8 +38,27 @@ lose their collision on collapse and leave low physical fragments. Each Fremont 
 5,314 raised road and path sections has its own damage state. Trees, signs, the fountain assembly, signals,
 benches, lamps, bus stops and local vehicles can be destroyed. Strong ground-level blasts deform dry terrain.
 Damage persists when you leave a district and return during the round. A fresh round resets destruction.
-Buildings break by mapped footprint or part. Fascias, windows and decorative trim follow their parent.
-There is no arbitrary fracture of each individual wall, underground excavation or building-by-building interior survey.
+
+### Breach a wall
+
+Select **Practice → Vegas • Pinball Hall** and approach the white frontage on Las Vegas Boulevard.
+A strong impact opens the wall where you hit it. Smaller hits accumulate locally. You can drive or shoot
+through the breach, hit the other side from inside, or open a separate hole above it.
+The rendering and collision system use the same remaining pieces. Damage to the building accumulates
+until the whole shell collapses. This works on exterior and mapped courtyard walls, including angled
+edges and the curved surfaces of Sphere, Luxor and the STRAT.
+
+| West wall before impact | Same view after leaving and returning |
+| --- | --- |
+| ![Pinball Hall frontage](Vegas_Front.jpg) | ![West wall breach](Vegas_Return.jpg) |
+| **At impact** | **After driving through the opening** |
+| ![Fascia cut](Vegas_Breach.jpg) | ![Car inside](Vegas_Inside.jpg) |
+
+On first penetration, the affected structure swaps its solid footprint for a thin roof and wall sections.
+The cuts have stepped edges. Curved collision uses narrow slices. The simulation retains the damaged shell
+until the end of the round. Roof caps and open steel structures such as the Paris tower collapse with
+their host. The holes open into unfurnished shells. There are no surveyed room partitions or volumetric
+fracture of internal materials.
 
 | Before the blast | After streaming away and returning |
 | --- | --- |
@@ -59,8 +78,33 @@ The terrain samples a 10 m grid. These resolutions describe storage precision, n
 
 The extract contains 53,889 road and path features, 44,268 building outlines and parts, 2,871 surface areas
 and 9,337 points. The Fremont roof is replaced by segmented artwork to avoid duplicate collision.
-353 building records have height tags and another 760 supply level counts. Other heights, finishes,
-lane widths without tags, deck clearances, ramps, tree species and landmark details are estimates.
+
+| Source of vertical dimensions for the 44,267 active outlines and parts | Count |
+| --- | ---: |
+| USGS lidar estimated roof height above local terrain | 43,568 |
+| Explicit OSM height | 351 |
+| Published dimension for the Bellagio crown and Sphere | 2 |
+| Floor count converted to height | 46 |
+| Building type or area fallback | 300 |
+
+The packed file has one additional lidar record for the replaced Fremont canopy. Height estimates
+use unclassified returns from the [Clark County B22 survey][survey] in [USGS 3DEP EPT][cloud].
+The pipeline subtracts the local terrain, samples inside footprint edges and gives each 2 m horizontal cell
+one vote on dense roofs. It filters implausible podium heights and tries denser returns for sparse footprints.
+The game reads a compact table of heights, roof relief, roof forms and wall colors. It never downloads lidar.
+Roof equipment, differing survey dates, vegetation, mixed-use podiums and uneven grades can affect the result.
+The point cloud is a sample of the roof surface. It does not identify the architectural top of every tower.
+
+| Bellagio | Wynn and Encore |
+| --- | --- |
+| ![Bellagio](Vegas_Bellagio.jpg) | ![Wynn and Encore](Vegas_Wynn.jpg) |
+| **Sphere** | **Luxor** |
+| ![Sphere](Vegas_Sphere.jpg) | ![Luxor](Vegas_Luxor.jpg) |
+
+The artwork uses measured rings and floor counts where available. Visual references include the
+[Bellagio tower][bellagio], [Bellagio façades][front], [Wynn and Encore][wynn], [Sphere][sphere],
+[Mandalay Bay and Luxor][bay] and the [Pinball Hall of Fame][pinball]. Finishes, windows, roof profiles,
+lane widths without tags, deck clearances, ramps, tree species and other landmark details are approximations.
 Underground roads and unmapped features are absent. Coverage ends at the rectangle above.
 
 The derived street, place and building databases in `assets/stages/vegas/` are
@@ -72,15 +116,29 @@ The scripts clip, project, quantize and separate building parts from parent foot
 
 [dem]: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w116/USGS_13_n37w116.tif
 
+[survey]: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/metadata/NV_ClarkCounty_B22/USGS_NV_ClarkCounty_B22_Project_Report.pdf
+[cloud]: https://usgs-lidar-public.s3.amazonaws.com/NV_ClarkCo_2_B22/ept.json
+[bellagio]: https://www.skyscrapercenter.com/las-vegas/bellagio-resort-%26-casino/3696/
+[front]: https://www.breit.com/wp-content/uploads/sites/23/2022/03/BREIT_Bellagio-Las-Vegas_Case-Study.pdf
+[wynn]: https://www.sec.gov/Archives/edgar/data/1174922/000119312524072696/d812056dars.pdf
+[sphere]: https://www.arup.com/en-us/projects/sphere/
+[bay]: https://mandalaybay.mgmresorts.com/en/amenities/sustainable-hotels-las-vegas.html
+[pinball]: https://lasvegasweekly.com/news/2021/jul/15/best-of-vegas-pinball-hall-fame/
+
 ## Rebuild
 
-Install GDAL and Python packages osmium, shapely 2, pyproj and numpy. Run from the repository root.
+Install GDAL and Python packages osmium, shapely 2, pyproj, numpy, scipy, requests, laspy and lazrs.
+Run from the repository root. Allow about 1 GB for the local EPT cache. Regenerate the roof table whenever
+the building extract changes. Run all three roof commands before serving the game.
 
 ```sh
 gdalwarp -overwrite -t_srs EPSG:32611 -te 660495 3993495 670005 4006005 -tr 10 10 \
   -r bilinear -ot Float32 -of ENVI USGS_13_n37w116.tif vegas.bin
 python tools/vegas/extract.py nevada-261226.osm.pbf raw.json
 python tools/vegas/pack.py raw.json vegas.bin assets/stages/vegas
+python tools/vegas/roofs.py assets/stages/vegas ../vegas-ept
+python tools/vegas/refine.py assets/stages/vegas ../vegas-ept
+python tools/vegas/finishes.py raw.json assets/stages/vegas
 ```
 
 ## Verification
@@ -88,7 +146,11 @@ python tools/vegas/pack.py raw.json vegas.bin assets/stages/vegas
 With Three.js 0.170.0 installed, run `node tools/test-vegas.mjs` and `node tools/test-neon-circuit.mjs`.
 Run `node tools/test-vegas-damage.mjs` for a full walk of the damage and collision index,
 including eviction, a remote strike on the Sphere and moving traffic.
+Run `node tools/test-vegas-walls.mjs` to cut the midpoint of each wall facet, test shots through openings,
+check vehicle passage, attack upper and rear walls, and verify that collapse removes stale collision references.
 Serve the repository root over HTTP. Set `GAME_URL` to its origin and run `node tools/test-vegas-browser.cjs`
 with Playwright and Chromium installed. Set `THREE_DIR` to a local Three.js package for offline module loading.
-Set `CAPTURE` to a directory for screenshots. The browser test drives the menus and uses fixed simulation steps
+Set `CAPTURE` to an existing directory for HUD screenshots.
+Set `VEGAS_SHOTS` to an existing directory to capture the seven directed Practice views with the game camera.
+The wall test applies a blast through the game damage API and drives the player through with throttle. The browser test drives the menus and uses fixed simulation steps
 between rendered frames. It does not measure real-time frame rate.

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 async function run(page) {
   const errors = [], requests = [];
   page.on('request', r => { if (r.url().includes('/assets/stages/')) requests.push(r.url()); });
-  page.on('console', m => { if (m.text().includes('Could not load Elm City')) errors.push(m.text()); });
+  page.on('console', m => { if (m.text().includes('Could not load Elm City')||m.text().includes('Shader Error')) errors.push(m.text()); });
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(180000);
   if (process.env.THREE_DIR) {
@@ -121,11 +121,30 @@ async function run(page) {
   assert.ok(damage.before===2&&damage.after===0&&damage.returned===0);
   assert.ok(damage.down&&damage.removed&&damage.depth>1&&!damage.lost);
   if(process.env.CAPTURE)await page.screenshot({path:path.join(process.env.CAPTURE,'damage.jpg'),quality:92});
+  if(process.env.VEGAS_SHOTS)await require('./vegas/capture.cjs')(page,process.env.VEGAS_SHOTS);
+  const passage=await page.evaluate(async()=>{
+    const {castSegment}=await import('/src/physics/queries.js');
+    const {stage,match:m,input}=__omGame.game,w=m.world,p=w.place,set=w.colliders;
+    const target=p.blocks.get(p.vegas.buildings.findIndex(b=>b[0]===1038023891));
+    const y=set.land.terrain(157,3098);
+    if(!target.walls)w.ruin.hurt(156.7,y+2.1,3098,5.7,55,m.player);
+    const through=h=>castSegment(set,151,y+h,3098,165,y+h,3098);
+    const lower=through(1),upper=through(9.5);
+    m.toSpot({x:145,y:set.land.heightAt(145,3098),z:3098,yaw:Math.PI/2});
+    input.command.throttle=1;
+    for(let i=0;i<175&&m.player.body.x<166;i++)m.tick();
+    input.command.throttle=0;
+    m.draw(1,0,.016,false);stage.draw();
+    return {lower,upper,x:m.player.body.x,form:m.player.form,down:target.ruin.down};
+  });
+  console.log('Drive through the breached west wall',passage);
+  assert(passage.lower===1&&passage.upper<1&&passage.x>163&&passage.form==='car'&&!passage.down);
+  if(process.env.CAPTURE)await page.screenshot({path:path.join(process.env.CAPTURE,'inside.jpg'),quality:92});
   await page.mouse.click(640, 360);
   await page.waitForFunction(() => __omGame.game.input.keys.locked);
   await page.evaluate(() => __omGame.game.pause(''));
   await page.waitForFunction(() => !document.pointerLockElement && __omGame.game.phase === 'paused');
-  assert.equal(requests.filter(url=>url.includes('/stages/vegas/')).length,4);
+  assert.equal(requests.filter(url=>url.includes('/stages/vegas/')).length,5);
   assert.equal(requests.filter(url=>url.includes('/stages/elm-city/')).length,0);
   assert.deepEqual(errors, []);
   console.log('PASS Vegas transitions, click to capture and pause to release');

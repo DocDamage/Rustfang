@@ -1,3 +1,4 @@
+import { breach, facets } from '../vegas/walls.js';
 import { traffic } from '../vegas/traffic.js';
 import { buildingStream } from '../vegas/stream.js';
 import { neighborhood } from '../vegas/life.js';
@@ -34,13 +35,24 @@ function architecture(p,index){
     (kind==='yes'&&!name&&area<350);
   const typical=canopy?4.4:house?4.2+(id%5===0?3:0):kind==='apartments'?10.5:
     kind==='garage'||area<85?3.4:area<550?5.5:area<2400?8:13;
-  const height=h||(levels?levels*3.3:icon==='gate'?10:typical);
+  const {roofs}=p.vegas,k=5*index;
+  const measured=roofs[k+1]/10,relief=roofs[k+2]/10,form=roofs[k+3]&255;
+  const paint=(roofs[k+3]>>8)*65536+roofs[k+4];
+  const published=id===114703388?155.8:id===976405284?366*.3048:0;
+  const height=published||h||measured||(levels?levels*3.3:icon==='gate'?10:typical);
   const base=min?high+min:canopy?high+height-1.2:low-.25;
-  const roof=Math.max(base+.45,high+height);
+  const grade=min||canopy?high:(high+low)*.5;
+  const roof=Math.max(base+.45,high+.4,grade+height);
+  const simple=rings.length===1&&!icon;
+  const crown=form===2?Math.min(18,Math.sqrt(area)*.61):form===3?(id===43875964?19:Math.sqrt(area)*.5):0;
+  const slope=form!==1&&points.length===5&&(house||form>=4)?(measured?relief:1.8):0;
+  const pitch=simple&&roof-base>3?Math.min((roof-base)*(crown?.42:.27),crown||slope):0;
   const group=100000+index,a=addPrism(p.colliders,rings,base,roof,group);
-  const s={id,group,base,roof,polygons:[rings],shapes:[a]};
+  const curved=['sphere','needle','pyramid'].includes(icon);
+  const s={id,group,base,roof,paint,form,polygons:[rings],shapes:[a],outline:a,posts:[],levels,eave:roof-pitch,curved};
   p.structures.push(s);
-  Object.assign(s,{arch:{name},kind,house,icon,levelSource:h?'tag':levels?'levels':'estimate'});
+  Object.assign(s,{arch:{name},kind,house,icon,
+    levelSource:published?'published':h?'tag':measured?'lidar':levels?'levels':'estimate'});
   // Step the collision shell inward with the profile of the pyramid.
   if(icon==='pyramid'){
     const step=(roof-base)/16;
@@ -51,9 +63,20 @@ function architecture(p,index){
       s.shapes.push(addPrism(p.colliders,[ring],base+i*step,base+(i+1)*step,s.group));
     }
   }
+  if(icon==='sphere'||icon==='needle'){
+    const faces=facets(s),n=icon==='sphere'?52:24;
+    for(let i=0;i<faces.length;i+=n){
+      const f=faces[i],ring=faces.slice(i,i+n).map(w=>w.a);
+      ring.push(ring[0]);
+      if(!i){
+        a.rings=[ring];a.maxY=f.high;
+      }else s.shapes.push(addPrism(p.colliders,[ring],f.low,f.high,s.group));
+    }
+  }
   if(canopy&&area>12)for(const t of [.08,.92]){
     const x=a.cx+(a.hx>a.hz?a.hx:0)*(2*t-1),z=a.cz+(a.hz>=a.hx?a.hz:0)*(2*t-1);
-    s.shapes.push(addBlock(p.colliders,{x,z,hx:.21,hz:.21,y0:low-.3,y1:base,group:s.group}));
+    const post={x,z,hx:.21,hz:.21,y0:low-.3,y1:base,group:s.group};
+    s.posts.push(post);s.shapes.push(addBlock(p.colliders,post));
   }
   return s;
 }
@@ -153,6 +176,7 @@ export function vegasWorld(name='Las Vegas'){
   p.vegas=data;p.roads=data.roads;
   decks(p);streetLife(p);
   p.blocks=buildingStream(p,architecture);
+  p.blocks.breach=breach;
   starts(p,name);
   p.life=neighborhood(p);
   p.fleet=traffic(p);

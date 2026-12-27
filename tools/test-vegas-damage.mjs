@@ -28,8 +28,13 @@ assert.equal(owners.length,base);assert.equal(set.list.length,count);assert.equa
 console.log('Checked',buildings+base,'static damage owners. Clean structures unload back to',count,'shapes.');
 
 const landmark=p.vegas.buildings.findIndex(a=>a[0]===976405284);
-const [x,z]=p.vegas.buildings[landmark][6][0][0],y=set.land.terrain(x,z)+20;
-const hit=()=>scar(w,x,y,z,1,270,f);
+const [,cx,cz]=blocks.centers.find(([id])=>id===landmark);
+let angle=0;
+const hit=()=>{
+  const x=cx+78.3*Math.cos(angle),z=cz+78.3*Math.sin(angle);
+  scar(w,x,set.land.terrain(cx,cz)+34,z,3,270,f);
+  angle+=Math.PI/2;
+};
 hit();
 const shell=blocks.get(landmark);
 assert.equal(shell.ruin.stage,1);

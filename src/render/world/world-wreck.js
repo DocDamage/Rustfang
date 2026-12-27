@@ -16,7 +16,7 @@ export function worldWreckMesh(objects,detail){
       continue;
     }
     // Project crack strips onto measured facade edges, not guessed rectangular silhouettes.
-    if(!detail||!a.polygons)continue;
+    if(!detail||!a.polygons||a.walls&&a.outline)continue;
     for(const rings of a.polygons)for(const ring of rings){
       for(let i=1;i<ring.length;i++){
         const [x,z]=ring[i-1],[X,Z]=ring[i],dx=X-x,dz=Z-z,l=Math.hypot(dx,dz);

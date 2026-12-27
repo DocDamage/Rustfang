@@ -36,7 +36,7 @@ function practice(){
   assert.equal(p.plan.startDistricts.length,vegasStarts.length);
   assert(p.spawn.y>90&&p.spawn.y<95);
   assert.equal(structure(27858544).shapes.length,16);
-  assert.equal(structure(976405284).levelSource,'tag');
+  assert.equal(structure(976405284).levelSource,'published');
   const sign=p.parts.find(a=>a.kind==='welcome');
   assert(Math.abs(Math.hypot(sign.piece.x-903,sign.piece.z+961)-4454)<5);
   const at=t=>placeFighter(w,f,t.x,land.heightAt(t.x,t.z),t.z,0);
@@ -74,8 +74,12 @@ function practice(){
   };
   function demolish(o){
     assert(o&&!o.down);
-    const s=o.shapes[0],[x,z]=s.rings?s.rings[0][0]:[s.cx,s.cz];
-    const strike=()=>w.ruin.hurt(x,(s.minY+s.maxY)/2,z,.6,o.strength*.36,f);
+    // After a breach, hit another solid section. Shooting the same hole must not damage the shell.
+    const strike=()=>{
+      const s=o.object.walls?o.shapes.at(-1):o.shapes[0];
+      const [x,z]=s.rings?s.rings[0][0]:[s.cx,s.cz];
+      w.ruin.hurt(x,(s.minY+s.maxY)/2,z,.6,o.strength*.36,f);
+    };
     strike();assert.equal(o.stage,1);
     strike();assert.equal(o.stage,2);
     strike();assert(o.down&&o.shapes.every(s=>p.colliders.list[s.index]!==s));

@@ -86,7 +86,10 @@ export function createWorldRuin(world){
       for(const r of rooms){const i=p.indoorRooms?.indexOf(r)??-1;if(i>=0)p.indoorRooms.splice(i,1);}
     }
     const b=o.box,x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;
-    for(const s of o.shapes)if(active(set,s))removeShape(set,s);
+    for(const s of o.shapes)if(active(set,s)){
+      if(p.blocks?.breach&&o.kind==='building')byShape.delete(s);
+      removeShape(set,s);
+    }
     if(o.kind==='part'){
       const part=o.object;
       for(const c of part.curves){const i=set.curves.indexOf(c);if(i>=0)set.curves.splice(i,1);}
@@ -110,7 +113,9 @@ export function createWorldRuin(world){
       for(let i=0;i<count;i++){
         const u=x+w*.32*Math.sin(i*2.399+1),v=z+d*.32*Math.cos(i*2.399+1);
         const y=set.land.heightAt(u,v);
-        if(y<(set.land.waterAt?.(u,v)??-Infinity)||!o.shapes.some(s=>covers(s,u,v,0)))continue;
+        if(y<(set.land.waterAt?.(u,v)??-Infinity))continue;
+        const footprint=p.blocks?.breach&&o.object.walls?o.object.outline:null;
+        if(footprint?!covers(footprint,u,v,0):!o.shapes.some(s=>covers(s,u,v,0)))continue;
         const hx=Math.min(1.45,w*.16),hz=Math.min(1.45,d*.16),high=Math.min(1.1,Math.max(.22,h*.06))*(.55+(i%3)*.19);
         if(hx<.12||hz<.12)continue;
         const spec={x:u,z:v,y0:y,y1:y+high,hx,hz,yaw:i*2.399,color:[0x655f56,0x9a8a72,0x74685f][i%3]};
@@ -133,6 +138,21 @@ export function createWorldRuin(world){
     if(stage!==o.stage){o.stage=stage;changed(o);}
     return false;
   }
+  function strike(o,x,y,z,radius,power,by,vx=0,vz=0){
+    if(!p.blocks?.breach||o?.kind!=='building'||power>=o.health||o.down||!(power>0))
+      return damage(o,power,by,vx,vz);
+    const open=p.blocks.breach(set,o,byShape,x,y,z,radius,power);
+    if(open){
+      changed(o);
+      if(!o.shapes.length||o.object.walls.every(w=>!w.panes.length))return collapse(o,by,vx,vz);
+    }
+    return damage(o,power,by,vx,vz)||open;
+  }
+  function impact(o,b,r,power,by,vx,vz){
+    if(!p.blocks?.breach||o?.kind!=='building')return damage(o,power,by,vx,vz);
+    const d=(b.radius??1)+(b.axle??0);
+    return strike(o,b.x-b.wall.nx*d,b.y+1.25,b.z-b.wall.nz*d,r,power,by,vx,vz);
+  }
   const api={
     owners,byShape,shape:0,towers:[],dangers:[],
     hulls:{roomAt(){return null;},blast(){}},
@@ -141,12 +161,12 @@ export function createWorldRuin(world){
       for(let i=0;i<n;i++)if(hit(near[i],x,y,z,radius)){
         const o=byShape.get(near[i]);if(o)hits.add(o);
       }
-      for(const o of hits)damage(o,power,by);
+      for(const o of hits)strike(o,x,y,z,radius,power,by);
       const box=set.land?.crater?.(x,y,z,radius,power);
       if(box)changed({box,object:set.land});
     },
     burst(b,by){
-      const o=byShape.get(b.wall.shape);return damage(o,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
+      const o=byShape.get(b.wall.shape);return impact(o,b,3,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
     },
     punch(b,by){
       const n=queryArea(set,b.x-1,b.z-1,b.x+1,b.z+1,near);
@@ -158,7 +178,7 @@ export function createWorldRuin(world){
     ram(f,wall,vx,vz){
       if(f.form!==CAR||wall.speed<SMALL.speed)return false;
       const o=byShape.get(wall.shape);
-      if(!damage(o,wall.speed*3.1,f,vx,vz))return false;
+      if(!impact(o,f.body,3.8,wall.speed*3.1,f,vx,vz))return false;
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
     tick(){p.blocks?.trim();},
