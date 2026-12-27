@@ -1,3 +1,5 @@
+import {eastEnd} from './gateway.js';
+import {hallText,linkConcourses} from './concourse.js';
 import {unit} from '../world/grift-kit.js';
 import {nearestOpen} from '../world/plan.js';
 
@@ -58,6 +60,8 @@ export function subway(p){
     r.hosts.push(entrance(p,r,r.name));
     p.boarding.push(r);
   }
+  linkConcourses(stations);
+  eastEnd(p,stations.get("128"));
   p.stations=stations;
   p.metroRiders=new Set();
 }
@@ -77,10 +81,12 @@ export function selectTrip(a,cmd,dt){
   if(cmd.throttle>.2)a.boarding=0;
 }
 export function metroText(a,r){
-  if(!a)return r.label+'  •  H / D-pad ↑ to board';
+  if(!a)return r.label+'  •  H / D-pad ↑ to board'+(r.hall?'  •  Brake + H concourse':'');
+  if(a.walk)return hallText(a);
   const {line,target,next}=r.options[a.option];
+  const transfer=target.hall&&a.remaining<180?(a.transfer?'  •  Entering concourse':'  •  Hold brake for concourse'):'';
   const more=next===undefined?'':a.stay?'  •  H / ↑ exit next':'  •  H / ↑ stay to '+target.options[next].target.name;
-  return line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+more);
+  return line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+(transfer||more));
 }
 export function rideTrain(a,dt){
   a.boarding-=dt;

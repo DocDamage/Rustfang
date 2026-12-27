@@ -1,5 +1,7 @@
 # New York City in Rustfang
 
+[Penn Station and Times Square transfers, controls and gallery](Transfers.md)
+
 Choose **New York City · Times Square**. See the [controls, data sources and limitations](../../assets/stages/nyc/README.md). Free-camera captures use the Rustfang renderer and running simulation.
 
 [Test log](test-nyc.txt) · [Rio regression](test-rio-mobility.txt) · [Park regression](test-grift-passengers.txt)

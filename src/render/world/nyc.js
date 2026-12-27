@@ -1,3 +1,4 @@
+import {platform,stationHall} from './nyc-stations.js';
 import {streetProp,storefront} from './nyc-streets.js';
 import {CanvasTexture,MeshBasicMaterial,Mesh,PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
 import {neonBatch} from './vegas-batch.js';
@@ -156,18 +157,32 @@ function consist(){
 }
 export function subwayView(p){
   const root=new Group(),riders=new Map();
+  function discard(g){
+    g.removeFromParent();
+    g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
+  }
   root.userData.sync=()=>{
     for(const f of p.metroRiders){
       const a=f.passenger;
       if(!a?.ride.metro){p.metroRiders.delete(f);continue;}
       if(!a.pose)continue;
-      if(!riders.has(f)){const g=consist();root.add(g);riders.set(f,g);}
-      const g=riders.get(f),[x,y,z,yaw]=a.pose;
-      g.position.set(x,y,z);g.rotation.y=yaw;g.userData.tube.position.z=-a.distance%9;
+      let g=riders.get(f);
+      if(g&&g.userData.hall!==a.walk?.hall){discard(g);g=null;}
+      if(!g){g=a.walk?stationHall(a.walk.hall):consist();root.add(g);riders.set(f,g);}
+      if(a.walk)continue;
+      const [x,y,z,yaw]=a.pose,t=g.userData;
+      g.position.set(x,y,z);g.rotation.y=yaw;t.tube.position.z=-a.distance%9;
+      const leg=a.ride.options[a.option];
+      const station=a.distance<75?a.ride:a.remaining<75?leg.target:null;
+      const key=station&&station.id+':'+leg.line;
+      if(t.key!==key){
+        if(t.platform)discard(t.platform);
+        t.key=key;t.platform=station&&platform(station.name,leg.line);
+        if(t.platform)g.add(t.platform);
+      }
+      if(t.platform)t.platform.position.z=station===a.ride?-a.distance:a.remaining;
     }
-    for(const [f,g] of riders)if(!p.metroRiders.has(f)){
-      root.remove(g);g.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});riders.delete(f);
-    }
+    for(const [f,g] of riders)if(!p.metroRiders.has(f)){discard(g);riders.delete(f);}
   };
   return root;
 }

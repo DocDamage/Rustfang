@@ -18,6 +18,8 @@ The OSM extract supplied 45,747 named location matches on 31,196 building record
 
 ## Subway
 
+[Midtown concourses](../../../docs/nyc/Transfers.md) connect Times Square to Port Authority and the two Penn Station subway groups. Hold brake and press H at a linked entrance, or hold brake on arrival to change lines underground.
+
 Approach a signed boarding point and press **H** or **D-pad up**. Steer left or right to select the displayed line and next stop during the four-second countdown. Accelerate to depart early. Press H again or jump before departure to cancel. By default a trip follows one GTFS segment and releases the vehicle near the next stop. During travel, press H or D-pad up to stay aboard for the displayed following stop, or press it again to cancel the extension. Each continuation follows consecutive stops on a feed trip. The next platform must be intact and available. Select again on each leg. One rider uses each boarding fixture at a time.
 
 The game includes 496 parent stop records, 491 boarding locations after grouping identical entrance coordinates, and 2,076 directed line links. Stop records can represent separate platforms in one complex. The game uses the GTFS horizontal alignments, an underground gameplay depth of 36 m below datum and a reusable train and tunnel scene. Trips use game acceleration, not live service, schedules or surveyed tunnel depth. Surface and elevated rail geometry is separate. No full commuter rail simulation is included.
@@ -40,6 +42,7 @@ python tools/nyc/land.py
 python tools/nyc/streetlife.py
 node tools/test-nyc.mjs
 node tools/test-nyc-streets.mjs
+node tools/test-nyc-transfer.mjs
 ```
 
 Each numbered binary series is one gzip stream split at 325,000 bytes. Concatenate in numeric order before decompressing. The streetlife series has three pieces. Update its count in atlas.js if it changes. Manifest records give the remaining series lengths. The landmark overrides use record indices from this extract. On a data refresh, compare the generated square report and check the five replacement footprints and Midtown height overrides before shipping. [In-game captures and logs](../../../docs/nyc/).

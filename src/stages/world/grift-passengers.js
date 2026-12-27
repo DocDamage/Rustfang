@@ -1,3 +1,4 @@
+import {cycleHall,driveHall,enterHall} from '../nyc/concourse.js';
 import {beginTrip,selectTrip,rideTrain,platformExit} from '../nyc/subway.js';
 import {liftAt} from './grift-rooms.js';
 import {ACT,wasPressed} from '../../core/input/actions.js';
@@ -47,7 +48,9 @@ function available(ride){
 export function closestRide(p,b){
   let best=null,d=18;
   for(const r of p.boarding){
-    const dist=Math.hypot(b.x-r.x,b.z-r.z);
+    const gate=r.gateway;
+    const dist=Math.min(Math.hypot(b.x-r.x,b.z-r.z),
+      gate&&!down(gate.host)?Math.hypot(b.x-gate.x,b.z-gate.z):Infinity);
     if(dist<d&&(!r.station||Math.abs(b.y-r.y)<9)&&available(r)){best=r;d=dist;}
   }
   return best;
@@ -82,12 +85,31 @@ function bumperStep(p,a,cmd,dt){
     moveCabin(p.colliders,s,X+Math.sin(a.angle)*v,(s.minY+s.maxY)/2,Z+Math.cos(a.angle)*v,a.angle);
   }
 }
+function hallControl(f,cmd,dt,p){
+  const a=f.passenger,m=a.walk;
+  driveHall(a,cmd,dt);
+  m.blocked=!!m.stop&&m.stop!==a.ride&&!available(m.stop);
+  if(wasPressed(cmd,ACT.jump)&&m.stop){
+    a.ride=m.stop;
+    exit(f,p,false);
+  }else if(wasPressed(cmd,ACT.horn)&&m.stop){
+    if(cmd.brake>.2){cycleHall(a);return;}
+    if(m.blocked)return;
+    a.seat.rider=null;
+    a.ride=m.stop;a.seat=a.ride.seats[0];a.seat.rider=f;
+    a.walk=null;beginTrip(p,f);
+  }
+}
 export function parkCommand(f,cmd,dt,p){
   if(f.passenger){
     if(f.passenger.ride.metro){
-      if(f.passenger.boarding>0&&wasPressed(cmd,ACT.horn|ACT.jump))exit(f,p,false);
+      if(f.passenger.walk)hallControl(f,cmd,dt,p);
+      else if(f.passenger.boarding>0&&wasPressed(cmd,ACT.horn|ACT.jump))exit(f,p,false);
       else if(wasPressed(cmd,ACT.horn))f.passenger.stay=!f.passenger.stay;
-      else selectTrip(f.passenger,cmd,dt);
+      else {
+        f.passenger.transfer=cmd.brake>.2;
+        selectTrip(f.passenger,cmd,dt);
+      }
       return true;
     }
     if(wasPressed(cmd,ACT.horn|ACT.jump)){exit(f,p,wasPressed(cmd,ACT.jump)||(f.passenger.ride.station&&!f.passenger.ride.docked));return true;}
@@ -106,7 +128,10 @@ export function parkCommand(f,cmd,dt,p){
   const seat=ride.seats.find(s=>!s.rider&&!s.car?.ruin?.down);
   seat.rider=f;
   f.passenger={ride,seat,elapsed:0};
-  if(ride.metro)beginTrip(p,f);
+  if(ride.metro){
+    beginTrip(p,f);
+    if(ride.hall&&cmd.brake>.2)enterHall(f.passenger);
+  }
   f.gear.on=false;f.climb.active=false;f.swing.kind='';
   return true;
 }
@@ -121,16 +146,23 @@ export function followPassengers(world,dt){
       continue;
     }
     let x,y,z,yaw;
-    if(r.metro){
+    if(a.walk){
+      [x,y,z,yaw]=a.pose;
+    }else if(r.metro){
       const stop=rideTrain(a,dt);
       if(stop){
         const next=r.options[a.option].next;
         a.ride=stop;
-        if(!a.stay||next===undefined||!available(stop)){exit(f,world.place,false);continue;}
+        const transfer=a.transfer&&stop.hall;
+        if((!transfer&&(!a.stay||next===undefined))||!available(stop)){exit(f,world.place,false);continue;}
         s.rider=null;
         a.seat=stop.seats[0];a.seat.rider=f;
-        a.option=next;a.boarding=4;a.lock=0;a.distance=0;a.stay=false;
-        rideTrain(a,0);
+        a.transfer=false;
+        if(transfer)enterHall(a);
+        else {
+          a.option=next;a.boarding=4;a.lock=0;a.distance=0;a.stay=false;
+          rideTrain(a,0);
+        }
         rememberPrevious(f);
       }
       [x,y,z,yaw]=a.pose;
