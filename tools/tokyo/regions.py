@@ -13,7 +13,7 @@ regions={
  'hachijo':(139.776,33.11,-6,6,-5,5),
  'aogashima':(139.766,32.458,-2,2,-2,2),
  'chichi':(142.204,27.093,-4,4,-6,4),
- 'haha':(142.16,26.65,-4,4,-6,6)
+ 'haha':(142.16,26.65,-4,5,-6,7)
 }
 def crs(region):
     lon,lat,*_=regions[region]
@@ -22,3 +22,25 @@ def bounds(region):
     return tuple(2000*v for v in regions[region][2:])
 def transform(region):
     return Transformer.from_crs(4326,crs(region),always_xy=True).transform
+
+# Offshore regions use independent origins just like the inhabited islands.
+remote={
+ 'ioto':(141.31635,24.78372,-4,4,-4,4),
+ 'kitaioto':(141.28264,25.43325,-2,2,-2,2),
+ 'minamiioto':(141.4625,24.23493,-2,2,-2,2),
+ 'nishino':(140.8799,27.24685,-2,2,-2,2),
+ 'tori':(140.30127,30.48448,-2,2,-2,2),
+ 'muko':(142.15,27.665,-4,4,-6,6),
+ 'yome':(142.21,27.495,-2,2,-2,2),
+ 'udone':(139.2935,34.4729,-1,1,-1,1),
+ 'onbase':(139.075,34.186,-1,1,-1,1),
+ 'sanbon':(139.384,34.047,-1,1,-1,1),
+ 'inamba':(139.299,33.6516,-1,1,-1,1),
+ 'sumisu':(140.0506,31.43886,-1,1,-1,1),
+ 'bayonnaise':(139.9188,31.88736,-1,1,-1,1),
+ 'sofu':(140.342,29.794,-1,1,-1,1),
+ 'zenisu':(138.816,33.947,-1,2,-2,1),
+ 'minamitori':(153.98,24.288,-2,2,-2,2),
+ 'okinotori':(136.078,20.424,-2,2,-1,1),
+}
+regions.update(remote)

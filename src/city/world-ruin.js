@@ -97,7 +97,7 @@ export function createWorldRuin(world){
     // Low, navigable fragments persist and have genuine collision. Don't leave debris in water or
     // replace a tall structure with a single impassable block.
     const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;
-    if(o.kind==='building'||o.kind==='part'||o.kind==='coast'){
+    if(!o.object.interior&&(o.kind==='building'||o.kind==='part'||o.kind==='coast')){
       const count=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(w*d)/3)));
       for(let i=0;i<count;i++){
         const u=x+w*.32*Math.sin(i*2.399+1),v=z+d*.32*Math.cos(i*2.399+1);
@@ -112,6 +112,8 @@ export function createWorldRuin(world){
       }
     }
     changed(o);
+    // The failed slab or shell already emits the collapse event.
+    if(o.object.interior&&(o.object.host.falling||o.object.host.ruin?.down))return true;
     // Clear dependent signs/rooms on refresh and use existing rubble/dust/sound event listeners.
     if(o.kind==='building')world.events.emit('smashed',{box:b,group:o.object,by,vx,vz,name:o.object.arch?.name??
       'structure'});
@@ -144,7 +146,9 @@ export function createWorldRuin(world){
       for(let i=0;i<n;i++)if(hit(near[i],x,y,z,radius)){
         const o=byShape.get(near[i]);if(o)hits.add(o);
       }
-      for(const o of hits)damage(o,power,by);
+      for(const o of hits){
+        if(!damage(o,power,by)&&!o.down)p.tokyo?.impact(o,x,y,z,radius,power);
+      }
     },
     burst(b,by){
       const o=byShape.get(b.wall.shape);return damage(o,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
@@ -159,7 +163,11 @@ export function createWorldRuin(world){
     ram(f,wall,vx,vz){
       if(f.form!==CAR||wall.speed<SMALL.speed)return false;
       const o=byShape.get(wall.shape);
-      if(!damage(o,wall.speed*3.1,f,vx,vz))return false;
+      if(!damage(o,wall.speed*3.1,f,vx,vz)){
+        if(o&&!o.down&&world.bout?.mode?.rules.destructible!==false)
+          p.tokyo?.impact(o,f.body.x,f.body.y+1,f.body.z,1.4,wall.speed*3.1);
+        return false;
+      }
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
     tick(){},

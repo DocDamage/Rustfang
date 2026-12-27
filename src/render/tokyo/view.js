@@ -1,3 +1,4 @@
+import {fragments} from './fracture.js';
 import {Group,Mesh} from 'three';
 import {worldWreckMesh} from '../world/world-wreck.js';
 import {streetMesh} from './streets.js';
@@ -26,6 +27,7 @@ export function tokyoView(plan,content,resident,solid,free,eye,second,first){
     mesh.add(streetMesh(plan,c,near));
     buildings(mesh,c,near);
     if(c.objects.some(o=>o.ruin?.stage))mesh.add(new Mesh(worldWreckMesh(c.objects,near),solid));
-    content.add(mesh);resident.set(key,{mesh,cell:c,near,revision:c.revision});
+    content.add(mesh);resident.set(key,{mesh,cell:c,near,revision:c.revision,animate:fragments(c,mesh,plan.tokyo.time)});
   }
+  for(const item of resident.values())if(item.animate&&!item.animate(plan.tokyo.time))item.animate=null;
 }

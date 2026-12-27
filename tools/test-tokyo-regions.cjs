@@ -30,7 +30,7 @@ async function run(page) {
   assert.deepEqual(booth, ['title', false, 0, true]);
   console.log('PASS full booth without hidden geometry uploads');
 
-  for (const label of ['Rainbow Bridge','Shibuya Underground','Hachioji Shops','Okutama','Chichijima','Oshima','Tachikawa']) {
+  for (const label of ['Ginza G09','Shinjuku Suites','Mukojima','Ioto','Sofugan','Rainbow Bridge','Shibuya Underground','Hachioji Shops','Okutama','Chichijima','Oshima','Tachikawa']) {
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(label))continue;
     const arena='Tokyo • '+label, fight=label==='Tachikawa',mode=fight?'Quick Match':'Practice';
     console.log('Entering',arena);
@@ -78,7 +78,46 @@ async function run(page) {
       for(let i=0;i<12;i++)m.tick();
       m.draw(1,.016,.016,false);
       const objects=w.ruin.owners.map(o=>o.object);
-      if(label==='Rainbow Bridge'){
+      if(label==='Ginza G09'){
+        const stop=p.colliders.land.tubeAt(b.x,b.z,b.y);
+        if(stop?.ref!=='G09'||!stop.gate)throw Error('No Ginza stop');
+        take('Ginza_Platform',at(3.3,-8,2.6),at(-1,9,1.4),70);
+        take('Ginza_Rail',at(-5.4,-6,2),at(-3.7,16,2.5),77);
+        const tube=objects.find(o=>o.line==='G'&&!o.station&&Math.hypot(o.shapes[0].cx-x,o.shapes[0].cz-z)<140);
+        if(!tube)throw Error('Ginza approach missing');
+        const {cx,cz,sin,cos}=tube.shapes[0],h=(tube.y0+tube.y1)/2;
+        take('Ginza_Tunnel',[cx,h+1.9,cz],[cx+sin*20,h+2.4,cz+cos*20],78);
+        for(const dir of [1,-1]){
+          __omGame.sendAction({press:'horn'});
+          for(let j=0;j<5;j++)m.tick();
+          if(dir===1&&b.y-y<7||dir===-1&&Math.abs(b.y-y)>1)throw Error('Station transfer failed '+b.y);
+        }
+        if(!w.ruin.byShape.has(stop.shapes[1]))throw Error('Unbound platform');
+      }else if(label==='Shinjuku Suites'){
+        const storeys=p.suites.storeys,level=storeys.levels.find(l=>Math.abs(l.y-y)<.1);
+        if(!level||!storeys.levels.every(l=>l.items.length))throw Error('Unfurnished floor');
+        take('Shinjuku_Office',at(2,-5,2.24),at(-6,1,1.16),81);
+        const wall=level.walls[0],s=wall.shapes[0],eye=at(-1,-3,1.85),aim=[s.cx,y+1.6,s.cz];
+        take('Intact',eye,aim,72);
+        w.ruin.hurt(s.cx,y+1.42,s.cz,1.38,29,m.player);
+        if(!wall.cut||wall.ruin.down||w.colliders.list[s.index]===s)throw Error('Wall failed to fracture');
+        for(let j=0;j<12;j++)m.tick();
+        m.draw(1,.016,.016,false);
+        take('Fracture',eye,aim,72);
+        for(let j=0;j<140;j++)m.tick();
+        m.draw(1,.016,.016,false);
+        take('Opening',eye,aim,72);
+        __omGame.sendAction({press:'horn'});
+        for(let j=0;j<5;j++)m.tick();
+        if(b.y<y+2.8)throw Error('Floor transfer failed');
+        m.draw(1,.016,.016,false);
+        take('Next_Floor',at(-7,-2,b.y-y+2.14),at(0,0,b.y-y+1.2),79);
+      }else if(p.island&&['Ioto','Mukojima','Sofugan'].includes(label)){
+        if(p.colliders.land.cover(b.x,b.z)===2)throw Error('Ocean start');
+        if(label==='Ioto')take(label,[x-37,y+16,z+42],[x+30,y-1,z-9],65);
+        if(label==='Mukojima')take(label,[x+72,y+38,z+45],[x-4,y-3,z-16],66);
+        if(label==='Sofugan')take(label,at(85,98,-6),at(0,0,-28),65);
+      }else if(label==='Rainbow Bridge'){
         if(objects.filter(o=>o.pylon).length!==2||b.y<60)throw Error('Missing suspension span');
         take('Rainbow_Bridge',[1518,108,4325],[1398,63,4168],55);
         take('Suspension',[1250,96,4190],[1460,82,4202],54);

@@ -1,3 +1,6 @@
+import {remains} from './fracture.js';
+import {storey} from './storeys.js';
+import {metro} from './metro.js';
 import {suspension,brokenSpan} from './bridge.js';
 import {tube} from './tunnels.js';
 import {shop as drawShop} from './interiors.js';
@@ -14,6 +17,7 @@ function house(q,o,detail,labels){
   const trim=accents[seed%6],shop=style===1||o.h>=13&&style!==2;
   if(o.room)drawShop(q,o,detail,trim);
   for(const tri of roofTriangles(rings,roof))q.face(tri,style===4?0x2f5259:0x76737c);
+  if(o.storeys)return;
   for(const ring of rings){
     let area=0;
     for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
@@ -63,8 +67,9 @@ function deck(q,o,detail){
   const {a,b,width,y0,y1,type}=o,dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),r=width/2;
   const pt=(end,u,y)=>[(end?b:a)[0]+dz*u/len,(end?y1:y0)+y,(end?b:a)[1]-dx*u/len];
   const band=(u,v,h,color)=>q.face([pt(0,u,h),pt(1,u,h),pt(1,v,h),pt(0,v,h)],color);
-  band(-r,r,.04,type===2?0x51424b:0x454557);
-  band(-r,r,-.6,0x60596a);
+  if(o.cut)remains(q,o);
+  else band(-r,r,.04,type===2?0x51424b:0x454557);
+  if(!o.cut)band(-r,r,-.6,0x60596a);
   for(const s of [-1,1]){
     q.face([pt(0,r*s,-.6),pt(1,r*s,-.6),pt(1,r*s,.05),pt(0,r*s,.05)],0xaaa2a3);
     const u=s*(type===2?.59:r-.4);
@@ -73,7 +78,7 @@ function deck(q,o,detail){
   }
   if(o.cable)suspension(q,o);
   if(type<2){
-    for(let j=1;j<o.lanes;j++){
+    if(!o.cut)for(let j=1;j<o.lanes;j++){
       const u=width*(j/o.lanes-.5);
       const dash=(t,r)=>{const p=pt(0,r,.078),b=pt(1,r,.078);return p.map((x,i)=>x+(b[i]-x)*t);};
       const n=Math.ceil(len/7);
@@ -117,10 +122,13 @@ function fixture(q,{x,y,z,h,mark,stop,wild},near){
   }else q.box(x,y+h,z,1.3,.23,.38,0xffdfa2,1);
 }
 export function buildings(group,c,detail){
-  const q=neonBatch(),labels=signs();
+  const q=neonBatch(),labels=signs(),wayfinding=signs();
   for(const o of c.objects){
+    if(o.line&&!o.ruin?.down){metro(q,o,detail,wayfinding);continue;}
     if(o.bore){tube(q,o,detail);continue;}
     if(o.cable&&o.ruin?.down)brokenSpan(q,o);
+    if(o.interior&&o.cut&&!o.ruin?.down){remains(q,o);continue;}
+    if(o.interior&&!o.ruin?.down)storey(q,o,detail,wayfinding);
     if(o.fitting||o.ruin?.down)continue;
     if(o.tower)drawTower(q,o);
     else if(o.rings)house(q,o,detail,labels);
@@ -130,4 +138,6 @@ export function buildings(group,c,detail){
   const mesh=q.mesh(),ads=labels.mesh();
   if(mesh){mesh.castShadow=detail;mesh.receiveShadow=true;group.add(mesh);}
   if(ads)group.add(ads);
+  const boards=wayfinding.mesh();
+  if(boards)group.add(boards);
 }

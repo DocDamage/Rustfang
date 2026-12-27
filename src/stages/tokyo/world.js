@@ -1,3 +1,4 @@
+import {shoreStarts} from './offshore.js';
 import {createWorldPlan,openGround,nearestOpen} from '../world/plan.js';
 import {createStream} from './stream.js';
 import {destinations} from './destinations.js';
@@ -18,7 +19,16 @@ export function tokyoWorld(name='Tokyo',load){
     loader??=await extension(p);
     await p.tokyo.prime([anchor]);
     const mode=destinations.find(d=>d[0]===name)?.[4];
-    if(mode)return special(p,anchor,mode);
+    if(mode==='suites'){
+      const hotels=[...p.tokyo.cells.values()].flatMap(c=>c.objects).filter(o=>o.rings&&o.h>22&&o.h<100&&
+        o.shapes[0].hx>10&&o.shapes[0].hz>10&&o.rings[0].length<35);
+      const distance=o=>Math.hypot(o.shapes[0].cx-anchor.x,o.shapes[0].cz-anchor.z);
+      const host=hotels.sort((a,b)=>distance(a)-distance(b)).find(o=>p.tokyo.activate(o));
+      if(!host)throw Error('High-rise unavailable');
+      p.suites=host;
+    }
+    if(mode==='shore')return shoreStarts(p,anchor);
+    if(mode&&!p.suites)return special(p,anchor,mode);
     // Sample real road tangents, avoiding bridge piers and overhead spans.
     const list=[];
     for(const c of p.tokyo.cells.values())for(const {a,b,type,width} of c.roads){
@@ -41,6 +51,12 @@ export function tokyoWorld(name='Tokyo',load){
     if((anchor.x-origin.x)*Math.sin(origin.yaw)+(anchor.z-origin.z)*Math.cos(origin.yaw)<0)origin.yaw+=Math.PI;
     p.spawn={...origin,y:p.colliders.land.heightAt(origin.x,origin.z)};
     p.plan.starts=sites.slice(0,6).map(({x,z,yaw},i)=>[x,z,i?Math.atan2(origin.x-x,origin.z-z):yaw]);
+    if(p.suites){
+      const {lift:{x,z},levels}=p.suites.storeys;
+      const index=Math.floor(levels.length/2),y=levels[index].y;
+      p.spawn={x,y,z,yaw:0};p.plan.starts[0]=[x,z,0];
+      p.colliders.land.startAt=(u,v)=>u===x&&v===z&&!p.suites.storeys.levels[index].slab.ruin?.down?y:undefined;
+    }
     p.plan.startDistricts=[p.plan.starts];
     p.homes=sites.slice(1,4).map(s=>({...s,y:p.colliders.land.heightAt(s.x,s.z),spar:''}));
     p.pickups=sites.slice(6).map(s=>[s.x,s.z]);
@@ -64,9 +80,10 @@ function special(p,anchor,mode){
       const x=cx-sin*(d/2-2),z=cz-cos*(d/2-2);
       if(openGround(p,x,z,2.5))sites.push({x,z,y:land.heightAt(x,z),yaw});
     }else{
-      if(mode==='bridge'?!o.cable:!o.bore||!o.covered||o.width<7)continue;
+      const metro=mode.length===3;
+      if(metro?o.line!==mode[0]:mode==='bridge'?!o.cable:!o.bore||o.line||!o.covered||o.width<7)continue;
       const {cx:x,cz:z,sin,cos,hz}=o.shapes[0];
-      if(hz<4)continue;
+      if(hz<4&&!o.entry)continue;
       sites.push({x,z,y:(o.y0+o.y1)/2,yaw:Math.atan2(sin,cos),id:o.id});
     }
   }

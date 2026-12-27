@@ -141,6 +141,19 @@ for face in polygonize(unary_union([frame.boundary,*coast])):
         assert island or face.area<frame.area*.35
         area('water',face)
         print('bay area km²',face.area/1e8,flush=True)
+if region in ('minamitori','okinotori'):
+    # N03 has separate rings for the small revetments and islets. The
+    # conversion groups disjoint rings as holes, so union local land rings.
+    import json
+    records=json.loads((Path(source).parent/'ogasawara.json').read_text())
+    local=[]
+    for feature in records['features']:
+        for polygon in feature['geometry']['coordinates']:
+            for ring in polygon:
+                if abs(ring[0][0]-lon0)<.06 and abs(ring[0][1]-lat0)<.05:
+                    local.append(Polygon([xy(*point) for point in ring]).buffer(0))
+    assert local
+    area('water',frame.difference(unary_union(local)))
 for f in files.values():f.close()
 pickle.dump((stats,elevated,ground),open(cache/'network.pkl','wb'))
 print(stats,len(elevated),flush=True)

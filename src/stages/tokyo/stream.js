@@ -1,3 +1,8 @@
+import {nearestEdge} from '../../physics/prisms.js';
+import {cutMember} from './fracture.js';
+import {furnish,cycleFloor} from './storeys.js';
+import {subway,gates} from './access.js';
+import {ACT} from '../../core/input/actions.js';
 import {groves} from './woods.js';
 import {bridgeProfile,pylons} from './bridge.js';
 import {tunnelGrid} from './tunnels.js';
@@ -45,8 +50,19 @@ export function createStream(plan,load=fetchPage){
         const c=cells.get(key);if(c){c.revision++;c.dented=true;}
       }
   }
+  const visited=new Set();
+  function activate(o,loading=false){
+    const ready=furnish(plan,o,child=>{
+      o.cell.objects.push(child);
+      if(ruin&&!loading)bind(child);
+    });
+    if(ready)visited.add(o.id);
+    return ready;
+  }
   function bind(o){
     const owner=ruin.bind(o,o.shapes,o.kind,history.get(o.id));
+    if(owner?.breakSpec&&!owner.down)cutMember(plan,owner,0,0,0,0,0,owner.breakSpec);
+    if(o.interior==='slab'&&owner?.down)lowerRoof(o);
     if(o.host&&owner)(o.host.ruin.children??=[]).push(owner);
   }
   function create(o,c){
@@ -59,9 +75,13 @@ export function createStream(plan,load=fetchPage){
       for(const [x,z] of ring){
         const h=level(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h);
       }
-      o.base=lo-.35;o.roof=Math.max(hi+1,(hi+lo)*.5+o.h);
+      o.high=hi;o.base=lo-.35;o.roof=Math.max(hi+1,(hi+lo)*.5+o.h);
       o.group=serial++;o.polygons=[o.rings];o.arch={name:o.name||'Tokyo building'};
       if(!fitRoom(set,o,lo,hi))o.shapes=[addPrism(set,o.rings,o.base,o.roof,o.group)];
+      if(visited.has(o.id)){
+        activate(o,true);
+        if(plan.suites?.id===o.id)plan.suites=o;
+      }
     }else if(o.a){
       if(!plan.island)bridgeProfile(o,level);
       const [x,z]=o.a,[X,Z]=o.b,dx=X-x,dz=Z-z,len=Math.hypot(dx,dz);
@@ -97,8 +117,8 @@ export function createStream(plan,load=fetchPage){
     for(const o of c.objects){
       if(o.bore)tubes.remove(o);
       if(o.ruin){
-        const {health,strength,stage,down,debris}=o.ruin;
-        if(health<strength)history.set(o.id,{health,stage,down,debris});
+        const {health,strength,stage,down,debris,breakSpec}=o.ruin;
+        if(health<strength||breakSpec||o.storeys)history.set(o.id,{health,strength,stage,down,debris,breakSpec});
         ruin.unbind(o.ruin);
       }
       for(const s of o.shapes)if(set.list[s.index]===s)removeShape(set,s);
@@ -141,26 +161,67 @@ export function createStream(plan,load=fetchPage){
       c.dented=dents.has(k);cells.set(k,c);
       for(const o of c.objects)create(o,c);
     }
+    gates(plan,cells);
   }
   async function prime(eyes){
     sync(eyes,true);await Promise.all([...pending.values()]);last='';sync(eyes);
   }
   function tick(world){
+    plan.tokyo.time=world.time;
     const eyes=world.fighters.map(f=>f.body);
     sync(eyes);
     return eyes.every(e=>cells.has(cellKey(e.x,e.z)));
   }
   function attach(api){
-    ruin=api;
+    ruin=api;plan.ruinMap=api.byShape;
     for(const c of cells.values())for(const o of c.objects)bind(o);
+  }
+  function lowerRoof({host,level}){
+    if(level.y>=host.roof)return;
+    host.roof=level.y;
+    const top=host.shapes[0];top.maxY=host.roof;top.minY=host.roof-.18;
   }
   function supports(object,damage){
     // Each breached panel removes one third of the floor's support.
     if(object.panel)damage(object.host.ruin,.34);
+    if(object.interior==='wall'){
+      const {walls,slab}=object.level;
+      damage(slab.ruin,2/walls.length);
+    }
+    if(object.interior==='slab'){
+      const {host,level}=object;
+      if(host.ruin.down||host.falling)return;
+      host.falling=true;lowerRoof(object);
+      for(const l of host.storeys.levels.slice(level.n)){
+        for(const part of [...l.items,...l.walls])damage(part.ruin,1);
+        if(!l.slab.ruin.down)damage(l.slab.ruin,1);
+      }
+      host.falling=false;
+      if(level.n===0)damage(host.ruin,1);
+    }
     if(!object.pylon)return;
     for(const c of cells.values())for(const span of c.objects){
       if(span.suspended&&Math.abs(span.station-object.pylon)<75)damage(span.ruin,1);
     }
   }
-  return {cells,pages,history,prime,tick,attach,crater,supports};
+  function interact(f,cmd){
+    if(!(cmd.pressed&ACT.horn)||subway(f,cells))return;
+    cycleFloor(plan,f,cmd.held&ACT.shield,activate);
+  }
+  function impact(owner,x,y,z,radius,power){
+    const o=owner.object;
+    if(!o.rings)return cutMember(plan,owner,x,y,z,radius,power);
+    // Resolve first contact with an unvisited facade to the same wall that
+    // an occupant would hit from inside. Ignore roof and ground-only hits.
+    if(o.storeys||power<12||y>=o.roof-.24||y<(o.room?.y??o.high))return;
+    const edge=nearestEdge(o.rings,x,z);
+    if(!edge||edge.distance>radius+.4||!activate(o))return;
+    const level=o.storeys.levels.find(l=>y>=l.y-.18&&y<=l.top);
+    const wall=level?.walls.find(w=>{
+      const s=w.shapes[0],u=edge.x-s.cx,v=edge.z-s.cz;
+      return Math.abs(u*s.sin+v*s.cos)<=s.hz&&Math.abs(u*s.cos-v*s.sin)<.01;
+    });
+    if(wall?.ruin)cutMember(plan,wall.ruin,x,y,z,radius,power);
+  }
+  return {time:0,impact,activate,interact,cells,pages,history,prime,tick,attach,crater,supports};
 }

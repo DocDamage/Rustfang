@@ -164,6 +164,7 @@ export function stepWorld(world, commands) {
     if (world.encounter?.script && i === 1) continue;
     const f = world.fighters[i], lock = formLock(world, f);
     if (lock) forceForm(f, lock);
+    if(!held&&f.alive&&commands[i])world.place.tokyo?.interact(f,commands[i]);
     stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, commands[i]), dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
     updateTour(world.fighters[i], world, dt);

@@ -23,7 +23,8 @@ export function tunnelGrid(plan){
   }
   set.land.tubeAt=find;
   function append(c,key){
-    for(const [i,[x,z,X,Z,y0,y1,width,lanes,covered]] of (plan.tunnels?.[key]??[]).entries()){
+    const segments=[...(plan.tunnels?.[key]??[]),...(plan.metro?.cells[key]??[])];
+    for(const [i,[x,z,X,Z,y0,y1,width,lanes,covered,line,ref,entry]] of segments.entries()){
       const len=Math.hypot(X-x,Z-z),cx=(x+X)/2,cz=(z+Z)/2,yaw=Math.atan2(X-x,Z-z);
       const dx=(X-x)/len,dz=(Z-z)/len,r=width/2,lo=Math.min(y0,y1),hi=Math.max(y0,y1);
       const shape=(side,hx,a,b)=>addBlock(set,{x:cx+side*dz,z:cz-side*dx,yaw,hx,hz:len/2+.06,y0:a,y1:b});
@@ -34,6 +35,15 @@ export function tunnelGrid(plan){
       if(covered)shapes.push(shape(0,r+.32,lo+5.95,hi+6.45));
       const o={id:'tube:'+key+':'+i,kind:'coast',bore:true,a:[x,z],b:[X,Z],width,lanes,covered,
         y0,y1,shapes,keys:[],at:(u,v)=>y0+rise*((u-x)*dx+(v-z)*dz)-(o.ruin?.down?1.3:0)};
+      if(line){
+        Object.assign(o,{line,ref,entry,color:plan.metro.colors[line],station:plan.metro.stops[ref]});
+        if(entry)(c.entries??=[]).push(o);
+        if(ref)for(const s of [-1,1]){
+          const platform=shape(s*6.38,2.08,lo-.12,hi+.32);
+          Object.assign(platform,{deckY:y0-.06*rise+.32,rise,slopeX:rise*dx,slopeZ:rise*dz,merge:true});
+          shapes.push(platform);
+        }
+      }
       c.objects.push(o);
       for(let i=Math.floor((floor.minX-1)/32);i<=Math.floor((floor.maxX+1)/32);i++)
         for(let j=Math.floor((floor.minZ-1)/32);j<=Math.floor((floor.maxZ+1)/32);j++){

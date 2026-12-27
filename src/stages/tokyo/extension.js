@@ -11,11 +11,12 @@ async function inflate(bytes){
 }
 let index;
 export async function extension(plan){
-  index??=Promise.all(['index.json','tunnels.json.gz'].map(async file=>
+  index??=Promise.all(['index.json','tunnels.json.gz','metro.json.gz'].map(async file=>
     JSON.parse(new TextDecoder().decode(await inflate(await read(file)))))).catch(e=>{index=null;throw e;});
-  const [catalog,tubes]=await index,region=plan.region,cache=new Map();
+  const [catalog,tubes,metro]=await index,region=plan.region,cache=new Map();
   const {bounds:[minX,minZ,maxX,maxZ],pages}=catalog[region];
   if(region!=='tama')Object.assign(plan.colliders.bounds,{minX,minZ,maxX,maxZ});
+  if(!plan.island)plan.metro=metro;
   plan.tunnels=tubes[region]??{};
   return async key=>{
     if(!pages[key])return fetchPage(key);

@@ -1,3 +1,4 @@
+import {remains} from './fracture.js';
 // Local metres relative to each shop's central aisle. Walls and counters
 // use the same dimensions as collision even on a sloped street.
 export function shop(q,o,detail,trim){
@@ -13,6 +14,7 @@ export function shop(q,o,detail,trim){
   }
   for(const panel of walls){
     if(panel.ruin?.down)continue;
+    if(panel.cut){remains(q,panel);continue;}
     const s=panel.shapes[0];
     const u=(s.cx-cx)*cos-(s.cz-cz)*sin,v=(s.cx-cx)*sin+(s.cz-cz)*cos;
     block(u,v,s.hx,s.hz,s.minY,y,panel.ruin?.stage?0x41343d:0x86766b);

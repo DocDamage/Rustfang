@@ -29,7 +29,7 @@ for(const [region,{pages:entries,records}] of Object.entries(catalog)){
     }
     pages++;
   }
-  assert.deepEqual([count,roads,decks],[records.b,records.r,records.d??0]);
+  assert.deepEqual([count,roads,decks],[records.b??0,records.r??0,records.d??0]);
   buildings+=count;
 }
 console.log('Decoded',pages,'pages and',buildings,'buildings');
@@ -45,7 +45,7 @@ for(const [name,x,z,region,mode] of destinations.slice(28)){
   const all=()=>[...p.tokyo.cells.values()].flatMap(c=>c.objects);
   if(region)assert(!all().some(o=>o.tower||o.cable));
   for(const o of all())for(const shape of o.shapes)assert.equal(world.ruin.byShape.get(shape),o.ruin);
-  if(mode){
+  if(['tunnel','shop','bridge'].includes(mode)){
     const {x,y,z}=p.spawn;
     assert(Math.abs(f.body.y-y)<.1);
     let target;
