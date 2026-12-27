@@ -136,3 +136,17 @@ export function tickTransit(w,dt){
   const k=x*1024+z;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(a);
  }
 }
+
+// Use each CTDOT carriageway's direction. Ramps keep their own route ID.
+export function soundTraffic(plan,lines){
+ for(const [i,path] of lines.entries()){
+  if(path.type==='B'||path.len<120)continue;
+  const len=path.len,dir=path.name.endsWith('-S')?-1:1;
+  const count=Math.ceil(len/(path.type==='M'?165:370));
+  for(let j=0;j<count;j++){
+   const a={plan,road:100+i,path,len,dir,d:len*(j+.35)/count,lane:0,
+    speed:path.type==='M'?25+(j%4)*2:15,tanker:j%13===5,police:false,crash:0,chase:0};
+   position(a);plan.transit.cars.push(a);
+  }
+ }
+}

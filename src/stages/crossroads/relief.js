@@ -1,3 +1,4 @@
+import {loadSound,soundPhoto} from './sound.js';
 import {loadEast,eastTerrain,eastPhoto} from './east-haven.js';
 import {insetTerrain} from './continuations.js';
 import {loadElmFile,decodeBytes} from '../elm-city/load.js';
@@ -14,7 +15,7 @@ export async function loadRegion(){
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
  const extra=await loadElmFile('region/continuations.json.gz');
- return {east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
+ return {sound:await loadSound(),east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
 function terrain(heights,x,z){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);
@@ -92,7 +93,7 @@ export function installRelief(p,data){
   const addTile=(a,b,w,l)=>{
    if(has(a+1,b+1))return;
    const key='ext'+a+','+b,u=Math.floor(a/2000),v=Math.floor(b/2000);
-   const photo=eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??(data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
+   const photo=soundPhoto(data.sound,a,b,w,l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??(data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
     uv:[(a-u*2000)/2000,(b-v*2000)/2000,w/2000,l/2000]}:null);
    map.set(key,{key,x:a,z:b,w,l,north:true,photo});
   };

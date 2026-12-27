@@ -1,3 +1,4 @@
+import {soundStarts} from './sound-roads.js';
 import {eastStarts} from './east-haven.js';
 import {reserved} from './clearance.js';
 import {meriden,elevation} from './meriden.js';
@@ -17,7 +18,7 @@ const junctions=[
 export const gates=[...junctions.map(([name,id,d])=>{
  const {x,z,yaw}=sample(routes[id],d);return [name,x,z,yaw];
 }),['Undercliff Road',8178,-26938,-1.52],['Meriden Mall',8986,-26899,1.455],
- ['7-Eleven Chamberlain',8416,-26709,2.84],...eastStarts,...rooms.map(([name,x,z])=>[name,x,z,east])];
+ ['7-Eleven Chamberlain',8416,-26709,2.84],...eastStarts,...soundStarts,...rooms.map(([name,x,z])=>[name,x,z,east])];
 export function motorway(p,r){
  p.roads.push(r);
  for(let d=320;d<r.len;d+=900){
@@ -39,7 +40,7 @@ export function motorway(p,r){
   const point=sample(r,d);
   const side=Math.sin(d*18)>0?1:-1;
   const {x,z}=sample(r,d,side*(30+26*Math.abs(Math.sin(d*.13))));
-  if(p.isLegacy?.(x,z)||reserved(x,z,22))continue;
+  if(p.sound&&x< -7500&&z>3500||p.isLegacy?.(x,z)||reserved(x,z,22))continue;
   // Do not put procedural shops or trees in the Housatonic river channel.
   if(p.colliders.land.waterAt?.(x,z)>p.colliders.land.heightAt(x,z))continue;
   // Mapped East Haven buildings and canopy replace generic roadside strips.

@@ -1,3 +1,4 @@
+import {installSound,soundTerrain} from './sound.js';
 import {installEast} from './east-haven.js';
 import {installInterchanges} from './interchanges.js';
 import {gradeLegacy} from './grade.js';
@@ -59,6 +60,7 @@ export function joinHighways(p,data,entry){
  Object.assign(set.bounds,{minX:-64700,maxX:15400,minZ:-30700,maxZ:30700});
  p.stage.reach=set.limit=64700;
  installRelief(p,data);
+ soundTerrain(p,data.sound);
  gradeLegacy(p);
  p.transit={starts:new Map(),cars:traffic(routes,p),clock:0,relics:[],decks:[],floods:[]};
  p.streamTerrain=true;
@@ -79,6 +81,7 @@ export function joinHighways(p,data,entry){
   p.trees.push({x,z,y,h,w:Math.min(h*.28,5),kind:'broadleaf'});
  }
  const ids=new Set(p.structures.map(b=>b.id));
+ for(const {v,at} of data.sound.index.entries)ids.add(v.getUint32(at,true));
  for(const [id,h,ring] of data.buildings.concat(data.extra.buildings)){
   const [x,z]=ring[0];
   if(ids.has(id)||p.isLegacy(x,z)||reserved(x,z,7))continue;
@@ -86,6 +89,7 @@ export function joinHighways(p,data,entry){
   addFootprint(p,[id,Math.min(...heights)-.4,Math.max(...heights)+h,1,[[ring]]]);
  }
  installEast(p,data.east,ids);
+ installSound(p);
  for(const [name,X,z,r] of gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];

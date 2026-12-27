@@ -1,0 +1,130 @@
+import {section,index} from '../elm-city/interstate.js';
+import {addBlock} from '../../physics/colliders.js';
+import {route} from './routes.js';
+import {soundTraffic} from './traffic.js';
+
+export const soundStarts=[
+ ['Milford • South Broad Street',-11955,9581.1,2.289],
+ ['Stratford • Main Street',-18126,12759.5,-2.459],
+ ['Bridgeport • Downtown',-23047,14448.6,-1.184],
+ ['Bridgeport • East Side',-20835.7,12896.4,1.51],
+ ['Bridgeport • South End',-23563,16117.8,2.088],
+ ['Black Rock • Nash Lane',-26040.3,16742.6,2.302],
+ ['Fairfield • Reef Road',-28758.5,18604.7,.454],
+ ['Westport • Post Road East',-37588.4,18429.5,1.845],
+ ['Trumbull • Moorland Road',-24019.6,7194.8,.292]
+];
+function ribbonIndex(roads){
+ const tiles=new Map();
+ for(const r of roads){
+  const keys=new Set();
+  for(let j=1;j<r.path.length;j++){
+   const [x,z]=r.path[j-1],[X,Z]=r.path[j];
+   for(let i=Math.floor((Math.min(x,X)-28)/250);i<=Math.floor((Math.max(x,X)+28)/250);i++)
+    for(let k=Math.floor((Math.min(z,Z)-28)/250);k<=Math.floor((Math.max(z,Z)+28)/250);k++)keys.add(i*4096+k);
+  }
+  for(const key of keys){if(!tiles.has(key))tiles.set(key,[]);tiles.get(key).push(r);}
+ }
+ return (x,z)=>tiles.get(Math.floor(x/250)*4096+Math.floor(z/250))??[];
+}
+function lay(p,s){
+ const a=s.a[2],b=s.b[2],y=Math.min(a,b);
+ const block=addBlock(p.colliders,{x:s.x,z:s.z,hx:s.width,hz:s.len*.5+.1,
+  y0:y-.72,y1:Math.max(a,b),yaw:s.yaw+(a>b?Math.PI:0)});
+ block.deckY=y;block.merge=true;block.crossing=true;block.road=s.way.id;
+ block.rise=Math.abs(b-a)/(s.len+.2);
+ block.slopeX=block.rise*block.sin;block.slopeZ=block.rise*block.cos;
+ s.collision=[block];
+ const ground=p.colliders.land.heightAt(s.x,s.z);
+ if(s.h-ground>3.5){
+  s.rails=[-1,1];
+  if(s.meters%35<s.len){
+   const spec={x:s.x,z:s.z,hx:.7,hz:.85,yaw:s.yaw,y0:ground-.5,y1:s.h-1};
+   // A centre pier cannot block the street below.
+   const roads=p.soundStreetAt(s.x,s.z);
+   const below=p.interstate.query(s.x,s.z)?.some(o=>o.h+2<s.h&&
+    Math.abs((s.x-o.x)*o.v-(s.z-o.z)*o.u)<(o.width??o.half)+2&&
+    Math.abs((s.x-o.x)*o.u+(s.z-o.z)*o.v)<o.len*.5+2);
+   if(!below&&!roads.some(r=>r.path.some(([x,z],i)=>{
+    if(!i)return false;
+    const [a,b]=r.path[i-1],u=x-a,v=z-b;
+    const t=Math.max(0,Math.min(1,((s.x-a)*u+(s.z-b)*v)/(u*u+v*v||1)));
+    return Math.hypot(a+t*u-s.x,b+t*v-s.z)<Math.max(12,(r.width??0)*.5+2);
+   }))){
+    s.supports.push(spec);s.collision.push(addBlock(p.colliders,spec));
+   }
+  }
+ }
+}
+function signs(p,signs,query){
+ for(const [number,title,[[x,z],[X,Z]]]of signs){
+  const candidates=query(x,z)??[];
+  let best=30,near;
+  for(const s of candidates){
+   const gap=Math.hypot(s.x-x,s.z-z);
+   if(s.way.main&&gap<best){best=gap;near=s;}
+  }
+  if(!near)continue;
+  const sign=near.u*(X-x)+near.v*(Z-z)>0?1:-1;
+  let s=near;
+  for(let d=0;d<75&&(sign>0?s.prev:s.next);d+=s.len)s=sign>0?s.prev:s.next;
+  const u=s.u*sign,v=s.v*sign;
+  p.interstate.signs.push({x:s.x,y:s.h,z:s.z,u,v,yaw:Math.atan2(u,v),width:s.width,
+   number,title,regional:true,sub:'EXIT  ↗',host:s});
+ }
+}
+export function installSoundRoads(p,data){
+ const road=p.interstate,old=road.query,sections=[],lines=[];
+ p.soundStreetAt=ribbonIndex(data.roads);
+ // A few older interchange approaches have the full path but only a painted ribbon.
+ // Upgrade those entries in place; a route ID alone can occur in multiple towns.
+ const key=(name,path)=>[name,...path[0].slice(0,2).map(Math.round),...path.at(-1).slice(0,2).map(Math.round)].join(':');
+ const keys=new Set(data.highways.map(([n,,,,,,path])=>key(n,path)));
+ const replaced=new Set();
+ p.roads=p.roads.filter(r=>{
+  const id=key(r.name,r.path);
+  if(!keys.has(id))return true;
+  replaced.add(id);return false;
+ });
+ p.soundBase=p.roads.slice();
+ p.roads.push(...data.roads);
+ for(const record of [...data.highways,...data.legacy]){
+  const [name,type,id,town,lanes,profiles,path]=record;
+  const legacy=data.legacy.includes(record);
+  const main=type==='M',way={name,type,id:'sound-'+id,town,lanes,main,p:path,piers:[],sound:true};
+  const line={...route(path,9),name,type,width:lanes*3.66+2,divided:main,sound:true,way};
+  if(!legacy)p.roads.push(line);
+  line.legacy=legacy;
+  lines.push(line);road.ways.push(way);
+  let prev,profile=0;
+  for(const [j,q]of line.segments.entries()){
+   const s=section(way,path[j],path[j+1],q.start,j+1);
+   // Never stack a new slab over an existing independently simulated bridge.
+   if(legacy&&old(s.x,s.z)?.some(a=>Math.abs(a.u*s.u+a.v*s.v)>.94&&
+      Math.abs((s.x-a.x)*a.v-(s.z-a.z)*a.u)<3&&
+      Math.abs((s.x-a.x)*a.u+(s.z-a.z)*a.v)<a.len*.5+.3)){
+    prev=null;continue;
+   }
+   while(profile+1<profiles.length&&profiles[profile+1][0]<=j)profile++;
+   const record=profiles[profile];
+   const feet=record?.[1]??Array(lanes).fill(12);
+   s.laneWidths=feet.map(n=>n*.3048);
+   s.half=s.width=(feet.reduce((a,b)=>a+b,0)+Math.max(4,record?.[2]??7))*.1524;
+   s.flow=name.endsWith('-S')?-1:1;s.lowClearance=true;
+   s.prev=prev;if(prev)prev.next=s;prev=s;
+   sections.push(s);
+  }
+ }
+
+ p.soundUpgrades=replaced.size;
+ const query=index(sections);
+ road.query=(x,z)=>{
+  const a=old(x,z),b=query(x,z);
+  return a&&b?a.concat(b):a??b;
+ };
+ for(const s of sections)lay(p,s);
+ road.sections.push(...sections);
+ p.soundSections=sections;p.soundLines=lines;
+ signs(p,data.signs,query);
+ soundTraffic(p,lines.filter(r=>!r.legacy));
+}

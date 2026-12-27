@@ -74,7 +74,7 @@ export function createWorldView(place,skins,world){
     return groups.get(k);
   }
   function makeGroup(group,detail){
-    if(group.indices)group={...group,structures:group.indices.map(plan.blocks.get)};
+    if(group.indices)group={...group,structures:group.structures.concat(group.indices.map(plan.blocks.get))};
     const original=group;
     group={...group};
     for(const key of ['structures','parts','trees','coast','upper','whSigns','fuel','bridges','freeway','spans',
@@ -108,7 +108,7 @@ export function createWorldView(place,skins,world){
       if(fixed.length)g.add(new Mesh(freewayMesh(fixed,detail),solid));
     }
     if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
-    for(const s of group.exits??[])g.add(exitFrame(s));
+    for(const s of group.exits??[])if(!s.host?.ruin?.down)g.add(exitFrame(s));
     for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
     if(group.junctions)g.add(southSigns(group.junctions.map(j=>({...j,poles:j.poles.filter(alive)})),detail));
     if(group.guides)g.add(guides(group.guides));
@@ -167,7 +167,9 @@ export function createWorldView(place,skins,world){
     rooms.length=0;
     if(plan.blocks){
       if(!plan.rio)for(const [id,x,z] of plan.blocks.centers)(groupAt(x,z).indices??=[]).push(id);
-    }else for(const s of plan.structures){
+    }
+    if(!plan.blocks||plan.sound)for(const s of plan.structures){
+      if(s.sound)continue;
       if(s.fuelRoof||s.unhSport)continue;
       if(s.venue)rooms.push(s.venue.light);
       if(s.unhRooms)for(const r of s.unhRooms)rooms.push(r.light);
