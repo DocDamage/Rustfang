@@ -43,6 +43,9 @@ export function createSkins() {
   map.magFilter = LinearFilter;
   map.anisotropy = 8;
   map.generateMipmaps = true;
+  // The booth can prepare additional decals before the first frame. Upload all base layers first.
+  let uploaded = false;
+  map.onUpdate = () => { uploaded = true; };
 
   function draw(name, paint) {
     if (painters.has(name)) throw new Error(`Two pictures are called ${name}`);
@@ -55,7 +58,7 @@ export function createSkins() {
     store(data, layer * at, c.getImageData(0, 0, SHEET, SHEET).data);
     painters.set(name, paint);
     layers.set(name, at);
-    map.addLayerUpdate(at);
+    if (uploaded) map.addLayerUpdate(at);
     map.needsUpdate = true;
   }
 
@@ -67,7 +70,6 @@ export function createSkins() {
   for (const [name, { paint }] of Object.entries(SURFACES)) draw(name, paint);
   add(DECALS);
   add(STICKERS);
-  map.clearLayerUpdates(); // the first upload sends everything at once
   return {
     map, add,
     layerOf(name) {

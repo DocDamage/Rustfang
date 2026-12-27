@@ -52,4 +52,19 @@ It samples road centerlines at intervals of at most two metres.
 For the review cameras, serve the repository and open
 `/tools/world-tour-review.html?view=vegas-strip`. Other suffixes are `sign`, `pyramid`, `lake`,
 `freeway`, `fremont`, `sphere`, `wheel` and `slots`. These cameras use the game's renderer.
-The Quick Match image above is from a live match with two bots. The other views use review cameras.
+The Quick Match image above is from a live match with two bots. The other views above use review cameras.
+
+## Full-game regression
+
+Click the play area to capture the mouse after loading or resuming. Pausing releases it.
+
+Serve the repository root over HTTP. Set `GAME_URL` to that server's origin and run
+`node tools/test-vegas-browser.cjs` with Playwright and Chromium installed. Set `THREE_DIR` to a local
+Three.js 0.170.0 package directory for offline use. Set `CAPTURE` to a screenshot directory to save frames.
+The test uses the normal startup path, checks that the opaque booth uploads no scene geometry and
+uses menu buttons to switch between three sessions in one tab. It advances simulation ticks between
+rendered frames so it also runs with software WebGL.
+
+| [Strip transformation](live-strip.jpg) | [Fremont Quick Match](live-fremont.jpg) | [Return to Practice](live-sign.jpg) |
+| --- | --- | --- |
+| ![Robot on the Strip](live-strip.jpg) | ![Two rivals in Fremont](live-fremont.jpg) | ![Welcome Sign start](live-sign.jpg) |

@@ -86,8 +86,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     cast.update(1, 0, world.time, stage.camera.position);
     while (arms.warm());
     scenery.warmUp(true);
-    warmUp(stage);
-    scenery.warmUp(false);
+    try { warmUp(stage); } finally { scenery.warmUp(false); }
   }
   function show() {
     cast.show();

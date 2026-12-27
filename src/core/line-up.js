@@ -56,7 +56,7 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
   rule = 'hybrid', modeRules = null) {
   if (signFor && typeof signFor === 'object') { modeRules = signFor; signFor = () => undefined; }
   world.fighters.length = 1;
-  world.hero.driver=null;
+  if (world.hero) world.hero.driver = null;
   world.bout = createBout(level);
   world.bout.setup = modeRules;
   if (modeRules) place.sinkOff = !modeRules.hazards;
@@ -82,7 +82,7 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
 
 /** Back to one fighter and the dummies. */
 export function endBout(world, place = world.place) {
-  world.hero.driver=null;
+  if (world.hero) world.hero.driver = null;
   world.bout = null;
   world.fighters.length = 1;
   setPlace(world, place);

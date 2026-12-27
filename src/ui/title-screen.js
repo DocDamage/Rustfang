@@ -219,6 +219,7 @@ export function createTitleScreen(act, input, pause) {
   focus(0);
   return {
     root,
+    get coversStage() { return !picking && !root.classList.contains('under'); },
     show(on) {
       root.classList.toggle('open', on);
       if (on) {

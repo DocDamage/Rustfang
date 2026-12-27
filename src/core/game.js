@@ -85,7 +85,6 @@ export function createGame(canvas, uiRoot) {
     game.from = 'playing';
     ui.pause.hide();
     setPhase('playing');
-    if (input.device === 'keys') input.keys.lock();
   }
 
   async function begin(mode, intro = false) {
@@ -244,16 +243,18 @@ export function createGame(canvas, uiRoot) {
   function draw(alpha, flow, dt) {
     if (game.phase === 'photo') return controls.drawPhoto();
     if (game.phase === 'comic') return audio.update(dt, game, 1, stage.camera);
+    const covered = game.phase === 'title' && ui.title.coversStage;
     if (game.phase === 'building') shop.builder.draw(dt);
     else if (game.phase === 'paused') {
       if (match.settling()) match.draw(1, 0, dt, false);
     } else {
       const { command } = input;
-      match.draw(alpha, flow, dt, game.phase === 'title' || game.phase === 'garage');
+      if (!covered) match.draw(alpha, flow, dt, game.phase === 'title' || game.phase === 'garage');
       story.meter();
       ui.update(match, isHeld(command, ACT.aim) && match.isRobot(), isHeld(command, ACT.board), stage.camera, dt);
     }
     audio.update(dt, game, dt > 0 ? flow / dt : 1, stage.camera);
+    if (covered) return;
     if (game.phase !== 'playing' || !match.drawSplit(controls.display)) {
       stage.draw(game.phase === 'building' ? null : match.panels.panel);
     }
@@ -267,6 +268,7 @@ export function createGame(canvas, uiRoot) {
     });
     addEventListener('blur', controls.blur);
     addEventListener('pagehide', () => shop.keep());
+    // Capture only on a canvas click. Locking during level load can queue mouse events behind a slow first frame.
     canvas.addEventListener('mousedown', () => {
       if (game.phase === 'playing' && !input.keys.locked) input.keys.lock();
     });
