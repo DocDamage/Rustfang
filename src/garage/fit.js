@@ -75,8 +75,12 @@ export function fitKit(id, parts, fit, sticker = 'none') {
     kit.lift += made.lift ?? 0;
     kit.rise += made.rise ?? 0;
     kit.still ||= Boolean(made.still);
-    const list = spread(made.pieces, parts, parts.length + kit.pieces.length);
-    kit.groups.push({ key: `${id}/${key}`, from: kit.pieces.length, list });
+    const data=parts[0]?.blenderArmor;
+    const list = spread(made.pieces, parts, parts.length + kit.pieces.length).map(p=>{
+      const addition=p.sign && data?.parts[p.name];
+      return addition?{...p,shape:[...p.shape,...addition]}:p;
+    });
+    kit.groups.push({ key: `${parts[0]?.blenderArmorKey ?? id}/${key}`, from: kit.pieces.length, list });
     kit.pieces.push(...list);
   };
   add('stumps', stumps(mounts));

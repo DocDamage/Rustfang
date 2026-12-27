@@ -1,0 +1,324 @@
+[
+  {
+    "key": "backdraft",
+    "bones": 63,
+    "meshes": 74,
+    "triangles": 49078,
+    "endpoint_max_error": 3.797560930252075e-05
+  },
+  {
+    "key": "backdraft-alt",
+    "bones": 63,
+    "meshes": 74,
+    "triangles": 48832,
+    "endpoint_max_error": 3.797560930252075e-05
+  },
+  {
+    "key": "blacktop",
+    "bones": 71,
+    "meshes": 82,
+    "triangles": 55934,
+    "endpoint_max_error": 0.0003387331962585449
+  },
+  {
+    "key": "blacktop-alt",
+    "bones": 71,
+    "meshes": 82,
+    "triangles": 57118,
+    "endpoint_max_error": 0.0003387331962585449
+  },
+  {
+    "key": "earthmover",
+    "bones": 53,
+    "meshes": 62,
+    "triangles": 41748,
+    "endpoint_max_error": 2.980232238769531e-07
+  },
+  {
+    "key": "earthmover-alt",
+    "bones": 53,
+    "meshes": 62,
+    "triangles": 41816,
+    "endpoint_max_error": 2.980232238769531e-07
+  },
+  {
+    "key": "frostbite",
+    "bones": 72,
+    "meshes": 82,
+    "triangles": 41508,
+    "endpoint_max_error": 2.2351741790771484e-07
+  },
+  {
+    "key": "frostbite-alt",
+    "bones": 72,
+    "meshes": 82,
+    "triangles": 42420,
+    "endpoint_max_error": 2.2351741790771484e-07
+  },
+  {
+    "key": "gallows",
+    "bones": 110,
+    "meshes": 121,
+    "triangles": 105062,
+    "endpoint_max_error": 7.82012939453125e-05
+  },
+  {
+    "key": "gallows-alt",
+    "bones": 110,
+    "meshes": 121,
+    "triangles": 104238,
+    "endpoint_max_error": 7.82012939453125e-05
+  },
+  {
+    "key": "graveworm",
+    "bones": 86,
+    "meshes": 96,
+    "triangles": 57864,
+    "endpoint_max_error": 4.172325134277344e-07
+  },
+  {
+    "key": "graveworm-alt",
+    "bones": 86,
+    "meshes": 96,
+    "triangles": 57736,
+    "endpoint_max_error": 4.172325134277344e-07
+  },
+  {
+    "key": "greasetrap",
+    "bones": 109,
+    "meshes": 119,
+    "triangles": 104994,
+    "endpoint_max_error": 0.0007985234260559082
+  },
+  {
+    "key": "greasetrap-alt",
+    "bones": 109,
+    "meshes": 119,
+    "triangles": 106050,
+    "endpoint_max_error": 0.0007985234260559082
+  },
+  {
+    "key": "guttermaw",
+    "bones": 107,
+    "meshes": 121,
+    "triangles": 106504,
+    "endpoint_max_error": 0.0005779489874839783
+  },
+  {
+    "key": "guttermaw-alt",
+    "bones": 107,
+    "meshes": 121,
+    "triangles": 106564,
+    "endpoint_max_error": 0.0005779489874839783
+  },
+  {
+    "key": "hellblock",
+    "bones": 127,
+    "meshes": 138,
+    "triangles": 116298,
+    "endpoint_max_error": 0.00010120868682861328
+  },
+  {
+    "key": "hellblock-alt",
+    "bones": 127,
+    "meshes": 138,
+    "triangles": 116262,
+    "endpoint_max_error": 0.00010120868682861328
+  },
+  {
+    "key": "iron-tithe",
+    "bones": 68,
+    "meshes": 78,
+    "triangles": 47540,
+    "endpoint_max_error": 0.000497281551361084
+  },
+  {
+    "key": "iron-tithe-alt",
+    "bones": 68,
+    "meshes": 78,
+    "triangles": 47624,
+    "endpoint_max_error": 0.000497281551361084
+  },
+  {
+    "key": "lowblow",
+    "bones": 68,
+    "meshes": 79,
+    "triangles": 34404,
+    "endpoint_max_error": 0.00022406948846764863
+  },
+  {
+    "key": "lowblow-alt",
+    "bones": 68,
+    "meshes": 79,
+    "triangles": 37142,
+    "endpoint_max_error": 0.00022406948846764863
+  },
+  {
+    "key": "machwraith",
+    "bones": 85,
+    "meshes": 98,
+    "triangles": 64498,
+    "endpoint_max_error": 5.364418029785156e-07
+  },
+  {
+    "key": "machwraith-alt",
+    "bones": 85,
+    "meshes": 98,
+    "triangles": 64510,
+    "endpoint_max_error": 5.364418029785156e-07
+  },
+  {
+    "key": "pallbearer",
+    "bones": 112,
+    "meshes": 123,
+    "triangles": 106348,
+    "endpoint_max_error": 0.00045572221279144287
+  },
+  {
+    "key": "pallbearer-alt",
+    "bones": 112,
+    "meshes": 123,
+    "triangles": 107986,
+    "endpoint_max_error": 0.00045572221279144287
+  },
+  {
+    "key": "prismwrit",
+    "bones": 85,
+    "meshes": 96,
+    "triangles": 40804,
+    "endpoint_max_error": 5.364418029785156e-07
+  },
+  {
+    "key": "prismwrit-alt",
+    "bones": 85,
+    "meshes": 96,
+    "triangles": 42000,
+    "endpoint_max_error": 5.364418029785156e-07
+  },
+  {
+    "key": "railreaper",
+    "bones": 87,
+    "meshes": 99,
+    "triangles": 48036,
+    "endpoint_max_error": 0.00023919343948364258
+  },
+  {
+    "key": "railreaper-alt",
+    "bones": 87,
+    "meshes": 99,
+    "triangles": 48516,
+    "endpoint_max_error": 0.00023919343948364258
+  },
+  {
+    "key": "sawtooth",
+    "bones": 114,
+    "meshes": 126,
+    "triangles": 105888,
+    "endpoint_max_error": 0.0006695091724395752
+  },
+  {
+    "key": "sawtooth-alt",
+    "bones": 114,
+    "meshes": 126,
+    "triangles": 106320,
+    "endpoint_max_error": 0.0006695091724395752
+  },
+  {
+    "key": "skidrift",
+    "bones": 76,
+    "meshes": 87,
+    "triangles": 56874,
+    "endpoint_max_error": 4.76837158203125e-07
+  },
+  {
+    "key": "skidrift-alt",
+    "bones": 76,
+    "meshes": 87,
+    "triangles": 57142,
+    "endpoint_max_error": 4.76837158203125e-07
+  },
+  {
+    "key": "skyhook",
+    "bones": 75,
+    "meshes": 87,
+    "triangles": 54616,
+    "endpoint_max_error": 4.172325134277344e-07
+  },
+  {
+    "key": "skyhook-alt",
+    "bones": 75,
+    "meshes": 87,
+    "triangles": 53684,
+    "endpoint_max_error": 4.172325134277344e-07
+  },
+  {
+    "key": "skyreaver",
+    "bones": 70,
+    "meshes": 82,
+    "triangles": 40378,
+    "endpoint_max_error": 0.0002757608890533447
+  },
+  {
+    "key": "skyreaver-alt",
+    "bones": 70,
+    "meshes": 82,
+    "triangles": 41320,
+    "endpoint_max_error": 0.0002757608890533447
+  },
+  {
+    "key": "till",
+    "bones": 61,
+    "meshes": 71,
+    "triangles": 48340,
+    "endpoint_max_error": 4.172325134277344e-07
+  },
+  {
+    "key": "till-alt",
+    "bones": 61,
+    "meshes": 71,
+    "triangles": 49660,
+    "endpoint_max_error": 4.172325134277344e-07
+  },
+  {
+    "key": "tombhaul",
+    "bones": 66,
+    "meshes": 80,
+    "triangles": 77044,
+    "endpoint_max_error": 2.980232238769531e-07
+  },
+  {
+    "key": "tombhaul-alt",
+    "bones": 66,
+    "meshes": 80,
+    "triangles": 77890,
+    "endpoint_max_error": 2.980232238769531e-07
+  },
+  {
+    "key": "undertow",
+    "bones": 56,
+    "meshes": 67,
+    "triangles": 36648,
+    "endpoint_max_error": 0.00023883581161499023
+  },
+  {
+    "key": "undertow-alt",
+    "bones": 56,
+    "meshes": 67,
+    "triangles": 37008,
+    "endpoint_max_error": 0.00023883581161499023
+  },
+  {
+    "key": "warbringer",
+    "bones": 91,
+    "meshes": 103,
+    "triangles": 56098,
+    "endpoint_max_error": 3.3527612686157227e-07
+  },
+  {
+    "key": "warbringer-alt",
+    "bones": 91,
+    "meshes": 103,
+    "triangles": 55820,
+    "endpoint_max_error": 3.3527612686157227e-07
+  }
+]

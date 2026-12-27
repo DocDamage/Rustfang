@@ -62,7 +62,7 @@ export function boltOnHeld(f, world) {
   if (old) {
     const { x, y, z } = f.body;
     const fallen = world.props.spawn(old, x, y + 2, z, world.rng.range(-6, 6), 8, world.rng.range(-6, 6));
-    if (fallen) Object.assign(fallen, { tint: null, from: f.def.id, bornAt: world.time });
+    if (fallen) Object.assign(fallen, { tint: null, from: f.def.id, variant: f.variant ?? null, bornAt: world.time });
   }
   world.events.emit('fitted', { by: f, use: PARTS[item.spec.part].slot, part: item.spec.part, item });
 }

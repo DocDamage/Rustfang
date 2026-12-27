@@ -1,0 +1,14 @@
+// The hard-surface detail layers authored in Blender 5.3.
+// Reuse native pivots, rig, part names and shape array. The actual runtime skinned mesh remains one per fighter.
+import { MACHINE_MESHES } from './blender-mesh/index.js';
+export function withBlenderArmor(id, look, alt = false) {
+  const key=id+(alt?'-alt':'');
+  const data=MACHINE_MESHES[key];
+  if (!data) throw new Error('Missing Blender mesh: '+key);
+  const model=look.model;
+  return {...look,model:{...model,colors:{...model.colors,...data.palette},parts:model.parts.map((part,i)=>{
+    const shape=data.parts[part.name];
+    return !shape&&i!==0?part:{...part,...(shape?{shape:[...part.shape,...shape]}:{}),
+      ...(i===0?{blenderArmor:data,blenderArmorKey:key}:{})};
+  })}};
+}

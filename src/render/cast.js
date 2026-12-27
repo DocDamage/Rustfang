@@ -9,6 +9,7 @@ import { loadLook, lookOf } from '../vehicles/roster.js';
 import { createFighterView } from './fighter-view.js';
 import { variantLook } from '../vehicles/boss-variants.js';
 import { forge } from './part-mesh.js';
+import { withBlenderArmor } from '../vehicles/blender-meshes.js';
 
 // Warm just the opening page. load() supplies the actual opponents for every match.
 const opening = FIGHTER_IDS.slice(0, 6);
@@ -25,7 +26,7 @@ export function createCast({ scene, page }, world, skins) {
 
   /** Every step of putting one machine together, ending with its picture. */
   function* build(id, f, alt = false) {
-    const look = alt ? variantLook(id,lookOf(id)) : lookOf(id);
+    const look = withBlenderArmor(id, alt ? variantLook(id,lookOf(id)) : lookOf(id), alt);
     for (const [name, picture] of Object.entries(look.model.decals ?? {})) {
       addPicture(name,picture);
       yield;

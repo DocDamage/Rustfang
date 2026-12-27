@@ -16,7 +16,7 @@ function createItem(kind, home, id) {
   return { id, kind, spec: PROPS[kind], home, state: 'gone', time: 0, x: 0, y: -50, z: 0, px: 0, py: -50, pz: 0, vx: 0,
     vy: 0, vz: 0, yaw: 0, rate: 0, ax: 1, ay: 0, az: 0, left: 0, spray: 0, by: null, shape: null, struck: [],
     out: Infinity, // when a streetlight goes out
-    tint: null, from: '', bornAt: 0 }; // of a torn-off part: its colour, whose it was and since when it lies here
+    tint: null, from: '', variant: null, bornAt: 0 }; // of a torn-off part: its colour, whose it was and since when it lies here
 }
 
 function put(item, x, y, z) {
@@ -166,7 +166,7 @@ export function createProps(world) {
         items.push(item);
       }
       put(item, x, y, z);
-      Object.assign(item, { left: item.spec.swings, spray: 0, tint: null, from: '', bornAt: world.time });
+      Object.assign(item, { left: item.spec.swings, spray: 0, tint: null, from: '', variant: null, bornAt: world.time });
       send(item, 'loose', vx, vy, vz);
       return item;
     },
