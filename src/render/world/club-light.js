@@ -1,10 +1,16 @@
+import {stories} from './club-stories.js';
+import {patina} from './club-patina.js';
 import {BoxGeometry,CylinderGeometry,Group,InstancedMesh,Matrix4,Color,Object3D,
  MeshBasicMaterial,Mesh,PlaneGeometry,CanvasTexture,SRGBColorSpace,ShaderMaterial,
  AdditiveBlending,DoubleSide} from 'three';
 
 // Local coordinates keep light pools and parquet stable at state-plane distances.
-function lighting(o,z){
+function lighting(o,layout){
+ const z=layout.stageZ,story=stories.get(o.title);
+ const end=layout.island?8.1:Math.max(2,...(layout.stages??[]).map(([,v,,d])=>v+d/2+.3));
+
  return new ShaderMaterial({uniforms:{rose:{value:new Color(o.red)},accent:{value:new Color(o.gold)},
+  vintage:{value:story?.seed??0},rugEnd:{value:layout.patio?99:end},
   stage:{value:z},extent:{value:[o.W,o.D]}},vertexShader:`
  varying vec3 p,n,ink,eye;
  void main(){
@@ -26,6 +32,7 @@ function lighting(o,z){
  uniform vec3 rose,accent;
  uniform float stage;
  uniform vec2 extent;
+ ${patina}
  vec3 lamp(vec3 q,vec3 col,float power){
   vec3 d=q-p;
   float s=max(0.,dot(normalize(d),n));
@@ -51,7 +58,7 @@ function lighting(o,z){
    base+=accent*.14*exp(-line*2.)+rose*.08*exp(-.4*abs(abs(m.x)-extent.x));
   }
   if(p.y>8.1||abs(p.x)>extent.x+.1||abs(p.z)>extent.y+.1)base+=ink*.75;
-  gl_FragColor=vec4(base,1.);
+  gl_FragColor=vec4(wear(base),1.);
   venueInk=vec4(1./255.,0.,.55,0.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -86,7 +93,7 @@ export function clubLights(a){
   m.position.set(x,y,z);m.rotation.y=yaw;root.add(m);
  }
  function finish(){
-  const lit=lighting(o,a.layout.stageZ);
+  const lit=lighting(o,a.layout);
   for(const [key,group] of items){
    const beam=key==='beam';
    const geometry=beam?new CylinderGeometry(.1,1,1,24,1,true):
@@ -99,6 +106,6 @@ export function clubLights(a){
   }
   return root;
  }
- const slat=(x,y,z,w,h,d,col,roll,lit=false)=>put(lit?"led":"box",x,y,z,w,h,d,col,0,0,roll);
+ const slat=(x,y,z,w,h,d,col,roll,lit=false,yaw=0)=>put(lit?"led":"box",x,y,z,w,h,d,col,yaw,0,roll);
  return {box,post,label,fixture,finish,slat};
 }

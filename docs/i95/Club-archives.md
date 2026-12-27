@@ -1,0 +1,56 @@
+# After hours
+
+The shared club renderer covers 13 Connecticut venues, six New York venues and 11 Las Vegas clubs. Select a district start and enter through the marquee. The New York and Connecticut venues share one connected world. In Vegas, start in the Red Light District. Other Vegas businesses such as the diner and record shop retain their own interiors.
+
+![Rustfang club detail views](Club-archives.jpg)
+
+## What to look for
+
+- Find three framed show bills in each club. The ticket stubs, first crew photograph and names on the bar menu belong to that room. The dates on the posters span 19 years. All events, house specials, old staff and memorabilia are fictional. They do not claim opening dates or actual histories for the real venues.
+- Look under the later neon trim for rows of older footlights, mismatched bulbs, repairs to the stage deck, stitched seat patches, fluted bar fronts and brass foot rails. A worn woven runner leads in from the door. The finish on the boards changes along the busiest route.
+- Look along the right wall for a second display. In the double-bar rooms at City Lights and Show Palace, turn back toward the entrance. The archive and keepsake face into the room from either side of the doorway.
+- On the East Coast, stage performers, bar staff, guests and door staff use the existing pedestrian models and job animations. The cast streams near the viewer and leaves when its club takes damage. They are ambient performers. They do not take orders, give missions or enter combat. Vegas keeps its own ambient cast.
+- The extra decoration follows the existing room destruction system and leaves the navigation collision unchanged. Small bar props, patches and staff platforms are visual details. Seeds keep print placement and wear stable across revisits.
+
+## Checks
+
+From the repository root with Three 0.170.0 available, run the following.
+
+- `node tools/i95/club-history.mjs` builds all 34 floors twice, checks the 90 bill titles, checks the 148 East Coast cast placements and cuts a hole through the wall art at each of the 19 East Coast venues. The Node test stubs the canvas and verifies geometry. The browser test exercises the actual painting and shaders.
+- `node tools/i95/check-survey.mjs` checks the existing drive records and venue descriptors. `node --max-old-space-size=4900 tools/i95/ny-walk.mjs` checks East Coast circulation with the robot solver. `node tools/test-vegas-night.mjs` checks Vegas entrances, activities, damage and re-streaming.
+- Serve the game on port 8777. Run `node tools/i95/club-archive.cjs` and `node tools/i95/club-archive.cjs --vegas` with Playwright, Chromium and Three installed. Set `GAME_URL`, `CHROMIUM_PATH`, `THREE_DIR` and `TRIP_CAPTURE` for local paths. The two passes capture 124 directed in-game stills.
+
+## House archive
+
+| District | Show bills by year | House special | Keepsake |
+| --- | --- | --- | --- |
+| Berlin Turnpike • Centerfolds (historic) | 1983 Cruise Night · 1991 The Tailfins · 2002 Chrome & Roses | High Octane | Radio |
+| Waterbury • Mr. Happy’s | 1988 Mirror Ball · 1996 Crystal Flash · 2007 Electric Heat | Brass Monkey | Mirrored mosaic |
+| Bridgeport • Ruby’s II | 1986 Eight Ball · 1994 The Railbirds · 2005 Double Trouble | Corner Pocket | Cue rack |
+| New Haven • Scores (historic) | 1979 Shift Change · 1987 Clock Out · 1998 Overtime | Timekeeper | Brass clock |
+| Milford • Keepers | 1991 Night Watch · 1999 The Low Tide · 2010 Last Ferry | Sea Glass | Porthole |
+| Bridgeport • Mystique | 1989 Black Magic · 1997 Smoke Show · 2008 The Illusion | Blue Velvet | Dressing mirror |
+| Bridgeport • Zebra Club | 1982 Wild Stripes · 1990 Wild at Heart · 2001 Jungle Fever | Zig Zag | Mirrored mosaic |
+| Bridgeport • Nikita’s | 1984 Red Satin · 1992 Winter Ball · 2003 Fire & Ice | Ruby Slipper | Framed record |
+| Bridgeport • Bishops Corner | 1981 King Me · 1989 Queen of Clubs · 2000 Checkmate | Night Knight | Radio |
+| Bridgeport • Pleasant Moments | 1987 Slow Dance · 1995 Two Hearts · 2006 Sweet Talk | First Kiss | Dressing mirror |
+| Stratford • Rumours | 1990 Hush Hush · 1998 The Backbeat · 2009 Side B | Grapevine | Framed record |
+| West Haven • Gin Dee’s | 1985 Boardwalk · 1993 Harbor Lights · 2004 Beach Party | West Shore | Porthole |
+| Stamford • Gallery at Beamers (historic) | 1993 Opening Night · 2001 Polaroid · 2012 After Images | Silver Print | Tube television |
+| Yonkers • City Lights | 1986 Night Train · 1994 Hudson Beat · 2005 Uptown Nights | Skyline | Tube television |
+| Bronx • Diamond Club Cabaret | 1991 Cut Glass · 1999 Purple Rainfall · 2010 Ice House | Gem Cutter | Dressing mirror |
+| Woodside • Starlets | 1994 Star Search · 2002 Queens Revue · 2013 Hot Plate | Rising Star | Radio |
+| Long Island City • Show Palace | 1981 Curtain Call · 1989 Palace Lights · 2000 Encore | Red Carpet | Framed record |
+| Manhattan • Sapphire Times Square | 1995 Blue Hour · 2003 Extra Innings · 2014 The Headliner | Sky High | Tube television |
+| Manhattan • Rick’s Cabaret | 1988 Manhattan · 1996 Supper Club · 2007 Crystal Gala | Thirty Third | Brass clock |
+| Las Vegas • Velvet Ace | 1984 Rack & Roll · 1992 The Hustlers · 2003 Double Down | High Roller | Cue rack |
+| Las Vegas • Pink Cadillac | 1982 Tail Lights · 1990 The Cruisers · 2001 Desert Nights | Soft Top | Radio |
+| Las Vegas • Rouge | 1978 Showtime · 1986 Scarlet Fever · 1997 Rose Parade | Red Silk | Dressing mirror |
+| Las Vegas • The Blue Hour | 1989 Midnight · 1997 Flashbulb · 2008 Last Dance | Blue Moon | Mirrored mosaic |
+| Las Vegas • Afterglow | 1992 Daybreak · 2000 Sunrise Set · 2011 Tomorrow | Day Trip | Tube television |
+| Las Vegas • Electric Rose | 1987 High Voltage · 1995 Power Play · 2006 Neon Bloom | Third Rail | Framed record |
+| Las Vegas • Boiler Room | 1983 Steam Heat · 1991 Pressure Drop · 2002 Night Shift | Boilermaker | Brass clock |
+| Las Vegas • Spearmint Rhino | 1990 Mint Condition · 1998 Wild Card · 2009 Lucky Seven | South Strip | Mirrored mosaic |
+| Las Vegas • Rhino Lounge | 1993 The Hideaway · 2001 Desert Wind · 2012 Neon Oasis | Cactus Cooler | Porthole |
+| Las Vegas • Sapphire | 1994 Stardust · 2002 Desert Blue · 2013 Full House | Blue Chip | Tube television |
+| Las Vegas • Sapphire Nights | 1996 Break Shot · 2004 Bank Night · 2015 Nine Lives | Lucky Break | Cue rack |

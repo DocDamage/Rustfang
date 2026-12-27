@@ -1,3 +1,4 @@
+import {clubCast} from './club-cast.js';
 import {batchVenueCuts} from './venue-batch.js';
 import { nightCast } from './vegas-cast.js';
 import { nightInterior } from './vegas-night.js';
@@ -414,6 +415,12 @@ export function createWorldView(place,skins,world,quality){
       }
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
+    }
+    if(plan.clubs?.length&&skins?.layerOf&&typeof document!=='undefined'){
+      const near=plan.clubs.filter(a=>Math.hypot(eye.x-a.x,eye.z-a.z)<69||
+        (otherEye&&Math.hypot(otherEye.x-a.x,otherEye.z-a.z)<69));
+      if(!cast&&near.length){cast=clubCast(skins);root.add(cast.root);}
+      cast?.update(near,eye,now);
     }
     if(plan.night&&skins?.layerOf&&typeof document!=='undefined'){
       if(!cast&&plan.night.rooms.some(r=>resident.has('night:'+r.club.title))){

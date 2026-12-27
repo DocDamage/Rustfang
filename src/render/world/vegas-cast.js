@@ -2,7 +2,8 @@
 // These are stage extras; keep them out of the combat crowd and the street traffic pool.
 import { Group } from 'three';
 import { createMachineMaterial } from '../machine-material.js';
-import { createFigures, createPose } from '../crowd/figure.js';
+import { createFigures } from '../crowd/figure.js';
+import { createPose } from '../crowd/pose.js';
 import { lookFor } from '../crowd/people-models.js';
 
 function ensemble(room,i){

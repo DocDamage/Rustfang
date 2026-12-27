@@ -1,3 +1,4 @@
+import {dressClub} from './club-history.js';
 import {Group} from 'three';
 import {clubLights} from './club-light.js';
 import {H} from '../../stages/crossroads/ny-rooms.js';
@@ -12,7 +13,7 @@ export function nyClubView(a){
   shell(l,o,f,i);
   furniture(l,o,f);
   signature(l,o,f,i);
-  g.add(l.finish());
+  g.add(dressClub({...a,layout:f},l,i));
  }
  return g;
 }

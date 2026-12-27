@@ -1,6 +1,6 @@
 # New Haven to the Bronx on I-95
 
-[Watch the 47-second drive and interior reel](I95-traffic.mp4) · [Browse the venue screenshots](images/) · [Get the recorded samples](ride.json.gz) · [Six New York clubs](New-York-clubs.md)
+[Watch the 47-second drive and interior reel](I95-traffic.mp4) · [Browse the venue screenshots](images/) · [Get the recorded samples](ride.json.gz) · [Six New York clubs](New-York-clubs.md) · [Club archives](Club-archives.md)
 
 ## What the tests cover
 

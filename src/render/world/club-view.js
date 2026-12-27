@@ -1,3 +1,4 @@
+import {dressClub} from './club-history.js';
 import {nyClubView} from './ny-club-view.js';
 import {houseDetails} from './house-details.js';
 import {clubLights} from './club-light.js';
@@ -7,7 +8,7 @@ export function clubView(a,lights){
  lights??=clubLights(a);
  const {W,D,title,style,red,gold}=a.club;
  const {rear,stages,stageZ,bar,booths,pools,glass,twin,island,factory}=a.layout;
- const {box,post,fixture,label,finish}=lights;
+ const {box,post,fixture,label}=lights;
  const strip=(x,y,z,w,h,d,col,r=0)=>box(x,y,z,w,h,d,col,r,true);
  const barTop=1.31;
  box(0,.006,0,2*W,.055,2*D,0x392332);
@@ -152,9 +153,9 @@ export function clubView(a,lights){
   for(const k of [-1,1])for(let j=-1;j<=1;j++)post(u+k*.86,1.01,v+1.47*j,.083,.05,coal);
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++)post(u+(j-i/2)*.139,1.06,v-.78+i*.123,.067,.12,[red,gold,ivory,coal][(i+j)%4]);
   post(u,1.07,v+.83,.071,.14,ivory);
-  box(u,3.51,v,1.07,.36,1.88,0x244a32);strip(u,3.3,v,.92,.08,1.67,ivory);
-  for(const k of [-1,1])post(u,5.79,v+k*.67,.034,4.15,brass);
+  box(u,5.22,v,1.07,.36,1.88,0x244a32);strip(u,5.01,v,.92,.08,1.67,ivory);
+  for(const k of [-1,1])post(u,6.67,v+k*.67,.034,2.64,brass);
  }
  houseDetails(a,{box,post,label,fixture});
- return finish();
+ return dressClub(a,lights);
 }
