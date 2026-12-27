@@ -1,3 +1,4 @@
+import {loadRiver} from '../river/atlas.js';
 import {loadSound,soundPhoto} from './sound.js';
 import {loadInland,townPhoto} from './inland.js';
 import {loadEast,eastTerrain,eastPhoto} from './east-haven.js';
@@ -8,7 +9,7 @@ import {sample,routes,tunnel} from './routes.js';
 const limit=t=>Math.min(1,Math.max(0,t));
 const mix=(a,b,t)=>a+(b-a)*t;
 export async function loadRegion(){
- const inland=loadInland();
+ const inland=loadInland(),river=loadRiver();
  const pieces=await Promise.all(Array.from({length:9},(_,i)=>loadElmFile('region/relief-'+i+'.json.gz')));
  const heights=new Map();
  for(const chunk of pieces)for(const [key,value] of Object.entries(chunk)){
@@ -17,7 +18,7 @@ export async function loadRegion(){
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
  const extra=await loadElmFile('region/continuations.json.gz');
- return {inland:await inland,sound:await loadSound(),east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
+ return {river:await river,inland:await inland,sound:await loadSound(),east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
 function terrain(heights,x,z,fallback){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);

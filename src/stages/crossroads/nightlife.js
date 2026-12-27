@@ -1,3 +1,4 @@
+import {places} from '../river/places.js';
 import {site} from '../elm-city/region/kit.js';
 import {removeShape} from '../../physics/colliders.js';
 import {venues} from './venues.js';
@@ -27,9 +28,10 @@ function overlaps(o,path){
 // Exclude replaced parcels from both the render and collision indexes, per world.
 export function parcels(index){
  const {entries}=index,omit=new Set(),tiles=new Map(index.tiles);
- for(const o of all){
-  for(let i=Math.floor((o.x-32)/100);i<=Math.floor((o.x+32)/100);i++)
-   for(let j=Math.floor((o.z-32)/100);j<=Math.floor((o.z+32)/100);j++)
+ for(const o of all.concat(places.filter(o=>o.x<0))){
+  const range=Math.max(32,Math.hypot(o.W,o.D)+2);
+  for(let i=Math.floor((o.x-range)/100);i<=Math.floor((o.x+range)/100);i++)
+   for(let j=Math.floor((o.z-range)/100);j<=Math.floor((o.z+range)/100);j++)
     for(const id of tiles.get(i*1000+j)??[]){
      const {x,z,v,at,n}=entries[id],path=[[x,z]];
      for(let m=1,k=at+18;m<n;m++,k+=4)path.push([x+v.getInt16(k,true)/4,z+v.getInt16(k+2,true)/4]);

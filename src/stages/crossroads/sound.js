@@ -1,3 +1,4 @@
+import {riverBlock,riverIndex} from '../river/atlas.js';
 import {parcels} from './nightlife.js';
 // Long Island Sound, CT State Plane metres. The shared atlas contains no match state.
 import {makeRoof} from '../../physics/roof-profile.js';
@@ -94,6 +95,7 @@ export async function loadSound(){
   roads:both('roads').map(([name,width,path])=>({name,width,path,localApproach:true}))};
 }
 function structure(p,id){
+ if(id<0)return riverBlock(p,id);
  const {v,at,n,x,z}=p.sound.index.entries[id],ring=[[x,z]];
  for(let j=1,k=at+18;j<n;j++,k+=4)ring.push([x+v.getInt16(k,true)/4,z+v.getInt16(k+2,true)/4]);
  ring.push(ring[0]);
@@ -143,7 +145,7 @@ export function soundTerrain(p,data){
 }
 export function installSound(p){
  const d=p.sound;
- p.blocks=buildingStream(p,structure,parcels(d.index));
+ p.blocks=buildingStream(p,structure,riverIndex(parcels(d.index),p.river));
  installSoundRoads(p,d);
  soundDamage(p);
  plant(p,d.canopy,false);

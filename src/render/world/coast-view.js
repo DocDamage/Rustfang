@@ -1,3 +1,4 @@
+import {riverMesh} from './river-view.js';
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 import { drawBeam,drawWedge } from '../arena/boxes.js';
 import { TILE } from '../arena/arena-atlas.js';
@@ -88,6 +89,7 @@ export function coastMesh(items,detail){
   const q=createMeshBuilder();
   for(const a of items){
     for(const b of a.boxes){if(b.wedge)drawWedge(q,b);else drawBeam(q,b,b.color,'plain',detail?3:16);}
+    riverMesh(q,a,detail);
     if(a.kind==='lighthouse')lighthouse(q,a,detail);
     if(a.kind==='pavilion')pavilion(q,a,detail);
   }
@@ -102,11 +104,17 @@ export function coastLabels(items){
     const c=canvas.getContext('2d');c.fillStyle='#203938';c.fillRect(0,0,1024,160);
     c.strokeStyle='#dfc894';c.lineWidth=8;c.strokeRect(8,8,1008,144);
     c.fillStyle='#e9e4d2';c.textAlign='center';c.textBaseline='middle';c.font='bold 62px sans-serif';
+    if(a.bill){
+      c.fillStyle='#172131';c.fillRect(0,0,1024,160);
+      c.fillStyle='#'+a.bill.accent.toString(16).padStart(6,'0');
+      if(!a.bill.number)for(let i=10;i<1024;i+=17)for(const j of [10,146])c.fillRect(i,j,5,5);
+      c.font='900 102px sans-serif';c.fillStyle='#fff1d0';
+    }
     c.fillText(label,512,80,955);
     const tex=new CanvasTexture(canvas);tex.colorSpace=SRGBColorSpace;
     const m=new Mesh(new PlaneGeometry(a.kind==='pavilion'?12:6,a.kind==='pavilion'?1.85:.92),
       inked(new MeshLambertMaterial({map:tex})));
-    if(a.label){m.position.set(...a.sign);m.rotation.y=a.angle;m.scale.setScalar(1.65);}
+    if(a.label){m.position.set(...a.sign);m.rotation.y=a.angle;if(a.bill)m.scale.set(a.bill.w/6,a.bill.number?1.7:3,1);else m.scale.setScalar(1.65);}
     else m.position.set(a.x,a.y+(a.kind==='pavilion'?4.55:2.4),a.z+(a.kind==='pavilion'?a.d*.5+.3:1));
     const back=m.clone();back.rotation.y+=Math.PI;root.add(m,back);
   }

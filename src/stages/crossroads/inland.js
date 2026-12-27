@@ -1,3 +1,4 @@
+import {occupied} from '../river/places.js';
 import {makeRoof} from '../../physics/roof-profile.js';
 import {loadElmBytes,loadElmFile} from '../elm-city/load.js';
 import {addFootprint,openGround} from '../world/plan.js';
@@ -79,7 +80,7 @@ export function installInland(p,{blocks,trees,roads,roofs},ids){
  const hamden=(x,z)=>x>=-1000&&x<3400&&z< -5100&&z>=-14700;
  const covered=(x,z)=>(p.isLegacy(x,z)&&!hamden(x,z))||(x>7000&&x<9750&&z> -27750&&z< -26250)||
   (x>2400&&x<5500&&z>3300&&z<7500);
- for(const [name,width,path,kind,lanes,layer,exit,id] of roads){
+ for(const [name,width,path,kind,lanes,layer,exit,id] of (p.river?roads.concat(p.river.roads):roads)){
   const r={name,width,path,kind,lanes,layer,exit,id};
   streets.push(r);
   if(!path.every(([x,z])=>covered(x,z)))indexRoad(cells,r);
@@ -118,6 +119,10 @@ export function installInland(p,{blocks,trees,roads,roofs},ids){
   if(covered(x,z)||!openGround(p,x,z,1.5))continue;
   p.trees.push({x,z,h,y:land.heightAt(x,z),w:Math.min(5,h*.23),kind:'broadleaf'});
   p.inland.trees++;
+ }
+ if(p.river)for(const [x,z,h] of p.river.trees){
+  if(occupied(x,z,9)||land.waterAt(x,z)>0)continue;
+  p.trees.push({x,z,y:land.heightAt(x,z),h,w:h*.27,kind:'broadleaf'});
  }
  installFreeways(p);
  townStarts.forEach((label,k)=>starts(p,label,towns[k][1]+1000,towns[k][2]+1000));

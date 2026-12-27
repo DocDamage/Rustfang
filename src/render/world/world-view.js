@@ -1,3 +1,5 @@
+import {createRiverCast} from './river-cast.js';
+import {installDisplays} from './river-displays.js';
 import {clubCast} from './club-cast.js';
 import {batchVenueCuts} from './venue-batch.js';
 import { nightCast } from './vegas-cast.js';
@@ -72,7 +74,7 @@ export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
-  let clubPlayers=null,cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let riverCast=null,clubPlayers=null,cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
   let damage=cutIndex();
   let panorama=null,CHUNK=200,child=null;
   const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
@@ -125,6 +127,7 @@ export function createWorldView(place,skins,world,quality){
     for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
+    if(detail&&plan.riverVenues&&group.coast)installDisplays(g,group.coast,world);
     if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
@@ -203,6 +206,7 @@ export function createWorldView(place,skins,world,quality){
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
+    if(riverCast){root.remove(riverCast.root);free(riverCast.root,solid);riverCast=null;}
     if(clubPlayers){root.remove(clubPlayers.root);free(clubPlayers.root,solid);clubPlayers=null;}
     if(cast){root.remove(cast.root);free(cast.root,solid);cast=null;}
     if(trains){root.remove(trains);free(trains,solid);}
@@ -429,6 +433,11 @@ export function createWorldView(place,skins,world,quality){
       }
       cast?.update(resident,now);
     }
+    if(plan.riverVenues&&world?.place===plan&&skins?.layerOf&&typeof document!=="undefined"){
+      if(world.river?.room&&!riverCast){riverCast=createRiverCast(skins);root.add(riverCast.root);}
+      riverCast?.update(world.river,eye,world.time);
+    }
+    if(plan.riverVenues)for(const item of resident.values())item.mesh.userData.riverTick?.();
     if(plan.resort)for(const item of resident.values())item.mesh.userData.showtime?.(now);
     if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);
   }

@@ -1,3 +1,4 @@
+import {addBlock} from '../../physics/colliders.js';
 import {lay} from './interchanges.js';
 import {index,section} from '../elm-city/interstate.js';
 import {route,sample} from './routes.js';
@@ -16,9 +17,11 @@ function span(p,r,line){
  // Estimate vertical clearance from terrain at the abutments and the OSM stacking order.
  // Taper short spans so they never introduce a step at either end.
  const n=Math.ceil(len/7),parts=[];
+ const river=p.river&&[27178417,44051778,45121498,506901725,659449458].includes(r.id);
  for(let j=0;j<=n;j++){
   const t=j/n,{x,z}=sample(line,t*len);
-  const lift=Math.min(6.2*r.layer,.105*len*Math.min(t,1-t));
+  const lift=river?Math.min(len>1200?29:len>600?23:12,.06*len*Math.min(t,1-t)):
+   Math.min(6.2*r.layer,.105*len*Math.min(t,1-t));
   const h=Math.max(height(x,z),a+(b-a)*t+lift);
   way.p.push([x,z,h]);
   if(!j)continue;
@@ -26,6 +29,10 @@ function span(p,r,line){
   s.width=s.half=r.width/2;
   s.lowClearance=true;s.approach=lift<2;s.routeIndex=-1;
   lay(p,s);parts.push(s);
+  if(river&&s.meters%65<s.len&&p.colliders.land.waterAt(s.x,s.z)>0&&s.h>5){
+   const support={x:s.x,z:s.z,hx:1.4,hz:1.8,yaw:s.yaw,y0:-5,y1:s.h-1.2};
+   s.supports.push(support);s.collision.push(addBlock(p.colliders,support));
+  }
  }
  for(const [i,s] of parts.entries()){s.prev=parts[i-1];s.next=parts[i+1];}
  p.interstate.ways.push(way);

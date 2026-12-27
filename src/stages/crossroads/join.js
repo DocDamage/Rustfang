@@ -1,3 +1,5 @@
+import {installRiverLand} from '../river/atlas.js';
+import {installVenues} from '../river/install.js';
 import {signI95} from './i95-signs.js';
 import {nightlife} from './nightlife.js';
 import {linkTerrain,linkSound,gradeEnds} from './westchester.js';
@@ -63,10 +65,11 @@ export function selectGate(p,name){
 export function joinHighways(p,data,entry,city){
  if(city)data={...data,sound:linkSound(data.sound)};
  const set=p.colliders;
- Object.assign(set.bounds,{minX:-69000,maxX:20200,minZ:-40200,maxZ:40000});
- p.stage.reach=set.limit=69000;
+ Object.assign(set.bounds,{minX:-69000,maxX:84000,minZ:-55500,maxZ:40000});
+ p.stage.reach=set.limit=84000;
  installRelief(p,data);
  soundTerrain(p,data.sound);
+ if(data.river)installRiverLand(p,data.river);
  if(city)linkTerrain(p,city);
  gradeLegacy(p);
  p.transit={starts:new Map(),cars:traffic(routes,p),clock:0,relics:[],decks:[],floods:[]};
@@ -101,6 +104,7 @@ export function joinHighways(p,data,entry,city){
  signI95(p,city);
  if(data.inland)installInland(p,data.inland,ids);
  nightlife(p,city);
+ if(p.river)installVenues(p);
  for(const [name,X,z,r] of city?gates.concat(nyStarts):gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];
