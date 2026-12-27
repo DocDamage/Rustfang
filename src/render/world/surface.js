@@ -112,7 +112,7 @@ vec4 surfaceNoise=texture2D(inkNoise,pos*.17);
   vec2 cell=abs(fract(pos*.5)-.5);
   float grout=stripe(min(cell.x,cell.y),.02,.5*widthAA)*(1.-smoothstep(.18,.7,widthAA));
   diffuseColor.rgb*=1.-.25*grout;
-  if(lane<11.){
+  if(lane<11.&&max(abs(pos.x),abs(pos.y))<465.){
     float ring=length(plaza);
     float rim=stripe(abs(lane-9.),.3,widthAA);
     float medallion=stripe(abs(ring-7.),.55,widthAA);

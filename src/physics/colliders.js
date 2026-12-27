@@ -175,7 +175,10 @@ export function reindexDeck(set,shape,[x,z,h],[X,Z,H]){
 export function moveCabin(set,s,x,y,z,yaw){
   const half=(s.maxY-s.minY)/2,cos=Math.cos(yaw),sin=Math.sin(yaw);
   const w=Math.abs(cos)*s.hx+Math.abs(sin)*s.hz,d=Math.abs(sin)*s.hx+Math.abs(cos)*s.hz;
-  removeShape(set,s);
-  Object.assign(s,{cx:x,cz:z,cos,sin,turned:true,minX:x-w,maxX:x+w,minZ:z-d,maxZ:z+d,minY:y-half,maxY:y+half});
-  insert(set,s,s);
+  const changed=cellOf(s.minX)!==cellOf(x-w)||cellOf(s.maxX)!==cellOf(x+w)||
+    cellOf(s.minZ)!==cellOf(z-d)||cellOf(s.maxZ)!==cellOf(z+d);
+  if(changed)removeShape(set,s);
+  s.cx=x;s.cz=z;s.cos=cos;s.sin=sin;s.turned=true;
+  s.minX=x-w;s.maxX=x+w;s.minZ=z-d;s.maxZ=z+d;s.minY=y-half;s.maxY=y+half;
+  if(changed)insert(set,s,s);
 }

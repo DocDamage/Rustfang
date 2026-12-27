@@ -67,9 +67,20 @@ export function terrainTile(plan,area,step=4){
       if(plan.stage.theme==='vegas')color.setHex(0x514459);
       if(plan.stage.theme==='timber')color.setHex(timberColor(px,pz,y));
       if(plan.resort){
+        const outer=Math.max(Math.abs(px),Math.abs(pz));
+        if(outer>1600){
+          const lane=Math.abs((outer-1600)%160-65);
+          color.setHex(lane<12?0x706d70:lane>50?0xbeb59e:pz< -1600?0x748859:0x948779);
+        }else if(outer>465){
+          const offset=v=>v<465?Math.abs(v-310*Math.round(v/310)):Math.abs(v-(v<1025?745:1305));
+          const a=offset(Math.abs(px)),b=offset(Math.abs(pz)),r=Math.hypot(a,b);
+          color.setHex(Math.min(a,b)<13||Math.abs(r-209)<9?0xe8c38d:r<65?0xc88969:
+            Math.abs(r-124)<6?0xe1a573:0x60945b);
+        }else{
         const u=Math.abs(px-310*Math.round(px/310)),v=Math.abs(pz-310*Math.round(pz/310));
         color.setHex(Math.max(u,v)>142?0x565361:Math.min(u,v)<12||Math.abs(v-108)<13?0xe9bd93:
           Math.hypot(u,v)<102?0xd19276:0x69985a);
+        }
       }
       color.multiplyScalar(.94+.12*Math.sin(px*.023)*Math.cos(pz*.031));
     }

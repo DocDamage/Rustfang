@@ -1,3 +1,5 @@
+import {expand,expansionStarts} from './grift-expansion.js';
+import {townEdge} from './grift-town.js';
 import {resortGround,stuntGates} from './grift-ground.js';
 import {installRides} from './grift-motion.js';
 import {plazas} from './grift-plazas.js';
@@ -5,7 +7,7 @@ import {createWorldPlan,setCombatSites} from './plan.js';
 import {unit,palm,booth,lodge,arch,canopy,red,ink,milk,cyan,gold,pink,blue,sky,wood,tau,candy} from './grift-kit.js';
 import {wheel,spinner,circuit,orbit,wild,splash} from './grift-rides.js';
 
-export const parkStarts=[
+const coreStarts=[
   ['Griftworld',0,-310,red,'GRIFTWORLD'],
   ['Grift • Backlot',-310,-310,pink,'SEQUEL STUDIOS'],
   ['Grift • Orbit',310,-310,blue,'TOMORROW ON CREDIT'],
@@ -15,6 +17,7 @@ export const parkStarts=[
   ['Grift • Frost',310,0,blue,'FROSTBITE FALLS'],
   ['Grift • Hotels',0,310,pink,'FINE PRINT PLAZA'],
 ];
+export const parkStarts=[...coreStarts,...expansionStarts];
 function circus(p){
   const b=unit(p,0,-365,'big top');
   canopy(b,17,48,30);
@@ -87,19 +90,18 @@ function promenade(p){
   }
   for(const k of [-1,1])for(let i=-18;i<=18;i++){
     const v=i*25;
+    if([155,465].some(r=>Math.abs(Math.abs(v)-r)<17))continue;
     palm(p,k*482,v,i+18);palm(p,v,k*482,i+18);
   }
 }
 export function griftworld(name='Griftworld'){
   const land=resortGround();
-  const p=createWorldPlan(name,'griftworld','circus',{minX:-500,maxX:500,minZ:-500,maxZ:500},land);
+  const p=createWorldPlan(name,'griftworld','circus',{minX:-townEdge,maxX:townEdge,minZ:-townEdge,maxZ:townEdge},land);
   p.resort=true;p.coast=[];p.streamTerrain=true;p.viewDistance=410;
-  for(const v of [-465,-155,155,465])for(const path of [[[-490,v],[490,v]],[[v,-490],[v,490]]])
-    p.roads.push({width:24,path});
   circus(p);backlot(p);orbit(p,310,-363);spinner(p,240,-294,true);spinner(p,380,-294);
   wild(p,-310,260);splash(p,-310,0,false);splash(p,310,0,true);hotels(p);promenade(p);
   circuit(p);circuit(p,true);wheel(p,310,277);spinner(p,251,326);spinner(p,369,326,true);
-  for(const [label,x,z,c,title] of parkStarts){
+  for(const [label,x,z,c,title] of coreStarts){
     arch(p,x,z+113,title,c,!x&&z<0);
     for(const k of [-1,1]){
       for(let i=0;i<6;i++)booth(p,x+k*(43+i*13),z+109,i,k<0?-.22:.22);
@@ -112,7 +114,8 @@ export function griftworld(name='Griftworld'){
     }
     p.districts.push({name:label,x,z:z+37});
   }
-  plazas(p,parkStarts);
+  plazas(p,coreStarts);
+  expand(p);
   stuntGates(p);
   installRides(p);
   const ordered=[...p.districts].sort((a,b)=>Number(b.name===name)-Number(a.name===name));

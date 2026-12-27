@@ -1,4 +1,4 @@
-import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace} from 'three';
+import {Vector3,CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace} from 'three';
 import {createMeshBuilder} from '../arena/mesh-builder.js';
 import {tube} from './freeway.js';
 import {tau,gold,red,milk,cyan,blue,ink,candy} from '../../stages/world/grift-kit.js';
@@ -71,10 +71,32 @@ function carousel(g,a,solid){
     });
   };
 }
+function thrillView(g,a,solid){
+  const {pods,type,h,c}=a.thrill;
+  const machines=pods.map((s,i)=>{
+    const car=cabin(solid,i%2?gold:c,2);
+    if(type==='ship')car.scale.z=2.5;
+    g.add(car);
+    const q=createMeshBuilder();
+    tube(q,[0,0,0],[0,1,0],type==='swing'?.16:.58,i%2?milk:c);
+    const arm=new Mesh(q.build(),solid);g.add(arm);
+    return {s,car,arm};
+  });
+  return ()=>{
+    for(const {s,car,arm} of machines){
+      const y=(s.minY+s.maxY)/2;
+      car.position.set(s.cx,y,s.cz);car.rotation.y=Math.atan2(s.sin,s.cos);
+      arm.position.set(a.x,type==='drop'?y:h,a.z);
+      arm.scale.y=arm.position.distanceTo(car.position);
+      arm.quaternion.setFromUnitVectors(up,delta.subVectors(car.position,arm.position).normalize());
+    }
+  };
+}
+const up=new Vector3(0,1,0),delta=new Vector3();
 export function parkTrains(plan,solid){
   const g=new Group(),pairs=[];
-  for(const {cars,rail} of plan.trains)cars.forEach((car,i)=>{
-    const m=cabin(solid,i?cyan:red,rail?1.8:1.35);
+  for(const {cars,rail,color} of plan.trains)cars.forEach((car,i)=>{
+    const m=cabin(solid,i?(color??cyan):red,rail?1.8:1.35);
     m.scale.z=rail?2.45:1.25;g.add(m);pairs.push([m,car]);
   });
   g.userData.sync=()=>{
@@ -89,6 +111,7 @@ export function parkTrains(plan,solid){
 export function griftShow(g,items,detail,solid){
   const q=createMeshBuilder(),motions=[];
   for(const a of items){
+    if(a.thrill)motions.push(thrillView(g,a,solid));
     if(a.motion)motions.push(carousel(g,a,solid));
     if(a.board&&(detail||a.board.w>7))board(g,a);
     for(const [kind,...args] of a.art){
