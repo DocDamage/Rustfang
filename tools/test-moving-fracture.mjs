@@ -108,3 +108,19 @@ for(const form of ['car','robot','traffic']){
   assert(w.debris.pieces.every(p=>p.body.collisionFilterMask&2));
   console.log('PASS armor clears its source hull before actor collisions');
 }
+{
+  const batch=new InstancedMesh(new BoxGeometry(3,3,.25),new MeshBasicMaterial({side:DoubleSide}),2);
+  batch.position.x=50;
+  batch.setMatrixAt(0,new Matrix4().makeTranslation(2,0,0));
+  batch.setMatrixAt(1,new Matrix4().makeTranslation(8,0,0));
+  clipFractures(batch,[{x:2,z:0,hx:.4,hz:.4,y0:-.4,y1:.4}],true);
+  batch.position.x+=9;
+  batch.updateMatrixWorld(true);
+  const ray=x=>new Raycaster(new Vector3(x,0,2),new Vector3(0,0,-1)).intersectObject(batch,true);
+  assert.equal(batch.children.length,1);
+  assert(!ray(61).length&&ray(62).length&&ray(67).length);
+  clipFractures(batch,[{x:3,z:0,hx:.25,hz:.25,y0:-.3,y1:.3}],true);
+  batch.updateMatrixWorld(true);
+  assert(!ray(61).length&&!ray(62).length&&ray(61.6).length&&ray(67).length);
+  console.log('PASS local breach travels with instanced ride');
+}

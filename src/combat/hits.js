@@ -1,3 +1,4 @@
+import {scriptedContact} from './armor-contact.js';
 // Finding what a blow touches and delivering it.
 import { transmit } from './weight.js';
 import { allied } from '../core/teams.js';
@@ -47,13 +48,9 @@ function partsBite(f, t, hit, world) {
  */
 export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1, contact = null) {
   if (allied(world, attacker, target)) return 'missed';
-  if(!contact&&!spec.shot&&spec.reach>0&&spec.radius>0){
-    const test=world.armorRays?.get(target)?.sphere;
-    if(test){
-      const b=attacker.body;
-      contact=test(b.x+dirX*spec.reach,b.y+(attacker.driver?1.1:2.2),b.z+dirZ*spec.reach,spec.radius);
-      if(!contact)return 'missed';
-    }
+  if(!contact&&!spec.shot){
+    contact=scriptedContact(world,attacker,target,spec,dirX,dirZ);
+    if(contact===null)return 'missed';
   }
   if (blowsMeet(attacker, target, spec, world)) {
     startClash(attacker, target, world);

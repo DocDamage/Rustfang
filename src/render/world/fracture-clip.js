@@ -12,7 +12,16 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
   const box=new Box3(),point=new Vector3();
   const instances=[];
   root.traverse(mesh=>{
-    if(mesh.isInstancedMesh&&!localSpace)instances.push(mesh);
+    if(mesh.isInstancedMesh)instances.push(mesh);
+    if(localSpace&&mesh.userData.splitInstance&&mesh.parent?.isInstancedMesh){
+      // An earlier cut promoted this instance to a child. Reuse the
+      // instance transform when clipping subsequent holes in batch space.
+      const temp=new Mesh(mesh.geometry,mesh.material);
+      temp.matrixAutoUpdate=false;temp.matrix.copy(mesh.matrix);temp.matrixWorldNeedsUpdate=true;
+      clipFractures(temp,cuts,false,batchSink(mesh.parent,onPiece));
+      mesh.geometry=temp.geometry;
+      return;
+    }
     if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||(!localSpace&&(mesh.userData.publicGate||mesh.parent?.userData.publicLift)))return;
     const source=mesh.geometry;
     let geo=source,pos=geo.attributes.position;
@@ -81,8 +90,8 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
       for(let i=0;i<pos.count;i++){
         read(i,point);
         const dx=point.x-x,dz=point.z-z,u=dx*c-dz*s,v=dx*s+dz*c;
-        mask[i]=(u>hx+.002?1:u< -hx-.002?2:0)|(v>hz+.002?4:v< -hz-.002?8:0)|
-          (point.y>y1+.002?16:point.y<y0-.002?32:0);
+        mask[i]=(u>hx+.002?1:u< -hx-.002?2:0)|(v>hz+.002?16:v< -hz-.002?32:0)|
+          (point.y>y1+.002?4:point.y<y0-.002?8:0);
         outside&=mask[i];
         if(rigid)exclude[joints[4*i]]&=mask[i];
       }
@@ -149,7 +158,7 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
       else (result.morphAttributes[name.key]??=[])[name.i]=attr;
     });
     skin?.finish(result);
-    const repair=repairSurface(result,ids);
+    const repair=repairSurface(result,ids,rigid);
     if(repair.length){
       const end=ids.length;
       ids=ids.concat(repair);
@@ -171,25 +180,31 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
     mesh.geometry=result;
     }finally{if(mesh.geometry===geo)mesh.geometry=source;}
   });
-  for(const batch of instances)splitInstances(batch,cuts,onPiece);
+  for(const batch of instances)splitInstances(batch,cuts,onPiece,localSpace);
 }
 
 // Leave untouched instances in their original draw call. Only promoted meshes
 // get private geometry. Don't move or recolor the shared batch geometry.
-function splitInstances(batch,cuts,onPiece){
+function batchSink(batch,sink){
+  // The detached points and cut are already in the batch coordinate frame.
+  return sink&&((ids,read,mesh,q,color,n)=>sink(ids,read,batch,q,color,n));
+}
+
+function splitInstances(batch,cuts,onPiece,localSpace){
   const matrix=new Matrix4(),world=new Matrix4(),box=new Box3(),tint=new Color();
   const geo=batch.geometry;
   if(!geo.boundingBox)geo.computeBoundingBox();
   for(let i=0;i<batch.count;i++){
     batch.getMatrixAt(i,matrix);
     if(matrix.determinant()===0)continue;
-    world.multiplyMatrices(batch.matrixWorld,matrix);
+    if(localSpace)world.copy(matrix);
+    else world.multiplyMatrices(batch.matrixWorld,matrix);
     box.copy(geo.boundingBox).applyMatrix4(world);
     if(!cuts.some(q=>box.max.y>=q.y0&&box.min.y<=q.y1&&box.min.x<=q.x+q.hx+q.hz&&
        box.max.x>=q.x-q.hx-q.hz&&box.min.z<=q.z+q.hx+q.hz&&box.max.z>=q.z-q.hx-q.hz))continue;
     const part=new Mesh(geo,batch.material);
     part.matrixAutoUpdate=false;part.matrix.copy(world);part.matrixWorldNeedsUpdate=true;
-    clipFractures(part,cuts,false,onPiece);
+    clipFractures(part,cuts,false,localSpace?batchSink(batch,onPiece):onPiece);
     if(part.geometry===geo)continue;
     part.matrix.copy(matrix);part.matrixWorldNeedsUpdate=true;
     part.castShadow=batch.castShadow;part.receiveShadow=batch.receiveShadow;
@@ -207,6 +222,7 @@ function splitInstances(batch,cuts,onPiece){
         part.material=Array.isArray(batch.material)?batch.material.map(copy):copy(batch.material);
       }
     }
+    part.userData.splitInstance=true;
     batch.add(part);
     batch.setMatrixAt(i,matrix.makeScale(0,0,0));
     batch.instanceMatrix.needsUpdate=true;

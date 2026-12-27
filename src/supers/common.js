@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // Small things most supers and ultimates need.
 import { deliver, gapTo } from '../combat/hits.js';
 import { scar } from '../city/scars.js';
@@ -19,11 +20,13 @@ export function hitAround(world, f, spec, x, y, z, radius, done = null) {
   let count = 0;
   for (const t of world.targets) {
     if (t === f || done?.includes(t) || !t.canBeHit() || gapTo(t, x, y, z) > radius) continue;
+    const contact=volumeContact(world,t,x,y,z,radius);
+    if(contact===null)continue;
     done?.push(t);
     const [dx, dz] = [t.body.x - x, t.body.z - z];
     const gap = Math.hypot(dx, dz);
     const near = gap < 0.4;
-    if (landed(deliver(world, f, t, spec, near ? Math.sin(f.yaw) : dx / gap, near ? Math.cos(f.yaw) : dz / gap))) {
+    if (landed(deliver(world, f, t, spec, near ? Math.sin(f.yaw) : dx / gap, near ? Math.cos(f.yaw) : dz / gap,1,contact))) {
       count += 1;
     }
   }

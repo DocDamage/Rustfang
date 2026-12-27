@@ -18,7 +18,7 @@ export default {
   onLand(f, world) {
     const power = f.car.jumped ? 1.2 : 1;
     f.car.jumped = false;
-    strikeSphere(world, f, f.attack.hits, this, f.body.x, f.body.y + 1, f.body.z, this.radius, power);
+    strikeSphere(world, f, f.attack.hits, this, f.body.x, f.body.y + 1, f.body.z, this.radius * Math.sqrt(power), power);
     world.events.emit('slam', { x: f.body.x, y: f.body.y, z: f.body.z, power, by: f });
   },
 };

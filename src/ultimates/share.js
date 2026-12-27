@@ -11,9 +11,9 @@ export function shareOf(target, part) {
 }
 
 /** Lands a blow worth exactly that much. Shields do not stop it, but a dodge does. */
-export function land(world, f, target, part, knock, stop, dirX, dirZ) {
+export function land(world, f, target, part, knock, stop, dirX, dirZ, contact) {
   return deliver(world, f, target, { damage: shareOf(target, part), knock, stop, heavy: true, exact: true, pierce: true,
-    kind: 'ultimate' }, dirX, dirZ);
+    kind: 'ultimate' }, dirX, dirZ, 1, contact);
 }
 
 /** Every ultimate ends here. */

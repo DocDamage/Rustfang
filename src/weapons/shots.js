@@ -1,6 +1,6 @@
+import {sweepTarget} from './swept-target.js';
 // Everything in flight or lying in wait: missiles, bombs, mines and fuel, all from one fixed pool.
 import { ARMS, WEAPONS } from '../config/weapons.js';
-import { gapTo } from '../combat/hits.js';
 import { hidden } from '../combat/smoke.js';
 import { bottomAt } from '../physics/land.js';
 import { castSegment } from '../physics/queries.js';
@@ -73,28 +73,38 @@ function goOff(s, target, world) {
 
 const ask = { from: null, shot: true, pierce: false, heavy: false, vx: 0, vy: 0, vz: 0 };
 
-function meetTargets(s, world) {
+function meetTargets(s, world, x,y,z,wall,dt) {
+  const candidates=[];
   for (const t of world.targets) {
-    if (t === s.by || !t.canBeHit() || gapTo(t, s.x, s.y, s.z) > s.gear.radius) continue;
+    if(t===s.by||!t.canBeHit())continue;
     const ray=world.armorRays?.get(t);
-    if(ray){
-      const x=s.x-s.px,y=s.y-s.py,z=s.z-s.pz,len=Math.hypot(x,y,z);
-      if(len&&!Number.isFinite(ray({x:s.px,y:s.py,z:s.pz},x,y,z,1+s.gear.radius/len)))continue;
-    }
+    // Project into the current target frame. New shots spawn after
+    // movement and must not collide with a fighter's earlier position.
+    const b=t.body,prev=s.age>dt&&t.prev?t.prev:b;
+    const u=b.x-prev.x,v=b.y-prev.y,w=b.z-prev.z;
+    const from={x:s.x+u,y:s.y+v,z:s.z+w};
+    const time=ray?ray(from,x-u,y-v,z-w,wall):sweepTarget(from,x-u,y-v,z-w,b,s.gear.radius??0);
+    if(time<wall||time===1&&wall===1)candidates.push({t,time});
+  }
+  candidates.sort((a,b)=>a.time-b.time);
+  for(const {t,time} of candidates){
+    const place=()=>{
+      s.x+=x*time;s.y+=y*time;s.z+=z*time;
+    };
     if (t.guard) {
       Object.assign(ask, { from: s.by, vx: s.vx, vy: s.vy, vz: s.vz });
       const answer = t.guard(ask);
       if (answer === 'dodged' || answer === 'missed') continue;
       if (answer === 'parried') {
-        sendBack(s, t, world);
+        place();sendBack(s, t, world);
         return true;
       }
       if (answer === 'blocked') {
-        goOff(s, null, world);
+        place();goOff(s, null, world);
         return true;
       }
     }
-    goOff(s, t, world);
+    place();goOff(s, t, world);
     return true;
   }
   return false;
@@ -107,7 +117,9 @@ function fly(s, dt, world) {
   const ny = s.y + s.vy * dt;
   const nz = s.z + s.vz * dt;
   const low = bottomAt(world.colliders, nx, nz) + 0.25;
-  const t = ny < low ? 0 : castSegment(world.colliders, s.x, s.y, s.z, nx, ny, nz);
+  const ground = ny < low ? (s.y <= low ? 0 : (s.y-low)/(s.y-ny)) : 1;
+  const t = Math.min(ground,castSegment(world.colliders, s.x, s.y, s.z, nx, ny, nz));
+  if(s.id!=='mine'&&meetTargets(s,world,nx-s.x,ny-s.y,nz-s.z,t,dt))return;
   if (t < 1) {
     if (s.id === 'ricochet' && bounceBomb(s, dt, world)) return;
     s.x += (nx - s.x) * t * 0.95;
@@ -135,7 +147,6 @@ export function tickShots(dt, world) {
       continue;
     }
     if (!s.stuck) fly(s, dt, world);
-    if (s.life > 0 && s.id !== 'mine') meetTargets(s, world);
   }
   tripMines(world);
 }

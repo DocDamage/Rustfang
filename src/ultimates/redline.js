@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 import { gapTo } from '../combat/hits.js';
 import { ULTIMATES } from '../config/ultimates.js';
 import { castSegment } from '../physics/queries.js';
@@ -16,11 +17,13 @@ function strike(f, world, spec, final) {
   const kick = final ? spec.lastKnock ?? spec.knock : spec.knock;
   for (const t of world.targets) {
     if (f === t || !t.canBeHit() || s.hits.includes(t) || gapTo(t, b.x, b.y + 1, b.z) > radius) continue;
+    const contact=volumeContact(world,t,b.x, b.y + 1, b.z,radius);
+    if(contact===null)continue;
     const { x, y, z } = t.body;
     if (castSegment(world.colliders, b.x, b.y + 1, b.z, x, y + 1, z) < 1) continue;
     s.hits.push(t);
     const length = Math.hypot(x - b.x, z - b.z) || 1;
-    const answer = land(world, f, t, part, kick, spec.stop, (x - b.x) / length, (z - b.z) / length);
+    const answer = land(world, f, t, part, kick, spec.stop, (x - b.x) / length, (z - b.z) / length, contact);
     if (landed(answer)) countHit(f, shareOf(t, part), spec.name);
   }
   f.hitstop = 0;

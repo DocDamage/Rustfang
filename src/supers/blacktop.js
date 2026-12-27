@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // The road is hot. The invitation to hit him is even worse.
 import { cancelAttack } from '../combat/attack.js';
 import { deliver, gapTo } from '../combat/hits.js';
@@ -72,9 +73,10 @@ export const eightcount = {
     if (s.time > 0) return;
     const [x, y, z] = [b.x + dx * bot.reach, b.y + 2, b.z + dz * bot.reach];
     const last = s.step === bot.count;
-    if (s.target.canBeHit() && gapTo(s.target, x, y, z) <= bot.radius) {
+    const contact=volumeContact(world,s.target,x,y,z,bot.radius);
+    if (contact!==null && s.target.canBeHit() && gapTo(s.target, x, y, z) <= bot.radius) {
       deliver(world, f, s.target, { free: true, kind: 'super', heavy: last, damage: last ? bot.last : bot.jab,
-        knock: last ? bot.knock : [2, 0], stop: last ? bot.stop : 0.02 }, dx, dz);
+        knock: last ? bot.knock : [2, 0], stop: last ? bot.stop : 0.02 }, dx, dz, 1, contact);
       nameIt(f, bot.name);
       if (last) boom(world, f, x, y, z, bot.blast, bot.wall, 'eightcount');
     }

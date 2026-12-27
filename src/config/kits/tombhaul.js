@@ -20,7 +20,7 @@ export const HAULER_ULTS = {
   },
   crawl: {
     name: 'WORLD CRUSHER', warn: { text: 'HE\'S ON ALL FOURS! RUN!', reach: 13 },
-    seek: 34, beats: 7, beat: 0.42, leap: 25, home: 5, steer: 3.4, reach: 1.6, radius: 5.8, high: 3.2, part: 0.34,
+    seek: 34, beats: 7, beat: 0.42, leap: 25, home: 5, steer: 3.4, reach: 1.6, radius: 5.8, high: 3.2, part: 1 / 3,
     most: 3, knock: [15, 15], last: [44, 24], stop: 0.07, blast: 6, wall: 55,
   },
 };

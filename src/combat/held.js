@@ -1,3 +1,4 @@
+import {scriptedContact} from './armor-contact.js';
 // Letting go of things and hitting people with them. Everything here works the same for players and bots.
 import { GRAB, HEAVY, PROP } from '../config/props.js';
 import { castSegment } from '../physics/queries.js';
@@ -54,7 +55,7 @@ export function strikeHeld(f, move, world) {
     knock: large ? PROP.bigSwingKnock : spec ? PROP.swingKnock : GRAB.knock };
   world.events.emit('propSwing', { by: f, item, foe, x, y: f.body.y, z, large });
   strikeSphere(world, f, a.hits, blow, x, f.body.y + 1.8, z, spec?.wide ?? 2.6);
-  if (foe && heldFoe(f) === foe) {
+  if (foe && heldFoe(f) === foe && scriptedContact(world,f,foe)!==null) {
     foe.suffer(scoreHit(f, f.tie.harmed ? GRAB.again : GRAB.harm, world.time).dealt, f);
     f.tie.harmed = true;
     if (!foe.isDummy) world.events.emit('hurt', foe);

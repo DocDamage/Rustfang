@@ -1,3 +1,4 @@
+import {scriptedContact} from '../combat/armor-contact.js';
 // Impound: a chain for everybody within thirty metres. Then he drives off with them.
 import { ULTIMATES } from '../config/ultimates.js';
 import { scar } from '../city/scars.js';
@@ -48,7 +49,7 @@ function drag(f, dt, world) {
     t.body.y += (b.y + Math.abs(Math.sin(world.time * 17 + i)) * 0.9 - t.body.y) * Math.min(1, dt * 14);
     Object.assign(t.body, { vx: b.vx, vy: 0, vz: b.vz });
     t.yaw += dt * (i % 2 ? 9 : -9);
-    if (!t.isDummy) t.suffer((shareOf(t, impound.drag) * dt) / impound.time, f);
+    if (!t.isDummy && scriptedContact(world,f,t)!==null) t.suffer((shareOf(t, impound.drag) * dt) / impound.time, f);
   });
 }
 
@@ -65,8 +66,8 @@ function whip(f, world) {
     if (!clear) Object.assign(t.body, { x: b.x + dx * 0.5, z: b.z + dz * 0.5 });
     Object.assign(t.body, { y: Math.max(t.body.y, b.y) + 0.8, grounded: false });
     t.letGo();
-    land(world, f, t, t.isDummy ? 1 : impound.whip, impound.knock, impound.stop, dx, dz);
-    countHit(f, shareOf(t, 1), impound.name);
+    const result=land(world, f, t, t.isDummy ? 1 : impound.whip, impound.knock, impound.stop, dx, dz);
+    if(result==='hit'||result==='broken')countHit(f, shareOf(t, 1), impound.name);
   });
   f.hitstop = 0;
   scar(world, b.x, b.y + 2, b.z, 4, impound.wall, f);

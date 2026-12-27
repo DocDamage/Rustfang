@@ -1,3 +1,4 @@
+import {advanceDebris} from './continuous.js';
 import {contactBridge} from './debris-contacts.js';
 // cannon-es 0.20.0 (MIT). Secondary physics stays out of the combat RNG.
 import {floorOf} from './land.js';
@@ -28,6 +29,14 @@ export function createDebris(game){
   }
   let lastTick=-1;
   const sources=[];
+  function collect(set,x,z,X,Z,r,top,floor){
+    const n=queryArea(set,Math.min(x,X)-r,Math.min(z,Z)-r,Math.max(x,X)+r,Math.max(z,Z)+r,near);
+    for(let i=0;i<n&&fixed.size<156;i++){
+      const s=near[i];
+      if(fixed.has(s)||s.rings||s.easy||!s.hx||!s.hz||s.under||s.rise||s.minY>=top||s.maxY<=floor||s.maxY<=s.minY)continue;
+      fixed.set(s,box(s.cx,(s.maxY+s.minY)/2,s.cz,s.hx,(s.maxY-s.minY)/2,s.hz,Math.atan2(s.sin,s.cos)));
+    }
+  }
   function burst({x,y,z,hx=1.6,hy=1.4,hz=.3,yaw=0,floor,kind,color,source,power=16}){
     if(![x,y,z,hx,hy,hz].every(Number.isFinite)||Math.min(hx,hy,hz)<=0)return;
     // GIS shells and their hand-built interiors can overlap. Shed a single load
@@ -46,14 +55,7 @@ export function createDebris(game){
     const key=[Math.round(x/8),Math.round(z/8),Math.round(floor*4),sub].join('/');
     if(!fixed.has(key)&&fixed.size>=164)clear();
     if(!fixed.has(key))fixed.set(key,box(x,floor-.3,z,16,.3,16,0));
-    if(!sub){
-      const n=queryArea(set,x-6,z-6,x+6,z+6,near);
-      for(let i=0;i<n&&fixed.size<156;i++){
-        const s=near[i];
-        if(fixed.has(s)||s.rings||s.easy||!s.hx||!s.hz||s.under||s.rise||s.minY>=y+hy+3||s.maxY<=floor||s.maxY<=s.minY)continue;
-        fixed.set(s,box(s.cx,(s.maxY+s.minY)/2,s.cz,s.hx,(s.maxY-s.minY)/2,s.hz,Math.atan2(s.sin,s.cos)));
-      }
-    }
+    if(!sub)collect(set,x,z,x,z,6,y+hy+3,floor);
     const wood=kind==='tree',metal=kind==='vehicle'||kind==='fixture';
     const density=wood?580:metal?4200:2200;
     const palette=wood?[0x936440,0x71442d]:metal?[0x525861,0x787e86]:[0x86796a,0xaca294,0x60594e];
@@ -84,7 +86,7 @@ export function createDebris(game){
       });
       // The detached armor begins inside the fighter's simplified hull.
       if(source)body.collisionFilterMask=~2;
-      pieces.push({body,source,origin,color:color&&i%3===0?color:palette[i%palette.length],age:0,
+      pieces.push({body,sub,source,origin,color:color&&i%3===0?color:palette[i%palette.length],age:0,
         life:Math.max(7,3+Math.sqrt(Math.max(0,y-floor)/4.905)),size:[a*1.92,b*1.92,d*1.92]});
     }
   }
@@ -135,11 +137,18 @@ export function createDebris(game){
         piece.body.collisionFilterMask=-1;
       }
     }
-    contacts.begin(pieces);
+    for(const {body,sub} of pieces){
+      if(sub||body.sleepState===2)continue;
+      const {position:p,velocity:v,boundingRadius:r}=body;
+      if((v.x*v.x+v.z*v.z)*dt*dt<.04)continue;
+      collect(game.colliders,p.x,p.z,p.x+v.x*dt,p.z+v.z*dt,r,
+        p.y+r+Math.max(0,v.y*dt),p.y-r+Math.min(0,v.y*dt));
+    }
+    contacts.begin(pieces,dt);
     // Keep the number of steps independent of the wall clock and CPU load.
     sim.broadphase.dirty=true;
     const n=pieces.length>24?1:2;
-    for(let i=0;i<n;i++)sim.step(dt/n);
+    for(let i=0;i<n;i++)advanceDebris(sim,dt/n);
     contacts.finish(dt);
     for(let i=pieces.length-1;i>=0;i--)if((pieces[i].age+=dt)>pieces[i].life)remove(i);
     if(!pieces.length)clear();

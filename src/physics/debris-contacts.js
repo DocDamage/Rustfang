@@ -5,10 +5,12 @@ const axis=new Vec3(0,1,0);
 // Filter out ground, walls and other actors: those are already handled by the game.
 export function contactBridge(game,sim){
   const proxies=new Map(),seen=new Set(),struck=new WeakMap();
-  function sync(actor,traffic,pieces){
+  function sync(actor,traffic,pieces,dt){
     const b=traffic?actor:actor.body;
     if(!b||(!traffic&&(!actor.alive||actor.passenger))||(traffic&&(actor.crash||actor.ruin?.down)))return;
-    if(!pieces.some(({body:{position:p}})=>Math.abs(p.x-b.x)<12&&Math.abs(p.z-b.z)<12&&Math.abs(p.y-b.y)<18))return;
+    const reach=12+dt*(traffic?Math.abs(actor.speed):Math.hypot(b.vx,b.vz));
+    if(!pieces.some(({body:{position:p,velocity:v}})=>Math.abs(p.x-b.x)<reach+dt*Math.abs(v.x)&&
+      Math.abs(p.z-b.z)<reach+dt*Math.abs(v.z)&&Math.abs(p.y-b.y)<18+dt*Math.abs(v.y)))return;
     const car=traffic||actor.form==='car',h=traffic?1.93:b.height,r=traffic?1.11:b.radius;
     const d=traffic?2.45:r+b.axle;
     let p=proxies.get(actor);
@@ -43,10 +45,10 @@ export function contactBridge(game,sim){
     p.x=traffic?Math.sin(yaw)*speed:b.vx;p.z=traffic?Math.cos(yaw)*speed:b.vz;p.y=traffic?0:b.vy;
     q.velocity.set(p.x,p.y,p.z);
   }
-  function begin(pieces){
+  function begin(pieces,dt=1/60){
     seen.clear();
-    for(const f of game.fighters??[])sync(f,false,pieces);
-    for(const a of game.place?.fleet?.cars??[])sync(a,true,pieces);
+    for(const f of game.fighters??[])sync(f,false,pieces,dt);
+    for(const a of game.place?.fleet?.cars??[])sync(a,true,pieces,dt);
     for(const [a,p] of proxies)if(!seen.has(a)){sim.removeBody(p.body);proxies.delete(a);}
   }
   function finish(dt){

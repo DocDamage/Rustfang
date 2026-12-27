@@ -1,3 +1,4 @@
+import {scriptedContact} from './armor-contact.js';
 import { formLock } from '../modes/state.js';
 import { allied } from '../core/teams.js';
 // Two heavy blows that meet lock both fighters together. A signal comes, and whoever answers it better with a heavy
@@ -145,6 +146,7 @@ function towardWall(f, x, z, world) {
 function won(winner, loser, world) {
   const { at, middle } = winner.tie;
   untie(winner);
+  if(scriptedContact(world,winner,loser)===null)return;
   const [x, z] = towardWall(loser, Math.sin(winner.yaw), Math.cos(winner.yaw), world);
   const { dealt } = scoreHit(winner, CLASH.harm, world.time);
   winner.combo.name = 'Clash';

@@ -1,6 +1,6 @@
 // Cancel oriented edges with multiplicity. Weld attribute seams only when the
 // vertices share a deformation trajectory, including every position morph.
-function boundaries(ids,count,label,point){
+function boundaries(ids,count,label,point,equal){
   const canonical=new Map(),weld=new Uint32Array(count),pending=new Map();
   const edge=(a,b)=>{
     if(a===b)return;
@@ -10,8 +10,11 @@ function boundaries(ids,count,label,point){
     else pending.delete(key);
   };
   for(const i of ids)if(!weld[i]){
-    const k=label(i);
+    let k=label(i);
     let v=canonical.get(k);
+    while(equal&&v!==undefined&&!equal(i,v)){
+      k=(k+1)|0;v=canonical.get(k);
+    }
     if(v===undefined){v=i;canonical.set(k,i);}
     weld[i]=v+1;
   }
@@ -54,10 +57,21 @@ function boundaries(ids,count,label,point){
   return extra;
 }
 
-export function repairSurface(g,ids){
+export function repairSurface(g,ids,rigid=false){
   const {position:p,skinIndex:j,skinWeight:w}=g.attributes;
   const morph=g.morphAttributes.position??[];
   const point=i=>({x:p.getX(i),y:p.getY(i),z:p.getZ(i)});
+  // Rigid armor and static surfaces need only a position and joint.
+  // Check every hash collision exactly, including coincident moving parts.
+  if((!j||rigid)&&!morph.length&&p.itemSize===3&&p.array instanceof Float32Array&&!p.isInterleavedBufferAttribute){
+    const bits=new Int32Array(p.array.buffer,p.array.byteOffset,p.array.length);
+    const word=k=>p.array[k]===0?0:bits[k];
+    const joint=i=>j?j.getX(i):0;
+    const hash=i=>Math.imul(word(3*i),73856093)^Math.imul(word(3*i+1),19349663)^
+      Math.imul(word(3*i+2),83492791)^joint(i);
+    const equal=(a,b)=>joint(a)===joint(b)&&p.getX(a)===p.getX(b)&&p.getY(a)===p.getY(b)&&p.getZ(a)===p.getZ(b);
+    return boundaries(ids,p.count,hash,point,equal);
+  }
   const key=i=>{
     let k=p.getX(i)+','+p.getY(i)+','+p.getZ(i);
     if(j)for(let b=0;b<4;b++){

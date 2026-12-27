@@ -1,5 +1,5 @@
 import {posedReader} from './world/fracture-skin.js';
-import {Triangle,Raycaster,Vector3} from 'three';
+import {Box3,Triangle,Raycaster,Vector3} from 'three';
 
 // Use the most recently drawn skeletal pose. Translate the ray into that
 // pose's frame when the simulation has advanced since the last draw.
@@ -30,7 +30,13 @@ export function armorRay(root,f){
   const seen=new Set(),cache=new WeakMap(),tri=new Triangle();
   const center=new Vector3(),near=new Vector3();
   let revision=0;
-  trace.sphere=(cx,cy,cz,r)=>{
+  const bounds=new Box3(),up=new Vector3(0,1,0),origin=new Vector3();
+  trace.box=(cx,cy,cz,hx,hy,hz,yaw)=>{
+    bounds.min.set(-hx,-hy,-hz);bounds.max.set(hx,hy,hz);
+    return query(cx,cy,cz,Math.hypot(hx,hy,hz),yaw);
+  };
+  trace.sphere=(cx,cy,cz,r)=>query(cx,cy,cz,r);
+  function query(cx,cy,cz,r,yaw){
     const b=f.body;
     center.set(cx+x-b.x,cy+y-b.y,cz+z-b.z);
     let best=r*r,hit=null;
@@ -56,7 +62,12 @@ export function armorRay(root,f){
            Math.min(pts[a+1],pts[d+1],pts[e+1])>center.y+r||Math.max(pts[a+1],pts[d+1],pts[e+1])<center.y-r||
            Math.min(pts[a+2],pts[d+2],pts[e+2])>center.z+r||Math.max(pts[a+2],pts[d+2],pts[e+2])<center.z-r)continue;
         tri.a.fromArray(pts,a);tri.b.fromArray(pts,d);tri.c.fromArray(pts,e);
-        tri.closestPointToPoint(center,near);
+        if(yaw===undefined)tri.closestPointToPoint(center,near);
+        else{
+          for(const p of [tri.a,tri.b,tri.c])p.sub(center).applyAxisAngle(up,-yaw);
+          if(!bounds.intersectsTriangle(tri))continue;
+          tri.closestPointToPoint(origin,near).applyAxisAngle(up,yaw).add(center);
+        }
         const dist=near.distanceToSquared(center);
         if(dist<=best){
           best=dist;

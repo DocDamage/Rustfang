@@ -1,9 +1,11 @@
+import {scriptedContact} from './armor-contact.js';
 // Getting hold of somebody with both hands. Everybody held this way can hammer their way out again.
 import { GRAB } from '../config/props.js';
 import { tieUp } from './tie.js';
 
 /** Returns true when it has them. A shield, a parry or a dodge stops it. */
 export function clutch(f, t, seconds, world) {
+  if(scriptedContact(world,f,t,f.attack?.move??{})===null)return false;
   const [vx, vz] = [t.body.vx, t.body.vz];
   const hit = { from: f, shot: false, heavy: true, pierce: false, vx: Math.sin(f.yaw), vy: 0, vz: Math.cos(f.yaw) };
   const answer = t.guard ? t.guard(hit) : 'hit';

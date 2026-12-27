@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // No Brakes, on foot: past somebody with both blades out, a skid, and past them again. Every dash is run at a speed
 // anybody can see, and it is over at the end of it whether there was anybody there or not.
 import { scar } from '../city/scars.js';
@@ -30,9 +31,11 @@ function cut(f, sin, cos, world) {
     const had = s.hits.filter((hit) => hit.t === t);
     if (had.length >= chain.most || had.some(({ step }) => step === s.step)) continue;
     if (gapTo(t, b.x + sin, b.y + 1.8, b.z + cos) > chain.radius) continue;
+    const contact=volumeContact(world,t,b.x + sin, b.y + 1.8, b.z + cos,chain.radius);
+    if(contact===null)continue;
     s.hits.push({ t, step: s.step });
     const last = had.length === chain.most - 1;
-    const answer = land(world, f, t, chain.part, last ? chain.last : chain.knock, chain.stop, sin, cos);
+    const answer = land(world, f, t, chain.part, last ? chain.last : chain.knock, chain.stop, sin, cos, contact);
     if (!landed(answer)) continue;
     countHit(f, shareOf(t, chain.part), chain.name);
     scar(world, t.body.x, t.body.y + 1.8, t.body.z, chain.scar, chain.wall, f);

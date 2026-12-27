@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // Carousel: picks somebody up by whatever comes to hand, goes round three times, and lets go. Bystanders ride for free.
 import { SUPERS } from '../config/supers.js';
 import { scar } from '../city/scars.js';
@@ -35,7 +36,9 @@ function fetch(f, dt, world) {
   const [x, z] = [b.x + Math.sin(f.yaw) * 1.6, b.z + Math.cos(f.yaw) * 1.6];
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || t.tie?.kind || gapTo(t, x, b.y + 1.8, z) > whirl.reach * 0.7) continue;
-    if (!seize(f, t, whirl.time + 0.4, world)) continue;
+    const contact=volumeContact(world,t,x, b.y + 1.8, z,whirl.reach * 0.7);
+    if(contact===null)continue;
+    if (!seize(f, t, whirl.time + 0.4, world, false, contact)) continue;
     tieUp(f, t, 'whirl', whirl.time + 0.3, {}, world);
     Object.assign(s, { step: 1, time: whirl.time, hits: [t] });
     world.events.emit('hooked', { by: f, target: t });
@@ -80,8 +83,10 @@ function swing(f, cmd, dt, world) {
   for (const other of world.targets) {
     if (other === f || s.hits.includes(other) || !other.canBeHit()) continue;
     if (gapTo(other, t.body.x, b.y + 1.8, t.body.z) > whirl.extraRadius) continue;
+    const contact=volumeContact(world,other,t.body.x, b.y + 1.8, t.body.z,whirl.extraRadius);
+    if(contact===null)continue;
     s.hits.push(other);
-    if (landed(deliver(world, f, other, clipped, sin, cos))) world.events.emit('whirlClip', { by: f, target: other });
+    if (landed(deliver(world, f, other, clipped, sin, cos, 1, contact))) world.events.emit('whirlClip', { by: f, target: other });
     f.hitstop = 0;
   }
   if (s.time > 0) return;

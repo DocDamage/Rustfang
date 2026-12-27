@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // Four straight passes. The lane is fixed before he leaves the line, even if the target moves.
 import { gapTo } from '../combat/hits.js';
 import { seekTarget } from '../combat/targeting.js';
@@ -17,9 +18,9 @@ function mark(f) {
     gap + car.long) });
 }
 
-function impact(f, t, spec, last, world) {
+function impact(f, t, spec, last, world, contact) {
   const answer = land(world, f, t, spec.part, last ? spec.last : spec.knock, spec.stop, Math.sin(f.yaw),
-    Math.cos(f.yaw));
+    Math.cos(f.yaw), contact);
   if (landed(answer)) countHit(f, shareOf(t, spec.part), spec.name);
 }
 
@@ -45,8 +46,10 @@ export const lastlap = {
     b.vz = Math.cos(f.yaw) * car.speed;
     for (const t of world.targets) {
       if (t === f || s.hits.includes(t) || !t.canBeHit() || gapTo(t, b.x, b.y + 1, b.z) > car.wide) continue;
+      const contact=volumeContact(world,t,b.x,b.y+1,b.z,car.wide);
+      if(contact===null)continue;
       s.hits.push(t);
-      impact(f, t, car, last, world);
+      impact(f, t, car, last, world, contact);
     }
     if (!b.wall.hit && s.time > 0) return;
     if (b.wall.hit) boom(world, f, b.x, b.y + 1, b.z, car.blast, car.wall, 'lastlap');
@@ -76,8 +79,9 @@ export const lastcount = {
       if (s.stuck === 2 && s.time <= bot.answer * 0.45) {
         s.stuck = 1;
         const t = s.target;
-        if (t.canBeHit() && gapTo(t, f.body.x, f.body.y + 2, f.body.z) <= bot.reach) {
-          impact(f, t, bot, s.step + 1 === bot.rounds, world);
+        const contact=volumeContact(world,t,f.body.x,f.body.y+2,f.body.z,bot.reach);
+        if (contact!==null && t.canBeHit() && gapTo(t, f.body.x, f.body.y + 2, f.body.z) <= bot.reach) {
+          impact(f, t, bot, s.step + 1 === bot.rounds, world, contact);
           boom(world, f, t.body.x, t.body.y + 1, t.body.z, bot.blast, bot.wall, 'lastcount');
         }
       }

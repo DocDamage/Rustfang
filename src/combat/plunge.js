@@ -1,3 +1,4 @@
+import {scriptedContact} from './armor-contact.js';
 // A fight that comes off the wall: both fighters fall together and trade blows on the way down. Whoever lands a punch
 // ends up on top, and whoever is underneath takes the street.
 import { PLUNGE, TRAVEL } from '../config/travel.js';
@@ -54,6 +55,7 @@ export function partPlunge(f, world) {
 }
 
 function strike(f, other, world) {
+  if(scriptedContact(world,f,other)===null)return;
   const { dealt } = scoreHit(f, PLUNGE.blow, world.time);
   if (!f.tie.over) {
     const { vx, vy, vz } = f.body; // rolling over does not change where the two are falling
