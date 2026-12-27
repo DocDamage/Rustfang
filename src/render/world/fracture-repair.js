@@ -1,30 +1,57 @@
 // Cancel oriented edges with multiplicity. Weld attribute seams only when the
 // vertices share a deformation trajectory, including every position morph.
+// Flat tables avoid allocating a Map entry for every edge of a large
+// building. Store full indices, not just hashes, to preserve coincident seams.
+function tableSize(n){
+  let size=16;
+  while(size<n*1.5)size*=2;
+  return size;
+}
+function mix(x){
+  x=Math.imul(x^(x>>>16),0x7feb352d);
+  x=Math.imul(x^(x>>>15),0x846ca68b);
+  return x^(x>>>16);
+}
 function boundaries(ids,count,label,point,equal){
-  const canonical=new Map(),weld=new Uint32Array(count),pending=new Map();
-  const edge=(a,b)=>{
-    if(a===b)return;
-    const key=Math.min(a,b)*count+Math.max(a,b);
-    const total=(pending.get(key)??0)+(a<b?1:-1);
-    if(total)pending.set(key,total);
-    else pending.delete(key);
-  };
-  for(const i of ids)if(!weld[i]){
-    let k=label(i);
-    let v=canonical.get(k);
-    while(equal&&v!==undefined&&!equal(i,v)){
-      k=(k+1)|0;v=canonical.get(k);
+  if(!ids.length)return [];
+  const weld=new Uint32Array(count);
+  if(equal){
+    const slots=new Uint32Array(tableSize(Math.min(ids.length,count))),mask=slots.length-1;
+    for(let n=0;n<ids.length;n++){
+      const i=ids[n];
+      if(weld[i])continue;
+      let k=mix(label(i))&mask;
+      while(slots[k]&&!equal(i,slots[k]-1))k=(k+1)&mask;
+      weld[i]=slots[k]|| (slots[k]=i+1);
     }
-    if(v===undefined){v=i;canonical.set(k,i);}
-    weld[i]=v+1;
+  }else{
+    const canonical=new Map();
+    for(const i of ids)if(!weld[i]){
+      const k=label(i);
+      let v=canonical.get(k);
+      if(v===undefined){v=i;canonical.set(k,i);}
+      weld[i]=v+1;
+    }
+  }
+  const size=tableSize(ids.length),mask=size-1;
+  const first=new Uint32Array(size),last=new Uint32Array(size),balance=new Int32Array(size);
+  function edge(a,b){
+    if(a===b)return;
+    const u=Math.min(a,b),v=Math.max(a,b);
+    let slot=mix(Math.imul(u,73856093)^Math.imul(v,19349663))&mask;
+    while(first[slot]&&(first[slot]!==u||last[slot]!==v))slot=(slot+1)&mask;
+    first[slot]=u;last[slot]=v;
+    balance[slot]+=a<b?1:-1;
   }
   for(let n=0;n<ids.length;n+=3){
-    const a=weld[ids[n]]-1,b=weld[ids[n+1]]-1,c=weld[ids[n+2]]-1;
+    const a=weld[ids[n]],b=weld[ids[n+1]],c=weld[ids[n+2]];
     edge(a,b);edge(b,c);edge(c,a);
   }
   const links=new Map();
-  for(const [key,total] of pending){
-    const x=Math.floor(key/count),y=key%count;
+  for(let k=0;k<size;k++){
+    const total=balance[k];
+    if(!total)continue;
+    const x=first[k]-1,y=last[k]-1;
     const from=total>0?y:x,to=total>0?x:y;
     if(!links.has(from))links.set(from,[]);
     for(let i=0;i<Math.abs(total);i++)links.get(from).push(to);

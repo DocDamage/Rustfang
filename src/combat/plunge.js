@@ -55,7 +55,7 @@ export function partPlunge(f, world) {
 }
 
 function strike(f, other, world) {
-  if(scriptedContact(world,f,other)===null)return;
+  if(scriptedContact(world,f,other,{volume:'plunge'})===null)return;
   const { dealt } = scoreHit(f, PLUNGE.blow, world.time);
   if (!f.tie.over) {
     const { vx, vy, vz } = f.body; // rolling over does not change where the two are falling

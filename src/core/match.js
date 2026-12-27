@@ -49,7 +49,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const look = createLook(player.yaw);
   const skins = createSkins(stage.compact);
   const scenery = createScenery(stage.scene, world, skins, (items) => effects.watchFurniture(items),
-    (f) => cast.viewOf(f));
+    (f) => cast.viewOf(f), stage.quality);
   const cast = createCast(stage, world, skins);
   let wanted = FIRST;
   let buildTime = 0;

@@ -1,3 +1,4 @@
+import {cutIndex} from './cut-index.js';
 import {clubView} from './club-view.js';
 import {fragmentSink,localFragmentSink} from './fragment-body.js';
 import {clipFractures} from './fracture-clip.js';
@@ -63,11 +64,12 @@ function free(root,shared){
   });
   for(const map of maps)map.dispose();
 }
-export function createWorldView(place,skins,world){
+export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
   let trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let damage=cutIndex();
   let panorama=null,CHUNK=200,child=null;
   const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
   const dirty=new Set();
@@ -171,13 +173,12 @@ export function createWorldView(place,skins,world){
       if(part.vegas)continue;
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
     }
-    const cuts=wrecks.flatMap(o=>o.ruin?.down?[]:o.ruin?.cuts??[]).filter(q=>!q.raw);
-    if(plan.renderChild&&cuts.length){
-      // Clip in global space so detached fragments retain their impact pose.
-      g.position.set(plan.dx,0,plan.dz);
-      clipFractures(g,cuts.map(q=>({...q,x:q.x+plan.dx,z:q.z+plan.dz})),false,fragmentSink(world));
-      g.position.set(0,0,0);
-    }else clipFractures(g,cuts,false,fragmentSink(world));
+    // Damage and fragments use the parent map's frame even for NYC
+    // batches built in their own local coordinates.
+    if(plan.renderChild)g.position.set(plan.dx,0,plan.dz);
+    const cuts=damage.query(g);
+    if(cuts.length)clipFractures(g,cuts,false,fragmentSink(world));
+    if(plan.renderChild)g.position.set(0,0,0);
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     return g;
   }
@@ -186,6 +187,7 @@ export function createWorldView(place,skins,world){
     if(child){
       root.remove(child.root);free(child.root,solid);child=null;
     }
+    damage=cutIndex();
     CHUNK=next.nyc?90:next.rio?52:200;
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
@@ -273,7 +275,7 @@ export function createWorldView(place,skins,world){
       if(eyes.length){
         const fresh=!child;
         if(fresh){
-          child=createWorldView(c,skins,world);child.show(c);
+          child=createWorldView(c,skins,world,quality);child.show(c);
           child.root.position.set(c.dx,0,c.dz);root.add(child.root);
         }
         child.root.visible=true;
@@ -290,7 +292,12 @@ export function createWorldView(place,skins,world){
     if(panorama)panorama.visible=!!onPeak;
     transit?.update(eye,otherEye);
     trains?.userData.sync();
-    const reach=plan.nyc?(plan.viewDistance??440):plan.rio?(plan.viewDistance??350):plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
+    const range=plan.nyc?(plan.viewDistance??440):plan.rio?(plan.viewDistance??350):plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
+    // Reduce resident draw batches under sustained GPU pressure without
+    // changing terrain scale, damage persistence or simulation distances.
+    const low=quality?.step===3;
+    const reach=low?Math.min(range,235):range;
+    const detailReach=plan.nyc?155:plan.rio?36:plan.extensionTiles?150:260;
     let visibleAreas=areas;
     if(plan.streamTerrain){
       const tiles=new Map();
@@ -308,6 +315,7 @@ export function createWorldView(place,skins,world){
     const changes=plan.ruinChanges??[];
     for(;seen<changes.length;seen++){
       const {box:b,object}=changes[seen];
+      damage.track(object.ruin);
       const overlap=a=>b.x1+55>=a.x&&b.x0-55<=a.x+a.w&&b.z1+55>=a.z&&b.z0-55<=a.z+a.l;
       for(const [key,item] of resident){
         const a=item.area;
@@ -355,7 +363,7 @@ export function createWorldView(place,skins,world){
           }
     }
     for(const [key,group] of candidates)if(nearest(group)<reach)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.nyc?155:plan.rio?36:plan.extensionTiles?150:260)});
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(low?Math.min(105,detailReach):detailReach)});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }

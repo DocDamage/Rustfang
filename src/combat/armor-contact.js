@@ -1,3 +1,9 @@
+// Radius in metres, vertical fraction, lateral offset and follow-through.
+const volumes={
+  punch:[.22,.5,0,.18],hammer:[.39,.5,0,.28],grip:[.24,.48,.16,.08],
+  hood:[.52,.28,0,.12],finisher:[.34,.52,0,.32],clash:[.32,.5,0,.2],
+  plunge:[.3,.56,0,.15],chain:[.12,.42,0,.12],jab:[.19,.54,.1,.12],
+};
 // undefined means an intact target with its ordinary gameplay collider.
 // null is an actual miss, and must not consume a hit or trigger a grab.
 export function volumeContact(world,target,x,y,z,radius){
@@ -17,13 +23,20 @@ export function scriptedContact(world,f,t,spec={},dx,dz){
     return trace.sphere(a.x+dx*spec.reach,a.y+(spec.height??(f.driver?1.1:2.2)),
       a.z+dz*spec.reach,spec.radius);
   }
-  // Cinematic blows without an authored volume use a line of contact
-  // through the target at chest height. Knockback need not face the victim.
-  const depth=(b.radius+(b.axle??0))*1.5;
+  // Sweep the striking part from the attacker's side of the target to
+  // the authored contact depth. The move's own range gate runs first.
+  const profile=spec.volume??(spec.heavy?'hammer':'punch');
+  const [width,level,offset,penetration]=volumes[profile];
   if(gap){dx=x/gap;dz=z/gap;}
-  const start={x:b.x-dx*depth,y:b.y+b.height*.5,z:b.z-dz*depth};
-  const d=trace(start,dx,0,dz,2*depth);
-  return Number.isFinite(d)?{x:start.x+dx*d,y:start.y,z:start.z+dz*d}:null;
+  const scale=f.driver?.height?Math.min(1,f.driver.height/4.4):1;
+  const radius=(spec.radius>0?spec.radius:width*scale);
+  const y=b.y+(spec.height??b.height*level);
+  const depth=b.radius+(b.axle??0);
+  const side=offset*scale;
+  const cx=b.x+dz*side,cz=b.z-dx*side;
+  const start=Math.min(gap,depth*1.5+radius);
+  const end=depth*penetration;
+  return trace.capsule(cx-dx*start,y,cz-dz*start,cx+dx*end,y,cz+dz*end,radius);
 }
 
 // Rectangular attacks use the same forward, side and vertical limits as

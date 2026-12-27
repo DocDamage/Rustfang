@@ -5,7 +5,7 @@ import { tieUp } from './tie.js';
 
 /** Returns true when it has them. A shield, a parry or a dodge stops it. */
 export function clutch(f, t, seconds, world) {
-  if(scriptedContact(world,f,t,f.attack?.move??{})===null)return false;
+  if(scriptedContact(world,f,t,{...f.attack?.move,volume:'grip'})===null)return false;
   const [vx, vz] = [t.body.vx, t.body.vz];
   const hit = { from: f, shot: false, heavy: true, pierce: false, vx: Math.sin(f.yaw), vy: 0, vz: Math.cos(f.yaw) };
   const answer = t.guard ? t.guard(hit) : 'hit';

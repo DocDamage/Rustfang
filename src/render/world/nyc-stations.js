@@ -1,4 +1,4 @@
-import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace} from 'three';
+import {CanvasTexture,Group,Mesh,MeshBasicMaterial,BoxGeometry,SRGBColorSpace} from 'three';
 import {stationBatch} from './rail-damage.js';
 
 const bullets={1:'#da2627',2:'#da2627',3:'#da2627',7:'#a32a98',A:'#1757c1',C:'#1757c1',E:'#1757c1',
@@ -19,7 +19,7 @@ function sign(g,x,y,z,yaw,width,height,title,lines=[],bg='#12161c'){
     ctx.fillStyle='white';ctx.fillText(line,u,71,72);
   });
   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;
-  const o=new Mesh(new PlaneGeometry(width,height),new MeshBasicMaterial({map}));
+  const o=new Mesh(new BoxGeometry(width,height,.035),new MeshBasicMaterial({map}));
   o.position.set(x,y,z);o.rotation.y=yaw;g.add(o);
 }
 

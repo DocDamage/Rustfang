@@ -1,3 +1,4 @@
+import {scriptedContact} from '../src/combat/armor-contact.js';
 import {clutch} from '../src/combat/clutch.js';
 import {seize} from '../src/ultimates/catch.js';
 import {strikeAround} from '../src/signature/common.js';
@@ -32,6 +33,17 @@ for(const open of [false,true]){
   if(open){
     assert.equal(deliver(world,a,b,spec,0,1),'missed');
     const trace=world.armorRays.get(b);
+    // A zero-width axis misses in both cases. Only the wider striking
+    // volume clips the surviving edge, including when it crosses a seam.
+    assert.equal(trace.capsule(.65,2,4,.65,2,8,.12),null);
+    assert(trace.capsule(.65,2,4,.65,2,8,.26));
+    assert(trace.capsule(1.6,2,4,1.6,2,8,.01));
+    assert.equal(trace.capsule(0,2,6,0,2,6,.2),null);
+    assert(trace.capsule(1.6,2,5.71,1.6,2,5.71,.05));
+    for(const volume of ['punch','hammer','grip','finisher','clash','plunge','jab','chain']){
+      assert.equal(scriptedContact(world,a,b,{volume}),null,volume);
+    }
+    console.log('PASS finite swept contacts distinguish rim grazes and clear openings');
     assert.equal(trace.box(0,2,b.body.z,.25,.25,.45,.5),null);
     assert(trace.box(.74,2,b.body.z,.25,.25,.45,.5));
     assert.equal(seize(a,b,1,world),false);

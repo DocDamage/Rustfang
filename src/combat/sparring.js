@@ -43,7 +43,7 @@ function swing(d, dt, world) {
   for (const f of world.fighters) {
     const gap = Math.hypot(f.body.x - x, f.body.z - z);
     if (gap > SPAR.reach || Math.abs(f.body.y - b.y) > 3.6) continue;
-    if(scriptedContact(world,d,f)===null)continue;
+    if(scriptedContact(world,d,f,{volume:'jab'})===null)continue;
     spar.done = true;
     meet(f, { from: d, damage: SPAR.damage, heavy: true, stop: 0.05, safe: HURT.safe, time: world.time,
       vx: Math.sin(d.yaw) * SPAR.knock[0], vy: SPAR.knock[1], vz: Math.cos(d.yaw) * SPAR.knock[0] });

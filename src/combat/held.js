@@ -55,7 +55,7 @@ export function strikeHeld(f, move, world) {
     knock: large ? PROP.bigSwingKnock : spec ? PROP.swingKnock : GRAB.knock };
   world.events.emit('propSwing', { by: f, item, foe, x, y: f.body.y, z, large });
   strikeSphere(world, f, a.hits, blow, x, f.body.y + 1.8, z, spec?.wide ?? 2.6);
-  if (foe && heldFoe(f) === foe && scriptedContact(world,f,foe)!==null) {
+  if (foe && heldFoe(f) === foe && scriptedContact(world,f,foe,{volume:'grip'})!==null) {
     foe.suffer(scoreHit(f, f.tie.harmed ? GRAB.again : GRAB.harm, world.time).dealt, f);
     f.tie.harmed = true;
     if (!foe.isDummy) world.events.emit('hurt', foe);

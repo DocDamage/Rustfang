@@ -3,6 +3,17 @@ import {Group,Mesh,MeshBasicMaterial,BoxGeometry,Vector3} from 'three';
 import {parts} from '../../stages/nyc/station-parts.js';
 import {neonBatch} from './vegas-batch.js';
 
+// Extrude from the shared front vertices. Adjacent faces use identical
+// coordinates even at the edge of a tapered platform or mezzanine.
+function panel(q,front,back,tint,edge=tint){
+  q.face(front,tint);
+  q.face([...back].reverse(),edge);
+  for(let i=0;i<front.length;i++){
+    const j=(i+1)%front.length;
+    q.face([front[i],back[i],back[j],front[j]],edge);
+  }
+}
+
 export function stationBatch(g,h,sign){
   const q=neonBatch(),state=h.state??h;
   g.userData.revision=state.revision??0;
@@ -12,14 +23,14 @@ export function stationBatch(g,h,sign){
       continue;
     }
     if(p.kind==='sign')sign(g,...p.args);
-    else if(p.kind==='panel')q.face(...p.args);
-    else if(p.kind==='ceiling')q.face(p.args,0x454345);
-    else if(p.kind==='slab'){
-      q.face(p.args,0x807e78);
-      for(let i=0;i<4;i++){
-        const a=p.args[i],b=p.args[(i+1)%4];
-        q.face([a,[a[0],-1.25,a[2]],[b[0],-1.25,b[2]],b],0x534e47);
-      }
+    else if(p.kind==='panel'){
+      const [points,tint]=p.args,[a,b]=points;
+      const dx=b[0]-a[0],dz=b[2]-a[2],k=.045/(Math.hypot(dx,dz)||1);
+      panel(q,points,points.map(([x,y,z])=>[x+dz*k,y,z-dx*k]),tint);
+    }else if(p.kind==='ceiling'){
+      panel(q,p.args,p.args.map(([x,y,z])=>[x,y+.2,z]),0x454345);
+    }else if(p.kind==='slab'){
+      panel(q,p.args,p.args.map(([x,,z])=>[x,-1.25,z]),0x807e78,0x534e47);
     }else q[p.kind](...p.args);
   }
   g.add(q.mesh());

@@ -65,7 +65,7 @@ function carve(w,l,r,b,t){
   if(cut){w.panes=next;w.cut=true;}
   return cut;
 }
-export function cutWall(w,x,y,z,radius){
+export function cutWall(w,x,y,z,radius,owner){
   const h=clamp(y,w.low,w.high);
   if(Math.abs(y-h)>radius)return false;
   const [u,,v]=wallPoint(w,0,h),[U,,V]=wallPoint(w,1,h);
@@ -80,7 +80,14 @@ export function cutWall(w,x,y,z,radius){
   for(const [width,height] of [[1,.67],[.84,.89],[.57,1]]){
     const half=span*width/l;
     const bottom=y-span*height;
-    if(carve(w,t-half,t+half,bottom<w.low+.65?w.low:bottom,y+span*height))changed=true;
+    const y0=bottom<w.low+.65?w.low:bottom,y1=Math.min(w.high,y+span*height);
+    if(!carve(w,t-half,t+half,y0,y1))continue;
+    changed=true;
+    if(owner){
+      const left=clamp(t-half,0,1),right=clamp(t+half,0,1),mid=(left+right)/2;
+      (owner.cuts??=[]).push({x:u+dx*mid,z:v+dz*mid,y0,y1,hx:l*(right-left)/2,hz:.34,
+        yaw:Math.atan2(-dz,dx),raw:true});
+    }
   }
   return changed;
 }
@@ -128,7 +135,7 @@ export function breach(set,owner,byShape,x,y,z,r,power){
   const radius=Math.max(1.25,Math.min(16,r*.81+Math.sqrt(power)*.19));
   const walls=s.walls??facets(s);
   let opened=false;
-  for(const w of walls)if(cutWall(w,x,y,z,radius))opened=true;
+  for(const w of walls)if(cutWall(w,x,y,z,radius,owner))opened=true;
   if(!opened)return false;
   s.walls=walls;
   rebuild(set,owner,byShape);

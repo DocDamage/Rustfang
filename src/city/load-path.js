@@ -36,7 +36,7 @@ export function cutShell(owner,x,y,z,r,power,set,byShape){
   const walls=s.walls??facets({...s,eave:s.roof-.24});
   const radius=Math.max(1.25,Math.min(16,r*.81+Math.sqrt(power)*.19));
   let changed=false;
-  for(const w of walls)if(cutWall(w,x,y,z,radius)){
+  for(const w of walls)if(cutWall(w,x,y,z,radius,owner)){
     changed=true;
     const dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],length=Math.hypot(dx,dz);
     const c=dx/length,t=dz/length;

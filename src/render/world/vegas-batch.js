@@ -140,6 +140,7 @@ export function neonBatch(channel){
     const u=new Vector3().crossVectors(axis,v);
     const ring=p=>[v,u,v.clone().negate(),u.clone().negate()].map(d=>new Vector3(...p).add(d).toArray());
     const f=ring(a),g=ring(b);
+    face([...f].reverse(),c,m);face(g,c,m);
     for(let i=0;i<4;i++){
       const j=(i+1)%4;
       face([f[i],f[j],g[j],g[i]],c,m);
@@ -147,7 +148,12 @@ export function neonBatch(channel){
   }
   function drum(x,z,y,Y,r,R,n,c,m=0){
     const at=(i,h,d)=>[x+Math.cos(i*2*Math.PI/n)*d,h,z+Math.sin(i*2*Math.PI/n)*d];
-    for(let i=0;i<n;i++)face([at(i,y,r),at(i,Y,R),at(i+1,Y,R),at(i+1,y,r)],c,m);
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      face([at(i,y,r),at(i,Y,R),at(j,Y,R),at(j,y,r)],c,m);
+      if(r)face([[x,y,z],at(i,y,r),at(j,y,r)],c,m);
+      if(R)face([[x,Y,z],at(j,Y,R),at(i,Y,R)],c,m);
+    }
   }
   function mesh(){
     if(!xyz.length)return null;

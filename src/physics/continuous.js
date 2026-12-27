@@ -19,10 +19,19 @@ function face(body,data,i){
   const e=[p[1].vsub(p[0]),p[2].vsub(p[1]),p[0].vsub(p[2])];
   return {edges:e,normals:[e[0].cross(e[1])],vertices:p};
 }
-function support(s,n){
-  if(s.vertices)return Math.max(...s.vertices.map(v=>n.dot(v)));
-  const e=s.edges;
-  return n.dot(s.p)+Math.abs(n.dot(e[0]))*s.h.x+Math.abs(n.dot(e[1]))*s.h.y+Math.abs(n.dot(e[2]))*s.h.z;
+// Evaluate both endpoints of the separating-axis interval together.
+// No temporary arrays or repeated projections in the triangle-pair loop.
+const leftRange={lo:0,hi:0},rightRange={lo:0,hi:0};
+function project(s,n,out){
+  const v=s.vertices;
+  if(v){
+    const a=n.dot(v[0]),b=n.dot(v[1]),c=n.dot(v[2]);
+    out.lo=Math.min(a,b,c);out.hi=Math.max(a,b,c);
+  }else{
+    const e=s.edges,m=n.dot(s.p);
+    const half=Math.abs(n.dot(e[0]))*s.h.x+Math.abs(n.dot(e[1]))*s.h.y+Math.abs(n.dot(e[2]))*s.h.z;
+    out.lo=m-half;out.hi=m+half;
+  }
 }
 const reverse=new Vec3(),axis=new Vec3(),winning=new Vec3();
 function impact(a,b,velocity,limit){
@@ -30,7 +39,8 @@ function impact(a,b,velocity,limit){
   function overlap(n){
     if(n.lengthSquared()<1e-19)return true;
     n.negate(reverse);
-    const max=support(b,n)+support(a,reverse),min=-support(b,reverse)-support(a,n);
+    project(a,n,leftRange);project(b,n,rightRange);
+    const max=rightRange.hi-leftRange.lo,min=rightRange.lo-leftRange.hi;
     const speed=n.dot(velocity);
     if(Math.abs(speed)<1e-12)return min<=0&&max>=0;
     const t=min/speed,u=max/speed;
@@ -60,39 +70,54 @@ function first(a,b,dt){
     return time;
   }
   a.velocity.vsub(b.velocity,delta);
-  const speed=delta.length();
-  if(speed<1e-6)return dt;
+  if(delta.lengthSquared()<1e-12)return dt;
   if(!sa)return impact(box(a),box(b),delta,dt);
   const other=sb?null:box(b);
-  // Bound each local node by its world-space swept sphere before accessing
-  // individual faces. This keeps holes in fast-moving curved parts open.
-  const center=new Vec3(),diff=new Vec3();
-  function bound(body,node){
-    const min=node.box.min,max=node.box.max;
-    center.set((min.x+max.x)/2,(min.y+max.y)/2,(min.z+max.z)/2);
-    body.quaternion.vmult(center,center);center.vadd(body.position,center);
-    return center.clone();
-  }
-  function visit(u,v){
-    const p=bound(a,u),q=v?bound(b,v):b.position;
-    p.vsub(q,diff);
-    if(other){
-      const r=Math.sqrt(u.extent)*.5;
-      for(const [i,k] of ['x','y','z'].entries()){
-        const axis=other.edges[i],start=diff.dot(axis),end=start+dt*delta.dot(axis);
-        const limit=other.h[k]+r;
-        if(Math.min(start,end)>limit||Math.max(start,end)<-limit)return;
+  // Project the swept local BVH bounds into the other body's frame.
+  // Thin walls and decks have very large enclosing spheres. Tight bounds
+  // reject most node pairs before constructing any triangle edges.
+  const inv=b.quaternion.conjugate(),rotation=inv.mult(a.quaternion);
+  const basis=axes.map(axis=>rotation.vmult(axis));
+  const translation=inv.vmult(a.position.vsub(b.position));
+  const velocity=inv.vmult(delta),center=new Vec3();
+  const keys=['x','y','z'];
+  function overlaps(u,v){
+    const min=u.box.min,max=u.box.max;
+    const hx=(max.x-min.x)*.5,hy=(max.y-min.y)*.5,hz=(max.z-min.z)*.5;
+    center.set(min.x+hx,min.y+hy,min.z+hz);
+    rotation.vmult(center,center);center.vadd(translation,center);
+    let lo=0,hi=dt;
+    for(const k of keys){
+      const e=Math.abs(basis[0][k])*hx+Math.abs(basis[1][k])*hy+Math.abs(basis[2][k])*hz+1e-7;
+      const low=(v?v.box.min[k]:-other.h[k])-center[k]-e;
+      const high=(v?v.box.max[k]:other.h[k])-center[k]+e;
+      const d=velocity[k];
+      if(Math.abs(d)<1e-12){
+        if(low>0||high<0)return false;
+      }else{
+        lo=Math.max(lo,(d>0?low:high)/d);
+        hi=Math.min(hi,(d>0?high:low)/d);
+        if(lo>hi)return false;
       }
     }
-    const t=Math.max(0,Math.min(dt,-diff.dot(delta)/(speed*speed)));
-    diff.addScaledVector(t,delta,diff);
-    if(diff.length()>Math.sqrt(u.extent)*.5+(v?Math.sqrt(v.extent)*.5:b.boundingRadius))return;
+    return true;
+  }
+  // A triangle can occur in many intersecting leaf pairs. Keep transformed
+  // faces for this sweep only, never across physics integration.
+  const aa=sb?new Map():null,bb=sb?new Map():null;
+  function cached(body,coords,i,store){
+    let tri=store.get(i);
+    if(!tri){tri=face(body,coords,i);store.set(i,tri);}
+    return tri;
+  }
+  function visit(u,v){
+    if(!overlaps(u,v))return;
     if(!u.ids&&(!v||v.ids||v.extent<u.extent)){visit(u.left,v);visit(u.right,v);return;}
     if(v&&!v.ids){visit(u,v.left);visit(u,v.right);return;}
     for(const i of u.ids){
-      const tri=face(a,sa.coords,i);
+      const tri=v?cached(a,sa.coords,i,aa):face(a,sa.coords,i);
       if(!v)dt=impact(tri,other,delta,dt);
-      else for(const j of v.ids)dt=impact(tri,face(b,sb.coords,j),delta,dt);
+      else for(const j of v.ids)dt=impact(tri,cached(b,sb.coords,j,bb),delta,dt);
     }
   }
   visit(sa.root,sb?.root);
@@ -126,6 +151,7 @@ export function advanceDebris(sim,dt){
   }
   for(let pass=0;left>1e-8;pass++){
     let step=left,next=null;
+    const swept=new Set();
     for(const a of bodies){
       if(!a.mass||a.sleepState===2)continue;
       const h=a.shapes[0].halfExtents;
@@ -133,8 +159,9 @@ export function advanceDebris(sim,dt){
       const travel=a.velocity.length()*left,spin=a.angularVelocity.length()*left;
       if(spin>.3&&left*.3/spin<step){step=left*.3/spin;next=null;}
       if(travel<=span*.8)continue;
+      swept.add(a);
       for(const b of bodies){
-        if(a===b||!(a.collisionFilterMask&b.collisionFilterGroup)||!(b.collisionFilterMask&a.collisionFilterGroup))continue;
+        if(swept.has(b)||!(a.collisionFilterMask&b.collisionFilterGroup)||!(b.collisionFilterMask&a.collisionFilterGroup))continue;
         if(a.aabbNeedsUpdate)a.updateAABB();
         if(b.aabbNeedsUpdate)b.updateAABB();
         if(!approaching(a,b,step))continue;

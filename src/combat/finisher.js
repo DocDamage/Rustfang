@@ -37,7 +37,7 @@ export function findVictim(f, world) {
     if (!t.isDummy && (world.time < t.hurt.safe || world.time < t.evade.safe)) continue;
     const { x, y, z } = f.body;
     if (castSegment(world.colliders, x, y + 1.4, z, t.body.x, t.body.y + 1.4, t.body.z) < 1) continue;
-    if(scriptedContact(world,f,t)===null)continue;
+    if(scriptedContact(world,f,t,{volume:'finisher'})===null)continue;
     best = t;
     bestGap = gap;
   }
@@ -137,7 +137,7 @@ export function runFinisher(f, dt, world) {
   f.tie.step += 1;
   const last = f.tie.step === blows.length;
   t.tie.step = f.tie.step;
-  if(scriptedContact(world,f,t)===null){
+  if(scriptedContact(world,f,t,{volume:'finisher'})===null){
     if(last)untie(f);
     return;
   }

@@ -9,10 +9,11 @@ export function fracture(face,x,y,z,w,h,d,yaw,color,seed){
     bottom.push(at(u,v,0));
     top.push(at(u*(.67+.33*roll()),v*(.67+.33*roll()),.51+.46*roll()));
   }
-  const crown=at(.26*roll(),-.21,1);
+  const crown=at(.26*roll(),-.21,1),base=at(0,0,0);
   for(let i=0;i<8;i++){
     const j=(i+1)%8;
     face([bottom[i],bottom[j],top[j],top[i]],color,.43+.31*roll());
+    if(i%2===0)face([bottom[(i+2)%8],bottom[j],bottom[i],base],color,.38);
     if(i%2===0)face([top[i],top[j],top[(i+2)%8],crown],color,.78+.35*roll());
   }
 }

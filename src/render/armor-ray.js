@@ -1,3 +1,4 @@
+import {capsuleTest} from './capsule-contact.js';
 import {posedReader} from './world/fracture-skin.js';
 import {Box3,Triangle,Raycaster,Vector3} from 'three';
 
@@ -36,10 +37,18 @@ export function armorRay(root,f){
     return query(cx,cy,cz,Math.hypot(hx,hy,hz),yaw);
   };
   trace.sphere=(cx,cy,cz,r)=>query(cx,cy,cz,r);
-  function query(cx,cy,cz,r,yaw){
+  const capsule=capsuleTest(),a0=new Vector3(),a1=new Vector3();
+  trace.capsule=(ax,ay,az,bx,by,bz,radius)=>{
+    const b=f.body;
+    a0.set(ax+x-b.x,ay+y-b.y,az+z-b.z);
+    a1.set(bx+x-b.x,by+y-b.y,bz+z-b.z);
+    capsule.set(a0,a1);
+    return query((ax+bx)/2,(ay+by)/2,(az+bz)/2,radius+a0.distanceTo(a1)/2,undefined,radius);
+  };
+  function query(cx,cy,cz,r,yaw,sweep){
     const b=f.body;
     center.set(cx+x-b.x,cy+y-b.y,cz+z-b.z);
-    let best=r*r,hit=null;
+    let best=(sweep??r)**2,hit=null;
     root.traverseVisible(m=>{
       if(!m.isSkinnedMesh)return;
       const g=m.geometry,n=g.attributes.position.count;
@@ -62,13 +71,15 @@ export function armorRay(root,f){
            Math.min(pts[a+1],pts[d+1],pts[e+1])>center.y+r||Math.max(pts[a+1],pts[d+1],pts[e+1])<center.y-r||
            Math.min(pts[a+2],pts[d+2],pts[e+2])>center.z+r||Math.max(pts[a+2],pts[d+2],pts[e+2])<center.z-r)continue;
         tri.a.fromArray(pts,a);tri.b.fromArray(pts,d);tri.c.fromArray(pts,e);
-        if(yaw===undefined)tri.closestPointToPoint(center,near);
+        let dist;
+        if(sweep!==undefined)dist=capsule.closest(tri,near);
+        else if(yaw===undefined)tri.closestPointToPoint(center,near);
         else{
           for(const p of [tri.a,tri.b,tri.c])p.sub(center).applyAxisAngle(up,-yaw);
           if(!bounds.intersectsTriangle(tri))continue;
           tri.closestPointToPoint(origin,near).applyAxisAngle(up,yaw).add(center);
         }
-        const dist=near.distanceToSquared(center);
+        dist??=near.distanceToSquared(center);
         if(dist<=best){
           best=dist;
           hit={x:near.x+b.x-x,y:near.y+b.y-y,z:near.z+b.z-z};
