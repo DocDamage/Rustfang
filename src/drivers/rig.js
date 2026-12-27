@@ -4,6 +4,7 @@ import {sculptOf,mount} from './sculpts.js';
 import {design} from "./atelier/cast.js";
 import {driverBody} from "./atelier/body.js";
 import {rewardWeapon,streetTool} from './armory.js';
+import {midwayTool} from './midway.js';
 import { outfit } from './details.js';
 import {Group} from 'three';
 import {suit} from './roster.js';
@@ -15,6 +16,7 @@ function tools(hand,d,gun){
     const n=i%3,paint=i<3?a:0x84888a, size=i<3?d.width:1;
     const g=joint(hand,0,-.295,.04);
     sculpt(g,(o,r,c,t)=>{
+      if(midwayTool(d.id,i,gun,d.alt,o,r,c,t))return;
       if(i>=3&&!gun)return streetTool(n,d.alt,o,r,c,t);
       if(d.alt)return rewardWeapon(d,i,gun,o,r,c,t);
       if(gun){

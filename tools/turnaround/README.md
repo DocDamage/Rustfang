@@ -19,6 +19,7 @@ with `-- skidrift-alt`. `--out folder` writes somewhere else, and `--blend` puts
 | `actor.py` | Shared anatomy: head, eyes, mouth, hands, bones, swinging hair and cloth |
 | `studio.py` | Paint atlas, Blender scene, export |
 | `driver.py`, `person.py` | Shared kit: limbs, cloth, straps, hair and heads, measured on a sheet and painted from it |
+| `circus.py` | Ruffs, bells, gloves, spikes and cut cloth for the two circus drivers |
 | `cast/NAME.py` | One driver. Numbers are pixels on that driver's sheet |
 | `cast/NAME_alt.py` | That driver's ALT, built from its own sheet in `alternate-turnarounds` |
 

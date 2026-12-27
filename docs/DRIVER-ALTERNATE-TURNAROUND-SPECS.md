@@ -1,6 +1,6 @@
 # RUSTFANG — Alternate driver turnarounds and signature weapon specification
 
-All 23 alternate driver concepts on the `work` branch, companion to the [original driver references](DRIVER-TURNAROUND-SPECS.md). Canonical identities, names, colors, signature weapon names and unlocks follow `src/drivers/roster.js`, `src/drivers/kit.js`, `src/modes/variants.js` and `src/modes/cast-variants.js`. New art direction is proposed for sculpting; no gameplay changes or finished meshes are included.
+All 25 alternate driver concepts on the `work` branch, companion to the [original driver references](DRIVER-TURNAROUND-SPECS.md). Canonical identities, names, colors, signature weapon names and unlocks follow `src/drivers/roster.js`, `src/drivers/kit.js`, `src/modes/variants.js` and `src/modes/cast-variants.js`. New art direction is proposed for sculpting; no gameplay changes or finished meshes are included.
 
 ## Modeling, animation and implementation requirements
 
@@ -43,6 +43,8 @@ These six common weapon names from `kit.js` remain shared across the roster. The
 | 21 | Otto Owe | The Collector | `#59364d` / `#252329` / `#dac7a0` | [Original](images/drivers/turnarounds/21-iron-tithe.webp) | [Sheet](images/drivers/alternate-turnarounds/21-iron-tithe.webp) |
 | 22 | Iris Errata | Prismatic Warden | `#484773` / `#222a43` / `#71dedf` | [Original](images/drivers/turnarounds/22-prismwrit.webp) | [Sheet](images/drivers/alternate-turnarounds/22-prismwrit.webp) |
 | 23 | Mister Till | Gilded House | `#214b40` / `#33271f` / `#f0c77c` | [Original](images/drivers/turnarounds/23-mister-till.webp) | [Sheet](images/drivers/alternate-turnarounds/23-till.webp) |
+| 24 | Barnaby Boff | Funeral Funhouse | `#6e2c36` / `#2b2530` / `#b0863a` | [Original](images/drivers/turnarounds/24-punchline.webp) | [Sheet](images/drivers/alternate-turnarounds/24-punchline.webp) |
+| 25 | Colette Volant | Death Trapeze | `#55306f` / `#24232b` / `#d8c9ad` | [Original](images/drivers/turnarounds/25-highwire.webp) | [Sheet](images/drivers/alternate-turnarounds/25-highwire.webp) |
 
 ## Individual alternate sculpt and weapon specifications
 
@@ -230,6 +232,20 @@ These six common weapon names from `kit.js` remain shared across the roster. The
 **Alternate prop direction:** Admit One: illuminated ticket-booth slot; Confetti Debt: double ornate horn; House Cut: marquee-ring cluster; Ticket Punch: huge hinged jaws with striped finish; Velvet Cane: crown-headed cane; Prize Wheel: carnival spinner-headed mace.  
 **Reference:** [Front / side / back, expressions and weapon studies](images/drivers/alternate-turnarounds/23-till.webp)
 
+### 24. Barnaby Boff — Funeral Funhouse / PUNCHLINE
+
+**Character redesign:** Dented top hat, swept grey hair, torn cream ruff, wine tailcoat with a coffin on the back, diamond waistcoat, coffin buckle, pinstripe trousers, spiked cuffs and curled-toe shoes.  
+**Signature slots:** Ranged — Horn Blaster, Seltzer, Cross Blaster; melee — Boxing Gloves, Spring Gauntlet, Accordion Maul.  
+**Alternate prop direction:** The same six props in funeral black, wine and tarnished brass, each with a small coffin charm.  
+**Reference:** [Front / side / back](images/drivers/alternate-turnarounds/24-punchline.webp)
+
+### 25. Colette Volant — Death Trapeze / HIGHWIRE
+
+**Character redesign:** Bone-white swept coiffure and long plait with violet beneath, crystal brow piece, bat-wing bone mantle, plum corset, torn layered skirt open at the front, chained hip ring and hanging sickle.  
+**Signature slots:** Ranged — Tumbler, Ring Toss, Trapeze Bow; melee — Crescent Hooks, Chain Sickle, Telescoping Scythe.  
+**Alternate prop direction:** The same six props in plum, bone and steel, each with a pair of crystal drops.  
+**Reference:** [Front / side / back](images/drivers/alternate-turnarounds/25-highwire.webp)
+
 ## Review gate
 
-All 23 sheets must be checked against the original designs, matching variants and kit names. Treat illustrations as concept guidance; the final model must be validated for deformation, grip, clearance and in-game rendering. No game code or assets are replaced in this concept-only delivery.
+All 25 sheets must be checked against the original designs, matching variants and kit names. Treat illustrations as concept guidance; the final model must be validated for deformation, grip, clearance and in-game rendering. No game code or assets are replaced in this concept-only delivery.

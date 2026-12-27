@@ -24,6 +24,9 @@ const fs=require('node:fs');
       stage.scene.userData.stageSky.visible=false;
       const eye=new OrthographicCamera(-1,1,1,-1,.01,30);
       eye.position.z=5;
+      // Wide hair would shrink these faces: [zoom, face across, face up] within the full framing.
+      const near={punchline:[1.3,-.04,-.14],'punchline-alt':[1.25,-.06,-.06],
+        highwire:[1.65,-.03,.1],'highwire-alt':[1.55,-.4,.2]};
       window.bake=async(id,alt)=>{
         await prepareSculpt(id,alt);
         const d=suit(id,alt),mesh=mount(stage.scene,sculptOf(d).face);
@@ -31,7 +34,9 @@ const fs=require('node:fs');
         mesh.rotation.set(.065,-.29,-.075);
         const box=new Box3().setFromObject(mesh),size=box.getSize(new Vector3());
         const scale=1.94/Math.max(size.y,size.x*.78);
-        mesh.scale.setScalar(scale);box.getCenter(mesh.position).multiplyScalar(-scale);
+        const [zoom,across,up]=near[id+(alt?'-alt':'')]??[1,0,0];
+        mesh.scale.setScalar(scale*zoom);box.getCenter(mesh.position).multiplyScalar(-scale*zoom);
+        mesh.position.x-=across*zoom;mesh.position.y-=up*zoom;
         stage.draw(null,eye);
         stage.scene.remove(mesh);
         return canvas.toDataURL('image/webp',.96).split(',')[1];

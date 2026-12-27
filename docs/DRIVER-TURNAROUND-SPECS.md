@@ -1,6 +1,6 @@
 # RUSTFANG — Driver turnaround and sculpting references
 
-Original concept-art target for all 23 drivers on `work`. Not existing in-game renders or finished
+Original concept-art target for all 25 drivers on `work`. Not existing in-game renders or finished
 Blender meshes. Canonical driver IDs, names, species, roles and vehicle themes were taken from
 `src/drivers/roster.js` and signature hues from `src/config/fighters.js`; visual redesigns are proposals.
 
@@ -51,6 +51,8 @@ Blender meshes. Canonical driver IDs, names, species, roles and vehicle themes w
 | 21 | Otto Owe | IRON TITHE | `#e4bd72` | [Front / side / back](images/drivers/turnarounds/21-iron-tithe.webp) |
 | 22 | Iris Errata | PRISMWRIT | `#bda3ff` | [Front / side / back](images/drivers/turnarounds/22-prismwrit.webp) |
 | 23 | Mister Till | MISTER TILL | `#ffb537` | [Front / side / back](images/drivers/turnarounds/23-mister-till.webp) |
+| 24 | Barnaby Boff | PUNCHLINE | `#d8402f` | [Front / side / back](images/drivers/turnarounds/24-punchline.webp) |
+| 25 | Colette Volant | HIGHWIRE | `#64c7d0` | [Front / side / back](images/drivers/turnarounds/25-highwire.webp) |
 
 ## Individual sculpting specifications
 
@@ -214,6 +216,18 @@ Blender meshes. Canonical driver IDs, names, species, roles and vehicle themes w
 **Design:** strange compact humanlike carnival ringmaster, short broad torso and long thin expressive arms, huge grin, exaggerated curled pointed nose and mobile eyebrows, tall battered amber top hat with ticket-stub brim, mustard-gold and black striped tailcoat with ticket-booth scalloped awning lapels, vest, bow tie, gloves and theatrical pointed shoes, sinister playful charm.  
 **Rig:** Top hat and ticket ring rigid to skull, expressive long nose and giant smile via facial shapes, long glove fingers and coat tails.  
 **Reference:** [23-mister-till.webp](images/drivers/turnarounds/23-mister-till.webp)
+
+### 24. Barnaby Boff — PUNCHLINE
+
+**Profile:** 48, prizefighting clown, clown car.  
+**Design:** barrel-bodied boxer clown with a tiny big-top hat, two bursts of orange hair, red nose and wide grin; pleated ruff, spotted bow tie, striped singlet, yellow braces, diamond championship belt, starred shorts, checked boxing gloves and oversized star shoes.  
+**Reference:** [24-punchline.webp](images/drivers/turnarounds/24-punchline.webp)
+
+### 25. Colette Volant — HIGHWIRE
+
+**Profile:** 32, harlequin aerialist, stunt streamliner.  
+**Design:** tall, long-limbed aerialist with one red and one black belled pigtail, white face paint, stand-up collar, jewelled bodice, mismatched red and cream sleeves, diamond breeches, laced boots, swallow-tail coat and a spoked wheel on the back.  
+**Reference:** [25-highwire.webp](images/drivers/turnarounds/25-highwire.webp)
 
 ## Implementation review
 
