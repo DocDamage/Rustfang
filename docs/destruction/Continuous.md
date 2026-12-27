@@ -37,3 +37,14 @@ The powered car drop now scales impact area with power. Its 1.2 multiplier chang
 | Capture disabled | 70 | 10.063 s | 6.96 | 653.5 ms |
 
 The 60 FPS goal remains open. These runs had visible stalls and do not establish hardware GPU performance.
+
+### Isolated repeat after the match suite
+
+[Rustfang_Hellblock_Isolated.mp4](Rustfang_Hellblock_Isolated.mp4) preserves all 52 frames within 0.5 ms of the relative timestamps. Both runs produced four physical fragments, four altered meshes with zero unmatched edges, a clean miss through the opening and one rim hit.
+
+| Run | Rendered frames | Wall time | Average FPS | 95th percentile frame interval |
+| --- | ---: | ---: | ---: | ---: |
+| Recording | 52 | 10.120 s | 5.14 | 426.9 ms |
+| Capture disabled | 81 | 10.056 s | 8.05 | 551.2 ms |
+
+The longer match regression launched during development passed 17 checks including 120 duels and three multi-fighter matches. It started before the final combat tuning and projectile changes. The continuous collision and armor round tests also passed after the Westchester integration.
