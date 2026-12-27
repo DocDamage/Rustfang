@@ -39,6 +39,8 @@ export function motorway(p,r){
   const side=Math.sin(d*18)>0?1:-1;
   const {x,z}=sample(r,d,side*(30+26*Math.abs(Math.sin(d*.13))));
   if(p.isLegacy?.(x,z)||reserved(x,z,22))continue;
+  // Do not put procedural shops or trees in the Housatonic river channel.
+  if(p.colliders.land.waterAt?.(x,z)>p.colliders.land.heightAt(x,z))continue;
   if(r.id===4){
    if(Math.floor(d/29)%4===0&&!reserved(x,z,29)&&!reserved(x,z,58,r.name))
     street(p,x,z,3,point.yaw+side*east,true);

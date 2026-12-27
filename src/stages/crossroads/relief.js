@@ -1,3 +1,4 @@
+import {insetTerrain} from './continuations.js';
 import {loadElmFile,decodeBytes} from '../elm-city/load.js';
 import {elevation,photoTile} from './meriden.js';
 import {sample,routes,tunnel} from './routes.js';
@@ -11,7 +12,8 @@ export async function loadRegion(){
   heights.set(key,new Int16Array(bytes.buffer,bytes.byteOffset,bytes.length/2));
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
- return {heights,photos,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
+ const extra=await loadElmFile('region/continuations.json.gz');
+ return {heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
 function terrain(heights,x,z){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);
@@ -28,7 +30,7 @@ export function installRelief(p,data){
  for(const a of p.northAreas)add(a.x,a.z,a.w,a.l);
  const has=(x,z)=>areas.has(key(Math.floor(x/100),Math.floor(z/100)));
  const axis=sample(routes[2],tunnel);
- const raw=(x,z)=>terrain(data.heights,x,z);
+ const raw=insetTerrain(data.extra,(x,z)=>terrain(data.heights,x,z));
  const base=raw(axis.x-axis.dx*265,axis.z-axis.dz*265);
  const exit=raw(axis.x+axis.dx*265,axis.z+axis.dz*265);
  const outside=(x,z)=>{
@@ -67,8 +69,22 @@ export function installRelief(p,data){
    return weight?mix(sum/weight,h,closest/180):h;
   };
  }
+ // These two crossings also fall into the older Hamden heightfield.
+ // Blend the ground returns over the legacy terrain, keeping decks separate.
+ for(const key of ['heightAt','visualHeightAt','sourceHeight']){
+  const old=land[key];
+  land[key]=(x,z)=>{
+   const y=old(x,z);
+   if(z> -9500||z< -10500||x<1150||x>3900)return y;
+   const d=Math.min(Math.max(Math.abs(x-1443),Math.abs(z+10234)),
+    Math.max(Math.abs(x-3637),Math.abs(z+9730)));
+   if(d>=235)return y;
+   const a=limit((235-d)/102);
+   return mix(y,raw(x,z),a*a*(3-2*a));
+  };
+ }
  const water=land.waterAt;
- land.waterAt=(x,z)=>has(x,z)?water(x,z):-Infinity;
+ land.waterAt=(x,z)=>has(x,z)?water(x,z):x< -15900&&x> -17000&&z>10900&&z<12200&&raw(x,z)<-.35?0:-Infinity;
  p.isLegacy=has;
  p.extensionTiles=(map,i,j)=>{
   const x=i*250,z=j*250;

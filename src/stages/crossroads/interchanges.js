@@ -1,3 +1,4 @@
+import {acrossBoundary,meetDecks,continuation,bearings} from './continuations.js';
 import {roadside} from './roadside.js';
 import {stitch,junctionGrades,tieIns} from './junction-grades.js';
 // CTDOT route events are indexed by the original segment, including repeated route IDs.
@@ -124,11 +125,11 @@ const leads={
  '00786':[[4,39.8],[8,39.9]],
  '00787':[[10,22.5],[30,22.4],[60,22.3],[100,22.1],[140,21.8]]
 };
-export function installInterchanges(p,data){
+export function installInterchanges(p,data,extra){
  const lines=networks(p,data),base=p.interstate,land=p.colliders.land,sections=[];
- const log=p.crossings={added:[],existing:[],audit:data.audit,lines};
+ const log=p.crossings={seams:[],extensions:[],added:[],existing:[],audit:data.audit,lines};
  const spans=structuredClone(data.spans);stitch(spans);tieIns(land,spans);
- log.transitions={sampled:0,terrain:0,missing:0};
+ log.transitions={sampled:0,terrain:0,missing:0,continuous:0,extended:0};
  for(const [indexOfSpan,[id,k,from,to,width,feet,points]] of spans.entries()){
   const grades=data.grades[indexOfSpan];
   const line=lines[k],mid=points[points.length>>1];
@@ -139,35 +140,61 @@ export function installInterchanges(p,data){
   if(prior||overlaps){
    log.existing.push([id,k,from,to]);continue;
   }
-  const before=connect(line,from,-1,land,points[0],grades[0],leads[id]).reverse();
-  const after=connect(line,to,1,land,points.at(-1),grades[1],leads[id]);
-  for(const [i,run] of [before,after].entries())log.transitions[!run.length?'missing':grades[i]==null?'terrain':'sampled']++;
+  const ext=extra.extensions[k]&&((from===0&&extra.extensions[k].first)||(!extra.extensions[k].first&&line.len-to<4))?extra.extensions[k]:null;
+  const run=ext?continuation(points,ext,k):null;
+  const before=ext?.first?run:connect(line,from,-1,land,points[0],grades[0],leads[id]).reverse();
+  const after=ext&&!ext.first?run:connect(line,to,1,land,points.at(-1),grades[1],leads[id]);
+  for(const [i,lead] of [before,after].entries()){
+   const state=lead===run?'extended':lead.length?(grades[i]==null?'terrain':'sampled'):
+    acrossBoundary(k,i===0)?'continuous':'missing';
+   log.transitions[state]++;
+   if(state==='missing')(log.unjoined??=[]).push([id,k,i]);
+  }
+  const extraDeck=ext?.run.filter(([d])=>d<=ext.slab).length??0;
+  const start=before.length-(ext?.first?extraDeck:0),end=before.length+points.length-1+(ext&&!ext.first?extraDeck:0);
   const station=(from+to)/2;
   const seg=line.segments.findIndex(s=>s.end>=station);
   const profile=line.profiles?.findLast(r=>r.first<=seg);
-  if(!before.length||!after.length)(log.unjoined??=[]).push([id,k,from,line.len-to,!before.length,!after.length]);
   const path=[...before,...points,...after],parts=[];
   const way={piers:[],structure:data.structures[id],id:'ct-'+id,lanes:feet?.length??Math.max(1,Math.floor(width/3.7)),main:k<3,p:path};
   let length=0;
   for(let j=1;j<path.length;j++){
    const a=path[j-1],b=path[j];
    if(Math.hypot(b[0]-a[0],b[1]-a[1])<.02)continue;
-   if(j===before.length+1)way.piers=data.piers[indexOfSpan].map(([m,side])=>[m+length,side]);
+   if(j===start+1){
+    way.deckStart=length;
+    way.piers=bearings(id,to-from+(ext?.slab??0),length,data.piers[indexOfSpan]);
+   }
    const s=section(way,a,b,length,j);
    s.width=s.half=width/2;s.laneWidths=feet?.map(f=>f*foot);
    if(profile&&s.laneWidths){
     const room=Math.max(0,s.width-sum(s.laneWidths)/2);
     s.offset=Math.max(-room,Math.min(room,profile.offset));s.flow=profile.flow;
    }
-   s.approach=j<=before.length||j>=before.length+points.length;
+   s.approach=j<=start||j>end;
    s.routeIndex=k;s.lowClearance=true;
    length+=s.len;parts.push(s);
   }
   for(const [i,s] of parts.entries()){
    s.prev=parts[i-1];s.next=parts[i+1];lay(p,s);
   }
+  if(ext)log.extensions.push({id,k,parts,first:ext.first,join:before.length+(ext.first?0:points.length-1)});
   sections.push(...parts);base.ways.push(way);log.added.push([id,k,from,to,parts]);
  }
+ meetDecks(log);
+ // Mainline over the lower branch of interchange 36. The centre vertex
+ // is shared with the end of the measured 3.796 m ramp connector.
+ const main={id:'ct-00136-through',lanes:3,main:true,p:extra.main,piers:[]};
+ const through=log.through=[];
+ let at=0;
+ for(let j=1;j<main.p.length;j++){
+  const s=section(main,main.p[j-1],main.p[j],at,j);
+  s.width=s.half=8.53;s.laneWidths=[3.6576,3.6576,3.6576];s.flow=-1;
+  s.routeIndex=162;s.lowClearance=true;s.approach=Math.abs(s.meters-70)>17;
+  lay(p,s);s.rails=[];through.push(s);at+=s.len;
+ }
+ for(const [i,s] of through.entries()){s.prev=through[i-1];s.next=through[i+1];}
+ sections.push(...through);base.ways.push(main);
  const query=index(sections),old=base.query;
  abutments(land,sections,query);junctionGrades(land);
  // These upper paths stay outside the highway routing and deck selector.

@@ -6,7 +6,7 @@ Load Elm City Armageddon in Practice or Match. The regional starts, highway star
 
 The 346 CTDOT ramp paths retain their projected centerlines. Branches of one interchange may have separate records. The 2025 CTDOT lane and shoulder inventories supply 3,320 cross-section records across the network. Matching uses route identifiers plus geometry because one identifier may occur on multiple paths. Lane widths are converted from feet to metres. Segment midpoints select the nearest matching events. Where an event ends between vertices, the change takes effect at a vertex. The ground shader and deck paint now use separate shoulder offsets from the inside and outside events. The inventory holds the total width, positive-side width and direction per segment. Absent shoulder events contribute zero. A narrower existing slab limits the paint offset while retaining individual lane widths. The asphalt boundary, tapers and medians remain approximations.
 
-The regional layer includes 792 elevation tiles at 10 m spacing, 121 aerial tiles, 1,205 additional clipped street sections near interchanges and bridge approaches, and 10,349 building records before clearance filtering. A surface-minus-ground estimate replaces the default heights on 8,111 building records. The canopy layer stores 28,906 potential tree locations before excluding existing neighborhoods and Meriden. Some nearby streets are painted over the regional terrain. Their parcels, driveways and roadside details are incomplete.
+The regional layer includes 792 elevation tiles at 10 m spacing, 123 aerial tiles, 1,210 additional clipped street sections near interchanges and bridge approaches, and 10,731 building records before clearance filtering. A surface-minus-ground estimate replaces the default heights on 8,493 building records. The canopy layer stores 28,906 potential tree locations before excluding existing neighborhoods and Meriden. Some nearby streets are painted over the regional terrain. Their parcels, driveways and roadside details are incomplete.
 
 ### Interchange details
 
@@ -36,7 +36,21 @@ Notch Road uses separate lidar ties on eastbound and westbound I-691. Route 127 
 
 The surface sampling pass considered both ends of 564 carriageway matches. It used the median of five transverse samples at stations 3–24 m from the abutment. Candidates required four stations, a fitted absolute grade at most 10 percent and a median residual at most 0.21 m. It produced 826 candidate tangents. The game limits the correction around the original line between deck and terrain. Local profiles handle steep mismatches where a raster represents a lower crossing.
 
-Of 1,034 ends on 517 new crossings, 1,023 have separate lead-ins. Ten end at route cuts, including shared endpoints between records. The remaining 3.8 m from structure 00136 to the I-95 southbound merge on 95-S-115 lacks a reliable surface tie. The other 47 crossings reuse existing geometry. Runtime diagnostics are available under `p.crossings.transitions` and `p.crossings.unjoined`. The integrated driving checks measure motion and contact, not surveyed accuracy.
+All 1,034 ends on the 517 added carriageways now have a connection. Of these, 770 use sampled profiles, 253 use terrain ties, seven extend beyond the original data cuts and four share a continuous section boundary. The 47 overlaps with the existing Elm City decks retain their original geometry. See `p.crossings.transitions`, `p.crossings.seams`, `p.crossings.extensions` and `p.crossings.through`.
+
+| Crossing | Work at the previous boundary |
+| --- | --- |
+| 00135, I-95 | Extended both carriageways 622 m along CTDOT alignments to the Stratford side. Each includes the remaining bridge deck and shore approach. |
+| 00327, US 1 | Continued 300 m through Washington Bridge and the west abutment. |
+| 00186 and 00761 | Linked consecutive sections on I-95 and Route 15 at the shared station and elevation. Each pair uses a common edge so the renderer does not insert a false expansion joint. |
+| 01831 | Connected I-691 west with 100 m of the Route 66 alignment. |
+| 03835 | Continued Route 40 for 108 m on the adjoining 40-S-9 alignment. |
+| 00789 | Extended Upper State Street 124 m over the parkway and onto adjoining ground. |
+| 00136 | Joined the last 3.796 m of 95-S-115 to a shared mainline vertex at an estimated 24.63 m elevation. The fitted 144 m through profile crosses above the lower ramp. |
+
+The continuation file includes eight ground insets at 2–4 m spacing, surface profiles derived from Connecticut 2023 returns, five additional street polylines and 382 building footprints with height estimates. Inset heights blend into the original terrain. The ground model represents the lower road under the crossing. The elevated surface, including spans above water, uses separate render and collision sections. Surface fits reject high returns and smooth the grade near each join. These are reconstructed elevations, not as-built survey measurements.
+
+Moses Wheeler uses the [fabricator's 14-span layout](https://www.canambridges.com/projects/moses-wheeler-bridge/). The span spacing, girder depths and pier sizes are estimates. Washington Bridge uses the [National Register description](https://npgallery.nps.gov/GetAsset/72ea7edb-743f-4d7f-b476-102685c25a4b#page=6) for the five open-spandrel arches, six ribs per arch and 151-foot double-leaf crossing. The two deck houses and truss details are visual approximations. The bascule is fixed in the road position. Ground and aerial sources are the [CT ECO elevation services](https://cteco.uconn.edu/ctraster/rest/services/elevation) and [2023 orthophotos](https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer).
 
 ## Highway world
 
@@ -78,10 +92,11 @@ Run the integrated tests separately on a machine with enough memory for the full
 ```sh
 node --max-old-space-size=6000 tools/test-highway-physics.mjs
 node --max-old-space-size=6000 tools/test-elm-decks.mjs
+node --max-old-space-size=6000 tools/test-elm-continuations.mjs
 node --expose-gc --max-old-space-size=6000 tools/test-ramp-game.mjs
 ```
 
-The physics test follows each of 386 polylines at one-metre intervals using the vehicle solver and a steering correction. It reports maximum vertical change and fails if horizontal tracking error exceeds three metres. The deck test places the car near both ends and at the midpoint of each matched carriageway and checks forward motion for 32 ticks with civilian traffic isolated. The gameplay test uses throttle and steering for 48 ticks near the start, midpoint and end of each path, checks a round trip through the gate and exercises six-fighter starts. Passing a name pattern to the gameplay test runs only the matching bouts and gate checks. The standalone Crossroads fixtures test individual features separately. Neither suite certifies every possible merge, every lane or free-driving performance.
+The physics test follows 386 original polylines and eight new continuation paths at one-metre intervals using the vehicle solver and a steering correction. It reports maximum vertical change and fails if horizontal tracking error exceeds three metres. The deck test places the car near both ends and at the midpoint of each matched carriageway and checks forward motion for 32 ticks with civilian traffic isolated. The continuation test drives across each former cut in both directions with the normal controller and checks height, movement and contacts. It also checks the through alignment independently at the merge. The gameplay test uses throttle and steering for 48 ticks near the start, midpoint and end of each path, checks a round trip through the gate and exercises six-fighter starts. Passing a name pattern to the gameplay test runs only the matching bouts and gate checks. The standalone Crossroads fixtures test individual features separately. Neither suite certifies every possible merge, every lane or free-driving performance.
 
 ## Data credits
 
@@ -116,3 +131,12 @@ The images below use Hellblock in the integrated Elm City simulation and the low
 | I-691 east near Broad Street | ![Broad Street exit](elm-city/Approach-BroadStreet.jpg) |
 | Meriden interchange | ![Meriden crossing](elm-city/Approach-Meriden.jpg) |
 | Route 15 above Route 127 | ![Parkway overpass](elm-city/Approach-Parkway.jpg) |
+
+### Continuation captures
+
+| Location | In-game view |
+| --- | --- |
+| US 1 over the Housatonic | ![Washington Bridge](elm-city/Deck-Washington.jpg) |
+| I-95 over the Housatonic | ![Moses Wheeler Bridge](elm-city/Deck-Wheeler.jpg) |
+| 95-S-115 | ![Ramp meeting the carried mainline](elm-city/Deck-Merge.jpg) |
+| Upper State Street | ![Upper State Street above the parkway](elm-city/Deck-UpperState.jpg) |

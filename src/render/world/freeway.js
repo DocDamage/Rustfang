@@ -1,3 +1,4 @@
+import {housatonic} from './housatonic.js';
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 import { drawBeam } from '../arena/boxes.js';
 
@@ -94,7 +95,7 @@ function pavement(q,s,detail){
         if(s.j%7===2&&!s.bridge&&!s.lowClearance)lamp(q,s,d-side*.14,detail);
       }
     }
-    if(detail&&!s.approach&&s.h>7&&!s.way.structure?.[2]?.includes('Slab')){
+    if(detail&&!s.approach&&s.way.id!=='ct-00327'&&s.way.id!=='ct-00135'&&s.h>7&&!s.way.structure?.[2]?.includes('Slab')){
       const girder=s.way.structure?.[1]?.includes('Steel')?0x475b62:0x8e8b83;
       const a=d*.64;
       strip(a,a,-.92,-1.53,girder);
@@ -125,6 +126,7 @@ export function freewayMesh(sections,detail){
   const q=createMeshBuilder();
   for(const s of sections){
     pavement(q,s,detail);
+    housatonic(q,s,detail);
     for(const p of s.supports){
       drawBeam(q,p,0x9b9992,'panel',4);
       drawBeam(q,{...p,hx:Math.min(s.half*.49,4.1),hz:1.3,y0:p.y1-1.02,y1:p.y1+.18},0xb9b2a2,'panel',4);

@@ -15,6 +15,9 @@ export function stitch(spans){
 // Constrain the grade at tight merges and at the bottom of two local road underpasses.
 // Each patch tapers into the existing ground. A separate upper deck keeps its own elevation.
 const cuts=[
+ // Preserve the lower parkway grade where the Upper State embankment flares.
+ [3611.7,-9670.4,5.22,6,14],[3618.2,-9678,5.14,7,15],
+ [3624.7,-9685.6,5.06,7,14],[3631.2,-9693.2,4.99,6,12],
  // Route 127 passes below the parkway. The lidar surface above its culvert includes the higher deck.
  [-22190,7868,32.45,11,24],[-22209,7855,32.3,12,27],
  // Keep the terrain under the southbound Willow Street deck.

@@ -12,6 +12,14 @@ await loadElmWorld();console.log('loaded');
 const p=elmWorld('Undercliff Road'),set=p.colliders;
 console.log('built',set.list.length,p.structures.length,p.transit.starts.size);
 const lines=[...routes.map(r=>[r.name,r]),...roads.filter(([n])=>/^(691-[EW]|71-N|UNDERCLIFF RD|15-S|91-S|95-S)$/.test(n)).map(([n,,a])=>[n,route(a,9)]),...ramps.map(([n,,a])=>[n,route(a,7)])];
+// Include the geometry on the far side of each former dataset cut.
+for(const {k,id,parts,first,join} of p.crossings.extensions){
+ const run=first?parts.slice(0,join):parts.slice(join);
+ const path=[run[0].a,...run.map(s=>s.b)].map(([x,z])=>[x,z]);
+ lines.push(['extension-'+id+'-'+k,route(path,9)]);
+}
+const throughPath=p.crossings.through[0].way.p.map(([x,z])=>[x,z]);
+lines.push(['through-00136',route(throughPath,9)]);
 let count=0,total=0,recoveries=0;
 for(const [name,r] of lines){
  const a=sample(r,0),b=createFighter(FIGHTERS.hellblock,a.x,set.land.heightAt(a.x,a.z),a.z,a.yaw).body;

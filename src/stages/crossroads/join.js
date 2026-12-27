@@ -69,14 +69,16 @@ export function joinHighways(p,data,entry){
  p.localRoads=p.roads.slice();
  for(const r of routes)motorway(p,r);
  mountain(p);meriden(p);maintenance(p);lowerCity(p);
- installInterchanges(p,data.inventory);
+ installInterchanges(p,data.inventory,data.extra);
+ for(const [name,width,path] of data.extra.roads)p.roads.push({name,width,path,localApproach:true});
  for(const [x,z,h] of data.canopy){
+  if(set.land.waterAt(x,z)>set.land.heightAt(x,z))continue;
   if(p.isLegacy(x,z)||(x>=7000&&x<=9750&&z>=-27750&&z<=-26250))continue;
   const y=set.land.heightAt(x,z);
   p.trees.push({x,z,y,h,w:Math.min(h*.28,5),kind:'broadleaf'});
  }
  const ids=new Set(p.structures.map(b=>b.id));
- for(const [id,h,ring] of data.buildings){
+ for(const [id,h,ring] of data.buildings.concat(data.extra.buildings)){
   const [x,z]=ring[0];
   if(ids.has(id)||p.isLegacy(x,z)||reserved(x,z,7))continue;
   const heights=ring.map(([u,v])=>set.land.heightAt(u,v));
