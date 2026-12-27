@@ -22,6 +22,7 @@ const east=venues.concat(nyClubs).map(club=>({
 const printed=new Set(),all=east.concat(vegas);
 assert.equal(all.length,30);
 let levels=0,actors=0;
+const guests=new Set(),hosts=new Set();
 for(const a of all){
  const story=stories.get(a.club.title);
  assert(story,a.club.title);
@@ -43,8 +44,12 @@ for(const a of all){
   assert(uv.array.every(n=>n>=0&&n<=1));
   assert.deepEqual(position.array,other[i].geometry.attributes.position.array);
  }
- if(a.camera)continue;
  const list=regulars(a);
+ for(const actor of list){
+  if(actor.guest!=null)guests.add(actor.who);
+  if(actor.name==='Bartender')hosts.add(actor.who);
+ }
+ if(a.camera)continue;
  assert.deepEqual(list,regulars(a));
  assert(list.some(r=>r.name==='Bartender'));
  assert(list.some(r=>r.name==='Stage Dancer'||r.name==='Lounge Singer'));
@@ -60,5 +65,8 @@ for(const a of all){
  assert.notEqual(sheet.geometry,before);
  assert(sheet.geometry.attributes.uv.array.every(Number.isFinite));
 }
+assert.equal(guests.size,60);
+assert.equal(hosts.size,30);
+assert.equal(new Set([...guests,...hosts]).size,90);
 assert.equal(printed.size,90);
 console.log('Passed',all.length,'venues,',levels,'floors,',printed.size,'unique bills,',actors,'east coast actor placements and',east.length,'archive cuts');

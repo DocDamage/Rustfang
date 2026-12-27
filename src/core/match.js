@@ -1,3 +1,4 @@
+import {clubShot} from '../render/world/club-show.js';
 import {prepareSculpt} from '../drivers/sculpts.js';
 import { bossShot } from '../render/boss-camera.js';
 import { activeCinema } from '../modes/boss-cinema.js';
@@ -253,6 +254,11 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else if (watch.away) rig.circle(seen.motion, world, dt, performance.now() / 1000);
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
+      if(!orbit&&!local&&world.clubs?.panel){
+        clubShot(world.clubs,stage.camera,input.options.reducedMotion);
+        seen.group.visible=false;
+        if(seen.damageRoot)seen.damageRoot.visible=false;
+      }
       panels.release(stage.camera);
       if (!orbit && !local && input.options.comicPanels && !input.options.reducedMotion) {
         panels.update(seen.fighter, dt, stage.camera);

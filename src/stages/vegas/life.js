@@ -46,6 +46,7 @@ export function neighborhood(p){
     stops,districts,home,cash:nonnegative(saved.cash,45),done:nonnegative(saved.done,0),
     minutes:nonnegative(saved.minutes,(nightStart?22:18)*60+15)%1440,job:districts.find(d=>d.name===saved.job),
     visited,mode:nightStart?activities.indexOf('night'):0,notice:'',ttl:0,timer:0,
+    save(){remember(key,{cash:life.cash,done:life.done,minutes:Math.floor(life.minutes),job:life.job?.name});},
     tick(w,cmd,dt){
       p.fleet.tick(w,dt);
       const f=w.hero,body=f.body;
@@ -101,7 +102,7 @@ export function neighborhood(p){
       }else{
         f.armor=f.def.armor;life.notice='Back to full armor';
       }
-      remember(key,{cash:life.cash,done:life.done,minutes:Math.floor(life.minutes),job:life.job?.name});
+      life.save();
     },
   };
   return life;

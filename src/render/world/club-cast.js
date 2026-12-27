@@ -4,29 +4,56 @@ import {Group} from 'three';
 import {FOLK,ROLES,firstOf} from '../../config/folk.js';
 import {MARK} from '../../config/ink.js';
 import {createFolk} from '../crowd/folk.js';
-import {createPose} from '../crowd/pose.js';
+import {perform,houseEffects} from './club-show.js';
+import {closed} from '../../stages/clubs/session.js';
+import {createPose,hand,L} from '../crowd/pose.js';
 import {actWork} from '../crowd/acting.js';
 import {createMachineMaterial} from '../machine-material.js';
 import {stories} from './club-stories.js';
 import {H} from '../../stages/crossroads/ny-rooms.js';
 
+// Wardrobe is independent of the work animation. A character keeps the same
+// appearance across floor changes, additional counters and furniture edits.
+const guests=['Car Enthusiast','Vintage Collector','Date Night','Late Shift Home','Yacht Guest',
+ 'Gallery Visitor','Goth Clubber','Night Owl','Chess Regular','Sunday Best','Festival Fan',
+ 'Evening Walk','Photographer','Movie Night','Weekend Brunch'];
+const hosts=['Bartender','Barista','Fashion Designer','Hair Stylist','Tattoo Artist','Casino Dealer',
+ 'Concierge','Runway Model'];
+function variant(role,n){
+ const i=ROLES.findIndex(r=>r.name===role);
+ return firstOf(i)+n%ROLES[i].count;
+}
+function wardrobe(name,seed,guest){
+ // The two halves of each four-person set are assigned to different venues.
+ if(name==='Date Night'){
+  const slot=seed===20?18:seed===18?20:seed;
+  return variant(guests[(slot-1)%15],(slot>15?2:0)+guest);
+ }
+ if(name==='Bartender'){
+  const slot=seed===20?1:seed===1?20:seed;
+  return variant(hosts[Math.floor((slot-1)/4)],[0,2,1,3][(slot-1)%4]);
+ }
+}
+
 export function regulars(a){
- const o=a.club,{W,D,c,s}=o,list=[],seed=stories.get(o.title).seed;
+ const o=a.club,{D}=o,c=Math.cos(a.angle),s=Math.sin(a.angle),list=[],seed=stories.get(o.title).seed;
  for(const [i,f] of (a.layout.floors??[a.layout]).entries()){
-  function add(name,x,z,angle,y=.04){
-   const role=ROLES.findIndex(r=>r.name===name);
-   const who=firstOf(role)+(seed*7+i*3+list.length)%ROLES[role].count;
-   list.push({who,name,x:a.x+x*c+z*s,y:a.y+i*H+y,z:a.z+z*c-x*s,
+  function add(name,x,z,angle,y=.04,guest){
+   const action=variant(name,seed*7+i*3+list.length);
+   const who=wardrobe(name,seed,guest)??action;
+   list.push({who,action,name,guest,level:i,u:x,v:z,x:a.x+x*c+z*s,y:a.y+i*H+y,z:a.z+z*c-x*s,
     yaw:a.angle+angle,phase:(seed*1.73+list.length*2.92)%11});
   }
   const bars=f.bars??[[f.bar[0],f.bar[1],f.bar[3]]];
-  for(const [x,z,d]of bars){
+  for(const [bar,[x,z,d]]of bars.entries()){
    const dir=-Math.sign(x);
    if(f.island){
-    add('Bartender',-5.46,z,Math.PI/2);
+    add('Bartender',-5.46,z,Math.PI/2,.371);
+    list.at(-1).bar=bar;
     add('Cocktail Server',5.61,z+.22,-Math.PI/2);
    }else{
     add('Bartender',x-dir*(o.ny?1.22:1.53),z+1.28,dir*Math.PI/2,.371);
+    list.at(-1).bar=bar;
     add('Cocktail Server',x+dir*.23,z-d*.5-.69,dir*.75);
    }
   }
@@ -42,20 +69,21 @@ export function regulars(a){
   }
   // A conversation just inside the door, off the through lane and clear of the tables.
   if(!f.patio){
-   add('Date Night',-4.19,D-3.76,-1.16);
-   add('Date Night',-5.43,D-3.39,1.88);
+   add('Date Night',-4.19,D-3.76,-1.16,.04,0);
+   add('Date Night',-5.43,D-3.39,1.88,.04,1);
   }
  }
  return list;
 }
 
-export function clubCast(skins){
+export function clubCast(skins,rooms){
  const root=new Group(),pose=createPose(),cache=new WeakMap();
  const names=[],slots=new Map();
- for(const name of ['Stage Dancer','Lounge Singer','Bouncer','Club DJ','Bartender','Cocktail Server','Date Night']){
-  const i=ROLES.findIndex(r=>r.name===name);
-  for(let n=0;n<ROLES[i].count;n++){
-   const who=firstOf(i)+n;
+ for(const room of rooms){
+  const cast=regulars(room);
+  cache.set(room,cast);
+  for(const {who} of cast){
+   if(slots.has(who))continue;
    slots.set(who,names.length);
    names.push(FOLK[who]);
   }
@@ -65,24 +93,38 @@ export function clubCast(skins){
  const ready=people.prepare();
  root.name='Club regulars';root.userData.loaded=ready;
  for(const m of root.children)m.castShadow=false;
- function update(near,eye,now){
+ const effects=houseEffects(root);
+ function update(near,eye,now,world){
   root.visible=people.ready&&near.length>0;
   if(!root.visible)return;
+  const session=world.clubs;
+  effects(near.includes(session?.here?.room)?session:null);
   people.begin(eye,now);
   for(const a of near){
-   if(a.ruin&&(a.ruin.down||a.ruin.health<a.ruin.strength||a.ruin.detailCuts?.length))continue;
-   if(!cache.has(a))cache.set(a,regulars(a));
+   if(closed(world.place,a))continue;
    for(const [j,r]of cache.get(a).entries()){
-    actWork(pose,r.who,now+r.phase);
+    const s=session?.here?.room===a&&session.here.level===r.level?session:null;
+    if(s?.show&&(r.name==='Stage Dancer'||r.name==='Lounge Singer')){
+     perform(pose,s.show,r.name==='Lounge Singer',r.yaw>a.angle?-1:1);
+    }else if(s?.order&&r.bar===s.order.bar)actWork(pose,r.action,s.order.time*7/2.7);
+    else actWork(pose,r.action,now+r.phase);
     // The Broadway booth already has two turntables.
     if(r.name==='Club DJ')pose.count=0;
     if(r.name==='Date Night'){
      pose.count=0;pose.twist=.12*Math.sin(now*1.3+r.phase);
      pose.look=.09*Math.sin(now*1.89+r.phase);
+     if(s?.panel){
+      pose.turn=a.angle-r.yaw+(s.show?Math.PI:Math.atan2(-4.67-r.u,a.club.D-6.34-r.v));
+      if(s.show?.flash&&s.show.good)hand(pose,L,.29,1.89,.15,.4);
+      else if(!s.show&&s.target.type==='guest'&&s.target.index===r.guest){
+       pose.nod=.09*Math.sin(now*5);
+       hand(pose,L,.32,1.22+.18*Math.sin(now*3),.38,.31);
+      }
+     }
     }
     const id=slots.get(r.who)+names.length*(stories.get(a.club.title).seed*64+j);
-    const c=Math.cos(r.yaw),s=Math.sin(r.yaw);
-    people.at(id,r.x+s*pose.ahead+c*pose.aside,r.y+pose.rise,r.z+c*pose.ahead-s*pose.aside,
+    const c=Math.cos(r.yaw),sinYaw=Math.sin(r.yaw);
+    people.at(id,r.x+sinYaw*pose.ahead+c*pose.aside,r.y+pose.rise,r.z+c*pose.ahead-sinYaw*pose.aside,
      r.yaw+pose.turn,pose.pitch,pose.roll,pose);
    }
   }

@@ -9,13 +9,37 @@ The shared club renderer covers 13 Connecticut venues, six New York venues and 1
 - Find three framed show bills in each club. The ticket stubs, first crew photograph and names on the bar menu belong to that room. The dates on the posters span 19 years. All events, house specials, old staff and memorabilia are fictional. They do not claim opening dates or actual histories for the real venues.
 - Look under the later neon trim for rows of older footlights, mismatched bulbs, repairs to the stage deck, stitched seat patches, fluted bar fronts and brass foot rails. A worn woven runner leads in from the door. The finish on the boards changes along the busiest route.
 - Look along the right wall for a second display. In the double-bar rooms at City Lights and Show Palace, turn back toward the entrance. The archive and keepsake face into the room from either side of the doorway.
-- On the East Coast, stage performers, bar staff, guests and door staff use the existing pedestrian models and job animations. The cast streams near the viewer and leaves when its club takes damage. They are ambient performers. They do not take orders, give missions or enter combat. Vegas keeps its own ambient cast.
+- All three regions use the pedestrian cast and job animations. The staff and regulars stream near the viewer and leave when their room takes damage. The other Vegas shops keep their ambient cast.
 - The extra decoration follows the existing room destruction system and leaves the navigation collision unchanged. Small bar props, patches and staff platforms are visual details. Seeds keep print placement and wear stable across revisits.
+
+## Spend a night at the club
+
+[Watch the in-game capture](Club-nights.mp4)
+
+Play in practice, Cruise, foot free roam or robot free roam. Use the main floor for the complete evening. The upstairs bars serve drinks too. Floors without a stage leave show requests to the other floors. In Vegas, check in for the night tour in the middle of the doorway, then head to the bar or to the pair just inside the door.
+
+| Action | Keyboard | Default pad |
+| --- | --- | --- |
+| Talk, choose or cheer | H | D-pad up |
+| Next reply or menu item | J | D-pad down |
+| End conversation, cancel order or leave show | R | A / Cross |
+
+Tap the buttons. Holding the pad directions can open the game's quick wheels. Each prompt uses the active device labels.
+
+- **Order a round.** The zero-proof house special costs $12 and adds up to 36 turbo. Ginger Fizz costs $7 for 22, Cherry Cola costs $4 for 14, and free ice water adds 5. Wait for the pour. Canceling before service costs nothing. The bartender remembers your last completed order.
+- **Compare stories.** Ask about the room's history, then talk to both regulars near the door. Answer one of their questions to make an introduction. On another visit they can recall the driver, drink, conversation choice and a show result. Each room has its own fictional anecdotes, cast and stage bills.
+- **Call a show.** Choose one of the three framed bills at the stage, through the bartender or after talking to a regular. Each arrangement runs for four eight-count phrases. Watch the meter and tap once when the prompt turns gold. An early tap spends that phrase's attempt. Earn $3 per successful cheer and another $3 for a perfect set. Leaving early forfeits the payout.
+
+Vegas uses its existing neighborhood cash. Connecticut and New York share a separate $45 starting tab. Room memories and balances use local driver storage. Clearing site data erases them. Existing profile export files omit these keys. Changing maps, dying or damaging the venue ends the current interaction.
 
 ## Checks
 
 From the repository root with Three 0.170.0 available, run the following.
 
+- Run `node --max-old-space-size=4600 tools/i95/test-clubs.mjs` and `node tools/i95/test-clubs.mjs --vegas` separately. These exercise the loaded game worlds, all three bills per room, both regulars, charging and cancellation, saved state and cue scoring. They advance long waits directly on the club clock.
+- Run `node tools/i95/club-live.cjs --smoke` and then `node tools/i95/club-live.cjs --smoke --vegas` using the server and browser settings below. These place the player at each counter, regular and stage, run the simulation at fixed ticks, capture the live HUD, finish a set and check keyboard input. The browser smoke pass talks to the first regular in each venue.
+- Run `node tools/i95/club-guide.mjs` after the two browser smoke passes. The same `TRIP_CAPTURE` directory must contain all 90 JPEGs. The offline gallery includes a venue selector and keyboard shortcuts.
+- For a longer recording, use `SEEDS=20 node tools/i95/club-live.cjs --vegas --film`. This records the pour and complete stage set at intervals of eight simulation ticks. The video uses selected gameplay frames, held dialogue shots and cuts between interaction points. It is silent and does not measure rendering speed.
 - `node tools/i95/club-history.mjs` builds all 34 floors twice, checks the 90 bill titles, checks the 148 East Coast cast placements and cuts a hole through the wall art at each of the 19 East Coast venues. The Node test stubs the canvas and verifies geometry. The browser test exercises the actual painting and shaders.
 - `node tools/i95/check-survey.mjs` checks the existing drive records and venue descriptors. `node --max-old-space-size=4900 tools/i95/ny-walk.mjs` checks East Coast circulation with the robot solver. `node tools/test-vegas-night.mjs` checks Vegas entrances, activities, damage and re-streaming.
 - Serve the game on port 8777. Run `node tools/i95/club-archive.cjs` and `node tools/i95/club-archive.cjs --vegas` with Playwright, Chromium and Three installed. Set `GAME_URL`, `CHROMIUM_PATH`, `THREE_DIR` and `TRIP_CAPTURE` for local paths. The two passes capture 124 directed in-game stills.

@@ -72,7 +72,7 @@ export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
-  let cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let clubPlayers=null,cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
   let damage=cutIndex();
   let panorama=null,CHUNK=200,child=null;
   const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
@@ -203,6 +203,7 @@ export function createWorldView(place,skins,world,quality){
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
+    if(clubPlayers){root.remove(clubPlayers.root);free(clubPlayers.root,solid);clubPlayers=null;}
     if(cast){root.remove(cast.root);free(cast.root,solid);cast=null;}
     if(trains){root.remove(trains);free(trains,solid);}
     trains=plan.nyc?subwayView(plan):plan.resort?parkTrains(plan,solid,world):plan.services?rioCars(plan,solid,world):null;
@@ -416,11 +417,11 @@ export function createWorldView(place,skins,world,quality){
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
     }
-    if(plan.clubs?.length&&skins?.layerOf&&typeof document!=='undefined'){
-      const near=plan.clubs.filter(a=>Math.hypot(eye.x-a.x,eye.z-a.z)<69||
-        (otherEye&&Math.hypot(otherEye.x-a.x,otherEye.z-a.z)<69));
-      if(!cast&&near.length){cast=clubCast(skins);root.add(cast.root);}
-      cast?.update(near,eye,now);
+    if(world?.clubs&&world.place===plan&&skins?.layerOf&&typeof document!=='undefined'){
+      const near=world.clubs.rooms.filter(a=>(!a.camera||resident.has('night:'+a.club.title))&&
+        (Math.hypot(eye.x-a.x,eye.z-a.z)<69||(otherEye&&Math.hypot(otherEye.x-a.x,otherEye.z-a.z)<69)));
+      if(!clubPlayers&&near.length){clubPlayers=clubCast(skins,world.clubs.rooms);root.add(clubPlayers.root);}
+      clubPlayers?.update(near,eye,now,world);
     }
     if(plan.night&&skins?.layerOf&&typeof document!=='undefined'){
       if(!cast&&plan.night.rooms.some(r=>resident.has('night:'+r.club.title))){

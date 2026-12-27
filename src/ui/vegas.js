@@ -6,13 +6,14 @@ export function vegasHud(root){
     'white-space:pre-line;pointer-events:none;max-width:30vw;border-radius:3px';
   credit.style.cssText='position:absolute;bottom:2px;right:5px;color:white;font:11px sans-serif;'+
     'padding:1px 4px;background:#111b;pointer-events:none';
+  credit.className='map-credit';
   credit.textContent='© OpenStreetMap contributors · openstreetmap.org/copyright · USGS 3DEP';
   panel.hidden=credit.hidden=true;
   root.append(panel,credit);
   return (world,playing)=>{
     const l=world.place.life,f=world.hero;
     credit.hidden=!(playing&&l);
-    panel.hidden=!(playing&&l?.target&&f);
+    panel.hidden=!(playing&&l?.target&&f&&!world.clubs?.target);
     if(panel.hidden)return;
     const t=l.target,dx=t.x-f.body.x,dz=t.z-f.body.z,d=Math.hypot(dx,dz);
     const angle=f.yaw-Math.atan2(dx,dz);

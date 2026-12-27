@@ -1,3 +1,4 @@
+import {clubHud} from './club-hud.js';
 import { vegasPlayback } from '../render/world/vegas-media.js';
 import { vegasHud } from './vegas.js';
 import { createModeHud } from './mode-hud.js';
@@ -23,6 +24,7 @@ const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE')
 export function createUi(root, input, match, act, radio, display) {
   const { world } = match;
   const vegas = vegasHud(root);
+  const clubs=clubHud(root,input);
   const ticker = createTicker(world);
   root.append(ticker.root);
   const hud = createHud(world, input);
@@ -76,6 +78,7 @@ export function createUi(root, input, match, act, radio, display) {
       root.dataset.phase = phase;
       vegasPlayback(world.place.vegas ? phase : 'off');
       vegas(world, phase === 'playing');
+      clubs(world,phase==="playing");
       objectives.root.hidden = phase !== 'playing' || !world.bout?.mode;
       split.update(match, phase === 'playing' && Boolean(match.local));
       root.dataset.testing = testing;
@@ -102,6 +105,7 @@ export function createUi(root, input, match, act, radio, display) {
       if (phase === 'title') title.update();
       if (phase !== 'playing') return;
       vegas(world, true);
+      clubs(world,phase==="playing");
       card.update(dt);
       objectives.update(world, current.player);
       ticker.update();

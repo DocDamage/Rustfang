@@ -1,3 +1,4 @@
+import {createClubSession} from '../stages/clubs/session.js';
 import {createDebris} from '../physics/debris.js';
 import {followPassengers} from '../stages/world/grift-passengers.js';
 import { atmosphere, tickAir } from '../physics/atmosphere.js';
@@ -102,6 +103,7 @@ export function setPlace(world, place) {
   world.sprays.length=0;
   leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
+  world.clubs = createClubSession(place);
   world.dummies.length = 0;
   world.targets.length = 0;
   clearShots(world);
@@ -171,12 +173,15 @@ export function stepWorld(world, commands) {
   tickBout(world, dt);
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);
+  const roam=!held&&!world.calm&&world.hero&&commands[0]&&(!world.bout||
+    ['cruise','foot-roam','robot-roam'].includes(world.bout.mode?.rules?.id));
+  const local=world.clubs?.tick(world.hero,commands[0],dt,roam)??commands[0];
   if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
     if (world.encounter?.script && i === 1) continue;
     const f = world.fighters[i], lock = formLock(world, f);
     if (lock) forceForm(f, lock);
-    stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, commands[i]), dt, world);
+    stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, i?commands[i]:local), dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
     updateTour(world.fighters[i], world, dt);
     tickChain(world.fighters[i], world, dt);
@@ -202,9 +207,7 @@ export function stepWorld(world, commands) {
     world.place.tickCity?.(world,dt);
   }
   if (!held && world.place.transit) tickTransit(world,dt);
-  if (!held && !world.calm && world.hero && commands[0] && (!world.bout ||
-      ['cruise', 'foot-roam', 'robot-roam'].includes(world.bout.mode?.rules?.id)))
-    world.place.life?.tick(world, commands[0], dt);
+  if(roam)world.place.life?.tick(world,local,dt);
   tickWater(world, dt);
   tickFuel(dt, world);
   if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);
