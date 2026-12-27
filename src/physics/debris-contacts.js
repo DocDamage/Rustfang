@@ -4,7 +4,7 @@ const axis=new Vec3(0,1,0);
 // Give the external movement solver finite mass for the duration of the step.
 // Filter out ground, walls and other actors: those are already handled by the game.
 export function contactBridge(game,sim){
-  const proxies=new Map(),seen=new Set();
+  const proxies=new Map(),seen=new Set(),struck=new WeakMap();
   function sync(actor,traffic,pieces){
     const b=traffic?actor:actor.body;
     if(!b||(!traffic&&(!actor.alive||actor.passenger))||(traffic&&(actor.crash||actor.ruin?.down)))return;
@@ -19,8 +19,23 @@ export function contactBridge(game,sim){
         allowSleep:false,collisionFilterGroup:2,collisionFilterMask:4});
       sim.addBody(body);
       p={body,traffic,h,r,d,cool:-1};proxies.set(actor,p);
+      // Only a closing impact can transfer kinetic energy. Solver overlap
+      // correction on the next tick must not become another damaging blow.
+      body.addEventListener('collide',({body:other,contact})=>{
+        const speed=contact.getImpactVelocityAlongNormal();
+        if(speed<=0)return;
+        const share=other.mass/(body.mass+other.mass);
+        p.closing+=speed*share;
+        // Driving through settled litter transfers force but cannot supply
+        // falling-rock damage. Count a given fragment once per victim.
+        const incoming=other.velocity.dot(contact.ni)*(contact.bi===other?1:-1);
+        if(incoming<2||struck.get(other)?.has(actor))return;
+        if(!struck.has(other))struck.set(other,new WeakSet());
+        struck.get(other).add(actor);
+        p.incoming+=Math.min(speed,incoming)*share;
+      });
     }
-    seen.add(actor);
+    seen.add(actor);p.closing=p.incoming=0;
     const q=p.body,yaw=b.yaw??0;
     q.position.set(b.x,b.y+h/2,b.z);q.quaternion.setFromAxisAngle(axis,yaw);
     q.aabbNeedsUpdate=true;
@@ -39,7 +54,7 @@ export function contactBridge(game,sim){
       const v=p.body.velocity;
       const x=v.x-p.x,y=v.y-p.y+9.81*dt,z=v.z-p.z,delta=Math.hypot(x,y,z);
       if(delta<.065)continue;
-      const k=Math.min(1,12/delta);
+      const k=Math.min(1,12/delta,(p.closing+.1)/delta);
       if(p.traffic){
         a.speed=Math.max(0,Math.min(32,a.speed+k*(x*Math.sin(a.yaw)+z*Math.cos(a.yaw)-Math.abs(y)*.48)));
       }else{
@@ -50,12 +65,13 @@ export function contactBridge(game,sim){
         // every tick while standing on rubble. Retain lateral force and damage.
         if(!b.grounded&&!(a.slam&&y>0))b.vy+=y*k;
       }
-      if(delta<1.1||p.cool>game.time)continue;
+      const strike=Math.min(delta,p.incoming);
+      if(strike<1.1||p.cool>game.time)continue;
       p.cool=game.time+.25;
-      const damage=Math.min(35,Math.round(delta*2.6));
+      const damage=Math.min(35,Math.round(strike*2.6));
       if(p.traffic)game.ruin?.trafficHit?.(a,damage);
       else a.suffer?.(damage,null);
-      game.events.emit('debrisStrike',{target:a,damage,impulse:delta*p.body.mass});
+      game.events.emit('debrisStrike',{target:a,damage,impulse:strike*p.body.mass});
     }
   }
   return {begin,finish,clear(){for(const p of proxies.values())sim.removeBody(p.body);proxies.clear();}};

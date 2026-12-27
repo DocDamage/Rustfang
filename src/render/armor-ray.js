@@ -1,4 +1,5 @@
-import {Raycaster,Vector3} from 'three';
+import {posedReader} from './world/fracture-skin.js';
+import {Triangle,Raycaster,Vector3} from 'three';
 
 // Use the most recently drawn skeletal pose. Translate the ray into that
 // pose's frame when the simulation has advanced since the last draw.
@@ -23,8 +24,49 @@ export function armorRay(root,f){
     for(const h of hits)nearest=Math.min(nearest,h.distance);
     return nearest/speed;
   }
-  const seen=new Set();
-  trace.refresh=()=>{({x,y,z}=f.body);seen.clear();};
+  // Test the actual attack volume, so a knuckle can clear an opening
+  // while a larger hammer still clips the rim. Reuse transformed vertices
+  // across multi-hit attacks until the next pose.
+  const seen=new Set(),cache=new WeakMap(),tri=new Triangle();
+  const center=new Vector3(),near=new Vector3();
+  let revision=0;
+  trace.sphere=(cx,cy,cz,r)=>{
+    const b=f.body;
+    center.set(cx+x-b.x,cy+y-b.y,cz+z-b.z);
+    let best=r*r,hit=null;
+    root.traverseVisible(m=>{
+      if(!m.isSkinnedMesh)return;
+      const g=m.geometry,n=g.attributes.position.count;
+      let item=cache.get(m);
+      if(item?.geometry!==g){
+        item={geometry:g,points:new Float32Array(n*3)};
+        cache.set(m,item);
+      }
+      const pts=item.points;
+      if(item.revision!==revision){
+        const read=posedReader(m,false);
+        for(let i=0;i<n;i++)read(i,near).toArray(pts,3*i);
+        item.revision=revision;
+      }
+      const idx=g.index?.array,{start,count}=g.drawRange;
+      const end=Math.min(idx?.length??n,start+count);
+      for(let i=start;i+2<end;i+=3){
+        const a=(idx?idx[i]:i)*3,d=(idx?idx[i+1]:i+1)*3,e=(idx?idx[i+2]:i+2)*3;
+        if(Math.min(pts[a],pts[d],pts[e])>center.x+r||Math.max(pts[a],pts[d],pts[e])<center.x-r||
+           Math.min(pts[a+1],pts[d+1],pts[e+1])>center.y+r||Math.max(pts[a+1],pts[d+1],pts[e+1])<center.y-r||
+           Math.min(pts[a+2],pts[d+2],pts[e+2])>center.z+r||Math.max(pts[a+2],pts[d+2],pts[e+2])<center.z-r)continue;
+        tri.a.fromArray(pts,a);tri.b.fromArray(pts,d);tri.c.fromArray(pts,e);
+        tri.closestPointToPoint(center,near);
+        const dist=near.distanceToSquared(center);
+        if(dist<=best){
+          best=dist;
+          hit={x:near.x+b.x-x,y:near.y+b.y-y,z:near.z+b.z-z};
+        }
+      }
+    });
+    return hit;
+  };
+  trace.refresh=()=>{({x,y,z}=f.body);seen.clear();revision++;};
   trace.refresh();
   return trace;
 }

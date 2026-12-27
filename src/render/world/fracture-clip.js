@@ -1,3 +1,5 @@
+import {repairSurface,repairFragment} from './fracture-repair.js';
+import {shellGeometry} from './sheet-shell.js';
 import {sectionBuilder,stitch} from './fracture-caps.js';
 import {posedReader,skinChannels} from './fracture-skin.js';
 import {Matrix4,Mesh,Color,Box3,Vector3,BufferAttribute,BufferGeometry} from 'three';
@@ -12,16 +14,22 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
   root.traverse(mesh=>{
     if(mesh.isInstancedMesh&&!localSpace)instances.push(mesh);
     if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||(!localSpace&&(mesh.userData.publicGate||mesh.parent?.userData.publicLift)))return;
-    const geo=mesh.geometry,pos=geo.attributes.position;
+    const source=mesh.geometry;
+    let geo=source,pos=geo.attributes.position;
     if(!pos?.count)return;
     if(!geo.boundingBox)geo.computeBoundingBox();
     box.copy(geo.boundingBox);if(!localSpace)box.applyMatrix4(mesh.matrixWorld);
     const posed=mesh.isSkinnedMesh||geo.morphAttributes.position?.length;
-    const read=posedReader(mesh,localSpace);
+
     const local=posed?cuts:cuts.filter(q=>box.max.y>=q.y0&&box.min.y<=q.y1&&
       box.min.x<=q.x+q.hx+q.hz&&box.max.x>=q.x-q.hx-q.hz&&
       box.min.z<=q.z+q.hx+q.hz&&box.max.z>=q.z-q.hx-q.hz);
     if(!local.length)return;
+    geo=shellGeometry(source);
+    pos=geo.attributes.position;
+    mesh.geometry=geo;
+    try{
+    const read=posedReader(mesh,localSpace);
     // The forge gives each triangle one shared joint. Avoid general
     // weight blending on that path and copy its palette slots exactly.
     const rigid=geo.userData.rigidSkin;
@@ -113,6 +121,8 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
             const a=attrs[idx][1];
             return i<a.count?a.getComponent(i,k):extra[idx][(i-a.count)*a.itemSize+k];
           };
+          const patch=repairFragment(inside,world);
+          for(const i of patch)inside.push(i);
           onPiece(inside,world,mesh,cut,color,original);
         }
       }
@@ -123,7 +133,7 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
 
         range=range?range.map(n=>prefix[n/3]):prefix;
         const start=prefix[Math.floor(draw.start/3)]??0;
-        const end=prefix[Math.floor((draw.start+draw.count)/3)]??out.length;
+        const end=prefix[Math.floor((draw.start+draw.count)/3)]??joined.length;
         draw={start,count:end-start};
       }
       groups=ranges;ids=joined;
@@ -138,17 +148,28 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
       if(typeof name==='string')result.setAttribute(name,attr);
       else (result.morphAttributes[name.key]??=[])[name.i]=attr;
     });
+    skin?.finish(result);
+    const repair=repairSurface(result,ids);
+    if(repair.length){
+      const end=ids.length;
+      ids=ids.concat(repair);
+      if(groups.length)groups.at(-1).count+=repair.length;
+      if(track){
+        if(draw.start+draw.count===end)draw.count+=repair.length;
+        range[range.length-1]=ids.length;
+      }
+    }
     result.setIndex(ids);
     for(const g of groups)if(g.count)result.addGroup(g.start,g.count,g.materialIndex);
-    skin?.finish(result);
     result.morphTargetsRelative=geo.morphTargetsRelative;
-    result.userData={...geo.userData};
+    result.userData={...geo.userData,fractureSolid:true};
     if(track){
       result.userData.fractureRange=range;
       result.setDrawRange(draw.start,draw.count);
     }
     if(mesh.isSkinnedMesh)mesh.boundingBox=mesh.boundingSphere=null;
     mesh.geometry=result;
+    }finally{if(mesh.geometry===geo)mesh.geometry=source;}
   });
   for(const batch of instances)splitInstances(batch,cuts,onPiece);
 }

@@ -31,6 +31,7 @@ for(const g of [new BoxGeometry(4,4,1),new CylinderGeometry(2,2,4,16),new Sphere
    removed=check(pts);
    sink(ids,world,...rest);
    assert(piece.body.shapes[0] instanceof ConvexPolyhedron);
+   assert.equal(piece.body.shapes[0].surface.coords,piece.fragment);
    assert.equal(piece.fragment.length,pts.length*3);
    for(const [i,p] of pts.entries()){
      const v=new Vector3().fromArray(piece.fragment,i*3).add(piece.body.position);
@@ -39,7 +40,7 @@ for(const g of [new BoxGeometry(4,4,1),new CylinderGeometry(2,2,4,16),new Sphere
  });
  const left=check(read(m.geometry));
  assert(removed>0&&left>0&&Math.abs(volume-removed-left)<1e-5);
- console.log('PASS',g.type,'paired edges, volume conservation, posed fragment coordinates and convex body');
+ console.log('PASS',g.type,'paired edges, volume conservation, posed fragment coordinates and triangle collider');
 }
 import {TorusGeometry,Raycaster,Group} from 'three';
 import {localFragmentSink} from '../src/render/world/fragment-body.js';
@@ -62,4 +63,25 @@ import {localFragmentSink} from '../src/render/world/fragment-body.js';
  parent.position.y=90;parent.updateMatrixWorld(true);
  assert(Math.abs(piece.body.position.y-8)<.01);
  console.log('PASS detached piece stays in world space when the mechanism moves');
+}
+import {PlaneGeometry} from 'three';
+import {shellGeometry} from '../src/render/world/sheet-shell.js';
+for(const input of [new PlaneGeometry(4,4,3,3),new CylinderGeometry(2,2,4,24,1,true)]){
+ const closed=shellGeometry(input);
+ const before=check(read(closed));
+ const m=new Mesh(input);
+ let volume=0;
+ clipFractures(m,[{x:.13,z:0,hx:.6,hz:3,y0:-.9,y1:.8}],false,(ids,p)=>{volume+=check(ids.map(p));});
+ assert(volume>0);
+ assert(Math.abs(before-check(read(m.geometry))-volume)<1e-5);
+ console.log('PASS open sheet becomes closed',input.type);
+}
+{
+ const wall=new Mesh(new BoxGeometry(10,6,.35));
+ let volume=check(read(wall.geometry));
+ for(const x of [-2.4,1.8]){
+   clipFractures(wall,[{x,z:0,yaw:.34,hx:.6,hz:.85,y0:-1.3,y1:.68}],false,(ids,p)=>volume-=check(ids.map(p)));
+   assert(Math.abs(check(read(wall.geometry))-volume)<1e-5);
+ }
+ console.log('PASS successive oblique openings');
 }

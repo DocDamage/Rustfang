@@ -1,3 +1,4 @@
+import {strikeSphere} from '../src/combat/hits.js';
 import {shapeBody,BOT} from '../src/core/fighter.js';
 import assert from 'node:assert/strict';
 import {createRing} from './ring.mjs';
@@ -22,6 +23,14 @@ for(const open of [false,true]){
   m.updateMatrixWorld(true);
   if(open)clipFractures(m,[{x:0,z:b.body.z,hx:.85,hz:1,y0:1,y1:3}]);
   world.armorRays=new WeakMap([[b,armorRay(m,b)]]);
+  const hits=[],spec={damage:1,knock:[0,0],stop:0,light:true};
+  if(open){
+    assert.equal(strikeSphere(world,a,hits,spec,0,2,b.body.z,.25),0);
+    assert.equal(hits.length,0);
+    assert.equal(strikeSphere(world,a,hits,spec,.73,2,b.body.z,.25),1);
+    assert.equal(hits[0],b);
+    console.log('PASS narrow melee misses through opening and lands on rim');
+  }
   let shot;
   world.events.on('bullet',s=>{shot??=s;});
   tickGuns(a,cmds[0],true,1/60,world);

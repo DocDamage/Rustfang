@@ -1,3 +1,4 @@
+import {shellGeometry} from './world/sheet-shell.js';
 import {skinDamage} from './skin-damage.js';
 import {debrisView} from './debris-view.js';
 import { syncWater } from "./water-surface.js";
@@ -115,12 +116,17 @@ export function createCast({ scene, page }, world, skins) {
     async load(ids) {
       await Promise.all(ids.map(loadLook));
       // Wrecks can use the arriving fighter's decals as soon as the bout event fires.
-      for (const id of ids) if (!views.has(id)) finish(id, world.hero);
+      for (const id of ids){
+        if (!views.has(id)) finish(id, world.hero);
+        // Build sheet adjacency at load, outside combat and the frame loop.
+        views.get(id).group.traverse(m=>{
+          if(m.isSkinnedMesh&&m.geometry?.attributes.position)shellGeometry(m.geometry);
+        });
+      }
     },
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
       syncWater(world);
-      debris();
       drivers.clear(world.fighters);
       held.length = 0;
       for (let i = 0; i < shown.length; i++) {
@@ -131,6 +137,7 @@ export function createCast({ scene, page }, world, skins) {
         page.setBurn(i, alive && gasp.on ? 2 - clamp01((gasp.until - now) / GASP.time) : 0);
       }
       for (const view of held) pose(view, cast.viewOf(view.fighter.tie.with), alpha, flow, now, eye);
+      debris();
     },
   };
   return cast;

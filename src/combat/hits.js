@@ -47,6 +47,14 @@ function partsBite(f, t, hit, world) {
  */
 export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1, contact = null) {
   if (allied(world, attacker, target)) return 'missed';
+  if(!contact&&!spec.shot&&spec.reach>0&&spec.radius>0){
+    const test=world.armorRays?.get(target)?.sphere;
+    if(test){
+      const b=attacker.body;
+      contact=test(b.x+dirX*spec.reach,b.y+(attacker.driver?1.1:2.2),b.z+dirZ*spec.reach,spec.radius);
+      if(!contact)return 'missed';
+    }
+  }
   if (blowsMeet(attacker, target, spec, world)) {
     startClash(attacker, target, world);
     return 'clash';
@@ -115,7 +123,11 @@ export function strikeSphere(world, attacker, hitList, spec, x, y, z, radius, po
   for (const target of world.targets) {
     if (target === attacker || !target.canBeHit() || hitList.includes(target)) continue;
     if (attacker.hold.target === target) continue;
-    if (gapTo(target, x, y, z) > radius) continue;
+    const test=!spec.shot&&world.armorRays?.get(target)?.sphere;
+    // The front and rear armor extend beyond the central body capsule.
+    if (gapTo(target, x, y, z) > radius+(test?target.body.axle+target.body.height:0)) continue;
+    const contact=test?test(x,y,z,radius):null;
+    if(test&&!contact)continue;
     hitList.push(target);
     let dx = target.body.x - attacker.body.x;
     let dz = target.body.z - attacker.body.z;
@@ -127,7 +139,7 @@ export function strikeSphere(world, attacker, hitList, spec, x, y, z, radius, po
       dx /= gap;
       dz /= gap;
     }
-    const answer = deliver(world, attacker, target, spec, dx, dz, power);
+    const answer = deliver(world, attacker, target, spec, dx, dz, power, contact);
     if (answer === 'hit' || answer === 'broken') count += 1;
     if (answer === 'parried' || answer === 'clash') break; // the attacker has lost its swing
   }

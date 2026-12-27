@@ -34,7 +34,8 @@ export function createDebris(game){
     // at each contact instead of stacking identical volumes of rigid bodies.
     if(lastTick!==game.tick){sources.length=0;lastTick=game.tick;}
     if(sources.length>=12||sources.some(p=>Math.hypot(p.x-x,p.y-y,p.z-z)<Math.max(.45,p.r)))return;
-    sources.push({x,y,z,r:Math.min(3,Math.max(hx,hz,hy))});
+    const origin={x,y,z,owner:source};
+    sources.push({...origin,r:Math.min(3,Math.max(hx,hz,hy))});
     const set=game.colliders,sub=floor!=null;
     floor??=Math.min(y,floorOf(set.land,x,z));
     // Retire distant collision islands during sustained fighting.
@@ -83,7 +84,7 @@ export function createDebris(game){
       });
       // The detached armor begins inside the fighter's simplified hull.
       if(source)body.collisionFilterMask=~2;
-      pieces.push({body,source,origin:{x,y,z,owner:source},color:color&&i%3===0?color:palette[i%palette.length],age:0,
+      pieces.push({body,source,origin,color:color&&i%3===0?color:palette[i%palette.length],age:0,
         life:Math.max(7,3+Math.sqrt(Math.max(0,y-floor)/4.905)),size:[a*1.92,b*1.92,d*1.92]});
     }
   }
@@ -143,5 +144,14 @@ export function createDebris(game){
     for(let i=pieces.length-1;i>=0;i--)if((pieces[i].age+=dt)>pieces[i].life)remove(i);
     if(!pieces.length)clear();
   }
-  return {tick,clear,pieces,burst};
+  function replaceBurst(piece){
+    for(let j=pieces.length-1;j>=0;j--){
+      const sibling=pieces[j];
+      if(sibling===piece||sibling.origin!==piece.origin||sibling.fragment)continue;
+      piece.body.mass+=sibling.body.mass;
+      remove(j);
+    }
+    piece.body.updateMassProperties();
+  }
+  return {tick,clear,pieces,burst,replaceBurst};
 }

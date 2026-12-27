@@ -8,6 +8,12 @@ export function sectionBuilder(world,planes,interpolate){
     const p=world(i);
     return Math.round(p.x*1e5)+','+Math.round(p.y*1e5)+','+Math.round(p.z*1e5);
   };
+  // A second cut can land exactly on a vertex made by the first one.
+  // Keep distinct collinear edge splits, but discard zero-length edges.
+  function append(out,a,b,c){
+    const p=world(a),q=world(b),r=world(c);
+    if(p.distanceToSquared(q)>1e-18&&q.distanceToSquared(r)>1e-18&&r.distanceToSquared(p)>1e-18)out.push(a,b,c);
+  }
   function slice(poly,from=0,out=null){
     const start=out?.length;
     for(let n=from;n<planes.length&&poly.length>=3;n++){
@@ -24,11 +30,11 @@ export function sectionBuilder(world,planes,interpolate){
         i=j;di=dj;
       }
       if(enter!==undefined&&leave!==undefined)sections[n].push([enter,leave]);
-      if(out)for(let k=2;k<drop.length;k++)out.push(drop[0],drop[k-1],drop[k]);
+      if(out)for(let k=2;k<drop.length;k++)append(out,drop[0],drop[k-1],drop[k]);
       poly=keep;
     }
     if(poly.length<3&&out){out.length=start;return false;}
-    for(let k=2;k<poly.length;k++)inside.push(poly[0],poly[k-1],poly[k]);
+    for(let k=2;k<poly.length;k++)append(inside,poly[0],poly[k-1],poly[k]);
     return true;
   }
   function finish(){

@@ -2,6 +2,7 @@
 <meta charset="utf-8"><style>*{margin:0}canvas{width:1280px;height:720px}</style><canvas></canvas>
 <script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.min.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type=module>
+import {unmatched} from './tools/posed-edges.mjs';
 import {createStage} from './src/render/stage.js';
 import {createCast} from './src/render/cast.js';
 import {createSkins} from './src/render/skins/skins.js';
@@ -18,7 +19,8 @@ const v=createArenaView(p,null,w);stage.scene.add(v.root);v.show(p);
 const kit=createKit(stage.scene);
 const update=createRuinEffects(w,kit,{feel:{near:()=>1,at(){}},words:{say(){}},rings:{ring(){}}});
 placeFighter(w,f,0,0,0,0);
-import {deliver} from './src/combat/hits.js';
+if(!w.targets.includes(f))w.targets.push(f);
+import {deliver,strikeSphere} from './src/combat/hits.js';
 import {createFighter} from './src/core/fighter.js';
 const shooter=createFighter(f.def,20,0,0,0);
 import {ACT} from './src/core/input/actions.js';
@@ -35,10 +37,12 @@ for(let i=0;i<9;i++){await next();stepWorld(w,[cmd]);render(0);canvas.toDataURL(
 console.log('ready',canvas.width,canvas.height,f.form,f.body.height);
 const capture=new URLSearchParams(location.search).get('capture')!=='0';
 window.framesLive=[];const start=performance.now();
-let ticks=0,shards=0;
+let ticks=0,shards=0,empty=null,rim=null,simMs=0;
+const palm={exact:true,light:true,damage:6,knock:[0,0],stop:0};
 while(performance.now()-start<10000){
  await next();
  const elapsed=(performance.now()-start)*.001;
+ const begin=performance.now();
  while(ticks<Math.floor(elapsed*60)){
    ticks++;
    if([65,145,315,420].includes(ticks)){
@@ -48,15 +52,23 @@ while(performance.now()-start<10000){
      console.log('armor',answer,f.armor);
      console.log('impact',ticks,f.form,b.height);
    }
+   if(ticks===120||ticks===156){
+     const b=f.body,r=ticks===120?.14:.84;
+     const n=strikeSphere(w,shooter,[],palm,b.x+1.1,b.y+.92,b.z+1.3,r);
+     if(ticks===120)empty=n;else rim=n;
+     console.log('melee',r,n,f.armor);
+   }
    cmd.pressed=ticks===190||ticks===500?ACT.transform:0;
    stepWorld(w,[cmd]);update(1/60);kit.update(1/60,stage.camera);
  }
+ simMs+=performance.now()-begin;
  render(elapsed);
  shards=Math.max(shards,w.debris.pieces.filter(p=>p.fragment).length);
  const data=capture?canvas.toDataURL('image/jpeg',.92):null;
  framesLive.push([performance.now()-start,data]);
 }
-let changed=0;cast.views[0].group.traverse(m=>{if(m.geometry?.userData.fractureRange){changed++;console.log('cut',m.geometry.attributes.position.count,m.geometry.index.count)}});
-window.result={frames:framesLive.length,elapsed:performance.now()-start,changed,ticks,shards};
+const elapsedMs=performance.now()-start;
+let changed=0,openEdges=0;cast.views[0].group.traverse(m=>{if(m.geometry?.userData.fractureRange){changed++;openEdges+=unmatched(m);console.log('cut',m.geometry.attributes.position.count,m.geometry.index.count)}});
+window.result={frames:framesLive.length,elapsed:elapsedMs,openEdges,changed,ticks,shards,empty,rim,simMs};
 document.body.append(JSON.stringify(window.result));
 </script>
