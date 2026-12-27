@@ -1,3 +1,4 @@
+import {summitView} from './corcovado-view.js';
 import {griftShow,parkTrains} from './grift-show.js';
 import {bridgeParts,updateLeaves} from './washington.js';
 import {guardMesh} from './guardrails.js';
@@ -45,8 +46,7 @@ import { timberTrees,timberDetail,timberPiece } from './timber-view.js';
 import { gildedDetail,gildedPiece,gildedTrees } from './gilded-view.js';
 import { mappedMarkMesh, treeMesh } from './dressing.js';
 
-const CHUNK=200;
-const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
+
 const distance=(eye,item)=>Math.hypot(Math.max(item.x-eye.x,0,eye.x-item.x-item.w),
   Math.max(item.z-eye.z,0,eye.z-item.z-item.l));
 function free(root,shared){
@@ -63,6 +63,8 @@ export function createWorldView(place,skins,world){
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
   let trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let panorama=null,CHUNK=200;
+  const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
   const dirty=new Set();
   const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
   function groupAt(x,z){
@@ -139,7 +141,7 @@ export function createWorldView(place,skins,world){
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
     if(group.trees.length){
-      const near=detail&&(!plan.extensionTiles||group.trees.length<100);
+      const near=detail&&(!(plan.extensionTiles||plan.rio)||group.trees.length<100);
       g.add(new Mesh(trees(group.trees,near),solid));
     }
     for(const part of group.parts){
@@ -151,6 +153,8 @@ export function createWorldView(place,skins,world){
   }
   function show(next){
     if(plan===next)return;
+    CHUNK=next.rio?80:200;
+    if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
     if(trains){root.remove(trains);free(trains,solid);}
@@ -227,6 +231,9 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    const onPeak=plan.rio&&[eye,otherEye].some(e=>e&&Math.hypot(e.x-24567,e.z-3555)<115);
+    if(onPeak&&!panorama){panorama=summitView(plan);root.add(panorama);}
+    if(panorama)panorama.visible=!!onPeak;
     transit?.update(eye,otherEye);
     trains?.userData.sync();
     const reach=plan.rio?(plan.viewDistance??350):plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
@@ -279,7 +286,7 @@ export function createWorldView(place,skins,world){
           }
     }
     for(const [key,group] of candidates)if(nearest(group)<reach)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.extensionTiles||plan.rio?150:260)});
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.rio?85:plan.extensionTiles?150:260)});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }

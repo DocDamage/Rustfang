@@ -1,3 +1,4 @@
+import {communityHouse} from './rio-houses.js';
 import { raphaelFront } from './yale-raphael.js';
 import { yaleYork } from './yale-york.js';
 import { satelliteFront } from './yale-satellites.js';
@@ -62,6 +63,7 @@ export function buildingMesh(structures,detail=true){
   const q=createMeshBuilder();
   for(const s of structures){
     if(s.coastalPavilion)continue;
+    if(s.community){communityHouse(q,s,detail,roof);continue;}
     const p=styleOf(s);
     if(s.gate)phelpsGate(q,s);
     if(s.taft){

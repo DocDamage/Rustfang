@@ -11,7 +11,7 @@ global.fetch=async url=>new Response(fs.readFileSync(url));
 await loadRio();
 const p=worldByName('Rio de Janeiro')(),land=p.colliders.land;
 const w=createWorld(87,p),f=addFighter(w,'hellblock'),cmd=createCommand();
-assert.equal(p.rio.count,943328);
+assert.equal(p.rio.count,948214);
 assert.equal(p.roads.length,89094);
 assert.equal(p.plan.startDistricts.length,rioStarts.length);
 assert.equal(land.heightAt(24567,3555),710);
@@ -52,6 +52,7 @@ assert(Math.hypot(district.spawn.x-22548,district.spawn.z+846)<100);
 const match=createWorld(191,district);
 addFighter(match,'hellblock');
 startBout(match,district,rivalsOf('hellblock'),1);
+assert(match.fighters.every(({body})=>Math.hypot(body.x-22548,body.z+846)<100));
 const crew=createCrew(match,match.fighters.slice(1),1);
 const commands=[createCommand(),...crew.commands];
 for(let i=0;i<420;i++){crew.think();stepWorld(match,commands);}

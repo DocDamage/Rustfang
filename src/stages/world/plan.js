@@ -59,9 +59,9 @@ export function addSite(plan,x,z,kind='crates') {
 }
 export function setCombatSites(plan,centers) {
   const starts=[],all=[];
-  for(const [cx,cz] of centers){
-    const local=[];
-    for(let i=0;i<6;i++){
+  for(const [cx,cz,grid] of centers){
+    const local=Array.isArray(grid)?grid:[];
+    for(let i=0;i<6&&!Array.isArray(grid);i++){
       const a=i*Math.PI/3;
       const p=nearestOpen(plan,cx+Math.sin(a)*65,cz+Math.cos(a)*65,3,90);
       if(p&&!local.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<16))local.push([...p,a+Math.PI]);

@@ -37,7 +37,7 @@ export function createWorldRuin(world){
     if(s.coastalPavilion||s.fuelRoof)continue;
     bind(s,[...s.shapes,...(groups.get(s.group)??[])],'building');
   }
-  if(p.resort)for(const c of p.coast)if(c.host?.ruin&&c.ruin)(c.host.ruin.children??=[]).push(c.ruin);
+  if(p.resort||p.rio)for(const c of p.coast)if(c.host?.ruin&&c.ruin)(c.host.ruin.children??=[]).push(c.ruin);
   for(const part of p.parts)bind(part,groups.get(part.group)??[],'part');
   for(const t of p.trees)if(t.shape){
     const owner=bind(t,[t.shape],'tree');

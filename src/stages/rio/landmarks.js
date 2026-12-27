@@ -2,7 +2,7 @@ import {unit,tau} from '../world/grift-kit.js';
 const white=0xf6f2e2,steel=0x566573,glass=0x248aaa;
 export function replaced(x,z){
   if(x>28950&&x<30200&&z>3200&&z<4050&&[[29029,3981],[29226,3536],[29375,3475],[30087,3301]].some(([u,v])=>Math.hypot(u-x,v-z)<24))return true;
-  if(Math.abs(x-24567)<12&&Math.abs(z-3555)<12)return true;
+  if(Math.hypot(x-24567,z-3555)<77)return true;
   return ((x-22548)/158)**2+((z+846)/144)**2<1||
     Math.abs(z+747)<153&&Math.abs(x-27704+.273*(z+747))<6||
     Math.abs(z+2850)<162&&Math.abs(x-27763+.31*(z+2850))<25;
@@ -123,30 +123,4 @@ export function waterfront(p){
       }
     }
   }
-}
-
-export function corcovado(p){
-  const b=unit(p,24567,3555,'Corcovado',1.78),y=710;
-  const stone=0xc6cfc6,shadow=0x98a69e;
-  b.box(0,0,18,15,y-3,3.3,0x938a82);
-  b.box(0,0,10,9,y,7.4,0x878481);
-  b.box(0,0,11,10,y+7.4,.6,0xaaa9a4);
-  b.box(0,4.55,3,.2,y,4,0x41433c);
-  b.pipe([0,y+8,0],[0,y+31,0],5.25,stone,12,2.85);
-  b.hit(0,0,6,6,y+8,23);
-  for(let j=0;j<16;j++){
-    const a=j*tau/16,s=Math.sin(a),c=Math.cos(a);
-    b.pipe([s*5.15,y+8,c*5.15],[s*2.8,y+29,c*2.8],.38,j%3?stone:shadow,6,.12);
-  }
-  for(const side of [-1,1]){
-    b.pipe([side*1.8,y+28,0],[side*12,y+30,.2],3.7,stone,9,1.4);
-    b.pipe([side*12,y+30,.2],[side*14.9,y+30.1,.3],1.1,stone,8,.6);
-    b.hit(side*7.4,0,13,3,y+27.2,4.1);
-    for(let j=0;j<4;j++)b.pipe([side*14,y+29.65+j*.31,.5],[side*(15.2-j*.12),y+29.65+j*.31,.5],.18,stone);
-  }
-  b.ball(0,y+34.55,0,1.86,shadow,3.28,1.87);
-  b.ball(0,y+34.12,.75,1.48,stone,2.46,1.44);
-  b.hit(0,0,3.4,3.4,y+31,6.8);
-  b.pipe([0,y+35,2],[0,y+33.9,2.46],.12,stone,5,.34);
-  for(const k of [-1,1])b.pipe([k*.23,y+34.8,2.06],[k*1.22,y+34.92,1.65],.14,shadow);
 }

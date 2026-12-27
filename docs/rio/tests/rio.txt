@@ -1,4 +1,4 @@
-11788 bridge sections 478 landmark sections
+11788 bridge sections 15240 landmark sections
 Rio de Janeiro 16 m
 Rio · Lapa 16 m
 Rio · Maracanã 16 m
@@ -15,5 +15,14 @@ Rio · Tijuca 16 m
 Rio · Botafogo 16 m
 Rio · São Cristóvão 16 m
 Rio · Porto Maravilha 16 m
+Rio · Corcovado 16 m
+Rio · Santa Marta 16 m
+Rio · Rocinha 16 m
+Rio · Vidigal 16 m
+Rio · Morro da Providência 16 m
+Rio · Morro do Alemão 17 m
+Rio · Jacarezinho 16 m
+Rio · Babilônia 16 m
+Rio · Cantagalo 16 m
 PASS: district starts, driving, damage after eviction and independent stadium sections
 PASS: stadium restart, 6 fighters, 420 ticks, 11788 destructible deck segments
