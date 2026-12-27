@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {mountedContact} from '../combat/mounted-contact.js';
 // Hell on Wheels: the car becomes a comet at twice its top speed, goes through whoever and whatever it can, and ends
 // in an explosion. It can be steered, and set off early.
 import { scar } from '../city/scars.js';
@@ -66,7 +66,7 @@ export function runWheels(f, cmd, dt, world) {
   for (const t of world.targets) {
     if (t === f || s.hits.includes(t) || !t.canBeHit()) continue;
     if (gapTo(t, b.x + sin * wheels.reach, b.y + 1, b.z + cos * wheels.reach) > wheels.radius) continue;
-    const contact=volumeContact(world,t,b.x + sin * wheels.reach, b.y + 1, b.z + cos * wheels.reach,wheels.radius);
+    const contact=mountedContact(world,f,t,b.x + sin * wheels.reach, b.y + 1, b.z + cos * wheels.reach,wheels.radius);
     if(contact===null)continue;
     s.hits.push(t);
     const answer = land(world, f, t, wheels.hit, wheels.knock, wheels.stop, sin, cos, contact);

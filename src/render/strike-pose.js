@@ -14,7 +14,8 @@ export function sampleHands(world,view){
     world.time-state.time>.25||world.time<state.time;
   if(fresh){
     const hand=name=>({name,from:new Vector3(),to:new Vector3()});
-    state={view,rig,placement:actor.placement,hands:[hand('handL'),hand('handR')]};
+    state={view,rig,placement:actor.placement,hands:[hand('handL'),hand('handR')],
+      feet:[hand('footL'),hand('footR')]};
     poses.set(actor,state);
   }
   for(const hand of state.hands){
@@ -27,6 +28,16 @@ export function sampleHands(world,view){
     }else view.handAt(hand.name,hand.to);
     hand.to.sub(actor.body);
     if(fresh)hand.from.copy(hand.to);
+  }
+  for(let i=0;i<state.feet.length;i++){
+    const foot=state.feet[i];
+    foot.from.copy(foot.to);
+    if(!rig)view.handAt(foot.name,foot.to);
+    else if(rig.bones?.['foot'+i])rig.bones['foot'+i].localToWorld(foot.to.set(0,-.04,.1));
+    else if(rig.limbs)rig.limbs[i].shin.localToWorld(foot.to.set(0,-.4,.08));
+    else {state.feet.length=0;break;}
+    foot.to.sub(actor.body);
+    if(fresh)foot.from.copy(foot.to);
   }
   state.time=world.time;
 }

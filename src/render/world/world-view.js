@@ -330,6 +330,15 @@ export function createWorldView(place,skins,world,quality){
       const overlap=a=>b.x1+55>=a.x&&b.x0-55<=a.x+a.w&&b.z1+55>=a.z&&b.z0-55<=a.z+a.l;
       for(const [key,item] of resident){
         const a=item.area;
+        if(item.terrain){
+          if(overlap(a)){
+            dirty.add(key);
+            // Ground deformation and road reconstruction still rebuild the tile.
+            // Ordinary object damage only changes its projected shadow.
+            if(!object.ruin||plan.vegas)item.rebuildGround=true;
+          }
+          continue;
+        }
         if(overlap(a)||(a.whSigns??[]).some(s=>s.host===object)||a.structures?.includes(object)||
           a.coast?.includes(object)||a.upper?.includes(object)||a.parts?.includes(object)||
           a.trees?.includes(object))dirty.add(key);
@@ -389,7 +398,13 @@ export function createWorldView(place,skins,world,quality){
         nearest(a[1].area)-nearest(b[1].area));
     // First load is complete. Later updates limit new mesh work each frame.
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
-      const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
+      const old=resident.get(key);
+      if(old?.terrain&&!old.rebuildGround&&old.mesh.material?.refreshShadow){
+        old.mesh.material.refreshShadow();
+        dirty.delete(key);
+        continue;
+      }
+      if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const scarred=plan.vegas&&item.terrain&&plan.colliders.land.scars.get(item.area.x,item.area.z).length;
       const step=plan.resort?2:plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
       const mesh=item.night?nightInterior(item.night):item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
@@ -398,7 +413,7 @@ export function createWorldView(place,skins,world,quality){
         if(cuts.length){clipFractures(mesh,cuts,false,fragmentSink(world));batchVenueCuts(mesh);}
       }
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
-      content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
+      content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
     }
     if(plan.night&&skins?.layerOf&&typeof document!=='undefined'){
       if(!cast&&plan.night.rooms.some(r=>resident.has('night:'+r.club.title))){

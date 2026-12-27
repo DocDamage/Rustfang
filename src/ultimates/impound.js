@@ -26,7 +26,8 @@ function chain(f, world) {
     < impound.reach && Math.abs(t.body.y - y) < impound.high).sort((a, b) => gapTo(a, x, y, z) - gapTo(b, x, y, z));
   for (const t of near) {
     if (s.hits.length >= impound.most) break;
-    if (seize(f, t, impound.time + 0.3, world)) s.hits.push(t);
+    const contact=scriptedContact(world,f,t,{volume:'chain'});
+    if(contact!==null&&seize(f,t,impound.time+.3,world,false,contact))s.hits.push(t);
   }
   s.missed = !s.hits.length;
   if (s.missed) s.time = impound.miss;
@@ -66,7 +67,9 @@ function whip(f, world) {
     if (!clear) Object.assign(t.body, { x: b.x + dx * 0.5, z: b.z + dz * 0.5 });
     Object.assign(t.body, { y: Math.max(t.body.y, b.y) + 0.8, grounded: false });
     t.letGo();
-    const result=land(world, f, t, t.isDummy ? 1 : impound.whip, impound.knock, impound.stop, dx, dz);
+    const contact=scriptedContact(world,f,t,{volume:'chain'});
+    if(contact===null)return;
+    const result=land(world,f,t,t.isDummy?1:impound.whip,impound.knock,impound.stop,dx,dz,contact);
     if(result==='hit'||result==='broken')countHit(f, shareOf(t, 1), impound.name);
   });
   f.hitstop = 0;

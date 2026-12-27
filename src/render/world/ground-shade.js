@@ -8,8 +8,29 @@ function footprint({rings,cx,cz,hx,hz,cos,sin}){
   const point=(u,v)=>[cx+cos*u+sin*v,cz+cos*v-sin*u];
   return [point(-hx,-hz),point(hx,-hz),point(hx,hz),point(-hx,hz),point(-hx,-hz)];
 }
-function shadowTile(plan,{x,z,w,l}){
-  const map=document.createElement('canvas'),scale=plan.geo||plan.vegas?1:2;
+// Reuse the static planting positions. Read live damage when drawing
+// each mask so a felled tree immediately loses its shadow.
+const treeCells=new WeakMap();
+export function* shadeTrees(trees,x,z,w,l){
+  let index=treeCells.get(trees);
+  if(!index||index.size!==trees.length){
+    const cells=new Map();
+    for(const t of trees){
+      const key=Math.floor(t.x/128)+','+Math.floor(t.z/128);
+      if(!cells.has(key))cells.set(key,[]);
+      cells.get(key).push(t);
+    }
+    index={size:trees.length,cells};
+    treeCells.set(trees,index);
+  }
+  for(let i=Math.floor((x-45)/128);i<=Math.floor((x+w+45)/128);i++)
+    for(let j=Math.floor((z-45)/128);j<=Math.floor((z+l+45)/128);j++){
+      const bucket=index.cells.get(i+','+j);
+      if(bucket)for(const t of bucket)if(!t.ruin?.down&&t.x>=x-45&&t.x<=x+w+45&&t.z>=z-45&&t.z<=z+l+45)yield t;
+    }
+}
+function shadowTile(plan,{x,z,w,l},texture){
+  const map=texture?.image??document.createElement('canvas'),scale=plan.geo||plan.vegas?1:2;
   map.width=scale*w;map.height=scale*l;
   const c=map.getContext('2d',{alpha:false}),items=[];
   c.setTransform(scale,0,0,scale,-x*scale,-z*scale);
@@ -30,9 +51,7 @@ function shadowTile(plan,{x,z,w,l}){
   }
   // Use separate channels to keep the base of each tree and wall darker than the cast shadow.
   c.globalCompositeOperation='lighten';
-  for(const t of plan.trees){
-    if(t.ruin?.down)continue;
-    if(t.x<x-45||t.x>x+w+45||t.z<z-45||t.z>z+l+45)continue;
+  for(const t of shadeTrees(plan.trees,x,z,w,l)){
     const u=t.x-.36*t.h,v=t.z+.44*t.h;
     c.lineWidth=.44;c.strokeStyle='#8a0000';c.beginPath();c.moveTo(t.x,t.z);c.lineTo(u,v);c.stroke();
     c.fillStyle='#980000';c.beginPath();
@@ -54,12 +73,13 @@ function shadowTile(plan,{x,z,w,l}){
     if(Math.min(s.hx,s.hz)<.45||s.maxY-s.minY<1.05||s.minY>plan.colliders.land.heightAt(s.cx,s.cz)+2)continue;
     c.beginPath();for(const a of footprint(s))c.lineTo(...a);c.stroke();
   }
-  const mask=new CanvasTexture(map);mask.flipY=false;
+  const mask=texture??new CanvasTexture(map);mask.flipY=false;mask.needsUpdate=true;
   return mask;
 }
 export function shadeGround(material,plan,area){
   if(typeof document==='undefined')return;
   const mask=shadowTile(plan,area),before=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.refreshShadow=()=>shadowTile(plan,area,mask);
   material.addEventListener('dispose',()=>mask.dispose());
   material.customProgramCacheKey=()=>'shadow-tile-'+key;
   material.onBeforeCompile=(shader,renderer)=>{

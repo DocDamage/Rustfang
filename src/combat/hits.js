@@ -123,7 +123,11 @@ export function strikeSphere(world, attacker, hitList, spec, x, y, z, radius, po
     const test=!spec.shot&&world.armorRays?.get(target)?.sphere;
     // The front and rear armor extend beyond the central body capsule.
     if (gapTo(target, x, y, z) > radius+(test?target.body.axle+target.body.height:0)) continue;
-    const contact=test?test(x,y,z,radius):null;
+    // Authored reach is a candidate test. Use the actual animated limb
+    // for direct melee. Explosions and landing shocks keep their own centres.
+    const direct=test&&attacker.attack?.move===spec&&!spec.ownHits&&!spec.endsOnLanding&&spec.kind!=='blast';
+    const contact=direct?scriptedContact(world,attacker,target,spec,attacker.attack.dirX,attacker.attack.dirZ):
+      test?test(x,y,z,radius):null;
     if(test&&!contact)continue;
     hitList.push(target);
     let dx = target.body.x - attacker.body.x;

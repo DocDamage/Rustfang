@@ -1,3 +1,4 @@
+import {chainPath,towLinks} from '../../combat/chain-path.js';
 // Gallows: chains, a corner of somebody's building, and everything he has kept.
 import { Matrix4, Vector3 } from 'three';
 import { ALL_IDS } from '../../config/fighters.js';
@@ -38,10 +39,7 @@ export const MODELS = {
 
 /** Whole links, however far it is, sagging a little in the middle. */
 function chain(draw, ax, ay, az, bx, by, bz, sag = 0.6, most = 24) {
-  const long = Math.hypot(bx - ax, by - ay, bz - az);
-  const count = Math.max(1, Math.min(most, Math.round(long)));
-  const at = (k) => [ax + (bx - ax) * k, ay + (by - ay) * k - Math.sin(k * Math.PI) * sag, az + (bz - az) * k];
-  for (let i = 0; i < count; i++) draw.between('chain', ...at(i / count), ...at((i + 1) / count));
+  chainPath(ax,ay,az,bx,by,bz,sag,most,(...ends)=>{draw.between('chain',...ends);});
 }
 
 const tip = new Vector3();
@@ -64,7 +62,7 @@ export const ACTS = {
           -0.8, 9);
       }
     } else for (const t of hits) if (t.canBeHit() || t.state === 'held') {
-      chain(draw, bx, by, bz, t.body.x, t.body.y + 1.6, t.body.z, 0.2);
+      towLinks({x,y,z,yaw},t.body,(...ends)=>{draw.between('chain',...ends);});
     }
   },
   wrecking(f, draw, { now }) {

@@ -32,9 +32,23 @@ export function mapCoast(plan){
     box(a,(A[0]+B[0])/2,(A[1]+B[1])/2,width/2,Math.hypot(dx,dz)/2,y0,y1,col,Math.atan2(dx,dz),collision);
   };
   const lighthouse=cluster('lighthouse',911.16,6628.31);
-  const ring=Array.from({length:8},(_,i)=>[lighthouse.x+3.5*Math.cos(i*Math.PI/4),lighthouse.z+
-    3.5*Math.sin(i*Math.PI/4)]);
-  lighthouse.collision.push(addPrism(set,[[...ring,ring[0]]],lighthouse.y-.3,lighthouse.y+21.34));
+  // Approximate the taper in short octagonal courses. The bore is open
+  // throughout the shaft, including the side opposite a fresh breach.
+  function course(low,high,r,wall=0){
+    const outline=d=>Array.from({length:9},(_,i)=>[lighthouse.x+d*Math.cos((i%8)*Math.PI/4),
+      lighthouse.z+d*Math.sin((i%8)*Math.PI/4)]);
+    const rings=[outline(r)];
+    if(wall)rings.push(outline(r-wall).reverse());
+    lighthouse.collision.push(addPrism(set,rings,lighthouse.y+low,lighthouse.y+high));
+  }
+  course(0,.65,3.6,.22);
+  for(let i=0;i<15;i++)course(.65+i*17.15/15,.65+(i+1)*17.15/15,3.5-(i+.5)*1.72/15,.22);
+  course(17.8,18.3,2.215,.22);
+  course(18.3,18.55,2.65);
+  course(18.55,20.47,1.66);
+  course(20.47,20.68,1.85);
+  course(20.68,21.01,1.43);
+  course(21.01,21.34,.60);
   // Retain the measured pavilion footprint, but replace the solid extrusion with a public hall.
   const pavilion=plan.structures.find(s=>s.id===1151483);
   if(pavilion){

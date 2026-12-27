@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {animatedContact} from '../combat/armor-contact.js';
 // World Crusher, on all fours: seven bounds across the street, and every one of them lands on something. In the air
 // between them there is time to get out from under the next.
 import { ULTIMATES } from '../config/ultimates.js';
@@ -29,7 +29,7 @@ function stamp(f, world) {
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || Math.abs(t.body.y - b.y) > crawl.high) continue;
     if (s.hits.filter((one) => one === t).length >= crawl.most || gapTo(t, x, b.y + 1, z) > crawl.radius) continue;
-    const contact=volumeContact(world,t,x,b.y+1,z,crawl.radius);
+    const contact=animatedContact(world,f,t,'foot',x,b.y+1,z,crawl.radius);
     if(contact===null)continue;
     s.hits.push(t);
     const [dx, dz] = [t.body.x - b.x, t.body.z - b.z];

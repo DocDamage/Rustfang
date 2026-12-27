@@ -4,6 +4,11 @@
 import {WebGLRenderTarget,Scene,WebGLRenderer,PerspectiveCamera,Matrix4,Vector3} from 'three';
 import {installInk} from './src/render/ink/chunks.js';
 import {batchVenueCuts} from './src/render/world/venue-batch.js';
+import {nyLayout} from './src/stages/crossroads/ny-rooms.js';
+import {nyClubs} from './src/stages/crossroads/ny-clubs.js';
+import {loadVegas} from './src/stages/vegas/map.js';
+import {vegasWorld} from './src/stages/world/vegas.js';
+import {nightInterior} from './src/render/world/vegas-night.js';
 import {venues} from './src/stages/crossroads/venues.js';
 import {clubLayout} from './src/stages/crossroads/club-layout.js';
 import {clubView} from './src/render/world/club-view.js';
@@ -15,15 +20,20 @@ renderer.setSize(480,240);
 renderer.setRenderTarget(new WebGLRenderTarget(480,240,{count:2}));
 const result={venues:0,instances:0,changed:0,batches:0,fragments:0,open:0,errors:[]};
 renderer.debug.onShaderError=(gl,p,vs,fs)=>result.errors.push(gl.getShaderInfoLog(vs)+gl.getShaderInfoLog(fs));
-for(const club of venues){
-  const layout=clubLayout(club,()=>{});
-  const g=clubView({club,layout,x:club.x,z:club.z,y:0,angle:club.yaw});
+const rooms=[...venues,...nyClubs].map(club=>({club,x:club.x,z:club.z,y:0,angle:club.yaw,
+  layout:(club.ny?nyLayout:clubLayout)(club,()=>{})}));
+await loadVegas();
+rooms.push(...vegasWorld('Vegas • Red Light District').night.rooms);
+for(const room of rooms){
+  const {club}=room;
+  const g=room.camera?nightInterior(room):clubView(room);
   scene.add(g);
   g.updateMatrixWorld(true);
-  camera.position.set(club.x,3,club.z+7);
-  camera.lookAt(club.x,2,club.z);
+  camera.position.set(room.x,room.y+3,room.z+7);
+  camera.lookAt(room.x,room.y+2,room.z);
   renderer.render(scene,camera);
   const cuts=[];
+  const initial=result.open;
   g.traverse(m=>{
     if(!m.isMesh)return;
     const matrix=new Matrix4();
@@ -66,6 +76,7 @@ for(const club of venues){
     m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();
     if(m.isInstancedMesh)m.dispose();
   });
+  if(initial!==result.open)result.errors.push([club.title,result.open-initial]);
   result.venues++;
 }
 window.result=result;

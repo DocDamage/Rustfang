@@ -80,18 +80,47 @@ function first(a,b,dt){
   const basis=axes.map(axis=>rotation.vmult(axis));
   const translation=inv.vmult(a.position.vsub(b.position));
   const velocity=inv.vmult(delta),center=new Vec3();
-  const keys=['x','y','z'];
+  // Cache the absolute rotation once per pair. Unroll the three axes
+  // here to avoid dynamic vector property lookups at every BVH node.
+  const [X,Y,Z]=basis;
+  for(const v of basis)v.set(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z));
   function overlaps(u,v){
     const min=u.box.min,max=u.box.max;
     const hx=(max.x-min.x)*.5,hy=(max.y-min.y)*.5,hz=(max.z-min.z)*.5;
     center.set(min.x+hx,min.y+hy,min.z+hz);
     rotation.vmult(center,center);center.vadd(translation,center);
     let lo=0,hi=dt;
-    for(const k of keys){
-      const e=Math.abs(basis[0][k])*hx+Math.abs(basis[1][k])*hy+Math.abs(basis[2][k])*hz+1e-7;
-      const low=(v?v.box.min[k]:-other.h[k])-center[k]-e;
-      const high=(v?v.box.max[k]:other.h[k])-center[k]+e;
-      const d=velocity[k];
+    {
+      const e=X.x*hx+Y.x*hy+Z.x*hz+1e-7;
+      const low=(v?v.box.min.x:-other.h.x)-center.x-e;
+      const high=(v?v.box.max.x:other.h.x)-center.x+e;
+      const d=velocity.x;
+      if(Math.abs(d)<1e-12){
+        if(low>0||high<0)return false;
+      }else{
+        lo=Math.max(lo,(d>0?low:high)/d);
+        hi=Math.min(hi,(d>0?high:low)/d);
+        if(lo>hi)return false;
+      }
+    }
+    {
+      const e=X.y*hx+Y.y*hy+Z.y*hz+1e-7;
+      const low=(v?v.box.min.y:-other.h.y)-center.y-e;
+      const high=(v?v.box.max.y:other.h.y)-center.y+e;
+      const d=velocity.y;
+      if(Math.abs(d)<1e-12){
+        if(low>0||high<0)return false;
+      }else{
+        lo=Math.max(lo,(d>0?low:high)/d);
+        hi=Math.min(hi,(d>0?high:low)/d);
+        if(lo>hi)return false;
+      }
+    }
+    {
+      const e=X.z*hx+Y.z*hy+Z.z*hz+1e-7;
+      const low=(v?v.box.min.z:-other.h.z)-center.z-e;
+      const high=(v?v.box.max.z:other.h.z)-center.z+e;
+      const d=velocity.z;
       if(Math.abs(d)<1e-12){
         if(low>0||high<0)return false;
       }else{

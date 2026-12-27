@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {mountedContact} from '../combat/mounted-contact.js';
 // Highway Extinction: a run-up, and then every tonne of him in a straight line. Nothing from the front stops it.
 import { SUPERS } from '../config/supers.js';
 import { deliver, gapTo } from '../combat/hits.js';
@@ -45,7 +45,7 @@ export function tickHighway(f, dt, world) {
   for (const t of world.targets) {
     if (t === f || s.hits.includes(t) || !t.canBeHit()) continue;
     if (gapTo(t, b.x + sin * highway.reach, b.y + 1, b.z + cos * highway.reach) > highway.radius) continue;
-    const contact=volumeContact(world,t,b.x + sin * highway.reach, b.y + 1, b.z + cos * highway.reach,highway.radius);
+    const contact=mountedContact(world,f,t,b.x + sin * highway.reach, b.y + 1, b.z + cos * highway.reach,highway.radius);
     if(contact===null)continue;
     s.hits.push(t);
     if (!landed(deliver(world, f, t, spec, sin, cos, 1, contact))) continue;

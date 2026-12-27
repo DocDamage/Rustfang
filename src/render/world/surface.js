@@ -139,8 +139,23 @@ river+=vec3(.25,.32,.33)*(1.-smoothstep(.34,.94,worldWet));
   diffuseColor.rgb=mix(dry,river,smoothstep(.25,.45,worldWet));
 #endif
 `;
-export function paintSurface(material,area,plan){
-  const {lines,sizes,profiles}=ribbonSegments(plan.soundStreetAt?plan.soundStreetAt(area.x,area.z).concat(plan.soundBase):(plan.rio||plan.nyc)?((plan.nyc??plan.rio).streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
+// A collapse changes the terrain and its shadows, not the surveyed lane
+// profiles. Retain the packed CPU data for recent tiles only. Each material
+// still owns its GPU texture and disposes it when the tile streams out.
+const laneTiles=new WeakMap();
+export function tileRibbons(plan,area){
+  let cache=laneTiles.get(plan);
+  if(!cache){cache=new Map();laneTiles.set(plan,cache);}
+  const key=[area.x,area.z,area.w,area.l].join(',');
+  const old=cache.get(key);
+  if(old&&old.source===plan.roads&&old.length===plan.roads?.length&&old.child===plan.nycPlan&&
+      old.inland===plan.inland&&old.sound===plan.soundStreetAt){
+    cache.delete(key);cache.set(key,old);
+    return old;
+  }
+  const base=plan.baseStreetAt&&area.x%250===0&&area.z%250===0&&area.w<=250&&area.l<=250
+    ?plan.baseStreetAt(area.x,area.z):plan.soundBase;
+  const {lines,sizes,profiles}=ribbonSegments(plan.soundStreetAt?plan.soundStreetAt(area.x,area.z).concat(base):(plan.rio||plan.nyc)?((plan.nyc??plan.rio).streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
   if(plan.nycPlan){
     const {dx,dz,nyc}=plan.nycPlan,x=area.x-dx,z=area.z-dz;
     const local=ribbonSegments(nyc.streets.get(x/250*1000+z/250)??[],{...area,x,z});
@@ -167,7 +182,15 @@ export function paintSurface(material,area,plan){
     pixels[at+19]=profiles[i].flow??1;
     pixels[at+17]=lanes.slice(0,Math.floor(lanes.length/2)).reduce((a,b)=>a+b,0)-pixels[at+16]/2;
   });
-  const texture=new DataTexture(pixels,5,Math.max(1,lines.length),RGBAFormat,FloatType);
+  const data={pixels,count:lines.length,source:plan.roads,length:plan.roads?.length,
+    child:plan.nycPlan,inland:plan.inland,sound:plan.soundStreetAt};
+  cache.set(key,data);
+  if(cache.size>96)cache.delete(cache.keys().next().value);
+  return data;
+}
+export function paintSurface(material,area,plan){
+  const {pixels,count}=tileRibbons(plan,area);
+  const texture=new DataTexture(pixels,5,Math.max(1,count),RGBAFormat,FloatType);
   texture.needsUpdate=true;
   material.addEventListener('dispose',()=>texture.dispose());
   material.defines={...material.defines};
@@ -175,7 +198,7 @@ export function paintSurface(material,area,plan){
   if(plan.stage.theme==='vegas')material.defines.VEGAS=1;
   if(plan.resort)material.defines.GRIFTWORLD=1;
   material.onBeforeCompile=shader=>{
-    shader.uniforms.ribbons={value:texture};shader.uniforms.segments={value:lines.length};
+    shader.uniforms.ribbons={value:texture};shader.uniforms.segments={value:count};
     shader.vertexShader='attribute float wet; varying float worldWet;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\nworldWet=wet;');
     shader.fragmentShader=top+shader.fragmentShader

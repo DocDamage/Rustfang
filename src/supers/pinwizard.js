@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {mountedContact} from '../combat/mounted-contact.js';
 // Pinball Wizard: a long look down the line, and then every wall on the block. Each person is only hit once.
 import { SUPERS } from '../config/supers.js';
 import { deliver, gapTo } from '../combat/hits.js';
@@ -42,7 +42,7 @@ function strike(f, sin, cos, world) {
   for (const t of world.targets) {
     if (t === f || s.hits.includes(t) || !t.canBeHit()) continue;
     if (gapTo(t, b.x + sin * pinwizard.reach, b.y + 1, b.z + cos * pinwizard.reach) > pinwizard.radius) continue;
-    const contact=volumeContact(world,t,b.x + sin * pinwizard.reach, b.y + 1, b.z + cos * pinwizard.reach,pinwizard.radius);
+    const contact=mountedContact(world,f,t,b.x + sin * pinwizard.reach, b.y + 1, b.z + cos * pinwizard.reach,pinwizard.radius);
     if(contact===null)continue;
     s.hits.push(t);
     if (!landed(deliver(world, f, t, spec, sin, cos, 1, contact))) return;

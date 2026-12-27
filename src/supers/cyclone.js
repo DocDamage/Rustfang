@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {mountedContact} from '../combat/mounted-contact.js';
 // Blade Cyclone: every wheel and the chainsaw held out while he spins down the street, dragging people along.
 import { SUPERS } from '../config/supers.js';
 import { cancelAttack } from '../combat/attack.js';
@@ -25,7 +25,7 @@ function chew(f, world) {
   let count = 0;
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || gapTo(t, b.x, b.y + 1.6, b.z) > cyclone.radius) continue;
-    const contact=volumeContact(world,t,b.x, b.y + 1.6, b.z,cyclone.radius);
+    const contact=mountedContact(world,f,t,b.x, b.y + 1.6, b.z,cyclone.radius);
     if(contact===null)continue;
     const answer = deliver(world, f, t, bite, 0, 0, 1, contact);
     if (answer === 'parried') return false;

@@ -47,7 +47,7 @@ async function run(){
       await m.choose('hellblock',false);
       globalThis.gc?.();
     },process.argv.includes('--district'));
-    const result=await page.evaluate(async ({record,venue})=>{
+    const result=await page.evaluate(async ({record,venue,tower})=>{
       const {scar}=await import('/src/city/scars.js');
       const {placeFighter,stepWorld}=await import('/src/core/sim.js');
       const {createCommand}=await import('/src/core/input/actions.js');
@@ -72,16 +72,20 @@ async function run(){
         target={o:room.ruin,X:room.x+c*u+s*v,Z:room.z+c*v-s*u,y:room.y+1,dx:s,dz:c};
         console.log('Breach: venue',room.club.title,room.ruin?.kind);
       }
+      if(tower){
+        const a=w.place.coast.find(q=>q.kind==='lighthouse');
+        target={o:a.ruin,X:a.x,Z:a.z+2.95,y:a.y+5.2,dx:0,dz:1};
+      }
       const {o,X,Z,y,dx,dz}=target;
-      const sign=venue?1:dx*(x-X)+dz*(z-Z)<0?-1:1;
+      const sign=tower||venue?1:dx*(x-X)+dz*(z-Z)<0?-1:1;
       placeFighter(w,h,X+dx*sign*10,y,Z+dz*sign*10,Math.atan2(-dx*sign,-dz*sign));
       const cmds=w.fighters.map(()=>createCommand());
       m.rig.snap(h.body);
       function draw(frames=9,time=0,dt=1/60){
         for(let i=0;i<frames;i++)m.draw(1,dt,dt,false);
-        const side=1.4*Math.sin(time*.8),distance=Math.max(4.3,8-.55*time);
+        const side=1.4*Math.sin(time*.8),distance=tower?Math.max(6,21-3*time):Math.max(4.3,8-.55*time);
         g.stage.camera.position.set(X+dx*sign*distance+side*dz,y+2-Math.min(time,7)*.18,Z+dz*sign*distance-side*dx);
-        g.stage.camera.lookAt(X,y,Z);g.stage.camera.updateMatrixWorld();
+        g.stage.camera.lookAt(X,y+(tower?Math.max(0,5-time):0),Z);g.stage.camera.updateMatrixWorld();
         g.stage.draw();
       }
       draw();
@@ -94,13 +98,14 @@ async function run(){
           draw(1);canvas.toDataURL('image/jpeg',.6);
         }
       }
-      const frames=[],begin=performance.now();
+      const frames=[],timings=[],begin=performance.now();
       let ticks=0,previous=0;
       if(record){
         console.log('Breach: recording');
         while(previous<7||frames.length<8){
           await new Promise(requestAnimationFrame);
           const elapsed=(performance.now()-begin)/1000;
+          const startTick=performance.now();
           while(ticks<Math.floor(elapsed*60)){
             if(++ticks===75||venue&&ticks===245){
               const u=ticks===245?2.6:0;
@@ -109,7 +114,9 @@ async function run(){
             }
             stepWorld(w,cmds);
           }
+          const startDraw=performance.now();
           draw(1,elapsed,elapsed-previous);previous=elapsed;
+          timings.push({ticks,simMs:Math.round(startDraw-startTick),drawMs:Math.round(performance.now()-startDraw)});
           frames.push([performance.now()-begin,canvas.toDataURL('image/jpeg',.94).split(',')[1]]);
         }
       }else{
@@ -124,9 +131,9 @@ async function run(){
           meshes++;open+=unmatched(obj);
         }
       });
-      return {name:venue?o.object.club.title:w.place.name,cut:o.cuts?.length??0,shell:o.object.shell,down:o.down,
-        meshes,open,frames,ticks,elapsed:previous,frame:g.stage.renderer.domElement.toDataURL('image/jpeg',.93).split(',')[1]};
-    },{record:process.argv.includes('--record'),venue:process.argv.includes('--venue')});
+      return {name:tower?"Lighthouse Point":venue?o.object.club.title:w.place.name,cut:o.cuts?.length??0,shell:o.object.shell,down:o.down,
+        meshes,open,frames,timings,ticks,elapsed:previous,frame:g.stage.renderer.domElement.toDataURL('image/jpeg',.93).split(',')[1]};
+    },{record:process.argv.includes('--record'),venue:process.argv.includes('--venue'),tower:process.argv.includes('--tower')});
     const {frame,frames,...report}=result;
     if(out&&frames.length){
       fs.writeFileSync(path.join(out,'times.json'),JSON.stringify(frames.map(f=>f[0])));

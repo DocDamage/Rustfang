@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {animatedContact} from '../combat/armor-contact.js';
 // Robot super: five piston punches that pin the target, then a hook that blows it away. 45 in all.
 import { SUPERS } from '../config/supers.js';
 import { cancelAttack } from '../combat/attack.js';
@@ -54,7 +54,7 @@ function punch(f, world) {
   let answer = '';
   for (const target of world.targets) {
     if (target === f || !target.canBeHit() || gapTo(target, x, y, z) > rush.radius) continue;
-    const contact=volumeContact(world,target,x,y,z,rush.radius);
+    const contact=animatedContact(world,f,target,'jab',x,y,z,rush.radius);
     if(contact===null)continue;
     answer = deliver(world, f, target, last ? hook : jab, sin, cos,1,contact);
     if (answer === 'parried') return;

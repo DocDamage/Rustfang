@@ -1,3 +1,4 @@
+import {chainContact} from './chain-path.js';
 // Radius in metres, vertical fraction, lateral offset and follow-through.
 const volumes={
   punch:[.22,.5,0,.18],hammer:[.39,.5,0,.28],grip:[.24,.48,.16,.08],
@@ -19,29 +20,33 @@ export function scriptedContact(world,f,t,spec={},dx,dz){
   if(!Number.isFinite(dx)||!Number.isFinite(dz)||!Math.hypot(dx,dz)){
     dx=gap?x/gap:Math.sin(f.yaw);dz=gap?z/gap:Math.cos(f.yaw);
   }
-  if(spec.reach>0&&spec.radius>0){
-    return trace.sphere(a.x+dx*spec.reach,a.y+(spec.height??(f.driver?1.1:2.2)),
-      a.z+dz*spec.reach,spec.radius);
-  }
+  if(spec.volume==='chain')return chainContact(world,f,t);
   // Sweep the striking part from the attacker's side of the target to
   // the authored contact depth. The move's own range gate runs first.
   const profile=spec.volume??(spec.heavy?'hammer':'punch');
   const [width,level,offset,penetration]=volumes[profile];
-  if(gap){dx=x/gap;dz=z/gap;}
   const scale=f.driver?.height?Math.min(1,f.driver.height/4.4):1;
   const radius=(spec.radius>0?spec.radius:width*scale);
   const pose=world.strikePoses?.get(f);
   if(pose&&pose.placement===f.placement&&(f.driver||f.form==='robot')&&world.time>=pose.time&&
-      world.time-pose.time<=.25&&['punch','hammer','grip','jab','clash','finisher'].includes(profile)){
-    for(const {from,to,name} of pose.hands){
+      world.time-pose.time<=.25&&profile!=='hood'&&spec.kind!=='blast'){
+    const kick=spec.foot||/kick/i.test(spec.id??'');
+    const limbs=kick?pose.feet:pose.hands;
+    const size=(kick?.29:width)*scale;
+    for(const {from,to,name} of limbs){
       if((spec.hand==='handL'||spec.hand==='handR')&&spec.hand!==name)continue;
       const hit=trace.capsule(a.x+from.x,a.y+from.y,a.z+from.z,
-        a.x+to.x,a.y+to.y,a.z+to.z,radius);
+        a.x+to.x,a.y+to.y,a.z+to.z,size);
       if(hit)return hit;
     }
     // Never retry a missed animated strike along the target centreline.
     return null;
   }
+  if(spec.reach>0&&spec.radius>0){
+    return trace.sphere(a.x+dx*spec.reach,a.y+(spec.height??(f.driver?1.1:2.2)),
+      a.z+dz*spec.reach,spec.radius);
+  }
+  if(gap){dx=x/gap;dz=z/gap;}
   const y=b.y+(spec.height??b.height*level);
   const depth=b.radius+(b.axle??0);
   const side=offset*scale;
@@ -59,4 +64,12 @@ export function bladeContact(world,f,t,back,front,half,high){
   const b=f.body,mid=(front-back)/2;
   return test(b.x+Math.sin(f.yaw)*mid,b.y,b.z+Math.cos(f.yaw)*mid,
     half,high,(front+back)/2,f.yaw);
+}
+
+// A missed pose must not be retried using the wider authored sphere.
+export function animatedContact(world,f,target,part,x,y,z,radius){
+  const pose=world.strikePoses?.get(f);
+  if(!pose||pose.placement!==f.placement||world.time<pose.time||world.time-pose.time>.25)
+    return volumeContact(world,target,x,y,z,radius);
+  return scriptedContact(world,f,target,part==='foot'?{foot:true}:{volume:part});
 }

@@ -195,6 +195,10 @@ const mayFlip = (f, world) => f.state === 'ok' || (f.state === 'air' && world.ti
 export function stepFighter(f, given, dt, world) {
   const order = world.bout?.rule === 'race' ? racingInput(given) : whileSigning(f, given);
   let cmd = order;
+  // Preserve the last tick's start before interpolation overwrites it.
+  const frame=f.strikeFrame??={};
+  frame.x=f.prev.x;frame.y=f.prev.y;frame.z=f.prev.z;frame.yaw=f.prev.yaw;
+  frame.placement=f.placement;
   rememberPrevious(f);
   if (!f.alive) return;
   if(world.place.boarding&&parkCommand(f,order,dt,world.place))return;

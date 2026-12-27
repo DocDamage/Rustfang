@@ -33,14 +33,15 @@ export const soundStarts=[
  ['Westport • Post Road East',-37588.4,18429.5,1.845],
  ['Trumbull • Moorland Road',-24019.6,7194.8,.292],...westStarts
 ];
-function ribbonIndex(roads){
+export function ribbonIndex(roads){
  const tiles=new Map();
  for(const r of roads){
   const keys=new Set();
+  const margin=Math.max(28,(r.width??0)*.5+8);
   for(let j=1;j<r.path.length;j++){
    const [x,z]=r.path[j-1],[X,Z]=r.path[j];
-   for(let i=Math.floor((Math.min(x,X)-28)/250);i<=Math.floor((Math.max(x,X)+28)/250);i++)
-    for(let k=Math.floor((Math.min(z,Z)-28)/250);k<=Math.floor((Math.max(z,Z)+28)/250);k++)keys.add(i*4096+k);
+   for(let i=Math.floor((Math.min(x,X)-margin)/250);i<=Math.floor((Math.max(x,X)+margin)/250);i++)
+    for(let k=Math.floor((Math.min(z,Z)-margin)/250);k<=Math.floor((Math.max(z,Z)+margin)/250);k++)keys.add(i*4096+k);
   }
   for(const key of keys){if(!tiles.has(key))tiles.set(key,[]);tiles.get(key).push(r);}
  }
@@ -135,6 +136,7 @@ export function installSoundRoads(p,data){
   replaced.add(id);return false;
  });
  p.soundBase=p.roads.slice();
+ p.baseStreetAt=ribbonIndex(p.soundBase);
  p.roads.push(...data.roads);
  const infill=[];
  for(const record of [...data.highways,...data.legacy]){

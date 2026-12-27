@@ -63,3 +63,27 @@ for(let i=0;i<48;i++){
   ])assert.deepEqual(query(trace),query(reference));
 }
 console.log('PASS 144 rigid broad-phase checks against full triangle scans');
+
+import {mountedContact} from '../src/combat/mounted-contact.js';
+import {chainContact,towLinks} from '../src/combat/chain-path.js';
+const actor={body:{x:0,y:0,z:-2},placement:5,form:'robot',alive:true,flip:{p:1},yaw:0};
+const mock={fighter:actor,handAt:(name,v)=>v.set(name.startsWith('foot')?1.2:0,2,z)};
+bone.rotation.set(0,0,0);bone.scale.setScalar(1);m.updateMatrixWorld(true);trace.refresh();
+z=-1;sampleHands(world,mock);z=1;sampleHands(world,mock);
+assert.equal(scriptedContact(world,actor,b,{reach:2,radius:2}),null);
+assert(scriptedContact(world,actor,b,{id:'spinKick',reach:2,radius:2}));
+actor.prev={x:0,y:0,z:-4,yaw:0};
+assert(mountedContact(world,actor,b,1.1,2,1,.1));
+assert.equal(mountedContact(world,actor,b,0,2,1,.1),null);
+assert.equal(chainContact(world,actor,b),null);
+actor.body.x=20;
+assert(chainContact(world,actor,b));
+const links=[];
+towLinks({...actor.body,yaw:actor.yaw},b.body,(...ends)=>{links.push(ends);});
+for(let i=1;i<links.length;i++)assert.deepEqual(links[i-1].slice(3),links[i].slice(0,3));
+assert.deepEqual(links.at(-1).slice(3),[0,1.6,0]);
+console.log('PASS fist versus foot, mounted sweep, visible chain link contacts');
+// An unavailable pose must preserve the authored facing, even off target.
+const offAxis={body:{x:0,y:0,z:0}}, other={body:{x:3,z:0}};
+const stale={armorRays:new Map([[other,{sphere:(...args)=>args}]])};
+assert.deepEqual(scriptedContact(stale,offAxis,other,{reach:2,height:1,radius:.2},0,1),[0,1,2,.2]);

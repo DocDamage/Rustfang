@@ -5,22 +5,40 @@ import { CanvasTexture, Group, Mesh, MeshLambertMaterial, PlaneGeometry, SRGBCol
 import { inked } from '../ink/shared.js';
 
 const tau=2*Math.PI;
-function ring(q,x,z,r,R,y,Y,color,n=8,uv=TILE.plain){
+// Closed frusta for solid features. Hollow walls and railings receive
+// a return surface and annular lips so their openings remain traversable.
+function ring(q,x,z,r,R,y,Y,color,n=8,uv=TILE.plain,wall=0){
+  const p=(i,r,h)=>[x+Math.cos((i%n)*tau/n)*r,h,z+Math.sin((i%n)*tau/n)*r];
   for(let i=0;i<n;i++){
-    const a=i*tau/n,b=(i+1)*tau/n,p=(t,r,h)=>[x+Math.cos(t)*r,h,z+Math.sin(t)*r];
-    q.quad([p(a,r,y),p(b,r,y),p(b,R,Y),p(a,R,Y)],color,{uv,shade:1-(i%3)*.04});
+    const a=p(i,r,y),b=p(i+1,r,y),c=p(i+1,R,Y),d=p(i,R,Y);
+    q.quad([a,d,c,b],color,{uv,shade:1-(i%3)*.04});
+    if(wall){
+      const A=p(i,r-wall,y),B=p(i+1,r-wall,y),C=p(i+1,R-wall,Y),D=p(i,R-wall,Y);
+      q.quad([A,B,C,D],color,{shade:.68});
+      q.quad([a,b,B,A],color,{shade:.6});
+      q.quad([d,D,C,c],color);
+    }else{
+      q.quad([[x,y,z],a,b,b],color,{shade:.6});
+      q.quad([[x,Y,z],c,d,d],color);
+    }
   }
 }
-function disk(q,x,z,r,y,color,n=32){for(let i=0;i<n;i++){const pt=t=>[x+Math.cos(t)*r,y,z+Math.sin(t)*r];q.quad([[x,
-  y,z],pt((i+1)*tau/n),pt(i*tau/n),pt(i*tau/n)],color);}}
+function panel(q,points,shift,color,options){
+  const back=points.map(p=>p.map((v,k)=>v+shift[k]));
+  const face=list=>q.quad(list.length===3?[...list,list[2]]:list,color,options);
+  face(points);face([...back].reverse());
+  for(let i=0;i<points.length;i++){
+    const j=(i+1)%points.length;
+    face([points[j],points[i],back[i],back[j]]);
+  }
+}
 function lighthouse(q,a,detail){
   const {x,z,y}=a,stone=0xece0c8,iron=0x414d4d;
   for(const [r,R,l,h,c] of [[3.7,3.5,0,.65,0x9e8c72],[3.5,1.78,.65,17.8,stone],[1.78,2.65,17.8,18.3,0xbdb7a4],
     [2.65,2.65,18.3,18.55,iron],[1.66,1.66,18.55,20.47,0x77949c],[1.85,1.85,20.47,20.68,iron],[1.85,.18,20.68,21.34,
       iron]]){
-    ring(q,x,z,r,R,y+l,y+h,c,8,c===stone?TILE.panel:TILE.plain);
+    ring(q,x,z,r,R,y+l,y+h,c,8,c===stone?TILE.panel:TILE.plain,h<=18.3?.22:0);
   }
-  disk(q,x,z,2.65,y+18.55,0x666b61,16);
   for(let i=0;i<8;i++){
     const t=i*tau/8,at=(r,h)=>[x+Math.cos(t)*r,y+h,z+Math.sin(t)*r];
     const p=at(1.67,0);
@@ -28,7 +46,7 @@ function lighthouse(q,a,detail){
     const b=at(2.61,0);
     drawBeam(q,{x:b[0],z:b[2],hx:.055,hz:.055,y0:y+18.55,y1:y+19.4,yaw:0},iron,'plain');
   }
-  ring(q,x,z,2.61,2.61,y+19.35,y+19.43,iron,16);
+  ring(q,x,z,2.61,2.61,y+19.35,y+19.43,iron,16,TILE.plain,.08);
   if(detail)for(let k=0;k<5;k++){
     const t=(k%2)*Math.PI/2+.34,r=3.19-k*.29,base=2.7+k*2.8;
     drawBeam(q,{x:x+Math.sin(t)*r,z:z+Math.cos(t)*r,hx:.29,hz:.045,y0:y+base,y1:y+base+1.08,yaw:t},0x4c5c60,'plain');
@@ -38,17 +56,19 @@ function pavilion(q,a,detail){
   const {x,z,y,yaw,w,d}=a;
   const p=(u,h,v)=>[x+u*Math.cos(yaw)+v*Math.sin(yaw),y+h,z+v*Math.cos(yaw)-u*Math.sin(yaw)];
   for(const side of [-1,1]){
-    q.quad([p(0,8.4,-d/2-.4),p(side*(w/2+.45),5.4,-d/2-.4),p(side*(w/2+.45),5.4,d/2+.4),p(0,8.4,d/2+.4)],0x525b61,
-      {uv:TILE.panel});
-    for(const end of [-1,1])q.quad([p(0,8.4,end*d/2),p(side*w/2,5.4,end*d/2),p(0,5.4,end*d/2),p(0,5.4,end*d/2)],
-      0xe1d2b4);
+    const roof=[p(0,8.4,-d/2-.4),p(side*(w/2+.45),5.4,-d/2-.4),p(side*(w/2+.45),5.4,d/2+.4),p(0,8.4,d/2+.4)];
+    panel(q,side>0?roof.reverse():roof,[0,-.18,0],0x525b61,{uv:TILE.panel});
+  }
+  for(const end of [-1,1]){
+    const gable=[p(-w/2,5.4,end*d/2),p(w/2,5.4,end*d/2),p(0,8.4,end*d/2)];
+    panel(q,end>0?gable:gable.reverse(),[-end*.15*Math.sin(yaw),0,-end*.15*Math.cos(yaw)],0xe1d2b4);
   }
   // A stylized working-period carousel: golden pole, mirrored center, striped roof and carved figures.
   const c=a.carousel;if(!c)return;
-  const r=8.65;disk(q,c.x,c.z,r,c.y,0x977347);
+  const r=8.65;
   ring(q,c.x,c.z,r,r,c.y-.15,c.y,0xb99a52,48);
   ring(q,c.x,c.z,8.8,1.25,c.y+3.55,c.y+4.75,0x9c352e,48);
-  ring(q,c.x,c.z,8.8,8.8,c.y+3.17,c.y+3.55,0xd9b66c,48);
+  ring(q,c.x,c.z,8.8,8.8,c.y+3.17,c.y+3.55,0xd9b66c,48,TILE.plain,.16);
   ring(q,c.x,c.z,1.25,1.25,c.y,c.y+3.9,0x796346,16);
   const n=detail?24:12;
   for(let i=0;i<n;i++){

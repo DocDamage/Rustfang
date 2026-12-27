@@ -35,6 +35,22 @@ function sidesOf(place, hx, hz) {
   }));
 }
 
+// Match every side subdivision. A single quad creates T-junctions on
+// long beams. Pair adjacent fan triangles so cap cost grows with perimeter.
+function cap(q,place,hx,hz,y,nx,nz,color,bottom){
+  const edge=[];
+  for(const [i,{long,face}] of sidesOf(place,hx,hz).entries()){
+    const n=i%2?nz:nx;
+    for(let k=0;k<n;k++)edge.push(face(-long/2+long*k/n,y));
+  }
+  if(bottom)edge.reverse();
+  const opt={shade:bottom?.6:1};
+  if(edge.length===4){q.quad(edge,color,opt);return;}
+  const center=place(0,y,0);
+  for(let i=0;i<edge.length;i+=2)
+    q.quad([center,edge[i],edge[i+1],edge[(i+2)%edge.length]],color,opt);
+}
+
 /** A block with panelled sides, a painted band under the edge and a tiled roof. */
 export function drawBlock(q, spec, { hex = HUE.concrete, size = 4, tile = 'panel', top = hex, band = true } = {}) {
   const { hx, hz, y0, y1 } = spec;
@@ -42,7 +58,7 @@ export function drawBlock(q, spec, { hex = HUE.concrete, size = 4, tile = 'panel
   const trim = band && y1 - y0 > 2.5 ? 0.9 : 0;
   sidesOf(place, hx, hz).forEach(({ long, face }, i) => {
     tileSide(q, face, long, y0, y1 - trim, size, hex, i % 2 ? 0.86 : 0.96, TILE[tile]);
-    if (trim) tileSide(q, (a, y) => face(a, y, 0.06), long, y1 - trim, y1, 1.8, 0xffffff, 0.92, TILE.hazard);
+    if (trim) tileSide(q, face, long, y1 - trim, y1, size, 0xffffff, 0.92, TILE.hazard);
   });
   const nx = Math.max(1, Math.round((hx * 2) / size));
   const nz = Math.max(1, Math.round((hz * 2) / size));
@@ -56,8 +72,7 @@ export function drawBlock(q, spec, { hex = HUE.concrete, size = 4, tile = 'panel
         { shade: 1.04 - ((i + j) % 2) * 0.06, uv: TILE.panel });
     }
   }
-  if (y0 > 0.2) q.quad([place(-hx, y0, -hz), place(hx, y0, -hz), place(hx, y0, hz), place(-hx, y0, hz)], hex,
-  { shade: 0.6 });
+  cap(q,place,hx,hz,y0,nx,nz,hex,true);
 }
 
 /** A steel post or beam. */
@@ -66,9 +81,9 @@ export function drawBeam(q, spec, hex = HUE.steel, tile = 'truss', size = null) 
   const place = framed(spec);
   const cell = size ?? Math.max(0.9, Math.min(hx, hz) * 2.4);
   for (const { long, face } of sidesOf(place, hx, hz)) tileSide(q, face, long, y0, y1, cell, hex, 1, TILE[tile]);
-  q.quad([place(hx, y1, -hz), place(-hx, y1, -hz), place(-hx, y1, hz), place(hx, y1, hz)], hex);
-  if (y0 > 0.2) q.quad([place(-hx, y0, -hz), place(hx, y0, -hz), place(hx, y0, hz), place(-hx, y0, hz)], hex,
-  { shade: 0.6 });
+  const nx=Math.max(1,Math.round(2*hx/cell)),nz=Math.max(1,Math.round(2*hz/cell));
+  cap(q,place,hx,hz,y1,nx,nz,hex,false);
+  cap(q,place,hx,hz,y0,nx,nz,hex,true);
 }
 
 /** A straight ramp: planked slope with arrows, dark sides and a striped top edge. */
@@ -100,6 +115,9 @@ export function drawWedge(q, spec, rome = false) {
         { shade: i % 2 ? 0.6 : 0.72 });
     }
   }
-  const { face, long } = sidesOf(place, hx, hz)[0];
-  tileSide(q, face, long, y0, y1, 4, HUE.plum, 0.9, TILE.panel);
+  for(let j=0;j<cols;j++){
+    const x0=hx-2*hx*(j+1)/cols,x1=hx-2*hx*j/cols;
+    q.quad([place(x0,y0,hz),place(x1,y0,hz),at(x1,1),at(x0,1)],HUE.plum,{shade:.9,uv:TILE.panel});
+  }
+  cap(q,place,hx,hz,y0,cols,rows,faceHue,true);
 }

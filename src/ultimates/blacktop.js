@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {mountedContact} from '../combat/mounted-contact.js';
 // Four straight passes. The lane is fixed before he leaves the line, even if the target moves.
 import { gapTo } from '../combat/hits.js';
 import { seekTarget } from '../combat/targeting.js';
@@ -46,7 +46,7 @@ export const lastlap = {
     b.vz = Math.cos(f.yaw) * car.speed;
     for (const t of world.targets) {
       if (t === f || s.hits.includes(t) || !t.canBeHit() || gapTo(t, b.x, b.y + 1, b.z) > car.wide) continue;
-      const contact=volumeContact(world,t,b.x,b.y+1,b.z,car.wide);
+      const contact=mountedContact(world,f,t,b.x,b.y+1,b.z,car.wide);
       if(contact===null)continue;
       s.hits.push(t);
       impact(f, t, car, last, world, contact);
@@ -79,7 +79,7 @@ export const lastcount = {
       if (s.stuck === 2 && s.time <= bot.answer * 0.45) {
         s.stuck = 1;
         const t = s.target;
-        const contact=volumeContact(world,t,f.body.x,f.body.y+2,f.body.z,bot.reach);
+        const contact=mountedContact(world,f,t,f.body.x,f.body.y+2,f.body.z,bot.reach);
         if (contact!==null && t.canBeHit() && gapTo(t, f.body.x, f.body.y + 2, f.body.z) <= bot.reach) {
           impact(f, t, bot, s.step + 1 === bot.rounds, world, contact);
           boom(world, f, t.body.x, t.body.y + 1, t.body.z, bot.blast, bot.wall, 'lastcount');

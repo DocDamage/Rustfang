@@ -1,4 +1,4 @@
-import {volumeContact} from '../combat/armor-contact.js';
+import {mountedContact} from '../combat/mounted-contact.js';
 // Big Swallow: the jaw comes off its hinge, the street empties into it, and what comes out is one large item.
 import { ULTIMATES } from '../config/ultimates.js';
 import { gapTo } from '../combat/hits.js';
@@ -35,7 +35,7 @@ function gulp(f, felt, world) {
   const { body: b } = f;
   for (const t of felt) {
     if (gapTo(t, b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6) > swallow.close) continue;
-    const contact=volumeContact(world,t,b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6,swallow.close);
+    const contact=mountedContact(world,f,t,b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6,swallow.close);
     if(contact===null)continue;
     if (!seize(f, t, s.time + 0.25, world, false, contact)) continue;
     s.hits.push(t);
