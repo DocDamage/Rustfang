@@ -64,7 +64,7 @@ export function tickThrown(item, dt, world) {
   const lift = item.spec.size >= HEAVY ? 1.2 : 0.5; // measured from its middle, not its foot
   const [x, y, z] = [item.x + item.vx * dt, item.y + item.vy * dt, item.z + item.vz * dt];
   const t = castSegment(world.colliders, item.x, item.y + lift, item.z, x, y + lift, z);
-  const low = bottomAt(world.colliders, x, z) + 0.1;
+  const low = bottomAt(world.colliders, x, z, y) + 0.1;
   const down = y < low && item.vy < 0;
   if (t < 1 || down || item.time > MOST) {
     const part = Math.min(1, t) * 0.9;

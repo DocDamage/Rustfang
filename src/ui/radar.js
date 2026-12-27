@@ -51,6 +51,10 @@ export function createRadar(events) {
           for(const ring of o.rings){ink.moveTo(...ring[0]);for(const p of ring)ink.lineTo(...p);}
           ink.fill('evenodd');
         }
+        for(const o of c.objects)if(o.a&&!o.ruin?.down&&o.type!==2){
+          ink.strokeStyle=o.bore?'#42c9d8':'#e0b279';ink.lineWidth=Math.max(2,o.width*.65);
+          ink.beginPath();ink.moveTo(...o.a);ink.lineTo(...o.b);ink.stroke();
+        }
       }
       return;
     }

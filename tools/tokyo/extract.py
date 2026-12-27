@@ -7,6 +7,12 @@ from shapely.geometry import LineString, Polygon, box, Point
 from shapely.ops import polygonize, unary_union
 from terrain import CRS,X0,X1,Z0,Z1
 
+from regions import bounds,crs,regions
+region=sys.argv[3] if len(sys.argv)>3 else None
+if region:
+    X0,X1,Z0,Z1=bounds(region)
+    CRS=crs(region)
+    lon0,lat0=regions[region][:2]
 source=sys.argv[1]
 cache=Path(sys.argv[2]); cache.mkdir(exist_ok=True,parents=True)
 project=Transformer.from_crs(4326,CRS,always_xy=True).transform
@@ -16,6 +22,8 @@ def xy(lon,lat):
 def inside(x,z):
     return X0*10<=x<X1*10 and Z0*10<=z<Z1*10
 def near(loc):
+    if region=='tama':return loc.valid()
+    if region:return loc.valid() and abs(loc.lon-lon0)<.21 and abs(loc.lat-lat0)<.19
     return loc.valid() and 139.47<loc.lon<140 and 35.42<loc.lat<35.9
 def num(s):
     m=re.match(r'\s*(\d+\.?\d*)',s or '')
@@ -82,8 +90,8 @@ def area(kind,poly):
     if not poly.is_valid:poly=poly.buffer(0)
     if poly.is_empty:return
     x,z,X,Z=poly.bounds
-    for i in range(max(-10,int(x//20000)),min(9,int(X//20000)+1)):
-        for j in range(max(-9,int(z//20000)),min(10,int(Z//20000)+1)):
+    for i in range(max(X0//2000,int(x//20000)),min(X1//2000,int(X//20000)+1)):
+        for j in range(max(Z0//2000,int(z//20000)),min(Z1//2000,int(Z//20000)+1)):
             piece=poly.intersection(box(i*20000-1,j*20000-1,i*20000+20001,j*20000+20001))
             for g in getattr(piece,'geoms',[piece]):
                 if g.geom_type=='Polygon' and g.area>20:
@@ -126,10 +134,11 @@ for ident,(outer,inner) in groups.items():
         else:area(kind,Polygon(poly.exterior,voids))
 # The open sea is the face connected to the bay, with reclaimed islands as holes.
 frame=box(X0*10,Z0*10,X1*10,Z1*10)
-sea=Point(xy(139.81,35.55))
+island=region and region!='tama'
+sea=Point(X0*10+1,Z0*10+1) if island else Point(xy(139.81,35.55))
 for face in polygonize(unary_union([frame.boundary,*coast])):
     if coast and face.contains(sea):
-        assert face.area<frame.area*.35
+        assert island or face.area<frame.area*.35
         area('water',face)
         print('bay area km²',face.area/1e8,flush=True)
 for f in files.values():f.close()

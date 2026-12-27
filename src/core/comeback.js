@@ -31,6 +31,12 @@ function isOpen(world, x, z, streets) {
 }
 
 function placeFor(world, f) {
+  const layer=world.colliders.land?.startAt;
+  if(layer){
+    const spots=world.place.plan.starts.filter(([x,z])=>layer(x,z)!==undefined);
+    const room=([x,z])=>Math.min(...world.fighters.filter(t=>t!==f&&t.alive).map(t=>Math.hypot(t.body.x-x,t.body.z-z)));
+    if(spots.length)return spots.sort((a,b)=>room(b)-room(a))[0];
+  }
   const reach = world.show ? (world.place.show.rome ? 50 : 198) : world.colliders.limit - 8;
   const streets = world.colliders.bounds && wideStreets(world.colliders);
   const anchor = streets && (world.fighters.find(t => t !== f && t.alive)?.body ?? f.body);
@@ -56,6 +62,8 @@ function placeFor(world, f) {
 }
 
 function dropAt(world, x, z) {
+  const layer=world.colliders.land?.startAt?.(x,z);
+  if(layer!==undefined)return layer+.45;
   if (!world.colliders.bounds) return BOUT.drop;
   return BOUT.drop + groundAt(world.colliders, x, z, 1000, 0, 0.5, ground).y;
 }

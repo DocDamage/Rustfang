@@ -10,6 +10,12 @@ from PIL import Image,ImageDraw
 import numpy as np
 from terrain import X0,X1,Z0,Z1,ROOT,CRS
 
+from regions import bounds,crs
+region=sys.argv[3] if len(sys.argv)>3 else None
+if region:
+    X0,X1,Z0,Z1=bounds(region)
+    CRS=crs(region)
+    ROOT=Path(sys.argv[1])/'pages'
 cache=Path(sys.argv[1])
 roofs=cache.parent/'heights'
 mercator=Transformer.from_crs(CRS,3857,always_xy=True).transform
@@ -44,7 +50,7 @@ terrain=np.load(sys.argv[2],mmap_mode='r')
 stats,bridges,ground=pickle.load(open(cache/'network.pkl','rb'))
 decks=defaultdict(list)
 def height(p):
-    return int(terrain[min(3700,max(0,round((p[1]/10-Z0)/10))),min(3800,max(0,round((p[0]/10-X0)/10)))])
+    return int(terrain[min(len(terrain)-1,max(0,round((p[1]/10-Z0)/10))),min(terrain.shape[1]-1,max(0,round((p[0]/10-X0)/10)))])
 # Propagate grades along connected ways. The OSM layer is an ordering, not a surveyed clearance.
 def grade():
     network=defaultdict(list);level={}
@@ -94,7 +100,7 @@ def pack(pair):
         if k=='b':
             h,style,path,holes,name=fields
             if h==[70,180,130,60,90][style]:
-                survey=measured(path)
+                survey=0 if region else measured(path)
                 if survey:
                     h=survey;counts['plateau']+=1
                 else:counts['fallback']+=1
@@ -119,7 +125,7 @@ def pack(pair):
                 pen.polygon([((u-x)/20,(v-z)/20) for u,v in r],fill=int(n==0))
     for r in rows(cache/f'{i}_{j}.dat'):draw(r)
     for r in decks[pair]:draw(r)
-    h=terrain[np.clip(np.arange(j*200-Z0//10,j*200-Z0//10+201),0,3700),i*200-X0//10:i*200-X0//10+201]
+    h=terrain[np.clip(np.arange(j*200-Z0//10,j*200-Z0//10+201),0,len(terrain)-1),i*200-X0//10:i*200-X0//10+201]
     packed=bytearray(b'TYO1'+h.tobytes()+masks['water'].tobytes()+masks['green'].tobytes())
     for c in cells:packed.extend(struct.pack('<I',len(c)));packed.extend(c)
     target=ROOT/f'{i}_{j}.bin.gz'
@@ -127,8 +133,8 @@ def pack(pair):
     return counts
 if __name__=='__main__':
     ROOT.mkdir(parents=True,exist_ok=True)
-    with ProcessPoolExecutor(4) as pool:
-        counts=sum(pool.map(pack,product(range(-10,9),range(-9,10))),Counter())
+    with ProcessPoolExecutor(3) as pool:
+        counts=sum(pool.map(pack,product(range(X0//2000,X1//2000),range(Z0//2000,Z1//2000))),Counter())
     manifest=dict(version=1,projection=CRS,bounds=[X0,Z0,X1,Z1],source=dict(stats),records=dict(counts))
     print(manifest)
     (ROOT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

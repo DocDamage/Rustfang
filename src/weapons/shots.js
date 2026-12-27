@@ -101,7 +101,7 @@ function fly(s, dt, world) {
   const nx = s.x + s.vx * dt;
   const ny = s.y + s.vy * dt;
   const nz = s.z + s.vz * dt;
-  const low = bottomAt(world.colliders, nx, nz) + 0.25;
+  const low = bottomAt(world.colliders, nx, nz, ny) + 0.25;
   const t = ny < low ? 0 : castSegment(world.colliders, s.x, s.y, s.z, nx, ny, nz);
   if (t < 1) {
     if (s.id === 'ricochet' && bounceBomb(s, dt, world)) return;

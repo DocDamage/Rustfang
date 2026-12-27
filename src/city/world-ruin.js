@@ -71,6 +71,7 @@ export function createWorldRuin(world){
     if(o.down)return false;
     o.down=true;o.stage=3;o.health=0;
     for(const child of o.children??[])collapse(child,by,vx,vz);
+    p.tokyo?.supports(o.object,(owner,fraction)=>damage(owner,owner.strength*fraction,by,vx,vz));
     if(o.kind==='building'){
       const rooms=[...(o.object.hospital?.rooms??[]),...(o.object.unhRooms??[]),
         ...(o.object.venue?[o.object.venue]:[])];
@@ -100,8 +101,8 @@ export function createWorldRuin(world){
       const count=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(w*d)/3)));
       for(let i=0;i<count;i++){
         const u=x+w*.32*Math.sin(i*2.399+1),v=z+d*.32*Math.cos(i*2.399+1);
-        const y=set.land.heightAt(u,v);
-        if(y<(set.land.waterAt?.(u,v)??-Infinity)||!o.shapes.some(s=>covers(s,u,v,0)))continue;
+        const y=o.object.bore?o.object.at(u,v):set.land.heightAt(u,v);
+        if(!o.object.bore&&y<(set.land.waterAt?.(u,v)??-Infinity)||!o.shapes.some(s=>covers(s,u,v,0)))continue;
         const hx=Math.min(1.45,w*.16),hz=Math.min(1.45,d*.16),high=Math.min(1.1,Math.max(.22,h*.06))*(.55+(i%3)*.19);
         if(hx<.12||hz<.12)continue;
         const spec={x:u,z:v,y0:y,y1:y+high,hx,hz,yaw:i*2.399,color:[0x655f56,0x9a8a72,0x74685f][i%3]};

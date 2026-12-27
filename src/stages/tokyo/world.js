@@ -1,16 +1,24 @@
 import {createWorldPlan,openGround,nearestOpen} from '../world/plan.js';
 import {createStream} from './stream.js';
-import {starts} from './starts.js';
+import {destinations} from './destinations.js';
+import {extension} from './extension.js';
 
-const bounds={minX:-20000,maxX:18000,minZ:-17000,maxZ:20000};
+const bounds={minX:-76000,maxX:18000,minZ:-26000,maxZ:20000};
 export function tokyoWorld(name='Tokyo',load){
   const p=createWorldPlan(name,'tokyo','tokyo',bounds,{});
-  p.districts=starts.map(([name,x,z])=>({name,x,z}));
+  p.region=destinations.find(d=>d[0]===name)?.[3]??'tama';
+  p.island=p.region!=='tama';
+  if(!p.island)p.colliders.bounds.cut={x:-20000,z:-17000};
+  p.districts=destinations.filter(d=>(d[3]??'tama')===p.region).map(([name,x,z])=>({name,x,z}));
   const anchor=p.districts.find(d=>d.name===name)??p.districts[0];
-  p.tokyo=createStream(p,load);
+  let loader=load;
+  p.tokyo=createStream(p,key=>loader(key));
   p.streamTerrain=true;
   p.prepare=async()=>{
+    loader??=await extension(p);
     await p.tokyo.prime([anchor]);
+    const mode=destinations.find(d=>d[0]===name)?.[4];
+    if(mode)return special(p,anchor,mode);
     // Sample real road tangents, avoiding bridge piers and overhead spans.
     const list=[];
     for(const c of p.tokyo.cells.values())for(const {a,b,type,width} of c.roads){
@@ -43,5 +51,44 @@ export function tokyoWorld(name='Tokyo',load){
     }
     return p;
   };
+  return p;
+}
+
+function special(p,anchor,mode){
+  const sites=[];
+  const land=p.colliders.land;
+  for(const c of p.tokyo.cells.values())for(const o of c.objects){
+    if(mode==='shop'){
+      if(!o.room||o.room.d<16||o.room.w<11)continue;
+      const {cx,cz,yaw,sin,cos,d}=o.room;
+      const x=cx-sin*(d/2-2),z=cz-cos*(d/2-2);
+      if(openGround(p,x,z,2.5))sites.push({x,z,y:land.heightAt(x,z),yaw});
+    }else{
+      if(mode==='bridge'?!o.cable:!o.bore||!o.covered||o.width<7)continue;
+      const {cx:x,cz:z,sin,cos,hz}=o.shapes[0];
+      if(hz<4)continue;
+      sites.push({x,z,y:(o.y0+o.y1)/2,yaw:Math.atan2(sin,cos),id:o.id});
+    }
+  }
+  const distance=a=>Math.hypot(a.x-anchor.x,a.z-anchor.z);
+  const chosen=[];
+  for(const s of sites.sort((a,b)=>distance(a)-distance(b))){
+    if(chosen.some(v=>Math.hypot(v.x-s.x,v.z-s.z)<23))continue;
+    chosen.push(s);
+    if(chosen.length>=6)break;
+  }
+  if(chosen.length!==6)throw Error('Missing '+mode+' starts');
+  land.startAt=(x,z)=>{
+    const s=chosen.find(v=>v.x===x&&v.z===z);
+    if(!s)return;
+    if(mode==='shop')return land.heightAt(x,z);
+    const span=p.tokyo.cells.get(Math.floor(x/250)+','+Math.floor(z/250))?.objects.find(o=>o.id===s.id);
+    if(span&&!span.ruin?.down)return s.y;
+  };
+  const {x,y,z,yaw}=chosen[0];
+  p.spawn={x,y,z,yaw};
+  p.plan.starts=chosen.map(s=>[s.x,s.z,s.yaw]);
+  p.plan.startDistricts=[p.plan.starts];
+  p.homes=chosen.slice(1,4).map(({x,y,z,yaw})=>({x,y,z,yaw,spar:''}));
   return p;
 }

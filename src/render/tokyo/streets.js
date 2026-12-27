@@ -2,7 +2,7 @@ import {CanvasTexture,Mesh,MeshLambertMaterial,PlaneGeometry,SRGBColorSpace} fro
 import {inked} from '../ink/shared.js';
 
 // Paint continuous streets onto the height grid. Include ways from adjacent cells at seams.
-function asphalt(ctx,roads,marks,near){
+function asphalt(ctx,roads,marks,near,island){
   ctx.lineCap='round';
   const line=(r,w,color,offset=0,dash=[])=>{
     const {a,b}=r,dx=b[0]-a[0],dz=b[1]-a[1],k=offset/(Math.hypot(dx,dz)||1);
@@ -40,6 +40,7 @@ function asphalt(ctx,roads,marks,near){
     }
     if(best<4&&Math.hypot(m.x+4024,m.z-1720)>28)zebra(m.x,m.z,angle,3.5,w);
   }
+  if(island)return;
   // Shibuya scramble, including the diagonal from the station plaza.
   ctx.save();ctx.translate(-4024,1720);ctx.rotate(-.56);
   for(const s of [-1,1]){
@@ -67,12 +68,21 @@ export function streetMesh(plan,c,near){
   for(let i=0;i<15625;i++){
     const x=c.x+i%125*2,z=c.z+Math.floor(i/125)*2;
     const type=land.cover(x,z),d=(x*7+z*13)%9;
-    const [r,g,b]=type===2?[37,91,120]:type===1?[72,110,85]:[141,134,136];
+    let [r,g,b]=type===2?[37,91,120]:type===1?[72,110,85]:[141,134,136];
+    if(type===2){
+      const glint=Math.pow(Math.max(0,Math.sin(z*1.8+Math.cos(x*.21)+Math.sin(z*.088))),12);
+      const ripple=Math.sin(z*.27+Math.cos(x*.18))*4+glint*16;
+      r+=ripple;g+=ripple+(plan.island?18:0);b+=ripple;
+      if(plan.island&&(land.cover(x+8,z)!==2||land.cover(x-8,z)!==2||
+        land.cover(x,z+8)!==2||land.cover(x,z-8)!==2)){r+=16;g+=43;b+=21;}
+    }
     ink[4*i]=r+d;ink[4*i+1]=g+d;ink[4*i+2]=b+d;ink[4*i+3]=255;
   }
   pen.putImageData(pixels,0,0);ctx.drawImage(small,c.x,c.z,250,250);
-  asphalt(ctx,roads,marks,near);
-  const resolution=near?(c.dented?100:50):25;
+  asphalt(ctx,roads,marks,near,plan.island);
+  const portal=[...plan.tokyo.cells.values()].some(a=>Math.abs(a.x-c.x)<=250&&Math.abs(a.z-c.z)<=250&&
+    a.objects.some(o=>o.bore&&!o.covered));
+  const resolution=portal&&near?160:near?(c.dented?100:50):25;
   const geo=new PlaneGeometry(250,250,resolution,resolution);
   geo.rotateX(-Math.PI/2);geo.translate(c.x+125,0,c.z+125);
   const pos=geo.attributes.position;

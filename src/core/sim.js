@@ -131,7 +131,7 @@ function clearShots(world) {
 
 export function addFighter(world, name, spot = world.place.spawn) {
   const { x, z, yaw } = spot;
-  const y = groundAt(world.colliders, x, z, 200, 0, 0.5, ground).y;
+  const y = world.colliders.land?.startAt?.(x,z) ?? groundAt(world.colliders, x, z, 200, 0, 0.5, ground).y;
   const f = makeTarget(createFighter(FIGHTERS[name], x, y, z, yaw), world);
   // Only the first fighter defaults to the player. Bot-only matches can clear that slot before adding rivals.
   if (!world.fighters.length) world.hero = f;

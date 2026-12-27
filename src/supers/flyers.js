@@ -35,7 +35,7 @@ function blocked(s, dx, dy, dz, world) {
 /** Moves on by one tick, bouncing off whatever is in the way. Returns true when it met something. */
 export function bounce(s, dt, world, keep = 1) {
   const [x, y, z] = [s.vx * dt, s.vy * dt, s.vz * dt];
-  const low = bottomAt(world.colliders, s.x, s.z) + 0.3;
+  const low = bottomAt(world.colliders, s.x, s.z, s.y) + 0.3;
   if (s.y + y > low && !blocked(s, x, y, z, world)) {
     s.x += x;
     s.y += y;
@@ -55,7 +55,7 @@ export function bounce(s, dt, world, keep = 1) {
 /** Moves on until something is in the way. Returns true when it has got there. */
 export function fly(s, dt, world) {
   const [nx, ny, nz] = [s.x + s.vx * dt, s.y + s.vy * dt, s.z + s.vz * dt];
-  const low = bottomAt(world.colliders, nx, nz) + 0.2;
+  const low = bottomAt(world.colliders, nx, nz, ny) + 0.2;
   const t = ny < low ? 0 : castSegment(world.colliders, s.x, s.y, s.z, nx, ny, nz);
   if (t < 1) {
     s.x += (nx - s.x) * t * 0.9;

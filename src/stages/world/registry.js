@@ -6,7 +6,7 @@ import { elmReady, elmWorld } from '../elm-city/world-data.js';
 import { timberWorld } from './timber-world.js';
 import { gildedWorld } from './gilded-world.js';
 
-import {starts as tokyoStarts} from '../tokyo/starts.js';
+import {destinations as tokyoStarts} from '../tokyo/destinations.js';
 import {tokyoWorld} from '../tokyo/world.js';
 import { vegasStarts, vegasWorld } from './vegas.js';
 

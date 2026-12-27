@@ -118,6 +118,12 @@ export function resolveWalls(set, b) {
   }
   const minX=(set.bounds?.minX??-set.limit)+b.radius,maxX=(set.bounds?.maxX??set.limit)-b.radius;
   const minZ=(set.bounds?.minZ??-set.limit)+b.radius,maxZ=(set.bounds?.maxZ??set.limit)-b.radius;
+  const cut=set.bounds?.cut;
+  if(cut&&b.x>cut.x-b.radius&&b.z<cut.z+b.radius){
+    const dx=b.x-cut.x+b.radius,dz=cut.z+b.radius-b.z;
+    if(dx<dz)pushOut(b,-1,0,dx,-1,0,null);
+    else pushOut(b,0,1,dz,0,1,null);
+  }
   if (b.x > maxX) pushOut(b, -1, 0, b.x - maxX, -1, 0, null);
   if (b.x < minX) pushOut(b, 1, 0, minX - b.x, 1, 0, null);
   if (b.z > maxZ) pushOut(b, 0, -1, b.z - maxZ, 0, -1, null);

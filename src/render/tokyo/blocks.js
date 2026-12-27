@@ -1,3 +1,6 @@
+import {suspension} from './bridge.js';
+import {tube} from './tunnels.js';
+import {shop as drawShop} from './interiors.js';
 import {neonBatch} from '../world/vegas-batch.js';
 import {roofTriangles} from '../world/architecture.js';
 import {drawTower} from './towers.js';
@@ -9,6 +12,7 @@ function house(q,o,detail,labels){
   const seed=Math.floor(Math.abs(shape.cx*3+shape.cz*13)),damaged=ruin?.stage>0;
   const glass=o.h>21||style===1,color=damaged?0x49414a:glass?[0x54749a,0x888698,0x55607b][seed%3]:walls[seed%8];
   const trim=accents[seed%6],shop=style===1||o.h>=13&&style!==2;
+  if(o.room)drawShop(q,o,detail,trim);
   for(const tri of roofTriangles(rings,roof))q.face(tri,style===4?0x2f5259:0x76737c);
   for(const ring of rings){
     let area=0;
@@ -23,10 +27,12 @@ function house(q,o,detail,labels){
         const u=side>0?b:a,v=side>0?a:b;
         return [pt(u,h,r),pt(v,h,r),pt(v,H,r),pt(u,H,r)];
       }
-      q.face(rect(0,l,base,roof,0),color,style===3||style===4?0:glass?2:3);
+      q.face(rect(0,l,o.room?.y??base,roof,0),color,style===3||style===4?0:glass?2:3);
       if(!detail||l<3||roof-base<3.5)continue;
       q.face(rect(0,l,roof-.38,roof,.08),0x464251);
-      if(shop&&l>5){
+      if(o.room){
+        if(roof-o.room.y>6)labels.board(rect(.36,2.36,o.room.y+.6,o.room.y+5.5,.16),seed+i);
+      }else if(shop&&l>5){
         q.face(rect(.1,l-.1,base+.25,base+3.5,.09),0x273047);
         q.face(rect(.1,l-.1,base+3.4,base+3.94,.15),trim,1);
         for(let s=.33;s+2<l;s+=2.9){
@@ -65,11 +71,27 @@ function deck(q,o,detail){
     band(u-.09,u+.09,.09,0xffeed3);
     if(detail&&width>5)q.beam(pt(0,r*s,.26),pt(1,r*s,.26),.26,0xbcb6ae);
   }
+  if(o.cable)suspension(q,o);
+  if(type<2){
+    for(let j=1;j<o.lanes;j++){
+      const u=width*(j/o.lanes-.5);
+      const dash=(t,r)=>{const p=pt(0,r,.078),b=pt(1,r,.078);return p.map((x,i)=>x+(b[i]-x)*t);};
+      const n=Math.ceil(len/7);
+      for(let k=0;k<n;k++)q.face([dash(k/n,u-.09),dash((k+.49)/n,u-.09),
+        dash((k+.49)/n,u+.09),dash(k/n,u+.09)],0xf2ead5);
+    }
+    if(detail&&width>=6)for(const s of [-1,1]){
+      const a=s*r;
+      q.beam(pt(0,a,.87),pt(1,a,.87),.13,0xd0c6c0);
+      q.beam(pt(0,a,0),pt(0,a,.93),.115,0x908991);
+      q.beam(pt(0,a,.63),pt(0,a,.84),.15,0xffaf44,1);
+    }
+  }
   if(o.pier){
     const p=o.pier;q.box(p.cx,(p.maxY+p.minY)/2,p.cz,1.24,p.maxY-p.minY,1.24,0x91888a);
   }
 }
-function fixture(q,{x,y,z,h,mark,stop},near){
+function fixture(q,{x,y,z,h,mark,stop,wild},near){
   if(mark==='v'){
     q.box(x,y+1,z,1.18,2,.85,0xe54338);
     for(const s of [-1,1])q.box(x,y+1.4,z+s*.432,1,.61,.04,0xffecbc,1);
@@ -77,7 +99,11 @@ function fixture(q,{x,y,z,h,mark,stop},near){
   }
   q.box(x,y+h/2,z,mark==='t'?.38:.16,h,mark==='t'?.38:.16,mark==='t'?0x59392d:0x393445);
   if(mark==='t'){
-    const green=Math.abs(x%2)>1?0x486741:0x69804b;
+    const green=wild?[0x214639,0x356047,0x385837,0x41704e][Math.floor(Math.abs(x))%4]:Math.abs(x%2)>1?0x486741:0x69804b;
+    if(wild){
+      q.drum(x,z,y+h*.2,y+h*.56,.46,h*.34,6,green);
+      q.drum(x,z,y+h*.56,y+h,h*.34,.1,6,green);return;
+    }
     q.drum(x,z,y+h*.46,y+h*.72,.45,2.15,near?7:4,green);
     q.drum(x,z,y+h*.72,y+h+.5,2.15,.05,near?7:4,green);
   }else if(mark==='s'){
@@ -93,7 +119,8 @@ function fixture(q,{x,y,z,h,mark,stop},near){
 export function buildings(group,c,detail){
   const q=neonBatch(),labels=signs();
   for(const o of c.objects){
-    if(o.ruin?.down)continue;
+    if(o.bore){tube(q,o,detail);continue;}
+    if(o.fitting||o.ruin?.down)continue;
     if(o.tower)drawTower(q,o);
     else if(o.rings)house(q,o,detail,labels);
     else if(o.a)deck(q,o,detail);
