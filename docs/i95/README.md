@@ -1,5 +1,7 @@
 # New Haven to the Bronx on I-95
 
+[Watch the 47-second drive and interior reel](I95-traffic.mp4) · [Browse the venue screenshots](images/) · [Get the recorded samples](ride.json.gz)
+
 ## What the tests cover
 
 The southbound Hellblock run starts in New Haven before the Pearl Harbor Memorial Bridge and ends in the Bronx beyond the Pelham line. The route crosses both the Milford and Byram map joins in one connected world. There is one initial placement. Steering and throttle go through the normal 60 Hz simulation with seed 42, no opponents and ambient traffic enabled. This is a free drive, without a match time limit.
