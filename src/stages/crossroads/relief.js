@@ -1,4 +1,5 @@
 import {loadSound,soundPhoto} from './sound.js';
+import {loadInland,townPhoto} from './inland.js';
 import {loadEast,eastTerrain,eastPhoto} from './east-haven.js';
 import {insetTerrain} from './continuations.js';
 import {loadElmFile,decodeBytes} from '../elm-city/load.js';
@@ -7,6 +8,7 @@ import {sample,routes,tunnel} from './routes.js';
 const limit=t=>Math.min(1,Math.max(0,t));
 const mix=(a,b,t)=>a+(b-a)*t;
 export async function loadRegion(){
+ const inland=loadInland();
  const pieces=await Promise.all(Array.from({length:9},(_,i)=>loadElmFile('region/relief-'+i+'.json.gz')));
  const heights=new Map();
  for(const chunk of pieces)for(const [key,value] of Object.entries(chunk)){
@@ -15,11 +17,26 @@ export async function loadRegion(){
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
  const extra=await loadElmFile('region/continuations.json.gz');
- return {sound:await loadSound(),east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
+ return {inland:await inland,sound:await loadSound(),east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
-function terrain(heights,x,z){
+function terrain(heights,x,z,fallback){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);
- if(!h)return 0;
+ if(!h){
+  if(!fallback)return 0;
+  // Match every 10 m lidar edge sample, including the odd samples between 20 m DEM posts.
+  const u=x-a*1000,v=z-b*1000;
+  let y=fallback(x,z);
+  function edge(tile,first,stride,d,t,X,Z){
+   if(!tile)return;
+   const i=Math.min(99,Math.floor(t*.1)),k=first+i*stride;
+   y+=(mix(tile[k],tile[k+stride],t*.1-i)/20-fallback(X,Z))*(1-d/30);
+  }
+  if(u<30)edge(heights.get((a-1)+','+b),100,101,u,v,a*1000,z);
+  if(u>970)edge(heights.get((a+1)+','+b),0,101,1000-u,v,(a+1)*1000,z);
+  if(v<30)edge(heights.get(a+','+(b-1)),10100,1,v,u,x,b*1000);
+  if(v>970)edge(heights.get(a+','+(b+1)),0,1,1000-v,u,x,(b+1)*1000);
+  return y;
+ }
  const u=(x-1000*a)*.1,v=(z-1000*b)*.1,i=Math.floor(u),j=Math.floor(v),k=i+j*101;
  return mix(mix(h[k],h[k+1],u-i),mix(h[k+101],h[k+102],u-i),v-j)/20;
 }
@@ -32,7 +49,7 @@ export function installRelief(p,data){
  for(const a of p.northAreas)add(a.x,a.z,a.w,a.l);
  const has=(x,z)=>areas.has(key(Math.floor(x/100),Math.floor(z/100)));
  const axis=sample(routes[2],tunnel);
- const raw=eastTerrain(data.east,insetTerrain(data.extra,(x,z)=>terrain(data.heights,x,z)));
+ const raw=eastTerrain(data.east,insetTerrain(data.extra,(x,z)=>terrain(data.heights,x,z,data.inland?.height)));
  const base=raw(axis.x-axis.dx*265,axis.z-axis.dz*265);
  const exit=raw(axis.x+axis.dx*265,axis.z+axis.dz*265);
  const outside=(x,z)=>{
@@ -93,7 +110,7 @@ export function installRelief(p,data){
   const addTile=(a,b,w,l)=>{
    if(has(a+1,b+1))return;
    const key='ext'+a+','+b,u=Math.floor(a/2000),v=Math.floor(b/2000);
-   const photo=soundPhoto(data.sound,a,b,w,l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??(data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
+   const photo=soundPhoto(data.sound,a,b,w,l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??townPhoto(a,b,w,l,data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
     uv:[(a-u*2000)/2000,(b-v*2000)/2000,w/2000,l/2000]}:null);
    map.set(key,{key,x:a,z:b,w,l,north:true,photo});
   };

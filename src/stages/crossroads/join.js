@@ -1,4 +1,5 @@
 import {installSound,soundTerrain} from './sound.js';
+import {installInland} from './inland.js';
 import {installEast} from './east-haven.js';
 import {installInterchanges} from './interchanges.js';
 import {gradeLegacy} from './grade.js';
@@ -57,7 +58,7 @@ export function selectGate(p,name){
 }
 export function joinHighways(p,data,entry){
  const set=p.colliders;
- Object.assign(set.bounds,{minX:-64700,maxX:15400,minZ:-30700,maxZ:30700});
+ Object.assign(set.bounds,{minX:-64700,maxX:20200,minZ:-40200,maxZ:30700});
  p.stage.reach=set.limit=64700;
  installRelief(p,data);
  soundTerrain(p,data.sound);
@@ -90,6 +91,7 @@ export function joinHighways(p,data,entry){
  }
  installEast(p,data.east,ids);
  installSound(p);
+ if(data.inland)installInland(p,data.inland,ids);
  for(const [name,X,z,r] of gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];

@@ -93,7 +93,7 @@ function connect(line,d,sign,land,endpoint,grade,profile){
  }
  return pos;
 }
-function lay(p,s){
+export function lay(p,s){
  const [,,a]=s.a,[,,b]=s.b,low=Math.min(a,b),high=Math.max(a,b);
  const deck=addBlock(p.colliders,{x:s.x,z:s.z,hx:s.width,hz:s.len/2+.08,
   yaw:s.yaw+(a>b?Math.PI:0),y0:low-.72,y1:high});

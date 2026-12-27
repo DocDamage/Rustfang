@@ -6,6 +6,7 @@ import {loadOrlando,orlandoReady} from './grift-orlando.js';
 import {parkStarts,griftworld} from './griftworld.js';
 import { vegasReady } from '../vegas/map.js';
 import { neonCircuit } from './neon-circuit.js';
+import {townStarts} from '../crossroads/towns.js';
 import {gates} from '../crossroads/network.js';
 import {destinations} from '../elm-city/region/index.js';
 import { districts } from '../elm-city/neighborhoods.js';
@@ -23,6 +24,7 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),
   ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
   ...nycStarts.map(([name])=>[name,()=>nycWorld(name),false,false,false,false,true]),
+  ...townStarts.map(name=>[name,()=>elmWorld(name),true]),
   ...rioStarts.map(([name])=>[name,()=>rioWorld(name),false,false,false,true]),
   ...parkStarts.map(([name])=>[name,()=>griftworld(name),false,false,true])];
 // A district shares its parent city's data. Keep the arena list available before either city is decoded.
