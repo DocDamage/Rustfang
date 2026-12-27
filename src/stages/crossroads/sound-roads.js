@@ -1,3 +1,4 @@
+import {abutments} from './abutments.js';
 import {section,index} from '../elm-city/interstate.js';
 import {addBlock} from '../../physics/colliders.js';
 import {site} from '../elm-city/region/kit.js';
@@ -135,9 +136,33 @@ export function installSoundRoads(p,data){
  });
  p.soundBase=p.roads.slice();
  p.roads.push(...data.roads);
+ const infill=[];
  for(const record of [...data.highways,...data.legacy]){
-  const [name,type,id,town,lanes,profiles,path]=record;
+  let [name,type,id,town,lanes,profiles,path]=record;
   const legacy=data.legacy.includes(record);
+  // Blend the surveyed fill into the independently simulated bridge ends.
+  // Keep the shared survey immutable across matches.
+  const sharedBridge=town==='STRATFORD'&&/^95-[NS]$/.test(name);
+  if((legacy||sharedBridge)&&type==='M'){
+   path=path.map(q=>q.slice());
+   const offsets=[];
+   for(let k=0;k<path.length;k++){
+    const [x,z,y]=path[k],[u,v]=path[k+1]??path[k-1];
+    for(const a of old(x,z)??[]){
+     if(Math.abs((x-a.x)*a.v-(z-a.z)*a.u)>3||
+        Math.abs((u-x)*a.u+(v-z)*a.v)<.96*Math.hypot(u-x,v-z))continue;
+     const t=(x-a.x)*a.u+(z-a.z)*a.v;
+     if(Math.abs(t)>a.len*.5+1)continue;
+     offsets.push([k,a.h+t*(a.b[2]-a.a[2])/a.len-y]);break;
+    }
+   }
+   let h=0;
+   for(let j=0;j<path.length&&offsets.length;j++){
+    while(h+1<offsets.length&&Math.abs(offsets[h+1][0]-j)<Math.abs(offsets[h][0]-j))h++;
+    const [k,d]=offsets[h];
+    path[j][2]+=d*Math.max(0,1-Math.abs(k-j)/7);
+   }
+  }
   const main=type==='M',way={name,type,id:'sound-'+id,town,lanes,main,p:path,piers:[],sound:true};
   const line={...route(path,9),name,type,width:lanes*3.66+2,divided:main,sound:true,way};
   if(!legacy)p.roads.push(line);
@@ -147,7 +172,7 @@ export function installSoundRoads(p,data){
   for(const [j,q]of line.segments.entries()){
    const s=section(way,path[j],path[j+1],q.start,j+1);
    // Never stack a new slab over an existing independently simulated bridge.
-   if(legacy&&old(s.x,s.z)?.some(a=>Math.abs(a.u*s.u+a.v*s.v)>.94&&
+   if((legacy||sharedBridge)&&old(s.x,s.z)?.some(a=>Math.abs(a.u*s.u+a.v*s.v)>.94&&
       Math.abs((s.x-a.x)*a.v-(s.z-a.z)*a.u)<3&&
       Math.abs((s.x-a.x)*a.u+(s.z-a.z)*a.v)<a.len*.5+.3)){
     prev=null;continue;
@@ -159,7 +184,7 @@ export function installSoundRoads(p,data){
    s.half=s.width=(feet.reduce((a,b)=>a+b,0)+Math.max(4,record?.[2]??7))*.1524;
    s.flow=name.endsWith('-S')?-1:1;s.lowClearance=true;
    s.prev=prev;if(prev)prev.next=s;prev=s;
-   sections.push(s);
+   sections.push(s);if((legacy||sharedBridge)&&main)infill.push(s);
   }
  }
 
@@ -170,6 +195,7 @@ export function installSoundRoads(p,data){
   const a=old(x,z),b=query(x,z);
   return a&&b?a.concat(b):a??b;
  };
+ abutments(p.colliders.land,infill,index(infill));
  for(const s of sections)lay(p,s);
  road.sections.push(...sections);
  p.soundSections=sections;p.soundLines=lines;

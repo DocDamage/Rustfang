@@ -1,3 +1,4 @@
+import {clubStarts} from '../crossroads/venues.js';
 import {nyStarts} from '../crossroads/ny-starts.js';
 import {connectedWorld} from '../crossroads/connected.js';
 import {loadWestchester,westReady} from '../crossroads/westchester.js';
@@ -25,7 +26,7 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   ...vegasStarts.map(([name])=>[name,()=>vegasWorld(name),false,true]),
   [FAIR_ENTRY,()=>elmWorld(FAIR_ENTRY),true],
   ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),
-  ...nyStarts.map(([name])=>[name,()=>connectedWorld(name),true,false,false,false,true]),
+  ...nyStarts.concat(clubStarts).map(([name])=>[name,()=>connectedWorld(name),true,false,false,false,true]),
   ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
   ...nycStarts.map(([name])=>[name,()=>nycWorld(name),false,false,false,false,true]),
   ...townStarts.map(name=>[name,()=>elmWorld(name),true]),

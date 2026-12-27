@@ -1,3 +1,4 @@
+import {clubView} from './club-view.js';
 import {fragmentSink,localFragmentSink} from './fragment-body.js';
 import {clipFractures} from './fracture-clip.js';
 import {cityMesh,subwayView} from './nyc.js';
@@ -56,6 +57,7 @@ function free(root,shared){
   const maps=new Set();
   root.userData.released=true;
   root.traverse(o=>{
+    if(o.isInstancedMesh)o.dispose();
     o.geometry?.dispose();
     if(o.material&&o.material!==shared){if(o.material.map)maps.add(o.material.map);o.material.dispose();}
   });
@@ -117,6 +119,7 @@ export function createWorldView(place,skins,world){
     for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
+    if(detail)for(const o of group.coast??[])if(o.club)g.add(clubView(o));
     if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);

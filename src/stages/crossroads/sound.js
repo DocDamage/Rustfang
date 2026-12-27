@@ -1,3 +1,4 @@
+import {parcels} from './nightlife.js';
 // Long Island Sound, CT State Plane metres. The shared atlas contains no match state.
 import {makeRoof} from '../../physics/roof-profile.js';
 import {soundDamage} from './sound-damage.js';
@@ -142,7 +143,7 @@ export function soundTerrain(p,data){
 }
 export function installSound(p){
  const d=p.sound;
- p.blocks=buildingStream(p,structure,d.index);
+ p.blocks=buildingStream(p,structure,parcels(d.index));
  installSoundRoads(p,d);
  soundDamage(p);
  plant(p,d.canopy,false);

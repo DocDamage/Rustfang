@@ -1,3 +1,5 @@
+import {signI95} from './i95-signs.js';
+import {nightlife} from './nightlife.js';
 import {linkTerrain,linkSound,gradeEnds} from './westchester.js';
 import {nyStarts} from './ny-starts.js';
 import {installSound,soundTerrain} from './sound.js';
@@ -96,7 +98,9 @@ export function joinHighways(p,data,entry,city){
  installEast(p,data.east,ids);
  installSound(p);
  if(city)gradeEnds(p);
+ signI95(p,city);
  if(data.inland)installInland(p,data.inland,ids);
+ nightlife(p);
  for(const [name,X,z,r] of city?gates.concat(nyStarts):gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];
