@@ -22,6 +22,8 @@ const names=keys.sort();
 writeFileSync(join(dir,'index.js'),names.map((k,i)=>`import m${i} from './${k}.js';`).join('\n')+
   '\nexport const MACHINE_MESHES={'+names.map((k,i)=>`'${k}':m${i}`).join(',')+'};\n');
 run(process.execPath,['tools/machines/test-meshes.mjs']);
+run(process.execPath,['tools/machines/test-moving-shells.mjs']);
+run(process.execPath,['tools/machines/test-outline.mjs',tmp,join(root,'docs/MACHINE-OUTLINE-VALIDATION.json')]);
 const report=join(root,'docs/MACHINE-BLENDER-VALIDATION.json');
 run(blender,['-b','--python-exit-code','1','--python','tools/machines/validate.py','--',tmp,report,...keys]);
 console.log('Complete. Temporary native extraction:',tmp);

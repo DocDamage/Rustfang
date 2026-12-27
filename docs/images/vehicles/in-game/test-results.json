@@ -1,21 +1,22 @@
 [
   {
     "key": "hellblock",
+    "shells": 7,
     "variant": null,
-    "parts": 95,
-    "detail": 6,
+    "parts": 102,
+    "detail": 13,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 267145,
+      "triangles": 270753,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 267145,
+      "triangles": 270753,
       "finite": true
     },
     "motion": {
@@ -68,21 +69,22 @@
   },
   {
     "key": "hellblock-alt",
+    "shells": 7,
     "variant": "hellblock",
-    "parts": 95,
-    "detail": 6,
+    "parts": 102,
+    "detail": 13,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 60,
-      "triangles": 267445,
+      "triangles": 274237,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 60,
-      "triangles": 267445,
+      "triangles": 274237,
       "finite": true
     },
     "motion": {
@@ -135,21 +137,22 @@
   },
   {
     "key": "sawtooth",
+    "shells": 7,
     "variant": null,
-    "parts": 101,
-    "detail": 9,
+    "parts": 108,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 237273,
+      "calls": 63,
+      "triangles": 240185,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 237273,
+      "calls": 63,
+      "triangles": 240185,
       "finite": true
     },
     "motion": {
@@ -202,21 +205,22 @@
   },
   {
     "key": "sawtooth-alt",
+    "shells": 7,
     "variant": "sawtooth",
-    "parts": 101,
-    "detail": 9,
+    "parts": 108,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 60,
-      "triangles": 236081,
+      "calls": 63,
+      "triangles": 241929,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 60,
-      "triangles": 236081,
+      "calls": 63,
+      "triangles": 241929,
       "finite": true
     },
     "motion": {
@@ -269,21 +273,22 @@
   },
   {
     "key": "pallbearer",
+    "shells": 7,
     "variant": null,
-    "parts": 101,
-    "detail": 9,
+    "parts": 108,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 251031,
+      "triangles": 258791,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 251031,
+      "triangles": 258791,
       "finite": true
     },
     "motion": {
@@ -336,21 +341,22 @@
   },
   {
     "key": "pallbearer-alt",
+    "shells": 7,
     "variant": "pallbearer",
-    "parts": 101,
-    "detail": 9,
+    "parts": 108,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 254007,
+      "calls": 60,
+      "triangles": 263955,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 254007,
+      "calls": 60,
+      "triangles": 263955,
       "finite": true
     },
     "motion": {
@@ -403,21 +409,22 @@
   },
   {
     "key": "gallows",
+    "shells": 7,
     "variant": null,
-    "parts": 101,
-    "detail": 8,
+    "parts": 108,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 60,
-      "triangles": 263433,
+      "calls": 66,
+      "triangles": 266681,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 60,
-      "triangles": 263433,
+      "calls": 66,
+      "triangles": 266681,
       "finite": true
     },
     "motion": {
@@ -470,21 +477,22 @@
   },
   {
     "key": "gallows-alt",
+    "shells": 7,
     "variant": "gallows",
-    "parts": 101,
-    "detail": 8,
+    "parts": 108,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 258685,
+      "calls": 60,
+      "triangles": 269853,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 258685,
+      "calls": 60,
+      "triangles": 269853,
       "finite": true
     },
     "motion": {
@@ -537,21 +545,22 @@
   },
   {
     "key": "guttermaw",
+    "shells": 7,
     "variant": null,
-    "parts": 92,
-    "detail": 10,
+    "parts": 99,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 61,
-      "triangles": 265349,
+      "calls": 66,
+      "triangles": 268045,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 61,
-      "triangles": 265349,
+      "calls": 66,
+      "triangles": 268045,
       "finite": true
     },
     "motion": {
@@ -604,21 +613,22 @@
   },
   {
     "key": "guttermaw-alt",
+    "shells": 7,
     "variant": "guttermaw",
-    "parts": 92,
-    "detail": 10,
+    "parts": 99,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 60,
-      "triangles": 261557,
+      "calls": 63,
+      "triangles": 274813,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 60,
-      "triangles": 261557,
+      "calls": 63,
+      "triangles": 274813,
       "finite": true
     },
     "motion": {
@@ -671,21 +681,22 @@
   },
   {
     "key": "greasetrap",
+    "shells": 7,
     "variant": null,
-    "parts": 98,
-    "detail": 6,
+    "parts": 105,
+    "detail": 13,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 260691,
+      "triangles": 267495,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 260691,
+      "triangles": 267495,
       "finite": true
     },
     "motion": {
@@ -738,21 +749,22 @@
   },
   {
     "key": "greasetrap-alt",
+    "shells": 7,
     "variant": "greasetrap",
-    "parts": 98,
-    "detail": 6,
+    "parts": 105,
+    "detail": 13,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 258679,
+      "triangles": 269807,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 258679,
+      "triangles": 269807,
       "finite": true
     },
     "motion": {
@@ -805,21 +817,22 @@
   },
   {
     "key": "tombhaul",
+    "shells": 7,
     "variant": null,
-    "parts": 53,
-    "detail": 9,
+    "parts": 60,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 64,
-      "triangles": 227141,
+      "calls": 66,
+      "triangles": 233361,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 64,
-      "triangles": 227141,
+      "calls": 66,
+      "triangles": 233361,
       "finite": true
     },
     "motion": {
@@ -872,21 +885,22 @@
   },
   {
     "key": "tombhaul-alt",
+    "shells": 7,
     "variant": "tombhaul",
-    "parts": 53,
-    "detail": 9,
+    "parts": 60,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 64,
-      "triangles": 229829,
+      "calls": 66,
+      "triangles": 237749,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 64,
-      "triangles": 229829,
+      "calls": 66,
+      "triangles": 237749,
       "finite": true
     },
     "motion": {
@@ -939,21 +953,22 @@
   },
   {
     "key": "skidrift",
+    "shells": 7,
     "variant": null,
-    "parts": 63,
-    "detail": 8,
+    "parts": 70,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 178229,
+      "calls": 66,
+      "triangles": 184137,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 178229,
+      "calls": 66,
+      "triangles": 184137,
       "finite": true
     },
     "motion": {
@@ -1006,21 +1021,22 @@
   },
   {
     "key": "skidrift-alt",
+    "shells": 7,
     "variant": "skidrift",
-    "parts": 63,
-    "detail": 8,
+    "parts": 70,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 179813,
+      "calls": 63,
+      "triangles": 185297,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 179813,
+      "calls": 63,
+      "triangles": 185297,
       "finite": true
     },
     "motion": {
@@ -1073,21 +1089,22 @@
   },
   {
     "key": "skyreaver",
+    "shells": 7,
     "variant": null,
-    "parts": 57,
-    "detail": 9,
+    "parts": 64,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 161237,
+      "calls": 64,
+      "triangles": 165453,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 161237,
+      "calls": 64,
+      "triangles": 165453,
       "finite": true
     },
     "motion": {
@@ -1140,21 +1157,22 @@
   },
   {
     "key": "skyreaver-alt",
+    "shells": 7,
     "variant": "skyreaver",
-    "parts": 57,
-    "detail": 9,
+    "parts": 64,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 164187,
+      "calls": 60,
+      "triangles": 172103,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 164187,
+      "calls": 60,
+      "triangles": 172103,
       "finite": true
     },
     "motion": {
@@ -1207,21 +1225,22 @@
   },
   {
     "key": "blacktop",
+    "shells": 7,
     "variant": null,
-    "parts": 60,
-    "detail": 9,
+    "parts": 67,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 184057,
+      "calls": 60,
+      "triangles": 194449,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 184057,
+      "calls": 60,
+      "triangles": 194449,
       "finite": true
     },
     "motion": {
@@ -1274,21 +1293,22 @@
   },
   {
     "key": "blacktop-alt",
+    "shells": 7,
     "variant": "blacktop",
-    "parts": 60,
-    "detail": 9,
+    "parts": 67,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 188161,
+      "triangles": 195437,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 188161,
+      "triangles": 195437,
       "finite": true
     },
     "motion": {
@@ -1341,21 +1361,22 @@
   },
   {
     "key": "machwraith",
+    "shells": 7,
     "variant": null,
-    "parts": 72,
-    "detail": 10,
+    "parts": 79,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 189095,
+      "calls": 61,
+      "triangles": 195919,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 189095,
+      "calls": 61,
+      "triangles": 195919,
       "finite": true
     },
     "motion": {
@@ -1408,21 +1429,22 @@
   },
   {
     "key": "machwraith-alt",
+    "shells": 7,
     "variant": "machwraith",
-    "parts": 72,
-    "detail": 10,
+    "parts": 79,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 189803,
+      "calls": 60,
+      "triangles": 196391,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 189803,
+      "calls": 60,
+      "triangles": 196391,
       "finite": true
     },
     "motion": {
@@ -1475,21 +1497,22 @@
   },
   {
     "key": "warbringer",
+    "shells": 7,
     "variant": null,
-    "parts": 80,
-    "detail": 9,
+    "parts": 87,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 67,
-      "triangles": 191101,
+      "calls": 63,
+      "triangles": 193481,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 67,
-      "triangles": 191101,
+      "calls": 63,
+      "triangles": 193481,
       "finite": true
     },
     "motion": {
@@ -1542,21 +1565,22 @@
   },
   {
     "key": "warbringer-alt",
+    "shells": 7,
     "variant": "warbringer",
-    "parts": 80,
-    "detail": 9,
+    "parts": 87,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 191637,
+      "triangles": 199209,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 191637,
+      "triangles": 199209,
       "finite": true
     },
     "motion": {
@@ -1609,21 +1633,22 @@
   },
   {
     "key": "earthmover",
+    "shells": 7,
     "variant": null,
-    "parts": 42,
-    "detail": 7,
+    "parts": 49,
+    "detail": 14,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 175937,
+      "triangles": 179409,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 175937,
+      "triangles": 179409,
       "finite": true
     },
     "motion": {
@@ -1676,21 +1701,22 @@
   },
   {
     "key": "earthmover-alt",
+    "shells": 7,
     "variant": "earthmover",
-    "parts": 42,
-    "detail": 7,
+    "parts": 49,
+    "detail": 14,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 60,
-      "triangles": 176553,
+      "calls": 61,
+      "triangles": 185937,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 60,
-      "triangles": 176553,
+      "calls": 61,
+      "triangles": 185937,
       "finite": true
     },
     "motion": {
@@ -1743,21 +1769,22 @@
   },
   {
     "key": "railreaper",
+    "shells": 7,
     "variant": null,
-    "parts": 76,
-    "detail": 10,
+    "parts": 83,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 186201,
+      "triangles": 191773,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 186201,
+      "triangles": 191773,
       "finite": true
     },
     "motion": {
@@ -1810,21 +1837,22 @@
   },
   {
     "key": "railreaper-alt",
+    "shells": 7,
     "variant": "railreaper",
-    "parts": 76,
-    "detail": 10,
+    "parts": 83,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 60,
-      "triangles": 185673,
+      "calls": 63,
+      "triangles": 191065,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 60,
-      "triangles": 185673,
+      "calls": 63,
+      "triangles": 191065,
       "finite": true
     },
     "motion": {
@@ -1877,21 +1905,22 @@
   },
   {
     "key": "frostbite",
+    "shells": 7,
     "variant": null,
-    "parts": 61,
-    "detail": 8,
+    "parts": 68,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 169197,
+      "calls": 64,
+      "triangles": 173233,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 169197,
+      "calls": 64,
+      "triangles": 173233,
       "finite": true
     },
     "motion": {
@@ -1944,21 +1973,22 @@
   },
   {
     "key": "frostbite-alt",
+    "shells": 7,
     "variant": "frostbite",
-    "parts": 61,
-    "detail": 8,
+    "parts": 68,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 63,
-      "triangles": 170689,
+      "calls": 64,
+      "triangles": 179453,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 63,
-      "triangles": 170689,
+      "calls": 64,
+      "triangles": 179453,
       "finite": true
     },
     "motion": {
@@ -2011,21 +2041,22 @@
   },
   {
     "key": "backdraft",
+    "shells": 7,
     "variant": null,
-    "parts": 52,
-    "detail": 9,
+    "parts": 59,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 60,
-      "triangles": 189655,
+      "triangles": 194711,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 60,
-      "triangles": 189655,
+      "triangles": 194711,
       "finite": true
     },
     "motion": {
@@ -2078,21 +2109,22 @@
   },
   {
     "key": "backdraft-alt",
+    "shells": 7,
     "variant": "backdraft",
-    "parts": 52,
-    "detail": 9,
+    "parts": 59,
+    "detail": 16,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 186449,
+      "calls": 60,
+      "triangles": 194829,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 186449,
+      "calls": 60,
+      "triangles": 194829,
       "finite": true
     },
     "motion": {
@@ -2145,21 +2177,22 @@
   },
   {
     "key": "skyhook",
+    "shells": 7,
     "variant": null,
-    "parts": 64,
-    "detail": 10,
+    "parts": 71,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 61,
-      "triangles": 195417,
+      "triangles": 199545,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 61,
-      "triangles": 195417,
+      "triangles": 199545,
       "finite": true
     },
     "motion": {
@@ -2212,21 +2245,22 @@
   },
   {
     "key": "skyhook-alt",
+    "shells": 7,
     "variant": "skyhook",
-    "parts": 64,
-    "detail": 10,
+    "parts": 71,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 60,
-      "triangles": 190313,
+      "calls": 66,
+      "triangles": 198721,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 60,
-      "triangles": 190313,
+      "calls": 66,
+      "triangles": 198721,
       "finite": true
     },
     "motion": {
@@ -2279,21 +2313,22 @@
   },
   {
     "key": "undertow",
+    "shells": 7,
     "variant": null,
-    "parts": 43,
-    "detail": 8,
+    "parts": 50,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 160797,
+      "triangles": 168429,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 160797,
+      "triangles": 168429,
       "finite": true
     },
     "motion": {
@@ -2346,21 +2381,22 @@
   },
   {
     "key": "undertow-alt",
+    "shells": 7,
     "variant": "undertow",
-    "parts": 43,
-    "detail": 8,
+    "parts": 50,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 157525,
+      "triangles": 168453,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 157525,
+      "triangles": 168453,
       "finite": true
     },
     "motion": {
@@ -2413,21 +2449,22 @@
   },
   {
     "key": "lowblow",
+    "shells": 7,
     "variant": null,
-    "parts": 57,
-    "detail": 7,
+    "parts": 64,
+    "detail": 14,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 64,
-      "triangles": 159225,
+      "triangles": 163321,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 64,
-      "triangles": 159225,
+      "triangles": 163321,
       "finite": true
     },
     "motion": {
@@ -2480,21 +2517,22 @@
   },
   {
     "key": "lowblow-alt",
+    "shells": 7,
     "variant": "lowblow",
-    "parts": 57,
-    "detail": 7,
+    "parts": 64,
+    "detail": 14,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 64,
-      "triangles": 165573,
+      "triangles": 170353,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 64,
-      "triangles": 165573,
+      "triangles": 170353,
       "finite": true
     },
     "motion": {
@@ -2547,21 +2585,22 @@
   },
   {
     "key": "graveworm",
+    "shells": 7,
     "variant": null,
-    "parts": 75,
-    "detail": 8,
+    "parts": 82,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 198257,
+      "triangles": 205777,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 198257,
+      "triangles": 205777,
       "finite": true
     },
     "motion": {
@@ -2614,21 +2653,22 @@
   },
   {
     "key": "graveworm-alt",
+    "shells": 7,
     "variant": "graveworm",
-    "parts": 75,
-    "detail": 8,
+    "parts": 82,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
-      "calls": 66,
-      "triangles": 198865,
+      "calls": 64,
+      "triangles": 209977,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
-      "calls": 66,
-      "triangles": 198865,
+      "calls": 64,
+      "triangles": 209977,
       "finite": true
     },
     "motion": {
@@ -2681,21 +2721,22 @@
   },
   {
     "key": "iron-tithe",
+    "shells": 7,
     "variant": null,
-    "parts": 57,
-    "detail": 8,
+    "parts": 64,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 183425,
+      "triangles": 188661,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 183425,
+      "triangles": 188661,
       "finite": true
     },
     "motion": {
@@ -2748,21 +2789,22 @@
   },
   {
     "key": "iron-tithe-alt",
+    "shells": 7,
     "variant": "iron-tithe",
-    "parts": 57,
-    "detail": 8,
+    "parts": 64,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 184865,
+      "triangles": 191089,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 184865,
+      "triangles": 191089,
       "finite": true
     },
     "motion": {
@@ -2815,21 +2857,22 @@
   },
   {
     "key": "prismwrit",
+    "shells": 7,
     "variant": null,
-    "parts": 72,
-    "detail": 8,
+    "parts": 79,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 168729,
+      "triangles": 172681,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 168729,
+      "triangles": 172681,
       "finite": true
     },
     "motion": {
@@ -2882,21 +2925,22 @@
   },
   {
     "key": "prismwrit-alt",
+    "shells": 7,
     "variant": "prismwrit",
-    "parts": 72,
-    "detail": 8,
+    "parts": 79,
+    "detail": 15,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 172017,
+      "triangles": 178725,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 172017,
+      "triangles": 178725,
       "finite": true
     },
     "motion": {
@@ -2949,21 +2993,22 @@
   },
   {
     "key": "till",
+    "shells": 7,
     "variant": null,
-    "parts": 58,
-    "detail": 10,
+    "parts": 65,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 66,
-      "triangles": 181413,
+      "triangles": 186885,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 66,
-      "triangles": 181413,
+      "triangles": 186885,
       "finite": true
     },
     "motion": {
@@ -3003,21 +3048,22 @@
   },
   {
     "key": "till-alt",
+    "shells": 7,
     "variant": "till",
-    "parts": 58,
-    "detail": 10,
+    "parts": 65,
+    "detail": 17,
     "car": {
       "form": "car",
       "p": 0,
       "calls": 63,
-      "triangles": 184805,
+      "triangles": 194257,
       "finite": true
     },
     "robot": {
       "form": "robot",
       "p": 1,
       "calls": 63,
-      "triangles": 184805,
+      "triangles": 194257,
       "finite": true
     },
     "motion": {

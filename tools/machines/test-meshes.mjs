@@ -14,11 +14,20 @@ assert.equal(Object.keys(MACHINE_MESHES).length,46);
 for(const id of ALL_IDS)for(const alt of [false,true]){
   const key=id+(alt?'-alt':'');const native=alt?variantLook(id,await loadLook(id)):await loadLook(id);
   const look=withBlenderArmor(id,native,alt),base=native.model.parts,parts=look.model.parts;
-  assert.equal(parts.length,base.length);
-  parts.forEach((part,i)=>{for(const attr of ['name','bone','car','bot','gear','host','delay','axle'])assert.equal(part[attr],base[i][attr],key+' '+attr)});
+  assert.equal(parts.length,base.length+7);
+  const shells=parts.slice(base.length);
+  assert.equal(new Set(shells.map(p=>p.name)).size,7);
+  for(const p of shells){
+    assert.ok(p.shape.length>=2 && p.shape.every(s=>s.kind==='blenderMesh'));
+    assert.ok([...p.car.p,...p.bot.p,...p.car.r,...p.bot.r].every(Number.isFinite));
+  }
+  if(alt)for(const p of shells.filter(x=>x.role==='Weapon'||x.role==='Mantle')){
+    assert.notDeepEqual(p.shape.map(s=>s.positions), MACHINE_MESHES[id].parts[p.name].map(s=>s.positions));
+  }
+  parts.slice(0,base.length).forEach((part,i)=>{for(const attr of ['name','bone','car','bot','gear','host','delay','axle'])assert.equal(part[attr],base[i][attr],key+' '+attr)});
   const kit=fitKit(id,parts,{}),stock=fitKit(id,base,{});
   assert.equal(kit.pieces.length,stock.pieces.length);
-  kit.pieces.forEach((part,i)=>{for(const attr of ['name','bone','host','sign'])assert.equal(part[attr],stock.pieces[i][attr])});
+  kit.pieces.forEach((part,i)=>{for(const attr of ['name','bone','sign'])assert.equal(part[attr],stock.pieces[i][attr]);assert.equal([...parts,...kit.pieces][part.host]?.name,[...base,...stock.pieces][stock.pieces[i].host]?.name)});
   const all=[...parts,...kit.pieces].filter(p=>p.shape.flat(4).some(s=>s.kind==='blenderMesh'));
   assert.ok(designs[id].armor.every(name=>all.some(p=>p.name===name)));
   assert.ok(designs[id].weapon.every(name=>all.some(p=>p.name===name)));

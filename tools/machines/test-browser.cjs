@@ -9,6 +9,7 @@ const {chromium}=require('playwright');
  const results=[];
  try{
  const page=await browser.newPage({viewport:{width:960,height:640},ignoreHTTPSErrors:true});
+ page.on('console',msg=>{if(msg.type()==='error')console.log('ERROR',msg.text().slice(0,600))});
  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE_ERROR',e.message)});
  await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({path:path.join(process.env.THREE_DIR||path.resolve('node_modules/three'),r.request().url().split('three@0.170.0/')[1]),contentType:'application/javascript'}));
  await page.route(/\/assets\/(music|radio|sfx)\//,r=>r.abort());
@@ -29,9 +30,9 @@ const {chromium}=require('playwright');
    m.go(g.arenas.plan('Empty yard'));await m.choose(id,alt);w.calm=true;
    const h=w.hero;forceForm(h,'car');h.body.grounded=true;
    const v=m.cast.viewOf(h);
-   return {variant:v.variant,parts:v.parts.length,detail:v.parts.filter(p=>p.shape.flat(4).some(s=>s.kind==='blenderMesh')).length};
+   return {shells:v.parts.filter(p=>p.role&&p.name.startsWith("folio")).length,variant:v.variant,parts:v.parts.length,detail:v.parts.filter(p=>p.shape.flat(4).some(s=>s.kind==='blenderMesh')).length};
   },{id,alt});
-  assert.equal(init.variant,alt?id:null);assert.ok(init.detail>0);
+  assert.equal(init.variant,alt?id:null);assert.ok(init.detail>0);assert.equal(init.shells,7);
   const draw=async form=>page.evaluate(async({form,id})=>{
    const g=__omGame.game,m=g.match,h=m.world.hero,view=m.cast.viewOf(h);
    for(let i=0;i<7;i++)m.draw(1,1/60,1/60,false);
@@ -49,8 +50,10 @@ const {chromium}=require('playwright');
     }
    });
    const center=lo.map((x,i)=>(x+hi[i])*.5);const span=hi.map((x,i)=>x-lo[i]);
-   const angle=h.yaw+.66,dist=Math.max(6.5,span[1]*1.69,span[0]*1.21,span[2]*1.34);camera.fov=42;camera.updateProjectionMatrix();
-   camera.position.set(center[0]+Math.sin(angle)*dist,center[1]+dist*.24,center[2]+Math.cos(angle)*dist);
+   const chest=view.frameOf('chest',camera.matrixWorld.clone()).elements;
+   const angle=form==='robot'?Math.atan2(chest[8],chest[10])+.22:h.yaw+.79;
+   const dist=Math.max(4.8,span[1]*1.66,span[0]*1.07,span[2]*1.22)*(id==='greasetrap'?1.32:1);camera.fov=42;camera.updateProjectionMatrix();
+   camera.position.set(center[0]+Math.sin(angle)*dist,center[1]+dist*(form==="robot"?.105:.27),center[2]+Math.cos(angle)*dist);
    camera.lookAt(...center);camera.updateMatrixWorld();g.stage.draw();
    return {form:h.form,p:h.flip.p,calls:g.stage.renderer.info.render.calls,triangles:g.stage.renderer.info.render.triangles,
     finite:view.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite))};

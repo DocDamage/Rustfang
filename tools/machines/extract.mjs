@@ -1,4 +1,5 @@
 // Extract native mesh primitives and exact transforming rig samples. Blender authors added plates over these.
+import { articulated } from './articulation.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Matrix4 } from 'three';
@@ -18,7 +19,9 @@ const dir=process.argv[2];if(!dir)throw Error('Supply extraction directory');fs.
 const designs=JSON.parse(fs.readFileSync(new URL('./sheet-designs.json',import.meta.url)));
 for(const id of ALL_IDS){
  for(const alt of [false,true]){
- const key=id+(alt?'-alt':'');const {model,style}=alt?variantLook(id,await loadLook(id)):await loadLook(id);
+ const key=id+(alt?'-alt':'');const {model:base,style}=alt?variantLook(id,await loadLook(id)):await loadLook(id);
+ const shells=articulated(id,alt,style.rig);
+ const model={...base,parts:[...base.parts,...shells]};
  const d=designs[id];const kit=fitKit(id,model.parts,{});const parts=[...model.parts,...kit.pieces];
  const colors={...model.colors,...COLORS};const list=[];const chunks=[];let offset=0;
  const targets=new Set([...d.armor,...d.weapon]);
@@ -50,7 +53,7 @@ for(const id of ALL_IDS){
  for(let f=50;f<=62;f++)sample(f,(f-50)/12,0);
  for(let i=0;i<3;i++){const s=SOCKETS[i];const start=63+i*24;for(let j=0;j<=24;j++)sample(start+j,1,0,s,Math.sin(j*Math.PI/24));}
  for(let j=0;j<=24;j++)sample(136+j,1,Math.sin(j*Math.PI/24));
- const metadata={id,key,alt,colors,parts:list,frames,style:alt?d.alternate:d.original,baseCount:model.parts.length,reference:`docs/images/vehicles/turnarounds/${String(ALL_IDS.indexOf(id)+1).padStart(2,'0')}-${id}.webp`};
+ const metadata={id,key,alt,shells,colors,parts:list,frames,style:alt?d.alternate:d.original,baseCount:model.parts.length,reference:`docs/images/vehicles/turnarounds/${String(ALL_IDS.indexOf(id)+1).padStart(2,'0')}-${id}.webp`};
  fs.writeFileSync(path.join(dir,key+'.bin'),Buffer.concat(chunks));fs.writeFileSync(path.join(dir,key+'.json'),JSON.stringify(metadata));console.log(key,parts.length,offset,'bytes');
  }
 }
