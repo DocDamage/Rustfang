@@ -107,8 +107,10 @@ export function createUi(root, input, match, act, radio, display) {
       const { phase } = root.dataset;
       if (phase === 'title') title.update();
       if (phase !== 'playing') return;
+      clubs(world,true);
+      // The club panel covers the other HUD layers for this interaction.
+      if(world.clubs?.panel&&!current.local)return;
       vegas(world, true);
-      clubs(world,phase==="playing");
       river(world,phase==="playing");
       card.update(dt);
       objectives.update(world, current.player);

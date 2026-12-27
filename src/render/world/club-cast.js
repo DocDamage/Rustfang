@@ -1,12 +1,14 @@
 // Regulars use the same skeletons, tools and work cycles as the street crowd.
 // One nearby set of venues shares a single actor atlas across every floor.
+import {readLine} from '../../audio/club-speech.js';
+import {faces} from './club-faces.js';
 import {Group} from 'three';
 import {FOLK,ROLES,firstOf} from '../../config/folk.js';
 import {MARK} from '../../config/ink.js';
 import {createFolk} from '../crowd/folk.js';
 import {perform,houseEffects} from './club-show.js';
 import {closed} from '../../stages/clubs/session.js';
-import {createPose,hand,L} from '../crowd/pose.js';
+import {createPose,clearPose,hand,L,R} from '../crowd/pose.js';
 import {actWork} from '../crowd/acting.js';
 import {createMachineMaterial} from '../machine-material.js';
 import {stories} from './club-stories.js';
@@ -14,25 +16,39 @@ import {H} from '../../stages/crossroads/ny-rooms.js';
 
 // Wardrobe is independent of the work animation. A character keeps the same
 // appearance across floor changes, additional counters and furniture edits.
-const guests=['Car Enthusiast','Vintage Collector','Date Night','Late Shift Home','Yacht Guest',
- 'Gallery Visitor','Goth Clubber','Night Owl','Chess Regular','Sunday Best','Festival Fan',
- 'Evening Walk','Photographer','Movie Night','Weekend Brunch'];
-const hosts=['Bartender','Barista','Fashion Designer','Hair Stylist','Tattoo Artist','Casino Dealer',
- 'Concierge','Runway Model'];
 function variant(role,n){
  const i=ROLES.findIndex(r=>r.name===role);
  return firstOf(i)+n%ROLES[i].count;
 }
-function wardrobe(name,seed,guest){
- // The two halves of each four-person set are assigned to different venues.
- if(name==='Date Night'){
-  const slot=seed===20?18:seed===18?20:seed;
-  return variant(guests[(slot-1)%15],(slot>15?2:0)+guest);
+function role(name,seed,guest){
+ return name==='Bartender'?3*(seed-1):guest!=null?3*(seed-1)+1+guest:-1;
+}
+export function expression(pose,s,r,now){
+ const f=pose.face,mark=faces[r.role];
+ f.mouth=f.eye=f.x=f.blink=f.smile=f.open=f.round=f.teeth=0;
+ if(!mark)return;
+ [,f.mouth,f.eye,f.x]=mark;
+ const t=now+r.phase;
+ f.blink=Math.max(0,1-Math.abs(t%(3.21+r.phase*.13)-.11)/.097);
+ const talk=s?.panel&&s.target.index===(r.bar??r.guest)&&
+   s.target.type===(r.bar!=null?'bar':'guest')&&!s.show;
+ if(!talk){
+  f.smile=s?.show?.good?s.show.flash:0;
+  return;
  }
- if(name==='Bartender'){
-  const slot=seed===20?1:seed===1?20:seed;
-  return variant(hosts[Math.floor((slot-1)/4)],[0,2,1,3][(slot-1)%4]);
+ if(!s.order){
+  clearPose(pose,'talk');
+  pose.turn=r.bar!=null?0:s.here.room.angle+Math.PI-r.yaw;
+  pose.twist=.075*Math.sin(t*1.8);
+  hand(pose,L,.22,.98+.04*Math.cos(t*3),.28,.17);
+  hand(pose,R,-.21,1.04+.09*Math.sin(t*2.2),.29,.19);
  }
+ if(s.panel.voice?.actor===r.role%3)readLine(s.panel,f);
+ const warm=['back','best','hello','served'].includes(s.panel.voice?.cue);
+ f.smile=(warm?.69:.18)+.13*Math.sin(t*3);
+ pose.nod=.12+.038*Math.sin(t*4.1)+.054*f.open;
+ pose.look=.055*Math.sin(t*1.56);
+ pose.tilt=.044*Math.cos(t*1.23);
 }
 
 export function regulars(a){
@@ -40,8 +56,9 @@ export function regulars(a){
  for(const [i,f] of (a.layout.floors??[a.layout]).entries()){
   function add(name,x,z,angle,y=.04,guest){
    const action=variant(name,seed*7+i*3+list.length);
-   const who=wardrobe(name,seed,guest)??action;
-   list.push({who,action,name,guest,level:i,u:x,v:z,x:a.x+x*c+z*s,y:a.y+i*H+y,z:a.z+z*c-x*s,
+   const part=role(name,seed,guest);
+   const who=part<0?action:FOLK.indexOf(faces[part][0]);
+   list.push({who,role:part,action,name,guest,level:i,u:x,v:z,x:a.x+x*c+z*s,y:a.y+i*H+y,z:a.z+z*c-x*s,
     yaw:a.angle+angle,phase:(seed*1.73+list.length*2.92)%11});
   }
   const bars=f.bars??[[f.bar[0],f.bar[1],f.bar[3]]];
@@ -89,12 +106,13 @@ export function clubCast(skins,rooms){
   }
  }
  const props=createMachineMaterial(skins.map);
- const people=createFolk(root,names,0x872628,{mark:MARK.props,lift:.8,line:.8},{material:props,skins});
+ const people=createFolk(root,names,0x872628,{mark:MARK.props,lift:.8,line:.8,faces:true},{material:props,skins});
+ pose.face={};
  const ready=people.prepare();
  root.name='Club regulars';root.userData.loaded=ready;
  for(const m of root.children)m.castShadow=false;
  const effects=houseEffects(root);
- function update(near,eye,now,world){
+ function update(near,eye,now,world,focused=false){
   root.visible=people.ready&&near.length>0;
   if(!root.visible)return;
   const session=world.clubs;
@@ -104,6 +122,9 @@ export function clubCast(skins,rooms){
    if(closed(world.place,a))continue;
    for(const [j,r]of cache.get(a).entries()){
     const s=session?.here?.room===a&&session.here.level===r.level?session:null;
+    if(focused&&(!s||(s.show||s.target.type==='stage'?
+     !['Stage Dancer','Lounge Singer','Club DJ'].includes(r.name):
+     s.target.type==='bar'?r.bar!==s.target.index:r.guest==null)))continue;
     if(s?.show&&(r.name==='Stage Dancer'||r.name==='Lounge Singer')){
      perform(pose,s.show,r.name==='Lounge Singer',r.yaw>a.angle?-1:1);
     }else if(s?.order&&r.bar===s.order.bar)actWork(pose,r.action,s.order.time*7/2.7);
@@ -122,6 +143,7 @@ export function clubCast(skins,rooms){
       }
      }
     }
+    expression(pose,s,r,now);
     const id=slots.get(r.who)+names.length*(stories.get(a.club.title).seed*64+j);
     const c=Math.cos(r.yaw),sinYaw=Math.sin(r.yaw);
     people.at(id,r.x+sinYaw*pose.ahead+c*pose.aside,r.y+pose.rise,r.z+c*pose.ahead-sinYaw*pose.aside,

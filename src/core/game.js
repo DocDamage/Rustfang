@@ -244,6 +244,7 @@ export function createGame(canvas, uiRoot) {
     if (loop.running && game.phase !== 'garage') match.aim(dt);
   }
   function draw(alpha, flow, dt) {
+    if(game.phase!=='playing')stage.club=null;
     if (game.phase === 'photo') return controls.drawPhoto();
     if (game.phase === 'comic') return audio.update(dt, game, 1, stage.camera);
     const covered = game.phase === 'title' && ui.title.coversStage;

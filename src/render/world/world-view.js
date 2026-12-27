@@ -1,3 +1,4 @@
+import {terrainCells} from './stream-cells.js';
 import {createRiverCast} from './river-cast.js';
 import {installDisplays} from './river-displays.js';
 import {clubCast} from './club-cast.js';
@@ -75,10 +76,19 @@ export function createWorldView(place,skins,world,quality){
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
   let riverCast=null,clubPlayers=null,cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
-  let damage=cutIndex();
+  let nearbyTerrain,damage=cutIndex();
   let panorama=null,CHUNK=200,child=null;
   const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
-  const dirty=new Set();
+  const dirty=new Set(), interiors=new WeakMap();
+  function focused(s,eye,now){
+    const a=s.here.room,room=interiors.get(a);
+    if(!clubPlayers?.root.visible||!room?.parent||!room.parent.parent||plan!==world.place)return;
+    let parent=room;
+    while(parent&&parent!==root)parent=parent.parent;
+    if(parent!==root)return;
+    clubPlayers.update([a],eye,now,world,true);
+    return {room,actors:clubPlayers.root};
+  }
   const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
   function groupAt(x,z){
     const k=chunkKey(x,z);
@@ -186,7 +196,7 @@ export function createWorldView(place,skins,world,quality){
     if(cuts.length)clipFractures(g,cuts,false,fragmentSink(world));
     if(detail)for(const o of group.coast??[])if(o.club){
       const room=clubView(o);
-      g.add(room);
+      g.add(room);interiors.set(o,room);
       const strikes=o.ruin?.detailCuts;
       if(strikes?.length)clipFractures(room,strikes,false,fragmentSink(world));
       else if(cuts.length)clipFractures(room,cuts,false,fragmentSink(world));
@@ -279,6 +289,7 @@ export function createWorldView(place,skins,world,quality){
       if(!plan.renderChild&&!plan.streamTerrain)for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
         areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
     }
+    nearbyTerrain=terrainCells(areas);
     zones.show(plan.zones);
     if(plan.renderChild)return;
     const start = world?.bout && world.hero ? world.hero.body : plan.spawn;
@@ -315,7 +326,7 @@ export function createWorldView(place,skins,world,quality){
     const low=quality?.step===3;
     const reach=low?Math.min(range,235):range;
     const detailReach=plan.nyc?155:plan.rio?36:plan.extensionTiles?150:260;
-    let visibleAreas=areas;
+    let visibleAreas=nearbyTerrain(eye,otherEye,reach);
     if(plan.streamTerrain){
       const tiles=new Map();
       for(const e of [eye,otherEye])if(e){
@@ -326,7 +337,7 @@ export function createWorldView(place,skins,world,quality){
             tiles.set(key,{key,x:i*250,z:j*250,w:250,l:250,north:true,photo:plan.photoTile?.(i,j)});
           }
       }
-      visibleAreas=[...areas,...tiles.values()];
+      visibleAreas=[...visibleAreas,...tiles.values()];
     }
     // Damage changes only the owning chunks and adjoining terrain/shadow/roof tiles.
     const changes=plan.ruinChanges??[];
@@ -364,13 +375,13 @@ export function createWorldView(place,skins,world,quality){
     for(const area of visibleAreas)if(nearest(area)<reach)desired.set(area.key,{area,terrain:true});
     // Query only nearby cells in the municipal index, including both split-screen players.
     let candidates=groups;
-    if(plan.nyc||plan.rio||plan.sound){
+    if(plan.nyc||plan.rio||plan.sound||groups.size>120){
       candidates=new Map();
       for(const e of [eye,otherEye])if(e)
         for(let i=Math.floor((e.x-reach)/CHUNK);i<=Math.floor((e.x+reach)/CHUNK);i++)
           for(let j=Math.floor((e.z-reach)/CHUNK);j<=Math.floor((e.z+reach)/CHUNK);j++){
             const key=i+','+j;
-            if(plan.sound){if(groups.has(key))candidates.set(key,groups.get(key));continue;}
+            if(plan.sound||(!plan.nyc&&!plan.rio)){if(groups.has(key))candidates.set(key,groups.get(key));continue;}
             // Reuse the map's spatial index instead of allocating 948k render entries at startup.
             const {xs,zs,index}=plan.nyc??plan.rio,x=i*CHUNK,z=j*CHUNK;
             const group=groupAt(x,z);
@@ -388,8 +399,10 @@ export function createWorldView(place,skins,world,quality){
             candidates.set(key,group);
           }
     }
-    for(const [key,group] of candidates)if(nearest(group)<reach)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(low?Math.min(105,detailReach):detailReach)});
+    for(const [key,group] of candidates){
+      const d=nearest(group);
+      if(d<reach)desired.set(key,{area:group,terrain:false,detail:d<(low?Math.min(105,detailReach):detailReach)});
+    }
     if(plan.night&&typeof document!=='undefined')for(const r of plan.night.rooms){
       const key='night:'+r.club.title;
       const area={x:r.x-18,z:r.z-18,w:36,l:36};
@@ -415,6 +428,7 @@ export function createWorldView(place,skins,world,quality){
       const step=plan.resort?2:plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
       const mesh=item.night?nightInterior(item.night):item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
       if(item.night){
+        interiors.set(item.night,mesh);
         const cuts=damage.query(mesh);
         if(cuts.length){clipFractures(mesh,cuts,false,fragmentSink(world));batchVenueCuts(mesh);}
       }
@@ -441,7 +455,7 @@ export function createWorldView(place,skins,world,quality){
     if(plan.resort)for(const item of resident.values())item.mesh.userData.showtime?.(now);
     if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);
   }
-  return {root,show,update,rooms};
+  return {root,show,update,rooms,focused};
 }
 
 function rioCars(plan,solid,world){

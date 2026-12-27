@@ -69,32 +69,57 @@ async function verify(){
 }
 async function record(page,out,venues,errors){
  const index=venues.findIndex(([seed])=>seed===26);
+ if(!process.argv.includes('--quick')){
  const report=await page.evaluate(verify);
  console.log('decoded and triggered',report);
  assert.deepEqual(report,{voices:90,lines:540,sets:90});
+ }
  await page.evaluate(async index=>{
   const {g,r,c,s,scene}=window.studio;
+  g.input.options.volume=.9;
+  g.audio.mixer.wake();
   await g.audio.clubs.prepare(26);
   await window.frame({index,target:'bar',keys:'H',ticks:1});
-  r.setSize(640,360,false);
   window.studio.draw=dt=>{
    const {m}=window.studio;
    m.draw(1,dt,dt,false);
    g.ui.update(m,false,false,c,dt);
-   c.far=19;c.updateProjectionMatrix();
-   r.render(scene,c);
    g.audio.update(dt,g,1,c);
+   g.stage.draw();
   };
   for(let n=0;n<3;n++)window.studio.draw(.016);
  },index);
  await page.screenshot({path:out+'/ready.jpg'});
+ for(const stage of [false,true]){
+ const bench=await page.evaluate(async stage=>{
+  const {tick,g,r,s}=window.studio;
+  if(stage)for(const key of 'JJHH')tick(key);
+  if(!!s.show!==stage)throw Error('Benchmark missed its target');
+  const stamps=[],draw=g.stage.draw;
+  g.stage.draw=(...args)=>{draw(...args);stamps.push(performance.now());};
+  g.loop.start();
+  await new Promise(resolve=>setTimeout(resolve,6800));
+  g.loop.stop();g.stage.draw=draw;
+  const data=stamps.filter(t=>t>=stamps[0]+1000);
+  const ms=(data.at(-1)-data[0])/(data.length-1);
+  const frames=data.slice(1).map((t,i)=>t-data[i]).sort((a,b)=>a-b);
+  if(stage)for(const key of 'RH')tick(key);
+  return {ms,fps:1000/ms,p95:frames[Math.floor(frames.length*.95)],calls:r.info.render.calls,
+   size:[r.domElement.width,r.domElement.height],triangles:r.info.render.triangles,
+   club:!!g.stage.club,errors:r.getContext().getError(),frames:data.length};
+ },stage);
+ console.log(stage?'stage benchmark':'bar benchmark',bench);
+ assert.ok(bench.club);assert.equal(bench.errors,0);assert.deepEqual(errors,[]);
+ if(stage)await page.screenshot({path:out+'/stage.jpg'});
+ }
+ if(process.argv.includes('--quick'))return;
  const cdp=await page.context().newCDPSession(page),times=[];
  cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
   cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
   fs.writeFileSync(out+'/'+times.length+'.jpg',Buffer.from(data,'base64'));
   times.push(metadata.timestamp);
  });
- await cdp.send('Page.startScreencast',{format:'jpeg',quality:89,everyNthFrame:1});
+ await cdp.send('Page.startScreencast',{format:'jpeg',quality:84,everyNthFrame:1});
  const {data,...stats}=await page.evaluate(async()=>{
   const {g,m,w,h,s,tick,draw,point,placeFighter,rememberPrevious,c,r}=window.studio;
   const a=s.here.room;
@@ -106,40 +131,88 @@ async function record(page,out,venues,errors){
   const rec=new MediaRecorder(window.tap.stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:160000});
   const parts=[],done=new Promise(resolve=>rec.onstop=resolve);
   rec.ondataavailable=e=>parts.push(e.data);
-  const events=[[0,'H'],[3,'H'],[4.5,'H'],[9.5,'H'],[12.25,'JJH'],[19.45,'VH'],[22.85,'JH'],[26.45,'H'],[28.45,'JJH']];
-  const log=[];
-  let count=0,steps=0,last=0,panel;
-  g.audio.clubs.clear();tick('R');
+  const events=[[3,'H'],[4.5,'H'],[9.5,'H'],[12.25,'JJH'],[19.45,'VH'],[22.85,'JH'],[26.45,'H'],[28.45,'JJH']];
+  const log=[],samples=[];
+  let count=0,steps=0,last=0,panel,keys='';
+  const {ACT}=await import('/src/core/input/actions.js');
+  const original=g.input.beginTick,render=g.stage.draw;
+  const buttons={H:ACT.horn,J:ACT.taunt};
+  g.audio.clubs.clear();tick('R');tick('H');
   const t0=Date.now()/1000,begin=performance.now();
-  rec.start();
-  while(last<48.8){
-   const sec=(performance.now()-begin)/1000;
-   while(steps<=Math.floor(sec*60)){
-    if(events.length&&events[0][0]*60<=steps){
-     const [,keys]=events.shift();
-     for(const key of keys)if(key==='V')visit();else{tick(key);steps++;}
-    }else{
-     const q=s.show;
-     tick(q&&q.beat%8>=6.85&&Math.floor(q.beat/8)!==q.last?'H':'');steps++;
-    }
-   }
+  g.input.beginTick=()=>{
+   const cmd=original();
+   if(events.length&&events[0][0]*60<=steps)keys=events.shift()[1];
+   if(keys[0]==='V'){visit();keys=keys.slice(1);}
+   const q=s.show;
+   cmd.pressed=buttons[keys[0]]??(q&&q.beat%8>=6.85&&Math.floor(q.beat/8)!==q.last?ACT.horn:0);
+   keys=keys.slice(1);steps++;
+   return cmd;
+  };
+  g.stage.draw=(...args)=>{
+   render(...args);
+   last=(performance.now()-begin)/1000;
    if(panel!==s.panel){
-    panel=s.panel;log.push([sec.toFixed(2),panel?.tag,panel?.voice?.cue]);
+    panel=s.panel;log.push([last.toFixed(2),panel?.tag,panel?.voice?.cue]);
    }
-   draw(sec-last);last=sec;count++;
-   await new Promise(requestAnimationFrame);
-  }
+   count++;
+   const geo=g.stage.club?.actors.getObjectByName('folk')?.geometry;
+   if(panel?.voice&&geo)samples.push(geo.attributes.speech.getX(panel.voice.actor===2?1:0));
+  };
+  rec.start();g.loop.start();
+  while(steps<2928&&performance.now()-begin<63000)await new Promise(requestAnimationFrame);
+  g.loop.stop();g.input.beginTick=original;g.stage.draw=render;
   rec.stop();await done;
   const reader=new FileReader();
   const data=await new Promise(resolve=>{
    reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(new Blob(parts));
   });
-  return {data,t0,last,count,log,result:s.panel?.text,gl:r.getContext().getError()};
+  return {data,t0,last,count,log,speaking:samples.filter(x=>x>.22).length,rest:samples.filter(x=>!x).length,result:s.panel?.text,gl:r.getContext().getError()};
  });
  await cdp.send('Page.stopScreencast');
  fs.writeFileSync(out+'/audio.webm',Buffer.from(data,'base64'));
  fs.writeFileSync(out+'/capture.json',JSON.stringify({times,...stats}));
  console.log(stats,times.length);
+ assert.ok(stats.speaking>0&&stats.rest>0);
  assert.match(stats.result,/4\/4 cheers/);assert.equal(stats.gl,0);assert.deepEqual(errors,[]);
 }
-module.exports={tap,record};
+async function faces(page,out,venues,errors){
+ await page.evaluate(()=>{
+  const {g,r}=window.studio;
+  r.setSize(512,288,false);
+  g.input.options.volume=.9;
+  g.audio.mixer.wake();
+ });
+ for(const [index,[seed,title]] of venues.entries()){
+  console.log('Testing',title);
+  for(const [actor,target] of ['bar','guest','friend'].entries()){
+   const sample=await page.evaluate(async({seed,actor,target,index})=>{
+    const {g,m,r,c,s,tick}=window.studio;
+    if(!actor)await g.audio.clubs.prepare(seed);
+    await window.frame({index,target,keys:'H',ticks:1});
+    if(s.panel.voice.actor!==actor)throw Error('Wrong speaker');
+    const frame=()=>{
+     tick('');
+     m.draw(1,.016,.016,false);
+     g.audio.update(.016,g,1,c);
+     g.stage.draw();
+     const mesh=g.stage.club?.actors.getObjectByName('folk');
+     if(!mesh)throw Error('Room or cast missing '+seed);
+     const a=mesh.geometry.attributes.speech;
+     if(actor&&a.getX(2-actor)!==0)throw Error('Listener is speaking');
+     return a.getX(actor===2?1:0);
+    };
+    let peak=0;
+    const start=performance.now();
+    while(peak<.23&&performance.now()-start<1800){
+     await new Promise(requestAnimationFrame);peak=Math.max(peak,frame());
+    }
+    if(r.getContext().getError())throw Error('GL error');
+    return peak;
+   },{seed,actor,target,index});
+   assert.ok(sample>.2,title+' silent '+target);
+   await page.screenshot({path:out+'/'+seed+'-'+target+'.jpg'});
+  }
+ }
+ assert.deepEqual(errors,[]);console.log('PASS',venues.length*3,'speaking roles');
+}
+module.exports={tap,record,faces};

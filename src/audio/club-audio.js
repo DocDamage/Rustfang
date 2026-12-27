@@ -1,3 +1,4 @@
+import {bindLine} from './club-speech.js';
 // Show time belongs to the simulation. Sources follow it across pauses,
 // slow frames and asynchronous fetches. Voices are one indexed reel per venue.
 const folder=new URL('../../assets/club-audio/',import.meta.url);
@@ -47,7 +48,7 @@ export function createClubAudio(mixer){
  }
  function stop(node){
   if(!node||!active.delete(node))return;
-  const now=mixer.ctx.currentTime;
+  node.done=true;const now=mixer.ctx.currentTime;
   node.vol.gain.setTargetAtTime(0,now,.006);
   node.src.stop(now+.03);
  }
@@ -68,7 +69,7 @@ export function createClubAudio(mixer){
   vol.gain.linearRampToValueAtTime(volume,now+.009);
   const item={src,vol,now,offset,rate,name};
   active.add(item);
-  src.onended=()=>{active.delete(item);src.disconnect();vol.disconnect();};
+  src.onended=()=>{item.done=true;active.delete(item);src.disconnect();vol.disconnect();};
   if(length)src.start(now,offset,length);
   else src.start(now,offset);
   return item;
@@ -104,7 +105,7 @@ export function createClubAudio(mixer){
     const trigger=()=>{
      if(generation!==serial||last!==p||s.panel!==p||room!==seed||muted)return;
      const line=cache.get('speech')?.[seed-1]?.[actor]?.[cue];
-     if(line)start(reels(seed),'speech',1.15,1,...line);
+     if(line)bindLine(p,start(reels(seed),'speech',1.15,1,...line),line[1]);
     };
     if(cache.has('speech')&&cache.has(reels(seed))){muted=false;trigger();}
     else Promise.all([load('speech'),load(reels(seed))]).then(trigger);

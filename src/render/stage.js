@@ -1,3 +1,4 @@
+import {createClubPass} from './club-pass.js';
 import { outdoorLighting } from './atmosphere.js';
 import { createReflection } from './reflections.js';
 // The renderer, the lights, and quality that steps down by itself when the frame rate drops.
@@ -56,6 +57,7 @@ export function createStage(canvas, options = {}) {
     sun.castShadow = step.shadows;
   }
 
+  const clubPass=createClubPass(renderer);
   const reflect=createReflection(renderer,scene,compact);
   let land,override=false;
   const daylight=outdoorLighting(scene,sky,sun,fill);
@@ -145,6 +147,8 @@ export function createStage(canvas, options = {}) {
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
     draw(panel = null, eye = camera) {
+      if(stage.club&&!panel&&eye===camera)return clubPass.draw(stage.club,eye);
+      clubPass.release();
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
       reflect(eye,land);
       page.draw(scene, eye, panel);

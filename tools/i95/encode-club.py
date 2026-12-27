@@ -17,15 +17,17 @@ if abs(duration - capture['last']) > 1:
 # A silent Opus stream still has valid timestamps. Fail on missing mix sections.
 samples = array('h', subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(sound),
     '-ac', '1', '-ar', '8000', '-f', 's16le', '-']))
-for label, start, end in [('bar', 0, 3), ('guest', 20, 22), ('music', 30, 31), ('crowd', 45, 47)]:
-    segment = samples[start * 8000:end * 8000]
+marks = {tag: float(t) for t, tag, _ in capture['log']}
+for label in ('Drinks', 'House regular', 'Live', 'Curtain call'):
+    start = int(marks[label] * 8000)
+    segment = samples[start:start + 16000]
     if not segment or sum(x*x for x in segment) / len(segment) < 100**2:
         raise ValueError(f'Check {label} level')
-fps = 30
+fps = 60
 print(len(timestamps), 'frames over', duration, 's', timestamps[0], timestamps[-1])
 cmd = ['ffmpeg', '-v', 'error', '-y', '-threads', '2', '-f', 'image2pipe',
        '-framerate', str(fps), '-c:v', 'mjpeg', '-i', '-', '-i', str(sound),
-       '-c:v', 'libx264', '-threads', '4', '-pix_fmt', 'yuv420p', '-crf', '19',
+       '-c:v', 'libx264', '-threads', '4', '-pix_fmt', 'yuv420p', '-crf', '21',
        '-af', 'asetpts=N/SR/TB', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', sys.argv[2]]
 with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
     for step in range(round(duration * fps)):

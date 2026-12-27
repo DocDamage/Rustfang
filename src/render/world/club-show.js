@@ -61,12 +61,23 @@ export function clubShot(s,c,reduced){
   focus=pt(x+lead,z+.54,r.club.ny?1.28:1.05);
  }else if(s.target.type==='bar'){
   const [x,z,k]=counter(a,s.target.index);
+  if(s.panel.voice&&!s.order){
+   eye=pt(x+.91*k,z,1.98);
+   focus=pt(x,z-.39*k,1.86);
+  }else{
   eye=a.floor.island?pt(x+1.89,z+1.46,2.15):pt(x+2.01*k,z+.31*k,2.01);
   focus=pt(x,z-.72*k,1.74);
+  }
  }else{
   const j=s.target.index;
+  if(s.panel.voice){
+   const u=j?-5.43:-4.19;
+   eye=pt(u,D-(j?3.39:3.76)-.9,1.59);
+   focus=pt(u-.4,D-(j?3.39:3.76),1.49);
+  }else{
   eye=pt(j?-5.02:-4.48,D-5.28,1.51);
   focus=pt((j?-5.43:-4.19)-.67,D-3.62,1.33);
+  }
  }
  c.position.set(...eye);c.lookAt(...focus);c.updateMatrixWorld();
 }

@@ -1,4 +1,5 @@
 // Ink for the whole crowd at once: points, bones and paint all come out of textures, by person.
+import {faceVertex,moveJaw,faceFragment} from './folk-face.js';
 import { Color, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking } from 'three';
 import { inked } from '../ink/shared.js';
 
@@ -61,23 +62,28 @@ inkPart = 0.1 + 0.02 * vTube;
 export function createFolkMaterials(store, bones, batter, ink) {
   const uniforms = { folkPoints: { value: store.points }, folkPaint: { value: store.paint },
     folkBones: { value: bones }, folkBatter: { value: new Color(batter) } };
+  const faces=ink.faces;
+  const place=faces?moveJaw+PLACE:PLACE;
+  const paint=faces?PAINT.replace('texture(folkPaint, vPaint).rgb','expression()'):PAINT;
   const material = new MeshLambertMaterial();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = TOP + shader.vertexShader
+    shader.vertexShader = (faces?faceVertex:'') + TOP + shader.vertexShader
       .replace('#include <beginnormal_vertex>',
         `${SKIN}\nvec3 objectNormal = mat3(folkSkin) * folkFacing(folkHang.x);`)
-      .replace('#include <begin_vertex>', PLACE);
+      .replace('#include <begin_vertex>', place);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `${FRAGMENT_TOP}\nvoid main() {`)
-      .replace('#include <color_fragment>', PAINT);
+      .replace('void main() {', `${FRAGMENT_TOP}${faces?faceFragment:''}\nvoid main() {`)
+      .replace('#include <color_fragment>', paint);
+    if(faces)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+      'outgoingLight=mix(outgoingLight,diffuseColor.rgb*vec3(1.12,.94,.86),.74);\n#include <opaque_fragment>');
   };
-  material.customProgramCacheKey = () => 'folk';
+  material.customProgramCacheKey = () => faces?'folk-face':'folk';
   const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   shadow.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = TOP + shader.vertexShader.replace('#include <begin_vertex>', SKIN + PLACE);
+    shader.vertexShader = (faces?faceVertex:'') + TOP + shader.vertexShader.replace('#include <begin_vertex>', SKIN + place);
   };
-  shadow.customProgramCacheKey = () => 'folk-shadow';
+  shadow.customProgramCacheKey = () => faces?'folk-shadow-face':'folk-shadow';
   return { material: inked(material, ink), shadow };
 }

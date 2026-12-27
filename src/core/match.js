@@ -43,7 +43,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const world = createWorld(undefined, testPlace, testPlace ? undefined : Date.now() % 1e9);
   world.events.on('arenaStart', ({ id }) => stage.conditions(id));
   world.events.on('arenaEnd', () => stage.conditions(''));
-  world.events.on('place', () => stage.conditions(''));
+  world.events.on('place', () => {stage.club=null;stage.conditions('');});
   const player = addFighter(world, FIRST);
   let crew = null;
   let local = null;
@@ -228,6 +228,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     isRobot: () => player.form === BOT,
     settling: () => changed > 0 && changed-- > 0,
     drawEmpty(dt, middle) {
+      stage.club=null;
       const { view } = match;
       buildTime += dt;
       view.group.visible = false;
@@ -239,6 +240,12 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     draw(alpha, flow, dt, orbit) {
       modeView.update();
       const now = world.time - (1 - alpha) / 60;
+      stage.club=null;
+      if(!orbit&&!local&&world.clubs?.panel&&!world.river?.menu&&!panels.on){
+        clubShot(world.clubs,stage.camera,input.options.reducedMotion||stage.compact);
+        stage.club=scenery.view.focused?.(world.clubs,stage.camera.position,now);
+        if(stage.club)return;
+      }
       showcase.update(orbit ? (booth ? 'garage' : 'title') : '', orbit ? dt : flow);
       stage.page.blurring = !input.options.reducedMotion && input.options.blur && player.car.boosting && !orbit;
       const eye = stage.camera.position;

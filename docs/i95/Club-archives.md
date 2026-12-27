@@ -34,7 +34,11 @@ Vegas uses its existing neighborhood cash. Connecticut and New York share a sepa
 
 ## Voices and live sound
 
-[Watch Boiler Room with sound](Club-sound.mp4) • 49 seconds of real-time gameplay, about 6.6 captured frames per second on the software renderer.
+[Watch Walt, Pip and Night Shift with sound](Club-faces.mp4) • 48.7 seconds of real-time gameplay. The [earlier recording](Club-sound.mp4) predates facial animation.
+
+The mixer drives jaw opening, lip rounding and teeth from speech energy in three frequency bands. Each character has mouth and eye coordinates on their own head texture. Blinks, smiles, head movement and listening poses continue between lines. The dialogue reels use the longer story takes as references for pitch, tone and level. Some generic replies use alternate takes shared across roles. Lip sync follows the audio envelope and spectrum without a phoneme transcript.
+
+The single-player interaction camera reuses the room's color and depth while the shot holds. Actors, props and spotlights render live. On Chromium with SwiftShader at low quality (512 × 288 game canvas), the normal game loop after a one-second warmup averaged 59.3 FPS at the bar and 60.0 on stage. The 95th percentile frame times were 19.5 and 18.6 ms. The capture received 2,906 compositor frames over a 48.79-second game run. This measures an occupied club with scripted controls. City driving, split-screen and combat have separate rendering workloads.
 
 Each club has a distinct cast of three. The bartender has eight voice cues, and each regular has five. The 540 short synthetic recordings cover greetings, orders, local stories, reunions and stage advice. Text adds live details such as your name, order, balance and past scores. Selecting the next reply interrupts the current line.
 
@@ -42,8 +46,11 @@ Each room's three shows use different selections from six original instrumental 
 
 ## Checks
 
+- Run `node tools/i95/test-club-faces.mjs` with FFmpeg for all 540 clips, expression ranges, clean stops and interrupted lines.
+- Run `node tools/i95/club-live.cjs --faces` and repeat with `--faces --vegas`. Both runs open conversations in the game, inspect speaker and listener animation and save one screenshot per role.
+- Run `node tools/i95/test-stream-cells.mjs` to compare indexed terrain visibility with a full scan across 1,002 single and split-screen camera setups.
 - Run `node tools/i95/club-live.cjs --sound` with the browser settings below. This decodes and checks all 540 cuts and exercises the 90 music selections, pause, resume, cue reactions and finale in the browser mixer. It then records a real-time Boiler Room visit with automated inputs and a direct move between the bar and the door. The test arena skips unrelated radio and combat assets. The recording uses the normal master volume, the game’s output after the limiter and the browser’s frame timestamps.
-- Run `python tools/i95/encode-club.py /tmp/club-live Club-sound.mp4` with FFmpeg and ffprobe installed. Substitute your capture directory if you set `TRIP_CAPTURE`. The encoder checks for audio in all four sections and holds frames until the next compositor timestamp. The 30 fps output preserves elapsed time even on a slower renderer.
+- Run `python tools/i95/encode-club.py /tmp/club-live Club-sound.mp4` with FFmpeg and ffprobe installed. Substitute your capture directory if you set `TRIP_CAPTURE`. The encoder checks for audio in all four sections and holds frames until the next compositor timestamp. The 60 fps output preserves elapsed time even on a slower renderer.
 
 
 From the repository root with Three 0.170.0 available, run the following.

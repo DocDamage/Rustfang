@@ -6,7 +6,7 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 async function run(){
-  const sound=process.argv.includes('--sound');
+  const sound=process.argv.includes('--sound'),faces=process.argv.includes('--faces');
   const browser=await chromium.launch({
     executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
     args:['--autoplay-policy=no-user-gesture-required','--js-flags=--max-old-space-size=3750','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--disable-gpu-watchdog']
@@ -33,7 +33,7 @@ async function run(){
         return get.call(this,kind,kind.startsWith('webgl')?{...opts,preserveDrawingBuffer:true}:opts);
       };
     });
-    if(sound)await page.addInitScript(require("./club-sound.cjs").tap);
+    if(sound||faces)await page.addInitScript(require("./club-sound.cjs").tap);
     await page.goto((process.env.GAME_URL||'http://127.0.0.1:8777')+'/?hook&smallArenaTest&arena=Empty%20yard');
     await page.waitForFunction(()=>window.__omGame?.game?.match?.view,null,{timeout:120000});
     await page.evaluate(quality=>{
@@ -60,7 +60,7 @@ async function run(){
       const {rememberPrevious}=await import('/src/core/fighter.js');
       Object.assign(w.air,{front:.1,water:0,minutes:vegas?1335:840});
       const {renderer:r,camera:c,scene}=g.stage;
-      r.setPixelRatio(1);r.shadowMap.enabled=false;r.setSize(960,540,false);
+      if(!window.captureMix){r.setPixelRatio(1);r.shadowMap.enabled=false;r.setSize(960,540,false);}
       p.viewDistance=180;if(!vegas)p.nycPlan.viewDistance=180;
       const {placeFighter,stepWorld}=await import('/src/core/sim.js');
       const {ACT,createCommand}=await import('/src/core/input/actions.js');
@@ -74,7 +74,7 @@ async function run(){
         if(target){
           const [x,z]=f.bars?.[0]??f.bar,[u,v,,d]=f.stages[0],D=a.club.D;
           const pos={bar:[f.island?0:x-Math.sign(x)*2.9,f.island?8.4:z,.05],
-            guest:[-4.19,D-3.76,.05],stage:[u,v+d/2-.3,.58]}[target];
+            friend:[-5.43,D-3.39,.05],guest:[-4.19,D-3.76,.05],stage:[u,v+d/2-.3,.58]}[target];
           placeFighter(w,h,...point(a,...pos),a.angle+Math.PI);
           rememberPrevious(h);m.rig.snap(h.body);
           c.position.set(...point(a,0,1,3));
@@ -85,7 +85,8 @@ async function run(){
           tick(auto&&q&&q.beat%8>=6.9&&Math.floor(q.beat/8)!==q.last?'H':'');
         }
         if(!s.panel)throw Error('Lost interaction '+a.club.title+' '+target+' '+keys+' '+s.target?.type);
-        if(target&&s.target.type!==target)throw Error(s.target.type+' instead of '+target);
+        if(target==='friend'&&(s.target.type!=='guest'||s.target.index!==1))throw Error('Second regular missing');
+        if(target&&target!=='friend'&&s.target.type!==target)throw Error(s.target.type+' instead of '+target);
         m.draw(1,.1,.1,false);
         if(room!==a){
           for(let j=0;j<3;j++)m.scenery.view.update(c.position,[],0,w.time,-1,null,true);
@@ -97,7 +98,7 @@ async function run(){
           p.blocks.trim(true);room=a;
         }
         g.ui.update(m,false,false,c,.1);
-        r.render(scene,c);
+        if(window.captureMix){m.draw(1,.016,.016,false);g.stage.draw();}else r.render(scene,c);
         if(r.getContext().getError())throw Error('GL error');
         if(document.querySelector('.club-panel').hidden)throw Error('HUD missing');
         return {name:s.panel.name,tag:s.panel.tag,text:s.panel.text,hits:s.show?.hits,beat:s.show?.beat};
@@ -105,6 +106,7 @@ async function run(){
       return s.rooms.map(a=>[stories.get(a.club.title).seed,a.club.title]);
     },vegas);
     assert.equal(venues.length,vegas?11:19);
+    if(faces)return await require('./club-sound.cjs').faces(page,out,venues,errors);
     if(sound)return await require('./club-sound.cjs').record(page,out,venues,errors);
     async function tap(key){
       await page.keyboard.down(key);

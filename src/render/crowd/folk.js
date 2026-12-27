@@ -1,6 +1,6 @@
 // The people drawn on the pedestrian sheets, up to a whole street of them in two draws: near ones in full, and the
 // rest with a quarter of the triangles.
-import { DataTexture, Euler, FloatType, Matrix4, Mesh, NearestFilter, Quaternion, RGBAFormat, Vector3 } from 'three';
+import { InstancedBufferAttribute, DataTexture, Euler, FloatType, Matrix4, Mesh, NearestFilter, Quaternion, RGBAFormat, Vector3 } from 'three';
 import { crowdGeometry, sharedPoints } from './folk-layout.js';
 import { createFolkMaterials } from './folk-material.js';
 import { BONES, bendBones, restOf, writeBones } from './folk-pose.js';
@@ -29,6 +29,8 @@ export function createFolk(root, names, batter, ink, props, half = false) {
     const mesh = new Mesh(crowdGeometry(points, skip, MOST), material);
     Object.assign(mesh, { customDepthMaterial: shadow, castShadow: true, receiveShadow: true, frustumCulled: false,
       visible: false, name: skip === 1 ? 'folk' : 'folk-far' });
+    if(ink.faces)for(const name of ['speech','landmarks'])
+      mesh.geometry.setAttribute(name,new InstancedBufferAttribute(new Float32Array(MOST*4),4));
     root.add(mesh);
     return mesh;
   });
@@ -72,6 +74,11 @@ export function createFolk(root, names, batter, ink, props, half = false) {
     if (hands && pose.count && far < HANDS) hands.put(pose, rests[layer], palms, base, mood.had, k);
     const { geometry } = meshes[far < NEAR ? 0 : 1];
     geometry.attributes.who.setXYZ(geometry.instanceCount, layer, drawn, coat ? 1 : 0);
+    if(ink.faces){
+      const f=pose.face,i=geometry.instanceCount;
+      geometry.attributes.landmarks.setXYZW(i,f.mouth,f.eye,f.x,f.blink);
+      geometry.attributes.speech.setXYZW(i,f.open,f.round,f.teeth,f.smile);
+    }
     geometry.instanceCount += 1;
     drawn += 1;
   }
@@ -105,6 +112,10 @@ export function createFolk(root, names, batter, ink, props, half = false) {
       for (const mesh of meshes) {
         mesh.visible = mesh.geometry.instanceCount > 0;
         mesh.geometry.attributes.who.needsUpdate = mesh.visible;
+        if(ink.faces&&mesh.visible){
+          mesh.geometry.attributes.landmarks.needsUpdate=true;
+          mesh.geometry.attributes.speech.needsUpdate=true;
+        }
       }
     },
   };
