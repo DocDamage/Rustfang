@@ -1,4 +1,5 @@
 import {riverLive,riverCues} from './river-live.js';
+import {createClubAudio} from './club-audio.js';
 // Everything that is heard. It listens to the game and never changes it.
 import { createAmbience } from './ambience.js';
 import { createBank } from './bank.js';
@@ -27,6 +28,7 @@ const FIRST = ['pointerdown', 'pointerup', 'keydown', 'touchend'];
 export function createAudio(world, cast, input, neon) {
   const { options } = input;
   const mixer = createMixer(options);
+  const clubs = createClubAudio(mixer);
   const bank = createBank();
   const voices = createVoices(mixer, bank);
   const cues = createCues(voices, () => mixer.ctx?.currentTime ?? 0);
@@ -72,7 +74,7 @@ export function createAudio(world, cast, input, neon) {
   }
 
   return {
-    mixer, music, heat, bank, radio, concert,
+    mixer, music, heat, bank, radio, concert, clubs,
     /** Reads every sound. The game plays on without waiting for it. */
     load() { bank.load(); radio.load(); },
     squelch() { cues.plain('tune', 0.32); },
@@ -97,11 +99,12 @@ export function createAudio(world, cast, input, neon) {
       stopped = paused;
       ambience(dt, indoors, paused);
       sinking(dt, paused);
+      const clubFocus = clubs.update(world.clubs,phase,quiet);
       const speaking = performance.now() < speechUntil;
       if(phase==='playing'&&!quiet)floorSounds(world.river);
-      const live=concert.update(world.river,!quiet&&phase==='playing'&&!document.hidden);
-      radio.update(quiet||live ? 'quiet' : phase, Boolean(world.encounter), speaking);
-      music.update(dt, phase, from, quiet, live||radio.live ? 0 : speaking ? 0.25 : 1);
+      const live=concert.update(world.river,!clubFocus&&!quiet&&phase==='playing'&&!document.hidden);
+      radio.update(quiet||live||clubFocus ? 'quiet' : phase, Boolean(world.encounter), speaking);
+      music.update(dt, phase, from, quiet, live||clubFocus||radio.live ? 0 : speaking ? 0.25 : 1);
       neon.value = pulse(dt);
     },
   };

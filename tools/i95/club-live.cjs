@@ -6,9 +6,10 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 async function run(){
+  const sound=process.argv.includes('--sound');
   const browser=await chromium.launch({
     executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
-    args:['--js-flags=--max-old-space-size=3750','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--disable-gpu-watchdog']
+    args:['--autoplay-policy=no-user-gesture-required','--js-flags=--max-old-space-size=3750','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--disable-gpu-watchdog']
   });
   const out=process.env.TRIP_CAPTURE||path.resolve('/tmp/club-live');
   fs.mkdirSync(out,{recursive:true});
@@ -32,6 +33,7 @@ async function run(){
         return get.call(this,kind,kind.startsWith('webgl')?{...opts,preserveDrawingBuffer:true}:opts);
       };
     });
+    if(sound)await page.addInitScript(require("./club-sound.cjs").tap);
     await page.goto((process.env.GAME_URL||'http://127.0.0.1:8777')+'/?hook&smallArenaTest&arena=Empty%20yard');
     await page.waitForFunction(()=>window.__omGame?.game?.match?.view,null,{timeout:120000});
     await page.evaluate(quality=>{
@@ -41,7 +43,7 @@ async function run(){
       game.stage.configure();
       game.ui.setPhase("playing",false);
     },process.env.TRIP_QUALITY||'low');
-    const vegas=process.argv.includes('--vegas');
+    const vegas=sound||process.argv.includes('--vegas');
     const venues=await page.evaluate(async vegas=>{
       const {registerWorldLoaders,coldWorld,worldByName}=await import('/src/stages/world/registry.js');
       const {loadElmWorld}=await import('/src/stages/elm-city/world-data.js');
@@ -65,6 +67,7 @@ async function run(){
       const {point}=await import('/src/stages/clubs/session.js');
       const s=w.clubs,cmd=createCommand(),buttons={H:ACT.horn,J:ACT.taunt,R:ACT.jump};
       const tick=k=>{cmd.pressed=buttons[k]??0;stepWorld(w,[cmd]);};
+      if(window.captureMix)window.studio={g,m,w,h,s,r,c,scene,tick,point,placeFighter,rememberPrevious};
       let room;
       window.frame=async({index,target,keys,ticks,auto})=>{
         const a=s.rooms[index],f=a.layout.floors?.[0]??a.layout;
@@ -102,6 +105,7 @@ async function run(){
       return s.rooms.map(a=>[stories.get(a.club.title).seed,a.club.title]);
     },vegas);
     assert.equal(venues.length,vegas?11:19);
+    if(sound)return await require('./club-sound.cjs').record(page,out,venues,errors);
     async function tap(key){
       await page.keyboard.down(key);
       const tag=await page.evaluate(()=>{

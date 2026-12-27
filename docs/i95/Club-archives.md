@@ -32,7 +32,19 @@ Tap the buttons. Holding the pad directions can open the game's quick wheels. Ea
 
 Vegas uses its existing neighborhood cash. Connecticut and New York share a separate $45 starting tab. Room memories and balances use local driver storage. Clearing site data erases them. Existing profile export files omit these keys. Changing maps, dying or damaging the venue ends the current interaction.
 
+## Voices and live sound
+
+[Watch Boiler Room with sound](Club-sound.mp4) • 49 seconds of real-time gameplay, about 6.6 captured frames per second on the software renderer.
+
+Each club has a distinct cast of three. The bartender has eight voice cues, and each regular has five. The 540 short synthetic recordings cover greetings, orders, local stories, reunions and stage advice. Text adds live details such as your name, order, balance and past scores. Selecting the next reply interrupts the current line.
+
+Each room's three shows use different selections from six original instrumental tracks. Playback follows the show tempo. The crowd applauds the entrance, responds to early and on-time cheers, and gives the loudest ovation for a perfect finish. The Speech, Music and Effects sliders control club voices, backing tracks and the crowd respectively. The game loads a single room's dialogue reel on entry and shares the music and crowd recordings between rooms.
+
 ## Checks
+
+- Run `node tools/i95/club-live.cjs --sound` with the browser settings below. This decodes and checks all 540 cuts and exercises the 90 music selections, pause, resume, cue reactions and finale in the browser mixer. It then records a real-time Boiler Room visit with automated inputs and a direct move between the bar and the door. The test arena skips unrelated radio and combat assets. The recording uses the normal master volume, the game’s output after the limiter and the browser’s frame timestamps.
+- Run `python tools/i95/encode-club.py /tmp/club-live Club-sound.mp4` with FFmpeg and ffprobe installed. Substitute your capture directory if you set `TRIP_CAPTURE`. The encoder checks for audio in all four sections and holds frames until the next compositor timestamp. The 30 fps output preserves elapsed time even on a slower renderer.
+
 
 From the repository root with Three 0.170.0 available, run the following.
 

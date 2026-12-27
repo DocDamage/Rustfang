@@ -43,6 +43,7 @@ export function createMixer(options) {
     world = muffler(all);
     street = muffler(world);
     bus.effects = gain(world);
+    bus.speech = gain(world);
     bus.engines = gain(world);
     bus.ambience = gain(street);
     bus.menu = gain(all);
@@ -66,10 +67,11 @@ export function createMixer(options) {
 
   /** Applies the player's settings when they have changed. */
   function volumes() {
-    const wanted = `${options.volume} ${options.effectVolume}`;
+    const wanted = `${options.volume} ${options.effectVolume} ${options.voiceVolume}`;
     if (wanted === set) return;
     set = wanted;
     all.gain.value = options.volume;
+    mixer.bus.speech.gain.value = options.voiceVolume ?? 0.7;
     for (const name of ['effects', 'menu']) mixer.bus[name].gain.value = MIX[name] * options.effectVolume;
   }
 

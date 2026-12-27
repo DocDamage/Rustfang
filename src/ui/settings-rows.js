@@ -93,7 +93,7 @@ export function settingsPages(input, act, nav, level) {
         : key === 'comicWords' ? 'Show sound effects as comic lettering when impact effects are enabled.'
         : key === 'reducedMotion' ? 'Stops camera shake, speed zoom, boost blur, speed lines and impact flashes.'
         : key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
-        : key === 'voiceVolume' ? 'Adjusts Mister Till and radio speech. Captions stay enabled.' : '',
+        : key === 'voiceVolume' ? 'Adjusts Mister Till, radio and club dialogue. Captions stay enabled.' : '',
       adjust(dir) {
         const old = source[key];
         if (choices) source[key] = choices[(choices.indexOf(old) + dir + choices.length) % choices.length];

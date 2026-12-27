@@ -79,8 +79,8 @@ export function createClubSession(p){
  function leave(){
   close();a=s.here=s.target=s.served=null;mem=null;
  }
- function page(name,text,choices=[],tag='Conversation'){
-  s.panel={name,text,choices,tag};s.selected=0;
+ function page(name,text,choices=[],tag='Conversation',cue=null,actor=0){
+  s.panel={name,text,choices,tag,voice:cue?{actor,cue}:null};s.selected=0;
  }
  const option=(label,run,price)=>({label,run,price});
  const bye=option('Leave',close);
@@ -92,14 +92,14 @@ export function createClubSession(p){
   const [name,cost,recipe,boost]=list()[i];
   if(s.cash<cost){
    page(a.script.host,'That’s '+money(cost)+'. Water’s on me, or catch a show and earn a tab credit.',
-    [option('Back to drinks',menu),bye],'Short on cash');return;
+    [option('Back to drinks',menu),bye],'Short on cash','short');return;
   }
   s.order={i,name,cost,boost,recipe,time:0,bar:s.target.index};
-  page(a.script.host,recipe+'. Give me a second.',[],'Mixing • '+name);
+  page(a.script.host,recipe+'. Give me a second.',[],'Mixing • '+name,'mix');
  }
  function menu(){
   page(a.script.host,'What are you having? Everything here is zero proof.',
-   [...list().map(([name,cost],i)=>option(name,()=>request(i),money(cost))),option('Back',bar)],'Drinks');
+   [...list().map(([name,cost],i)=>option(name,()=>request(i),money(cost))),option('Back',bar)],'Drinks','menu');
  }
  function serve(f){
   const {i,name,cost,bar:counterIndex,boost}=s.order;
@@ -111,14 +111,14 @@ export function createClubSession(p){
   f.turbo.value=Math.min(TURBO.max,before+boost);
   const gain=Math.round(f.turbo.value-before);
   page(a.script.host,name+' for you. '+(cost?'That’s '+money(cost)+'.':'No charge.')+
-   (gain?'  +'+gain+' turbo.':'  Your turbo is full.'),[option('Stay and talk',bar),bye],'Served');
+   (gain?'  +'+gain+' turbo.':'  Your turbo is full.'),[option('Stay and talk',bar),bye],'Served','served');
  }
  function history(){
   mem.heard=true;save();
   page(a.script.host,a.script.lore,[option('Who else was there?',()=>{
    page(a.script.host,a.script.guests[0]+' knows the other half of it. Look by the front door.',
-    [option('Back to the bar',bar),bye],'Local tip');
-  }),...(a.floor.stages.length?[option('Show me the playbills',bills)]:[]),bye],'House history');
+    [option('Back to the bar',bar),bye],'Local tip','tip');
+  }),...(a.floor.stages.length?[option('Show me the playbills',bills)]:[]),bye],'House history','story');
  }
  function bar(){
   const usual=mem.orders?list()[mem.usual]:null;
@@ -127,7 +127,7 @@ export function createClubSession(p){
   if(a.floor.stages.length)choices.push(option('Request a show',bills));
   choices.push(bye);
   page(a.script.host,usual?'Good to see you, '+person+'. Another '+usual[0]+'?':
-   'Welcome to '+a.story.title+'. Try the '+a.story.drink+' or ask me about the old days.',choices,'Bartender');
+   'Welcome to '+a.story.title+'. Try the '+a.story.drink+' or ask me about the old days.',choices,'Bartender',usual?'back':'hello');
  }
  function guest(){
   const j=s.target.index,r=mem.guests[j],who=a.script.guests[j],past=r.visits;
@@ -148,10 +148,10 @@ export function createClubSession(p){
     choice?'Listen for the cue in '+a.story.shows[2]+'. Cheer on the last beat of each phrase.':
     j?a.script.aside:a.script.reply;
    page(who,response,[...(a.floor.stages.length?[option('Pick a show',bills)]:[]),bye],
-    r.visits>1?'Old friends':'Introduced • '+person);
+    r.visits>1?'Old friends':'Introduced • '+person,choice?(mem.best===4?'best':'late'):'story',j+1);
   }
   page(who,greeting,[option('Tell me an old story',()=>answer(0)),option('I’m here for the late set',()=>answer(1)),bye],
-   past?'Regular • '+past+' prior '+(past===1?'visit':'visits'):'House regular');
+   past?'Regular • '+past+' prior '+(past===1?'visit':'visits'):'House regular',past?(encore&&mem.best===4?'best':'back'):(!j&&mem.heard?'story':'hello'),j+1);
  }
  function bills(){
   page(a.story.title,'Pick a playbill. Cheer near the end of each phrase for a house credit.',
@@ -179,6 +179,7 @@ export function createClubSession(p){
   mem.shows++;mem.bill=q.i;mem.best=Math.max(q.hits,mem.best);save();
   page(a.story.title,q.name+'  ·  '+q.hits+'/4 cheers. '+(reward?'House credit +$'+reward+'. ':'')+
     'Personal best '+mem.best+'/4.',[option('Another set',bills),bye],'Curtain call');
+  s.panel.applause=q.hits;
  }
  function tick(f,cmd,dt,enabled){
   if(!enabled||!f?.alive||!cmd||f.tie?.kind){
