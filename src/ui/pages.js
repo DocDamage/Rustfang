@@ -1,3 +1,4 @@
+import { vegasScreens } from './vegas-screens.js';
 import { modePages } from './mode-pages.js';
 // What each page of the pause menu says. A page is { title, rows, text?, table? }; `text` shows a box for sharing
 // arenas and `table` is put above the rows.
@@ -82,6 +83,7 @@ export function createPages(input, act, nav) {
 
   return {
     ...modePages(act, nav),
+    vegasScreens: () => vegasScreens(nav),
     main() {
       const mode = act.mode();
       if (act.story.active) return { title: 'TICKET HELD', rows: [
@@ -89,6 +91,8 @@ export function createPages(input, act, nav) {
         moves, ...settings, { label: 'Save and quit', press: act.home },
       ] };
       const rows = mains[mode]();
+      if ((mode === 'playing' || mode === 'fighting') && act.world?.place?.vegas)
+        rows.splice(2, 0, page('Vegas screens', 'vegasScreens', 'Play your videos on Fremont Street and the Sphere.'));
       if (mode === 'fighting' && act.world.bout?.mode?.rules.id === 'sandbox') rows.splice(1,0,
         page('Sandbox tools','sandboxSpawn'),page('Build your own arena','sandboxBuild'));
       if (mode==='fighting' && act.world.bout?.mode?.patrol?.endless) rows.splice(1,0,

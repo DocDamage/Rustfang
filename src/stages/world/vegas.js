@@ -112,12 +112,17 @@ function streetLife(p){
   wheel.angle=1.36;
   solid(p,wheel,362,-546,164,6,y+5,y+167,wheel.angle);
   solid(p,wheel,362,-546,46,10,y,y+85,wheel.angle);
-  for(let i=0;i<8;i++){
-    const x=2231+47.35*(i+.5),z=-6574+24.16*(i+.5);
+  // Shared endpoints keep the continuous LED vault closed as the street slopes downhill.
+  const count=8,dx=47.35,dz=24.16,span=Math.hypot(dx,dz);
+  const grade=i=>land.terrain(2231+dx*i,-6574+dz*i);
+  for(let i=0;i<count;i++){
+    const x=2231+dx*(i+.5),z=-6574+dz*(i+.5);
     const c=fixture(p,'canopy',x,z);
-    c.angle=-Math.atan2(24.16,47.36);
+    c.angle=-Math.atan2(dz,dx);
+    c.screen={i,count,span,start:grade(i),end:grade(i+1)};
     c.y=land.terrain(x,z);
-    solid(p,c,x,z,53,29,c.y+20,c.y+27,c.angle);
+    solid(p,c,x,z,span,28,Math.min(c.screen.start,c.screen.end)+20,
+      Math.max(c.screen.start,c.screen.end)+27,c.angle);
     for(const side of [-1,1])solid(p,c,x+side*14*Math.sin(c.angle),z+side*14*Math.cos(c.angle),
       .9,.9,c.y,c.y+21);
   }

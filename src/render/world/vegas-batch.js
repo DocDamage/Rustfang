@@ -65,31 +65,54 @@ if(kind==1.){
 }else if(kind==4.||kind==5.||kind==14.){
   bool globe=kind==4.;
   vec2 uv=globe?vec2(atan(street.x-695.,street.z+960.)*63.,street.y-40.):vec2(street.x,street.z+7200.);
-  if(kind==14.){globe=true;uv=moduleUV;}
+  if(kind==14.){globe=true;uv=moduleUV*vec2(396.,112.);}
+  #ifdef VEGAS_FILM
+  if(!globe)uv=moduleUV*vec2(425.,34.);
+  #endif
   float t=inkTime*(globe?1.1:2.4);
   float a=globe?uv.x*.127+uv.y*.052+2.6*sin(uv.y*.065+t):uv.x*.19+abs(uv.y)*.24-t;
   vec3 led=.52+.48*cos(vec3(0.,2.,4.)+a+t*.5);
   led*=.47+.53*pow(abs(sin(a*2.-t)),4.);
   float dotMask=smoothstep(.1,.23,length(fract(uv*1.25)-.5));
-  totalEmissiveRadiance+=led*(1.-.35*dotMask);
   inkGlow=.6;
+  #ifdef VEGAS_FILM
+  // Only the underside of the canopy and the exterior of the Sphere emit light.
+  if(!gl_FrontFacing){
+    led=vec3(0.);
+    inkGlow=0.;
+  }else if(showCopies>0.){
+    vec2 st=vec2(fract(moduleUV.x*showCopies+(globe?.5:0.)),moduleUV.y);
+    // VideoTexture samples are sRGB. The ink pass re-encodes linear radiance on output.
+    led=sRGBTransferEOTF(texture2D(showFilm,st)).rgb*1.38;
+    float grid=1.-smoothstep(.2,.65,max(fwidth(uv.x),fwidth(uv.y)));
+    dotMask*=.55*grid;
+    diffuseColor.rgb=vec3(0.);
+    inkGlow=.16+.36*max(led.r,max(led.g,led.b));
+  }
+  #endif
+  totalEmissiveRadiance+=led*(1.-.35*dotMask);
 }else if(kind==6.){
   totalEmissiveRadiance+=vec3(.32,.85,1.);
   inkGlow=.77;
 }
 `;
-function material(){
+function material(channel){
   const m=new MeshLambertMaterial({vertexColors:true,side:DoubleSide});
+  if(channel)channel.attach(m);
   m.onBeforeCompile=s=>{
+    if(channel){
+      Object.assign(s.uniforms,channel.uniforms);
+      s.fragmentShader='#define VEGAS_FILM\nuniform sampler2D showFilm; uniform float showCopies;\n'+s.fragmentShader;
+    }
     s.vertexShader=vertex+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+deform);
     s.fragmentShader='varying vec2 moduleUV; '+
       'varying float panel; varying vec3 street; uniform float inkTime;\n'+s.fragmentShader
       .replace('#include <emissivemap_fragment>',finish);
   };
-  m.customProgramCacheKey=()=>'vegas-neon-v2';
+  m.customProgramCacheKey=()=>channel?'vegas-film-v1':'vegas-neon-v3';
   return inked(m,{line:.66,lift:.2});
 }
-export function neonBatch(){
+export function neonBatch(channel){
   const xyz=[],layout=[],rgb=[],modes=[],indices=[],color=new Color();
   function face(points,hex,mode=0,uv=null){
     const n=modes.length;
@@ -134,7 +157,7 @@ export function neonBatch(){
     geo.setAttribute('bay',new Float32BufferAttribute(layout,2));
     geo.setAttribute('finish',new Float32BufferAttribute(modes,1));
     geo.setIndex(indices);geo.computeVertexNormals();
-    return new Mesh(geo,material());
+    return new Mesh(geo,material(channel));
   }
   return {face,box,beam,drum,mesh};
 }

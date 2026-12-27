@@ -1,3 +1,5 @@
+import { fremont,sphere } from './vegas-media.js';
+import { drawCanopy } from './vegas-canopy.js';
 import { pinball } from './vegas-lettering.js';
 import { style,facade,masonry,cutEdges,tapered,roofCap } from './vegas-fronts.js';
 import { roofTriangles } from './architecture.js';
@@ -20,6 +22,13 @@ function feature(g,type,x,y,z,angle,scale,detail){
 function building(q,g,s,detail){
   const {base:y,roof:Y,arch,icon,house}=s,a=s.outline,x=a.cx,z=a.cz;
   const h=Y-y,i=Math.abs(s.id)%5,tall=h>23,tint=hues[i];
+  if(icon==='sphere'){
+    const shell=neonBatch(sphere);
+    tapered(shell,s);
+    const mesh=shell.mesh();
+    if(mesh)g.add(mesh);
+    return;
+  }
   if(s.curved)return tapered(q,s);
   if(icon==='paris'){
     feature(g,icon,x,y,z,0,[1,h/166,1],detail);return;
@@ -125,7 +134,12 @@ function deck(q,p,detail){
 function street(q,g,p,detail){
   const {kind,y,w,h,d,piece:{x,z}}=p;
   if(kind==='deck')return deck(q,p,detail);
-  if(kind==='canopy')return feature(g,kind,x,y,z,p.angle,[.95,1,.78],detail);
+  if(kind==='canopy'){
+    const vault=neonBatch(fremont);
+    drawCanopy(vault,p,detail);
+    g.add(vault.mesh());
+    return;
+  }
   if(kind==='wheel')return feature(g,kind,x,y,z,p.angle,[1,1,1],detail);
   if(kind==='jets')return feature(g,kind,x,y,z,0,[.86,1,.83],detail);
   if(kind==='welcome'){

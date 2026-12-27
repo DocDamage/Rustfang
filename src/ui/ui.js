@@ -1,3 +1,4 @@
+import { vegasPlayback } from '../render/world/vegas-media.js';
 import { vegasHud } from './vegas.js';
 import { createModeHud } from './mode-hud.js';
 // Puts the interface together and keeps it in step with the game.
@@ -73,6 +74,7 @@ export function createUi(root, input, match, act, radio, display) {
     showFps: hud.showFps,
     setPhase(phase, testing) {
       root.dataset.phase = phase;
+      vegasPlayback(world.place.vegas ? phase : 'off');
       vegas(world, phase === 'playing');
       objectives.root.hidden = phase !== 'playing' || !world.bout?.mode;
       split.update(match, phase === 'playing' && Boolean(match.local));

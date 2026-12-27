@@ -93,7 +93,8 @@ export function tapered(q,s){
     for(const {u,v,y,Y} of w.panes){
       const a=wallPoint(w,u,y),b=wallPoint(w,u,Y),c=wallPoint(w,v,Y),d=wallPoint(w,v,y);
       if(sphere){
-        const uv=(k,h)=>[((i%52)+k)*Math.PI*126/52,h-s.base];
+        // Clockwise outside view. Preserve each cut pane's original longitude and height.
+        const uv=(k,h)=>[.25-((i%52)+k)/52,(h-s.base)/(s.roof-s.base)];
         q.face([a,b,c,d],0x17152b,14,[uv(u,y),uv(u,Y),uv(v,Y),uv(v,y)]);
       }else if(luxor){
         q.face([a,b,c,d],0x122542);

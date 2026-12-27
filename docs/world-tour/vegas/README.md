@@ -8,6 +8,34 @@ All 21 share a continuous 118.75 km² map.
 | --- | --- |
 | ![Transformation](geo-strip.jpg) | ![Fremont district](geo-fremont.jpg) |
 
+## Play videos on Fremont Street and the Sphere
+
+Choose **Practice → Arena → Vegas • Fremont** or **Vegas • Sphere** for a nearby start.
+In a Las Vegas practice session or match, open **Pause → Vegas screens** and choose **Fremont**
+or **Sphere**. Pick a local WebM or MP4, then go back and resume. Each screen remembers its own
+selection until you reload or quit. Files stay on your device. Use **Restore** to bring back the
+bundled clip. Playback loops silently so the radio and combat cues stay audible.
+
+| Fremont Street canopy | Sphere exterior |
+| --- | --- |
+| ![New Haven flyover above Fremont Street](screen-fremont.jpg) | ![Skidrift playing on the Sphere](screen-sphere.jpg) |
+| ![One span removed while its neighbors keep playing](screen-fremont-damage.jpg) | ![Playback around a breach in the Sphere](screen-sphere-damage.jpg) |
+
+**Auto repeat** fits copies of an ordinary video across the surface, synchronized to one playback
+clock per landmark. **Full wrap** maps one frame across the entire length or circumference.
+Use a wide panorama for this setting. Ordinary clips will stretch, especially along Fremont.
+The canopy follows the street grade and shares edge positions and image coordinates across all
+eight individually destructible spans. The Sphere keeps the same picture coordinates when a panel
+is cut. Only the street-facing side of each screen emits light.
+
+VP9 WebM and H.264 MP4 played in Chromium 143. Codec support varies by browser. If a local file fails
+the first-frame check, the previous selection stays in place. The animated LED pattern covers loading
+and playback failures. Leaving a district frees the decoder once the last screen mesh unloads.
+Returning starts the selected clip again. Pausing the game freezes the current frame.
+
+The bundled shows are silent excerpts of Rustfang's New Haven flyover and Skidrift animation.
+Run `sh tools/vegas/video.sh` from the project root with FFmpeg and libvpx to rebuild both WebMs.
+
 ## Getting around
 
 | Area | Starts |
@@ -142,6 +170,11 @@ python tools/vegas/finishes.py raw.json assets/stages/vegas
 ```
 
 ## Verification
+
+Run `node tools/test-vegas-screen-geometry.mjs` for shared edge positions and UVs at both detail
+levels and a partial Sphere cut. Run `node tools/test-vegas-video.cjs` with the same server and
+environment settings as the browser test below. It checks frame advancement, damage, streaming,
+local file selection, invalid input, the full wrap setting, restoration and decoder cleanup.
 
 With Three.js 0.170.0 installed, run `node tools/test-vegas.mjs` and `node tools/test-neon-circuit.mjs`.
 Run `node tools/test-vegas-damage.mjs` for a full walk of the damage and collision index,
