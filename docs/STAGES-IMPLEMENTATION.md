@@ -22,7 +22,7 @@ same simulation as the original stages. All coordinates are in metres.
 | Elm City Armageddon | 79.76 km² | New Haven and West Haven at 1:1 horizontal scale |
 | Timberfall | 2,500 x 2,500 m | Original Pacific Northwest region, eight districts |
 | Gilded Apocalypse | 2,000 x 2,000 m | Original Dubai-inspired city, seven districts |
-| [Las Vegas](world-tour/vegas/README.md) | 2,200 × 11,500 m | The Strip, I-15 and downtown, twelve starts |
+| [Las Vegas](world-tour/vegas/README.md) | 9,500 × 12,500 m | Central Las Vegas, 21 starts |
 
 Elm City spans downtown, the Green, Old Campus, Cross Campus, Whalley,
 Dixwell, Grand Avenue, Grand Avenue Bridge, Tomlinson Bridge, Union Station

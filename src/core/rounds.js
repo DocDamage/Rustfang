@@ -47,7 +47,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       if (eligible().includes(last.fighter)) rounds.fighter = last.fighter;
       if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
       rounds.sinking = last.sinking !== false;
-      if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+      preview();
       match.choose(rounds.fighter);
     },
     /** Set while a match is waiting for the other machines to be put together. */
@@ -115,6 +115,10 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
     },
   };
 
+  function preview() {
+    if (arenas.coldWorld?.(rounds.arena)) return;
+    if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+  }
   function keep() {
     const { mode, level, arena, fighter, bots, sinking, endless } = rounds;
     if (mode === 'fight' && !endless) {
@@ -122,7 +126,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
     } else remember(KEY, { ...recall(KEY), mode, level });
   }
   if (arenas.modes(rounds.arena).includes(saved.rules)) arenas.rules = saved.rules;
-  if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+  preview();
   if (rounds.fighter !== match.player.def.id) match.choose(rounds.fighter);
   return rounds;
 }

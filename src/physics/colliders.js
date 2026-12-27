@@ -113,6 +113,7 @@ export const pastEnds = (s, nx, nz, x, z) => {
 
 /** Fills `out` with shapes near a rectangle and returns how many. */
 export function queryArea(set, minX, minZ, maxX, maxZ, out) {
+  set.ensureArea?.(minX, minZ, maxX, maxZ);
   const stamp = ++set.stamp;
   let n = 0;
   const x1 = cellOf(maxX);

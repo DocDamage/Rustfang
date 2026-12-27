@@ -47,7 +47,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   let local = null;
   let commands = [input.command];
   const look = createLook(player.yaw);
-  const skins = createSkins();
+  const skins = createSkins(stage.compact);
   const scenery = createScenery(stage.scene, world, skins, (items) => effects.watchFurniture(items),
     (f) => cast.viewOf(f));
   const cast = createCast(stage, world, skins);
@@ -260,6 +260,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       world.bout?.story?.draw?.(stage, cast, flow);
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);
+      if (world.place.life) stage.vegasTime(world.place.life.minutes);
       scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1,
         local?.camera.position);
       if (booth) stage.follow(seen.motion.x, 0, seen.motion.z);

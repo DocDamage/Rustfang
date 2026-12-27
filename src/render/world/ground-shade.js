@@ -9,7 +9,7 @@ function footprint({rings,cx,cz,hx,hz,cos,sin}){
   return [point(-hx,-hz),point(hx,-hz),point(hx,hz),point(-hx,hz),point(-hx,-hz)];
 }
 function shadowTile(plan,{x,z,w,l}){
-  const map=document.createElement('canvas'),scale=plan.geo?1:2;
+  const map=document.createElement('canvas'),scale=plan.geo||plan.vegas?1:2;
   map.width=scale*w;map.height=scale*l;
   const c=map.getContext('2d',{alpha:false}),items=[];
   c.setTransform(scale,0,0,scale,-x*scale,-z*scale);

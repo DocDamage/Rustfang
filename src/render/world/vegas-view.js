@@ -6,7 +6,7 @@ import { icons } from './vegas-icons.js';
 const pink=0xff3079,ice=0x24deff,gold=0xffb039,cream=0xfff3cb,night=0x19192e;
 const neon=[pink,ice,gold,0x12ffae,0xb973ff];
 const wall=[0x693552,0x234870,0x805538,0x23605c,0x524672];
-function marquee(g,x,y,z,w,h,angle,text,tint,welcome=false){
+export function marquee(g,x,y,z,w,h,angle,text,tint,welcome=false){
   if(typeof document==='undefined')return;
   const c=document.createElement('canvas');c.width=512;c.height=welcome?256:128;
   const ctx=c.getContext('2d'),color='#'+neon[tint].toString(16).padStart(6,'0');

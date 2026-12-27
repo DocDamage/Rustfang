@@ -1,3 +1,5 @@
+import { vegasWorld as city } from '../src/stages/world/vegas.js';
+import { loadVegas } from '../src/stages/vegas/map.js';
 import { unhCameras } from './unh-cameras.mjs';
 import { eastCameras } from './east-cameras.mjs';
 import { yaleCameras } from './yale-cameras.mjs';
@@ -24,8 +26,13 @@ const inside={
   'pepe-room':['pepe',1.98,1.58,.81,2.1,1.55,9.3,68],
   'spot-room':['spot',.23,1.57,.78,0,1.41,10.6,63],
 };
-import { vegasWorld } from '../src/stages/world/vegas.js';
+import { neonCircuit as vegasWorld } from '../src/stages/world/neon-circuit.js';
 const views={
+  'vegas-boulevard':[city,-100,119,-130,-64,128,273,65],
+  'vegas-downtown':[city,2440,76,-6468,2331,71,-6523,69],
+  'vegas-palms':[city,4065,45,-2083,4108,57,-2040,58],
+  'vegas-globe':[city,903,128,-961,895,118,-728,62],
+  'vegas-arch':[city,-2171,116,-1456,-2173,115,-1492,55],
   'vegas-freeway':[vegasWorld,-780,10,1600,-779,6,2007,53],
   'vegas-strip':[vegasWorld,0,53,199,7,14,411,65],
   'vegas-lake':[vegasWorld,-120,28,200,-305,80,435,61],
@@ -161,6 +168,7 @@ async function inspect(){
   if(!room&&!Object.hasOwn(views,name)&&!Object.hasOwn(storefronts,name))throw new Error('Unknown review camera');
   const [factory,...viewpoint]=room||storefronts[name]?[elmWorld]:views[name],low=params.has('low');
   if(factory===elmWorld)await loadElmWorld();
+  if(factory===city)await loadVegas();
   const plan=factory(),view=createWorldView(),stage=createStage(document.querySelector('canvas'));
   if(storefronts[name])viewpoint.push(...storeCamera(plan,name));
   if(room){

@@ -5,7 +5,9 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 async function run(page) {
-  const errors = [];
+  const errors = [], requests = [];
+  page.on('request', r => { if (r.url().includes('/assets/stages/')) requests.push(r.url()); });
+  page.on('console', m => { if (m.text().includes('Could not load Elm City')) errors.push(m.text()); });
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(180000);
   if (process.env.THREE_DIR) {
@@ -27,7 +29,9 @@ async function run(page) {
     return [g.phase, g.match.skipWarmUp, g.stage.renderer.info.memory.geometries, g.ui.title.coversStage];
   });
   assert.deepEqual(booth, ['title', false, 0, true]);
-  console.log('PASS full booth without hidden geometry uploads');
+  assert.equal(requests.length,0);
+  assert(await page.evaluate(()=>__omGame.game.arenas.names().includes('Elm City Armageddon')));
+  console.log('PASS full booth without hidden geometry uploads or city downloads');
 
   for (const [mode, arena] of [['Practice', 'Las Vegas'], ['Quick Match', 'Vegas • Fremont'],
     ['Practice', 'Vegas • Welcome Sign']]) {
@@ -79,16 +83,50 @@ async function run(page) {
     assert.equal(result.bout, fight);
     assert.equal(result.locks, 0);
     assert.ok(result.ticks >= 240 && result.triangles > 0 && !result.lost && result.error === 0);
-    if (arena === 'Las Vegas') assert.ok(result.moved > 10 && result.form === 'robot');
+    if (arena === 'Las Vegas') {
+      assert.ok(result.moved > 10 && result.form === 'robot');
+      assert.ok(await page.evaluate(() => __omGame.game.match.world.place.life.target));
+    }
     if (process.env.CAPTURE) await page.screenshot({
       path: path.join(process.env.CAPTURE, arena === 'Las Vegas' ? 'strip.jpg' : fight ? 'fremont.jpg' : 'sign.jpg'),
       quality: 92,
     });
   }
+  const damage = await page.evaluate(() => {
+    const {match:m,stage}=__omGame.game,w=m.world,p=w.place;
+    const sign=p.parts.find(a=>a.kind==='welcome'),s=sign.ruin.shapes[0];
+    const {cx:x,cz:z}=s,land=p.colliders.land,y=land.heightAt(x,z);
+    const view=m.scenery.view;
+    const visit=t=>view.update(t,[],0,w.time,-1,null,true);
+    const labels=()=>{
+      let count=0;
+      view.root.traverse(o=>{
+        if(o.geometry?.type==='PlaneGeometry'&&Math.hypot(o.position.x-x,o.position.z-z)<1)count++;
+      });
+      return count;
+    };
+    const before=labels();
+    w.ruin.hurt(x,y+1,z,8,250,m.player);
+    visit(p.spawn);
+    const after=labels();
+    visit(p.life.home);
+    p.blocks.trim(true);
+    visit(p.spawn);
+    m.draw(1,0,.016,false);
+    stage.draw();
+    return {before,after,returned:labels(),down:sign.ruin.down,depth:y-land.heightAt(x,z),
+      removed:w.colliders.list[s.index]!==s,lost:stage.renderer.getContext().isContextLost()};
+  });
+  console.log('Destruction and return',damage);
+  assert.ok(damage.before===2&&damage.after===0&&damage.returned===0);
+  assert.ok(damage.down&&damage.removed&&damage.depth>1&&!damage.lost);
+  if(process.env.CAPTURE)await page.screenshot({path:path.join(process.env.CAPTURE,'damage.jpg'),quality:92});
   await page.mouse.click(640, 360);
   await page.waitForFunction(() => __omGame.game.input.keys.locked);
   await page.evaluate(() => __omGame.game.pause(''));
   await page.waitForFunction(() => !document.pointerLockElement && __omGame.game.phase === 'paused');
+  assert.equal(requests.filter(url=>url.includes('/stages/vegas/')).length,4);
+  assert.equal(requests.filter(url=>url.includes('/stages/elm-city/')).length,0);
   assert.deepEqual(errors, []);
   console.log('PASS Vegas transitions, click to capture and pause to release');
 }

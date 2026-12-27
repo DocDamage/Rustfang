@@ -11,8 +11,8 @@ import { variantLook } from '../vehicles/boss-variants.js';
 import { forge } from './part-mesh.js';
 import { withBlenderArmor } from '../vehicles/blender-meshes.js';
 
-// Warm just the opening page. load() supplies the actual opponents for every match.
-const opening = FIGHTER_IDS.slice(0, 6);
+// The booth displays one machine. choose() and load() fetch the selected roster on demand.
+const opening = FIGHTER_IDS.slice(0, 1);
 export function createCast({ scene, page }, world, skins) {
   const drivers=driverLayer(scene);
   const views = new Map();

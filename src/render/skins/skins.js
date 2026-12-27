@@ -26,16 +26,16 @@ function store(target, offset, pixels) {
  * `map` is the texture, `layerOf` finds a painted surface or picture by name, and `add` paints more pictures.
  * Layer 0 is left clear for bare surfaces.
  */
-export function createSkins() {
+export function createSkins(compact = false) {
   const el = document.createElement('canvas');
-  el.width = SHEET;
-  el.height = SHEET;
+  const size = compact ? SHEET / 2 : SHEET;
+  el.width = el.height = size;
   const c = el.getContext('2d', { willReadFrequently: true });
-  const layer = SHEET * SHEET * 4;
+  const layer = size * size * 4;
   const data = new Uint8Array(layer * ROOM);
   const painters = new Map();
   const layers = new Map();
-  const map = new DataArrayTexture(data, SHEET, SHEET, ROOM);
+  const map = new DataArrayTexture(data, size, size, ROOM);
   map.colorSpace = SRGBColorSpace;
   map.wrapS = RepeatWrapping;
   map.wrapT = RepeatWrapping;
@@ -53,9 +53,10 @@ export function createSkins() {
     if (at >= ROOM) throw new Error('No room left for more pictures');
     c.clearRect(0, 0, SHEET, SHEET);
     c.save();
+    c.scale(size / SHEET, size / SHEET);
     paint(c, createRng(500 + at));
     c.restore();
-    store(data, layer * at, c.getImageData(0, 0, SHEET, SHEET).data);
+    store(data, layer * at, c.getImageData(0, 0, size, size).data);
     painters.set(name, paint);
     layers.set(name, at);
     if (uploaded) map.addLayerUpdate(at);

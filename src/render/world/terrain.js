@@ -1,3 +1,4 @@
+import { vegasGround } from './vegas-ground.js';
 import { entryLines } from './unh-drive.js';
 import { unhSportsFinish } from './unh-turf.js';
 import { corridorFinish } from './corridors.js';
@@ -54,14 +55,14 @@ function semanticBlend(material,map){
 export function terrainTile(plan,area,step=4){
   const {x,z,w,l}=area,land=plan.colliders.land,geo=new BufferGeometry();
   const cols=Math.ceil(w/step)+1,rows=Math.ceil(l/step)+1,vertices=[],colors=[],uv=[],indices=[],waterMask=[];
-  const info=area.cover,map=info?tileTexture(info):null;
+  const info=area.cover,map=info?tileTexture(info):plan.vegas?vegasGround(plan,area):null;
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const u=c/(cols-1),v=r/(rows-1),px=x+w*u,pz=z+l*v;
     const floor=land.visualHeightAt?.(px,pz)??land.heightAt(px,pz),wet=land.waterAt?.(px,pz)??-Infinity;
-    const y=Math.max(floor,wet),color=info?new Color(0xffffff):sand.clone();
+    const y=Math.max(floor,wet),color=map?new Color(0xffffff):sand.clone();
     waterMask.push(floor<wet?1:0);
     if(floor<wet)color.copy(water);
-    else if(!info){
+    else if(!info&&!plan.vegas){
       if(area.north)color.setHex(y>120?0x77766a:y>65?0x688253:0x80935d);
       if(plan.stage.theme==='vegas')color.setHex(0x514459);
       if(plan.stage.theme==='timber')color.setHex(timberColor(px,pz,y));
@@ -77,7 +78,7 @@ export function terrainTile(plan,area,step=4){
   geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
   geo.setIndex(indices);geo.computeVertexNormals();
   const material=new MeshLambertMaterial({vertexColors:true,map});
-  if(!info){
+  if(!info&&!plan.vegas){
     geo.setAttribute('wet',new Float32BufferAttribute(waterMask,1));
     paintSurface(material,area,plan);
   }

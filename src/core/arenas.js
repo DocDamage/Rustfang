@@ -4,13 +4,13 @@ import { ROME, RACE } from '../config/spectacle.js';
 import { createLayouts, fromText, toText } from '../arena/layouts.js';
 import { arenaPlan, cityPlan } from './places.js';
 import { findStage, stageNames, stagePlan } from '../stages/registry.js';
-import { worldByName, worldNames } from '../stages/world/registry.js';
+import { coldWorld, prepareWorld, worldByName, worldNames } from '../stages/world/registry.js';
 
 export function createArenas(match) {
   const city = match.world.place.kind === 'city' ? match.world.place : cityPlan();
   const layouts = createLayouts();
   const arenas = {
-    layouts,
+    layouts, coldWorld, prepareWorld,
     current: match.world.place.name, city: city.name,
     rules: 'Brawl',
     isWorld: (name) => name === city.name || Boolean(worldByName(name)),

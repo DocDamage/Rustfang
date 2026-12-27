@@ -89,14 +89,15 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
       if (!arenas.modes(name).includes(arenas.rules)) arenas.rules = 'Brawl';
     },
     browseArena: (direction) => act.selectArena(arenas.beside(rounds.arena, direction)),
-    pickArena(name) {
+    async pickArena(name) {
       act.selectArena(name);
+      if (arenas.coldWorld?.(name) && (!await arenas.prepareWorld(name) || rounds.arena !== name)) return false;
       if (!inFight() && !garage.testing) arenas.go(name); // the yard stays put until it is left
     },
     nextArena: (direction) => act.pickArena(arenas.beside(rounds.arena, direction)),
-    goTo(name) {
+    async goTo(name) {
       garage.testing = false;
-      act.pickArena(name);
+      if (await act.pickArena(name) === false) return;
       if (game.phase === 'results') begin('fight');
       else resume();
     },

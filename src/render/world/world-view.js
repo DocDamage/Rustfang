@@ -1,3 +1,4 @@
+import { drawVegas } from './vegas-city.js';
 import {transitView} from './transit.js';
 import { vegasView } from './vegas-view.js';
 import {worldWreckMesh} from './world-wreck.js';
@@ -68,6 +69,7 @@ export function createWorldView(place,skins,world){
     return groups.get(k);
   }
   function makeGroup(group,detail){
+    if(group.indices)group={...group,structures:group.indices.map(plan.blocks.get)};
     const original=group;
     group={...group};
     for(const key of ['structures','parts','trees','coast','upper','whSigns','fuel','bridges','freeway','spans',
@@ -79,7 +81,8 @@ export function createWorldView(place,skins,world){
       ...(original.upper??[]),...(original.fuel??[]),...original.bridges,...(original.freeway??[]),
       ...(original.spans??[]),...(original.timberWorks??[])];
     if(wrecks.some(o=>o.ruin?.stage))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
-    if(theme==='vegas')vegasView(g,group.parts,detail);
+    if(plan.vegas)drawVegas(g,group,detail);
+    else if(theme==='vegas')vegasView(g,group.parts,detail);
     const palms=theme==='vegas'||theme==='gilded';
     const trees=theme==='timber'?timberTrees:palms?gildedTrees:treeMesh;
     const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:part=>drawPiece(part);
@@ -112,7 +115,7 @@ export function createWorldView(place,skins,world){
     if(group.chapelPark)g.add(new Mesh(chapelParkMesh(group.chapelPark,detail),solid));
     if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
     if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
-    if(detail&&group.structures.length){
+    if(!plan.vegas&&detail&&group.structures.length){
       for(const s of group.structures)if(s.hospital)g.add(hospitalView(s.hospital));
       for(const s of group.structures)if(s.venue)g.add(venueView(s.venue));
       for(const s of group.structures)for(const r of s.unhRooms??[])g.add(venueView(r));
@@ -123,10 +126,13 @@ export function createWorldView(place,skins,world){
       const signs=woosterSigns(group.structures);
       if(signs)g.add(signs);
     }
-    if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
+    if(!plan.vegas&&group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
-    if(group.trees.length)g.add(new Mesh(trees(group.trees,detail&&(!plan.extensionTiles||group.trees.length<100)),solid));
+    if(group.trees.length){
+      const near=detail&&(!plan.extensionTiles||group.trees.length<100);
+      g.add(new Mesh(trees(group.trees,near),solid));
+    }
     for(const part of group.parts){
       if(part.vegas)continue;
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
@@ -139,10 +145,13 @@ export function createWorldView(place,skins,world){
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
     if(transit){root.remove(transit.root);free(transit.root,solid);}
-    transit=plan.transit?transitView(plan.transit):null;
+    const vehicles=plan.fleet??plan.transit;
+    transit=vehicles?transitView(vehicles):null;
     if(transit)root.add(transit.root);
     rooms.length=0;
-    for(const s of plan.structures){
+    if(plan.blocks){
+      for(const [id,x,z] of plan.blocks.centers)(groupAt(x,z).indices??=[]).push(id);
+    }else for(const s of plan.structures){
       if(s.fuelRoof||s.unhSport)continue;
       if(s.venue)rooms.push(s.venue.light);
       if(s.unhRooms)for(const r of s.unhRooms)rooms.push(r.light);
@@ -206,7 +215,7 @@ export function createWorldView(place,skins,world){
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
     transit?.update(eye,otherEye);
-    const reach=plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
+    const reach=plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
     let visibleAreas=areas;
     if(plan.streamTerrain){
       const tiles=new Map();
@@ -255,7 +264,8 @@ export function createWorldView(place,skins,world){
     // First load is complete. Later updates limit new mesh work each frame.
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
-      const step=item.area.cover||item.area.north?4:5;
+      const scarred=plan.vegas&&item.terrain&&plan.colliders.land.scars.get(item.area.x,item.area.z).length;
+      const step=plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
       const mesh=item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);

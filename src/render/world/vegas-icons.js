@@ -72,7 +72,7 @@ function needle({drum,beam},x,z){
   for(let i=0;i<5;i++)drum(x,z,248+i*4,249+i*4,28-2*i,28-2*i,26,i%2?ice:pink,1);
   drum(x,z,269,350,5,.6,10,white,1);drum(x,z,343,352,1.3,1,8,pink,1);
 }
-function jets(q,x,z){
+function jets(q,x,z,rim=true){
   const {beam}=q;
   for(let i=-24;i<=24;i++){
     const u=x+35*Math.cos(i*.12),v=z+5*i;
@@ -81,6 +81,7 @@ function jets(q,x,z){
       for(let j=0;j<8;j++)beam(pt(j/8),pt((j+1)/8),.3,ice,6);
     }
   }
+  if(!rim)return;
   for(let i=0;i<144;i++){
     const edge=(k,r)=>[x+(110+r)*Math.cos(k*tau/144),.08,z+(161+r)*Math.sin(k*tau/144)];
     q.face([edge(i,0),edge(i,4),edge(i+1,4),edge(i+1,0)],0x93656a);

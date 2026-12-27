@@ -1,3 +1,4 @@
+import { vegasHud } from './vegas.js';
 import { createModeHud } from './mode-hud.js';
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
@@ -20,6 +21,7 @@ const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE')
 
 export function createUi(root, input, match, act, radio, display) {
   const { world } = match;
+  const vegas = vegasHud(root);
   const ticker = createTicker(world);
   root.append(ticker.root);
   const hud = createHud(world, input);
@@ -71,6 +73,7 @@ export function createUi(root, input, match, act, radio, display) {
     showFps: hud.showFps,
     setPhase(phase, testing) {
       root.dataset.phase = phase;
+      vegas(world, phase === 'playing');
       objectives.root.hidden = phase !== 'playing' || !world.bout?.mode;
       split.update(match, phase === 'playing' && Boolean(match.local));
       root.dataset.testing = testing;
@@ -96,6 +99,7 @@ export function createUi(root, input, match, act, radio, display) {
       const { phase } = root.dataset;
       if (phase === 'title') title.update();
       if (phase !== 'playing') return;
+      vegas(world, true);
       card.update(dt);
       objectives.update(world, current.player);
       ticker.update();

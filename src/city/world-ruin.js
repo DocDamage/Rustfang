@@ -22,10 +22,11 @@ export function createWorldRuin(world){
     const own=[...new Set(shapes)].filter(s=>active(set,s)&&!byShape.has(s)&&!s.indestructible);
     if(!own.length)return;
     const box=bounds(own),w=box.x1-box.x0,d=box.z1-box.z0,h=box.y1-box.y0;
-    const strength=kind==='tree'?18:kind==='fixture'?35:kind==='coast'?Math.min(180,45+Math.sqrt(w*d)*4):
+    const strength=kind==='tree'?18:kind==='vehicle'?55:kind==='fixture'?35:
+      kind==='coast'?Math.min(180,45+Math.sqrt(w*d)*4):
       Math.min(740,45+Math.sqrt(Math.max(1,w*d))*3.5+h*3);
     const o={object,shapes:own,kind,box,strength,health:strength,stage:0,down:false,debris:[]};
-    object.ruin=o;owners.push(o);
+    object.ruin=o;o.slot=owners.length;owners.push(o);
     for(const s of own)byShape.set(s,o);
     return o;
   }
@@ -54,9 +55,26 @@ export function createWorldRuin(world){
     if(o&&host?.ruin){site.host=host;(host.ruin.children??=[]).push(o);}
   }
   for(const entry of p.destructibleFixtures??[])bind(entry.object,entry.shapes,'fixture');
+  if(p.blocks){
+    p.blocks.attach=s=>bind(s,s.shapes,'building');
+    p.blocks.detach=s=>{
+      const o=s.ruin;
+      if(!o)return;
+      for(const shape of o.shapes)byShape.delete(shape);
+      const last=owners.pop();
+      if(last!==o){last.slot=o.slot;owners[last.slot]=last;}
+    };
+  }
+  if(p.fleet){
+    p.fleet.attach=a=>bind(a,[a.shape],'vehicle');
+    p.fleet.detach=p.blocks.detach;
+    for(const a of p.fleet.cars)if(!a.crash)p.fleet.attach(a);
+  }
   function changed(o){
+    if(o.kind==='vehicle')return;
     p.ruinChanges.push(o);
     api.shape++;
+    if(p.vegas)set.revision=api.shape;
   }
   function collapse(o,by,vx=0,vz=0){
     if(o.down)return false;
@@ -124,6 +142,8 @@ export function createWorldRuin(world){
         const o=byShape.get(near[i]);if(o)hits.add(o);
       }
       for(const o of hits)damage(o,power,by);
+      const box=set.land?.crater?.(x,y,z,radius,power);
+      if(box)changed({box,object:set.land});
     },
     burst(b,by){
       const o=byShape.get(b.wall.shape);return damage(o,Math.max(18,b.wall.speed*3.2),by,b.vx,b.vz);
@@ -141,7 +161,7 @@ export function createWorldRuin(world){
       if(!damage(o,wall.speed*3.1,f,vx,vz))return false;
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
-    tick(){},
+    tick(){p.blocks?.trim();},
   };
   return api;
 }

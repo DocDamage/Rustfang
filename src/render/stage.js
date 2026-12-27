@@ -14,6 +14,12 @@ installInk();
 
 export function createStage(canvas, options = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // Software WebGL uses system memory for both GPU and CPU copies, including the texture array.
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=debug&&
+    /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const compact=options.quality==='low'||(options.quality==='auto'&&
+    (software||(globalThis.navigator?.deviceMemory??8)<=4));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.info.autoReset = false;
@@ -49,12 +55,13 @@ export function createStage(canvas, options = {}) {
   }
 
   const stage = {
-    renderer, scene, camera, quality, page,
+    renderer, scene, camera, quality, page, compact,
     configure() {
       const setting = options.quality + ':' + options.resolution;
       if (quality.setting === setting) return;
       quality.setting = setting;
       resetQuality(quality, options);
+      if (compact && options.quality==='auto') quality.step=2;
       applyQuality();
     },
     resize() {
@@ -67,6 +74,18 @@ export function createStage(canvas, options = {}) {
     /** Called once a second with the measured frame rate. */
     watchFrameRate(fps) {
       if (adjustQuality(quality, options, fps)) applyQuality();
+    },
+    vegasTime(minutes) {
+      const hour=minutes/60;
+      const daylight=Math.min(1,Math.max(0,Math.cos((hour-12)*Math.PI/12)*3));
+      const night=Math.min(1,Math.max(0,-Math.cos((hour-12)*Math.PI/12)*3-.3));
+      const light=1-night*.62;
+      sky.material.color.setRGB(light,light+daylight*.38,1+daylight*.5);
+      scene.fog.near=135;
+      scene.fog.far=490;
+      scene.fog.color.setRGB(.175*light+.15*daylight,.058*light+.33*daylight,.165-.09*night+.31*daylight);
+      sun.intensity=LOOK.sunPower*light;
+      fill.intensity=LOOK.fillPower*(1-night*.45);
     },
     conditions(event) {
       const storm = event === 'dirt_storm';

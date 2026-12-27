@@ -1,70 +1,94 @@
 # Rustfang · Las Vegas
 
-Choose **Quick Match** or **Practice**, pick a fighter, and open **Arena**. Choose **Las Vegas** for
-a random fight district or practice on the Strip by Fountain Lake. Choose a **Vegas •** entry to
-pin the start. Every entry opens the same continuous 2.2 × 11.5 km map.
+Choose **Practice → Arena → Las Vegas** to start on South Las Vegas Boulevard by the Bellagio fountains.
+Quick Match rotates through 21 districts. Pick any **Vegas •** entry to start in that district.
+All 21 share a continuous 118.75 km² map.
 
-![The boulevard, lake and lattice tower](strip.jpg)
-
-## Where to drive
-
-| Start | Route |
+| Practice on the Strip | Quick Match downtown |
 | --- | --- |
-| Welcome Sign | Drive north past the starburst sign. Hit the boost strips along the boulevard. |
-| Pyramid | Turn west to reach the pyramid and its light beam. |
-| Tropicana | Turn west for the freeway. Take the slip road up or pass underneath. |
-| Fountain Lake | Pass under the lattice tower or skirt the animated fountains. The lake is deep. |
-| Casino Run | Drive through the four doors, break the slot banks or take a side ramp to the roof. |
-| High Roller | Approach the wheel from the south and cut through the plaza. |
-| Sphere | Use the open ground in front of the animated display to line up a jump. |
-| North Strip | Follow the hotel towers south or race north to the observation tower. |
-| Tower | Fight around the base of the needle, then head north toward the Arts District. |
-| Arts District | Find the second casino and the launch pad by the south door. |
-| Fremont | Use the two boost strips beneath the LED canopy. Take the cross street to break pursuit. |
-| I-15 | Follow the overhead signs. The freeway has eleven raised crossings and ground-level access roads. |
+| ![Transformation](geo-strip.jpg) | ![Fremont district](geo-fremont.jpg) |
 
-![Fremont canopy](fremont.jpg)
+## Getting around
 
-![Quick Match in progress on Fremont Street](quick-match.jpg)
-
-## Map and art
-
-The [Clark County corridor map](https://www.clarkcountynv.gov/assets/documents/business/doing_business_with_clark_county/divisions/film-permits-las-vegas-strip-map.pdf)
-and [RTC Deuce route](https://rtcws.rtcsnv.com/routePDF/deuce.pdf) informed the order of landmarks and streets.
-The layout uses a straightened boulevard with hand-positioned landmarks, original hotel designs,
-fictional interiors and simplified freeway ramps. Distances are in game metres. The boundaries cover
-the resort corridor and part of downtown. The footprint is not survey accurate. Only the two gaming
-halls have playable interiors. The observation wheel is stationary.
-
-| South Strip | Freeway |
+| Area | Starts |
 | --- | --- |
-| ![Welcome sign](sign.jpg) | ![Freeway approach](freeway.jpg) |
-| **Sphere** | **High Roller** |
-| ![Sphere](sphere.jpg) | ![Wheel](wheel.jpg) |
+| South Strip | Welcome Sign, Pinball Hall, Pyramid, Tropicana |
+| Central Strip | Fountain Lake, Casino Run, High Roller, Sphere, Fashion Show |
+| North Strip | North Strip, Convention Center, Tower |
+| Downtown | Arts District, Fremont, Container Park, Neon Museum, Huntridge |
+| Across the valley | I-15, Chinatown, Paradise Palms, UNLV |
+
+In Practice and free roam, **Taunt** (J or D-pad down by default) cycles between courier work, food,
+repairs and home. The arrow gives a bearing and straight-line distance. Within 18 m, press **Horn**
+(H or D-pad up) to interact. Destinations use accessible street positions near the mapped points.
+
+- Pick up a parcel at a district stop. Deliver it for $60. Later jobs send you farther away.
+- Spend $9 to refill turbo or $25 to repair armor.
+- Return to Paradise Palms for eight hours of rest, armor and turbo. One second advances one game minute.
+- Cash, deliveries, the current job and the time at each transaction are saved locally by driver.
+  This separate local record is outside the profile backup format.
+
+These activities, prices and traffic are gameplay inventions. Businesses are represented by roadside stops.
+The earlier fictional casino interiors, stunt ramps and straightened boulevard remain available as **Neon Circuit**.
+
+## Damage and streaming
+
+Shots, rams, melee hits and blasts use the existing World Tour damage system. Structures take staged damage,
+lose their collision on collapse and leave low physical fragments. Each Fremont canopy span and each of
+5,314 raised road and path sections has its own damage state. Trees, signs, the fountain assembly, signals,
+benches, lamps, bus stops and local vehicles can be destroyed. Strong ground-level blasts deform dry terrain.
+Damage persists when you leave a district and return during the round. A fresh round resets destruction.
+Buildings break by mapped footprint or part. Fascias, windows and decorative trim follow their parent.
+There is no arbitrary fracture of each individual wall, underground excavation or building-by-building interior survey.
+
+| Before the blast | After streaming away and returning |
+| --- | --- |
+| ![Welcome Sign](geo-sign.jpg) | ![Crater and debris](geo-damage.jpg) |
+
+The arena list is available at startup. The game fetches each city on its first selection and shares the data
+across its districts. Physics loads building shapes from a 100 m grid
+on demand, including remote hits. Unused intact shapes are evicted. Terrain and meshes stream near the cameras.
+Automatic low-memory and software rendering use a smaller skin atlas. High quality keeps full-resolution skins.
+
+## Geographic basis and limits
+
+One world unit represents one metre. UTM zone 11N (EPSG:32611) coordinates use
+`x = easting - 664500`, `z = 3998000 - northing`. Heights subtract a 550 m datum.
+Bounds are −4,000 to 5,500 m east and −8,000 to 4,500 m south. Coordinates are rounded to 0.1 m.
+The terrain samples a 10 m grid. These resolutions describe storage precision, not survey accuracy.
+
+The extract contains 53,889 road and path features, 44,268 building outlines and parts, 2,871 surface areas
+and 9,337 points. The Fremont roof is replaced by segmented artwork to avoid duplicate collision.
+353 building records have height tags and another 760 supply level counts. Other heights, finishes,
+lane widths without tags, deck clearances, ramps, tree species and landmark details are estimates.
+Underground roads and unmapped features are absent. Coverage ends at the rectangle above.
+
+The derived street, place and building databases in `assets/stages/vegas/` are
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Use the [Geofabrik Nevada extract](https://download.geofabrik.de/north-america/us/nevada.html)
+(snapshot nevada-261226.osm.pbf) and the [USGS 3DEP one-third arc-second elevation tile][dem].
+The scripts clip, project, quantize and separate building parts from parent footprints.
+
+[dem]: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n37w116/USGS_13_n37w116.tif
+
+## Rebuild
+
+Install GDAL and Python packages osmium, shapely 2, pyproj and numpy. Run from the repository root.
+
+```sh
+gdalwarp -overwrite -t_srs EPSG:32611 -te 660495 3993495 670005 4006005 -tr 10 10 \
+  -r bilinear -ot Float32 -of ENVI USGS_13_n37w116.tif vegas.bin
+python tools/vegas/extract.py nevada-261226.osm.pbf raw.json
+python tools/vegas/pack.py raw.json vegas.bin assets/stages/vegas
+```
 
 ## Verification
 
-With Three.js 0.170.0 installed locally, run `node tools/test-vegas.mjs` from the repository root.
-The test checks the booth, all twelve six-fighter starts, transformations, AI paths, respawns,
-destruction, mesh data, entrances, highway grades and two uninterrupted vehicle runs.
-It samples road centerlines at intervals of at most two metres.
-
-For the review cameras, serve the repository and open
-`/tools/world-tour-review.html?view=vegas-strip`. Other suffixes are `sign`, `pyramid`, `lake`,
-`freeway`, `fremont`, `sphere`, `wheel` and `slots`. These cameras use the game's renderer.
-The Quick Match image above is from a live match with two bots. The other views above use review cameras.
-
-## Full-game regression
-
-Click the play area to capture the mouse after loading or resuming. Pausing releases it.
-
-Serve the repository root over HTTP. Set `GAME_URL` to that server's origin and run
-`node tools/test-vegas-browser.cjs` with Playwright and Chromium installed. Set `THREE_DIR` to a local
-Three.js 0.170.0 package directory for offline use. Set `CAPTURE` to a screenshot directory to save frames.
-The test uses the normal startup path, checks that the opaque booth uploads no scene geometry and
-uses menu buttons to switch between three sessions in one tab. It advances simulation ticks between
-rendered frames so it also runs with software WebGL.
-
-| [Strip transformation](live-strip.jpg) | [Fremont Quick Match](live-fremont.jpg) | [Return to Practice](live-sign.jpg) |
-| --- | --- | --- |
-| ![Robot on the Strip](live-strip.jpg) | ![Two rivals in Fremont](live-fremont.jpg) | ![Welcome Sign start](live-sign.jpg) |
+With Three.js 0.170.0 installed, run `node tools/test-vegas.mjs` and `node tools/test-neon-circuit.mjs`.
+Run `node tools/test-vegas-damage.mjs` for a full walk of the damage and collision index,
+including eviction, a remote strike on the Sphere and moving traffic.
+Serve the repository root over HTTP. Set `GAME_URL` to its origin and run `node tools/test-vegas-browser.cjs`
+with Playwright and Chromium installed. Set `THREE_DIR` to a local Three.js package for offline module loading.
+Set `CAPTURE` to a directory for screenshots. The browser test drives the menus and uses fixed simulation steps
+between rendered frames. It does not measure real-time frame rate.

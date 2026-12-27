@@ -184,6 +184,9 @@ export function stepWorld(world, commands) {
   world.sinking?.tick(dt);
   world.crowd?.tick(dt);
   if (!held && world.place.transit) tickTransit(world,dt);
+  if (!held && !world.calm && world.hero && commands[0] && (!world.bout ||
+      ['cruise', 'foot-roam', 'robot-roam'].includes(world.bout.mode?.rules?.id)))
+    world.place.life?.tick(world, commands[0], dt);
   tickWater(world, dt);
   tickFuel(dt, world);
   if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);

@@ -86,7 +86,6 @@ export function createGame(canvas, uiRoot) {
     ui.pause.hide();
     setPhase('playing');
   }
-
   async function begin(mode, intro = false) {
     if (loading) return;
     rounds.mode = mode;
@@ -96,6 +95,11 @@ export function createGame(canvas, uiRoot) {
       return;
     }
     loading = true;
+    const arena = rounds.arena;
+    if (arenas.coldWorld(arena) && (!await arenas.prepareWorld(arena) || arena !== rounds.arena)) {
+      loading = false;
+      return;
+    }
     ui.training.stop();
     if (game.phase === 'garage') garage.close();
     garage.testing = false;
@@ -147,11 +151,10 @@ export function createGame(canvas, uiRoot) {
     game.from = 'playing';
     rounds.waiting = false;
     garage.testing = false;
-    arenas.go(rounds.arena);
+    arenas.go(arenas.coldWorld(rounds.arena) ? rounds.city : rounds.arena);
     ui.pause.hide();
     setPhase('title');
   }
-
   async function build() {
     ui.pause.hide();
     garage.testing = false;
@@ -260,7 +263,6 @@ export function createGame(canvas, uiRoot) {
     }
     highlights.capture();
   }
-
   match.world.events.on('boutOver', finish);
   function start() {
     document.addEventListener('visibilitychange', () => {
@@ -291,7 +293,6 @@ export function createGame(canvas, uiRoot) {
     if (act.modes().includes(wants.get('rules'))) arenas.rules = wants.get('rules');
     if (wants.has('hook')) import('./test-hook.js').then((hook) => hook.installHook(game));
   }
-
   Object.assign(game, { loop, ui, audio, play, build, act, arenas, shop, rounds, begin, garage, locker, workOn });
   return game;
 }
