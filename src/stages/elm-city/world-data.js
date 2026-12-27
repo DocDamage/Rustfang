@@ -1,3 +1,5 @@
+import {northExtension} from './region/north.js';
+import {regionalLandmarks,regionStarts} from './region/index.js';
 import { paintWestHavenBeaches,mapWestHavenShore } from './westhaven-shore.js';
 import { mapWestHavenPlaces } from './westhaven-places.js';
 import { loadWestHaven,whTile,whHeight,addWestHaven,inMilford } from './westhaven.js';
@@ -197,6 +199,7 @@ export function elmWorld(entry){
   if(data.west)addWest(p,data.west);
   if(data.south)addSouth(p,data.south);
   addOuterDistricts(p);
+  if(data.wh&&data.north)northExtension(p);
   addWestHaven(p);
   annotateElm(p,data.architecture,data.osm);
   if(data.south){
@@ -231,11 +234,13 @@ export function elmWorld(entry){
   if(p.edgewood)fixture(mapSundial,p=>p.sundial);
   mapFairHaven(p);
   if(data.point)mapCoast(p);
+  if(p.northAreas&&p.coast)regionalLandmarks(p);
   mapWestHavenShore(p);
   mapWestHavenPlaces(p);
   const inRoad=clearStreets(p);
   const lamps=new Set(['938,586','1006,602','910,630','970,682','982,718']);
   for(const [x,z,h] of data.canopy){
+    if(p.regionClear?.(x,z))continue;
     if(data.wh&&whTile(data.wh,x,z)&&inMilford(data.wh,x,z))continue;
     if(p.indoorRooms.some(r=>{
       const range=Math.max(35,r.D+3,Math.abs(r.L),Math.abs(r.R))*1.5;
@@ -261,6 +266,7 @@ export function elmWorld(entry){
     const shape=addBlock(p.colliders,{x,z,y0:y,y1:y+Math.min(5,h),hx:.35,hz:.35});
     p.trees.push({x,z,y,h,w:Math.min(5,h*.23),kind:'broadleaf',shape});
   }
+  for(const a of p.regional??[])if(a.room)p.indoorRooms.push(a.room);
   if(data.south)fixture(mapFlea,p=>p.flea);
   const names=['New Haven Green','Cross Campus','Old Campus','Whalley Avenue','Dixwell Avenue',
     'Grand Avenue','Grand Avenue Bridge','Tomlinson Bridge','New Haven Union Station','Wooster Square'];
@@ -278,5 +284,6 @@ export function elmWorld(entry){
   setCombatSites(p,p.districts.map(d=>[d.x,d.z]));
   fairStarts(p,entry);
   neighborhoodStarts(p,entry);
+  if(p.regional)regionStarts(p,entry);
   return p;
 }

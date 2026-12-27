@@ -88,6 +88,8 @@ export function addWestHaven(plan){
   for(const m of tiles.values()){
     const x=tileX(m),z=tileZ(m),X=x+m.width,Z=z+m.height;
     for(const [dx,dz,a,b] of [[-1,0,[x,z],[x,Z]],[1,0,[X,z],[X,Z]],[0,-1,[x,z],[X,z]],[0,1,[x,Z],[X,Z]]]){
+      if(dz===-1&&plan.northAreas&&(z===-3500||z===-2700&&x>=-4200&&X<=3400))continue;
+      if(dx&&plan.northAreas&&z===-3500)continue;
       if(!tiles.has(key(m.x+dx,m.z+dz)))wall(a,b);
     }
   }

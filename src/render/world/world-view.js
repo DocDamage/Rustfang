@@ -179,6 +179,7 @@ export function createWorldView(place,skins,world){
         x:-3400+meta.x*800-(meta.x>=9?400:0),z:-2700+meta.z*800-(meta.z>=7?200:0),w:meta.width,l:meta.height,
         cover:{meta,bytes},
         photo:photos.get(meta.x+','+meta.z)});
+      if(plan.northAreas)areas.push(...plan.northAreas);
       if(photos.size)indexPhotoRoofs(areas,plan.structures);
     }else{
       const b=plan.colliders.bounds;
@@ -231,7 +232,7 @@ export function createWorldView(place,skins,world){
     // First load is complete. Later updates limit new mesh work each frame.
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
-      const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover?4:5):makeGroup(item.area,item.detail);
+      const mesh=item.terrain?terrainTile(plan,item.area,item.area.cover||item.area.north?4:5):makeGroup(item.area,item.detail);
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
     }
