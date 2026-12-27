@@ -1,3 +1,4 @@
+import {rubble,foundation} from '../ruin/fracture.js';
 import {createMeshBuilder} from '../arena/mesh-builder.js';
 import {drawBeam} from '../arena/boxes.js';
 import {TILE} from '../arena/arena-atlas.js';
@@ -7,7 +8,18 @@ export function worldWreckMesh(objects,detail){
   for(const a of objects){
     const o=a.ruin;if(!o?.stage)continue;
     if(o.down){
-      for(const b of o.debris)drawBeam(q,b,b.color,'panel',3);
+      if(detail&&o.kind==='building'&&o.debris.length&&a.polygons){
+        const base=o.debris.reduce((sum,v)=>sum+v.y0,0)/o.debris.length;
+        for(const rings of a.polygons)foundation((pts,hex,shade)=>q.quad(pts,hex,{shade}),rings,base,o.slot);
+      }
+      for(const b of o.debris){
+        rubble((pts,hex,shade)=>q.quad(pts,hex,{shade}),b,detail);
+        if(detail&&b.hx>.65&&b.hz>.65){
+          // Short oxidized reinforcing bars left over from broken concrete.
+          for(const k of [-1,1])drawBeam(q,{...b,x:b.x+k*.3,hx:.032,hz:b.hz*.81,
+            y0:b.y1-.085,y1:b.y1-.023,yaw:b.yaw+.13*k},0x513327,'plain');
+        }
+      }
       if(o.kind==='tree'){
         const {x,z,y,h,w}=a;
         drawBeam(q,{x,z,hx:.38,hz:.38,y0:y,y1:y+Math.min(.8,h*.12),yaw:.3},0x584636,'plain');

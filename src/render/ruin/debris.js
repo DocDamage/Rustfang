@@ -1,3 +1,4 @@
+import { fracture } from './fracture.js';
 // Heaps of broken building, put together from tumbled blocks.
 import { Euler, Vector3 } from 'three';
 import { LOOK } from '../../config/look.js';
@@ -29,9 +30,8 @@ export function heap(q, { x0, x1, z0, z1 }, hex, rng, base = 0.15) {
     const h = flat ? rng.range(0.05, 0.1) : rng.range(0.14, 0.34);
     const pick = rng.next();
     const tint = pick < 0.55 ? hex : pick < 0.8 ? LOOK.pavement : pick < 0.92 ? 0x6a5344 : LOOK.metalDark;
-    block(q, [x, base + h * 0.7, z], [w, h, w * rng.range(0.5, 1)],
-      [rng.range(-0.16, 0.16), rng.range(0, 3), rng.range(-0.16, 0.16)], tint, rng.range(0.75, 1.15),
-      flat && pick < 0.3 ? UV.window(1, 3) : null);
+    fracture((points,color,shade)=>q.quad(...points,color,shade),x,base,z,w,h*1.8,
+      w*rng.range(.5,1),rng.range(0,3),tint,x*17+z);
   }
   // Stubs of the outer walls.
   for (const [ax, az, bx, bz] of [[x0, z0, x1, z0], [x0, z1, x1, z1], [x0, z0, x0, z1], [x1, z0, x1, z1]]) {

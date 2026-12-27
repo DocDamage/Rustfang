@@ -84,6 +84,21 @@ for id,(name,x,z) in stops.items():
  for poly,t,_,_,osm,area in matched:
   try:level=float(t.get('level'))
   except:level=None
+  if not area:
+   # Line-only OSM ways may trace an edge. Retain the landward side when
+   # clipping the inferred deck to the train swept envelope.
+   original=poly
+   nearby=[lines[j][0] for j in sorted(ltree.query(poly.buffer(6))) if lines[j][1]=='rail']
+   if nearby:
+    track=sh.union_all(nearby)
+    offset=track.distance(poly.centroid)
+    if offset>3.3:
+     frame=local(original)
+     l,a,r,b=frame.bounds
+     limit=affine_transform(sh.box(l-2,a,r+2,b),[c,s,-s,c,x,z])
+     poly=poly.buffer(min(1.45,offset-3.3),join_style='mitre').intersection(limit)
+    trimmed=poly.difference(track.buffer(1.65))
+    if trimmed.area>poly.area*.25:poly=trimmed
   for part in sh.get_parts(local(poly)):
    if part.area>28:polygons.append([osm,int(area),pts(part.exterior),level,t.get('ref','')])
   try:levels.append(float(t['level']))

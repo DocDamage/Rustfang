@@ -85,8 +85,8 @@ export function fightOnRail(f,w,dt){
   const side=Math.abs(a.steer)>.3?-Math.sign(a.steer):b.side;
   b.side=-side;
   const wall=heavy||back||Math.abs(a.steer)>.3;
-  const range=back?-9:Math.min(limit+4,14);
-  const [x,y,z]=!wall&&pos?pos:!wall&&e?[e.x,e.y,e.z]:[side*(m&&!m.hall.platform?m.hall.width/2-.45:5)-(m&&!m.hall.platform?m.lane*m.dir:0),1.8,range];
+  const range=m?.hall.mezzanine?(back?-3:3):back?-9:Math.min(limit+4,14);
+  const [x,y,z]=!wall&&pos?pos:!wall&&e?[e.x,e.y,e.z]:[side*(m?.hall.mezzanine?2:m&&!m.hall.platform?m.hall.width/2-.45:5)-(m&&!m.hall.platform?m.lane*m.dir:0),1.8,range];
   const power=heavy?75:14;
   if(foe&&(!wall||heavy&&Math.abs(pos[2]-z)<10))hit(foe,f,heavy?18:4,w);
   let burst=heavy;
@@ -95,5 +95,5 @@ export function fightOnRail(f,w,dt){
     if(e.hp<=0){b.enemy=null;b.kills++;b.spawn=2.15;burst=true;}
   }
   if(wall||burst)blast(a,x,z,heavy);
-  b.shots.push({x,y,z,burst,life:burst?.58:.14,max:burst?.58:.14});
+  b.shots.push({x,y,z,burst,origin:[...a.pose],life:burst?2.2:.14,max:burst?2.2:.14});
 }

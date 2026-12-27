@@ -2,8 +2,9 @@
 export const intensity = (options) => Math.min(options.reducedMotion ? 0.25 : 1, options.impactFX ?? 0.25);
 
 export function tuneImpacts(options, kit, rings, words) {
-  for (const key of ['sparks', 'chunks']) {
+  for (const key of ['sparks', 'chunks', 'walls']) {
     const emit = kit[key];
+    if(!emit)continue;
     kit[key] = (count, ...args) => {
       const scale = intensity(options);
       if (scale > 0) emit(Math.ceil(count * scale), ...args);

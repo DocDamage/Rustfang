@@ -95,10 +95,10 @@ export function createPool(geometry, material, count, { shape, aim = 'spin', hol
         if (b.y < b.floor && b.life > 0) {
           b.y = b.floor;
           onFloor?.(b);
-          b.vy *= -0.42;
+          b.vy *= -(b.restitution??.42);
           b.vx *= 0.7;
           b.vz *= 0.7;
-          b.spin *= 0.6;
+          b.spin *= b.restitution ? .28 : .6;
         }
         b.turn += b.spin * dt;
         if (!redraw && !b.fresh && b.life > 0) continue;

@@ -112,14 +112,17 @@ export function createWorldRuin(world){
     // replace a tall structure with a single impassable block.
     const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;
     if(o.kind==='building'||o.kind==='part'||o.kind==='coast'){
-      const count=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(w*d)/3)));
+      const building=o.kind==='building';
+      const count=Math.min(building?18:12,Math.max(1,Math.ceil(Math.sqrt(w*d)/(building?1.35:3))));
       for(let i=0;i<count;i++){
-        const u=x+w*.32*Math.sin(i*2.399+1),v=z+d*.32*Math.cos(i*2.399+1);
+        const radius=building?.43*Math.sqrt((i+.25)/count):.32;
+        const u=x+w*radius*Math.sin(i*2.399+1),v=z+d*radius*Math.cos(i*2.399+1);
         const y=set.land.heightAt(u,v);
         if(y<(set.land.waterAt?.(u,v)??-Infinity))continue;
         const footprint=p.blocks?.breach&&o.object.walls?o.object.outline:null;
         if(footprint?!covers(footprint,u,v,0):!o.shapes.some(s=>covers(s,u,v,0)))continue;
-        const hx=Math.min(1.45,w*.16),hz=Math.min(1.45,d*.16),high=Math.min(1.1,Math.max(.22,h*.06))*(.55+(i%3)*.19);
+        const hx=Math.min(building?1.85:1.45,w*.16),hz=Math.min(1.45,d*.16);
+        const high=Math.min(1.1,Math.max(building?.46:.22,h*.06))*(.55+(i%3)*.19);
         if(hx<.12||hz<.12)continue;
         const spec={x:u,z:v,y0:y,y1:y+high,hx,hz,yaw:i*2.399,color:[0x655f56,0x9a8a72,0x74685f][i%3]};
         addBlock(set,spec);o.debris.push(spec);
@@ -129,7 +132,7 @@ export function createWorldRuin(world){
     // Clear dependent signs/rooms on refresh and use existing rubble/dust/sound event listeners.
     if(o.kind==='building')world.events.emit('smashed',{box:b,group:o.object,by,vx,vz,name:o.object.arch?.name??
       'structure'});
-    else world.events.emit('fell',{shape:{minX:b.x0,maxX:b.x1,minY:b.y0,maxY:b.y1,
+    else world.events.emit('fell',{kind:o.kind,shape:{minX:b.x0,maxX:b.x1,minY:b.y0,maxY:b.y1,
       minZ:b.z0,maxZ:b.z1,cx:x,cz:z},by});
     return true;
   }

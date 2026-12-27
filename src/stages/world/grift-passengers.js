@@ -93,7 +93,7 @@ function hallControl(f,cmd,dt,p){
     if(r!==a.ride){
       a.seat.rider=null;a.ride=r;a.seat=r.seats[0];a.seat.rider=f;
     }
-    const choices=r.hall===r.deck?r.decks:[r.hall,...r.decks];
+    const choices=[...(r.hall===r.deck?[]:[r.hall]),...r.decks,...r.mezzanines];
     enterHall(a,choices[(choices.indexOf(m.hall)+1)%choices.length]);
     return;
   }

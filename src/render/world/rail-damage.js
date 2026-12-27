@@ -1,3 +1,4 @@
+import {impactPool,remains} from './station-rubble.js';
 import {Group,Mesh,MeshBasicMaterial,BoxGeometry,Vector3} from 'three';
 import {parts} from '../../stages/nyc/station-parts.js';
 import {neonBatch} from './vegas-batch.js';
@@ -7,21 +8,12 @@ export function stationBatch(g,h,sign){
   g.userData.revision=state.revision??0;
   for(const p of parts(h)){
     if(state.broken?.has(p.id)){
-      // Expose the rock outside the station shell instead of the sky.
-      if(h.covered&&p.kind==='box'&&p.b>3){
-        const side=p.x<h.left?-1:1;
-        q.box(p.x+side*.65,p.y,p.z,.53,2*p.b,2*p.d+.02,0x463a36);
-        for(const y of [.5,1,2])q.box(p.x+side*.29,y,p.z,.14,.13,2*p.d,0x925030);
-      }
-      if(h.covered&&p.y>6.8)q.box(p.x,7.6,p.z,2*p.w+.02,.28,2*p.d+.02,0x463a36);
-      if(p.floor){
-        q.box(p.x,p.y-p.b-.12,p.z,p.w*2,.17,p.d*2,0x332d28);
-        for(let i=0;i<7;i++)q.box(p.x+p.w*.8*Math.cos(i*3),-.06,p.z+p.d*.74*Math.sin(i*5),
-          .19+.05*i,.31,.25,i%2?0x504c47:0x746861);
-      }
+      remains(q,p,h.covered);
       continue;
     }
     if(p.kind==='sign')sign(g,...p.args);
+    else if(p.kind==='panel')q.face(...p.args);
+    else if(p.kind==='ceiling')q.face(p.args,0x454345);
     else if(p.kind==='slab'){
       q.face(p.args,0x807e78);
       for(let i=0;i<4;i++){
@@ -50,7 +42,8 @@ function drone(){
 // Shared unit geometry for short-lived tracers, sparks, shields and fragments.
 export function firefight(){
   const root=new Group(),enemy=drone(),pool=[],geometry=new BoxGeometry();
-  root.add(enemy);
+  const world=new Group(),impacts=impactPool(world);
+  world.add(root);root.add(enemy);
   const forward=new Vector3(0,0,1),direction=new Vector3();
   let used=0;
   function particle(x,y,z,w,h,d,color){
@@ -62,7 +55,8 @@ export function firefight(){
     o.visible=true;o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(0,0,0);
     o.material.color.setHex(color);return o;
   }
-  root.userData.show=(b,[x,y,z,yaw])=>{
+  world.userData.show=(b,[x,y,z,yaw])=>{
+    impacts(b.shots,[x,y,z,yaw]);
     root.position.set(x,y,z);root.rotation.y=yaw;
     used=0;
     const e=b.enemy;
@@ -85,13 +79,14 @@ export function firefight(){
         const length=Math.hypot(X,Y-1.35,Z);
         particle(X/2,(Y+1.35)/2,Z/2,.065,.065,length,0xffe156).quaternion.setFromUnitVectors(forward,direction.set(X,Y-1.35,Z).normalize());
       }
-      for(let i=0;i<(burst?38:7);i++){
-        const v=t*(burst?9:4),a=i*2.4,r=(i%4+1)*life*.26;
+      if(t>.14)continue;
+      for(let i=0;i<7;i++){
+        const v=t*(burst?9:4),a=i*2.4,r=(i%4+1)*(.14-t)*.17;
         const px=X+Math.sin(a)*v,py=Y+Math.cos(i*7)*v+3*t-8*t*t,pz=Z+Math.cos(a)*v;
         particle(px,py,pz,r,r,r*1.8,i%3?i%2?0xff5e13:0xffcf42:0x474341).rotation.x=a+t*9;
       }
     }
     while(used<pool.length)pool[used++].visible=false;
   };
-  return root;
+  return world;
 }

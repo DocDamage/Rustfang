@@ -42,7 +42,11 @@ if(!upperHost.down)attack(upperHost);
 assert(upper.ruin.down&&upper.collision.every(s=>!active(s)));
 assert(plan.ruinChanges.length>=22);
 assert(world.ruin.byShape.size>48000);
-assert(plan.colliders.list.some(s=>s.minY===-100&&s.maxY===250&&!world.ruin.byShape.has(s)));
+// The regional map removes legacy municipal collision walls entirely.
+const walls=plan.colliders.list.filter(s=>s.minY===-100&&s.maxY===250);
+if(plan.geo.regionalData)assert.equal(walls.length,0);
+else assert(walls.length>0);
+assert(walls.every(s=>!world.ruin.byShape.has(s)));
 const stats=Object.groupBy(world.ruin.owners,o=>o.kind);
 console.log('Elm damageable groups',Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v.length])));
 for(let i=0;i<300;i++)stepWorld(world,[createCommand()]);

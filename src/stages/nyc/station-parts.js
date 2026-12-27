@@ -82,14 +82,14 @@ function passage({width,height:H,length:L,penn},box,sign){
 
 // Split at every survey vertex as well as the expansion joints. This retains
 // curved edges, varying widths and concavities without boxing the footprint.
-function strips(ring,emit){
-  const levels=[...new Set(ring.map(p=>p[1]))].sort((a,b)=>a-b);
+function strips(ring,emit,holes=[]){
+  const levels=[...new Set([ring,...holes].flatMap(r=>r.map(p=>p[1])))].sort((a,b)=>a-b);
   for(let j=1;j<levels.length;j++){
     const end=levels[j];
     for(let z=levels[j-1];z<end;){
       const Z=Math.min(z+4,end),mid=(z+Z)/2,edges=[];
-      for(let i=1;i<ring.length;i++){
-        const [x,a]=ring[i-1],[X,b]=ring[i];
+      for(const contour of [ring,...holes])for(let i=1;i<contour.length;i++){
+        const [x,a]=contour[i-1],[X,b]=contour[i];
         if((a>mid)===(b>mid))continue;
         edges.push(t=>x+(X-x)*(t-a)/(b-a));
       }
@@ -127,6 +127,11 @@ function platforms(h,box,sign,beam,slab){
         const y=covered?H:4.8,mid=(l(d)+u(d))/2;
         box(x,y/2,d,.32,y,.34,color);
         box(x,.28,d,.51,.56,.51,0x41444a);
+        for(const side of [-1,1]){
+          box(x,.5*y,d+side*.19,.46,y,.055,color);
+          beam([x, y-1.45,d],[x+side*1.17,y-.35,d],.075,steel);
+          for(const h of [.68,.92,2.16])box(x,.01+h,d+side*.236,.24,.055,.038,steel);
+        }
         box(x,y-.4,d,.68,.82,.72,steel);
         box(mid,y-.24,d,Math.min(7,u(d)-l(d)),.3,.39,0x353f46);
         if(!covered)box(mid,y+.13,d,Math.min(6,u(d)-l(d)),.2,7.98,0x415567);
@@ -195,11 +200,17 @@ export function parts(h){
   function beam(a,b,r,c){
     add('beam',[a,b,r,c],...a.map((v,i)=>(v+b[i])/2),...a.map((v,i)=>Math.abs(v-b[i])+2*r));
   }
-  function slab(points){
+  function slab(points,ceiling=false){
     const xs=points.map(p=>p[0]),l=Math.min(...xs),u=Math.max(...xs),z=points[0][2],Z=points[1][2];
-    add('slab',points,(l+u)/2,-.6,(z+Z)/2,u-l,1.2,Z-z,true);
+    add(ceiling?'ceiling':'slab',points,(l+u)/2,ceiling?points[0][1]:-.6,(z+Z)/2,u-l,ceiling?.2:1.2,Z-z,!ceiling);
   }
-  if(h.platform)platforms(h,box,sign,beam,slab);
+  function panel(a,b,height,color){
+    const upper=p=>[p[0],p[1]+height,p[2]];
+    add('panel',[[a,b,upper(b),upper(a)],color],(a[0]+b[0])/2,a[1]+height/2,(a[2]+b[2])/2,
+      Math.abs(b[0]-a[0]),height,Math.abs(b[2]-a[2]));
+  }
+  if(h.mezzanine)mezzanine(h,box,sign,beam,slab,panel);
+  else if(h.platform)platforms(h,box,sign,beam,slab);
   else passage(h,box,sign);
   if(cache.size>=6)cache.delete(cache.keys().next().value);
   cache.set(h,items);
@@ -220,4 +231,42 @@ export function damage(h,x,y,z,wide){
     else if(gap<best){best=gap;closest=p;}
   }
   if(!wide&&closest)destroy(closest);
+}
+
+function mezzanine(h,box,sign,beam,slab,panel){
+  const {ring,holes,height:H,spawnX:x,spawnZ:z}=h;
+  strips(ring,(l,r,a,b)=>{
+    const width=Math.max(r(a)-l(a),r(b)-l(b)),n=Math.max(1,Math.ceil(width/4));
+    const point=(u,t)=>[l(t)+(r(t)-l(t))*u,0,t];
+    for(let i=0;i<n;i++){
+      const quad=[point(i/n,a),point(i/n,b),point((i+1)/n,b),point((i+1)/n,a)];
+      slab(quad);slab(quad.map(([X,,Z])=>[X,H,Z]).reverse(),true);
+    }
+  },holes);
+  for(const path of [ring,...holes])for(let i=1;i<path.length;i++){
+    const [u,v]=path[i-1],[U,V]=path[i],n=Math.ceil(Math.hypot(U-u,V-v)/3);
+    for(let j=0;j<n;j++){
+      const at=(k,y)=>[u+(U-u)*k/n,y,v+(V-v)*k/n];
+      for(let row=0;row<8;row++){
+        const y=row*H/8;
+        panel(at(j,y),at(j+1,y),H/8,row===4?navy:row===0?black:row%2?0xd8ccb2:0xd3c7b0);
+      }
+      beam(at(j,H-.42),at(j+1,H-.42),.075,0xffedbb);
+    }
+  }
+  const radius=Math.min(3,Math.max(1,(h.right-h.left)/5));
+  for(const k of [-1,1]){
+    box(x+radius*k,H/2,z,.34,H,.38,0x22596a);
+    box(x+radius*k,.34,z,.6,.68,.62,steel);
+    box(x+radius*k,H-.36,z,.71,.72,.66,black);
+    box(x+k*.72,H-.23,z,.13,.12,3.2,white,1);
+  }
+  box(x,H-.83,z,2*radius,.8,.18,black);
+  for(const k of [-1,1])sign(x,H-.83,z+k*.1,k<0?Math.PI:0,2*radius,.8,h.platform.name+'  •  Exit ↑');
+  for(let j=-2;j<=2;j++){
+    const X=x+radius*j*.43;
+    box(X,.5,z+1.2,.28,1,1.12,steel);
+    box(X,1.04,z+1.2,.3,.09,1.13,black);
+    box(X,1.1,z+.85,.22,.04,.29,0x22cc88,1);
+  }
 }

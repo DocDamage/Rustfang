@@ -23,8 +23,13 @@ export function driveHall(a,cmd,dt){
   const limit=h.width/2-3.2;
   const rubble=h.state?.craters?.some(([x,z])=>Math.hypot(x-m.lane,z-m.d-(h.start??0))<2.5);
   m.v+=((13*cmd.throttle-8*cmd.brake)*(rubble?.56:1)-m.v)*Math.min(1,dt*6);
-  m.d=Math.min(h.length-4,Math.max(4,m.d+m.v*dir*dt));
+  const last=m.d,lane=m.lane,pad=h.mezzanine?.2:4;
+  m.d=Math.min(h.length-pad,Math.max(pad,m.d+m.v*dir*dt));
   m.lane=Math.max(h.left??-limit,Math.min(h.right??limit,m.lane-cmd.moveX*dir*dt*5));
+  if(h.mezzanine&&!inside(h,m.lane,m.d+h.start)){
+    if(inside(h,lane,m.d+h.start))m.lane=lane;
+    else{m.d=last;m.v=0;if(!inside(h,m.lane,m.d+h.start))m.lane=lane;}
+  }
   const s=Math.sin(h.yaw),c=Math.cos(h.yaw);
   a.pose=[h.x+s*m.d+c*m.lane,h.floor??-16,h.z+c*m.d-s*m.lane,h.yaw+(dir<0?Math.PI:0)];
   const end=h.platform?0:m.d<16?0:m.d>h.length-16?1:-1;
@@ -40,14 +45,14 @@ export function cycleHall(a){
 export function hallText({walk:m}){
   const {hall:h,stop:r}=m;
   if(!r)return h.name+'  •  '+Math.round(m.dir>0?h.length-m.d:m.d)+' m  •  Accelerate / reverse';
-  if(h.platform)return h.name+(r.decks.length>1?'  •  J level':'')+(r.hall!==r.deck?'  •  J passage':'')+'  •  H board  •  Jump to street';
+  if(h.platform)return h.name+(r.mezzanines.length?'  •  J level / mezzanine':r.decks.length>1?'  •  J level':'')+(r.hall!==r.deck?'  •  J passage':'')+'  •  H board  •  Jump to street';
   const lines=r.service??[...new Set(r.options.map(o=>o.line))].join(' ');
   return (m.end?'8 Av':'7 Av')+'  •  '+lines+(h.ends[m.end].length>1?'  •  Brake + H change':'')+
     (m.blocked?'  •  Platform unavailable':'  •  H board')+'  •  J platform  •  Jump to street';
 }
 
 // Feet relative to local street grade, not absolute vertical datum elevations.
-const heights={A05:-140,'112':-150,'110':-180,F22:88,'726':-125,B06:-100,Q04:-93};
+const heights={Q03:-99,Q05:-49,A05:-140,'112':-150,'110':-180,F22:88,'726':-125,B06:-100,Q04:-93};
 function profile(r,original,leg){
   const length=leg.arc.at(-1),base=original?.(leg),a=r.deck,b=leg.target.deck;
   function raw(d){
@@ -84,7 +89,7 @@ export function connectPlatforms(p){
       const polygons=polys.filter(v=>(v[3]??median)===level);
       const points=polygons.flatMap(v=>v[2]),xs=points.map(v=>v[0]),zs=points.map(v=>v[1]);
       const left=Math.min(...xs),right=Math.max(...xs),start=Math.min(...zs),end=Math.max(...zs);
-      const delta=heights[r.id]!=null?heights[r.id]*.3048:
+      const delta=r.id==='B08'?(index?-100:-80)*.3048:heights[r.id]!=null?heights[r.id]*.3048:
         r.id==='mnr1'?(level===-2?-40*.3048:-7.6):
         ({Subway:Math.min(-7,(level??-2)*5.5),Elevated:8+5*(level-levels.at(-1)),Viaduct:12,Embankment:5,
           'Open Cut':-6,'At Grade':1,Rail:level<0?Math.min(-8,level*5.5):rail-ground})[structure];
@@ -108,6 +113,14 @@ export function connectPlatforms(p){
         z:r.origin[1]+start*Math.cos(yaw),ends:[[r],[r]]};
     });
     r.deck=r.decks[0];
+    r.mezzanines=(p.nyc.mezzanines[r.id]??[]).map(([level,ids,ring,[spawnX,spawnZ],holes])=>{
+      const xs=ring.map(v=>v[0]),zs=ring.map(v=>v[1]);
+      const left=Math.min(...xs),right=Math.max(...xs),start=Math.min(...zs),end=Math.max(...zs);
+      return {platform:r,mezzanine:true,ids,ring,holes,state:{},level,name:r.name+' · Mezzanine '+level,
+        yaw,left,right,start,end,spawnX,spawnZ,covered:true,floor:ground+level*5.5,
+        width:right-left,height:4.6,length:end-start,x:r.origin[0]+start*Math.sin(yaw),
+        z:r.origin[1]+start*Math.cos(yaw),ends:[[r],[r]]};
+    });
     if(!r.hall){r.hall=r.deck;r.end=0;}
     for(const leg of r.options){
       if(leg.source&&leg.source!==r)continue;
@@ -115,4 +128,13 @@ export function connectPlatforms(p){
       leg.profile=l=>profile(r,original,l);
     }
   }
+}
+
+function inside(h,x,z){
+  let parity=false;
+  for(const ring of [h.ring,...h.holes])for(let j=1;j<ring.length;j++){
+    const [a,b]=ring[j-1],[c,d]=ring[j];
+    if((b>z)!==(d>z)&&x<a+(z-b)*(c-a)/(d-b))parity=!parity;
+  }
+  return parity;
 }
