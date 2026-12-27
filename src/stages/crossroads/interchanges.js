@@ -1,3 +1,4 @@
+import {installWashington,splitLeaves} from './washington.js';
 import {acrossBoundary,meetDecks,continuation,bearings} from './continuations.js';
 import {roadside} from './roadside.js';
 import {stitch,junctionGrades,tieIns} from './junction-grades.js';
@@ -156,6 +157,10 @@ export function installInterchanges(p,data,extra){
   const seg=line.segments.findIndex(s=>s.end>=station);
   const profile=line.profiles?.findLast(r=>r.first<=seg);
   const path=[...before,...points,...after],parts=[];
+  let inserted=0;
+  if(id==='00327'){
+   const count=path.length;splitLeaves(path,start);inserted=path.length-count;
+  }
   const way={piers:[],structure:data.structures[id],id:'ct-'+id,lanes:feet?.length??Math.max(1,Math.floor(width/3.7)),main:k<3,p:path};
   let length=0;
   for(let j=1;j<path.length;j++){
@@ -171,17 +176,17 @@ export function installInterchanges(p,data,extra){
     const room=Math.max(0,s.width-sum(s.laneWidths)/2);
     s.offset=Math.max(-room,Math.min(room,profile.offset));s.flow=profile.flow;
    }
-   s.approach=j<=start||j>end;
+   s.approach=j<=start||j>end+inserted;
    s.routeIndex=k;s.lowClearance=true;
    length+=s.len;parts.push(s);
   }
   for(const [i,s] of parts.entries()){
    s.prev=parts[i-1];s.next=parts[i+1];lay(p,s);
   }
-  if(ext)log.extensions.push({id,k,parts,first:ext.first,join:before.length+(ext.first?0:points.length-1)});
+  if(ext)log.extensions.push({id,k,parts,first:ext.first,join:before.length+(ext.first?0:points.length-1)+(id==='00327'?1:0)});
   sections.push(...parts);base.ways.push(way);log.added.push([id,k,from,to,parts]);
  }
- meetDecks(log);
+ meetDecks(log);installWashington(p);
  // Mainline over the lower branch of interchange 36. The centre vertex
  // is shared with the end of the measured 3.796 m ramp connector.
  const main={id:'ct-00136-through',lanes:3,main:true,p:extra.main,piers:[]};

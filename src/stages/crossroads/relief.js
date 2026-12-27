@@ -1,3 +1,4 @@
+import {loadEast,eastTerrain,eastPhoto} from './east-haven.js';
 import {insetTerrain} from './continuations.js';
 import {loadElmFile,decodeBytes} from '../elm-city/load.js';
 import {elevation,photoTile} from './meriden.js';
@@ -13,7 +14,7 @@ export async function loadRegion(){
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
  const extra=await loadElmFile('region/continuations.json.gz');
- return {heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
+ return {east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
 function terrain(heights,x,z){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);
@@ -30,7 +31,7 @@ export function installRelief(p,data){
  for(const a of p.northAreas)add(a.x,a.z,a.w,a.l);
  const has=(x,z)=>areas.has(key(Math.floor(x/100),Math.floor(z/100)));
  const axis=sample(routes[2],tunnel);
- const raw=insetTerrain(data.extra,(x,z)=>terrain(data.heights,x,z));
+ const raw=eastTerrain(data.east,insetTerrain(data.extra,(x,z)=>terrain(data.heights,x,z)));
  const base=raw(axis.x-axis.dx*265,axis.z-axis.dz*265);
  const exit=raw(axis.x+axis.dx*265,axis.z+axis.dz*265);
  const outside=(x,z)=>{
@@ -84,14 +85,14 @@ export function installRelief(p,data){
   };
  }
  const water=land.waterAt;
- land.waterAt=(x,z)=>has(x,z)?water(x,z):x< -15900&&x> -17000&&z>10900&&z<12200&&raw(x,z)<-.35?0:-Infinity;
+ land.waterAt=(x,z)=>has(x,z)?water(x,z):x>=2200&&x<5800&&z>=3400&&z<8000&&raw(x,z)<.05?.05:x< -15900&&x> -17000&&z>10900&&z<12200&&raw(x,z)<-.35?0:-Infinity;
  p.isLegacy=has;
  p.extensionTiles=(map,i,j)=>{
   const x=i*250,z=j*250;
   const addTile=(a,b,w,l)=>{
    if(has(a+1,b+1))return;
    const key='ext'+a+','+b,u=Math.floor(a/2000),v=Math.floor(b/2000);
-   const photo=photoTile(i,j)??(data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
+   const photo=eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??(data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
     uv:[(a-u*2000)/2000,(b-v*2000)/2000,w/2000,l/2000]}:null);
    map.set(key,{key,x:a,z:b,w,l,north:true,photo});
   };

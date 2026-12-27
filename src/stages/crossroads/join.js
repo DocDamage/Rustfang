@@ -1,3 +1,4 @@
+import {installEast} from './east-haven.js';
 import {installInterchanges} from './interchanges.js';
 import {gradeLegacy} from './grade.js';
 import {installRelief} from './relief.js';
@@ -84,6 +85,7 @@ export function joinHighways(p,data,entry){
   const heights=ring.map(([u,v])=>set.land.heightAt(u,v));
   addFootprint(p,[id,Math.min(...heights)-.4,Math.max(...heights)+h,1,[[ring]]]);
  }
+ installEast(p,data.east,ids);
  for(const [name,X,z,r] of gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];

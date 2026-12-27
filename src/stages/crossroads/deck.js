@@ -2,7 +2,7 @@
 export function deckAt(p,x,z,dx,dz,previous){
  let best=null,cost=Infinity;
  for(const s of p.interstate?.query(x,z)??[]){
-  if(s.way.kind||s.ruin?.down)continue;
+  if(s.way.kind||s.ruin?.down||s.leaf?.angle>0)continue;
   const u=x-s.x,v=z-s.z,across=u*s.v-v*s.u,t=u*s.u+v*s.v;
   const gap=Math.max(0,Math.abs(t)-s.len/2),dir=Math.abs(dx*s.u+dz*s.v);
   if(s.routeIndex!=null&&(gap>.15||Math.abs(across)>s.width||dir<.92||s.h<p.colliders.land.heightAt(x,z)-.2))continue;

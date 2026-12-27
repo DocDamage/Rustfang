@@ -1,3 +1,4 @@
+import {parkStarts,griftworld} from './griftworld.js';
 import { vegasReady } from '../vegas/map.js';
 import { neonCircuit } from './neon-circuit.js';
 import {gates} from '../crossroads/network.js';
@@ -15,7 +16,8 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   ...vegasStarts.map(([name])=>[name,()=>vegasWorld(name),false,true]),
   [FAIR_ENTRY,()=>elmWorld(FAIR_ENTRY),true],
   ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),
-  ...gates.map(([name])=>[name,()=>elmWorld(name),true])];
+  ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
+  ...parkStarts.map(([name])=>[name,()=>griftworld(name)])];
 // A district shares its parent city's data. Keep the arena list available before either city is decoded.
 let loaders;
 const pending=new Map();

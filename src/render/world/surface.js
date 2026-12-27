@@ -105,6 +105,23 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
 const body=`
 vec2 pos=(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz).xz;
 vec4 surfaceNoise=texture2D(inkNoise,pos*.17);
+#ifdef GRIFTWORLD
+  vec2 plaza=mod(pos+155.,310.)-155.;
+  float lane=min(abs(plaza.x),abs(plaza.y));
+  float widthAA=max(.03,length(fwidth(pos)));
+  vec2 cell=abs(fract(pos*.5)-.5);
+  float grout=stripe(min(cell.x,cell.y),.02,.5*widthAA)*(1.-smoothstep(.18,.7,widthAA));
+  diffuseColor.rgb*=1.-.25*grout;
+  if(lane<11.){
+    float ring=length(plaza);
+    float rim=stripe(abs(lane-9.),.3,widthAA);
+    float medallion=stripe(abs(ring-7.),.55,widthAA);
+    float rays=step(ring,6.)*step(0.,cos(12.*atan(plaza.y,plaza.x+.0001)));
+    float dots=stripe(abs(lane-7.5),.35,widthAA)*step(.5,fract((pos.x+pos.y)*.28));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.09,.12),clamp(rim+medallion+.52*rays,0.,1.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.78,.17),dots);
+  }
+#endif
 vec3 dry=pavement(diffuseColor.rgb,pos,surfaceNoise);
 float swell=texture2D(inkNoise,pos*vec2(.015,.094)+vec2(.015,.042)*inkTime).a;
 float wave=texture2D(inkNoise,pos*vec2(.037,.21)-vec2(.012,.025)*inkTime).r;
@@ -142,6 +159,7 @@ export function paintSurface(material,area,plan){
   material.defines={...material.defines};
   if(plan.stage.theme==='gilded'||plan.streamTerrain)material.defines.BOULEVARD=1;
   if(plan.stage.theme==='vegas')material.defines.VEGAS=1;
+  if(plan.resort)material.defines.GRIFTWORLD=1;
   material.onBeforeCompile=shader=>{
     shader.uniforms.ribbons={value:texture};shader.uniforms.segments={value:lines.length};
     shader.vertexShader='attribute float wet; varying float worldWet;\n'+shader.vertexShader

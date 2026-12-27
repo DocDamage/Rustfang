@@ -1,3 +1,5 @@
+import {griftShow,parkTrains} from './grift-show.js';
+import {bridgeParts,updateLeaves} from './washington.js';
 import {guardMesh} from './guardrails.js';
 import { drawVegas } from './vegas-city.js';
 import {transitView} from './transit.js';
@@ -60,7 +62,7 @@ export function createWorldView(place,skins,world){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
-  let transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
   const dirty=new Set();
   const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
   function groupAt(x,z){
@@ -93,11 +95,15 @@ export function createWorldView(place,skins,world){
     for(const site of group.upper??[])g.add(upperView(site,solid));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
+    if(plan.resort&&group.coast)griftShow(g,group.coast,detail,solid);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
     if(group.guards)g.add(new Mesh(guardMesh(group.guards,plan.colliders.land,detail),solid));
-    if(group.freeway)g.add(new Mesh(freewayMesh(group.freeway,detail),solid));
+    if(group.freeway){
+      const fixed=bridgeParts(g,group.freeway,detail,solid);
+      if(fixed.length)g.add(new Mesh(freewayMesh(fixed,detail),solid));
+    }
     if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
     for(const s of group.exits??[])g.add(exitFrame(s));
     for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
@@ -146,6 +152,9 @@ export function createWorldView(place,skins,world){
     if(plan===next)return;
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
+    if(trains){root.remove(trains);free(trains,solid);}
+    trains=plan.resort?parkTrains(plan,solid):null;
+    if(trains)root.add(trains);
     if(transit){root.remove(transit.root);free(transit.root,solid);}
     const vehicles=plan.fleet??plan.transit;
     transit=vehicles?transitView(vehicles):null;
@@ -218,6 +227,7 @@ export function createWorldView(place,skins,world){
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
     transit?.update(eye,otherEye);
+    trains?.userData.sync();
     const reach=plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
     let visibleAreas=areas;
     if(plan.streamTerrain){
@@ -268,11 +278,13 @@ export function createWorldView(place,skins,world){
     for(const [key,item] of sorted.slice(0,first?sorted.length:3)){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const scarred=plan.vegas&&item.terrain&&plan.colliders.land.scars.get(item.area.x,item.area.z).length;
-      const step=plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
+      const step=plan.resort?2:plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
       const mesh=item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
     }
+    if(plan.resort)for(const item of resident.values())item.mesh.userData.showtime?.(now);
+    if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);
   }
   return {root,show,update,rooms};
 }

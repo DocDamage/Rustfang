@@ -55,6 +55,8 @@ export function createWorldRuin(world){
     if(o&&host?.ruin){site.host=host;(host.ruin.children??=[]).push(o);}
   }
   for(const entry of p.destructibleFixtures??[])bind(entry.object,entry.shapes,'fixture');
+  for(const route of p.trains??[])for(const a of route.segments)
+    a.ruin.children=route.cars.map(car=>car.ruin);
   if(p.blocks){
     p.blocks.attach=s=>bind(s,s.shapes,'building');
     p.blocks.detach=s=>{
@@ -181,7 +183,7 @@ export function createWorldRuin(world){
       if(!impact(o,f.body,3.8,wall.speed*3.1,f,vx,vz))return false;
       f.body.vx=vx*SMALL.keep;f.body.vz=vz*SMALL.keep;wall.hit=false;return true;
     },
-    tick(){p.blocks?.trim();},
+    tick(){p.blocks?.trim();p.moveRides?.(world.time);},
   };
   return api;
 }

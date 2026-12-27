@@ -1,3 +1,4 @@
+import {tickWashington} from './washington.js';
 import {deckAt} from './deck.js';
 import {rememberPrevious} from '../../core/fighter.js';
 import {elevation} from './meriden.js';
@@ -59,7 +60,7 @@ function crash(w,a,by){
 export function tickTransit(w,dt){
  const t=w.place.transit,h=w.hero;
  if(!t||!h)return;
- t.clock+=dt;
+ t.clock+=dt;tickWashington(w,dt);
  const b=h.body;
  if(t.gates)for(const f of w.fighters){
   const q=f.body;
@@ -88,6 +89,8 @@ export function tickTransit(w,dt){
  if(w.bout?.setup?.hazards===false)return;
  const active=[];
  for(const a of t.cars){
+  if(a.road===4&&w.place.washington?.closed&&
+    ((a.d<43&&a.dir<0)||(a.d>a.len-12&&a.dir>0)))continue;
   if(!w.fighters.some(f=>Math.abs(a.x-f.body.x)<800&&Math.abs(a.z-f.body.z)<800)){
    a.d=(a.d+dt*a.dir*a.speed+a.len)%a.len;
    if(w.tick%60===0)position(a);

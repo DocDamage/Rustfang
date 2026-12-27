@@ -158,3 +158,24 @@ export function slideBlock(s, dx, dz) {
   s.minZ += dz;
   s.maxZ += dz;
 }
+
+// Preserve the object bound to the destruction system while moving a bridge leaf.
+export function reindexDeck(set,shape,[x,z,h],[X,Z,H]){
+ const length=Math.hypot(X-x,Z-z),dir=h>H?-1:1;
+ const sin=dir*(X-x)/length,cos=dir*(Z-z)/length,hz=length/2+.08;
+ const cx=(x+X)/2,cz=(z+Z)/2,rise=Math.abs(H-h)/(2*hz);
+ const w=Math.abs(cos)*shape.hx+Math.abs(sin)*hz,d=Math.abs(sin)*shape.hx+Math.abs(cos)*hz;
+ removeShape(set,shape);
+ Object.assign(shape,{cx,cz,hz,sin,cos,turned:true,minX:cx-w,maxX:cx+w,minZ:cz-d,maxZ:cz+d,
+  minY:Math.min(h,H)-.72,maxY:Math.max(h,H),deckY:Math.min(h,H),rise,slopeX:rise*sin,slopeZ:rise*cos});
+ insert(set,shape,shape);
+}
+
+// A rigid cabin can cross cell boundaries while keeping its damage and contact identity.
+export function moveCabin(set,s,x,y,z,yaw){
+  const half=(s.maxY-s.minY)/2,cos=Math.cos(yaw),sin=Math.sin(yaw);
+  const w=Math.abs(cos)*s.hx+Math.abs(sin)*s.hz,d=Math.abs(sin)*s.hx+Math.abs(cos)*s.hz;
+  removeShape(set,s);
+  Object.assign(s,{cx:x,cz:z,cos,sin,turned:true,minX:x-w,maxX:x+w,minZ:z-d,maxZ:z+d,minY:y-half,maxY:y+half});
+  insert(set,s,s);
+}

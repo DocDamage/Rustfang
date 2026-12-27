@@ -50,7 +50,7 @@ All 1,034 ends on the 517 added carriageways now have a connection. Of these, 77
 
 The continuation file includes eight ground insets at 2–4 m spacing, surface profiles derived from Connecticut 2023 returns, five additional street polylines and 382 building footprints with height estimates. Inset heights blend into the original terrain. The ground model represents the lower road under the crossing. The elevated surface, including spans above water, uses separate render and collision sections. Surface fits reject high returns and smooth the grade near each join. These are reconstructed elevations, not as-built survey measurements.
 
-Moses Wheeler uses the [fabricator's 14-span layout](https://www.canambridges.com/projects/moses-wheeler-bridge/). The span spacing, girder depths and pier sizes are estimates. Washington Bridge uses the [National Register description](https://npgallery.nps.gov/GetAsset/72ea7edb-743f-4d7f-b476-102685c25a4b#page=6) for the five open-spandrel arches, six ribs per arch and 151-foot double-leaf crossing. The two deck houses and truss details are visual approximations. The bascule is fixed in the road position. Ground and aerial sources are the [CT ECO elevation services](https://cteco.uconn.edu/ctraster/rest/services/elevation) and [2023 orthophotos](https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer).
+Moses Wheeler uses the [fabricator's 14-span layout](https://www.canambridges.com/projects/moses-wheeler-bridge/). The span spacing, girder depths and pier sizes are estimates. Washington Bridge uses the [National Register description](https://npgallery.nps.gov/GetAsset/72ea7edb-743f-4d7f-b476-102685c25a4b#page=6) for the five open-spandrel arches, six ribs per arch and 151-foot double-leaf crossing. The two deck houses and truss details are visual approximations. The bascule waits for clear approaches before bringing down the vehicle gates. Both leaves turn through 1.18 radians, with the deck colliders following the same hinges. The 82-second game cycle is fictional. Ground and aerial sources are the [CT ECO elevation services](https://cteco.uconn.edu/ctraster/rest/services/elevation) and [2023 orthophotos](https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer).
 
 ## Highway world
 
@@ -140,3 +140,17 @@ The images below use Hellblock in the integrated Elm City simulation and the low
 | I-95 over the Housatonic | ![Moses Wheeler Bridge](elm-city/Deck-Wheeler.jpg) |
 | 95-S-115 | ![Ramp meeting the carried mainline](elm-city/Deck-Merge.jpg) |
 | Upper State Street | ![Upper State Street above the parkway](elm-city/Deck-UpperState.jpg) |
+
+## East Haven Center to Momauguin
+
+The four new Elm City starts are East Haven Center, Momauguin, East Haven Town Beach and Cosey Beach Avenue. The shared route via CT 100, CT 142, CT 337 and Coe Avenue reaches Cosey Beach Avenue after 3,486.67 m from the selected Green junction. The extension keeps the existing metre-based projection and adds 136 street paths totaling 44,436.71 m. The map includes 18 terrain tiles sampled at 4 m intervals and matching aerial tiles.
+
+[CTDOT routes and local roads](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_State_Routes_and_Local_Roads/FeatureServer), [Connecticut building footprints](https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/2D_Building_Footprints/FeatureServer/0), CT ECO elevation and imagery inform the geometry. The integrated extension adds 3,546 building footprints, 1,441 fitted pitched roofs and 10,716 canopy points after filtering. Heights, lane widths, grade transitions, building finishes and park furnishings are reconstructions. The model omits some local streets and most interiors. It does not establish surveyed vertical accuracy.
+
+Run these checks from the repository root with Node and the stage assets present.
+
+- `node --max-old-space-size=4200 tools/test-east-haven.mjs` checks shared junctions, street traversal and car inputs at three points per street.
+- `node --max-old-space-size=4200 tools/test-washington.mjs` exercises two complete opening cycles, occupancy holds and restoration of road collision.
+- `node --expose-gc --max-old-space-size=4200 tools/test-ramp-game.mjs` runs the route controls, transfer and combat checks.
+
+[Green](elm-city/TownGreen.jpg) · [Beach pavilion](elm-city/Pavilion.jpg) · [Open bridge](elm-city/Lift.jpg)

@@ -1,3 +1,4 @@
+import {eastStarts} from './east-haven.js';
 import {reserved} from './clearance.js';
 import {meriden,elevation} from './meriden.js';
 import {createWorldPlan} from '../world/plan.js';
@@ -16,7 +17,7 @@ const junctions=[
 export const gates=[...junctions.map(([name,id,d])=>{
  const {x,z,yaw}=sample(routes[id],d);return [name,x,z,yaw];
 }),['Undercliff Road',8178,-26938,-1.52],['Meriden Mall',8986,-26899,1.455],
- ['7-Eleven Chamberlain',8416,-26709,2.84],...rooms.map(([name,x,z])=>[name,x,z,east])];
+ ['7-Eleven Chamberlain',8416,-26709,2.84],...eastStarts,...rooms.map(([name,x,z])=>[name,x,z,east])];
 export function motorway(p,r){
  p.roads.push(r);
  for(let d=320;d<r.len;d+=900){
@@ -41,6 +42,8 @@ export function motorway(p,r){
   if(p.isLegacy?.(x,z)||reserved(x,z,22))continue;
   // Do not put procedural shops or trees in the Housatonic river channel.
   if(p.colliders.land.waterAt?.(x,z)>p.colliders.land.heightAt(x,z))continue;
+  // Mapped East Haven buildings and canopy replace generic roadside strips.
+  if(p.isLegacy&&x>3350&&x<5500&&z>3080&&z<7500)continue;
   if(r.id===4){
    if(Math.floor(d/29)%4===0&&!reserved(x,z,29)&&!reserved(x,z,58,r.name))
     street(p,x,z,3,point.yaw+side*east,true);

@@ -52,7 +52,7 @@ export function housatonic(q,s,detail){
   }
  }
  for(const m of [99.72,145.74]){
-  if(!owns(m))continue;
+  if(!owns(m+(m<120?-.25:.25)))continue;
   block(m,0,-15,21,5,14,stone);
   block(m,0,-2.4,23,6.4,1.4,cap);
   const d=-s.width-1.38;
