@@ -21,6 +21,21 @@ export function vegasGround(plan,{x,z,w,l}){
     c.fill('evenodd');
     if(a.kind==='pitch'||a.kind==='swimming_pool'){c.strokeStyle='#e9d2a1';c.lineWidth=.32;c.stroke();}
   }
+  for(const r of plan.night?.rooms??[]){
+    const {x:u,z:v}=r.camera;
+    if(u<x-58||u>x+w+58||v<z-58||v>z+l+58)continue;
+    const {W}=r.club;
+    c.save();c.translate(u,v);c.rotate(-r.angle);
+    c.fillStyle='#342939';c.fillRect(-W,-3,W*2,33);
+    c.fillStyle='#705568';c.fillRect(-W,-2,W*2,7);
+    c.fillStyle='#9e143b';c.fillRect(-3,-1,6,9);
+    c.fillStyle='#ddb67a';
+    for(const k of [-1,1]){
+      c.fillRect(k*2.8,-1,.19,9);
+      for(let i=4;i<W;i+=3.3)c.fillRect(k*i,5,.21,5.6);
+    }
+    c.restore();
+  }
   const ways=plan.vegas.streets.get(x,z);
   c.lineCap='round';c.lineJoin='round';
   function trace({path},width,color,shift=0){

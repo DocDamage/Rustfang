@@ -1,3 +1,4 @@
+import { nightlife, openNightDoors, nightStreet } from '../vegas/nightlife.js';
 import { breach, facets } from '../vegas/walls.js';
 import { traffic } from '../vegas/traffic.js';
 import { buildingStream } from '../vegas/stream.js';
@@ -16,6 +17,7 @@ export const vegasStarts=[
   ['Chinatown',-2171,-1456],['Paradise Palms',4060,-2080],['UNLV',2530,674],
   ['Neon Museum',3200,-7243],['Pinball Hall',192,3096],['Convention Center',1719,-2272],
   ['Huntridge',3088,-4900],['Container Park',2930,-6134],['Fashion Show',-38,-1440],
+  ['Red Light District',-410,-2148],
 ].map(([name,x,z])=>['Vegas • '+name,x,z]);
 const landmarks=new Map([[27858544,'pyramid'],[27831699,'paris'],[135457469,'needle'],
   [976405284,'sphere'],[543633658,'gate']]);
@@ -78,6 +80,8 @@ function architecture(p,index){
     const post={x,z,hx:.21,hz:.21,y0:low-.3,y1:base,group:s.group};
     s.posts.push(post);s.shapes.push(addBlock(p.colliders,post));
   }
+  const site=p.night.sites.get(id);
+  if(site)openNightDoors(p,s,site);
   return s;
 }
 function streetLife(p){
@@ -151,7 +155,8 @@ function starts(p,name){
           const a=u+dx*j/n,b=v+dz*j/n,d=Math.hypot(a-x,b-z);
           if(d>310)continue;
           const penalty=r.kind==='service'?90:label.endsWith('I-15')&&r.kind!=='motorway'?150:0;
-          candidates.push({a,b,yaw:Math.atan2(dx,dz),score:d+penalty,street:r.name});
+          const reverse=label.endsWith('Red Light District')&&dz>0;
+          candidates.push({a,b,yaw:reverse?Math.atan2(-dx,-dz):Math.atan2(dx,dz),score:d+penalty,street:r.name});
         }
       }
     }
@@ -179,9 +184,10 @@ export function vegasWorld(name='Las Vegas'){
   const data=vegasMap();
   const p=createWorldPlan(name,'vegas','vegas',bounds,landOf(data));
   p.vegas=data;p.roads=data.roads;
-  decks(p);streetLife(p);
+  nightlife(p);decks(p);streetLife(p);
   p.blocks=buildingStream(p,architecture);
   p.blocks.breach=breach;
+  nightStreet(p);
   starts(p,name);
   p.life=neighborhood(p);
   p.fleet=traffic(p);

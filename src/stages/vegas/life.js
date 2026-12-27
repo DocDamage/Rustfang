@@ -5,7 +5,7 @@ import { TURBO } from '../../config/turbo.js';
 import { openGround } from '../world/plan.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const activities=['delivery','food','repair','home'];
+const activities=['delivery','food','repair','home','night'];
 function curb(p,x,z){
   const roads=p.vegas.streets.get(x,z);
   let best=95,result;
@@ -30,13 +30,22 @@ export function neighborhood(p){
     const place=curb(p,x,z);
     if(place)stops.push({...place,name,id,type:kind==='car_repair'?'repair':'food'});
   }
+  const nightStart=p.name==='Vegas • Red Light District';
+  const visited=new Set();
+  const tour=p.night.rooms.map(room=>{
+    const [x,z]=room.at(0,room.club.D-3.5);
+    return {x,z,name:room.club.title,room,type:'night'};
+  });
+  const diner=tour.find(t=>t.room.club.style==='diner');
+  if(diner)stops.push({...diner,type:'food'});
+  const open=t=>!t.room||!p.night.sites.get(t.room.id).host?.ruin?.down;
   const home=districts.find(d=>d.name==='Paradise Palms');
   home.type='home';
   const nonnegative=(n,fallback)=>Number.isSafeInteger(n)&&n>=0?n:fallback;
   const life={
     stops,districts,home,cash:nonnegative(saved.cash,45),done:nonnegative(saved.done,0),
-    minutes:nonnegative(saved.minutes,18*60+15)%1440,job:districts.find(d=>d.name===saved.job),
-    mode:0,notice:'',ttl:0,timer:0,
+    minutes:nonnegative(saved.minutes,(nightStart?22:18)*60+15)%1440,job:districts.find(d=>d.name===saved.job),
+    visited,mode:nightStart?activities.indexOf('night'):0,notice:'',ttl:0,timer:0,
     tick(w,cmd,dt){
       p.fleet.tick(w,dt);
       const f=w.hero,body=f.body;
@@ -48,7 +57,25 @@ export function neighborhood(p){
       const type=activities[life.mode];
       const nearest=list=>list.reduce((a,b)=>!a||distance(b,body)<distance(a,body)?b:a,null);
       life.district=nearest(districts);
-      const target=life.target=type==='delivery'&&life.job?life.job:nearest(stops.filter(s=>s.type===type));
+      if(type==='night'){
+        const next=nearest(tour.filter(t=>!visited.has(t.name)&&open(t)));
+        life.target=next??life.district;
+        life.arrived=false;
+        const score=visited.size+'/'+tour.length;
+        if(!next){
+          life.action=visited.size===tour.length?'Night tour complete · '+score:'No venues left open · '+score;
+          return;
+        }
+        const [u,v]=next.room.camera.local(body.x,body.z);
+        life.arrived=Math.abs(u)<3&&v>.25&&v<7&&Math.abs(body.y-next.room.y)<5;
+        life.action=(life.arrived?'Check in':'Night tour')+' · '+score;
+        if(life.arrived&&f.alive&&(cmd.pressed&ACT.horn)){
+          visited.add(next.name);life.ttl=1.6;life.timer=0;
+          life.notice=next.name+' · '+visited.size+'/'+tour.length;
+        }
+        return;
+      }
+      const target=life.target=type==='delivery'&&life.job?life.job:nearest(stops.filter(s=>s.type===type&&open(s)));
       if(!target)return;
       const drop=target===life.job;
       const cost=drop?0:type==='food'?9:type==='repair'?25:0;

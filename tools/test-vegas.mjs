@@ -72,13 +72,13 @@ function practice(){
     const close=o=>!o.ruin.down&&Math.hypot(o.ruin.box.x0-t.x,o.ruin.box.z0-t.z)<490;
     drawVegas(view,{structures:p.structures.filter(close),parts:p.parts.filter(close)},true);
   };
-  function demolish(o){
+  function demolish(o,radius=.6){
     assert(o&&!o.down);
     // After a breach, hit another solid section. Shooting the same hole must not damage the shell.
     const strike=()=>{
       const s=o.object.walls?o.shapes.at(-1):o.shapes[0];
       const [x,z]=s.rings?s.rings[0][0]:[s.cx,s.cz];
-      w.ruin.hurt(x,(s.minY+s.maxY)/2,z,.6,o.strength*.36,f);
+      w.ruin.hurt(x,(s.minY+s.maxY)/2,z,radius,o.strength*.36,f);
     };
     strike();assert.equal(o.stage,1);
     strike();assert.equal(o.stage,2);
@@ -96,7 +96,16 @@ function practice(){
   assert(triangles>10000);
   for(const id of [27831699,27858544,976405284,135457469,543633658])demolish(structure(id).ruin);
   for(const kind of ['welcome','wheel','canopy','traffic_signals','bench','waste_basket','street_lamp',
-    'bus_stop','fountain'])demolish(p.parts.find(a=>a.kind===kind&&!a.ruin.down).ruin);
+    'bus_stop','fountain','nightArch','nightPalm','nightValet']){
+    const part=p.parts.find(a=>a.kind===kind&&!a.ruin.down);
+    // A 60 cm strike completely consumes the 55 cm wide basket. Verify both full and partial hits.
+    if(kind==='waste_basket'){
+      const bin=p.parts.find(a=>a.kind===kind&&!a.ruin.down&&a!==part);
+      w.ruin.hurt(bin.piece.x,bin.y+.5,bin.piece.z,.6,bin.ruin.strength*.36,f);
+      assert(bin.ruin.down);
+    }
+    demolish(part.ruin,kind==='waste_basket'?.2:.6);
+  }
   visit(life.home);demolish(p.structures.find(s=>s.house).ruin);demolish(p.trees.find(t=>!t.ruin.down).ruin);
   const spans=p.parts.filter(a=>a.kind==='deck');
   const span=spans.find(a=>!a.road.walk&&a.a[1]>land.heightAt(a.a[0],a.a[2])+5);

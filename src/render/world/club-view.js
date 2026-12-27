@@ -1,15 +1,15 @@
 import {houseDetails} from './house-details.js';
 import {clubLights} from './club-light.js';
 const pi=Math.PI,coal=0x151322,brass=0xe5a965,ivory=0xffecba,chrome=0xd1d4e9,oak=0x8d4934;
-export function clubView(a){
+export function clubView(a,lights=clubLights(a)){
  const {W,D,title,style,red,gold}=a.club;
  const {rear,stages,stageZ,bar,booths,pools,glass,twin,island,factory}=a.layout;
- const {box,post,fixture,label,finish}=clubLights(a);
+ const {box,post,fixture,label,finish}=lights;
  const strip=(x,y,z,w,h,d,col,r=0)=>box(x,y,z,w,h,d,col,r,true);
  const barTop=1.31;
  box(0,.006,0,2*W,.055,2*D,0x392332);
  // Street marquee with a recessed soffit, chasing bulbs and brass kick plates.
- label(title,0,6.93,D+.4,12.4,1.98,red,0,'L O U N G E     •     2 1 +');
+ if(!a.camera)label(title,0,6.93,D+.4,12.4,1.98,red,0,'L O U N G E     •     2 1 +');
  for(let i=-14;i<=14;i++)post(i*.335,5.68,D+2.8,.055,.13,i%3===0?red:ivory,true);
  for(const side of [-1,1]){
   for(let i=0;i<4;i++){

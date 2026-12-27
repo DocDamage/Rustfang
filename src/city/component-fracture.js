@@ -5,7 +5,7 @@ import {addBlock,removeShape} from '../physics/colliders.js';
 // Use the same local slabs for collision, authored box faces and clipped detail.
 export function fracture(o,set,owners,x,y,z,radius,power,events){
   const a=o.object;
-  if(power<2||o.kind==='tree'||o.kind==='vehicle'||a.shell||a.walls||a.moving)return false;
+  if(power<2||o.kind==='tree'||o.kind==='vehicle'||a.shell||a.walls&&!a.night||a.moving)return false;
   const reach=Math.min(5,radius*.98,Math.max(.16,radius*.77+Math.sqrt(power)*.095));
   let count=0;
   // A wheel's coarse backing collider overlaps the gondolas. A direct
@@ -14,6 +14,7 @@ export function fracture(o,set,owners,x,y,z,radius,power,events){
   const mobile=moving&&o.shapes.some(s=>s.mobile&&
     Math.abs(x-s.cx)<=s.hx+.12&&Math.abs(z-s.cz)<=s.hz+.12&&y>=s.minY-.12&&y<=s.maxY+.12);
   for(const s of [...o.shapes]){
+    if(a.night&&!s.interior)continue;
     if(mobile&&!s.mobile)continue;
     if(!s.hx||!s.hz||set.list[s.index]!==s||s.maxY<=s.minY)continue;
     if(a.leaf&&s.road){
@@ -44,6 +45,7 @@ export function fracture(o,set,owners,x,y,z,radius,power,events){
       const q=spec(...bounds);
       if(Math.min(q.hx*2,q.hz*2,q.y1-q.y0)<.001)return;
       const block=addBlock(set,{...q,under:s.under});
+      if(s.interior)block.interior=true;
       if(root){
         block.mobile=true;block.anchor=root;
         block.offset=local(q.x,(q.y0+q.y1)/2,q.z);

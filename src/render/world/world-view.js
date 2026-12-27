@@ -1,4 +1,6 @@
 import {batchVenueCuts} from './venue-batch.js';
+import { nightCast } from './vegas-cast.js';
+import { nightInterior } from './vegas-night.js';
 import {cutIndex} from './cut-index.js';
 import {clubView} from './club-view.js';
 import {fragmentSink,localFragmentSink} from './fragment-body.js';
@@ -69,7 +71,7 @@ export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
-  let trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
   let damage=cutIndex();
   let panorama=null,CHUNK=200,child=null;
   const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
@@ -200,6 +202,7 @@ export function createWorldView(place,skins,world,quality){
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
+    if(cast){root.remove(cast.root);free(cast.root,solid);cast=null;}
     if(trains){root.remove(trains);free(trains,solid);}
     trains=plan.nyc?subwayView(plan):plan.resort?parkTrains(plan,solid,world):plan.services?rioCars(plan,solid,world):null;
     if(trains)root.add(trains);
@@ -372,6 +375,12 @@ export function createWorldView(place,skins,world,quality){
     }
     for(const [key,group] of candidates)if(nearest(group)<reach)
       desired.set(key,{area:group,terrain:false,detail:nearest(group)<(low?Math.min(105,detailReach):detailReach)});
+    if(plan.night&&typeof document!=='undefined')for(const r of plan.night.rooms){
+      const key='night:'+r.club.title;
+      const area={x:r.x-18,z:r.z-18,w:36,l:36};
+      if(nearest(area)>(resident.has(key)?64:52))continue;
+      if(!plan.blocks.get(r.index).ruin?.down)desired.set(key,{area,night:r});
+    }
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }
@@ -383,9 +392,19 @@ export function createWorldView(place,skins,world,quality){
       const old=resident.get(key);if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const scarred=plan.vegas&&item.terrain&&plan.colliders.land.scars.get(item.area.x,item.area.z).length;
       const step=plan.resort?2:plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
-      const mesh=item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
+      const mesh=item.night?nightInterior(item.night):item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
+      if(item.night){
+        const cuts=damage.query(mesh);
+        if(cuts.length){clipFractures(mesh,cuts,false,fragmentSink(world));batchVenueCuts(mesh);}
+      }
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
+    }
+    if(plan.night&&skins?.layerOf&&typeof document!=='undefined'){
+      if(!cast&&plan.night.rooms.some(r=>resident.has('night:'+r.club.title))){
+        cast=nightCast(plan,skins);root.add(cast.root);
+      }
+      cast?.update(resident,now);
     }
     if(plan.resort)for(const item of resident.values())item.mesh.userData.showtime?.(now);
     if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);

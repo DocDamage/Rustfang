@@ -49,7 +49,7 @@ export function facets(s){
   return faces;
 }
 // Subtract a rectangle in the wall's own coordinates, leaving at most four non-overlapping pieces.
-function carve(w,l,r,b,t){
+export function carve(w,l,r,b,t){
   const next=[];
   let cut=false;
   for(const p of w.panes){
@@ -85,7 +85,7 @@ export function cutWall(w,x,y,z,radius,owner){
     changed=true;
     if(owner){
       const left=clamp(t-half,0,1),right=clamp(t+half,0,1),mid=(left+right)/2;
-      (owner.cuts??=[]).push({x:u+dx*mid,z:v+dz*mid,y0,y1,hx:l*(right-left)/2,hz:.34,
+      (owner.cuts??=[]).push({x:u+dx*mid,z:v+dz*mid,y0,y1,hx:l*(right-left)/2,hz:owner.object?.night?1.15:.34,
         yaw:Math.atan2(-dz,dx),raw:true});
     }
   }
@@ -108,11 +108,13 @@ function addPane(set,s,w,p){
 }
 export function rebuild(set,owner,byShape){
   const s=owner.object;
+  const retained=[];
   for(const a of owner.shapes){
+    if(a.interior){retained.push(a);continue;}
     byShape.delete(a);
     removeShape(set,a);
   }
-  s.shapes=[];
+  s.shapes=retained;
   if(!s.curved){
     const ceiling=addPrism(set,s.polygons[0],s.eave-.14,s.roof,s.group);
     s.shapes.push(ceiling);

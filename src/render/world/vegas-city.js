@@ -1,3 +1,4 @@
+import { nightFixture,nightFacade } from './vegas-night.js';
 import { fremont,sphere } from './vegas-media.js';
 import { drawCanopy } from './vegas-canopy.js';
 import { pinball } from './vegas-lettering.js';
@@ -52,6 +53,16 @@ function building(q,g,s,detail){
       if(l<.001)continue;
       const at=(t,b,d=0)=>[u+t*dx+side*d*dz/l,b,v+t*dz-side*d*dx/l];
       const panel=facade(q,s,wall,at,l,design);
+      if(s.night){
+        const {red,gold}=s.night.rooms[0].club;
+        panel(0,1,y,eave,0,0x25142a);
+        panel(0,1,eave-.59,eave-.36,.19,red,1);
+        panel(0,1,eave-.24,eave-.15,.21,gold,15);
+        panel(0,1,y,y+.65,.1,0x6b3346);
+        for(let n=0;n<l-.28;n+=3.2)panel(n/l,(n+.21)/l,y,eave-.6,.09,0x59263b);
+        if(wall.cut)cutEdges(q,wall,at,l);
+        continue;
+      }
       if(s.id===1038023891){
         pinball(panel,(u+U)/2<x-24,y,eave);
         if(wall?.cut)cutEdges(q,wall,at,l);
@@ -91,6 +102,7 @@ function building(q,g,s,detail){
       }
     }
   }
+  if(s.night)for(const room of s.night.rooms)nightFacade(q,g,room,detail);
   if(pitch)roofCap(q,s,outer,i);
   else for(const tri of roofTriangles(rings,Y))q.face(tri,house?0xaa684b:0x81747a);
   if(icon==='gate'){
@@ -133,6 +145,7 @@ function deck(q,p,detail){
 }
 function street(q,g,p,detail){
   const {kind,y,w,h,d,piece:{x,z}}=p;
+  if(kind==='nightPalm'||kind==='nightArch'||kind==='nightValet')return nightFixture(q,g,p,detail);
   if(kind==='deck')return deck(q,p,detail);
   if(kind==='canopy'){
     const vault=neonBatch(fremont);

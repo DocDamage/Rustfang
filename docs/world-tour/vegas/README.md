@@ -1,12 +1,18 @@
 # Rustfang · Las Vegas
 
 Choose **Practice → Arena → Las Vegas** to start on South Las Vegas Boulevard by the Bellagio fountains.
-Quick Match rotates through 21 districts. Pick any **Vegas •** entry to start in that district.
-All 21 share a continuous 118.75 km² map.
+Quick Match rotates through 22 districts. Pick any **Vegas •** entry to start in that district.
+All 22 share a continuous 118.75 km² map.
 
 | Practice on the Strip | Quick Match downtown |
 | --- | --- |
 | ![Transformation](geo-strip.jpg) | ![Fremont district](geo-fremont.jpg) |
+
+## Explore the Red Light District
+
+Start at **Practice → Arena → Vegas • Red Light District** and head through the arch on Highland Drive.
+The [night tour and in-game gallery](NIGHTLIFE.md) covers 19 venues, including cabarets, lounges,
+a record shop, a diner and two poker rooms.
 
 ## Play videos on Fremont Street and the Sphere
 
@@ -47,13 +53,13 @@ Run `sh tools/vegas/video.sh` from the project root with FFmpeg and libvpx to re
 | --- | --- |
 | South Strip | Welcome Sign, Pinball Hall, Pyramid, Tropicana |
 | Central Strip | Fountain Lake, Casino Run, High Roller, Sphere, Fashion Show |
-| North Strip | North Strip, Convention Center, Tower |
+| North Strip | North Strip, Convention Center, Tower, Red Light District |
 | Downtown | Arts District, Fremont, Container Park, Neon Museum, Huntridge |
 | Across the valley | I-15, Chinatown, Paradise Palms, UNLV |
 
 In Practice and free roam, **Taunt** (J or D-pad down by default) cycles between courier work, food,
-repairs and home. The arrow gives a bearing and straight-line distance. Within 18 m, press **Horn**
-(H or D-pad up) to interact. Destinations use accessible street positions near the mapped points.
+repairs, home and the night tour. The arrow gives a bearing and straight-line distance. For services within 18 m, press **Horn**
+(H or D-pad up) to interact. For a tour check-in, cross the threshold and tap Horn just inside.
 
 - Pick up a parcel at a district stop. Deliver it for $60. Later jobs send you farther away.
 - Spend $9 to refill turbo or $25 to repair armor.
@@ -61,7 +67,7 @@ repairs and home. The arrow gives a bearing and straight-line distance. Within 1
 - Cash, deliveries, the current job and the time at each transaction are saved locally by driver.
   This separate local record is outside the profile backup format.
 
-These activities, prices and traffic are gameplay inventions. Businesses are represented by roadside stops.
+These activities, prices and traffic are gameplay inventions. Most businesses use roadside stops.
 The earlier fictional casino interiors, stunt ramps and straightened boulevard remain available as **Neon Circuit**.
 
 ## Damage and streaming
@@ -87,11 +93,11 @@ edges and the curved surfaces of Sphere, Luxor and the STRAT.
 | **At impact** | **After driving through the opening** |
 | ![Fascia cut](Vegas_Breach.jpg) | ![Car inside](Vegas_Inside.jpg) |
 
-On first penetration, the affected structure swaps its solid footprint for a thin roof and wall sections.
+Outside the nightlife venues, the first penetrating hit on a building swaps its solid footprint for a thin roof and wall sections.
 The cuts have stepped edges. Curved collision uses narrow slices. The simulation retains the damaged shell
 until the end of the round. Roof caps and open steel structures such as the Paris tower collapse with
-their host. The holes open into unfurnished shells. There are no surveyed room partitions or volumetric
-fracture of internal materials.
+their host. Most holes open into unfurnished shells. The 13 nightlife buildings start with thin walls,
+open doors and furnished rooms. The room plans are original game designs.
 
 | Before the blast | After streaming away and returning |
 | --- | --- |

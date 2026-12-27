@@ -91,6 +91,10 @@ if(kind==1.){
   }
   #endif
   totalEmissiveRadiance+=led*(1.-.35*dotMask);
+}else if(kind==15.){
+  float pulse=.5+.5*sin(inkTime*3.1+dot(street,vec3(.95,1.6,.72)));
+  totalEmissiveRadiance+=vLight*(.36+pulse*1.45);
+  inkGlow=.4+.6*pulse;
 }else if(kind==6.){
   totalEmissiveRadiance+=vec3(.32,.85,1.);
   inkGlow=.77;
@@ -109,7 +113,7 @@ function material(channel){
       'varying float panel; varying vec3 street; uniform float inkTime;\n'+s.fragmentShader
       .replace('#include <emissivemap_fragment>',finish);
   };
-  m.customProgramCacheKey=()=>channel?'vegas-film-v1':'vegas-neon-v3';
+  m.customProgramCacheKey=()=>channel?'vegas-film-v1':'vegas-neon-v4';
   return inked(m,{line:.66,lift:.2});
 }
 export function neonBatch(channel){

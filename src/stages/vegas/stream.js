@@ -53,6 +53,7 @@ export function buildingStream(p,build,index=p.vegas.index){
       // Damage, including partial damage, lasts until this round is reset.
       if(s.ruin&&s.ruin.health<s.ruin.strength)continue;
       stream.detach?.(s);
+      if(s.night)s.night.host=null;
       for(const shape of s.shapes)removeShape(set,shape);
       const last=structures.pop();
       if(last!==s){last.slot=s.slot;structures[last.slot]=last;}
