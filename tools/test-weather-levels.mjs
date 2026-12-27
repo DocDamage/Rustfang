@@ -1,3 +1,4 @@
+import {checkpoint} from './ai-checkpoint.js';
 import {loadRio} from '../src/stages/rio/atlas.js';
 import {rioStarts} from '../src/stages/rio/world.js';
 // Run in a full checkout. The same registry and fixed simulation steps as the game.
@@ -69,15 +70,18 @@ for(const name of names){
     const world=enter(name),f=world.hero;
     const cmd=createCommand();
     cmd.throttle=.4;
+    const {x,y,z}=f.body;
+    const ai=process.argv.includes("--ai")?checkpoint(world,{x:x+38*Math.sin(f.yaw),y,z:z+38*Math.cos(f.yaw)}):null;
     for(const rain of [false,true]){
       Object.assign(world.air,{front:+rain,water:rain?3:0,soil:rain?.92:0,temperature:16});
-      for(let i=0;i<24;i++)stepWorld(world,[cmd]);
+      for(let i=0;i<24;i++)ai?ai.tick():stepWorld(world,[cmd]);
       const b=f.body;
       assert.ok([b.x,b.y,b.z,b.vx,b.vy,b.vz,b.roadWet,b.soilGrip,world.air.light].every(Number.isFinite));
       assert.equal(world.air.rain>.5,rain);
       assert.ok(b.soilGrip>0&&b.soilGrip<=1&&b.roadWet>=0&&b.roadWet<=1);
     }
-    console.log('PASS',name);
+    if(ai)assert.ok(ai.brain.terrain, name);
+    console.log("PASS",name,...(ai?.intents??[]));
   }catch(e){failed++;console.error('FAIL',name,e.stack);}
 }
 console.log({starts:names.length,failed});

@@ -1,3 +1,4 @@
+import { tacticalTravel, weatherPace } from './terrain-tactics.js';
 import { objectiveFor } from '../modes/objectives.js';
 // One bot: looks around, makes a plan, and works its controller. It knows nothing a player could not see.
 import { BOTS, LEVEL } from '../config/bots.js';
@@ -72,6 +73,7 @@ function toCar(brain, world) {
 
 /** Goes to a place at any height, by road where there is one and over the roofs where there is not. */
 function travel(brain, world, goal) {
+  if(tacticalTravel(brain,world,goal))return;
   const { f } = brain;
   const b = f.body;
   const gap = Math.hypot(goal.x - b.x, goal.z - b.z);
@@ -94,6 +96,7 @@ function attack(brain, world) {
   const { f, target: t } = brain;
   const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
   const level = Math.abs(t.body.y - f.body.y);
+  if(gap>12&&tacticalTravel(brain,world,t.body))return;
   if (f.form === CAR) {
     // A light car bogged down in front of a heavier rival cannot win a standing ram.
     const outmatched = f.def.mass < t.def.mass && (f.def.passAttack || f.def.mass < 1);
@@ -127,12 +130,14 @@ function renew(brain) {
   Object.assign(brain.exit, { room: null, tried: [] });
   brain.chance.counter = null;
   brain.snag = createSnag();
+  brain.terrain=null;
   forget(brain.route);
 }
 
 /** Fills the bot's command for this tick. */
 export function think(brain, world) {
   const { f, hands } = brain;
+  brain.intent='';
   openHands(hands, world.time);
   if (!f.alive) Object.assign(brain, { returned: false, target: null });
   else if (!brain.returned) renew(brain);
@@ -145,12 +150,13 @@ export function think(brain, world) {
     if (dest && ['race','convoy','core','ball','territory','salvage','extraction'].includes(mode.rules.objective)
         && (['race','convoy'].includes(mode.rules.objective) || !brain.target?.alive || Math.hypot(f.body.x-dest.x,
           f.body.z-dest.z)>15)) {
-      travel(brain,world,dest); unstick(brain,world); closeHands(hands); return;
+      travel(brain,world,dest); unstick(brain,world); weatherPace(brain,world); closeHands(hands); return;
     }
     if (world.bout.rule === 'race') {
       const progress = world.show.scores.get(f);
       travel(brain, world, world.place.show.course[progress?.checkpoint ?? 0]);
       unstick(brain, world);
+      weatherPace(brain,world);
       closeHands(hands);
       return;
     }
@@ -184,7 +190,6 @@ export function think(brain, world) {
       const racing = race && ['Time trial', 'Chariot competition'].includes(world.show.mode);
       if (racing && f.armor > f.def.armor * 0.18) {
         const path = world.place.show.course;
-        if (f.form !== CAR) toCar(brain, world);
         travel(brain, world, path[race.checkpoint]);
       } else if (brain.errand) travel(brain, world, brain.errand);
       else if (place) travel(brain, world, place);
@@ -192,9 +197,10 @@ export function think(brain, world) {
       else if (brain.target) attack(brain, world);
     }
     // A new car move or super would take steering away on the way off a sinking block.
-    if (!escaping && !defending && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
+    if (!['breach','cutoff'].includes(brain.intent) && !escaping && !defending && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
     unstick(brain, world);
     mindTheEdge(brain, world);
+    if(!escaping&&!defending)weatherPace(brain,world);
   }
   closeHands(hands);
 }
