@@ -79,3 +79,7 @@ geometry must be exported through the same part-local coordinates and bone names
 This is a native-model refinement and Blender editing foundation. It is not an exact
 hand-sculpted reproduction of all 276 concept views. It does not certify visual
 interpenetration under every combat pose, a complete match per mode, or RTX 3060 FPS.
+
+## Captured game validation
+
+All 46 appearances passed the real WebGL practice test, including forward/reverse transformations and attack/signature input. See the [92 actual in-game captures](MACHINE-IN-GAME-GALLERY.md) and [browser test results](images/vehicles/in-game/test-results.json).
