@@ -19,7 +19,7 @@ try{
 const p=elmWorld(),h=p.colliders.land.heightAt;
 assert.equal(p.regionalStarts.size,14);
 const grid=wideStreets(p.colliders);
-for(const {path} of p.roads)for(let j=1;j<path.length;j++){
+for(const {path} of p.localRoads)for(let j=1;j<path.length;j++){
   const [x,z]=path[j-1],[u,v]=path[j],n=Math.ceil(Math.hypot(x-u,z-v)/3);
   for(let k=0;k<=n;k++){
     const a=x+(u-x)*k/n,b=z+(v-z)*k/n;

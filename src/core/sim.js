@@ -1,3 +1,4 @@
+import {tickTransit} from '../stages/crossroads/traffic.js';
 import { watchObjectives, filterCommand } from '../modes/objectives.js';
 import { forceForm, formLock } from '../modes/state.js';
 import { tickPublicLifts } from '../stages/elm-city/upper-public.js';
@@ -182,6 +183,7 @@ export function stepWorld(world, commands) {
   world.ferris?.tick(dt);
   world.sinking?.tick(dt);
   world.crowd?.tick(dt);
+  if (!held && world.place.transit) tickTransit(world,dt);
   tickWater(world, dt);
   tickFuel(dt, world);
   if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);

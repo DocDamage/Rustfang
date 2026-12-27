@@ -1,3 +1,5 @@
+import {loadRegion} from '../crossroads/relief.js';
+import {joinHighways} from '../crossroads/join.js';
 import {northExtension} from './region/north.js';
 import {regionalLandmarks,regionStarts} from './region/index.js';
 import { paintWestHavenBeaches,mapWestHavenShore } from './westhaven-shore.js';
@@ -61,6 +63,7 @@ export function setElmData(value) {
   data={...value,grids,covers,bridges};
 }
 export async function loadElmWorld(){
+  const regionalData=loadRegion();
   const manifest=await openElmCity();
   const coverManifest=await loadElmFile('cover-manifest.json');
   const tiles=[],cover=[];
@@ -90,7 +93,7 @@ export async function loadElmWorld(){
     architecture.push(...part.architecture);
     canopy.push(...part.canopy);
   }
-  setElmData({manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,
+  setElmData({regionalData:await regionalData,manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,
     architecture,ortho,west,south,campus,medical,east,heights,interstate,north,point,wh});
 }
 function atTile(x,z){
@@ -285,5 +288,6 @@ export function elmWorld(entry){
   fairStarts(p,entry);
   neighborhoodStarts(p,entry);
   if(p.regional)regionStarts(p,entry);
+  if(data.regionalData)joinHighways(p,data.regionalData,entry);
   return p;
 }

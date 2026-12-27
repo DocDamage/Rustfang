@@ -54,7 +54,7 @@ export function selectRegion(p,entry){
 // terrain outside each wall, so doors and ramps meet both the physics and rendered ground.
 function grade(p){
   const pads=[
-    [-550,-844,-.32,33,43,16],[-433,1420,-.594,78,53,2.81],[-992,1233,.594,14,46,3.8],
+    [-550,-844,-.32,33,43,16],[-433,1420,-.594,78,53,2.81],[-992,1233,-.594,14,46,3.8],
     [-894,681,-.34,47,55,5],[-3823,-517,-.64,32,60,5.42],[2460,4540,0,49,28,2.55]
   ].map(([x,z,r,w,d,y])=>({x,z,c:Math.cos(r),s:Math.sin(r),w,d,y}));
   const land=p.colliders.land;

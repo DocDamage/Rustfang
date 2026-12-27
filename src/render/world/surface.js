@@ -106,8 +106,8 @@ export function paintSurface(material,area,plan){
   const n=2**Math.ceil(Math.log2(Math.max(1,lines.length)));
   while(lines.length<n){lines.push(new Vector4(0,0,0,0));sizes.push(new Vector4(-200,0,0,0));}
   material.defines={...material.defines,RIBBONS:n};
+  if(plan.stage.theme==='gilded'||plan.streamTerrain)material.defines.BOULEVARD=1;
   if(plan.stage.theme==='vegas')material.defines.VEGAS=1;
-  if(plan.stage.theme==='gilded')material.defines.BOULEVARD=1;
   material.onBeforeCompile=shader=>{
     shader.uniforms.ribbonLine={value:lines};shader.uniforms.ribbonSize={value:sizes};
     shader.vertexShader='attribute float wet; varying float worldWet;\n'+shader.vertexShader

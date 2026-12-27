@@ -1,3 +1,4 @@
+import {transitView} from './transit.js';
 import { vegasView } from './vegas-view.js';
 import {worldWreckMesh} from './world-wreck.js';
 import { westHavenSigns } from './westhaven-signs.js';
@@ -57,7 +58,7 @@ export function createWorldView(place,skins,world){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
-  let plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
+  let transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
   const dirty=new Set();
   const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
   function groupAt(x,z){
@@ -125,7 +126,7 @@ export function createWorldView(place,skins,world){
     if(group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
     if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
     for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
-    if(group.trees.length)g.add(new Mesh(trees(group.trees,detail),solid));
+    if(group.trees.length)g.add(new Mesh(trees(group.trees,detail&&(!plan.extensionTiles||group.trees.length<100)),solid));
     for(const part of group.parts){
       if(part.vegas)continue;
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
@@ -137,6 +138,9 @@ export function createWorldView(place,skins,world){
     if(plan===next)return;
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
+    if(transit){root.remove(transit.root);free(transit.root,solid);}
+    transit=plan.transit?transitView(plan.transit):null;
+    if(transit)root.add(transit.root);
     rooms.length=0;
     for(const s of plan.structures){
       if(s.fuelRoof||s.unhSport)continue;
@@ -192,7 +196,7 @@ export function createWorldView(place,skins,world){
         for(let u=x-rx-12;u<x+rx+12+CHUNK;u+=CHUNK)
           for(let v=z-rz-12;v<z+rz+12+CHUNK;v+=CHUNK)groupAt(u,v);
       }
-      for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
+      if(!plan.streamTerrain)for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
         areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
     }
     zones.show(plan.zones);
@@ -201,6 +205,21 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    transit?.update(eye,otherEye);
+    const reach=plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
+    let visibleAreas=areas;
+    if(plan.streamTerrain){
+      const tiles=new Map();
+      for(const e of [eye,otherEye])if(e){
+        for(let i=Math.floor((e.x-reach)/250);i<=Math.floor((e.x+reach)/250);i++)
+          for(let j=Math.floor((e.z-reach)/250);j<=Math.floor((e.z+reach)/250);j++){
+            if(plan.extensionTiles){plan.extensionTiles(tiles,i,j);continue;}
+            const key='t'+i+','+j;
+            tiles.set(key,{key,x:i*250,z:j*250,w:250,l:250,north:true,photo:plan.photoTile?.(i,j)});
+          }
+      }
+      visibleAreas=[...areas,...tiles.values()];
+    }
     // Damage changes only the owning chunks and adjoining terrain/shadow/roof tiles.
     const changes=plan.ruinChanges??[];
     for(;seen<changes.length;seen++){
@@ -224,9 +243,9 @@ export function createWorldView(place,skins,world){
     // Both split-screen passes share one scene. Keep a tile while either driver can see it.
     const nearest=otherEye ? area=>Math.min(distance(eye,area),distance(otherEye,area)) : area=>distance(eye,area);
     const desired=new Map();
-    for(const area of areas)if(nearest(area)<REACH)desired.set(area.key,{area,terrain:true});
-    for(const [key,group] of groups)if(nearest(group)<REACH)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<260});
+    for(const area of visibleAreas)if(nearest(area)<reach)desired.set(area.key,{area,terrain:true});
+    for(const [key,group] of groups)if(nearest(group)<reach)
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.extensionTiles?150:260)});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }

@@ -1,7 +1,7 @@
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 import { drawBeam,drawWedge } from '../arena/boxes.js';
 import { TILE } from '../arena/arena-atlas.js';
-import { CanvasTexture, DoubleSide, Group, Mesh, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import { CanvasTexture, Group, Mesh, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { inked } from '../ink/shared.js';
 
 const tau=2*Math.PI;
@@ -85,10 +85,10 @@ export function coastLabels(items){
     c.fillText(label,512,80,955);
     const tex=new CanvasTexture(canvas);tex.colorSpace=SRGBColorSpace;
     const m=new Mesh(new PlaneGeometry(a.kind==='pavilion'?12:6,a.kind==='pavilion'?1.85:.92),
-      inked(new MeshLambertMaterial({map:tex,side:DoubleSide})));
+      inked(new MeshLambertMaterial({map:tex})));
     if(a.label){m.position.set(...a.sign);m.rotation.y=a.angle;m.scale.setScalar(1.65);}
     else m.position.set(a.x,a.y+(a.kind==='pavilion'?4.55:2.4),a.z+(a.kind==='pavilion'?a.d*.5+.3:1));
-    root.add(m);
+    const back=m.clone();back.rotation.y+=Math.PI;root.add(m,back);
   }
   return root;
 }

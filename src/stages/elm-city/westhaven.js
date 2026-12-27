@@ -76,6 +76,7 @@ export function addWestHaven(plan){
     if(inMilford(wh,x,z))continue;
     ids.add(b[0]);addFootprint(plan,b);
   }
+  if(plan.geo.regionalData)return;
   // Keep the playable collision limit on the actual Milford municipal line, not an arbitrary tile seam.
   const set=plan.colliders;
   const wall=(a,b)=>{

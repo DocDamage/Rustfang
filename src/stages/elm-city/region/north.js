@@ -27,9 +27,11 @@ export function northExtension(p){
   }
   fill(-4200,-2600,-3500,-2700);fill(600,3400,-3500,-2700);
   fill(-4200,3400,-5100,-3500);fill(-1000,3400,-14700,-5100);
+  if(!p.geo.regionalData){
   const wall=(x,z,hx,hz)=>addBlock(p.colliders,{x,z,hx,hz,y0:-100,y1:400});
   wall(-4200,-3900,.05,1200);wall(-2600,-5100,1600,.05);
   wall(-1000,-9900,.05,4800);wall(3400,-8700,.05,6000);
+  }
   const inside=(x,z)=>x>=-4200&&x<=3400&&z< -2700&&(z< -3500||x< -2600||x>600);
   const lake=(x,z)=>Math.hypot((x-160+Math.sin(z/210)*39)/206,(z+4810)/680);
   function authored(x,z){

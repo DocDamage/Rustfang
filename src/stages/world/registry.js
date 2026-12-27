@@ -1,3 +1,4 @@
+import {gates} from '../crossroads/network.js';
 import {destinations} from '../elm-city/region/index.js';
 import { districts } from '../elm-city/neighborhoods.js';
 import { FAIR_ENTRY } from '../elm-city/fair-haven.js';
@@ -10,6 +11,6 @@ import { vegasStarts, vegasWorld } from './vegas.js';
 const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],['Gilded Apocalypse',gildedWorld],
   ['Las Vegas',vegasWorld],...vegasStarts.map(([name])=>[name,()=>vegasWorld(name)]),
   [FAIR_ENTRY,()=>elmWorld(FAIR_ENTRY),true],
-  ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true])];
+  ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),...gates.map(([name])=>[name,()=>elmWorld(name),true])];
 export const worldNames=()=>entries.filter(([,,elm])=>!elm||elmReady()).map(([name])=>name);
 export const worldByName=name=>entries.find(([label])=>label===name)?.[1];

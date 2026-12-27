@@ -25,7 +25,7 @@ export function halls(p){
       }
     }
   }
-  const station=site(p,-992,1233,.594,3.8);
+  const station=site(p,-992,1233,-.594,3.8);
   station.frame(27,91,15,brick,13,13);station.sign('UNION STATION',0,46.2,12);
   for(const k of [-1,1]){
     for(let v=-40;v<=40;v+=8){
@@ -45,10 +45,10 @@ export function halls(p){
   }
   station.paint(0,46.4,.2,.3,17,1.8,cream);
   station.paint(.6,46.4,1.4,.3,17,.2,cream);
-  const garage=site(p,-921,1143,.594,3.6);
+  const garage=site(p,-921,1143,-.594,3.6);
   garage.frame(50,63,12,stone,21);
   for(let i=-2;i<=2;i++){
-    const train=site(p,...station.at(37,i*25),.594,3.55);
+    const train=site(p,...station.at(37,i*25),-.594,3.55);
     train.box(0,0,4,23,1,4,stone);
     train.box(0,0,4.1,23,.5,.6,red);
     for(const k of [-1,1])for(let j=-9;j<=9;j+=3)train.paint(k*2.1,j,.2,2.4,2.6,1.6,glass);

@@ -54,6 +54,13 @@ export function photoRoofGeometry(area){
 export function attachOrthophoto(terrain,area){
   new TextureLoader().load(new URL(area.photo.file,base).href,texture=>{
     if(terrain.userData.released){texture.dispose();return;}
+    if(area.photo.uv){
+      const [u,v,w,h]=area.photo.uv,img=texture.image;
+      const crop=document.createElement('canvas');
+      crop.width=Math.round(img.width*w);crop.height=Math.round(img.height*h);
+      crop.getContext('2d').drawImage(img,u*img.width,v*img.height,crop.width,crop.height,0,0,crop.width,crop.height);
+      texture.image=crop;
+    }
     texture.flipY=false;texture.colorSpace=SRGBColorSpace;
     texture.minFilter=LinearMipmapLinearFilter;texture.anisotropy=4;texture.needsUpdate=true;
     // Photograph contains the actual water colour, so remove the semantic water tint.

@@ -1,3 +1,4 @@
+import {reserved} from '../crossroads/clearance.js';
 import { exitSigns } from './exit-signs.js';
 import { mapPearlHarbor } from './q-bridge.js';
 // Sloping carriageways are separate physical decks. Traffic below a flyover stays at its own elevation.
@@ -83,6 +84,7 @@ function slab(s,set,query,street){
   s.width=base.hx;
   const deck=addBlock(set,{...base,y0:low-.98,y1:high});
   deck.road=s.way.id;
+  if(set.regionalRoads&&reserved(s.x,s.z,s.width+3))deck.merge=true;
   deck.rise=(high-low)/(depth*2);
   deck.deckY=low;
   deck.slopeX=deck.rise*deck.sin;deck.slopeZ=deck.rise*deck.cos;
@@ -90,6 +92,8 @@ function slab(s,set,query,street){
   for(const side of [-1,1]){
     if(!edge(s,side,query))continue;
     const [a,,b]=s.at(.5,side*(s.half-.24));
+    // Do not close a mapped merge with an outer guard inherited from the OSM surface.
+    if(set.regionalRoads&&reserved(a,b,3.7))continue;
     const rail=addBlock(set,{x:a,z:b,hx:.215,hz:depth,yaw:s.yaw,y0:low-.19,y1:high+.89});
     rail.guard=s.way.id;
     s.rails.push(side);
@@ -120,6 +124,7 @@ function trimTerrain(land,query){
 }
 export function mapInterstate(plan){
   const data=plan.geo.interstate;
+  plan.colliders.regionalRoads=!!plan.geo.regionalData;
   if(!data)return;
   const ways=[],sections=[],{colliders:set}=plan;
   const terminal=new Set(data.joins.map(terminalKey));
