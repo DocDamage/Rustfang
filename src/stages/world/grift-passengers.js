@@ -47,6 +47,7 @@ function available(ride){
   return !ride.hosts.some(down)&&ride.seats.some(s=>!s.rider&&!s.shape?.gone&&!down(s.car??{}));
 }
 export function closestRide(p,b){
+  if(p.nycPlan)b=p.nycPlan.local(b);
   let best=null,d=18;
   for(const r of p.boarding){
     const gate=r.gateway;
@@ -67,7 +68,8 @@ function exit(f,p,eject){
   if(eject){
     b.vy=12;b.vx=12*Math.sin(f.yaw);b.vz=12*Math.cos(f.yaw);b.grounded=false;
   }else{
-    const [x,z]=r.metro?platformExit(p,r):nearestOpen(p,r.x,r.z,2.5,60)??[r.x,r.z];
+    let [x,z]=r.metro?platformExit(p.nycPlan??p,r):nearestOpen(p,r.x,r.z,2.5,60)??[r.x,r.z];
+    if(p.nycPlan&&r.metro){x+=p.nycPlan.dx;z+=p.nycPlan.dz;}
     Object.assign(b,{x,z,y:p.colliders.land.heightAt(x,z),vx:0,vy:0,vz:0,grounded:true});
     rememberPrevious(f);
   }
@@ -159,6 +161,7 @@ export function followPassengers(world,dt){
     let x,y,z,yaw;
     if(a.walk){
       [x,y,z,yaw]=a.pose;
+      if(world.place.nycPlan){x+=world.place.nycPlan.dx;z+=world.place.nycPlan.dz;}
     }else if(r.metro){
       const stop=rideTrain(a,dt);
       if(stop){
@@ -177,6 +180,7 @@ export function followPassengers(world,dt){
         rememberPrevious(f);
       }
       [x,y,z,yaw]=a.pose;
+      if(world.place.nycPlan){x+=world.place.nycPlan.dx;z+=world.place.nycPlan.dz;}
     }else if(r.slide){
       const path=r.slide.path,t=2*a.elapsed+.45*a.elapsed**2;
       if(t>=path.length-1){exit(f,world.place,true);continue;}

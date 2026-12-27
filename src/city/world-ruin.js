@@ -75,11 +75,11 @@ export function createWorldRuin(world){
     const host=p.structures.find(s=>s.hospital?.rooms.includes(site.room)||s.unhRooms?.includes(site.room));
     if(o&&host?.ruin){site.host=host;(host.ruin.children??=[]).push(o);}
   }
-  for(const entry of p.destructibleFixtures??[])bind(entry.object,entry.shapes,'fixture');
+  for(const entry of p.destructibleFixtures??[])bind(entry.object,entry.shapes,entry.kind??'fixture');
   for(const route of p.trains??[])for(const a of route.segments)
     a.ruin.children=route.cars.map(car=>car.ruin);
   if(p.blocks){
-    p.blocks.attach=s=>bind(s,s.shapes,'building');
+    p.blocks.attach=(s,kind='building')=>bind(s,s.shapes,kind);
     p.blocks.detach=s=>{
       const o=s.ruin;
       if(!o)return;
@@ -96,6 +96,10 @@ export function createWorldRuin(world){
   function changed(o){
     if(o.kind==='vehicle')return;
     p.ruinChanges.push(o);
+    if(p.nycPlan&&o.box.x0<p.nycPlan.dx+26000&&o.box.z1>p.nycPlan.dz-19000){
+      const {dx,dz}=p.nycPlan,b=o.box;
+      p.nycPlan.ruinChanges.push({object:o.object,box:{x0:b.x0-dx,x1:b.x1-dx,z0:b.z0-dz,z1:b.z1-dz}});
+    }
     api.shape++;
     if(p.vegas)set.revision=api.shape;
   }

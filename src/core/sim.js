@@ -195,7 +195,10 @@ export function stepWorld(world, commands) {
   world.ferris?.tick(dt);
   world.sinking?.tick(dt);
   world.crowd?.tick(dt);
-  if (!held && world.place.nyc && world.hero && world.bout?.setup?.hazards!==false) world.place.fleet.tick(world,dt);
+  if (!held && world.hero && world.bout?.setup?.hazards!==false) {
+    if(world.place.nyc)world.place.fleet.tick(world,dt);
+    world.place.tickCity?.(world,dt);
+  }
   if (!held && world.place.transit) tickTransit(world,dt);
   if (!held && !world.calm && world.hero && commands[0] && (!world.bout ||
       ['cruise', 'foot-roam', 'robot-roam'].includes(world.bout.mode?.rules?.id)))

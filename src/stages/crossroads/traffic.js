@@ -139,8 +139,14 @@ export function tickTransit(w,dt){
 
 // Use each CTDOT carriageway's direction. Ramps keep their own route ID.
 export function soundTraffic(plan,lines){
- // Each I-95 traffic path runs continuously through all eight municipalities.
- const paths=lines.filter(r=>r.name!=='95-N'&&r.name!=='95-S');
+ // Each CT carriageway runs west to east in the survey. New York ways
+ // instead follow traffic, so reverse only the southbound geometry.
+ const southbound=new Map(),northbound=new Map();
+ for(const r of lines)if(r.name==='I 95'&&r.type==='M'){
+  southbound.set(r.path[0].join(','),r);
+  northbound.set(r.path.at(-1).join(','),r);
+ }
+ const paths=lines.filter(r=>r.name!=='95-N'&&r.name!=='95-S'&&r.name!=='I 95');
  for(const name of ['95-N','95-S']){
   const parts=lines.filter(r=>r.name===name).sort((a,b)=>a.path[0][0]-b.path[0][0]);
   const joined=[];
@@ -152,6 +158,15 @@ export function soundTraffic(plan,lines){
    }
    joined.push(...r.path);
   }
+  const ways=name==='95-S'?southbound:northbound;
+  const extension=[];
+  let point=joined[0];
+  while(point&&ways.has(point.join(','))){
+   const key=point.join(','),r=ways.get(key);ways.delete(key);
+   const part=name==='95-S'?r.path:r.path.slice().reverse();
+   extension.push(...part.slice(1));point=part.at(-1);
+  }
+  if(extension.length)joined.unshift(...extension.reverse());
   if(joined.length)paths.push({...route(joined,9),name,type:'M'});
  }
  for(const [i,path] of paths.entries()){

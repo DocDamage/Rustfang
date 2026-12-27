@@ -110,7 +110,7 @@ export function installRelief(p,data){
   const addTile=(a,b,w,l)=>{
    if(has(a+1,b+1))return;
    const key='ext'+a+','+b,u=Math.floor(a/2000),v=Math.floor(b/2000);
-   const photo=soundPhoto(data.sound,a,b,w,l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??townPhoto(a,b,w,l,data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
+   const photo=land.newYork?.(a+w/2,b+l/2)?null:soundPhoto(data.sound,a,b,w,l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??townPhoto(a,b,w,l,data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
     uv:[(a-u*2000)/2000,(b-v*2000)/2000,w/2000,l/2000]}:null);
    map.set(key,{key,x:a,z:b,w,l,north:true,photo});
   };

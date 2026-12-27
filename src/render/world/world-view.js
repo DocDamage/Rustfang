@@ -66,7 +66,7 @@ export function createWorldView(place,skins,world){
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
   let trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
-  let panorama=null,CHUNK=200;
+  let panorama=null,CHUNK=200,child=null;
   const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
   const dirty=new Set();
   const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
@@ -78,6 +78,22 @@ export function createWorldView(place,skins,world){
   }
   function makeGroup(group,detail){
     if(group.indices)group={...group,structures:group.structures.concat(group.indices.map(plan.blocks.get))};
+    // Damage lives in match coordinates. The child renders local geometry,
+    // including breached walls and rubble, under a translated parent.
+    const view=o=>{
+      if(!plan.renderChild||!o.ruin?.stage&&!o.proxy?.shell&&!o.ruin?.cuts)return o;
+      const local=q=>({...q,x:q.x-plan.dx,z:q.z-plan.dz});
+      const ruin={...o.ruin,debris:o.ruin.debris.map(local),cuts:o.ruin.cuts?.map(local)};
+      if(!o.proxy?.shell)return {...o,ruin};
+      const {walls,breaks,eave}=o.proxy;
+      const pt=([x,z])=>[x-plan.dx,z-plan.dz];
+      return {...o,ruin,shell:true,eave,breaks:breaks.map(local),
+        walls:walls.map(w=>({...w,a:pt(w.a),b:pt(w.b)}))};
+    };
+    if(plan.renderChild){
+      group={...group};
+      for(const k of ['structures','parts','trees','coast'])if(group[k])group[k]=group[k].map(view);
+    }
     const original=group;
     group={...group};
     for(const key of ['structures','parts','trees','coast','upper','whSigns','fuel','bridges','freeway','spans',
@@ -153,12 +169,20 @@ export function createWorldView(place,skins,world){
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
     }
     const cuts=wrecks.flatMap(o=>o.ruin?.down?[]:o.ruin?.cuts??[]).filter(q=>!q.raw);
-    clipFractures(g,cuts,false,fragmentSink(world));
+    if(plan.renderChild&&cuts.length){
+      // Clip in global space so detached fragments retain their impact pose.
+      g.position.set(plan.dx,0,plan.dz);
+      clipFractures(g,cuts.map(q=>({...q,x:q.x+plan.dx,z:q.z+plan.dz})),false,fragmentSink(world));
+      g.position.set(0,0,0);
+    }else clipFractures(g,cuts,false,fragmentSink(world));
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     return g;
   }
   function show(next){
     if(plan===next)return;
+    if(child){
+      root.remove(child.root);free(child.root,solid);child=null;
+    }
     CHUNK=next.nyc?90:next.rio?52:200;
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
@@ -230,15 +254,29 @@ export function createWorldView(place,skins,world){
         for(let u=x-rx-12;u<x+rx+12+CHUNK;u+=CHUNK)
           for(let v=z-rz-12;v<z+rz+12+CHUNK;v+=CHUNK)groupAt(u,v);
       }
-      if(!plan.streamTerrain)for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
+      if(!plan.renderChild&&!plan.streamTerrain)for(let x=b.minX;x<b.maxX;x+=250)for(let z=b.minZ;z<b.maxZ;z+=250)
         areas.push({key:'t'+x+','+z,x,z,w:Math.min(250,b.maxX-x),l:Math.min(250,b.maxZ-z)});
     }
     zones.show(plan.zones);
+    if(plan.renderChild)return;
     const start = world?.bout && world.hero ? world.hero.body : plan.spawn;
     update(start,[],0,0,-1,null,true);
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    if(plan.nycPlan){
+      const c=plan.nycPlan;
+      const eyes=[eye,otherEye].filter(Boolean).map(c.local).filter(b=>b.x<26500&&b.z> -17500);
+      if(eyes.length){
+        const fresh=!child;
+        if(fresh){
+          child=createWorldView(c,skins,world);child.show(c);
+          child.root.position.set(c.dx,0,c.dz);root.add(child.root);
+        }
+        child.root.visible=true;
+        child.update(eyes[0],[],dt,now,ridden,eyes[1],fresh);
+      }else if(child)child.root.visible=false;
+    }
     const onPeak=plan.nyc?eye:plan.rio&&[eye,otherEye].find(e=>e&&(
       Math.hypot(e.x-24567,e.z-3555)<155||
       (e.y>65&&e.x>28900&&e.x<30200&&e.z>3200&&e.z<4100)));
@@ -289,12 +327,13 @@ export function createWorldView(place,skins,world){
     for(const area of visibleAreas)if(nearest(area)<reach)desired.set(area.key,{area,terrain:true});
     // Query only nearby cells in the municipal index, including both split-screen players.
     let candidates=groups;
-    if(plan.nyc||plan.rio){
+    if(plan.nyc||plan.rio||plan.sound){
       candidates=new Map();
       for(const e of [eye,otherEye])if(e)
         for(let i=Math.floor((e.x-reach)/CHUNK);i<=Math.floor((e.x+reach)/CHUNK);i++)
           for(let j=Math.floor((e.z-reach)/CHUNK);j<=Math.floor((e.z+reach)/CHUNK);j++){
             const key=i+','+j;
+            if(plan.sound){if(groups.has(key))candidates.set(key,groups.get(key));continue;}
             // Reuse the map's spatial index instead of allocating 948k render entries at startup.
             const {xs,zs,index}=plan.nyc??plan.rio,x=i*CHUNK,z=j*CHUNK;
             const group=groupAt(x,z);

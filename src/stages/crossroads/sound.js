@@ -7,8 +7,7 @@ import {addPrism,addBlock} from '../../physics/colliders.js';
 import {installSoundRoads} from './sound-roads.js';
 const read=k=>loadElmFile('sound/'+k+'.gz'),bytes=k=>loadElmBytes('sound/'+k+'.gz');
 const cell=(x,z)=>Math.floor(x/5000)*100+Math.floor(z/5000);
-function indexBuildings(parts,tiles){
- const entries=[],centers=[];
+export function indexBuildings(parts,tiles,entries=[],centers=[]){
  for(const buf of parts){
   const v=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
   for(let k=0;k<v.byteLength;){
@@ -148,6 +147,7 @@ export function installSound(p){
  soundDamage(p);
  plant(p,d.canopy,false);
  plant(p,d.westCanopy,true);
+ if(d.westchester)plant(p,d.westchester.canopy,true);
 }
 function plant(p,bytes,west){
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -155,6 +155,10 @@ function plant(p,bytes,west){
   // West uses a local origin and unsigned southings beyond 32,767 metres.
   const x=-v.getUint16(i,true)-(west?35000:0);
   const z=west?v.getUint16(i+2,true):v.getInt16(i+2,true),h=v.getUint8(i+4)/5;
+  if(west&&p.sound.westchester&&x< -62000){
+   if(p.interstate.query(x,z)?.some(s=>Math.abs((x-s.x)*s.v-(z-s.z)*s.u)<s.width+6&&
+      Math.abs((x-s.x)*s.u+(z-s.z)*s.v)<s.len*.5+6))continue;
+  }
   const y=p.colliders.land.heightAt(x,z);
   if(p.colliders.land.waterAt(x,z)>y)continue;
   const shape=addBlock(p.colliders,{x,z,hx:.25,hz:.25,y0:y-.3,y1:y+h*.72});

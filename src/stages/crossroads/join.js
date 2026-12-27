@@ -1,3 +1,5 @@
+import {linkTerrain,linkSound,gradeEnds} from './westchester.js';
+import {nyStarts} from './ny-starts.js';
 import {installSound,soundTerrain} from './sound.js';
 import {installInland} from './inland.js';
 import {installEast} from './east-haven.js';
@@ -56,12 +58,14 @@ export function selectGate(p,name){
  const poses=starts.map(([x,z,yaw])=>({x,z,yaw,y:groundAt(p.colliders,x,z,p.colliders.land.heightAt(x,z)+1,0,.5,{}).y,spar:''}));
  p.spawn=poses[0];p.homes=poses.slice(1,4);
 }
-export function joinHighways(p,data,entry){
+export function joinHighways(p,data,entry,city){
+ if(city)data={...data,sound:linkSound(data.sound)};
  const set=p.colliders;
  Object.assign(set.bounds,{minX:-69000,maxX:20200,minZ:-40200,maxZ:40000});
  p.stage.reach=set.limit=69000;
  installRelief(p,data);
  soundTerrain(p,data.sound);
+ if(city)linkTerrain(p,city);
  gradeLegacy(p);
  p.transit={starts:new Map(),cars:traffic(routes,p),clock:0,relics:[],decks:[],floods:[]};
  p.streamTerrain=true;
@@ -91,8 +95,9 @@ export function joinHighways(p,data,entry){
  }
  installEast(p,data.east,ids);
  installSound(p);
+ if(city)gradeEnds(p);
  if(data.inland)installInland(p,data.inland,ids);
- for(const [name,X,z,r] of gates){
+ for(const [name,X,z,r] of city?gates.concat(nyStarts):gates){
   const x=X+(rooms.some(([n])=>n===name)?offset:0);
   const starts=[];
   for(const v of [-35,-21,-7,7,21,35]){

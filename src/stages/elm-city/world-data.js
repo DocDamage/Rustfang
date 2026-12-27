@@ -181,7 +181,7 @@ function center(feature){
   if(!p.length)return null;
   return p.reduce(([x,z],q)=>[x+q[0]/p.length,z+q[1]/p.length],[0,0]);
 }
-export function elmWorld(entry){
+export function elmWorld(entry,city){
   if(!data)throw new Error('New Haven source layers have not loaded');
   const visualHeightAt=(x,z)=>bridgeAt(data.bridges,x,z)?.deck?sourceHeight(x,z):roofGround(x,z);
   const land={heightAt:roofGround,visualHeightAt,sourceHeight,coverAt,waterAt:(x,z)=>sourceHeight(x,z)<-.3?0:-Infinity};
@@ -288,6 +288,6 @@ export function elmWorld(entry){
   fairStarts(p,entry);
   neighborhoodStarts(p,entry);
   if(p.regional)regionStarts(p,entry);
-  if(data.regionalData)joinHighways(p,data.regionalData,entry);
+  if(data.regionalData)joinHighways(p,data.regionalData,entry,city);
   return p;
 }

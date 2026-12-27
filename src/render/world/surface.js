@@ -141,6 +141,12 @@ river+=vec3(.25,.32,.33)*(1.-smoothstep(.34,.94,worldWet));
 `;
 export function paintSurface(material,area,plan){
   const {lines,sizes,profiles}=ribbonSegments(plan.soundStreetAt?plan.soundStreetAt(area.x,area.z).concat(plan.soundBase):(plan.rio||plan.nyc)?((plan.nyc??plan.rio).streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
+  if(plan.nycPlan){
+    const {dx,dz,nyc}=plan.nycPlan,x=area.x-dx,z=area.z-dz;
+    const local=ribbonSegments(nyc.streets.get(x/250*1000+z/250)??[],{...area,x,z});
+    for(const v of local.lines){v.x+=dx;v.y+=dz;}
+    lines.push(...local.lines);sizes.push(...local.sizes);profiles.push(...local.profiles);
+  }
   if(plan.inland){
     const streets=new Set();
     for(let i=Math.floor(area.x/250);i<Math.ceil((area.x+area.w)/250);i++)

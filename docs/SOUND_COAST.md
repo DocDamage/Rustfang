@@ -14,7 +14,7 @@ Pick **Stamford • Broad Street** for a downtown start or **Byram • South Wat
 | Stamford | Broad Street, Atlantic Street, Harbor Point, Glenbrook Road |
 | Greenwich | Old Greenwich • Sound Beach Avenue, Greenwich Avenue, West Putnam Avenue, Byram • South Water Street |
 
-The western addition covers both I-95 carriageways, the Merritt Parkway, the Norwalk US 7 expressway, US 1 and local roads. Follow southbound I-95 past Westport for another 28.5 km to the signed closure on the Byram River crossing. The Merritt also ends at the state line. The closures mark the game boundary. There is no connection to the separate New York map.
+The western addition covers both I-95 carriageways, the Merritt Parkway, the Norwalk US 7 expressway, US 1 and local roads. Follow southbound I-95 past Westport for another 28.5 km to the Byram River crossing and continue into Port Chester. The Merritt becomes the Hutchinson River Parkway at Rye Brook. Both routes connect to the [Westchester and NYC map](WESTCHESTER.md) in the same match. The isolated Connecticut test fixture retains the original closures.
 
 The western atlas reuses five existing terrain tiles and adds 24 more. Its 8,256 street paths include about 2,148 km of linework. The database contains 219 local bridge paths, 151 CTDOT ramp and transfer records (95 additional and 56 previously indexed), 103,345 streamed building rings and 61,787 candidate trees. Of the buildings, 13,759 have fitted roof profiles and 201 use a fallback height. The remaining roofs use simplified flat tops. Facades, tree placement, signs and heights are approximations. The expansion does not include detailed building interiors.
 

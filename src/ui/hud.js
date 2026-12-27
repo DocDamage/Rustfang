@@ -128,7 +128,7 @@ export function createHud(world, input) {
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;
       setLines(!input.options.reducedMotion && player.tie.kind === 'finish' && world.slow.left > 0.1);
-      credit.hidden=!(world.place.nyc||world.place.rio||world.place.orlando);
+      credit.hidden=!(world.place.nycPlan||world.place.nyc||world.place.rio||world.place.orlando);
       const ride=world.place.boarding&&player.alive&&(player.passenger?.ride??closestRide(world.place,player.body));
       sign.hidden=!ride;
       if(ride?.metro)setRide(metroText(player.passenger,ride));

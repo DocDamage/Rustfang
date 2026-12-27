@@ -1,3 +1,6 @@
+import {nyStarts} from '../crossroads/ny-starts.js';
+import {connectedWorld} from '../crossroads/connected.js';
+import {loadWestchester,westReady} from '../crossroads/westchester.js';
 import {nycStarts,nycWorld} from '../nyc/world.js';
 import {loadNYC,nycReady} from '../nyc/atlas.js';
 import {loadRio,rioReady} from '../rio/atlas.js';
@@ -22,6 +25,7 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   ...vegasStarts.map(([name])=>[name,()=>vegasWorld(name),false,true]),
   [FAIR_ENTRY,()=>elmWorld(FAIR_ENTRY),true],
   ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),
+  ...nyStarts.map(([name])=>[name,()=>connectedWorld(name),true,false,false,false,true]),
   ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
   ...nycStarts.map(([name])=>[name,()=>nycWorld(name),false,false,false,false,true]),
   ...townStarts.map(name=>[name,()=>elmWorld(name),true]),
@@ -31,13 +35,16 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
 let loaders;
 const pending=new Map();
 export function registerWorldLoaders(elm,vegas,show){loaders={elm,vegas,show};}
+async function loadCorridor(){
+  await Promise.all([elmReady()?null:loaders.elm(),loadNYC(),loadWestchester()]);
+}
+const connected=()=>westReady()&&nycReady()&&elmReady();
 export function coldWorld(name){
   const entry=entries.find(([label])=>label===name);
   if(!loaders||!entry)return;
-  if(entry[6]&&!nycReady())return loadNYC;
+  if((entry[2]||entry[6])&&!connected())return loadCorridor;
   if(entry[5]&&!rioReady())return loadRio;
   if(entry[4]&&!orlandoReady())return loadOrlando;
-  if(entry[2]&&!elmReady())return loaders.elm;
   if(entry[3]&&!vegasReady())return loaders.vegas;
 }
 export function prepareWorld(name){
@@ -50,5 +57,8 @@ export function prepareWorld(name){
   return pending.get(load);
 }
 export const worldNames=()=>entries
-  .filter(([,,elm,vegas,,rio,nyc])=>loaders||((!elm||elmReady())&&(!vegas||vegasReady())&&(!rio||rioReady())&&(!nyc||nycReady()))).map(([name])=>name);
-export const worldByName=name=>entries.find(([label])=>label===name)?.[1];
+  .filter(([,,elm,vegas,,rio,nyc])=>loaders||(!(elm&&nyc&&!westReady())&&(!elm||elmReady())&&(!vegas||vegasReady())&&(!rio||rioReady())&&(!nyc||nycReady()))).map(([name])=>name);
+export function worldByName(name){
+  const entry=entries.find(([label])=>label===name);
+  return (entry?.[2]||entry?.[6])&&connected()?()=>connectedWorld(name):entry?.[1];
+}
