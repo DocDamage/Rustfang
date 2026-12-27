@@ -1,36 +1,40 @@
 // Evaluating road ribbons at the fragment's world position avoids decal flicker on banks and hills.
 // Only upload segments intersecting this tile. Neighbouring tiles share the same arc-length origin.
-import { Vector4 } from 'three';
+import { Vector4,DataTexture,FloatType,RGBAFormat } from 'three';
 export function ribbonSegments(roads,{x,z,w,l}){
-  const lines=[],sizes=[];
-  for(const {path,width} of roads){
-    let arc=0;
+  const lines=[],sizes=[],profiles=[];
+  for(const {path,width,sections,divided} of roads){
+    let arc=0,k=0;
     const r=width*.5+8;
     for(let i=1;i<path.length;i++){
       const [a,b]=path[i-1],[c,d]=path[i],length=Math.hypot(c-a,d-b);
       if(!length)continue;
       if(Math.max(a,c)+r>=x&&Math.max(b,d)+r>=z&&Math.min(a,c)-r<=x+w&&Math.min(b,d)-r<=z+l){
         lines.push(new Vector4(a,b,(c-a)/length,(d-b)/length));
-        sizes.push(new Vector4(width*.5,length,arc,0));
+        while(sections&&k+1<sections.length&&sections[k+1].first<=i-1)k++;
+        const q=sections?.[k];
+        sizes.push(new Vector4((q?.width??width)*.5,length,arc,q?(divided?1:2):0));
+        profiles.push(q);
       }
       arc+=length;
     }
   }
-  return {lines,sizes};
+  return {lines,sizes,profiles};
 }
 const top=`
 varying float worldWet;
 uniform float inkTime;
-uniform vec4 ribbonLine[RIBBONS];
-uniform vec4 ribbonSize[RIBBONS];
+uniform highp sampler2D ribbons;
+uniform int segments;
 float stripe(float d,float r,float aa){
   return 1.-smoothstep(r-aa*.6,r+aa*.6,d);
 }
 vec3 pavement(vec3 paint,vec2 p,vec4 noise){
+  int row=0;float side=0.,kind=0.;
   float edge=100.,second=100.,s=0.,d=0.,w=1.;
   float aa=max(.025,length(fwidth(p)));
-  for(int i=0;i<RIBBONS;i++){
-    vec4 line=ribbonLine[i],size=ribbonSize[i];
+  for(int i=0;i<segments;i++){
+    vec4 line=texelFetch(ribbons,ivec2(0,i),0),size=texelFetch(ribbons,ivec2(1,i),0);
     vec2 offset=p-line.xy;
     float along=clamp(dot(offset,line.zw),0.,size.y);
     float dist=length(offset-along*line.zw);
@@ -40,7 +44,7 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
       edge=delta;
       s=along+size.z;
       d=dist;
-      w=size.x;
+      w=size.x;row=i;side=dot(offset,vec2(line.w,-line.z));kind=size.w;
     }else second=min(second,delta);
   }
   float grain=dot(noise.xyz,vec3(.24,.18,.31))-.365;
@@ -75,6 +79,19 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
   float edgeLine=stripe(abs(edge+.55),.095,aa);
   float dashed=stripe(divider,.095,aa)*step(1.,d)*step(1.1,-edge)*step(fract(s*.125),.44);
   float center=stripe(abs(d-.19),.086,aa);
+  if(kind>0.){
+    vec4 a=texelFetch(ribbons,ivec2(2,row),0);
+    vec4 b=texelFetch(ribbons,ivec2(3,row),0);
+    vec4 c=texelFetch(ribbons,ivec2(4,row),0);
+    float start=-c.x*.5,dist=100.;
+    for(int j=0;j<7;j++){
+      start+=j<4?a[j]:b[j-4];
+      if(start<c.x*.5-.1)dist=min(dist,abs(side-start));
+    }
+    edgeLine=stripe(abs(d-c.x*.5+.10),.08,aa);
+    dashed=stripe(dist,.08,aa)*step(fract(s/12.192),.25);
+    center=kind==1.?step(0.,side)*edgeLine:stripe(abs(side-c.y),.09,aa);
+  }
   float fade=1.-smoothstep(.42,2.2,aa);
   road=mix(road,vec3(.84,.81,.72),max(dashed,edgeLine)*clear*fade);
   road=mix(road,vec3(.95,.52,.09),center*clear*fade);
@@ -102,14 +119,25 @@ river+=vec3(.25,.32,.33)*(1.-smoothstep(.34,.94,worldWet));
 #endif
 `;
 export function paintSurface(material,area,plan){
-  const {lines,sizes}=ribbonSegments(plan.roads,area);
-  const n=2**Math.ceil(Math.log2(Math.max(1,lines.length)));
-  while(lines.length<n){lines.push(new Vector4(0,0,0,0));sizes.push(new Vector4(-200,0,0,0));}
-  material.defines={...material.defines,RIBBONS:n};
+  const {lines,sizes,profiles}=ribbonSegments(plan.roads,area);
+  const pixels=new Float32Array(Math.max(1,lines.length)*20);
+  lines.forEach((line,i)=>{
+    const at=i*20;
+    line.toArray(pixels,at);sizes[i].toArray(pixels,at+4);
+    const lanes=profiles[i]?.lanes;
+    if(!lanes)return;
+    pixels.set(lanes,at+8);
+    pixels[at+16]=lanes.reduce((a,b)=>a+b,0);
+    pixels[at+17]=lanes.slice(0,Math.floor(lanes.length/2)).reduce((a,b)=>a+b,0)-pixels[at+16]/2;
+  });
+  const texture=new DataTexture(pixels,5,Math.max(1,lines.length),RGBAFormat,FloatType);
+  texture.needsUpdate=true;
+  material.addEventListener('dispose',()=>texture.dispose());
+  material.defines={...material.defines};
   if(plan.stage.theme==='gilded'||plan.streamTerrain)material.defines.BOULEVARD=1;
   if(plan.stage.theme==='vegas')material.defines.VEGAS=1;
   material.onBeforeCompile=shader=>{
-    shader.uniforms.ribbonLine={value:lines};shader.uniforms.ribbonSize={value:sizes};
+    shader.uniforms.ribbons={value:texture};shader.uniforms.segments={value:lines.length};
     shader.vertexShader='attribute float wet; varying float worldWet;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\nworldWet=wet;');
     shader.fragmentShader=top+shader.fragmentShader

@@ -1,3 +1,4 @@
+import {installInterchanges} from './interchanges.js';
 import {gradeLegacy} from './grade.js';
 import {installRelief} from './relief.js';
 import {gates,motorway,mountain} from './network.js';
@@ -68,6 +69,12 @@ export function joinHighways(p,data,entry){
  p.localRoads=p.roads.slice();
  for(const r of routes)motorway(p,r);
  mountain(p);meriden(p);maintenance(p);lowerCity(p);
+ installInterchanges(p,data.inventory);
+ for(const [x,z,h] of data.canopy){
+  if(p.isLegacy(x,z)||(x>=7000&&x<=9750&&z>=-27750&&z<=-26250))continue;
+  const y=set.land.heightAt(x,z);
+  p.trees.push({x,z,y,h,w:Math.min(h*.28,5),kind:'broadleaf'});
+ }
  const ids=new Set(p.structures.map(b=>b.id));
  for(const [id,h,ring] of data.buildings){
   const [x,z]=ring[0];

@@ -41,14 +41,23 @@ function pavement(q,s,detail){
     return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),a[2]+t*(b[2]-a[2])];
   }
   const strip=(a,b,h,k,c,t=0,r=1)=>q.quad([at(t,a,h),at(r,a,h),at(r,b,k),at(t,b,k)],c);
-  const lane=Math.min(3.65,(w*2-1.41)/lanes),edge=lane*lanes*.5;
+  const lane=Math.min(3.65,(w*2-1.41)/lanes);
+  const cross=s.laneWidths??Array(lanes).fill(lane),edge=cross.reduce((a,b)=>a+b,0)*.5;
+  const mark=i=>cross.slice(0,i).reduce((a,b)=>a+b,0)-edge;
   const raised=s.bridge;
-  const tar=raised?0x8d8984:main?0x535259:0x53555b;
+  const kind=s.way.kind;
+  const tar=kind?(kind==='rail'?0x655950:kind==='closed'?0x797056:0x91877a):raised?0x8d8984:main?0x535259:0x53555b;
   strip(-w,w,0,0,tar);
   strip(w,-w,-.98,-.98,0x44414a);
+  if(kind==='rail'){
+    for(const offset of w>5?[-2.1,2.1]:[0]){
+      for(let j=.7-meters%.7;j<len;j+=.7)strip(offset-1.24,offset+1.24,.035,.035,0x3e3027,j/len,Math.min(1,(j+.23)/len));
+      for(const k of [-.718,.718])strip(offset+k-.07,offset+k+.07,.105,.105,0xc2bcb5);
+    }
+  }
   const cycle=12.192,phase=meters%cycle;
   for(let i=1;i<lanes;i++){
-    const a=(i-lanes*.5)*lane;
+    const a=mark(i);
     for(let j=-phase;j<len;j+=cycle){
       const lo=Math.max(0,j),hi=Math.min(len,j+3.048);
       if(hi>lo)strip(a-.09,a+.09,.029,.029,white,lo/len,hi/len);
@@ -57,7 +66,7 @@ function pavement(q,s,detail){
   for(const side of [1,-1]){
     const d=w*side;
     strip(d,d,-.98,0,0x918d84);
-    if(!s.open){
+    if(!s.open&&!kind){
       strip(edge*side,(edge+.179)*side,.023,.023,side===1?0xffc434:white);
       strip((edge+.248)*side,d,.009,.009,raised?0x827f7a:0x464950);
     }
@@ -81,8 +90,8 @@ function pavement(q,s,detail){
   }
   if(detail){
     if(s.j%9===0)strip(-w,w,.017,.017,0x33323b,.01,.034);
-    for(let i=0;i<lanes;i++){
-      const c=(i+.5-lanes*.5)*lane;
+    for(let i=0;!kind&&i<lanes;i++){
+      const c=mark(i)+cross[i]*.5;
       for(const a of [c-.83,c+.83])strip(a-.21,a+.21,.011,.011,raised?0x85817d:0x4f5056);
     }
   }

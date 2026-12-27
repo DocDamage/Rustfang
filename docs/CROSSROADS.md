@@ -4,7 +4,27 @@ Load Elm City Armageddon in Practice or Match. The regional starts, highway star
 
 ## Scale and coverage
 
-The 346 CTDOT ramp records retain their projected centerlines. Individual records can represent branches of a single interchange. Three supplemental joins are separate from the source paths. The regional layer includes 792 elevation tiles at 10 m spacing and 121 aerial tiles targeted around interchanges. The added footprint dataset contains 10,349 records before clearance and overlap filtering. The original city keeps its terrain, with a 180 m transition outside its border. Elevated roads use the existing New Haven decks and modeled Meriden crossings. Other crossings can remain at grade. The terrain model alone cannot establish deck heights. Widths, building heights, signage and scenery are approximations. This is not a survey of every interchange or a complete reconstruction of each neighborhood.
+The 346 CTDOT ramp paths retain their projected centerlines. Branches of one interchange may have separate records. The 2025 CTDOT lane and shoulder inventories supply 3,236 cross-section records across the network. Matching uses route identifiers plus geometry because one identifier may occur on multiple paths. Lane widths are converted from feet to metres. Segment midpoints select the nearest matching events. Where an event ends between vertices, the change takes effect at a vertex. Shoulders are distributed evenly. The asphalt boundary, tapers and medians remain approximations.
+
+The regional layer includes 792 elevation tiles at 10 m spacing, 121 aerial tiles, 1,205 additional clipped street sections near interchanges and bridge approaches, and 10,349 building records before clearance filtering. A surface-minus-ground estimate replaces the default heights on 8,111 building records. The canopy layer stores 28,906 potential tree locations before excluding existing neighborhoods and Meriden. Some nearby streets are painted over the regional terrain. Their parcels, driveways and roadside details are incomplete.
+
+### Bridge inventory
+
+The spatial join found 441 inventory footprints intersecting the included road paths. The compressed inventory under `assets/stages/elm-city/region/interchanges.json.gz` lists the classification by structure number in `audit`.
+
+| Inventory classification | Footprints |
+| --- | ---: |
+| Highway and local roadway bridges | 391 |
+| Culvert tops included in deck profiles | 8 |
+| Culverts carried in the ground surface | 32 |
+| Rail bridges | 3 |
+| Pedestrian bridges | 3 |
+| Bike path, private road and abandoned road | 3 |
+| Heroes Tunnel | 1 |
+
+The 399 road and culvert-top records have 564 carriageway sections, including three divided by route boundaries. There are 517 new sections and 47 overlapping existing sections. Existing geometry remains in place where spans overlap aligned legacy decks. Lane stripes on existing decks use matched measurements when direction, lane count and available width agree. Elsewhere their original cross sections remain in place. The other decks use the road alignment through each polygon. A robust linear fit uses transverse samples of the 2023 lidar maximum surface at 2 m spacing, with targeted 0.5 m resampling where raster gaps occurred. Some short joins interpolate from adjacent spans. Elevations represent estimated pavement heights. A vehicle, tree or truss can bias the return. Approaches, clearances and the auxiliary spans use local grading adjustments. The steelwork, supports and lane ordering are visual interpretations. The inventory does not certify every physical crossing in Connecticut. Other limitations include vegetation inferred from surface heights, symmetric shoulders, abrupt changes at road boundaries, and ground textures that can show through a crossing. The road beneath each overpass and the auxiliary bridges are not independently surveyed. The 32 ground-surface culverts have no modeled drainage bore.
+
+Notch Road uses separate lidar ties on eastbound and westbound I-691. Route 127 uses the lower pavement sampled beside the Merritt overhead for culvert 06816. The Route 15 span above it is 00753. Centerline coordinates retain metre scale throughout.
 
 ## Highway world
 
@@ -45,15 +65,31 @@ Run the integrated tests separately on a machine with enough memory for the full
 
 ```sh
 node --max-old-space-size=6000 tools/test-highway-physics.mjs
+node --max-old-space-size=6000 tools/test-elm-decks.mjs
 node --expose-gc --max-old-space-size=6000 tools/test-ramp-game.mjs
 ```
 
-The physics test follows each of 386 polylines at one-metre intervals using the vehicle solver and a steering correction. It reports maximum vertical change and fails if horizontal tracking error exceeds three metres. The gameplay test uses throttle and steering for 48 ticks near the start, midpoint and end of each path, checks a round trip through the gate and exercises six-fighter starts. Passing a name pattern to the gameplay test runs only the matching bouts and gate checks. The standalone Crossroads fixtures test individual features separately. Neither suite certifies every possible merge, every lane or free-driving performance.
+The physics test follows each of 386 polylines at one-metre intervals using the vehicle solver and a steering correction. It reports maximum vertical change and fails if horizontal tracking error exceeds three metres. The deck test places the car at each matched carriageway midpoint and checks forward motion for 32 ticks with civilian traffic isolated. The gameplay test uses throttle and steering for 48 ticks near the start, midpoint and end of each path, checks a round trip through the gate and exercises six-fighter starts. Passing a name pattern to the gameplay test runs only the matching bouts and gate checks. The standalone Crossroads fixtures test individual features separately. Neither suite certifies every possible merge, every lane or free-driving performance.
 
 ## Data credits
+
+- CTDOT 2025 [lanes](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/21) and [shoulders](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/25).
+- [CTDOT bridge polygons](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Bridges/FeatureServer/0) and [Connecticut Highway Log](https://portal.ct.gov/dot/-/media/dot/policy/hwylog/highwaylog_final.pdf).
+- [CT ECO maximum surface heights](https://cteco.uconn.edu/ctraster/rest/services/elevation/MaxSurfaceHeight_2023/ImageServer).
 
 - [CTDOT State Routes and Local Roads](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_State_Routes_and_Local_Roads/FeatureServer) for the 2025 road records, including 154 entrance, 148 exit, 37 transfer and seven two-way ramp paths.
 - [Meriden GIS Roadcl](https://gis.meridenct.gov/server/rest/services/TrakIT/MapServer/4) for municipal streets including STR-2489 and [address points](https://gis.meridenct.gov/server/rest/services/TrakIT/MapServer/0).
 - [Connecticut GIS building footprints](https://geodata.ct.gov/datasets/9b1f400d896845b482463be3b4530f10_0), [CT ECO 2023 imagery](https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer) and [CT ECO elevation and surface models](https://cteco.uconn.edu/ctraster/rest/services/elevation).
 - Downtown connector and Greenwich border road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived road data files alignments.js and links.js are provided under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - [Meriden Mall](https://www.meridenmall.com/contact), [7-Eleven](https://www.7-eleven.com/locations/ct/meriden/329-chamberlain-hwy-33206) and [CTDOT Heroes Tunnel](https://portal.ct.gov/ceq/dot/scoping-notice/heroes-tunnel-rehabilitation).
+
+## In-engine views
+
+The images below use Hellblock in the integrated Elm City simulation and the low-quality WebGL renderer with a free camera. These are development views with limited draw distance.
+
+| Crossing | View |
+| --- | --- |
+| Chapel Street | ![I-91 and Chapel Street](elm-city/Chapel.jpg) |
+| Lewis Avenue | ![Separate I-691 carriageways](elm-city/Lewis.jpg) |
+| Notch Road | ![I-691 over Notch Road](elm-city/Notch.jpg) |
+| Chamberlain Highway | ![Chamberlain Highway and the ramps](elm-city/Chamberlain.jpg) |

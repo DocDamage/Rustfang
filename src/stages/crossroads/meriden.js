@@ -110,9 +110,9 @@ export function meriden(p){
   p.trees.push({x,y,z,h,w:h*.27,shape,kind:'broadleaf'});
  }
  convenience(p);
- overpass(p,8433.8,-26765,8461,-26852,17.8,19,18);
- overpass(p,9164,-26541,9262,-26482,4.1,3.16,17);
- overpass(p,9155,-26514,9233,-26467,4.2,3.15,17);
+ if(!p.geo?.regionalData?.inventory)overpass(p,8433.8,-26765,8461,-26852,17.8,19,18);
+ if(!p.geo?.regionalData?.inventory)overpass(p,9164,-26541,9262,-26482,4.1,3.16,17);
+ if(!p.geo?.regionalData?.inventory)overpass(p,9155,-26514,9233,-26467,4.2,3.15,17);
  for(const [label,x,z] of [['UNDERCLIFF RD',8452,-26900],['CHAMBERLAIN HWY',8430,-26723],
   ['LEWIS AVE',9268,-26635],['MERIDEN MALL',8965,-26741]]){
   const a=site(p,x,z);a.box(0,0,.35,.35,0,7,steel);a.sign(label,0,.3,6);

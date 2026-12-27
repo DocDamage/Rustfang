@@ -11,7 +11,7 @@ export async function loadRegion(){
   heights.set(key,new Int16Array(bytes.buffer,bytes.byteOffset,bytes.length/2));
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
- return {heights,photos,buildings:await loadElmFile('region/districts.json.gz')};
+ return {heights,photos,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
 function terrain(heights,x,z){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);

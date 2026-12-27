@@ -8,7 +8,7 @@ const key=(x,z)=>Math.floor(x/32)*2048+Math.floor(z/32);
 const cap=t=>Math.max(0,Math.min(1,t));
 const qWays=new Set([257531194,1161689261,1093558673,514921959,256103890]);
 const terminalKey=([x,z])=>x+','+z;
-function section(way,a,b,metres,j){
+export function section(way,a,b,metres,j){
   const [x,z,h]=a,[X,Z,H]=b,len=Math.hypot(X-x,Z-z);
   const u=(X-x)/len,v=(Z-z)/len;
   const cx=(x+X)*.5,cz=(z+Z)*.5;
@@ -19,7 +19,7 @@ function section(way,a,b,metres,j){
   const yaw=Math.atan2(u,v);
   return {way,x:cx,z:cz,h:(h+H)*.5,u,v,yaw,len,half,meters:metres,j,a,b,at,bridge,rails:[],supports:[]};
 }
-function index(sections){
+export function index(sections){
   const grid=new Map();
   for(const s of sections){
     const r=s.half+15;

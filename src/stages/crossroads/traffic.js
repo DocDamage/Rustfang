@@ -45,8 +45,8 @@ function position(a){
  }
  if(a.plan){
   const p=a.plan,ground=p.colliders.land.heightAt(a.x,a.z);
-  const deck=(a.road<2||a.road===3)?deckAt(p,a.x,a.z,a.dx,a.dz,a.lastY):null;
-  a.y=deck?.y??(a.road>=6&&a.x>=9155&&a.x<=9262?Math.max(ground,a.y+48):ground);
+  const deck=deckAt(p,a.x,a.z,a.dx,a.dz,a.lastY);
+  a.y=Math.max(ground,deck?.y??ground);
   a.lastY=a.y;
  }
  if(a.dir<0)a.yaw+=Math.PI;
