@@ -1,6 +1,14 @@
 # Rustfang pedestrian turnarounds
 
-Each of the 60 roles has two women and two men. Choose a character ID to open the full PNG. Each image shows the front, both profiles and the back.
+Choose a character ID to open its full PNG. Each of the 668 characters has a front view, both profiles and a back view.
+
+| Collection | Characters | Role IDs |
+| --- | ---: | --- |
+| [City cast I](#emergency-response) | 240 | RF001–RF060 |
+| [City cast II](#nightlife) | 248 | RF061–RF120 |
+| [City cast III](#armed-forces) | 180 | RF121–RF170 |
+
+[Military specialties](#military-specialties) · [Federal and tactical](#federal-and-tactical) · [Courts and counsel](#courts-and-counsel) · [Unhoused neighbors](#unhoused-neighbors) · [Everyday pedestrians](#everyday-pedestrians)
 
 Use these drawings as modeling references. If a strap, bag or tool changes sides between views, follow the front view. The letter after each role number identifies the design.
 
@@ -138,3 +146,222 @@ Use these drawings as modeling references. If a strap, bag or tool changes sides
 | Harbor Pilot | [RF058B](RF058B_Harbor_Pilot_F1.png) | [RF058D](RF058D_Harbor_Pilot_F2.png) | [RF058A](RF058A_Harbor_Pilot_M1.png) | [RF058C](RF058C_Harbor_Pilot_M2.png) |
 | Dockworker | [RF059A](RF059A_Dockworker_F1.png) | [RF059C](RF059C_Dockworker_F2.png) | [RF059B](RF059B_Dockworker_M1.png) | [RF059D](RF059D_Dockworker_M2.png) |
 | Water Rescue | [RF060B](RF060B_Water_Rescue_F1.png) | [RF060D](RF060D_Water_Rescue_F2.png) | [RF060A](RF060A_Water_Rescue_M1.png) | [RF060C](RF060C_Water_Rescue_M2.png) |
+
+## Nightlife
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Stage Dancer | [RF061A](RF061A_Stage_Dancer_F1.png) · [RF061C](RF061C_Stage_Dancer_F2.png) · [RF061E](RF061E_Stage_Dancer_F3.png) · [RF061F](RF061F_Stage_Dancer_F4.png) · [RF061G](RF061G_Stage_Dancer_F5.png) · [RF061H](RF061H_Stage_Dancer_F6.png) · [RF061I](RF061I_Stage_Dancer_F7.png) · [RF061J](RF061J_Stage_Dancer_F8.png) · [RF061K](RF061K_Stage_Dancer_F9.png) · [RF061L](RF061L_Stage_Dancer_F10.png) | [RF061B](RF061B_Stage_Dancer_M1.png) · [RF061D](RF061D_Stage_Dancer_M2.png) |
+| Bartender | [RF062A](RF062A_Bartender_F1.png) · [RF062C](RF062C_Bartender_F2.png) | [RF062B](RF062B_Bartender_M1.png) · [RF062D](RF062D_Bartender_M2.png) |
+| Club DJ | [RF063A](RF063A_Club_DJ_F1.png) · [RF063C](RF063C_Club_DJ_F2.png) | [RF063B](RF063B_Club_DJ_M1.png) · [RF063D](RF063D_Club_DJ_M2.png) |
+| Bouncer | [RF064A](RF064A_Bouncer_F1.png) · [RF064C](RF064C_Bouncer_F2.png) | [RF064B](RF064B_Bouncer_M1.png) · [RF064D](RF064D_Bouncer_M2.png) |
+
+## Live entertainment
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Cocktail Server | [RF065A](RF065A_Cocktail_Server_F1.png) · [RF065C](RF065C_Cocktail_Server_F2.png) | [RF065B](RF065B_Cocktail_Server_M1.png) · [RF065D](RF065D_Cocktail_Server_M2.png) |
+| Lounge Singer | [RF066A](RF066A_Lounge_Singer_F1.png) · [RF066C](RF066C_Lounge_Singer_F2.png) | [RF066B](RF066B_Lounge_Singer_M1.png) · [RF066D](RF066D_Lounge_Singer_M2.png) |
+| Rock Guitarist | [RF067A](RF067A_Rock_Guitarist_F1.png) · [RF067C](RF067C_Rock_Guitarist_F2.png) | [RF067B](RF067B_Rock_Guitarist_M1.png) · [RF067D](RF067D_Rock_Guitarist_M2.png) |
+| Drag Artist | [RF068A](RF068A_Drag_Artist_F1.png) · [RF068C](RF068C_Drag_Artist_F2.png) | [RF068B](RF068B_Drag_Artist_M1.png) · [RF068D](RF068D_Drag_Artist_M2.png) |
+
+## Fashion and beauty
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Tattoo Artist | [RF069A](RF069A_Tattoo_Artist_F1.png) · [RF069C](RF069C_Tattoo_Artist_F2.png) | [RF069B](RF069B_Tattoo_Artist_M1.png) · [RF069D](RF069D_Tattoo_Artist_M2.png) |
+| Hair Stylist | [RF070A](RF070A_Hair_Stylist_F1.png) · [RF070C](RF070C_Hair_Stylist_F2.png) | [RF070B](RF070B_Hair_Stylist_M1.png) · [RF070D](RF070D_Hair_Stylist_M2.png) |
+| Runway Model | [RF071A](RF071A_Runway_Model_F1.png) · [RF071C](RF071C_Runway_Model_F2.png) | [RF071B](RF071B_Runway_Model_M1.png) · [RF071D](RF071D_Runway_Model_M2.png) |
+| Fashion Designer | [RF072A](RF072A_Fashion_Designer_F1.png) · [RF072C](RF072C_Fashion_Designer_F2.png) | [RF072B](RF072B_Fashion_Designer_M1.png) · [RF072D](RF072D_Fashion_Designer_M2.png) |
+
+## Markets and kitchens
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Fine Dining Chef | [RF073A](RF073A_Fine_Dining_Chef_F1.png) · [RF073C](RF073C_Fine_Dining_Chef_F2.png) | [RF073B](RF073B_Fine_Dining_Chef_M1.png) · [RF073D](RF073D_Fine_Dining_Chef_M2.png) |
+| Baker | [RF074A](RF074A_Baker_F1.png) · [RF074C](RF074C_Baker_F2.png) | [RF074B](RF074B_Baker_M1.png) · [RF074D](RF074D_Baker_M2.png) |
+| Florist | [RF075A](RF075A_Florist_F1.png) · [RF075C](RF075C_Florist_F2.png) | [RF075B](RF075B_Florist_M1.png) · [RF075D](RF075D_Florist_M2.png) |
+| Fishmonger | [RF076A](RF076A_Fishmonger_F1.png) · [RF076C](RF076C_Fishmonger_F2.png) | [RF076B](RF076B_Fishmonger_M1.png) · [RF076D](RF076D_Fishmonger_M2.png) |
+
+## Hotels and travel
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Hotel Housekeeper | [RF077A](RF077A_Hotel_Housekeeper_F1.png) · [RF077C](RF077C_Hotel_Housekeeper_F2.png) | [RF077B](RF077B_Hotel_Housekeeper_M1.png) · [RF077D](RF077D_Hotel_Housekeeper_M2.png) |
+| Concierge | [RF078A](RF078A_Concierge_F1.png) · [RF078C](RF078C_Concierge_F2.png) | [RF078B](RF078B_Concierge_M1.png) · [RF078D](RF078D_Concierge_M2.png) |
+| Casino Dealer | [RF079A](RF079A_Casino_Dealer_F1.png) · [RF079C](RF079C_Casino_Dealer_F2.png) | [RF079B](RF079B_Casino_Dealer_M1.png) · [RF079D](RF079D_Casino_Dealer_M2.png) |
+| Cab Driver | [RF080A](RF080A_Cab_Driver_F1.png) · [RF080C](RF080C_Cab_Driver_F2.png) | [RF080B](RF080B_Cab_Driver_M1.png) · [RF080D](RF080D_Cab_Driver_M2.png) |
+
+## Air and freight
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Airline Pilot | [RF081A](RF081A_Airline_Pilot_F1.png) · [RF081C](RF081C_Airline_Pilot_F2.png) | [RF081B](RF081B_Airline_Pilot_M1.png) · [RF081D](RF081D_Airline_Pilot_M2.png) |
+| Flight Attendant | [RF082A](RF082A_Flight_Attendant_F1.png) · [RF082C](RF082C_Flight_Attendant_F2.png) | [RF082B](RF082B_Flight_Attendant_M1.png) · [RF082D](RF082D_Flight_Attendant_M2.png) |
+| Baggage Handler | [RF083A](RF083A_Baggage_Handler_F1.png) · [RF083C](RF083C_Baggage_Handler_F2.png) | [RF083B](RF083B_Baggage_Handler_M1.png) · [RF083D](RF083D_Baggage_Handler_M2.png) |
+| Long Haul Trucker | [RF084A](RF084A_Long_Haul_Trucker_F1.png) · [RF084C](RF084C_Long_Haul_Trucker_F2.png) | [RF084B](RF084B_Long_Haul_Trucker_M1.png) · [RF084D](RF084D_Long_Haul_Trucker_M2.png) |
+
+## Street services
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Bike Messenger | [RF085A](RF085A_Bike_Messenger_F1.png) · [RF085C](RF085C_Bike_Messenger_F2.png) | [RF085B](RF085B_Bike_Messenger_M1.png) · [RF085D](RF085D_Bike_Messenger_M2.png) |
+| Private Chauffeur | [RF086A](RF086A_Private_Chauffeur_F1.png) · [RF086C](RF086C_Private_Chauffeur_F2.png) | [RF086B](RF086B_Private_Chauffeur_M1.png) · [RF086D](RF086D_Private_Chauffeur_M2.png) |
+| Veterinarian | [RF087A](RF087A_Veterinarian_F1.png) · [RF087C](RF087C_Veterinarian_F2.png) | [RF087B](RF087B_Veterinarian_M1.png) · [RF087D](RF087D_Veterinarian_M2.png) |
+| Dog Walker | [RF088A](RF088A_Dog_Walker_F1.png) · [RF088C](RF088C_Dog_Walker_F2.png) | [RF088B](RF088B_Dog_Walker_M1.png) · [RF088D](RF088D_Dog_Walker_M2.png) |
+
+## Media and business
+
+| Role | Women | Men |
+| --- | --- | --- |
+| News Reporter | [RF089A](RF089A_News_Reporter_F1.png) · [RF089C](RF089C_News_Reporter_F2.png) | [RF089B](RF089B_News_Reporter_M1.png) · [RF089D](RF089D_News_Reporter_M2.png) |
+| Photographer | [RF090A](RF090A_Photographer_F1.png) · [RF090C](RF090C_Photographer_F2.png) | [RF090B](RF090B_Photographer_M1.png) · [RF090D](RF090D_Photographer_M2.png) |
+| Civil Attorney | [RF091A](RF091A_Civil_Attorney_F1.png) · [RF091C](RF091C_Civil_Attorney_F2.png) | [RF091B](RF091B_Civil_Attorney_M1.png) · [RF091D](RF091D_Civil_Attorney_M2.png) |
+| Real Estate Agent | [RF092A](RF092A_Real_Estate_Agent_F1.png) · [RF092C](RF092C_Real_Estate_Agent_F2.png) | [RF092B](RF092B_Real_Estate_Agent_M1.png) · [RF092D](RF092D_Real_Estate_Agent_M2.png) |
+
+## Investigation and security
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Fire Investigator | [RF093A](RF093A_Fire_Investigator_F1.png) · [RF093C](RF093C_Fire_Investigator_F2.png) | [RF093B](RF093B_Fire_Investigator_M1.png) · [RF093D](RF093D_Fire_Investigator_M2.png) |
+| Detective | [RF094A](RF094A_Detective_F1.png) · [RF094C](RF094C_Detective_F2.png) | [RF094B](RF094B_Detective_M1.png) · [RF094D](RF094D_Detective_M2.png) |
+| Private Security | [RF095A](RF095A_Private_Security_F1.png) · [RF095C](RF095C_Private_Security_F2.png) | [RF095B](RF095B_Private_Security_M1.png) · [RF095D](RF095D_Private_Security_M2.png) |
+| Funeral Director | [RF096A](RF096A_Funeral_Director_F1.png) · [RF096C](RF096C_Funeral_Director_F2.png) | [RF096B](RF096B_Funeral_Director_M1.png) · [RF096D](RF096D_Funeral_Director_M2.png) |
+
+## Skilled trades
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Steel Welder | [RF097A](RF097A_Steel_Welder_F1.png) · [RF097C](RF097C_Steel_Welder_F2.png) | [RF097B](RF097B_Steel_Welder_M1.png) · [RF097D](RF097D_Steel_Welder_M2.png) |
+| Roofer | [RF098A](RF098A_Roofer_F1.png) · [RF098C](RF098C_Roofer_F2.png) | [RF098B](RF098B_Roofer_M1.png) · [RF098D](RF098D_Roofer_M2.png) |
+| Locksmith | [RF099A](RF099A_Locksmith_F1.png) · [RF099C](RF099C_Locksmith_F2.png) | [RF099B](RF099B_Locksmith_M1.png) · [RF099D](RF099D_Locksmith_M2.png) |
+| Pest Control | [RF100A](RF100A_Pest_Control_F1.png) · [RF100C](RF100C_Pest_Control_F2.png) | [RF100B](RF100B_Pest_Control_M1.png) · [RF100D](RF100D_Pest_Control_M2.png) |
+
+## Coast and fitness
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Beach Regular | [RF101A](RF101A_Beach_Regular_F1.png) · [RF101C](RF101C_Beach_Regular_F2.png) | [RF101B](RF101B_Beach_Regular_M1.png) · [RF101D](RF101D_Beach_Regular_M2.png) |
+| Surfer | [RF102A](RF102A_Surfer_F1.png) · [RF102C](RF102C_Surfer_F2.png) | [RF102B](RF102B_Surfer_M1.png) · [RF102D](RF102D_Surfer_M2.png) |
+| Yacht Guest | [RF103A](RF103A_Yacht_Guest_F1.png) · [RF103C](RF103C_Yacht_Guest_F2.png) | [RF103B](RF103B_Yacht_Guest_M1.png) · [RF103D](RF103D_Yacht_Guest_M2.png) |
+| Gym Regular | [RF104A](RF104A_Gym_Regular_F1.png) · [RF104C](RF104C_Gym_Regular_F2.png) | [RF104B](RF104B_Gym_Regular_M1.png) · [RF104D](RF104D_Gym_Regular_M2.png) |
+
+## Action sports
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Yoga Instructor | [RF105A](RF105A_Yoga_Instructor_F1.png) · [RF105C](RF105C_Yoga_Instructor_F2.png) | [RF105B](RF105B_Yoga_Instructor_M1.png) · [RF105D](RF105D_Yoga_Instructor_M2.png) |
+| Roller Dancer | [RF106A](RF106A_Roller_Dancer_F1.png) · [RF106C](RF106C_Roller_Dancer_F2.png) | [RF106B](RF106B_Roller_Dancer_M1.png) · [RF106D](RF106D_Roller_Dancer_M2.png) |
+| BMX Rider | [RF107A](RF107A_BMX_Rider_F1.png) · [RF107C](RF107C_BMX_Rider_F2.png) | [RF107B](RF107B_BMX_Rider_M1.png) · [RF107D](RF107D_BMX_Rider_M2.png) |
+| Streetball Player | [RF108A](RF108A_Streetball_Player_F1.png) · [RF108C](RF108C_Streetball_Player_F2.png) | [RF108B](RF108B_Streetball_Player_M1.png) · [RF108D](RF108D_Streetball_Player_M2.png) |
+
+## Cars and nightlife
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Motorcycle Rider | [RF109A](RF109A_Motorcycle_Rider_F1.png) · [RF109C](RF109C_Motorcycle_Rider_F2.png) | [RF109B](RF109B_Motorcycle_Rider_M1.png) · [RF109D](RF109D_Motorcycle_Rider_M2.png) |
+| Car Enthusiast | [RF110A](RF110A_Car_Enthusiast_F1.png) · [RF110C](RF110C_Car_Enthusiast_F2.png) | [RF110B](RF110B_Car_Enthusiast_M1.png) · [RF110D](RF110D_Car_Enthusiast_M2.png) |
+| Goth Clubber | [RF111A](RF111A_Goth_Clubber_F1.png) · [RF111C](RF111C_Goth_Clubber_F2.png) | [RF111B](RF111B_Goth_Clubber_M1.png) · [RF111D](RF111D_Goth_Clubber_M2.png) |
+| Festival Fan | [RF112A](RF112A_Festival_Fan_F1.png) · [RF112C](RF112C_Festival_Fan_F2.png) | [RF112B](RF112B_Festival_Fan_M1.png) · [RF112D](RF112D_Festival_Fan_M2.png) |
+
+## Creative streets
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Mural Painter | [RF113A](RF113A_Mural_Painter_F1.png) · [RF113C](RF113C_Mural_Painter_F2.png) | [RF113B](RF113B_Mural_Painter_M1.png) · [RF113D](RF113D_Mural_Painter_M2.png) |
+| Street Magician | [RF114A](RF114A_Street_Magician_F1.png) · [RF114C](RF114C_Street_Magician_F2.png) | [RF114B](RF114B_Street_Magician_M1.png) · [RF114D](RF114D_Street_Magician_M2.png) |
+| Dog Show Handler | [RF115A](RF115A_Dog_Show_Handler_F1.png) · [RF115C](RF115C_Dog_Show_Handler_F2.png) | [RF115B](RF115B_Dog_Show_Handler_M1.png) · [RF115D](RF115D_Dog_Show_Handler_M2.png) |
+| Urban Angler | [RF116A](RF116A_Urban_Angler_F1.png) · [RF116C](RF116C_Urban_Angler_F2.png) | [RF116B](RF116B_Urban_Angler_M1.png) · [RF116D](RF116D_Urban_Angler_M2.png) |
+
+## Weekend life
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Vintage Collector | [RF117A](RF117A_Vintage_Collector_F1.png) · [RF117C](RF117C_Vintage_Collector_F2.png) | [RF117B](RF117B_Vintage_Collector_M1.png) · [RF117D](RF117D_Vintage_Collector_M2.png) |
+| Backpacker | [RF118A](RF118A_Backpacker_F1.png) · [RF118C](RF118C_Backpacker_F2.png) | [RF118B](RF118B_Backpacker_M1.png) · [RF118D](RF118D_Backpacker_M2.png) |
+| Chess Regular | [RF119A](RF119A_Chess_Regular_F1.png) · [RF119C](RF119C_Chess_Regular_F2.png) | [RF119B](RF119B_Chess_Regular_M1.png) · [RF119D](RF119D_Chess_Regular_M2.png) |
+| Dog Groomer | [RF120A](RF120A_Dog_Groomer_F1.png) · [RF120C](RF120C_Dog_Groomer_F2.png) | [RF120B](RF120B_Dog_Groomer_M1.png) · [RF120D](RF120D_Dog_Groomer_M2.png) |
+
+## Armed forces
+
+Uniforms and insignia are fictionalized for Rustfang.
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Army Soldier | [RF121A](RF121A_Army_Soldier_F1.png) · [RF121C](RF121C_Army_Soldier_F2.png) | [RF121B](RF121B_Army_Soldier_M1.png) · [RF121D](RF121D_Army_Soldier_M2.png) |
+| Marine | [RF122A](RF122A_Marine_F1.png) · [RF122C](RF122C_Marine_F2.png) | [RF122B](RF122B_Marine_M1.png) · [RF122D](RF122D_Marine_M2.png) |
+| Navy Sailor | [RF123A](RF123A_Navy_Sailor_F1.png) · [RF123C](RF123C_Navy_Sailor_F2.png) | [RF123B](RF123B_Navy_Sailor_M1.png) · [RF123D](RF123D_Navy_Sailor_M2.png) |
+| Air Force | [RF124A](RF124A_Air_Force_F1.png) · [RF124C](RF124C_Air_Force_F2.png) | [RF124B](RF124B_Air_Force_M1.png) · [RF124D](RF124D_Air_Force_M2.png) |
+| Coast Guard | [RF125A](RF125A_Coast_Guard_F1.png) · [RF125C](RF125C_Coast_Guard_F2.png) | [RF125B](RF125B_Coast_Guard_M1.png) · [RF125D](RF125D_Coast_Guard_M2.png) |
+| Space Force | [RF126A](RF126A_Space_Force_F1.png) · [RF126C](RF126C_Space_Force_F2.png) | [RF126B](RF126B_Space_Force_M1.png) · [RF126D](RF126D_Space_Force_M2.png) |
+
+## Military specialties
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Army Officer | [RF127A](RF127A_Army_Officer_F1.png) · [RF127C](RF127C_Army_Officer_F2.png) | [RF127B](RF127B_Army_Officer_M1.png) · [RF127D](RF127D_Army_Officer_M2.png) |
+| Fighter Pilot | [RF128A](RF128A_Fighter_Pilot_F1.png) · [RF128C](RF128C_Fighter_Pilot_F2.png) | [RF128B](RF128B_Fighter_Pilot_M1.png) · [RF128D](RF128D_Fighter_Pilot_M2.png) |
+| Combat Medic | [RF129A](RF129A_Combat_Medic_F1.png) · [RF129C](RF129C_Combat_Medic_F2.png) | [RF129B](RF129B_Combat_Medic_M1.png) · [RF129D](RF129D_Combat_Medic_M2.png) |
+| Military Police | [RF130A](RF130A_Military_Police_F1.png) · [RF130C](RF130C_Military_Police_F2.png) | [RF130B](RF130B_Military_Police_M1.png) · [RF130D](RF130D_Military_Police_M2.png) |
+| Flight Deck Crew | [RF131A](RF131A_Flight_Deck_Crew_F1.png) · [RF131C](RF131C_Flight_Deck_Crew_F2.png) | [RF131B](RF131B_Flight_Deck_Crew_M1.png) · [RF131D](RF131D_Flight_Deck_Crew_M2.png) |
+| Honor Guard | [RF132A](RF132A_Honor_Guard_F1.png) · [RF132C](RF132C_Honor_Guard_F2.png) | [RF132B](RF132B_Honor_Guard_M1.png) · [RF132D](RF132D_Honor_Guard_M2.png) |
+
+## Federal and tactical
+
+| Role | Women | Men |
+| --- | --- | --- |
+| FBI Agent | [RF133A](RF133A_FBI_Agent_F1.png) · [RF133C](RF133C_FBI_Agent_F2.png) | [RF133B](RF133B_FBI_Agent_M1.png) · [RF133D](RF133D_FBI_Agent_M2.png) |
+| CIA Officer | [RF134A](RF134A_CIA_Officer_F1.png) · [RF134C](RF134C_CIA_Officer_F2.png) | [RF134B](RF134B_CIA_Officer_M1.png) · [RF134D](RF134D_CIA_Officer_M2.png) |
+| SWAT Officer | [RF135A](RF135A_SWAT_Officer_F1.png) · [RF135C](RF135C_SWAT_Officer_F2.png) | [RF135B](RF135B_SWAT_Officer_M1.png) · [RF135D](RF135D_SWAT_Officer_M2.png) |
+| Federal Marshal | [RF136A](RF136A_Federal_Marshal_F1.png) · [RF136C](RF136C_Federal_Marshal_F2.png) | [RF136B](RF136B_Federal_Marshal_M1.png) · [RF136D](RF136D_Federal_Marshal_M2.png) |
+
+## Courts and counsel
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Trial Judge | [RF137A](RF137A_Trial_Judge_F1.png) · [RF137C](RF137C_Trial_Judge_F2.png) | [RF137B](RF137B_Trial_Judge_M1.png) · [RF137D](RF137D_Trial_Judge_M2.png) |
+| Prosecutor | [RF138A](RF138A_Prosecutor_F1.png) · [RF138C](RF138C_Prosecutor_F2.png) | [RF138B](RF138B_Prosecutor_M1.png) · [RF138D](RF138D_Prosecutor_M2.png) |
+| Defense Lawyer | [RF139A](RF139A_Defense_Lawyer_F1.png) · [RF139C](RF139C_Defense_Lawyer_F2.png) | [RF139B](RF139B_Defense_Lawyer_M1.png) · [RF139D](RF139D_Defense_Lawyer_M2.png) |
+| Public Defender | [RF140A](RF140A_Public_Defender_F1.png) · [RF140C](RF140C_Public_Defender_F2.png) | [RF140B](RF140B_Public_Defender_M1.png) · [RF140D](RF140D_Public_Defender_M2.png) |
+
+## Unhoused neighbors
+
+The two members of each pair share a number. Each person has an individual PNG.
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Pair 01 | [RF141A](RF141A_Pair_01_F1.png) | [RF141B](RF141B_Pair_01_M1.png) |
+| Pair 02 | [RF142A](RF142A_Pair_02_F1.png) | [RF142B](RF142B_Pair_02_M1.png) |
+| Pair 03 | [RF143A](RF143A_Pair_03_F1.png) | [RF143B](RF143B_Pair_03_M1.png) |
+| Pair 04 | [RF144A](RF144A_Pair_04_F1.png) | [RF144B](RF144B_Pair_04_M1.png) |
+| Pair 05 | [RF145A](RF145A_Pair_05_F1.png) | [RF145B](RF145B_Pair_05_M1.png) |
+| Pair 06 | [RF146A](RF146A_Pair_06_F1.png) | [RF146B](RF146B_Pair_06_M1.png) |
+| Pair 07 | [RF147A](RF147A_Pair_07_F1.png) | [RF147B](RF147B_Pair_07_M1.png) |
+| Pair 08 | [RF148A](RF148A_Pair_08_F1.png) | [RF148B](RF148B_Pair_08_M1.png) |
+| Pair 09 | [RF149A](RF149A_Pair_09_F1.png) | [RF149B](RF149B_Pair_09_M1.png) |
+| Pair 10 | [RF150A](RF150A_Pair_10_F1.png) | [RF150B](RF150B_Pair_10_M1.png) |
+
+## Everyday pedestrians
+
+| Role | Women | Men |
+| --- | --- | --- |
+| Corner Store Run | [RF151A](RF151A_Corner_Store_Run_F1.png) · [RF151C](RF151C_Corner_Store_Run_F2.png) | [RF151B](RF151B_Corner_Store_Run_M1.png) · [RF151D](RF151D_Corner_Store_Run_M2.png) |
+| Bus Stop | [RF152A](RF152A_Bus_Stop_F1.png) · [RF152C](RF152C_Bus_Stop_F2.png) | [RF152B](RF152B_Bus_Stop_M1.png) · [RF152D](RF152D_Bus_Stop_M2.png) |
+| Lunch Break | [RF153A](RF153A_Lunch_Break_F1.png) · [RF153C](RF153C_Lunch_Break_F2.png) | [RF153B](RF153B_Lunch_Break_M1.png) · [RF153D](RF153D_Lunch_Break_M2.png) |
+| Laundry Day | [RF154A](RF154A_Laundry_Day_F1.png) · [RF154C](RF154C_Laundry_Day_F2.png) | [RF154B](RF154B_Laundry_Day_M1.png) · [RF154D](RF154D_Laundry_Day_M2.png) |
+| Park Stroll | [RF155A](RF155A_Park_Stroll_F1.png) · [RF155C](RF155C_Park_Stroll_F2.png) | [RF155B](RF155B_Park_Stroll_M1.png) · [RF155D](RF155D_Park_Stroll_M2.png) |
+| Coffee Run | [RF156A](RF156A_Coffee_Run_F1.png) · [RF156C](RF156C_Coffee_Run_F2.png) | [RF156B](RF156B_Coffee_Run_M1.png) · [RF156D](RF156D_Coffee_Run_M2.png) |
+| Rainy Day | [RF157A](RF157A_Rainy_Day_F1.png) · [RF157C](RF157C_Rainy_Day_F2.png) | [RF157B](RF157B_Rainy_Day_M1.png) · [RF157D](RF157D_Rainy_Day_M2.png) |
+| Winter Walk | [RF158A](RF158A_Winter_Walk_F1.png) · [RF158C](RF158C_Winter_Walk_F2.png) | [RF158B](RF158B_Winter_Walk_M1.png) · [RF158D](RF158D_Winter_Walk_M2.png) |
+| Heat Wave | [RF159A](RF159A_Heat_Wave_F1.png) · [RF159C](RF159C_Heat_Wave_F2.png) | [RF159B](RF159B_Heat_Wave_M1.png) · [RF159D](RF159D_Heat_Wave_M2.png) |
+| Date Night | [RF160A](RF160A_Date_Night_F1.png) · [RF160C](RF160C_Date_Night_F2.png) | [RF160B](RF160B_Date_Night_M1.png) · [RF160D](RF160D_Date_Night_M2.png) |
+| Movie Night | [RF161A](RF161A_Movie_Night_F1.png) · [RF161C](RF161C_Movie_Night_F2.png) | [RF161B](RF161B_Movie_Night_M1.png) · [RF161D](RF161D_Movie_Night_M2.png) |
+| Weekend Brunch | [RF162A](RF162A_Weekend_Brunch_F1.png) · [RF162C](RF162C_Weekend_Brunch_F2.png) | [RF162B](RF162B_Weekend_Brunch_M1.png) · [RF162D](RF162D_Weekend_Brunch_M2.png) |
+| Bookshop Visitor | [RF163A](RF163A_Bookshop_Visitor_F1.png) · [RF163C](RF163C_Bookshop_Visitor_F2.png) | [RF163B](RF163B_Bookshop_Visitor_M1.png) · [RF163D](RF163D_Bookshop_Visitor_M2.png) |
+| Sunday Best | [RF164A](RF164A_Sunday_Best_F1.png) · [RF164C](RF164C_Sunday_Best_F2.png) | [RF164B](RF164B_Sunday_Best_M1.png) · [RF164D](RF164D_Sunday_Best_M2.png) |
+| Picnic Guest | [RF165A](RF165A_Picnic_Guest_F1.png) · [RF165C](RF165C_Picnic_Guest_F2.png) | [RF165B](RF165B_Picnic_Guest_M1.png) · [RF165D](RF165D_Picnic_Guest_M2.png) |
+| Apartment Neighbor | [RF166A](RF166A_Apartment_Neighbor_F1.png) · [RF166C](RF166C_Apartment_Neighbor_F2.png) | [RF166B](RF166B_Apartment_Neighbor_M1.png) · [RF166D](RF166D_Apartment_Neighbor_M2.png) |
+| Evening Walk | [RF167A](RF167A_Evening_Walk_F1.png) · [RF167C](RF167C_Evening_Walk_F2.png) | [RF167B](RF167B_Evening_Walk_M1.png) · [RF167D](RF167D_Evening_Walk_M2.png) |
+| Outdoor Market | [RF168A](RF168A_Outdoor_Market_F1.png) · [RF168C](RF168C_Outdoor_Market_F2.png) | [RF168B](RF168B_Outdoor_Market_M1.png) · [RF168D](RF168D_Outdoor_Market_M2.png) |
+| Game Day Fan | [RF169A](RF169A_Game_Day_Fan_F1.png) · [RF169C](RF169C_Game_Day_Fan_F2.png) | [RF169B](RF169B_Game_Day_Fan_M1.png) · [RF169D](RF169D_Game_Day_Fan_M2.png) |
+| Late Shift Home | [RF170A](RF170A_Late_Shift_Home_F1.png) · [RF170C](RF170C_Late_Shift_Home_F2.png) | [RF170B](RF170B_Late_Shift_Home_M1.png) · [RF170D](RF170D_Late_Shift_Home_M2.png) |
