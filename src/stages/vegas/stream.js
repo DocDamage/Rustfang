@@ -21,8 +21,8 @@ export function indexBuildings(buildings){
   });
   return {tiles,centers};
 }
-export function buildingStream(p,build){
-  const {tiles,centers}=p.vegas.index,live=new Map(),touched=new Set();
+export function buildingStream(p,build,index=p.vegas.index){
+  const {tiles,centers}=index,live=new Map(),touched=new Set();
   const {colliders:set,structures}=p;
   let frame=0;
   const stream={centers,get,trim};

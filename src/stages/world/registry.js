@@ -1,3 +1,5 @@
+import {loadRio,rioReady} from '../rio/atlas.js';
+import {rioStarts,rioWorld} from '../rio/world.js';
 import {loadOrlando,orlandoReady} from './grift-orlando.js';
 import {parkStarts,griftworld} from './griftworld.js';
 import { vegasReady } from '../vegas/map.js';
@@ -18,6 +20,7 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   [FAIR_ENTRY,()=>elmWorld(FAIR_ENTRY),true],
   ...[...districts,...destinations].map(([name])=>[name,()=>elmWorld(name),true]),
   ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
+  ...rioStarts.map(([name])=>[name,()=>rioWorld(name),false,false,false,true]),
   ...parkStarts.map(([name])=>[name,()=>griftworld(name),false,false,true])];
 // A district shares its parent city's data. Keep the arena list available before either city is decoded.
 let loaders;
@@ -26,6 +29,7 @@ export function registerWorldLoaders(elm,vegas,show){loaders={elm,vegas,show};}
 export function coldWorld(name){
   const entry=entries.find(([label])=>label===name);
   if(!loaders||!entry)return;
+  if(entry[5]&&!rioReady())return loadRio;
   if(entry[4]&&!orlandoReady())return loadOrlando;
   if(entry[2]&&!elmReady())return loaders.elm;
   if(entry[3]&&!vegasReady())return loaders.vegas;
@@ -40,5 +44,5 @@ export function prepareWorld(name){
   return pending.get(load);
 }
 export const worldNames=()=>entries
-  .filter(([,,elm,vegas])=>loaders||((!elm||elmReady())&&(!vegas||vegasReady()))).map(([name])=>name);
+  .filter(([,,elm,vegas,,rio])=>loaders||((!elm||elmReady())&&(!vegas||vegasReady())&&(!rio||rioReady()))).map(([name])=>name);
 export const worldByName=name=>entries.find(([label])=>label===name)?.[1];

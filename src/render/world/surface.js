@@ -140,7 +140,7 @@ river+=vec3(.25,.32,.33)*(1.-smoothstep(.34,.94,worldWet));
 #endif
 `;
 export function paintSurface(material,area,plan){
-  const {lines,sizes,profiles}=ribbonSegments(plan.roads,area);
+  const {lines,sizes,profiles}=ribbonSegments(plan.rio?(plan.rio.streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
   const pixels=new Float32Array(Math.max(1,lines.length)*20);
   lines.forEach((line,i)=>{
     const at=i*20;

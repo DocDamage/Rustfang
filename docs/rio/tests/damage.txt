@@ -1,0 +1,7 @@
+All damage owners destroyed 126318
+Destroyed 7964 assemblies and removed 33773 colliders
+Ground deformation passed. No destroyed rides reappeared.
+jump 0 61.65573520007007 8.465783475783471 0
+jump 1 61.65573520007007 8.465783475783471 0
+jump 2 61.65573520007007 8.465783475783471 0
+jump 3 61.65573520007007 8.465783475783471 0

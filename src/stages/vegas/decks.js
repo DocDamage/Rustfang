@@ -12,8 +12,8 @@ export function solid(plan,part,x,z,w,d,lo,hi,yaw=0) {
   part.blocks.push(spec);
   return addBlock(plan.colliders,spec);
 }
-export function decks(plan) {
-  const bridges=plan.roads.filter(r=>r.layer),joints=new Map(),land=plan.colliders.land;
+export function decks(plan,roads=plan.roads) {
+  const bridges=roads.filter(r=>r.layer),joints=new Map(),land=plan.colliders.land;
   for(const r of bridges)for(const point of [r.path[0],r.path.at(-1)]){
     const key=point.join();
     const list=joints.get(key)??[];

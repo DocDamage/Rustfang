@@ -45,6 +45,10 @@ export function createHud(world, input) {
   const [edge, ...notes] = alerts.nodes;
   const root = fill(make('div', 'hud'), edge, lines, status.root, loadout.root, radar.root, rivals.root, rivals.feed,
     fps, callout, style.root, stunt.root, contact, marker, reticle, sinking.root, parts.root, cue.root, ...notes);
+  const credit=make("div","map-credit");
+  credit.style.cssText="position:absolute;bottom:2px;right:6px;color:white;background:#0009;font:11px sans-serif";
+  credit.textContent="© OpenStreetMap contributors (ODbL) · openstreetmap.org/copyright";
+  credit.hidden=true;root.append(credit);
   const sign=make('div','park-prompt');
   sign.style.cssText='position:absolute;bottom:14%;left:50%;transform:translateX(-50%);background:#17152dee;border:2px solid #ffbf43;padding:8px 16px;color:#fff1bc;font:bold 16px sans-serif;text-align:center';
   sign.hidden=true;root.append(sign);
@@ -123,6 +127,7 @@ export function createHud(world, input) {
     update({ player, look, watch }, aiming, camera, dt) {
       const seen = watch.away && watch.target ? watch.target : player;
       setLines(!input.options.reducedMotion && player.tie.kind === 'finish' && world.slow.left > 0.1);
+      credit.hidden=!(world.place.rio||world.place.orlando);
       const ride=world.place.boarding&&player.alive&&(player.passenger?.ride??closestRide(world.place,player.body));
       sign.hidden=!ride;
       if(ride)setRide(ride.label+'  •  '+(player.passenger?'H / D-pad ↑ to exit   •   Jump to launch':'H / D-pad ↑ to board'));

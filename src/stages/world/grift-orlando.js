@@ -1,7 +1,8 @@
+import {decks} from '../vegas/decks.js';
 import {arcadeFloor} from './orlando-arcades.js';
 import {loadElmBytes,loadElmFile} from '../elm-city/load.js';
 import {addFootprint} from './plan.js';
-import {addBlock} from '../../physics/colliders.js';
+import {addBlock,covers,queryArea} from '../../physics/colliders.js';
 
 let data,loading;
 export const orlandoReady=()=>!!data;
@@ -9,14 +10,14 @@ export const orlandoBounds={minX:-4000,maxX:11000,minZ:-11000,maxZ:5000};
 const meters=([x,z])=>[x*.1,z*.1];
 async function decode(){
   const chunks=(name,n,read=loadElmFile)=>Promise.all(Array.from({length:n},(_,i)=>read('../orlando/'+name+i+'.gz')));
-  const [roads,blocks,dem,water,trees]=await Promise.all([chunks('roads',4),chunks('blocks',10),
-    chunks('dem',8,loadElmBytes),loadElmBytes('../orlando/water.gz'),chunks('trees',2)]);
+  const [roads,blocks,dem,water,trees,[surveys,bridges]]=await Promise.all([chunks('roads',4),chunks('blocks',10),
+    chunks('dem',8,loadElmBytes),loadElmBytes('../orlando/water.gz'),chunks('trees',2),loadElmFile('../orlando/surveys.gz')]);
   const heights=new Int16Array(1501*1601);
   let offset=0;
   for(const a of dem){new Uint8Array(heights.buffer).set(a,offset);offset+=a.byteLength;}
   if(offset!==heights.byteLength)throw Error('Incomplete Orlando terrain');
   const streets=roads.flat().map(([name,width,l])=>({name,width,path:l.map(meters)}));
-  data={streets,blocks:blocks.flat(),heights,water,trees:trees.flat()};
+  data={surveys,bridges,streets,blocks:blocks.flat(),heights,water,trees:trees.flat()};
 }
 export function loadOrlando(){return loading??=decode().catch(e=>{loading=null;throw e;});}
 export function cityRelief(){
@@ -46,6 +47,7 @@ export function orlando(p){
   if(!data)return;
   const {streets,blocks,trees}=data,land=p.colliders.land;
   p.orlando=true;p.roads.push(...streets);
+  decks(p,data.bridges.map(([name,width,path,layer,oneway])=>({name,width,path,lanes:Math.max(1,Math.round((width-2.7)/3.65)),layer,oneway})));
   const links=p.roads.filter(s=>s.entrance);
   const reserved=new Set();
   for(const {path,width} of links){
@@ -76,17 +78,23 @@ export function orlando(p){
     area=Math.abs(area)*.5;
     const core=Math.hypot(x-8880,z+7510)<820;
     const tall=core&&area>650;
-    const h=height>20?height/10:tall?20+i%17*5:area<290?4.3+i%3:area>1800?11+i%4:7+i%5;
+    const h=data.surveys[i]?.[0]??(height>20?height/10:tall?20+i%17*5:area<290?4.3+i%3:area>1800?11+i%4:7+i%5);
     const gallery=area>420&&h>8&&ring.length<=15&&base-low<1.1;
     addFootprint(p,[9000000+i,gallery?base+5.3:low-.45,base+h,1,[[ring]]]);
     const s=p.structures.at(-1);
-    s.arch={family:tall?'tower':area<290?'house':area>1800?'industrial':'urban'};
+    s.arch={family:tall||h>32?'tower':area<290?'house':area>1800?'industrial':'urban'};
     if(gallery)arcadeFloor(p,s,ring,low-.45,base+5.3);
   }
+  const nearby=[];
   for(const [u,v,h] of trees){
     if((u+v)%3)continue;
     const x=u*.1,z=v*.1,y=land.heightAt(x,z);
     if(near(x,z)||land.waterAt(x,z)>y)continue;
+    // Keep both trunks and crowns clear of the newly elevated carriageways.
+    const pad=h*.28+1,n=queryArea(p.colliders,x-pad,z-pad,x+pad,z+pad,nearby);
+    let obstructs=false;
+    for(let i=0;i<n;i++)if(nearby[i].crossing&&covers(nearby[i],x,z,pad)){obstructs=true;break;}
+    if(obstructs)continue;
     const shape=addBlock(p.colliders,{x,z,y0:y-.35,y1:y+h*.76,hx:.32,hz:.32});
     p.trees.push({x,z,y,h,w:h*.28,kind:h%3?'broadleaf':'palm',shape});
   }

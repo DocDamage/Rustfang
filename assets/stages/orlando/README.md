@@ -11,3 +11,7 @@ Place the following inputs in `.working/orl` and run `python tools/orlando/pack.
 - `houses.gz` is Microsoft [Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), US quadkey 032021302 from the 2026-02-03 release. Building data is distributed under [CDLA Permissive 2.0](CDLA-Permissive-2.0.txt). Download the matching row of the [dataset index](https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv).
 
 Road widths follow class estimates. TIGER centre lines do not define individual lanes, ramps in 3D or separate bridge levels. Building footprints are filtered for road clearance. Where available, heights use the source model estimates, with area-based fallbacks. Façades, interior galleries, furniture, roadside trees, gardens and park approaches are game interpretations. City-wide route connectivity, lane elevations and architectural likeness have not been surveyed.
+
+## Supplemental structures
+
+Generate `surveys.gz` with `python tools/orlando/structures.py` from `.working/orl/city.osm.pbf`. Use osmium extract with bounds -81.525,28.415,-81.33,28.59 on [Geofabrik Florida](https://download.geofabrik.de/north-america/us/florida.html) (2026-12-26). This supplement contains tagged heights or 3.4 m per recorded storey where polygons overlap, plus major road bridge alignments. Deck grades, widths and clearances are estimates. The overlay and derived records are © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright).

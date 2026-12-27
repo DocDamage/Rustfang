@@ -85,6 +85,7 @@ export function createWorldView(place,skins,world){
       ...(original.spans??[]),...(original.timberWorks??[])];
     if(wrecks.some(o=>o.ruin?.stage))g.add(new Mesh(worldWreckMesh(wrecks,detail),solid));
     if(plan.vegas)drawVegas(g,group,detail);
+    else if((plan.rio||plan.orlando)&&group.parts.some(p=>p.vegas))drawVegas(g,{structures:[],parts:group.parts.filter(p=>p.vegas)},detail);
     else if(theme==='vegas')vegasView(g,group.parts,detail);
     const palms=theme==='vegas'||theme==='gilded';
     const trees=theme==='timber'?timberTrees:palms?gildedTrees:treeMesh;
@@ -95,7 +96,7 @@ export function createWorldView(place,skins,world){
     for(const site of group.upper??[])g.add(upperView(site,solid));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
-    if(plan.resort&&group.coast)griftShow(g,group.coast,detail,solid);
+    if((plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
@@ -228,7 +229,7 @@ export function createWorldView(place,skins,world){
     zones.update(dt,now);
     transit?.update(eye,otherEye);
     trains?.userData.sync();
-    const reach=plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
+    const reach=plan.rio?(plan.viewDistance??350):plan.vegas?490:plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
     let visibleAreas=areas;
     if(plan.streamTerrain){
       const tiles=new Map();
@@ -266,8 +267,19 @@ export function createWorldView(place,skins,world){
     const nearest=otherEye ? area=>Math.min(distance(eye,area),distance(otherEye,area)) : area=>distance(eye,area);
     const desired=new Map();
     for(const area of visibleAreas)if(nearest(area)<reach)desired.set(area.key,{area,terrain:true});
-    for(const [key,group] of groups)if(nearest(group)<reach)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.extensionTiles?150:260)});
+    // Query only nearby cells in the municipal index, including both split-screen players.
+    let candidates=groups;
+    if(plan.rio){
+      candidates=new Map();
+      for(const e of [eye,otherEye])if(e)
+        for(let i=Math.floor((e.x-reach)/CHUNK);i<=Math.floor((e.x+reach)/CHUNK);i++)
+          for(let j=Math.floor((e.z-reach)/CHUNK);j<=Math.floor((e.z+reach)/CHUNK);j++){
+            const key=i+','+j;
+            if(groups.has(key))candidates.set(key,groups.get(key));
+          }
+    }
+    for(const [key,group] of candidates)if(nearest(group)<reach)
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.extensionTiles||plan.rio?150:260)});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }

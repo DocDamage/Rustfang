@@ -1,0 +1,99 @@
+import {restorePeaks} from './relief.js';
+import {replaced} from './landmarks.js';
+import {loadElmBytes,loadElmFile} from '../elm-city/load.js';
+import {buildingStream} from '../vegas/stream.js';
+import {addPrism} from '../../physics/colliders.js';
+
+let atlas,loading;
+export const rioReady=()=>!!atlas;
+export function loadRio(){return loading??=decode().catch(e=>{loading=null;throw e;});}
+export function rioData(){if(!atlas)throw Error('Rio geography is not loaded');return atlas;}
+const path='../rio/';
+async function decode(){
+  const spec=await loadElmFile(path+'manifest.gz');
+  const names=await loadElmFile(path+'names.gz');
+  const [survey,omit]=await loadElmFile(path+"details.gz"),missing=new Set(omit);
+  const queue=['water','limits'];
+  for(const key of ['terrain','road','build'])for(let i=0;i<spec[key];i++)queue.push(key+i);
+  const parts={};
+  await Promise.all(Array.from({length:6},async()=>{
+    while(queue.length){
+      const k=queue.shift();
+      parts[k]=await loadElmBytes(path+k+'.gz');
+    }
+  }));
+  const heights=new Uint16Array(2961*1681),tiles=new Map(),buildings=[],roads=[],streets=new Map();
+  let offset=0;
+  for(let i=0;i<spec.terrain;i++){
+    const bytes=parts['terrain'+i];
+    new Uint8Array(heights.buffer).set(bytes,offset);offset+=bytes.length;
+  }
+  if(offset!==heights.byteLength)throw Error('Rio height field is incomplete');
+  restorePeaks(heights);
+  const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  for(let i=0;i<spec.road;i++){
+    const v=view(parts['road'+i]);
+    for(let k=0;k<v.byteLength;){
+      const width=v.getUint8(k),flag=v.getUint8(k+1),name=names[v.getUint16(k+2,true)],n=v.getUint16(k+4,true);
+      let x=v.getInt32(k+6,true),z=v.getInt32(k+10,true);
+      k+=14;
+      const path=[[x/4,z/4]],keys=new Set();
+      for(let j=1;j<n;j++){
+        const a=x,b=z;x+=v.getInt16(k,true);z+=v.getInt16(k+2,true);k+=4;
+        path.push([x/4,z/4]);
+        for(let u=Math.floor((Math.min(x,a)-96)/1000);u<=Math.floor((Math.max(x,a)+96)/1000);u++)
+          for(let w=Math.floor((Math.min(z,b)-96)/1000);w<=Math.floor((Math.max(z,b)+96)/1000);w++)
+            keys.add(u*1000+w);
+      }
+      const road={width,flag,name,path};roads.push(road);
+      for(const key of keys){if(!streets.has(key))streets.set(key,[]);streets.get(key).push(road);}
+    }
+  }
+  // Each record stores a quarter-metre origin inside a 500 m cell and signed vertex offsets.
+  const xs=new Int32Array(spec.count),zs=new Int32Array(spec.count),refs=new Uint32Array(spec.count);
+  let count=0;
+  for(let i=0;i<spec.build;i++){
+    const v=view(parts['build'+i]);buildings.push(v);
+    for(let k=0;k<v.byteLength;){
+      const X=v.getInt16(k,true)*2000,Z=v.getInt16(k+2,true)*2000,end=k+8+v.getUint32(k+4,true);k+=8;
+      while(k<end){
+        const id=count++,x=xs[id]=X+v.getUint16(k,true),z=zs[id]=Z+v.getUint16(k+2,true);
+        refs[id]=i*16777216+k;
+        const n=v.getUint8(k+4);k+=6;
+        let l=x,r=x,t=z,b=z;
+        for(let j=1;j<n;j++){
+          const u=x+v.getInt16(k,true),w=z+v.getInt16(k+2,true);k+=4;
+          l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,w);b=Math.max(b,w);
+        }
+        if(missing.has(id)||replaced((l+r)/8,(t+b)/8)){refs[id]=0xffffffff;continue;}
+        for(let a=Math.floor(l/400);a<=Math.floor(r/400);a++)for(let c=Math.floor(t/400);c<=Math.floor(b/400);c++){
+          const key=a*1000+c;if(!tiles.has(key))tiles.set(key,[]);tiles.get(key).push(id);
+        }
+      }
+    }
+  }
+  if(count!==spec.count)throw Error('Rio footprint count mismatch');
+  const centers={*[Symbol.iterator](){for(let i=0;i<count;i++)if(refs[i]!==0xffffffff)yield [i,xs[i]/4,zs[i]/4];}};
+  atlas={count,survey,heights,water:parts.water,limits:parts.limits,streets,roads,buildings,xs,zs,refs,index:{tiles,centers}};
+}
+function build(p,id){
+  const {xs,zs,refs,buildings}=p.rio,ref=refs[id],v=buildings[ref>>>24];
+  const x=xs[id]/4,z=zs[id]/4,ring=[[x,z]];
+  let k=ref&0xffffff;
+  const n=v.getUint8(k+4),measured=p.rio.survey[id]??v.getUint8(k+5)*.5;
+  k+=6;
+  let area=0,low=p.colliders.land.heightAt(x,z),high=low;
+  for(let j=1;j<n;j++){
+    const u=x+v.getInt16(k,true)*.25,w=z+v.getInt16(k+2,true)*.25;k+=4;
+    const h=p.colliders.land.heightAt(u,w);
+    low=Math.min(low,h);high=Math.max(high,h);
+    area+=(ring[j-1][0]-x)*(w-z)-(ring[j-1][1]-z)*(u-x);
+    ring.push([u,w]);
+  }
+  ring.push(ring[0]);area=Math.abs(area)*.5;
+  const base=low-.35,roof=high+(measured>2?measured:area<180?4+id%3:area<650?7+id%6:12+id%10);
+  const group=100000+id,shapes=[addPrism(p.colliders,[ring],base,roof,group)];
+  const s={id:20000000+id,base,roof,group,shapes,polygons:[[ring]],arch:{family:roof-high>24?'tower':area<200?'house':'urban'}};
+  p.structures.push(s);return s;
+}
+export function streamRio(p){p.blocks=buildingStream(p,build,p.rio.index);}

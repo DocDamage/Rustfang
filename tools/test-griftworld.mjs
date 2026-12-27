@@ -56,7 +56,7 @@ for(const a of p.coast){
   w.ruin.hurt(...args,1000,null);
   assert(a.ruin.down,a.asset);
 }
-for(const a of [...p.structures,...p.trees]){
+for(const a of [...p.structures,...p.trees,...p.parts]){
   assert(a.ruin);
   if(a.ruin.down)continue;
   const s=a.ruin.shapes[0],[x,z]=a.polygons?.[0][0][0]??[s.cx,s.cz];
