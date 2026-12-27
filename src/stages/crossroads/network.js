@@ -109,7 +109,7 @@ export function network(name){
  const below=rooms.some(([label])=>name===label),floods=[];
  const land={heightAt:below?()=>0:elevation,waterAt:(x,z)=>floods.find(f=>Math.abs(x-f.x)<65&&Math.abs(z-f.z)<65)?.level??-Infinity};
  const bounds=below?{minX:-900,maxX:900,minZ:230,maxZ:1160}:
-  {minX:-64700,maxX:15400,minZ:-30700,maxZ:30700};
+  {minX:-69000,maxX:15400,minZ:-30700,maxZ:40000};
  const p=createWorldPlan(name,below?'lower-city':'crossroads','crossroads',bounds,land);
  p.coast=[];p.transit={floods,cars:below?[]:traffic(routes),relics:[],clock:0};
  const entries=below?gates.slice(-rooms.length):gates.slice(0,-rooms.length);

@@ -6,7 +6,7 @@ def collect(i):
   if not p.exists():
    url=base+('CTDOT_State_Routes_and_Local_Roads' if not i else 'CTDOT_Roadway_Classification_and_Characteristic_Data')+f'/FeatureServer/{i}/query'
    filt="TOWN_NAME IN ("+','.join("'"+n.upper()+"'" for n in towns)+")"
-   if i:filt+=" AND ("+' OR '.join("ROUTE_ID LIKE '"+n+"-%'" for n in ['95','8','25','796','15'])+')'
+   if i:filt+=" AND ("+' OR '.join("ROUTE_ID LIKE '"+n+"-%'" for n in (['95','7','15'] if west else ['95','8','25','796','15']))+')'
    b=get(url,f='json',where=filt,outFields='*',outSR=6433,geometryPrecision=3,resultOffset=off,orderByFields='OBJECTID',returnM='false')
    assert 'features'in json.loads(b),b[:150]
    p.write_bytes(b)

@@ -1,4 +1,5 @@
 // Long Island Sound, CT State Plane metres. The shared atlas contains no match state.
+import {makeRoof} from '../../physics/roof-profile.js';
 import {soundDamage} from './sound-damage.js';
 import {loadElmFile,loadElmBytes} from '../elm-city/load.js';
 import {buildingStream} from '../vegas/stream.js';
@@ -59,41 +60,61 @@ function levelJoints(records){
   }
  }
 }
-export async function loadSound(){
- const [cells,spec,streets,highways,audit]=await Promise.all(['cells','buildings','roads','highways','audit'].map(read));
- const tasks=[],land=new Map(),parts=[],roads=[];
+async function atlas(prefix,land){
+ const [cells,spec,streets,highways,audit,legacy,canopy]=await Promise.all([
+  ...['cells','buildings','roads','highways','audit','legacy'].map(k=>read(prefix+k)),bytes(prefix+'canopy')
+ ]);
+ const tasks=[],parts=[],roads=[];
  for(const [i,j] of cells)tasks.push(async()=>{
   const name=i+'_'+j;
-  const [data,wet]=await Promise.all([bytes('land'+name),bytes('water'+name)]);
+  const [data,wet]=await Promise.all([bytes(prefix+'land'+name),bytes(prefix+'water'+name)]);
   const h=new Int16Array(data.buffer,data.byteOffset,data.length/2);
   if(h.length!==626*626||wet.length!==Math.ceil(1250*1250/8))throw Error('Invalid Connecticut tile '+name);
   for(let k=0;k<h.length;k++)if(k%626)h[k]+=h[k-1];
-  land.set(i*100+j,{i,j,h,wet});
+  if(land.has(i*100+j))throw Error('Overlapping Connecticut tile '+name);
+  land.set(i*100+j,{i,j,h,wet,prefix});
  });
- for(let i=0;i<spec.files;i++)tasks.push(async()=>{parts[i]=await bytes('build'+i);});
- for(let i=0;i<streets.files;i++)tasks.push(async()=>{roads[i]=await read('streets'+i);});
- await Promise.all(Array.from({length:6},async()=>{while(tasks.length)await tasks.shift()();}));
- const index=indexBuildings(parts,new Map());
+ for(let i=0;i<spec.files;i++)tasks.push(async()=>{parts[i]=await bytes(prefix+'build'+i);});
+ for(let i=0;i<streets.files;i++)tasks.push(async()=>{roads[i]=await read(prefix+'streets'+i);});
+ await Promise.all(Array.from({length:4},async()=>{while(tasks.length)await tasks.shift()();}));
+ return {spec,parts,highways,audit,legacy,canopy,signs:streets.signs,roads:roads.flat()};
+}
+export async function loadSound(){
+ const land=new Map();
+ const [east,west,roofs]=await Promise.all([atlas('',land),atlas('west/',land),read('west/roofs')]);
+ const both=k=>east[k].concat(west[k]);
+ const index=indexBuildings(both('parts'),new Map());
+ const spec={};
+ for(const key of ['files','total','estimated'])spec[key]=east.spec[key]+west.spec[key];
  if(index.entries.length!==spec.total)throw Error('Incomplete Sound footprint index');
- const legacy=await read('legacy');
+ const highways=both('highways'),legacy=both('legacy');
  levelJoints([...highways,...legacy]);
- return {land,index,spec,highways,audit,legacy,canopy:await bytes('canopy'),signs:streets.signs,roads:roads.flat().map(([name,width,path])=>({name,width,path,localApproach:true}))};
+ return {land,index,spec,highways,legacy,roofs,westStart:east.spec.total,audit:both('audit'),
+  canopy:east.canopy,westCanopy:west.canopy,signs:both('signs'),
+  roads:both('roads').map(([name,width,path])=>({name,width,path,localApproach:true}))};
 }
 function structure(p,id){
  const {v,at,n,x,z}=p.sound.index.entries[id],ring=[[x,z]];
  for(let j=1,k=at+18;j<n;j++,k+=4)ring.push([x+v.getInt16(k,true)/4,z+v.getInt16(k+2,true)/4]);
  ring.push(ring[0]);
  const group=3000000+id,level=v.getInt16(at+14,true)/10;
- const base=Math.min(level,p.colliders.land.heightAt(x,z))-.7,roof=level+v.getUint16(at+16,true)/10;
+ const fit=id>=p.sound.westStart?p.sound.roofs[id-p.sound.westStart]:null;
+ const base=Math.min(level,p.colliders.land.heightAt(x,z))-.7;
+ const roof=level+(fit?fit[1]+fit[2]:v.getUint16(at+16,true)/10);
  const shape=addPrism(p.colliders,[ring],base,roof,group);
  const s={group,id:v.getUint32(at,true),base,roof,polygons:[[ring]],shapes:[shape],sound:true};
+ if(fit){
+  shape.roofProfile=makeRoof([ring],level+fit[1],roof,fit[0]);
+  const floors=Math.max(1,Math.round(fit[1]/3.05));
+  if(shape.roofProfile)s.poplar={seed:s.id,floors,ground:level,story:fit[1]/floors,front:fit[3]};
+ }
  p.structures.push(s);return s;
 }
 export function soundPhoto(data,x,z,w,l){
  const tile=data.land.get(cell(x,z));
  if(!tile||x>=-7500||z<3500&&x> -18000)return null;
  const {i,j}=tile;
- return {file:'sound/'+i+'_'+j+'.webp',uv:[x/5000-i,z/5000-j,w/5000,l/5000]};
+ return {file:'sound/'+tile.prefix+i+'_'+j+'.webp',uv:[x/5000-i,z/5000-j,w/5000,l/5000]};
 }
 export function soundTerrain(p,data){
  const land=p.colliders.land,oldWater=land.waterAt;
@@ -125,9 +146,15 @@ export function installSound(p){
  p.blocks=buildingStream(p,structure,d.index);
  installSoundRoads(p,d);
  soundDamage(p);
- const v=new DataView(d.canopy.buffer,d.canopy.byteOffset,d.canopy.byteLength);
+ plant(p,d.canopy,false);
+ plant(p,d.westCanopy,true);
+}
+function plant(p,bytes,west){
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  for(let i=0;i<v.byteLength;i+=5){
-  const x=-v.getUint16(i,true),z=v.getInt16(i+2,true),h=v.getUint8(i+4)/5;
+  // West uses a local origin and unsigned southings beyond 32,767 metres.
+  const x=-v.getUint16(i,true)-(west?35000:0);
+  const z=west?v.getUint16(i+2,true):v.getInt16(i+2,true),h=v.getUint8(i+4)/5;
   const y=p.colliders.land.heightAt(x,z);
   if(p.colliders.land.waterAt(x,z)>y)continue;
   const shape=addBlock(p.colliders,{x,z,hx:.25,hz:.25,y0:y-.3,y1:y+h*.72});

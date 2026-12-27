@@ -167,7 +167,7 @@ export function createWorldView(place,skins,world){
     if(trains)root.add(trains);
     if(transit){root.remove(transit.root);free(transit.root,solid);}
     const vehicles=plan.fleet??plan.transit;
-    transit=vehicles?transitView(vehicles,!!plan.nyc):null;
+    transit=vehicles?transitView(vehicles,!!(plan.nyc||plan.sound)):null;
     if(transit)root.add(transit.root);
     rooms.length=0;
     if(plan.blocks){

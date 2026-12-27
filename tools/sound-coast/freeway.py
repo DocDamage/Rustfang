@@ -53,13 +53,15 @@ for f in features(0):
   old=any(s==name and math.dist(q[0],p[0])<.1 and math.dist(q[-1],p[-1])<.1 for s,_,q in ramps)
   audit.append([a['OBJECTID'],name,town,kind,old,p[0],p[-1]])
   if old!=legacy:continue
+ elif west:
+  if n not in ('95','15','7') or legacy!=(n=='15'):continue
  elif legacy:
   if not (n=='15'or n=='95'and town=='MILFORD'):continue
  elif n not in ('95','8','25','796') or n=='95'and town=='MILFORD' or n=='25' and town=='BRIDGEPORT'and p[0][1]>11000:continue
  ways.append([name,kind,a['OBJECTID'],town,p,3 if n=='95'and main else 2 if main else 1])
 for id,w,p in ([] if legacy else json.load(open('bridges.json'))):
- if p[0][0]>-16500 or min(a[1]for a in p)<2000:continue
- if p[0][0]<-40000 or p[0][1]>24500:continue
+ if not west and (p[0][0]>-16500 or min(a[1]for a in p)<2000):continue
+ if not west and (p[0][0]<-40000 or p[0][1]>24500):continue
  ways.append(['local-'+str(id),'B',id,'',p,max(1,round(w/3.65))])
 lines=[LineString(a[4]) for a in ways];tree=STRtree(lines)
 result=[]

@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import json,time,urllib.request as r,urllib.parse as u
+import os,json,time,urllib.request as r,urllib.parse as u
 towns=['Milford','Stratford','Bridgeport','Fairfield','Westport','Trumbull']
 def get(host,**kwargs):
  return r.urlopen(host+'?'+u.urlencode(kwargs),timeout=100).read()
@@ -34,8 +34,13 @@ def town(name):
   fetch(('build',name,j))
   if not json.loads(Path(f'build_{name}_{j}').read_bytes()).get('exceededTransferLimit'):break
 cells=[(-i,j) for i,js in [(2,[1,2]),(3,[0,1,2]),(4,[0,1,2,3]),(5,[0,1,2,3]),(6,[0,1,2,3,4]),(7,[1,2,3,4]),(8,[2,3,4]),(9,[3,4,5])]for j in js]
+original_cells=set(cells)
+west=os.getenv('SOUND_WEST')=='1'
+if west:
+ towns=['Norwalk','Darien','Stamford','Greenwich','New Canaan']
+ cells=[(-i,j) for i,js in [(8,[3,4,5]),(9,[3,4,5]),(10,range(2,7)),(11,range(2,7)),(12,range(2,8)),(13,range(3,8)),(14,[4,5])] for j in js]
 if __name__=='__main__':
- with ThreadPoolExecutor(4) as a, ThreadPoolExecutor(3) as b:
+ with ThreadPoolExecutor(7) as a, ThreadPoolExecutor(3) as b:
   t=b.map(town,towns)
   list(a.map(fetch,[(k,i,j)for k in ['dem','im','dsm']for i,j in cells]))
   list(t)

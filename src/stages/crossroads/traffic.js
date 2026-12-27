@@ -139,7 +139,22 @@ export function tickTransit(w,dt){
 
 // Use each CTDOT carriageway's direction. Ramps keep their own route ID.
 export function soundTraffic(plan,lines){
- for(const [i,path] of lines.entries()){
+ // Each I-95 traffic path runs continuously through all eight municipalities.
+ const paths=lines.filter(r=>r.name!=='95-N'&&r.name!=='95-S');
+ for(const name of ['95-N','95-S']){
+  const parts=lines.filter(r=>r.name===name).sort((a,b)=>a.path[0][0]-b.path[0][0]);
+  const joined=[];
+  for(const r of parts){
+   if(joined.length){
+    const [x,z]=joined.at(-1);
+    if(x!==r.path[0][0]||z!==r.path[0][1])throw Error('Disconnected '+name+' at '+r.way.town);
+    joined.pop();
+   }
+   joined.push(...r.path);
+  }
+  if(joined.length)paths.push({...route(joined,9),name,type:'M'});
+ }
+ for(const [i,path] of paths.entries()){
   if(path.type==='B'||path.len<120)continue;
   const len=path.len,dir=path.name.endsWith('-S')?-1:1;
   const count=Math.ceil(len/(path.type==='M'?165:370));

@@ -1,10 +1,13 @@
 import osmium as os,pyproj,json,sys
+from fetch import west
 t=pyproj.Transformer.from_crs(4326,6433,always_xy=True)
 roads=[];build=[];water=[]
 for w in os.FileProcessor(sys.argv[1]).with_locations().with_filter(os.filter.EntityFilter(os.osm.WAY)).with_filter(os.filter.KeyFilter("highway","building","natural","waterway")):
  if not w.nodes or not w.nodes[0].location.valid():continue
  l=w.nodes[0].location
- if not(-73.42<l.lon<-72.96 and 41.08<l.lat<41.30):continue
+ if west:
+  if not(-73.76<l.lon<-73.30 and 40.965<l.lat<41.24):continue
+ elif not(-73.42<l.lon<-72.96 and 41.08<l.lat<41.30):continue
  a=w.tags; h=a.get('highway');b=a.get('building')
  if h and h not in 'motorway motorway_link trunk trunk_link primary primary_link secondary secondary_link tertiary tertiary_link residential unclassified living_street service'.split():continue
  if h=='service' and a.get('service') in ('driveway','parking_aisle'):continue

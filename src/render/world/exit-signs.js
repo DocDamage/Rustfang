@@ -14,6 +14,13 @@ function paint(c,info,exit){
   }
   rect(0,0,896,448,green);
   c.strokeStyle=white;c.lineWidth=9;c.strokeRect(9,9,878,430);
+  if(info.border){
+    print(info.north?'WELCOME TO':'APPROACHING',448,108,735,61);
+    print(info.title,448,241,824,112);
+    rect(30,297,836,112,info.north?green:gold);
+    print(info.sub,448,373,788,63,info.north?white:'#182221');
+    return;
+  }
   if(exit){
     rect(558,0,338,105,white);
     rect(567,9,320,87,green);

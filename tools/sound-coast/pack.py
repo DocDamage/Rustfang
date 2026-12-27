@@ -2,7 +2,8 @@
 import json,numpy as np,tifffile,gzip,struct,sys,math,glob
 from pathlib import Path
 from PIL import Image
-from fetch import cells,towns
+from fetch import cells,towns,west,original_cells
+new_cells=[c for c in cells if not west or c not in original_cells]
 from functools import lru_cache
 out=Path(sys.argv[1]);out.mkdir(exist_ok=True,parents=True)
 def write(name,b):
@@ -15,17 +16,19 @@ def grid(i,j,k):
  a[~np.isfinite(a)|(a< -50)|(a>500)]=-3
  return a
 def terrain():
- for i,j in cells:
+ for i,j in new_cells:
   k=f'{i}_{j}'
   # Shared borders, 8 m samples, horizontal delta coding at decimetre precision.
   g=np.rint(grid(i,j,'dem')[::2,::2]*10).astype('<i2')
   g[:,1:]=g[:,1:]-g[:,:-1]
   write('land'+k,g.tobytes())
   Image.open('im_'+k).convert('RGB').resize((1536,1536),Image.Resampling.LANCZOS).save(out/(k+'.webp'),quality=63)
- write('cells',cells)
+ write('cells',new_cells)
 def buildings():
  from collections import defaultdict
  from shapely.geometry import Polygon
+ from roof_fit import fit
+ roofs={}
  tiles=defaultdict(list);seen=set()
  for t in towns:
   j=0
@@ -33,6 +36,8 @@ def buildings():
    d=json.load(open(f'build_{t}_{j}'))
    for f in d['features']:
     id=f['attributes']['OBJECTID']
+    # Norwalk's Taylor Avenue overpass has a duplicate solid footprint. Keep its road deck.
+    if west and t=='Norwalk' and id==296424:continue
     if id in seen:continue
     seen.add(id)
     for r in f['geometry']['rings']:
@@ -59,6 +64,9 @@ def buildings():
    if not 2.1<h<155:
     estimate+=1;h=3.6 if b.area<1200 else 6.6
    ring=[(round(a),round(c))for a,c in list(b.exterior.coords)[:-1]]
+   if west:
+    ridge=fit(ring,i,j,base,h,s)
+    if ridge:roofs[count]=ridge
    X,Z=ring[0]
    part+=struct.pack('<IiiHhH',id,X,Z,len(ring),round(base*10),round(h*10))
    for a,c in ring[1:]:part+=struct.pack('<hh',a-X,c-Z)
@@ -66,6 +74,7 @@ def buildings():
    if len(part)>260000:
     write('build'+str(n),part);n+=1;part.clear()
  if part:write('build'+str(n),part);n+=1
- print(count,estimate,n)
+ if west:write('roofs',roofs)
+ print(count,estimate,n,len(roofs))
  write('buildings',dict(files=n,total=count,estimated=estimate))
 if __name__=='__main__':globals()[sys.argv[2]]()

@@ -30,7 +30,7 @@ function lowerCity(p){
   s.paint(0,0,10,7,.01,.08,gold);
  }
  underworld(p);
- land.waterAt=(x,z)=>Math.abs(x-offset)<950?t.floods.find(f=>Math.abs(x-f.x)<65&&Math.abs(z-f.z)<65)?.level??-Infinity:water(x,z);
+ land.waterAt=(x,z)=>Math.abs(x-offset)<950&&z<2000?t.floods.find(f=>Math.abs(x-f.x)<65&&Math.abs(z-f.z)<65)?.level??-Infinity:water(x,z);
 }
 function maintenance(p){
  const {x,z,yaw}=p.pearlHarbor,c=Math.cos(yaw),s=Math.sin(yaw);
@@ -58,8 +58,8 @@ export function selectGate(p,name){
 }
 export function joinHighways(p,data,entry){
  const set=p.colliders;
- Object.assign(set.bounds,{minX:-64700,maxX:20200,minZ:-40200,maxZ:30700});
- p.stage.reach=set.limit=64700;
+ Object.assign(set.bounds,{minX:-69000,maxX:20200,minZ:-40200,maxZ:40000});
+ p.stage.reach=set.limit=69000;
  installRelief(p,data);
  soundTerrain(p,data.sound);
  gradeLegacy(p);

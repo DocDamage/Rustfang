@@ -1,8 +1,26 @@
 import {section,index} from '../elm-city/interstate.js';
 import {addBlock} from '../../physics/colliders.js';
+import {site} from '../elm-city/region/kit.js';
 import {route} from './routes.js';
 import {soundTraffic} from './traffic.js';
 
+export const westStarts=[
+ ['Norwalk • East Avenue',-41318,20432,-.224],
+ ['Norwalk • Connecticut Avenue',-44036,22792,2.0643],
+ ['South Norwalk • Washington Street',-42492,23073,-1.5844],
+ ['Rowayton • Rowayton Avenue',-44640,25974,-.0959],
+ ['Darien • Post Road',-47388,26434,2.6207],
+ ['Darien • Tokeneke Road',-46052,25656,-2.0713],
+ ['New Canaan • Elm Street',-48870,17772,1.9148],
+ ['Stamford • Broad Street',-52791,27811,1.5002],
+ ['Stamford • Atlantic Street',-52578,28389,3.1032],
+ ['Stamford • Harbor Point',-52797,29660,.5323],
+ ['Stamford • Glenbrook Road',-50847,25959,-.845],
+ ['Old Greenwich • Sound Beach Avenue',-54901,30861,-3.1151],
+ ['Greenwich • Greenwich Avenue',-59875,30898,-3.0394],
+ ['Greenwich • West Putnam Avenue',-61973,32179,2.2345],
+ ['Byram • South Water Street',-62657,33923,3.0919]
+];
 export const soundStarts=[
  ['Milford • South Broad Street',-11955,9581.1,2.289],
  ['Stratford • Main Street',-18126,12759.5,-2.459],
@@ -12,7 +30,7 @@ export const soundStarts=[
  ['Black Rock • Nash Lane',-26040.3,16742.6,2.302],
  ['Fairfield • Reef Road',-28758.5,18604.7,.454],
  ['Westport • Post Road East',-37588.4,18429.5,1.845],
- ['Trumbull • Moorland Road',-24019.6,7194.8,.292]
+ ['Trumbull • Moorland Road',-24019.6,7194.8,.292],...westStarts
 ];
 function ribbonIndex(roads){
  const tiles=new Map();
@@ -73,6 +91,35 @@ function signs(p,signs,query){
    number,title,regional:true,sub:'EXIT  ↗',host:s});
  }
 }
+// Municipal cuts in the survey are not physical ends of the highway.
+function connectTowns(p,sections){
+ const starts=new Map(),key=(s,q)=>s.way.name+':'+q[0]+','+q[1];
+ for(const s of sections)if(s.way.main&&!s.prev)starts.set(key(s,s.a),s);
+ for(const s of sections){
+  if(!s.way.main||s.next)continue;
+  const next=starts.get(key(s,s.b));
+  if(next&&next!==s&&next.way!==s.way){s.next=next;next.prev=s;}
+ }
+ for(const s of sections){
+  if(!s.way.main||s.way.town!=='GREENWICH'||s.j!==1)continue;
+  const flow=s.flow;
+  let host=s;
+  while(host.next&&host.meters<32)host=host.next;
+  const u=host.u*flow,v=host.v*flow;
+  p.interstate.signs.push({x:host.x,z:host.z,y:host.h,u,v,yaw:Math.atan2(u,v),
+   width:host.width,regional:true,border:true,north:flow>0,host,title:flow<0?'NEW YORK':'CONNECTICUT',
+   sub:flow<0?'STATE LINE  •  ROAD ENDS':'GREENWICH'});
+  if(flow>0)continue;
+  // A breakable road closure makes the end of the playable bridge visible.
+  const [x,z,y]=s.a,bar=site(p,x,z,s.yaw,y);
+  for(let i=-1;i<=1;i++){
+   const w=s.width*2/3;
+   bar.box(i*w,.6,w-.12,1,-.3,1.4,0xed762b);
+   bar.paint(i*w,.6,w-.1,1.02,.53,.25,0xfff2d1);
+   bar.paint(i*w,.6,.25,.24,1.1,.32,0xffbd39);
+  }
+ }
+}
 export function installSoundRoads(p,data){
  const road=p.interstate,old=road.query,sections=[],lines=[];
  p.soundStreetAt=ribbonIndex(data.roads);
@@ -116,6 +163,7 @@ export function installSoundRoads(p,data){
   }
  }
 
+ connectTowns(p,sections);
  p.soundUpgrades=replaced.size;
  const query=index(sections);
  road.query=(x,z)=>{
