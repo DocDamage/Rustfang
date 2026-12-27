@@ -10,7 +10,7 @@ const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
 /** Sends somebody on their way. */
 export function launch(p, vx, vy, vz, by, world) {
-  Object.assign(p, { state: 'fly', vx, vy, vz, by, spin: 5 + world.rng.next() * 9, at: world.time });
+  Object.assign(p, { state: 'fly', prey: null, vx, vy, vz, by, spin: 5 + world.rng.next() * 9, at: world.time });
 }
 
 function splat(p, world, nx = 0, nz = 0) {

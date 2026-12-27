@@ -25,6 +25,7 @@ export function viewer(canvas) {
   const cast = createCast(stage, world, skins);
   const arms = createArmsView(scene, world, skins);
   const crowd = createCrowdView(scene, world, skins);
+  crowd.folk.prepare();
   const props = createPropsView(scene, skins, cast.viewOf);
   const place = booth(scene);
   const focus = new Vector3();

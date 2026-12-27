@@ -20,7 +20,7 @@ import { createFerris } from '../city/ferris.js';
 import { createFuel, tickFuel, watchFuel } from '../city/fuel.js';
 import { createRuin, watchKnocks } from '../city/ruin.js';
 import { createSinking } from '../city/sinking.js';
-import { createCrowd, watchPeople } from '../crowd/crowd.js';
+import { createCrowd, crowdOf, watchPeople } from '../crowd/crowd.js';
 import { tickWater } from '../city/water.js';
 import { bodyImpact } from '../combat/body-impact.js';
 import { separate } from '../combat/crowd.js';
@@ -54,7 +54,8 @@ import { tickZones } from './zones.js';
 
 const ground = { y: 0, slopeX: 0, slopeZ: 0 };
 
-export function createWorld(seed = SIM.seed, place = cityPlan()) {
+/** `town` decides who lives in the city, and nothing else. */
+export function createWorld(seed = SIM.seed, place = cityPlan(), town = seed) {
   const world = {
     air:atmosphere(seed),sprays:[],
     time: 0, tick: 0, place, colliders: null, events: createEvents(), rng: createRng(seed),
@@ -68,6 +69,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
     ferris: null, // the big wheel
     fuel: createFuel(),
     crowd: null, // the people in the streets
+    cast: crowdOf(town), // and which of the 668 who live here they are
     /** While set, dummies leave everyone alone. */
     calm: false,
   };

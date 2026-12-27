@@ -38,7 +38,7 @@ const FIRST = 'hellblock';
 const SETTLE = 40; // frames the camera gets to settle after a change made from the menu
 /** `buildOf` returns the parts and paint the player has chosen for a fighter. */
 export function createMatch(stage, input, buildOf, testPlace = undefined) {
-  const world = createWorld(undefined,testPlace);
+  const world = createWorld(undefined, testPlace, testPlace ? undefined : Date.now() % 1e9);
   world.events.on('arenaStart', ({ id }) => stage.conditions(id));
   world.events.on('arenaEnd', () => stage.conditions(''));
   world.events.on('place', () => stage.conditions(''));
@@ -60,7 +60,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const flying = createFlyingView(world.tyres);
   stage.scene.add(flying.root);
   const arms = createArmsView(stage.scene, world, skins);
-  const crowd = createCrowdView(stage.scene, world, skins);
+  const crowd = createCrowdView(stage.scene, world, skins, stage.compact);
   const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery,
     getLocal: () => local });
   const showcase = createShowcase(world, cast, effects);
@@ -81,7 +81,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   world.events.on('modeRoster', () => show());
   scenery.show();
   show();
-  if (!testPlace) prepare();
+  if (!testPlace) { crowd.folk.prepare(); prepare(); } // so nothing has to load once play begins
   function prepare() {
     cast.update(1, 0, world.time, stage.camera.position);
     while (arms.warm());

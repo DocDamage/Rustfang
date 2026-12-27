@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8"><base href="../">
+<title>Rustfang • Pedestrian moves</title>
+<style>
+body{margin:0;background:#221e28;color:#fff0ce;font:700 14px Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<canvas></canvas>
+<script type="module">
+// Every job as a strip of frames, one role to a row.
+// ?role=1 &count=6 &do=work|walk|day|flee|all|own|fight &frames=6 &every=.7 &from=0 &turn=35 &live
+// `day` is work with two frames of walking at the end; `all` has one of everybody's trade at work;
+// `own` shows the three moves only that role has, three frames of each, and `fight` whichever &moves= names,
+// or a whole &bout
+import {Color,PerspectiveCamera} from 'three';
+import {FOLK,ROLES,firstOf} from './src/config/folk.js';
+import {MARK} from './src/config/ink.js';
+import {actWalk,actWork} from './src/render/crowd/acting.js';
+import {createFolk} from './src/render/crowd/folk.js';
+import {createPose} from './src/render/crowd/pose.js';
+import {createMachineMaterial} from './src/render/machine-material.js';
+import {createSkins} from './src/render/skins/skins.js';
+import {createStage} from './src/render/stage.js';
+import {playMove} from './src/render/crowd/fights/index.js';
+const q=new URLSearchParams(location.search),num=(k,v)=>Number(q.get(k)??v);
+const first=num('role',1)-1,count=num('count',6),frames=q.get('do')==='own'?9:num('frames',6),
+  every=num('every',.7),kind=q.get('do')??'work';
+const stage=createStage(document.querySelector('canvas'),{quality:'high',resolution:num('sharp',1.5),outline:1});
+stage.scene.userData.stageSky.visible=false;stage.scene.background=new Color(0xc9c7c6);
+stage.scene.fog.near=9000;stage.scene.fog.far=9999;
+const whos=[];
+const crowd=kind==='all',own=kind==='own',fight=own||kind==='fight',names=q.get('moves')?.split(',');
+const rows=fight&&!own?names.length:count,wide=num('wide',own?2.65:fight?3:2),high=num('high',2.5);
+for(let r=0;r<(crowd?rows*frames:rows);r++){
+  const role=(first+(fight&&!own?0:r))%ROLES.length;
+  whos.push(firstOf(role)+num('one',r)%ROLES[role].count);
+}
+const foeOf=(who,r)=>(who+90+r)%FOLK.length;
+const all=crowd?whos:whos.flatMap((w,r)=>Array.from({length:frames*2},(_,i)=>i%2?foeOf(w,r):w));
+const ids=[...new Set(all)].map(w=>FOLK[w]),skins=createSkins();
+const folk=createFolk(stage.scene,ids,0xe0a048,{mark:MARK.props,lift:.8,line:.8},
+  {material:createMachineMaterial(skins.map),skins});
+await folk.prepare();
+const cam=new PerspectiveCamera(10,innerWidth/innerHeight,1,900);
+const tall=Math.max(rows*high,frames*wide/cam.aspect),far=tall/2/Math.tan(Math.PI/36);
+cam.position.set(0,far*.06,far);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
+const pose=createPose(),yaw=num('turn',35)*Math.PI/180;
+const layer=(who)=>ids.indexOf(FOLK[who]);
+function put(slot,who,x,y,z,face){
+  const a=face+pose.turn;
+  folk.at(layer(who)+slot*ids.length,x+Math.sin(face)*(pose.ahead??0)+Math.cos(face)*(pose.aside??0),y+pose.rise,
+    z+Math.cos(face)*(pose.ahead??0)-Math.sin(face)*(pose.aside??0),a,pose.pitch??0,pose.roll??0,pose);
+}
+function frame(now){
+  folk.begin(cam.position.clone().set(0,0,0),now);
+  for(let r=0;r<rows;r++)for(let i=0;i<frames;i++){
+    const slot=r*frames+i,who=whos[crowd?slot:r],x=(i-(frames-1)/2)*wide,y=((rows-1)/2-r)*high-1,
+      t=now+num('from',0)+i*every;
+    if(fight){
+      const u=q.has('live')?(now*.6+i/frames)%1:own?[.3,.46,.62][i%3]:(i+.5)/frames;
+      const foe=foeOf(who,r),[dx,dz]=[Math.sin(yaw)*.75,Math.cos(yaw)*.75];
+      playMove(pose,who,names?.[r]??Math.floor(i/3),u,false);put(slot*2,who,x-dx,y,-dz,yaw);
+      playMove(pose,who,names?.[r]??Math.floor(i/3),u,true);put(slot*2+1,foe,x+dx,y,dz,yaw+Math.PI);
+      continue;
+    }
+    const walks=kind==='day'?i>frames-3:kind!=='work'&&!crowd;
+    if(!walks)actWork(pose,who,t);
+    else actWalk(pose,who,q.has('live')?t*6:kind==='day'?i*Math.PI:i/frames*Math.PI*2,
+      num('speed',kind==='flee'?5.5:1.4),t,kind==='flee');
+    put(slot,who,x,y,0,yaw);
+  }
+  folk.end();
+}
+frame(1);
+stage.follow(0,0,0,cam);
+if(q.has('live'))stage.renderer.setAnimationLoop(t=>{frame(t/1000);stage.draw(null,cam);});
+else for(let i=0;i<3;i++)stage.draw(null,cam);
+document.body.dataset.ready='yes';
+window.plate={stage,cam,folk,frame};
+</script>

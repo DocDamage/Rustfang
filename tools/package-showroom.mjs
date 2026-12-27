@@ -4,6 +4,9 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_IDS } from '../src/config/fighters.js';
+import { FOLK } from '../src/config/folk.js';
+import { crowdOf } from '../src/crowd/crowd.js';
+import { PASSENGERS, TOWN } from '../src/showroom/town.js';
 
 const require = createRequire(import.meta.url);
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -44,7 +47,10 @@ for(const id of ALL_IDS)for(const suffix of ['','-alt']){
 }
 const machines = Object.fromEntries(readdirSync(join(root, 'assets/machines')).filter((file) => file.endsWith('.rfm'))
   .map((file) => [file.slice(0, -4), readFileSync(join(root, 'assets/machines', file)).toString('base64')]));
-const data={RUSTFANG_SCULPTS:sculpts,RUSTFANG_PORTRAITS:portraits,RUSTFANG_MACHINES:machines};
+// Everybody who might turn up as a passenger in a demonstration.
+const folk=Object.fromEntries(crowdOf(TOWN).slice(0,PASSENGERS).map((who)=>[FOLK[who],
+  readFileSync(join(root,'assets/pedestrians',FOLK[who]+'.rfp')).toString('base64')]));
+const data={RUSTFANG_SCULPTS:sculpts,RUSTFANG_PORTRAITS:portraits,RUSTFANG_MACHINES:machines,RUSTFANG_FOLK:folk};
 writeFileSync(join(out,'showroom.js'),'Object.assign(globalThis,'+JSON.stringify(data)+');'+outputFiles[0].text);
 writeFileSync(join(out, '.nojekyll'), '');
 const license = join(three, 'LICENSE');

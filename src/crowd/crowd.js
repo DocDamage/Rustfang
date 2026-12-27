@@ -2,6 +2,7 @@
 import { CROWD } from '../config/crowd.js';
 import { lerp } from '../core/maths.js';
 import { BLOCKS } from '../city/grid.js';
+import { castOf } from './cast.js';
 import { catchPeople, throwOut } from './catch.js';
 import { comeBack, createPerson } from './people.js';
 import { launch, lie, tumble } from './tumble.js';
@@ -32,10 +33,14 @@ export function watchPeople(world) {
   world.events.on('wrecked', (f) => f.meat && throwOut(f, world));
 }
 
+/** Who is in town: everybody there is room for, from the list of all who live here. */
+export const crowdOf = (seed) => castOf(seed, CROWD.count + CROWD.spare);
+
 /** Null where there are no pavements. */
 export function createCrowd(world) {
   if (!world.colliders.land) return null;
-  const people = Array.from({ length: CROWD.count + CROWD.spare }, (_, id) => createPerson(id));
+  const { cast } = world;
+  const people = cast.map((who, id) => createPerson(id, who));
   /** Fewer streets hold fewer people. */
   const room = () => {
     const { sinking } = world;

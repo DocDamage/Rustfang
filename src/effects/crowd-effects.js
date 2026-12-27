@@ -34,6 +34,12 @@ export function createCrowdEffects(world, kit, { rings, words, feel, gore }) {
       feel.own(f, SHAKE.light, 'heavy');
       if (f === world.hero) say('SPLAT!', x, y + 3.6, z, 0.24);
     },
+    mobbed({ person: p, target: f, kind, damage, x, y, z }) {
+      const [dx, dz] = [-Math.sin(p.yaw), -Math.cos(p.yaw)];
+      sparks(kind === 'own' ? 5 : 2, x, y, z, dx, 0.5, dz, 8, EFFECTS.star, 0.16);
+      if (damage > 0) feel.own(f, SHAKE.light * 0.4, 'light');
+      if (f === world.hero && kind === 'own') say('CLANG!', x, y + 2, z, 0.14, 1.6);
+    },
     splat({ x, y, z, nx, nz, by, hard, target }) {
       const power = Math.min(1.5, 0.5 + hard / 50);
       gore.burst(x, y, z, -nx, -nz, power, target ? target.body.y : Math.max(0, y - 1));

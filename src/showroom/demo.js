@@ -16,6 +16,7 @@ import { arenaPlan } from '../core/places.js';
 import { addFighter, createWorld, placeFighter, stepWorld } from '../core/sim.js';
 import { addBox } from '../physics/colliders.js';
 import { startGear } from '../traversal/gear.js';
+import { PASSENGERS, TOWN } from './town.js';
 
 const heldFrames = new Map(Object.entries({ jump: 34, gear: 75, wall: 75, gun: 50, slide: 55, dash: 2, flip: 2 }));
 export const rivalOf = (id) => id === 'sawtooth' ? 'hellblock' : 'sawtooth';
@@ -131,7 +132,8 @@ export function createDemo() {
   addBox(wall.colliders, -7, 0, 4, 7, 14, 5);
   // Keep only the props needed for the selected demonstration.
   for (const fixture of [place, hook, bar, wall]) fixture.props = [];
-  const world = createWorld(17, place);
+  const world = createWorld(TOWN, place);
+  world.cast.length = PASSENGERS;
   const hero = addFighter(world, 'hellblock');
   let cmds, preview, frame, moves, next;
   function reset(id, form, demo = {}) {
