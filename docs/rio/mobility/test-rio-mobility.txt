@@ -1,0 +1,43 @@
+Arrived Corcovado 3785 plan metres
+Arrived Cosme Velho 3785 plan metres
+Arrived Urca Sul 487 plan metres
+Arrived Praia Vermelha 487 plan metres
+Arrived Pão de Açúcar 733 plan metres
+Arrived Urca Norte 733 plan metres
+Arrived Providência Leste 718 plan metres
+Arrived Providência Oeste 718 plan metres
+182 bores, 3643 profile samples, 0 overlaps >0.5 m
+Túnel Prefeito Marcello Alencar 21 m 0.10261821432131502
+Túnel Prefeito Marcello Alencar 16 m 0.013956625954850033
+Túnel Engenheiro Raymundo de Paula Soares 16 m -0.42879947449110034
+Túnel Engenheiro Raymundo de Paula Soares 16 m 0.4578852403463003
+Túnel André Rebouças 16 m 0.3791382439742321
+Túnel Antônio Rebouças 16 m -0.37044954096053573
+4800 motorway, trunk and link ways 714757 m 1778 piers
+motorway -28287.5 -4273.0625 16 m
+motorway -28049.7 -4188.5125 16 m
+motorway -946.25 -6687.2875 16 m
+motorway 11949.45 -12045.325 15 m
+trunk -11796.05 9263.0125 15 m
+trunk -14112.8 8696.1 16 m
+trunk 25667.1125 -2821.725 16 m
+trunk -11985.3125 9236.875 16 m
+motorway_link 10448.4375 1918.925 16 m
+motorway_link 16863.3375 -4116.925 16 m
+motorway_link -11581.225 -6301 16 m
+motorway_link -13128.7875 -5976.1 16 m
+trunk_link -4627.2125 11223.9125 16 m
+trunk_link -14988.675 8133.825 16 m
+trunk_link -11132.8875 9467.0875 16 m
+trunk_link 14017.625 9628.425 16 m
+Rio · Santa Marta 56 rooms within 180 m
+Rio · Rocinha 188 rooms within 180 m
+Rio · Vidigal 239 rooms within 180 m
+Rio · Morro da Providência 74 rooms within 180 m
+Rio · Morro do Alemão 332 rooms within 180 m
+Rio · Jacarezinho 214 rooms within 180 m
+Rio · Babilônia 77 rooms within 180 m
+Rio · Cantagalo 71 rooms within 180 m
+doorway 17952.25 -6699.875 to 17945.023652009197 -6699.875 47.69750000000024
+doorway 18143.504 -6715.43 to 18150.66199808429 -6715.06608693866 46.525549999999974
+PASS: boarding, both directions, arrival, tunnel driving, furniture and vehicle damage

@@ -1,3 +1,4 @@
+import {drawBeam} from '../arena/boxes.js';
 import {enamel,details} from './rio-fronts.js';
 import {tube} from './freeway.js';
 const paint=[0xe77649,0xf2be37,0x419e9e,0x88c85a,0x497dab,0xdd655f,0xf5993a,0xc47ea3,
@@ -25,6 +26,19 @@ function fittings(q,s,near){
   }
 }
 export function communityHouse(q,s,near,roof){
+  if(s.room&&near){
+    const {ceiling,y,boxes}=s.room;
+    roof(q,s.polygons[0],y,0xc8a57f);
+    roof(q,s.polygons[0],ceiling,cream);
+    for(const b of boxes){
+      if(!b.wedge){drawBeam(q,b,b.color,'plain',8);continue;}
+      const c=Math.cos(b.yaw),t=Math.sin(b.yaw);
+      const pt=(u,v)=>[b.x+c*u*b.hx+t*v*b.hz,v>0?b.y1:b.y0,b.z-t*u*b.hx+c*v*b.hz];
+      q.quad([pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1)],b.color);
+    }
+    if(s.roof-ceiling<2){roof(q,s.polygons[0],s.roof,slate);fittings(q,s,near);return;}
+    s={...s,base:ceiling,terrain:()=>ceiling};
+  }
   const ring=s.polygons[0][0],height=s.roof-s.base;
   const seed=Math.imul(s.id,1597334677)>>>0;
   const mural=s.community===29||s.community===35||s.community===36;
@@ -48,6 +62,10 @@ export function communityHouse(q,s,near,roof){
     const panel=(l,r,y,t,d,color)=>q.quad([pt(l,y,d),pt(r,y,d),pt(r,t,d),pt(l,t,d)],color);
     const shelf=(l,r,y,d,color)=>q.quad([pt(l,y),pt(r,y),pt(r,y,d),pt(l,y,d)],color);
     panel(0,len,0,height,0,wall);
+    if(!near){
+      if(len>2.5)panel(.5,len-.5,height*.66,height*.86,.03,slate);
+      continue;
+    }
     if(len<1.8)continue;
     if(len>10){
       const plots=Math.max(2,Math.round(len/5.5));

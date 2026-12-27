@@ -33,7 +33,8 @@ for(const [i,[name,x,z]] of hillsideStarts.entries()){
   const id=list.find(k=>p.blocks.get(k).tank);
   assert(id!==undefined);
   const s=p.blocks.get(id),t=s.tank;
-  assert.equal(s.shapes.length,2);
+  assert.equal(s.shapes.length,s.room?3+s.room.boxes.filter(b=>b.solid).length:2);
+  for(const shape of s.shapes)assert.equal(w.ruin.byShape.get(shape),s.ruin);
   assert.equal(w.ruin.byShape.get(s.shapes[1]),s.ruin);
   w.ruin.hurt(t.x,s.roof+1.02,t.z,.19,20000,null);
   assert(s.ruin.down);

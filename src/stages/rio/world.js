@@ -1,3 +1,5 @@
+import {tunnels,verge,viaducts} from './tunnels.js';
+import {terminals,transit} from './transit.js';
 import {courts} from './courts.js';
 import {feira} from './feira.js';
 import {hillsideStarts,streetGrid,alleys} from './communities.js';
@@ -24,7 +26,7 @@ export const rioStarts=[
   ['Rio · Botafogo',27178,3125],
   ['Rio · São Cristóvão',23187,-2418],
   ['Rio · Porto Maravilha',27582,-2493],
-  [summit,24567,3555],...hillsideStarts
+  [summit,24567,3555],...hillsideStarts,...terminals
 ];
 function ground({heights:h,water,limits,mask,courts}){
   function bit(a,x,z){
@@ -53,12 +55,22 @@ export function rioWorld(name=rioStarts[0][0]){
   const rio=rioData(),land=ground(rio);
   const p=createWorldPlan(name,'rio','rio',{minX:-37000,maxX:37000,minZ:-21000,maxZ:21000},land);
   p.rio=rio;p.streamTerrain=true;p.coast=[];p.roads=rio.roads;
+  tunnels(p);
   streamRio(p);
   landmarks(p);waterfront(p);corcovado(p);alleys(p);courts(p);feira(p,hillsideStarts);
-  decks(p,p.roads.filter(r=>r.flag===1).map(r=>({...r,layer:1,lanes:Math.max(1,Math.round(r.width/3.5))})));
+  transit(p);
+  verge(p);
+  decks(p,p.roads.filter(r=>r.flag===1).map(r=>({...r,layer:Math.max(1,r.layer||1)})));
+  viaducts(p);
   p.districts=rioStarts.map(([name,x,z])=>({name,x,z}));
   const ordered=p.districts.slice().sort((a,b)=>Number(b.name===name)-Number(a.name===name));
   setCombatSites(p,ordered.map(d=>[d.x,d.z,d.name===summit?summitGrid():hillsideStarts.some(([n])=>n===d.name)?streetGrid(p,d.x,d.z):null]));
+  const stop=terminals.findIndex(t=>t[0]===name);
+  if(stop>=0){
+    const {x,z}=p.services[stop].stops[0];
+    p.plan.starts[0]=[x,z,0];
+    Object.assign(p.spawn,{x,z,y:land.heightAt(x,z),yaw:0});
+  }
   // Named districts stay selected when startBout chooses from the available grids.
   if(name!==rioStarts[0][0])p.plan.startDistricts=[p.plan.starts];
   p.blocks.trim(true);

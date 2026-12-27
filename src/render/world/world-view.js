@@ -153,12 +153,12 @@ export function createWorldView(place,skins,world){
   }
   function show(next){
     if(plan===next)return;
-    CHUNK=next.rio?80:200;
+    CHUNK=next.rio?52:200;
     if(panorama){root.remove(panorama);free(panorama,solid);panorama=null;}
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
     if(trains){root.remove(trains);free(trains,solid);}
-    trains=plan.resort?parkTrains(plan,solid):null;
+    trains=plan.resort?parkTrains(plan,solid):plan.services?rioCars(plan,solid):null;
     if(trains)root.add(trains);
     if(transit){root.remove(transit.root);free(transit.root,solid);}
     const vehicles=plan.fleet??plan.transit;
@@ -166,7 +166,7 @@ export function createWorldView(place,skins,world){
     if(transit)root.add(transit.root);
     rooms.length=0;
     if(plan.blocks){
-      for(const [id,x,z] of plan.blocks.centers)(groupAt(x,z).indices??=[]).push(id);
+      if(!plan.rio)for(const [id,x,z] of plan.blocks.centers)(groupAt(x,z).indices??=[]).push(id);
     }else for(const s of plan.structures){
       if(s.fuelRoof||s.unhSport)continue;
       if(s.venue)rooms.push(s.venue.light);
@@ -231,8 +231,13 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
-    const onPeak=plan.rio&&[eye,otherEye].some(e=>e&&Math.hypot(e.x-24567,e.z-3555)<115);
-    if(onPeak&&!panorama){panorama=summitView(plan);root.add(panorama);}
+    const onPeak=plan.rio&&[eye,otherEye].find(e=>e&&(
+      Math.hypot(e.x-24567,e.z-3555)<155||
+      (e.y>65&&e.x>28900&&e.x<30200&&e.z>3200&&e.z<4100)));
+    if(onPeak&&panorama&&Math.hypot(onPeak.x-panorama.userData.x,onPeak.z-panorama.userData.z)>215){
+      root.remove(panorama);free(panorama,solid);panorama=null;
+    }
+    if(onPeak&&!panorama){panorama=summitView(plan,onPeak.x,onPeak.z);root.add(panorama);}
     if(panorama)panorama.visible=!!onPeak;
     transit?.update(eye,otherEye);
     trains?.userData.sync();
@@ -282,11 +287,24 @@ export function createWorldView(place,skins,world){
         for(let i=Math.floor((e.x-reach)/CHUNK);i<=Math.floor((e.x+reach)/CHUNK);i++)
           for(let j=Math.floor((e.z-reach)/CHUNK);j<=Math.floor((e.z+reach)/CHUNK);j++){
             const key=i+','+j;
-            if(groups.has(key))candidates.set(key,groups.get(key));
+            // Reuse the map's spatial index instead of allocating 948k render entries at startup.
+            const {xs,zs,index}=plan.rio,x=i*CHUNK,z=j*CHUNK;
+            const group=groupAt(x,z);
+            if(!group.indices){
+              group.indices=[];
+              for(let u=Math.floor(x/100);u<=Math.floor((x+CHUNK)/100);u++)
+                for(let v=Math.floor(z/100);v<=Math.floor((z+CHUNK)/100);v++)
+                  for(const id of index.tiles.get(u*1000+v)??[]){
+                    const X=xs[id]/4,Z=zs[id]/4;
+                    if(Math.floor(X/100)===u&&Math.floor(Z/100)===v&&
+                      Math.floor(X/CHUNK)===i&&Math.floor(Z/CHUNK)===j)group.indices.push(id);
+                  }
+            }
+            candidates.set(key,group);
           }
     }
     for(const [key,group] of candidates)if(nearest(group)<reach)
-      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.rio?85:plan.extensionTiles?150:260)});
+      desired.set(key,{area:group,terrain:false,detail:nearest(group)<(plan.rio?36:plan.extensionTiles?150:260)});
     for(const [key,item] of resident)if(!desired.has(key)){
       content.remove(item.mesh);free(item.mesh,solid);resident.delete(key);dirty.delete(key);
     }
@@ -306,4 +324,21 @@ export function createWorldView(place,skins,world){
     if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);
   }
   return {root,show,update,rooms};
+}
+
+function rioCars(plan,solid){
+  const root=new Group();
+  const cars=plan.services.map(({car})=>{
+    const g=new Group();
+    g.add(new Mesh(coastMesh([car],true),solid));
+    griftShow(g,[car],true,solid);
+    root.add(g);
+    return ()=>{
+      g.visible=!car.ruin?.down;
+      g.position.set(car.shape.cx,car.shape.maxY,car.shape.cz);
+      g.rotation.y=car.yaw;
+    };
+  });
+  root.userData.sync=()=>cars.forEach(sync=>sync());
+  return root;
 }

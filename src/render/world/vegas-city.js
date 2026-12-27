@@ -105,6 +105,19 @@ function deck(q,p,detail){
     q.face([at(a,side,0),at(b,side,0),at(b,side,-.65),at(a,side,-.65)],0xafa19b);
     stripe(side-.09,side+.09,.025,cream);
   }
+  if(p.pier){
+    const {ground,top}=p.pier,{x,z}=p.piece;
+    q.box(x,(ground+top)/2,z,2.1,top-ground,2.1,0x968d84);
+    q.box(x,top-.28,z,3.35,.56,3.35,0xb7b0a9);
+    q.box(x,ground+.3,z,2.95,.62,2.95,0x716b67);
+  }
+  if(p.parapet)for(const k of [-1,1]){
+    const side=k*w;
+    stripe(side-k*.65,side-k*.5,.034,cream);
+    q.face([at(a,side,0),at(b,side,0),at(b,side,.64),at(a,side,.64)],0xa8a39b);
+    stripe(side-k*.18,side,.64,0xd8d1c7);
+    if(detail)q.face([at(a,side,.72),at(b,side,.72),at(b,side,.86),at(a,side,.86)],steel);
+  }
   if(detail&&!road.walk)for(let i=1;i<road.lanes;i++){
     const d=i*width/road.lanes-w;stripe(d-.075,d+.075,.03,road.oneway?cream:0xffb442);
   }

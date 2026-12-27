@@ -35,7 +35,7 @@ export function decks(plan,roads=plan.roads) {
         const u=x+t*dx,v=z+t*dz,d=along+length*t;
         const h=Math.min(lift,cap(start,d)+d*(start.length>1?.095:0),
           cap(end,total-d)+(total-d)*(end.length>1?.095:0));
-        return [u,land.heightAt(u,v)+Math.max(.035,h),v];
+        return [u,(plan.rio?land.surfaceHeightAt(u,v):land.heightAt(u,v))+Math.max(.035,h),v];
       };
       for(let j=0;j<n;j++){
         const a=sample(j/n),b=sample((j+1)/n);

@@ -1,9 +1,9 @@
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Color} from 'three';
-import {X,Z} from '../../stages/rio/redeemer.js';
+import {X as summitX,Z as summitZ} from '../../stages/rio/redeemer.js';
 
 // Distant relief is sampled in the same coordinates as the collision grid. Reserve
 // the last slice of depth for the panorama without changing the gameplay camera.
-export function summitView(plan){
+export function summitView(plan,X=summitX,Z=summitZ){
   const {land}=plan.colliders,{xs,zs,refs,survey}=plan.rio;
   const vertices=[],colors=[],indices=[],color=new Color(),haze=new Color(0xbebdb4);
   function point(x,y,z,col,gain=1){
@@ -67,11 +67,12 @@ export function summitView(plan){
       '#include <project_vertex>\n gl_Position.z = (0.99997 - 0.32/max(1.,gl_Position.w))*gl_Position.w;');
   };
   const mesh=new Mesh(geo,m);
+  mesh.userData={x:X,z:Z};
   mesh.frustumCulled=false;
   mesh.onBeforeRender=(_renderer,_scene,camera)=>{
 
     const {x,z}=camera.position;
-    geo.setDrawRange(0,Math.hypot(x-X,z-Z)<120?Infinity:0);
+    geo.setDrawRange(0,Math.hypot(x-X,z-Z)<270?Infinity:0);
   };
   return mesh;
 }

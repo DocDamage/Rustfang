@@ -56,27 +56,6 @@ export function access(p){
     b.paint(0,-4.12,6,.25,y+.085,.02,0xe4b144);
     if(i!==0)b.box(0,-2,2.65,.53,y,.55,0x674332);
   }
-  // The western approach follows the mapped railway centreline. Track and
-  // sleepers share short destruction sections with their supporting viaduct.
-  const points=[[-149.2,-9.6],[-140.9,-13.8],[-128.4,-17.2],[-119.3,-19.3],[-102.7,-18.9],[-77.3,-15.8],[-62.9,-13.9],[-43.9,-14.1],[-24.1,-18.5]];
-  for(let i=1;i<points.length;i++){
-    const [x,z]=points[i-1],[u,v]=points[i],d=Math.hypot(u-x,v-z);
-    const h=x=>lower-.55+Math.min(0,x+43.9)*.28;
-    const b=unit(p,X+(x+u)/2,Z+(z+v)/2,'Estrada de Ferro do Corcovado',Math.atan2(u-x,v-z));
-    const a=h(x),end=h(u);
-    for(const k of [-.5,0,.5])b.pipe([k,a,-d/2],[k,end,d/2],.075,k?steel:0x8c724d);
-    const n=Math.ceil(d/.68);
-    for(let j=0;j<n;j++){
-      const t=(j+.5)/n;
-      b.box(0,(t-.5)*d,2.65,d/n+.02,a+(end-a)*t-1,.84,stone);
-      b.paint(0,(t-.5)*d,1.93,.21,a+(end-a)*t-.22,.17,0x503d31);
-    }
-    for(const t of [.22,.78]){
-      const top=a+(end-a)*t-.77;
-      const floor=p.colliders.land.heightAt(X+x+(u-x)*t,Z+z+(v-z)*t)-5;
-      if(top>floor)b.box(0,(t-.5)*d,1.6,1.6,floor,top-floor,stone);
-    }
-  }
   // Continuous boarding side from the concourse to both carriages.
   for(let i=0;i<4;i++){
     const b=site(p,16.6,-47.1+i*6.8,'Plataforma');
@@ -89,18 +68,6 @@ export function access(p){
     b.box(-.56,0,5.7,6.84,lower+4.1,.2,tile);
     b.paint(2.25,0,.08,6.84,lower+3.82,.4,cream);
     b.box(-2.82,0,.14,6.8,lower,1.05,steel);
-  }
-  for(let i=0;i<2;i++){
-    const b=unit(p,X-31.3-i*12.6,Z-16.9+i*2.75,'Trem do Corcovado',-1.351),y=lower-.4;
-    b.box(0,0,2.65,12,y+.25,1.19,0xbf2026);
-    b.box(0,0,2.52,11.85,y+1.44,1.37,0x325268);
-    b.box(0,0,2.72,12.1,y+2.81,.26,cream);
-    for(const k of [-1,1]){
-      b.paint(k*1.342,0,.04,12,y+1.15,.16,cream);
-      for(let j=0;j<9;j++)b.paint(k*1.283,-5.86+j*1.465,.1,.14,y+1.39,1.44,0xd43034);
-      for(const t of [-4,4])b.pipe([-.91,y+.28,t],[.91,y+.28,t],.39,steel,12);
-      b.ball(k*.91,y+1.04,-6.03,.135,cream);
-    }
   }
 }
 export function cafe(p){

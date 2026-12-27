@@ -1,0 +1,14 @@
+153005 active community buildings in 883 codes; 2144 paths, 745 stairways
+Feira 97
+Poste 317
+Bandeirinhas 40
+Rio · Santa Marta 455 buildings, rooftop hit persisted
+Rio · Rocinha 2844 buildings, rooftop hit persisted
+Rio · Vidigal 1419 buildings, rooftop hit persisted
+Rio · Morro da Providência 275 buildings, rooftop hit persisted
+Rio · Morro do Alemão 2196 buildings, rooftop hit persisted
+Rio · Jacarezinho 1488 buildings, rooftop hit persisted
+Rio · Babilônia 224 buildings, rooftop hit persisted
+Rio · Cantagalo 180 buildings, rooftop hit persisted
+PASS: eight communities, destructible stairs, walks and rooftop tanks, six Santa Marta starts
+PASS: 82 mapped courts with collision and independent damage

@@ -101,26 +101,4 @@ export function waterfront(p){
       }
     }
   }
-  // Stations and segmented cables, using the mapped ends of both aerial spans.
-  for(const [x,z,X,Z] of [[29029,3981,29226,3536],[29375,3475,30087,3301]]){
-    const h=land.heightAt(x,z)+12,H=land.heightAt(X,Z)+12;
-    for(const [u,v,t] of [[x,z,h],[X,Z,H]]){
-      const b=unit(p,u,v,'Bondinho');
-      for(const s of [-1,1])b.box(6*s,0,1.8,13,t-19,18,white);
-      b.box(0,0,18,16,t,1.2,0xe36336);
-    }
-    const at=t=>[x+t*(X-x),h+t*(H-h)-12*Math.sin(t*Math.PI),z+t*(Z-z)];
-    for(let i=0;i<16;i++){
-      const [u,y,v]=at(i/16),[a,k,c]=at((i+1)/16);
-      const b=unit(p,u,v,'Teleférico');
-      for(const s of [-2,2]){
-        b.pipe([0,y,s],[a-u,k,c-v+s],.11,steel);
-        if(i===(s<0?5:11)){
-          b.box(0,s,5,3,y-5,2.8,glass);
-          b.box(0,s,5.2,3.1,y-5.4,.55,0xf19a23);
-          b.box(0,s,.3,.3,y-2.2,2.2,steel);
-        }
-      }
-    }
-  }
 }

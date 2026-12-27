@@ -1,3 +1,4 @@
+import {furnish} from './rooms.js';
 import {courtIndex} from './courts.js';
 import {rooftop} from './communities.js';
 import {restorePeaks} from './relief.js';
@@ -13,6 +14,7 @@ export function rioData(){if(!atlas)throw Error('Rio geography is not loaded');r
 const path='../rio/';
 async function decode(){
   const spec=await loadElmFile(path+'manifest.gz');
+  const [rail,cables,attrs]=await loadElmFile(path+'mobility.gz');
   const names=await loadElmFile(path+'names.gz');
   const [survey,omit]=await loadElmFile(path+"details.gz"),missing=new Set(omit);
   const [paths,steps]=await loadElmFile(path+'community-paths.gz');
@@ -50,8 +52,20 @@ async function decode(){
           for(let w=Math.floor((Math.min(z,b)-96)/1000);w<=Math.floor((Math.max(z,b)+96)/1000);w++)
             keys.add(u*1000+w);
       }
-      const road={width,flag,name,path};roads.push(road);
-      for(const key of keys){if(!streets.has(key))streets.set(key,[]);streets.get(key).push(road);}
+      const road={width,flag,name,path};
+      const attr=attrs[roads.length];
+      if(attr){
+        const [kind,layer,count,oneway,ref,wayId]=attr;
+        const lanes=Math.min(8,count||Math.max(1,Math.round(width/3.5)));
+        Object.assign(road,{kind,layer,lanes,oneway,name:name||ref,wayId});
+        if(!flag&&lanes>0){
+          const margin=Math.min(width*.12,Math.max(.35,(width-3.5*lanes)/2));
+          road.sections=[{first:0,width,lanes:Array(lanes).fill((width-2*margin)/lanes)}];
+          road.divided=oneway;
+        }
+      }
+      roads.push(road);
+      if(flag!==2)for(const key of keys){if(!streets.has(key))streets.set(key,[]);streets.get(key).push(road);}
     }
   }
   // Each record stores a quarter-metre origin inside a 500 m cell and signed vertex offsets.
@@ -82,7 +96,7 @@ async function decode(){
   }
   if(count!==community.length||count<=spec.count)throw Error('Rio footprint count mismatch');
   const centers={*[Symbol.iterator](){for(let i=0;i<count;i++)if(refs[i]!==0xffffffff)yield [i,xs[i]/4,zs[i]/4];}};
-  atlas={count,courts,green,mask:parts['community-mask'],community,paths,steps,survey,heights,water:parts.water,limits:parts.limits,streets,roads,buildings,xs,zs,refs,index:{tiles,centers}};
+  atlas={rail,cables,count,courts,green,mask:parts['community-mask'],community,paths,steps,survey,heights,water:parts.water,limits:parts.limits,streets,roads,buildings,xs,zs,refs,index:{tiles,centers}};
 }
 function build(p,id){
   const {xs,zs,refs,buildings}=p.rio,ref=refs[id],v=buildings[ref>>>24];
@@ -90,10 +104,10 @@ function build(p,id){
   let k=ref&0xffffff;
   const n=v.getUint8(k+4),measured=p.rio.survey[id]??v.getUint8(k+5)*.5;
   k+=6;
-  let area=0,low=p.colliders.land.heightAt(x,z),high=low;
+  let area=0,low=p.colliders.land.surfaceHeightAt(x,z),high=low;
   for(let j=1;j<n;j++){
     const u=x+v.getInt16(k,true)*.25,w=z+v.getInt16(k+2,true)*.25;k+=4;
-    const h=p.colliders.land.heightAt(u,w);
+    const h=p.colliders.land.surfaceHeightAt(u,w);
     low=Math.min(low,h);high=Math.max(high,h);
     area+=(ring[j-1][0]-x)*(w-z)-(ring[j-1][1]-z)*(u-x);
     ring.push([u,w]);
@@ -104,7 +118,7 @@ function build(p,id){
   const base=low-.35,roof=high+(measured>2?measured:inferred??(area<180?4+id%3:area<650?7+id%6:12+id%10));
   const group=100000+id,shapes=[addPrism(p.colliders,[ring],base,roof,group)];
   const s={community,id:20000000+id,base,roof,group,shapes,polygons:[[ring]],arch:{family:roof-high>24?'tower':area<200?'house':'urban'}};
-  if(community){s.terrain=p.colliders.land.heightAt;rooftop(p,s,area);}
+  if(community){s.terrain=p.colliders.land.surfaceHeightAt;rooftop(p,s,area);furnish(p,s,ring,low,high,area);}
   p.structures.push(s);return s;
 }
 export function streamRio(p){p.blocks=buildingStream(p,build,p.rio.index);}
