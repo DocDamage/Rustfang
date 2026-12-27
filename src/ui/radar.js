@@ -26,7 +26,7 @@ export function createRadar(events) {
   const map = document.createElement('canvas');
   map.width = MAP;
   map.height = MAP;
-  let mapped = null;
+  let mapped = null, originX = 0, originZ = 0;
   let sunk = 0;
   events.on('blockFalls', () => { sunk += 1; });
   let frame = 0;
@@ -37,6 +37,23 @@ export function createRadar(events) {
     const scale = MAP / span;
     ink.setTransform(1, 0, 0, 1, 0, 0);
     ink.clearRect(0, 0, MAP, MAP);
+    if(world.place.tokyo){
+      ink.setTransform(scale,0,0,scale,(span/2-originX)*scale,(span/2-originZ)*scale);
+      for(const c of world.place.tokyo.cells.values()){
+        if(Math.abs(originX-c.x-125)>300||Math.abs(originZ-c.z-125)>300)continue;
+        for(const r of c.roads){
+          ink.strokeStyle=r.type===2?'#84546d':'#706674';ink.lineWidth=r.width;
+          ink.beginPath();ink.moveTo(...r.a);ink.lineTo(...r.b);ink.stroke();
+        }
+        ink.fillStyle='#a49a8e';
+        for(const o of c.objects)if(o.rings&&!o.ruin?.down){
+          ink.beginPath();
+          for(const ring of o.rings){ink.moveTo(...ring[0]);for(const p of ring)ink.lineTo(...p);}
+          ink.fill('evenodd');
+        }
+      }
+      return;
+    }
     const { sinking } = world;
     ink.fillStyle = WATER;
     for (const b of sinking?.blocks ?? []) if (!sinking.isDry(b.x, b.z)) cover(ink, b);
@@ -92,9 +109,11 @@ export function createRadar(events) {
       frame += 1;
       if (frame % EVERY) return;
       const key = `${world.colliders.list.length}/${world.place.name}/${world.ruin?.shape ?? 0}/${sunk}`;
-      if (key !== mapped) {
+      const local=world.place.tokyo;
+      if (key !== mapped||local&&Math.hypot(me.body.x-originX,me.body.z-originZ)>64) {
+        originX=local?me.body.x:0;originZ=local?me.body.z:0;
         mapped = key;
-        span = Math.max(DEFAULT_SPAN, world.colliders.limit * 2);
+        span = local?DEFAULT_SPAN:Math.max(DEFAULT_SPAN, world.colliders.limit * 2);
         drawMap(world);
       }
       const sin = Math.sin(yaw);
@@ -110,7 +129,7 @@ export function createRadar(events) {
       const m = (k * span) / MAP;
       pen.save();
       pen.transform(-cos * m, -sin * m, sin * m, -cos * m, 0, 0);
-      pen.translate((-(x + span / 2) * MAP) / span, (-(z + span / 2) * MAP) / span);
+      pen.translate((-(x-originX + span / 2) * MAP) / span, (-(z-originZ + span / 2) * MAP) / span);
       pen.drawImage(map, 0, 0);
       drawDanger(world);
       pen.restore();

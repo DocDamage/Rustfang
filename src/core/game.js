@@ -100,7 +100,15 @@ export function createGame(canvas, uiRoot) {
     if (game.phase === 'garage') garage.close();
     garage.testing = false;
     shop.testing = false;
-    await (mode === 'fight' ? rounds.fight() : rounds.practise(intro));
+    try {
+      await (mode === 'fight' ? rounds.fight() : rounds.practise(intro));
+    } catch(error) {
+      loading=false;
+      arenas.current=match.world.place.name;
+      console.error(error);
+      ui.pause.show(error.message);
+      return;
+    }
     if (mode === 'practice') ui.training.start(intro);
     loading = false;
     play();
@@ -147,7 +155,13 @@ export function createGame(canvas, uiRoot) {
     game.from = 'playing';
     rounds.waiting = false;
     garage.testing = false;
-    arenas.go(rounds.arena);
+    if(match.world.place.tokyo){
+      // Leaving the city should release it, not fetch and rebuild it behind the title.
+      arenas.cancelPending();
+      const booth=arenaPlan(EMPTY_YARD);
+      arenas.current=booth.name;
+      match.go(booth);
+    }else arenas.go(rounds.arena)?.catch(console.error);
     ui.pause.hide();
     setPhase('title');
   }

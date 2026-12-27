@@ -269,3 +269,17 @@
 .boss-cinema[hidden] { display: none; }
 .boss-title { display: block; font: 400 29px / 1 var(--display); color: var(--hot); }
 .boss-caption { display: block; margin-top: 8px; font-weight: 700; letter-spacing: .07em; }
+
+.tokyo-credit {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101123c9;
+  padding: 2px 6px;
+  font: 11px sans-serif;
+  color: white;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#ui:not([data-phase="playing"]) .tokyo-credit { display: none; }

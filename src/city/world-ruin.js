@@ -18,14 +18,22 @@ export function createWorldRuin(world){
     groups.get(s.group).push(s);
   }
   p.ruinChanges=[];
-  function bind(object,shapes,kind){
+  function bind(object,shapes,kind,saved){
     const own=[...new Set(shapes)].filter(s=>active(set,s)&&!byShape.has(s)&&!s.indestructible);
     if(!own.length)return;
     const box=bounds(own),w=box.x1-box.x0,d=box.z1-box.z0,h=box.y1-box.y0;
     const strength=kind==='tree'?18:kind==='fixture'?35:kind==='coast'?Math.min(180,45+Math.sqrt(w*d)*4):
       Math.min(740,45+Math.sqrt(Math.max(1,w*d))*3.5+h*3);
     const o={object,shapes:own,kind,box,strength,health:strength,stage:0,down:false,debris:[]};
-    object.ruin=o;owners.push(o);
+    object.ruin=o;o.index=owners.length;owners.push(o);
+    if(saved){
+      Object.assign(o,saved);
+      if(o.down){
+        for(const s of own)removeShape(set,s);
+        o.fragments=o.debris.map(spec=>addBlock(set,spec));
+        return o;
+      }
+    }
     for(const s of own)byShape.set(s,o);
     return o;
   }
@@ -55,7 +63,8 @@ export function createWorldRuin(world){
   }
   for(const entry of p.destructibleFixtures??[])bind(entry.object,entry.shapes,'fixture');
   function changed(o){
-    p.ruinChanges.push(o);
+    if(o.object.cell)o.object.cell.revision++;
+    else p.ruinChanges.push(o);
     api.shape++;
   }
   function collapse(o,by,vx=0,vz=0){
@@ -96,7 +105,9 @@ export function createWorldRuin(world){
         const hx=Math.min(1.45,w*.16),hz=Math.min(1.45,d*.16),high=Math.min(1.1,Math.max(.22,h*.06))*(.55+(i%3)*.19);
         if(hx<.12||hz<.12)continue;
         const spec={x:u,z:v,y0:y,y1:y+high,hx,hz,yaw:i*2.399,color:[0x655f56,0x9a8a72,0x74685f][i%3]};
-        addBlock(set,spec);o.debris.push(spec);
+        const rubble=addBlock(set,spec);
+        if(o.object.cell)(o.fragments??=[]).push(rubble);
+        o.debris.push(spec);
       }
     }
     changed(o);
@@ -108,7 +119,7 @@ export function createWorldRuin(world){
     return true;
   }
   function damage(o,amount,by,vx=0,vz=0){
-    if(!o||o.down||!(amount>0))return false;
+    if(!o||o.down||!(amount>0)||p.tokyo&&world.bout?.mode?.rules.destructible===false)return false;
     o.health=Math.max(0,o.health-amount);
     if(o.health===0)return collapse(o,by,vx,vz);
     const stage=o.health/o.strength<=.35?2:o.health/o.strength<=.7?1:0;
@@ -116,9 +127,18 @@ export function createWorldRuin(world){
     return false;
   }
   const api={
+    bind,
+    unbind(o){
+      for(const s of o.shapes)byShape.delete(s);
+      for(const s of o.fragments??[])if(active(set,s))removeShape(set,s);
+      const last=owners.pop();
+      if(last!==o){owners[o.index]=last;last.index=o.index;}
+    },
     owners,byShape,shape:0,towers:[],dangers:[],
     hulls:{roomAt(){return null;},blast(){}},
     hurt(x,y,z,radius,power,by){
+      if(p.tokyo&&world.bout?.mode?.rules.destructible===false)return;
+      p.tokyo?.crater(x,y,z,radius,power);
       const n=queryArea(set,x-radius,z-radius,x+radius,z+radius,near),hits=new Set();
       for(let i=0;i<n;i++)if(hit(near[i],x,y,z,radius)){
         const o=byShape.get(near[i]);if(o)hits.add(o);
@@ -143,5 +163,6 @@ export function createWorldRuin(world){
     },
     tick(){},
   };
+  p.tokyo?.attach(api);
   return api;
 }

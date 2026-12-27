@@ -1,3 +1,4 @@
+import {tokyoView} from '../tokyo/view.js';
 import {transitView} from './transit.js';
 import { vegasView } from './vegas-view.js';
 import {worldWreckMesh} from './world-wreck.js';
@@ -205,6 +206,7 @@ export function createWorldView(place,skins,world){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    if(plan.tokyo)return tokyoView(plan,content,resident,solid,free,eye,otherEye,first);
     transit?.update(eye,otherEye);
     const reach=plan.extensionTiles?Math.min(REACH,plan.viewDistance??380):REACH;
     let visibleAreas=areas;
@@ -261,5 +263,10 @@ export function createWorldView(place,skins,world){
       content.add(mesh);resident.set(key,{mesh,detail:item.detail,area:item.area});dirty.delete(key);
     }
   }
-  return {root,show,update,rooms};
+  function releaseStream(){
+    if(!plan?.tokyo)return;
+    for(const item of resident.values())free(item.mesh,solid);
+    resident.clear();content.clear();plan=null;
+  }
+  return {root,show,update,rooms,releaseStream};
 }

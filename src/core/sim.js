@@ -151,6 +151,7 @@ function holdBack(cmd) {
 
 /** Advances every fighter by one tick. `commands[i]` drives `fighters[i]`. */
 export function stepWorld(world, commands) {
+  if(world.place.tokyo&&!world.place.tokyo.tick(world))return;
   const dt = SIM.tick;
   world.time += dt;
   world.tick += 1;

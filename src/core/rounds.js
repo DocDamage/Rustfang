@@ -47,7 +47,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       if (eligible().includes(last.fighter)) rounds.fighter = last.fighter;
       if (Number.isInteger(last.bots) && last.bots >= 1 && last.bots <= 5) rounds.bots = last.bots;
       rounds.sinking = last.sinking !== false;
-      if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+      if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena)?.catch(console.error);
       match.choose(rounds.fighter);
     },
     /** Set while a match is waiting for the other machines to be put together. */
@@ -94,8 +94,10 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       else if (mode?.id === 'rally' && rounds.circuit === 'Auto circuit') rounds.arena='Quarry Run';
       else if (mode?.id === 'vertical') rounds.arena='Vertical Foundry';
       else if (mode?.group === 'world' && !arenas.isWorld(rounds.arena)) rounds.arena=rounds.city;
+      arenas.cancelPending?.();
       arenas.current = rounds.arena;
       const place = arenas.plan(rounds.arena);
+      if(place.prepare)await place.prepare();
       place.endless = rounds.endless && rounds.arena === rounds.city;
       place.sinkOff = !rounds.sinking && !place.endless;
       const rule = place.endless ? 'hybrid' : chooseRule(arenas.rules, rounds.rule);
@@ -111,7 +113,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
         place.homes = place.homes.slice(0, 1);
         arenas.current = rounds.city;
         match.go(place);
-      } else arenas.go(rounds.arena);
+      } else await arenas.go(rounds.arena);
     },
   };
 
@@ -122,7 +124,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
     } else remember(KEY, { ...recall(KEY), mode, level });
   }
   if (arenas.modes(rounds.arena).includes(saved.rules)) arenas.rules = saved.rules;
-  if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+  if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena)?.catch(console.error);
   if (rounds.fighter !== match.player.def.id) match.choose(rounds.fighter);
   return rounds;
 }

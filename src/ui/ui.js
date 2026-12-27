@@ -20,6 +20,10 @@ const testNote = (way) => fill(make('p', 'testing'), make('b', '', 'TEST DRIVE')
 
 export function createUi(root, input, match, act, radio, display) {
   const { world } = match;
+  const source=make('span','tokyo-credit','© OpenStreetMap contributors · ODbL  |  GSI Japan  |  MLIT PLATEAU · Indigo');
+  source.hidden=true;
+  root.append(source);
+  world.events.on('place',p=>{source.hidden=!p.tokyo;});
   const ticker = createTicker(world);
   root.append(ticker.root);
   const hud = createHud(world, input);

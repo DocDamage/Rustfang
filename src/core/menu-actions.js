@@ -91,12 +91,13 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
     browseArena: (direction) => act.selectArena(arenas.beside(rounds.arena, direction)),
     pickArena(name) {
       act.selectArena(name);
-      if (!inFight() && !garage.testing) arenas.go(name); // the yard stays put until it is left
+      if (!inFight() && !garage.testing) return arenas.go(name); // the yard stays put until it is left
     },
     nextArena: (direction) => act.pickArena(arenas.beside(rounds.arena, direction)),
-    goTo(name) {
+    async goTo(name) {
       garage.testing = false;
-      act.pickArena(name);
+      try { await act.pickArena(name); }
+      catch(error){console.error(error);act.selectArena(arenas.current);game.ui.pause.show(error.message);return;}
       if (game.phase === 'results') begin('fight');
       else resume();
     },

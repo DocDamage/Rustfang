@@ -4,6 +4,8 @@ import { createRng } from '../../core/rng.js';
 import { LOOK, WORLD_REACH } from '../../config/look.js';
 const W=4096,H=W/2,Y=H/2;
 const palettes={
+  tokyo:{sky:['#091634','#273e75','#bb718c','#ffac84'],mist:'#a2819c',
+    clouds:['#454577','#b26989','#f19b8e','#ffe8aa'],sun:.095,seed:139745},
   vegas:{sky:['#090825','#221453','#742765','#fd7147'],mist:'#744471',
     clouds:['#462257','#902c68','#d83b6a','#fc845c'],sun:.102,seed:702},
   elm:{sky:['#18395e','#3d80a6','#80bad0','#fee2ad'],mist:'#d0d4be',
@@ -103,7 +105,7 @@ export function setWorldSky(scene,theme){
   const p=palettes[theme],sky=scene.userData.stageSky;
   const mist=p?.mist??LOOK.haze;
   if(scene.fog){
-    scene.fog.color.set(mist);scene.fog.near=p?190:LOOK.fogNear;scene.fog.far=p?WORLD_REACH:LOOK.fogFar;
+    scene.fog.color.set(mist);scene.fog.near=p?190:LOOK.fogNear;scene.fog.far=theme==='tokyo'?385:p?WORLD_REACH:LOOK.fogFar;
   }
   if(!sky)return;
   scene.background.set(mist);
