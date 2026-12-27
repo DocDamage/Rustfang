@@ -10,16 +10,13 @@ import { createFighterView } from './fighter-view.js';
 import { variantLook } from '../vehicles/boss-variants.js';
 import { forge } from './part-mesh.js';
 import { withBlenderArmor } from '../vehicles/blender-meshes.js';
+import { lendPictures } from './skins/lend.js';
 
 // The booth displays one machine. choose() and load() fetch the selected roster on demand.
 const opening = FIGHTER_IDS.slice(0, 1);
 export function createCast({ scene, page }, world, skins) {
   const drivers=driverLayer(scene);
   const views = new Map();
-  const registered = new Set();
-  function addPicture(name,picture) {
-    if(!registered.has(name)) {skins.add({[name]:picture});registered.add(name);}
-  }
   const steps = new Map(); // machines still being built
   let shown = [];
   let loading = false;
@@ -27,13 +24,13 @@ export function createCast({ scene, page }, world, skins) {
   /** Every step of putting one machine together, ending with its picture. */
   function* build(id, f, alt = false) {
     const look = withBlenderArmor(id, alt ? variantLook(id,lookOf(id)) : lookOf(id), alt);
-    for (const [name, picture] of Object.entries(look.model.decals ?? {})) {
-      addPicture(name,picture);
-      yield;
-    }
+    const lent = lendPictures(id, look, skins);
+    yield;
     const mesh = yield* forge(look.model.parts, { ...look.model.colors, owner: id }, skins);
+    skins.follow(lent, mesh.geometry);
     yield;
     const view = createFighterView(f, world, mesh, look, id);
+    view.lend = () => lendPictures(id, look, skins);
     view.variant = alt ? id : null;
     views.set(alt ? id + '-boss' : id, view);
   }
@@ -70,6 +67,7 @@ export function createCast({ scene, page }, world, skins) {
         const alt=f.variant===id, key=alt ? id + '-boss' : id;
         if (!views.has(key)) finish(id, f, alt);
         const view = views.get(key);
+        view.lend();
         view.seat(f);
         view.setPlace(i);
         view.meet = cast.viewOf;
@@ -103,8 +101,7 @@ export function createCast({ scene, page }, world, skins) {
     // Loose arms and wreck props may render before the alternate's mesh is constructed.
     async loadSkins(ids) {
       const looks=await Promise.all(ids.map(loadLook));
-      for(const look of looks)for(const [name,picture] of Object.entries(look.model.decals??{}))
-        addPicture(name,picture);
+      looks.forEach((look,i)=>lendPictures(ids[i],look,skins));
     },
     /** Loads the models of a whole line-up. */
     async load(ids) {

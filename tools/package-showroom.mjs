@@ -42,7 +42,9 @@ for(const id of ALL_IDS)for(const suffix of ['','-alt']){
   portraits[name]='data:image/webp;base64,'+image.toString('base64');
   sculpts[name]=readFileSync(join(root,'assets/drivers',name+'.rfm')).toString('base64');
 }
-const data={RUSTFANG_SCULPTS:sculpts,RUSTFANG_PORTRAITS:portraits};
+const machines = Object.fromEntries(readdirSync(join(root, 'assets/machines')).filter((file) => file.endsWith('.rfm'))
+  .map((file) => [file.slice(0, -4), readFileSync(join(root, 'assets/machines', file)).toString('base64')]));
+const data={RUSTFANG_SCULPTS:sculpts,RUSTFANG_PORTRAITS:portraits,RUSTFANG_MACHINES:machines};
 writeFileSync(join(out,'showroom.js'),'Object.assign(globalThis,'+JSON.stringify(data)+');'+outputFiles[0].text);
 writeFileSync(join(out, '.nojekyll'), '');
 const license = join(three, 'LICENSE');

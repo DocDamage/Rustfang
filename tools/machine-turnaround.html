@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8"><base href="../">
+<title>Rustfang • Machine turnaround</title>
+<style>
+body{margin:0;background:#221e28;color:#fff0ce;font:700 14px Arial,sans-serif}
+#stage{position:fixed;left:0;top:0;opacity:.01;pointer-events:none}#plate{display:block;width:100vw}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<canvas id="stage" width="900" height="700"></canvas><canvas id="plate"></canvas>
+<script type="module">
+// One machine as car and robot from the front, side and back in the game's own ink, to hold against the drawn sheet.
+// ?id=hellblock &alt &old &kit (what the garage always bolts on) &fit=engine:boiler,armor:spiked &shown
+import {Color,Euler,Matrix4,PerspectiveCamera,Vector3} from 'three';
+import {createStage} from './src/render/stage.js';
+import {createSkins} from './src/render/skins/skins.js';
+import {lendPictures} from './src/render/skins/lend.js';
+import {forge} from './src/render/part-mesh.js';
+import {createPlacer} from './src/render/rig/placer.js';
+import {createSkeleton,solveSkeleton} from './src/render/rig/skeleton.js';
+import {createCarMotion} from './src/vehicles/car-motion.js';
+import {loadLook} from './src/vehicles/roster.js';
+import {variantLook} from './src/vehicles/boss-variants.js';
+import {withBlenderArmor} from './src/vehicles/blender-meshes.js';
+import {fitKit} from './src/garage/fit.js';
+import {MOUNTS} from './src/garage/mounts.js';
+import {createLoss} from './src/build/dress.js';
+import {AT,createPose} from './src/robots/pose.js';
+import {SOCKETS} from './src/config/signature.js';
+const q=new URLSearchParams(location.search),id=q.get('id')??'hellblock',alt=q.has('alt');
+const canvas=document.querySelector('#stage'),plate=document.querySelector('#plate'),W=900,H=700;
+canvas.style.width=W+'px';canvas.style.height=H+'px';
+const stage=createStage(canvas,{quality:'high',resolution:1.5,outline:.9});
+stage.scene.userData.stageSky.visible=false;
+stage.scene.background=new Color(0xd6cdc6);stage.scene.fog.near=300;stage.scene.fog.far=400;
+// An unreadable file is what makes the game fall back on the older model.
+if(q.has('old'))globalThis.RUSTFANG_MACHINES={[id]:'AAAA'};
+const source=await loadLook(id),look=withBlenderArmor(id,alt?variantLook(id,source):source,alt);
+const {model,style:{rig}}=look,skins=createSkins();
+lendPictures(id,look,skins);
+const work=forge(model.parts,{...model.colors,owner:id},skins);
+let step=work.next();while(!step.done)step=work.next();
+const mesh=step.value;stage.scene.add(mesh.group);
+const placer=createPlacer(model.parts,mesh,rig,MOUNTS[id].lostWheels),chosen=q.get('fit')??'';
+window.wear=(chosen,sticker='none')=>{
+  const kit=fitKit(id,model.parts,Object.fromEntries(chosen.split(',').filter(Boolean).map(s=>s.split(':'))),sticker);
+  if(!chosen&&!q.has('kit'))kit.pieces.length=kit.groups.length=0;
+  placer.wear(kit);mesh.wear(kit);
+};
+wear(chosen);
+const pose=createPose(),bones=createSkeleton(),I=new Matrix4(),car=createCarMotion(),loss=createLoss();
+const {L}=rig.arms,down=(L.upper+L.fore)*.985;
+for(const [at,s] of [[AT.handL,1],[AT.handR,-1]])pose.set([s*(L.shoulder[0]+.14),L.shoulder[1]-down,.12],at);
+pose[AT.elbowL]=pose[AT.elbowR]=-.5;
+const foot=s=>({x:s*(rig.hipJoint[0]+.4),y:0,z:0,yaw:s*.12,pitch:0});
+solveSkeleton(bones,pose,rig,foot(1),foot(-1));
+// Another stance, by name or as numbers, and which signature part is at work in it.
+let busy='',ball=0;
+window.style=look.style;
+window.strike=(to,socket='')=>{
+  pose.set(typeof to==='string'?look.style.base[to]:to);busy=socket;
+  const [L,R]=[AT.footL,AT.footR].map(at=>({x:pose[at],y:pose[at+1],z:pose[at+2],yaw:pose[at+3],pitch:0}));
+  solveSkeleton(bones,pose,rig,L,R);
+};
+const cam=new PerspectiveCamera(6,W/H,1,500);
+function shot(shown,yaw,tilt,look,tall){
+  const work=Object.fromEntries(SOCKETS.map(s=>[s,Number(s===busy)]));
+  placer.place(I,I,bones,{car,shown,gear:ball,loss,drawn:pose,boosting:false,work});
+  const far=tall/2/Math.tan(Math.PI/60);
+  cam.position.set(Math.sin(yaw)*Math.cos(tilt)*far,look+Math.sin(tilt)*far,Math.cos(yaw)*Math.cos(tilt)*far);
+  cam.lookAt(0,look,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  stage.follow(0,0,0,cam);stage.draw(null,cam);
+}
+const h=Math.PI/2,views=q.has('shown')?[.2,.35,.5,.65,.8,1].map(p=>[p,.6,.15,1.9,5.6])
+  :[[0,0,.02,1,3.9],[0,h,.02,1,3.9],[0,Math.PI,.02,1,3.9],[0,.62,.22,.95,3.9],
+    [1,0,.02,2.4,5.3],[1,h,.02,2.4,5.3],[1,Math.PI,.02,2.4,5.3],[1,.6,.08,2.4,5.3]];
+const wide=q.has('shown')?3:4;
+plate.width=wide*W;plate.height=2*H;const c=plate.getContext('2d');
+window.closeUp=(name,list,across=2)=>{plate.width=across*W*1.5;plate.height=Math.ceil(list.length/across)*H*1.5;
+  list.forEach((v,i)=>{shot(...v);shot(...v);
+    c.drawImage(canvas,(i%across)*W*1.5,Math.floor(i/across)*H*1.5,W*1.5,H*1.5)});return save(name)};
+// The whole machine on one tight page: the vehicle above, the robot below. `tall` is how many metres fit.
+const reach=(()=>{const lo=[9,9,9],hi=[-9,-9,-9],e=new Euler(),v=new Vector3();
+  for(const {car,shape} of model.parts)for(const {positions:p=[]} of shape)for(let i=0;i<p.length;i+=9){
+    v.fromArray(p,i).applyEuler(e.set(...car.r??[0,0,0])).toArray().forEach((x,j)=>{x+=car.p[j];
+      lo[j]=Math.min(lo[j],x);hi[j]=Math.max(hi[j],x)})}
+  return {lo,hi}})(),high=reach.hi[1]+.45,standing=rig.hipHeight+rig.waist+rig.chestRise+rig.neck[1]+.95;
+window.board=(name,{car=1.12*Math.max(high,(reach.hi[2]-reach.lo[2]+.5)/1.5),at=high/2-.1,
+  bot=Math.max(standing*1.03,(L.shoulder[0]+.65)*2/.52),up=standing/2,
+  stance='',gear=0}={})=>{
+  ball=gear;if(stance)strike(stance);
+  plate.width=2700;plate.height=1900;c.fillStyle='#a5988b';c.fillRect(0,0,2700,1900);
+  const put=(v,x,y,w,h,k=1)=>{shot(...v);shot(...v);
+    const s=canvas.width/W,cw=w/k,ch=h/k;c.drawImage(canvas,(W-cw)/2*s,(H-ch)/2*s,cw*s,ch*s,x,y,w,h)};
+  put([0,0,.02,at,car],0,0,600,600,1.05);put([0,h,.02,at,car],600,0,900,600);
+  put([0,Math.PI,.02,at,car],1500,0,600,600,1.05);put([0,.7,.25,at-.05,car],2100,0,600,600,.8);
+  [0,h,Math.PI,.6].forEach((yaw,i)=>put([1,yaw,.03,up,bot],i*675,600,675,1300,1.86));
+  return save(name)};
+window.redraw=()=>views.forEach((v,i)=>{shot(...v);shot(...v);
+  c.drawImage(canvas,(i%wide)*W,Math.floor(i/wide)*H,W,H)});
+window.view=(...v)=>{shot(...v);shot(...v);c.drawImage(canvas,0,0,W*2,H*2)};
+window.save=async name=>fetch('/save/'+name,{method:'POST',
+  body:await new Promise(done=>plate.toBlob(done,'image/jpeg',.9))});
+redraw();
+document.body.dataset.ready='yes';
+</script>

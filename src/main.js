@@ -5,6 +5,7 @@ import { installFont } from './lettering/font.js';
 import { loadElmWorld } from './stages/elm-city/world-data.js';
 import { loadVegas } from './stages/vegas/map.js';
 import { registerWorldLoaders } from './stages/world/registry.js';
+import { loadLook } from './vehicles/roster.js';
 
 const args = new URLSearchParams(location.search);
 if (!(args.has('hook') && args.has('smallArenaTest'))) {
@@ -28,8 +29,11 @@ if (!(args.has('hook') && args.has('smallArenaTest'))) {
   });
 }
 await installFont();
+// Hellblock is on stage from the first frame, so his model has to be here before the game is made.
+const first = loadLook('hellblock');
 const intro = await firstLaunch();
 const ui = document.getElementById('ui');
+await first;
 ui.textContent = '';
 
 const game = createGame(document.getElementById('view'), ui);

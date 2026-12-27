@@ -16,7 +16,7 @@ export function sortPieces(part, palette, skins) {
   for (const [name, wanted] of [['solid', false], ['bright', true]]) {
     const pieces = part.shape.flat(4).filter((piece) => Boolean(piece.glow) === wanted);
     out[name] = buildEach(pieces, palette, skins.layerOf, part.side < 0)
-      .map((geo, i) => ({ geo, span: spanOf(geo), key: pieces[i].color }));
+      .map((geo, i) => ({ geo, span: spanOf(geo) * Math.max(1, part.fold ?? 1), key: pieces[i].color }));
   }
   return out;
 }

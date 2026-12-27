@@ -6,6 +6,7 @@
 //   the first kind and { at } for the second. Bone 'grip' is whatever both hands are holding.
 import { SLOTS } from '../config/parts.js';
 import { signOf, SOCKETS } from '../config/signature.js';
+import { scaled } from '../parts/pieces.js';
 import { decal } from './decal.js';
 import { MODELS } from './models.js';
 import { MOUNTS } from './mounts.js';
@@ -68,7 +69,7 @@ function spread(pieces, parts, first) {
  * `sticker` is a picture from the paint shop, or 'none'. It is left off panels that are not there.
  */
 export function fitKit(id, parts, fit, sticker = 'none') {
-  const mounts = MOUNTS[id];
+  const mounts = parts[0]?.mounts ?? MOUNTS[id];
   const kit = { pieces: [], groups: [], hides: new Set(), lift: 0, rise: 0, still: false };
   const add = (key, made) => {
     for (const name of made.hides ?? []) for (const end of ['', 'L', 'R']) kit.hides.add(name + end);
@@ -87,7 +88,13 @@ export function fitKit(id, parts, fit, sticker = 'none') {
   for (const socket of SOCKETS) {
     const sign = signOf(id, socket);
     if (!sign) continue;
-    add(sign.id, { pieces: SIGN_MODELS[sign.id](mounts, parts).map((piece) => ({ ...piece, sign: socket })) });
+    add(sign.id, { pieces: SIGN_MODELS[sign.id](mounts, parts)
+      .filter(({ name }) => mounts.signs?.[name] !== null)
+      .map((piece) => {
+        const { extra = [], k, ...own } = mounts.signs?.[piece.name] ?? {};
+        const made = { ...piece, ...own, sign: socket, ...(k && { shape: scaled(k, ...piece.shape) }) };
+        return extra.length ? { ...made, shape: [...made.shape, ...extra] } : made;
+      }) });
   }
   for (const slot of SLOTS) if (fit[slot]) add(fit[slot], MODELS[fit[slot]](mounts, parts));
   if (sticker !== 'none') {

@@ -10,8 +10,14 @@ import { variantLook } from '../../vehicles/boss-variants.js';
 import { withBlenderArmor } from '../../vehicles/blender-meshes.js';
 import { groupOf } from '../kit/kit-mesh.js';
 import { buildPieces, joinGeometry } from '../shapes.js';
+import { lendPictures } from '../skins/lend.js';
 
-const machineLook=(from,alt)=>withBlenderArmor(from,alt?variantLook(from,lookOf(from)):lookOf(from),alt);
+/** Its owner's look. A part may be lying about before its owner has been built, so its pictures go in here too. */
+function machineLook(from, alt, skins) {
+  const look = withBlenderArmor(from, alt ? variantLook(from, lookOf(from)) : lookOf(from), alt);
+  lendPictures(from, look, skins);
+  return look;
+}
 const ONE = new Vector3(1, 1, 1);
 const HALF = Math.PI / 2;
 const matrixAt = (p = [0, 0, 0], r = [0, 0, 0]) => new Matrix4().compose(new Vector3(...p),
@@ -31,7 +37,7 @@ const LAYOUT = {
 
 /** A garage part on its own, joined from the same pieces it was worn as. */
 function partOf(id, from, skins, alt) {
-  const { model } = machineLook(from,alt);
+  const { model } = machineLook(from, alt, skins);
   const { slot } = PARTS[id];
   const group = fitKit(from, model.parts, { [slot]: id }).groups.at(-1);
   const first = model.parts.length + group.from;
@@ -52,7 +58,7 @@ function partOf(id, from, skins, alt) {
 
 /** What comes off a broken signature part, the way it sits on the car, brought down to the ground. */
 function signOf(id, from, skins, alt) {
-  const { model } = machineLook(from,alt);
+  const { model } = machineLook(from, alt, skins);
   const group = fitKit(from, model.parts, {}).groups.find(({ key }) => key.endsWith(`/${id}`));
   const first = model.parts.length + group.from;
   const pieces = groupOf(group, { ...model.colors }, skins);
@@ -77,20 +83,21 @@ function signOf(id, from, skins, alt) {
 
 /** The left arm from the elbow down, stump end up in the air no longer: it is held by the elbow, fist out. */
 function armOf(from, skins, alt) {
-  const { model, style } = machineLook(from,alt);
+  const { model, style } = machineLook(from, alt, skins);
   const { fore } = style.rig.arms.L;
   const up = matrixAt([0, 0, 0], [Math.PI, 0, 0]);
   const list = [];
-  for (const { bone, axle, bot, shape, side } of model.parts) {
+  for (const { bone, axle, bot, shape, side, fold = 1 } of model.parts) {
     if (axle || (bone !== 'foreArmL' && bone !== 'handL')) continue;
-    const at = up.clone().multiply(matrixAt([0, bone === 'handL' ? -fore : 0, 0])).multiply(matrixAt(bot.p, bot.r));
+    const at = up.clone().multiply(matrixAt([0, bone === 'handL' ? -fore : 0, 0])).multiply(matrixAt(bot.p, bot.r))
+      .scale(new Vector3(fold, fold, fold));
     list.push(buildPieces(shape.flat(4), model.colors, skins.layerOf, side < 0).applyMatrix4(at));
   }
   return joinGeometry(list);
 }
 
 function wheelOf(from, skins, alt) {
-  const { model } = machineLook(from,alt);
+  const { model } = machineLook(from, alt, skins);
   const { parts } = model;
   const wheel = parts.find(({ name }) => name === MOUNTS[from].lostWheels[1][0]);
   // A track unit comes away with its belt and its wheels on it.
@@ -117,6 +124,8 @@ export function looseModel(name, skins) {
   const [kind, from, variant] = name.split('|');
   const alt=variant==='1';
   if (SIGN_PARTS[kind]) return signOf(kind, from, skins, alt);
-  if (kind === 'arm') return armOf(from, skins, alt);
-  return kind === 'wheel' ? wheelOf(from, skins, alt) : partOf(kind, from, skins, alt);
+  if (kind !== 'arm' && kind !== 'wheel') return partOf(kind, from, skins, alt);
+  const geometry = (kind === 'arm' ? armOf : wheelOf)(from, skins, alt);
+  skins.follow(lendPictures(from, machineLook(from, alt, skins), skins), geometry);
+  return geometry;
 }

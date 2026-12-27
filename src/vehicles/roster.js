@@ -1,6 +1,7 @@
 // Finds a fighter's model and style. Hellblock is always ready; the others load the first time they are picked.
 import { STYLE } from '../robots/styles/hellblock.js';
 import { MODEL } from './hellblock/model.js';
+import { prepareForged } from './forged.js';
 
 const LOADERS = {
   'till': () => Promise.all([import('./till/model.js'), import('../robots/styles/till.js')]),
@@ -33,6 +34,7 @@ const ready = new Map([['hellblock', { model: MODEL, style: STYLE }]]);
 export const lookOf = (id) => ready.get(id);
 
 export async function loadLook(id) {
+  await prepareForged(id);
   if (!ready.has(id)) {
     const [model, style] = await LOADERS[id]();
     ready.set(id, { model: model.MODEL, style: style.STYLE });

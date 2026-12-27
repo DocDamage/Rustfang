@@ -138,4 +138,15 @@ function blenderMesh({ positions, indices }) {
   out.computeVertexNormals();
   return out;
 }
-export const SOLIDS = { blenderMesh, box: bevelBox, rod, lathe, ring, tube, plate, loft };
+
+/** Triangles from a machine file, with a normal for every corner. */
+function forged({ positions, indices, normals }) {
+  const points = new Float32Array(indices.length * 3);
+  for (let i = 0; i < points.length; i++) points[i] = positions[indices[Math.floor(i / 3)] * 3 + (i % 3)];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(points, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(normals, (v) => v / 127), 3));
+  return geo;
+}
+
+export const SOLIDS = { blenderMesh, forged, box: bevelBox, rod, lathe, ring, tube, plate, loft };

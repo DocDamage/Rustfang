@@ -1,5 +1,6 @@
 // Wraps painted surfaces round a piece and measures how far every point sits from a hard edge.
 import { BufferAttribute } from 'three';
+import { sheetLayer } from '../../vehicles/sheet-layer.js';
 import { SURFACES } from './metal.js';
 
 const FAR = 9; // stands for "no hard edge on this side"
@@ -113,6 +114,14 @@ function tileSurface(out, p, normals, layer, size, [shiftU, shiftV]) {
   }
 }
 
+/** Corners that take their paint from the turnaround sheet; 65535 in place of a layer means they do not. */
+function sheetPaint(out, { paint, sheet }, layerOf) {
+  for (let i = 0; i < paint.length; i += 3) {
+    if (paint[i + 2] === 65535) continue;
+    out.set([paint[i] / 65535, paint[i + 1] / 65535, layerOf(sheetLayer(sheet, paint[i + 2]))], i);
+  }
+}
+
 /** Adds the `skin` and `crease` attributes to an unindexed piece. `layerOf` finds a painted layer by name. */
 export function wrapPiece(geo, piece, look, backwards, layerOf) {
   const p = geo.attributes.position.array;
@@ -121,6 +130,7 @@ export function wrapPiece(geo, piece, look, backwards, layerOf) {
   const name = piece.skin ?? look.skin;
   if (piece.decal) fitDecal(skin, p, normals, layerOf(piece.decal), backwards);
   else if (name) tileSurface(skin, p, normals, layerOf(name), SURFACES[name].size, piece.skinAt ?? [0, 0]);
+  if (piece.paint) sheetPaint(skin, piece, layerOf);
   geo.setAttribute('skin', new BufferAttribute(skin, 3));
   // Painted-on strips, hoses and rings have no corners to knock the paint off.
   const soft = piece.decal || piece.glow || piece.cut === 0 || piece.kind === 'tube' || piece.kind === 'ring';
