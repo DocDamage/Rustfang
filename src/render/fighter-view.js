@@ -28,6 +28,7 @@ const ONE = new Vector3(1, 1, 1);
 const BUMPER = 0.35; // from a car's rearmost part to where it is held
 const euler = new Euler(0, 0, 0, 'YXZ');
 const quat = new Quaternion();
+const shiftQuat = new Quaternion();
 const point = new Vector3();
 const shift = new Matrix4();
 const SAG = [-0.05, -0.1]; // how far a car leans over a missing wheel, back and across
@@ -245,7 +246,12 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     const hop = f.body.grounded ? arc * arc * (1.28 * arc - 0.28) * rig.flip.hop : 0;
     outward += ((shown > 0.5 && f.climb.active ? s.outward : 0) - outward) * damp(14, dt);
     point.set(f.climb.nx * outward, hop, f.climb.nz * outward).applyQuaternion(tilt.q).add(motion);
-    base.compose(point, quat.setFromEuler(euler.set(0, motion.yaw, 0)).premultiply(tilt.q), ONE);
+    quat.setFromEuler(euler.set(0, motion.yaw, 0)).premultiply(tilt.q);
+    if (f.swims && f.body.afloat) {
+      const gain = 1 - .65 * shown;
+      quat.premultiply(shiftQuat.setFromEuler(euler.set(-gain * (f.body.waterZ || 0), 0, gain * (f.body.waterX || 0))));
+    }
+    base.compose(point, quat, ONE);
     tumble(shown);
     if(f.giant)base.scale(point.setScalar(2.1));
     if (fold.update(f, dt, world.time)) base.scale(folded);

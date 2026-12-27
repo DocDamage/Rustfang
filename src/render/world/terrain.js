@@ -110,7 +110,7 @@ export function terrainTile(plan,area,step=4){
   if(info&&typeof document!=='undefined')unhSportsFinish(material,area,plan.unhSports);
   if(info)fleaFinish(material,area,plan.flea);
   if(info)edgewoodGround(material,area,plan.edgewood);
-  if(info)elmWater(material,geo,waterMask);
+  elmWater(material,geo,waterMask);
   shadeGround(material,plan,area);
   inked(material);
   const mesh=new Mesh(geo,material);mesh.receiveShadow=true;

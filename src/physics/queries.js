@@ -37,6 +37,7 @@ export function spawnHeight(set, x, z) {
 /** The same, but water holds up whatever comes down on it. `draft` is how deep that floats. */
 export function footingAt(set, x, z, y, step, foot, draft, out) {
   groundAt(set, x, z, y, step, foot, out);
+  out.bed = out.y;
   const top = waterAt(set.land,x,z)-draft;
   out.wet = Boolean(set.land) && out.y < top;
   if (out.wet) Object.assign(out, { y: top, slopeX: 0, slopeZ: 0 });

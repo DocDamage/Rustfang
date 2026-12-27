@@ -1,3 +1,4 @@
+import { syncWater } from "./water-surface.js";
 import { driverLayer } from '../drivers/motion.js';
 // Everyone on stage. Each machine is built once, a little at a time while the title is up, and then kept.
 import { DETAIL } from '../config/look.js';
@@ -111,6 +112,7 @@ export function createCast({ scene, page }, world, skins) {
     },
     /** The fewest pieces that still look right from where the camera is. */
     update(alpha, flow, now, eye) {
+      syncWater(world);
       drivers.clear(world.fighters);
       held.length = 0;
       for (let i = 0; i < shown.length; i++) {

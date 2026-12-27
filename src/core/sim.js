@@ -88,6 +88,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan()) {
 
 /** Swaps the scenery and its dummies for another place's. Fighters stay, and have to be moved by the caller. */
 export function setPlace(world, place) {
+  world.rings = [];
   leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
   world.dummies.length = 0;
