@@ -9,10 +9,9 @@ function shapeMesh(s,b,h,color,material){
   const mesh=new Mesh(q.build(),material);
   mesh.position.set(s.cx,(b+h)/2,s.cz);mesh.rotation.y=Math.atan2(s.sin,s.cos);
   mesh.userData.liftShape=s;
-  syncCabin(mesh,s);
   return mesh;
 }
-export function upperView(site,material){
+export function upperView(site,material,world){
   const root=new Group(),q=createMeshBuilder();
   for(const box of site.boxes)drawBeam(q,box,box.color,'plain',2);
   root.add(new Mesh(q.build(),material));
@@ -26,13 +25,14 @@ export function upperView(site,material){
       obj.userData.publicGate=g;obj.visible=!g.open&&!g.shape.gone;root.add(obj);
     }
   }
+  updateUpperView(root,world);
   return root;
 }
-export function updateUpperView(root){
+export function updateUpperView(root,world){
   root.traverse(o=>{
     const l=o.userData.publicLift,g=o.userData.publicGate;
     if(l)o.position.y=l.height-l.base;
     if(g)o.visible=!g.open&&!g.shape.gone;
-    if(o.userData.liftShape)syncCabin(o,o.userData.liftShape);
+    if(o.userData.liftShape)syncCabin(o,o.userData.liftShape,world);
   });
 }

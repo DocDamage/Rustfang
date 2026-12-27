@@ -1,10 +1,11 @@
+import {fragmentSink} from './fragment-body.js';
 import {clipFractures} from './fracture-clip.js';
 import {Mesh,Vector3} from 'three';
 import {freewayMesh} from './freeway.js';
 import {drawBeam} from '../arena/boxes.js';
 import {createMeshBuilder} from '../arena/mesh-builder.js';
 
-export function bridgeParts(g,sections,detail,material){
+export function bridgeParts(g,sections,detail,material,world){
  if(!sections.some(s=>s.leaf||s.signal))return sections;
  const groups=new Map(),fixed=[];
  const state=g.userData.leaves=[];
@@ -29,7 +30,19 @@ export function bridgeParts(g,sections,detail,material){
   geo.translate(-x,-y,-z);
   const mesh=new Mesh(geo,material);mesh.position.set(x,y,z);g.add(mesh);
   const cuts=parts.flatMap(s=>s.leafCuts??[]);
-  if(cuts.length){clipFractures(mesh,cuts);if(mesh.geometry!==geo)geo.dispose();}
+  if(cuts.length){
+    const emit=fragmentSink(world);
+    const axis=new Vector3(-leaf.v,0,leaf.u),hinge=new Vector3(x,y,z);
+    // The clipper uses the horizontal deck in world coordinates.
+    clipFractures(mesh,cuts,false,emit&&((ids,point,m,q,color,original)=>{
+      const rotate=p=>p.sub(hinge).applyAxisAngle(axis,leaf.angle).add(hinge);
+      const at=rotate(new Vector3(q.x,(q.y0+q.y1)/2,q.z));
+      const pts=new Map();
+      for(const i of ids)if(!pts.has(i))pts.set(i,rotate(point(i).clone()));
+      emit(ids,i=>pts.get(i),m,{...q,x:at.x,z:at.z,y0:at.y,y1:at.y},color,original);
+    }));
+    if(mesh.geometry!==geo)geo.dispose();
+  }
   mesh.userData.cabin=true;
   state.push({mesh,leaf,axis:new Vector3(-leaf.v,0,leaf.u)});
  }

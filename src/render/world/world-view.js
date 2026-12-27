@@ -1,3 +1,4 @@
+import {fragmentSink,localFragmentSink} from './fragment-body.js';
 import {clipFractures} from './fracture-clip.js';
 import {cityMesh,subwayView} from './nyc.js';
 import {summitView} from './corcovado-view.js';
@@ -97,16 +98,16 @@ export function createWorldView(place,skins,world){
     const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
     const geo=extra?.(group,plan,detail);
     if(geo)g.add(new Mesh(geo,solid));
-    for(const site of group.upper??[])g.add(upperView(site,solid));
+    for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
-    if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid);
+    if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
     if(group.guards)g.add(new Mesh(guardMesh(group.guards,plan.colliders.land,detail),solid));
     if(group.freeway){
-      const fixed=bridgeParts(g,group.freeway,detail,solid);
+      const fixed=bridgeParts(g,group.freeway,detail,solid,world);
       if(fixed.length)g.add(new Mesh(freewayMesh(fixed,detail),solid));
     }
     if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
@@ -152,7 +153,7 @@ export function createWorldView(place,skins,world){
       const geo=piece(part,detail);if(geo)g.add(new Mesh(geo,solid));
     }
     const cuts=wrecks.flatMap(o=>o.ruin?.down?[]:o.ruin?.cuts??[]).filter(q=>!q.raw);
-    clipFractures(g,cuts);
+    clipFractures(g,cuts,false,fragmentSink(world));
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     return g;
   }
@@ -163,7 +164,7 @@ export function createWorldView(place,skins,world){
     for(const item of resident.values())free(item.mesh,solid);
     resident.clear();content.clear();groups.clear();areas=[];plan=next;seen=0;dirty.clear();
     if(trains){root.remove(trains);free(trains,solid);}
-    trains=plan.nyc?subwayView(plan):plan.resort?parkTrains(plan,solid):plan.services?rioCars(plan,solid):null;
+    trains=plan.nyc?subwayView(plan):plan.resort?parkTrains(plan,solid,world):plan.services?rioCars(plan,solid,world):null;
     if(trains)root.add(trains);
     if(transit){root.remove(transit.root);free(transit.root,solid);}
     const vehicles=plan.fleet??plan.transit;
@@ -279,7 +280,7 @@ export function createWorldView(place,skins,world){
         for(const light of lights){const i=rooms.indexOf(light);if(i>=0)rooms.splice(i,1);}
       }
     }
-    for(const item of resident.values())if(item.area?.upper||item.mesh.userData.hasUpper)updateUpperView(item.mesh);
+    for(const item of resident.values())if(item.area?.upper||item.mesh.userData.hasUpper)updateUpperView(item.mesh,world);
     const dist=b=>Math.hypot((b.x0+b.x1)*.5-eye.x,(b.z0+b.z1)*.5-eye.z);
     if(rooms.length>4)rooms.sort((a,b)=>dist(a)-dist(b));
     // Both split-screen passes share one scene. Keep a tile while either driver can see it.
@@ -334,25 +335,25 @@ export function createWorldView(place,skins,world){
   return {root,show,update,rooms};
 }
 
-function rioCars(plan,solid){
+function rioCars(plan,solid,world){
   const root=new Group();
   const cars=plan.services.map(({car})=>{
     const g=new Group();
     g.add(new Mesh(coastMesh([car],true),solid));
-    griftShow(g,[car],true,solid);
+    griftShow(g,[car],true,solid,world);
     root.add(g);
     let applied=0;
     return ()=>{
+      g.position.set(car.shape.cx,car.shape.maxY,car.shape.cz);
+      g.rotation.y=car.yaw;
       const cuts=car.shape.cuts;
       if(cuts?.length>applied){
         const h=(car.shape.maxY-car.shape.minY)/2;
         clipFractures(g,cuts.slice(applied).map(q=>({...q,y0:q.y0-h,y1:q.y1-h,
-          hx:q.hx+.12,hz:q.hz+.12})),true);
+          hx:q.hx+.12,hz:q.hz+.12})),true,localFragmentSink(world));
         applied=cuts.length;
       }
       g.visible=!car.ruin?.down;
-      g.position.set(car.shape.cx,car.shape.maxY,car.shape.cz);
-      g.rotation.y=car.yaw;
     };
   });
   root.userData.sync=()=>cars.forEach(sync=>sync());

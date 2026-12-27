@@ -1,9 +1,10 @@
+import {sectionBuilder,stitch} from './fracture-caps.js';
 import {posedReader,skinChannels} from './fracture-skin.js';
 import {Matrix4,Mesh,Color,Box3,Vector3,BufferAttribute,BufferGeometry} from 'three';
 
 // Custom trim and surfaces built independently of the authored collision boxes.
 // Clip only on a damaged chunk rebuild. Preserve UVs, tint, normals and ink attributes.
-export function clipFractures(root,cuts,localSpace=false){
+export function clipFractures(root,cuts,localSpace=false,onPiece=null){
   if(!cuts.length)return;
   if(!localSpace)root.updateMatrixWorld(true);
   const box=new Box3(),point=new Vector3();
@@ -58,19 +59,27 @@ export function clipFractures(root,cuts,localSpace=false){
     let ids=geo.index?.array??Uint32Array.from({length:pos.count},(_,i)=>i),edited=false;
     let groups=geo.groups,range=geo.userData.fractureRange,draw=geo.drawRange;
     const track=mesh.isSkinnedMesh||Number.isFinite(draw.count);
-    for(const {x,z,hx,hz,y0,y1,yaw=0} of local){
+    for(const cut of local){
+      const {x,z,hx,hz,y0,y1,yaw=0}=cut;
       const c=Math.cos(yaw),s=Math.sin(yaw);
       const planes=[p=>c*(p.x-x)-s*(p.z-z)-hx,p=>s*(p.z-z)-c*(p.x-x)-hx,
         p=>p.y-y1,p=>y0-p.y,p=>s*(p.x-x)+c*(p.z-z)-hz,p=>-s*(p.x-x)-c*(p.z-z)-hz];
       // Six-bit plane classification avoids allocating Vector3 objects and
       // interpolation buffers for the vast majority of a moving machine.
-      const mask=posed?new Uint8Array(pos.count):null;
-      if(mask)for(let i=0;i<pos.count;i++){
+      const mask=new Uint8Array(pos.count);
+      const joints=rigid?geo.attributes.skinIndex.array:null;
+      const exclude=rigid?new Uint8Array(mesh.skeleton.bones.length).fill(63):null;
+      let outside=63;
+      for(let i=0;i<pos.count;i++){
         read(i,point);
         const dx=point.x-x,dz=point.z-z,u=dx*c-dz*s,v=dx*s+dz*c;
         mask[i]=(u>hx+.002?1:u< -hx-.002?2:0)|(v>hz+.002?4:v< -hz-.002?8:0)|
           (point.y>y1+.002?16:point.y<y0-.002?32:0);
+        outside&=mask[i];
+        if(rigid)exclude[joints[4*i]]&=mask[i];
       }
+      if(outside&&!extra[0].length)continue;
+      const section=sectionBuilder(world,planes,interpolate);
       const out=[],ranges=[],prefix=track?new Uint32Array(1+ids.length/3):null;
       let group=0;
       function record(){
@@ -78,44 +87,46 @@ export function clipFractures(root,cuts,localSpace=false){
         const start=ranges.length?ranges.at(-1).start+ranges.at(-1).count:0;
         ranges.push({start,count:out.length-start,materialIndex:g.materialIndex});
       }
+      const bits=i=>i<mask.length?mask[i]:planes.reduce((m,f,k)=>m|((f(world(i))>.002)<<k),0);
       for(let start=0;start<ids.length;start+=3){
         if(track)prefix[start/3]=out.length;
         while(group<groups.length&&start>=groups[group].start+groups[group].count)record();
         const a=ids[start],b=ids[start+1],d=ids[start+2];
-        if(mask&&a<pos.count&&b<pos.count&&d<pos.count){
-          if(mask[a]&mask[b]&mask[d]){out.push(a,b,d);continue;}
-          if(!(mask[a]|mask[b]|mask[d])){edited=true;continue;}
-        }else if(planes.some(f=>f(world(a))>.002&&f(world(b))>.002&&f(world(d))>.002)){
-          out.push(a,b,d);continue;
+        const A=bits(a),B=bits(b),D=bits(d),common=A&B&D,any=A|B|D;
+        if(common){
+          out.push(a,b,d);
+          // A plane before the first rejecting plane can still contribute
+          // part of a closed contour, even on a distant triangle.
+          if((!rigid||a>=pos.count||!exclude[joints[4*a]])&&(any&((common&-common)-1)))section.slice([a,b,d]);
+          continue;
         }
+        if(!any)section.slice([a,b,d],6);
+        else if(!section.slice([a,b,d],0,out))out.push(a,b,d);
+      }
+      const {inside,original}=section.finish();
+      if(inside.length){
         edited=true;
-        let poly=[a,b,d];
-        for(const f of planes){
-          const inside=[],outside=[];
-          let i=poly.at(-1),di=f(world(i))-.002;
-          for(const j of poly){
-            const dj=f(world(j))-.002;
-            if((di>0)!==(dj>0)){
-              const k=interpolate(i,j,di/(di-dj));
-              inside.push(k);outside.push(k);
-            }
-            (dj>0?outside:inside).push(j);
-            i=j;di=dj;
-          }
-          for(let k=2;k<outside.length;k++)out.push(outside[0],outside[k-1],outside[k]);
-          poly=inside;
-          if(poly.length<3)break;
+        for(let j=original;j<inside.length;j+=3)out.push(inside[j+2],inside[j+1],inside[j]);
+        if(onPiece){
+          const idx=attrs.findIndex(([name])=>name==='color');
+          const color=idx<0?null:(i,k)=>{
+            const a=attrs[idx][1];
+            return i<a.count?a.getComponent(i,k):extra[idx][(i-a.count)*a.itemSize+k];
+          };
+          onPiece(inside,world,mesh,cut,color,original);
         }
       }
       while(group<groups.length)record();
+      if(track)prefix[ids.length/3]=out.length;
+      const joined=edited&&cut===local.at(-1)?stitch(out,pos.count,world,interpolate,ranges,prefix,mask):out;
       if(track){
-        prefix[ids.length/3]=out.length;
+
         range=range?range.map(n=>prefix[n/3]):prefix;
         const start=prefix[Math.floor(draw.start/3)]??0;
         const end=prefix[Math.floor((draw.start+draw.count)/3)]??out.length;
         draw={start,count:end-start};
       }
-      groups=ranges;ids=out;
+      groups=ranges;ids=joined;
     }
     if(!edited)return;
     const result=new BufferGeometry();
@@ -139,12 +150,12 @@ export function clipFractures(root,cuts,localSpace=false){
     if(mesh.isSkinnedMesh)mesh.boundingBox=mesh.boundingSphere=null;
     mesh.geometry=result;
   });
-  for(const batch of instances)splitInstances(batch,cuts);
+  for(const batch of instances)splitInstances(batch,cuts,onPiece);
 }
 
 // Leave untouched instances in their original draw call. Only promoted meshes
 // get private geometry. Don't move or recolor the shared batch geometry.
-function splitInstances(batch,cuts){
+function splitInstances(batch,cuts,onPiece){
   const matrix=new Matrix4(),world=new Matrix4(),box=new Box3(),tint=new Color();
   const geo=batch.geometry;
   if(!geo.boundingBox)geo.computeBoundingBox();
@@ -157,7 +168,7 @@ function splitInstances(batch,cuts){
        box.max.x>=q.x-q.hx-q.hz&&box.min.z<=q.z+q.hx+q.hz&&box.max.z>=q.z-q.hx-q.hz))continue;
     const part=new Mesh(geo,batch.material);
     part.matrixAutoUpdate=false;part.matrix.copy(world);part.matrixWorldNeedsUpdate=true;
-    clipFractures(part,cuts);
+    clipFractures(part,cuts,false,onPiece);
     if(part.geometry===geo)continue;
     part.matrix.copy(matrix);part.matrixWorldNeedsUpdate=true;
     part.castShadow=batch.castShadow;part.receiveShadow=batch.receiveShadow;

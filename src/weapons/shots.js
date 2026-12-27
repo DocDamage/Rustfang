@@ -76,6 +76,11 @@ const ask = { from: null, shot: true, pierce: false, heavy: false, vx: 0, vy: 0,
 function meetTargets(s, world) {
   for (const t of world.targets) {
     if (t === s.by || !t.canBeHit() || gapTo(t, s.x, s.y, s.z) > s.gear.radius) continue;
+    const ray=world.armorRays?.get(t);
+    if(ray){
+      const x=s.x-s.px,y=s.y-s.py,z=s.z-s.pz,len=Math.hypot(x,y,z);
+      if(len&&!Number.isFinite(ray({x:s.px,y:s.py,z:s.pz},x,y,z,1+s.gear.radius/len)))continue;
+    }
     if (t.guard) {
       Object.assign(ask, { from: s.by, vx: s.vx, vy: s.vy, vz: s.vz });
       const answer = t.guard(ask);

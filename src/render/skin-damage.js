@@ -1,9 +1,16 @@
+import {armorRay} from './armor-ray.js';
+import {fragmentSink} from './world/fragment-body.js';
 import {clipFractures} from './world/fracture-clip.js';
 
 // Damage stays with the fighter wearing the cached model, never with the roster.
 export function skinDamage(world){
+  const damaged=new Map();
+  world.armorRays=new WeakMap();
   const hits=new Map(),originals=new Map();
   function reset(root){
+    for(const [actor,model] of damaged)if(!root||root===model){
+      world.armorRays.delete(actor);damaged.delete(actor);
+    }
     for(const [mesh,entry] of originals){
       if(root&&entry.root!==root)continue;
       const current=mesh.geometry;
@@ -32,6 +39,7 @@ export function skinDamage(world){
   });
   function apply(f,root){
     const list=hits.get(f);
+    if(damaged.get(f)===root)world.armorRays.get(f).refresh();
     if(!list)return;
     hits.delete(f);
     if(list.placement!==f.placement)return;
@@ -42,8 +50,11 @@ export function skinDamage(world){
     root.traverseVisible(mesh=>{
       if(!mesh.isSkinnedMesh||!mesh.geometry.attributes.position?.count)return;
       const before=mesh.geometry;
-      clipFractures(mesh,cuts);
+      clipFractures(mesh,cuts,false,fragmentSink(world,f));
       if(before===mesh.geometry)return;
+      if(!damaged.has(f)){
+        damaged.set(f,root);world.armorRays.set(f,armorRay(root,f));
+      }
       const old=originals.get(mesh);
       if(old&&old.cut===before)before.dispose();
       originals.set(mesh,{root,geo:old?.geo??before,cut:mesh.geometry});

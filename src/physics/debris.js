@@ -83,7 +83,7 @@ export function createDebris(game){
       });
       // The detached armor begins inside the fighter's simplified hull.
       if(source)body.collisionFilterMask=~2;
-      pieces.push({body,source,color:color&&i%3===0?color:palette[i%palette.length],age:0,
+      pieces.push({body,source,origin:{x,y,z,owner:source},color:color&&i%3===0?color:palette[i%palette.length],age:0,
         life:Math.max(7,3+Math.sqrt(Math.max(0,y-floor)/4.905)),size:[a*1.92,b*1.92,d*1.92]});
     }
   }
@@ -94,10 +94,13 @@ export function createDebris(game){
     burst({x,y,z,hx:r,hy:r,hz:r*.45,power:damage,kind:"vehicle",source:f});
   });
   on('fracture',burst);
-  on('scar',({x,y,z,power,radius})=>{
+  on('scar',({x,y,z,power,radius,by})=>{
     if(game.place.kind==='city'&&power>=4){
       const r=Math.min(1.6,radius*.6);
-      burst({x,y,z,hx:r,hy:r,hz:r,power});
+      // Air bursts leave a damage mark but cannot excavate floating ground.
+      // Actual wall fragments arrive through the fracture and breach events.
+      if(y>floorOf(game.colliders.land,x,z)+r)return;
+      burst({x,y,z,hx:r,hy:r,hz:r,power,source:by?.body?by:null});
     }
   });
   on('wallBreach',({x,z,c,t,l,r,impactY})=>burst({x,y:impactY,z,hx:(l+r)*.5,yaw:Math.atan2(-t,c)}));

@@ -33,8 +33,9 @@ function render(elapsed){
 }
 for(let i=0;i<9;i++){await next();stepWorld(w,[cmd]);render(0);canvas.toDataURL('image/jpeg',.5)}
 console.log('ready',canvas.width,canvas.height,f.form,f.body.height);
+const capture=new URLSearchParams(location.search).get('capture')!=='0';
 window.framesLive=[];const start=performance.now();
-let ticks=0;
+let ticks=0,shards=0;
 while(performance.now()-start<10000){
  await next();
  const elapsed=(performance.now()-start)*.001;
@@ -51,10 +52,11 @@ while(performance.now()-start<10000){
    stepWorld(w,[cmd]);update(1/60);kit.update(1/60,stage.camera);
  }
  render(elapsed);
- const data=canvas.toDataURL('image/jpeg',.92);
+ shards=Math.max(shards,w.debris.pieces.filter(p=>p.fragment).length);
+ const data=capture?canvas.toDataURL('image/jpeg',.92):null;
  framesLive.push([performance.now()-start,data]);
 }
 let changed=0;cast.views[0].group.traverse(m=>{if(m.geometry?.userData.fractureRange){changed++;console.log('cut',m.geometry.attributes.position.count,m.geometry.index.count)}});
-window.result={frames:framesLive.length,elapsed:performance.now()-start,changed,ticks};
+window.result={frames:framesLive.length,elapsed:performance.now()-start,changed,ticks,shards};
 document.body.append(JSON.stringify(window.result));
 </script>

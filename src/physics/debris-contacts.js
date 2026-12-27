@@ -45,8 +45,10 @@ export function contactBridge(game,sim){
       }else{
         const b=a.body;
         b.vx+=x*k;b.vz+=z*k;
-        if(!b.grounded||y>0)b.vy+=y*k;
-        if(y>.35)b.grounded=false;
+        // The movement solver owns ground support. Feeding Cannon's
+        // penetration correction back into a planted body launches it again
+        // every tick while standing on rubble. Retain lateral force and damage.
+        if(!b.grounded&&!(a.slam&&y>0))b.vy+=y*k;
       }
       if(delta<1.1||p.cool>game.time)continue;
       p.cool=game.time+.25;

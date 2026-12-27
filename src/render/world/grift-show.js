@@ -1,3 +1,4 @@
+import {localFragmentSink} from './fragment-body.js';
 import {clipFractures} from './fracture-clip.js';
 import {coastMesh} from './coast-view.js';
 import {Vector3,CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace} from 'three';
@@ -36,18 +37,18 @@ function cabin(solid,c,r){
   }
   return new Mesh(q.build(),solid);
 }
-export function syncCabin(mesh,s){
+export function syncCabin(mesh,s,world){
   mesh.userData.cabin=true;
   if(s.gone){mesh.visible=false;return;}
   const start=mesh.userData.applied??0;
   if(!s.cuts||s.cuts.length===start)return;
   const cuts=s.cuts.slice(start).map(q=>({...q,z:q.z/mesh.scale.z,hz:q.hz/mesh.scale.z}));
   const before=mesh.geometry;
-  clipFractures(mesh,cuts,true);
+  clipFractures(mesh,cuts,true,localFragmentSink(world));
   if(before!==mesh.geometry)before.dispose();
   mesh.userData.applied=s.cuts.length;
 }
-function carousel(g,a,solid){
+function carousel(g,a,solid,world){
   const q=createMeshBuilder(),rotor=new Group(),wheel=a.motion==='wheel',orbit=a.motion==='orbit';
   rotor.position.set(a.x,wheel?37:6,a.z);g.add(rotor);
   const cars=[];
@@ -82,11 +83,11 @@ function carousel(g,a,solid){
       car.position.applyQuaternion(inverse);
       if(wheel)car.rotation.z=-a.rotation;
       else car.rotation.y=-a.rotation;
-      syncCabin(car,s);
+      syncCabin(car,s,world);
     });
   };
 }
-function thrillView(g,a,solid){
+function thrillView(g,a,solid,world){
   const {pods,type,h,c}=a.thrill;
   const machines=pods.map((s,i)=>{
     const car=cabin(solid,i%2?gold:c,2);
@@ -101,7 +102,7 @@ function thrillView(g,a,solid){
     for(const {s,car,arm} of machines){
       const y=(s.minY+s.maxY)/2;
       car.position.set(s.cx,y,s.cz);car.rotation.y=Math.atan2(s.sin,s.cos);
-      syncCabin(car,s);arm.visible=!s.gone;
+      syncCabin(car,s,world);arm.visible=!s.gone;
       arm.position.set(a.x,type==='drop'?y:h,a.z);
       arm.scale.y=arm.position.distanceTo(car.position);
       arm.quaternion.setFromUnitVectors(up,delta.subVectors(car.position,arm.position).normalize());
@@ -109,7 +110,7 @@ function thrillView(g,a,solid){
   };
 }
 const up=new Vector3(0,1,0),delta=new Vector3();
-export function parkTrains(plan,solid){
+export function parkTrains(plan,solid,world){
   const g=new Group(),pairs=[];
   for(const {cars,rail,color} of plan.trains)cars.forEach((car,i)=>{
     const m=cabin(solid,i?(color??cyan):red,rail?1.8:1.35);
@@ -119,12 +120,12 @@ export function parkTrains(plan,solid){
     for(const [m,car] of pairs){
       const s=car.shape;m.visible=!car.ruin?.down;
       m.position.set(s.cx,(s.minY+s.maxY)/2,s.cz);
-      m.rotation.set(car.pitch,car.yaw,0,'YXZ');syncCabin(m,s);
+      m.rotation.set(car.pitch,car.yaw,0,'YXZ');syncCabin(m,s,world);
     }
   };
   return g;
 }
-export function griftShow(g,items,detail,solid){
+export function griftShow(g,items,detail,solid,world){
   const q=createMeshBuilder(),motions=[];
   for(const a of items){
     if(a.bumper){
@@ -136,12 +137,13 @@ export function griftShow(g,items,detail,solid){
         cuts.push({...q,x:q.x*Math.cos(yaw)+v*Math.sin(yaw),z:v*Math.cos(yaw)-q.x*Math.sin(yaw),
           yaw,y0:q.y0+h,y1:q.y1+h});
       }
-      clipFractures(m,cuts,true);
+      m.position.set(a.x,0,a.z);m.rotation.y=a.angle-yaw;
+      clipFractures(m,cuts,true,localFragmentSink(world));
       motions.push(()=>{m.position.set(a.x,0,a.z);m.rotation.y=a.angle-yaw;});
       g.add(m);
     }
-    if(a.thrill)motions.push(thrillView(g,a,solid));
-    if(a.motion)motions.push(carousel(g,a,solid));
+    if(a.thrill)motions.push(thrillView(g,a,solid,world));
+    if(a.motion)motions.push(carousel(g,a,solid,world));
     if(a.board&&(detail||a.board.w>7))board(g,a);
     for(const [kind,...args] of a.art??[]){
       if(kind==='pipe')tube(q,...args);
