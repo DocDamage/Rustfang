@@ -1,0 +1,46 @@
+# Drivers from their turnaround sheets
+
+Builds a driver from the drawn front, side and back views in `docs/images/drivers`. Silhouettes and
+limb widths are measured on the sheet and the drawing is projected onto the surfaces as paint. Faces, hair, hands and
+straps are modelled, because the drawing hides parts of them. Needs Blender 5.3 and nothing else.
+
+```
+blender -b --factory-startup --python-exit-code 1 -P tools/turnaround/make.py -- skidrift --save
+```
+
+This writes `assets/drivers/skidrift.rfm`, and with `--save` the editable `art/drivers/skidrift.blend`. Build an ALT
+with `-- skidrift-alt`. `--out folder` writes somewhere else, and `--blend` puts the .blend there too. After editing the
+.blend by hand, export it with `blender -b art/drivers/skidrift.blend -P tools/turnaround/make.py -- --export`.
+
+| File | Job |
+| --- | --- |
+| `sheet.py` | Reads a sheet: outline, widths, colours |
+| `kit.py`, `ink.py` | Surfaces, and pen lines for the paint |
+| `actor.py` | Shared anatomy: head, eyes, mouth, hands, bones, swinging hair and cloth |
+| `studio.py` | Paint atlas, Blender scene, export |
+| `driver.py`, `person.py` | Shared kit: limbs, cloth, straps, hair and heads, measured on a sheet and painted from it |
+| `cast/NAME.py` | One driver. Numbers are pixels on that driver's sheet |
+| `cast/NAME_alt.py` | That driver's ALT, built from its own sheet in `alternate-turnarounds` |
+
+Compare the result with the sheet in the game's own ink at `tools/driver-turnaround.html?id=skidrift` on a local server.
+
+## RF25
+
+Gzip of `RF25`, a u32 length and JSON (bones with rest positions, parts, `stand` height, weapon `grip` points, swinging
+`chains`), then the `face` and `body` parts and one 2048 pixel WebP. Each part holds positions (u16, 1/20000 m), UVs, normals,
+four joints and weights, indices and expression offsets. `src/drivers/figure.js` reads it. Drivers that have not been
+rebuilt still load as RF24 from `tools/sculpt`.
+
+## Machines
+
+`forge.py` builds a car and its robot from the same sheet with the kit in `machine.py`; `machines/<id>.py` holds one
+machine, part by part, with where each part sits on the car and which bone it rides on as a robot.
+
+    blender -b --factory-startup --python-exit-code 3 -P tools/turnaround/forge.py -- hellblock [--blend]
+
+It writes `assets/machines/<id>.rfm` (shapes, normals, folds and up to six pages of the sheet's paint) and, with
+`--blend`, `art/machines/<id>-forged.blend`. `src/vehicles/forged/<id>.js` holds the skeleton, colours and mounts, and
+`src/vehicles/forged/index.js` lists who has been rebuilt. Anyone not listed, and every alternate, keeps the older model.
+
+- Compare with the sheet: `tools/machine-turnaround.html?id=hellblock` (`&kit`, `&fit=armor:spiked`, `&shown`).
+- Check it: `node tools/machines/test-forged.mjs`.

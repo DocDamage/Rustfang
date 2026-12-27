@@ -10,7 +10,7 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   globalThis.RUSTFANG_SCULPTS[key]=bytes.toString('base64');
   await prepareSculpt(id,alt);
   const parts=sculptOf({id,alt});
-  if(!parts||Object.keys(parts).length!==11)throw Error('Missing '+key);
+  if(!parts||Object.keys(parts).length!==(parts.figure?2:11))throw Error('Missing '+key);
   counts.push(Object.values(parts).reduce((n,geo)=>n+geo.index.count/3,0));
   delete globalThis.RUSTFANG_SCULPTS[key];
 }

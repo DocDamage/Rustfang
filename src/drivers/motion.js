@@ -24,7 +24,7 @@ export function poseDriver(rig,f,m,now,dt){
   const special=f.super.on||f.sign.on;
   const swing=special?Math.sin(now*15):0, sway=(d.style-2.5)*.045;
   root.position.set(m.x,m.y,m.z);root.rotation.y=m.yaw;
-  hips.position.y=smooth(hips.position.y,down?.23:slide?.39:.81*d.legs+.1+
+  hips.position.y=smooth(hips.position.y,down?.23:slide?.39:(rig.stand??.81*d.legs+.1)+
     pose.bob-landing*.14+(trick?.26:0),k);
   hips.rotation.set((trick==='backflip'?-turn:trick==='frontflip'||trick==='roll'?turn:0),
     trick==='corkscrew'?turn:0,trick==='sideflip'?turn:0);

@@ -42,10 +42,8 @@ export function readWeights(geo,data,cursor,bones){
   return cursor;
 }
 
-// Retain the authored transforms as animation controls. A shared bind palette deforms
-// every section in the same rest space and the weapons inherit actual wrist transforms.
-export function bindDriver(rig,description){
-  const {root,limbs}=rig,bones={},rest={};
+export function growBones(root,description){
+  const bones={},rest={};
   const order=description.map(([name,parent,p])=>{
     const bone=bones[name]=new Bone();
     bone.name=name;
@@ -55,6 +53,12 @@ export function bindDriver(rig,description){
     (parent?bones[parent]:root).add(bone);
     return bone;
   });
+  return {bones,rest,order};
+}
+// Retain the authored transforms as animation controls. A shared bind palette deforms
+// every section in the same rest space and the weapons inherit actual wrist transforms.
+export function bindDriver(rig,description){
+  const {root,limbs}=rig,{bones,order}=growBones(root,description);
   root.updateMatrixWorld(true);
   const skeleton=new Skeleton(order);
   const meshes=[];

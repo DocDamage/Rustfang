@@ -1,3 +1,4 @@
+import {figureRig} from './figure.js';
 import {bindDriver} from './skin.js';
 import {sculptOf,mount} from './sculpts.js';
 import {design} from "./atelier/cast.js";
@@ -43,9 +44,10 @@ function tools(hand,d,gun){
 }
 export function buildDriver(id,alt){
   const d=suit(id,alt),{width:w,legs:l,skin:s,color:a,trim:b,coat:k,hat:h}=d;
+  const model=sculptOf(d);
+  if(model?.figure)return figureRig(d,model,tools);
   const root=new Group(),hips=joint(root,0,.81*l+.1),chest=joint(hips),face=joint(chest,0,.619,.036);
   root.name=d.name;
-  const model=sculptOf(d);
   if(model){
     root.userData.sculpt=id+(alt?'-alt':'');
     mount(face,model.face);

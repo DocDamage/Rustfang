@@ -30,8 +30,9 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
     }
     return hash.digest('hex');
   };
-  faces.add(digest([rig.face]));
-  bodies.add(digest([rig.chest,rig.hips,...limbs]));
+  const skins=node=>({children:[node]}),torso=rig.root.children.find(o=>o.name==='body');
+  faces.add(digest([rig.stand?skins(rig.expression):rig.face]));
+  bodies.add(digest(rig.stand?[skins(torso)]:[rig.chest,rig.hips,...limbs]));
   stances.add(JSON.stringify(limbs.map(l=>l.rotation.toArray())));
   rig.root.traverse(o=>o.geometry?.dispose());
 }

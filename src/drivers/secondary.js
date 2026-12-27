@@ -1,4 +1,4 @@
-// World-space constrained pendulums. Two links on each side retain inertia through turns,
+// World-space constrained pendulums. Hair and cloth links retain inertia through turns,
 // hits and flips. Roots stay on the skull or belt; tips are projected out of the body.
 import {Vector3,Quaternion} from 'three';
 const v=()=>new Vector3();
@@ -6,16 +6,19 @@ const axis=v(),normal=v(),offset=v(),anchor=v(),desired=v(),worldQ=new Quaternio
 const half=1/120;
 function create(rig){
   const {bones:b,d}=rig;
-  const chains=[];
-  for(const i of [0,1])for(const hair of [true,false]){
+  const link=(bone,rest)=>({bone,rest,len:rest.length(),p:v(),velocity:v(),last:v(),goal:v(),previous:v()});
+  const chains=(rig.chains??[]).map(({bones:names,tip,kind,side,soft})=>({
+    links:names.map((name,j)=>link(b[name],b[names[j+1]]?.position.clone()??tip.clone())),
+    hair:kind==='hair',side,soft,leg:b[side<0?'leg0':'leg1'],knee:b[side<0?'shin0':'shin1'],
+  }));
+  if(!rig.chains)for(const i of [0,1])for(const hair of [true,false]){
     const side=i?1:-1;
     const base=b[(hair?'hair':'cloth')+i],tip=b[(hair?'lock':'hem')+i];
     const long=hair?['tails','veil','prism','truss','moth','quiff','rail'].includes(d.hat):
       ['veil','prism','helmet','top','rail','curls','quiff','flare'].includes(d.hat);
     const links=[base,tip].map((bone,j)=>{
       const drop=hair?.15:tip.position.y>-.1?.081:.191;
-      const rest=j?new Vector3(side*.016,-drop,hair?-.052:-.068):tip.position.clone();
-      return {bone,rest,len:rest.length(),p:v(),velocity:v(),last:v(),goal:v(),previous:v()};
+      return link(bone,j?new Vector3(side*.016,-drop,hair?-.052:-.068):tip.position.clone());
     });
     chains.push({links,hair,side,soft:long?1:.57,leg:b['leg'+i],knee:b['shin'+i]});
   }

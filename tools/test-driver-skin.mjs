@@ -14,10 +14,13 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   const label=root.userData.sculpt;
   const parts=[];
   root.traverse(o=>{if(o.isSkinnedMesh)parts.push(o)});
-  assert.equal(parts.length,11);
-  assert.equal(skeleton.bones.length,32);
+  // Turnaround figures are two surfaces with as many hair and cloth joints as the design needs.
+  const figure=Boolean(r.stand),joints=skeleton.bones.length;
+  assert.equal(parts.length,figure?2:11);
+  if(figure)assert.ok(joints>=24&&joints<=64,label+' joints '+joints);
+  else assert.equal(joints,32);
   assert.equal(Object.keys(face.morphTargetDictionary).length,5);
-  const influence=new Float32Array(32);
+  const influence=new Float32Array(joints);
   for(const part of parts){
     assert.equal(part.skeleton,skeleton);
     const {skinIndex,skinWeight,position}=part.geometry.attributes;
@@ -65,4 +68,4 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   }
   skeleton.dispose();
 }
-console.log('PASS all 46 bind poses, skin weights, wrist sockets, 32 active bones, variable timestep and teleport');
+console.log('PASS all 46 bind poses, skin weights, wrist sockets, active bones, variable timestep and teleport');

@@ -1,3 +1,4 @@
+import {FIGURE,decodeFigure,paintFigure,releaseFigure} from './figure.js';
 import {readBones,readWeights} from './skin.js';
 import {BufferGeometry,BufferAttribute,Mesh,MeshLambertMaterial,Color} from 'three';
 import {inked} from '../render/ink/shared.js';
@@ -39,10 +40,11 @@ export function decodeSculpt(buffer){
 async function load(name){
   const embedded=globalThis.RUSTFANG_SCULPTS?.[name];
   const response=embedded?new Response(Uint8Array.from(atob(embedded),c=>c.charCodeAt(0))):
-    await fetch(new URL('assets/drivers/'+name+'.rfm?v=24',document.baseURI));
+    await fetch(new URL('assets/drivers/'+name+'.rfm?v=25',document.baseURI));
   if(!response.ok)throw Error(name+' '+response.status);
   const body=response.body.pipeThrough(new DecompressionStream('gzip'));
-  models.set(name,decodeSculpt(await new Response(body).arrayBuffer()));
+  const data=await new Response(body).arrayBuffer();
+  models.set(name,new DataView(data).getUint32(0)===FIGURE?await paintFigure(decodeFigure(data)):decodeSculpt(data));
 }
 
 export function prepareSculpt(id,alt=false){
@@ -55,12 +57,13 @@ export function prepareSculpt(id,alt=false){
   return pending.get(name);
 }
 export function releaseSculpt(d){
-  const name=key(d.id,d.alt);
+  const name=key(d.id,d.alt),figure=models.get(name)?.figure;
   if(models.delete(name))pending.delete(name);
+  if(figure)releaseFigure(figure);
 }
 export function sculptOf(d){return models.get(key(d.id,d.alt));}
 export function mount(parent,geo){
-  const m=new Mesh(geo,material);
+  const m=new Mesh(geo,geo.userData.material??material);
   m.castShadow=m.receiveShadow=true;
   parent.add(m);
   return m;
