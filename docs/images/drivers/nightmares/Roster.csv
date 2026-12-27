@@ -1,0 +1,29 @@
+ID,Edition,Form,Driver,Vehicle,Weapon,Driver sheet,Vehicle sheet,Robot sheet,Weapon sheet
+N01A,Original steam racer,Standard,Captain Soot,Whistlestop,Whistle Maul,Sheets/01_Drivers.png,Sheets/01_Vehicles.png,Sheets/01_Robots.png,Sheets/01_Weapons.png
+N01B,Original steam racer,Monstrous,Boiler Wraith,Black Paddle,Furnace Bell,Sheets/01_Drivers.png,Sheets/01_Vehicles.png,Sheets/01_Robots.png,Sheets/01_Weapons.png
+N02A,Original roadster,Standard,Dahlia Vale,Mayfly,Daisy Foil,Sheets/02_Drivers.png,Sheets/02_Vehicles.png,Sheets/02_Robots.png,Sheets/02_Weapons.png
+N02B,Original roadster,Monstrous,Widow Bloom,Nightshade,Briar Shears,Sheets/02_Drivers.png,Sheets/02_Vehicles.png,Sheets/02_Robots.png,Sheets/02_Weapons.png
+N03A,Dock salvage,Standard,Popeye,Dock Brawler,Capstan Fist,Sheets/03_Drivers.png,Sheets/03_Vehicles.png,Sheets/03_Robots.png,Sheets/03_Weapons.png
+N03B,Dock salvage,Monstrous,The Undertow,Trench King,Abyss Anchor,Sheets/03_Drivers.png,Sheets/03_Vehicles.png,Sheets/03_Robots.png,Sheets/03_Weapons.png
+N04A,Rigging crew,Standard,Olive Oyl,Tall Order,Spool Lance,Sheets/04_Drivers.png,Sheets/04_Vehicles.png,Sheets/04_Robots.png,Sheets/04_Weapons.png
+N04B,Rigging crew,Monstrous,The Rigging Witch,Gallows Crane,Gallows Hook,Sheets/04_Drivers.png,Sheets/04_Vehicles.png,Sheets/04_Robots.png,Sheets/04_Weapons.png
+N05A,Art Deco sound system,Standard,Betty Boop,Blue Note,Velvet Mic,Sheets/05_Drivers.png,Sheets/05_Vehicles.png,Sheets/05_Robots.png,Sheets/05_Weapons.png
+N05B,Art Deco sound system,Monstrous,Howling Diva,Feedback,Banshee Horn,Sheets/05_Drivers.png,Sheets/05_Vehicles.png,Sheets/05_Robots.png,Sheets/05_Weapons.png
+N06A,The Chain Gang (1930) interpretation,Standard,Bloodhound (1930),Scent Trail,Beacon Collar,Sheets/06_Drivers.png,Sheets/06_Vehicles.png,Sheets/06_Robots.png,Sheets/06_Weapons.png
+N06B,The Chain Gang (1930) interpretation,Monstrous,Gravehound,Bone Raker,Jaw Trap,Sheets/06_Drivers.png,Sheets/06_Vehicles.png,Sheets/06_Robots.png,Sheets/06_Weapons.png
+N07A,Teddy Bear (1924) interpretation,Standard,Teddy Bear (1924),Honey Run,Honey Dipper,Sheets/07_Drivers.png,Sheets/07_Vehicles.png,Sheets/07_Robots.png,Sheets/07_Weapons.png
+N07B,Teddy Bear (1924) interpretation,Monstrous,Hive Father,Swarm Rig,Hive Flail,Sheets/07_Drivers.png,Sheets/07_Vehicles.png,Sheets/07_Robots.png,Sheets/07_Weapons.png
+N08A,Carpathian coach,Standard,Dracula,Vesper,Vesper Cane,Sheets/08_Drivers.png,Sheets/08_Vehicles.png,Sheets/08_Robots.png,Sheets/08_Weapons.png
+N08B,Carpathian coach,Monstrous,The Unshriven,Cathedral Bat,Wing Guillotine,Sheets/08_Drivers.png,Sheets/08_Vehicles.png,Sheets/08_Robots.png,Sheets/08_Weapons.png
+N09A,Galvanic laboratory,Standard,Frankenstein's Creature,Prometheus,Storm Yoke,Sheets/09_Drivers.png,Sheets/09_Vehicles.png,Sheets/09_Robots.png,Sheets/09_Weapons.png
+N09B,Galvanic laboratory,Monstrous,The Ossuary,Resurrection,Spinebreaker,Sheets/09_Drivers.png,Sheets/09_Vehicles.png,Sheets/09_Robots.png,Sheets/09_Weapons.png
+N10A,Victorian detective,Standard,Sherlock Holmes,Baker Street,Lens Rifle,Sheets/10_Drivers.png,Sheets/10_Vehicles.png,Sheets/10_Robots.png,Sheets/10_Weapons.png
+N10B,Victorian detective,Monstrous,The Moor Hound,Black Dog,Vitreous Fang,Sheets/10_Drivers.png,Sheets/10_Vehicles.png,Sheets/10_Robots.png,Sheets/10_Weapons.png
+N11A,Riverboat edition,Standard,Riverboat Captain,Whistlestop,Whistle Maul,Sheets/11_Drivers.webp,Sheets/11_Vehicles.png,Sheets/11_Robots.png,Sheets/11_Weapons.png
+N11B,Riverboat edition,Monstrous,Boiler Wraith,Black Paddle,Furnace Bell,Sheets/11_Drivers.webp,Sheets/11_Vehicles.png,Sheets/11_Robots.png,Sheets/11_Weapons.png
+N12A,Riverboat edition,Standard,Riverboat Belle,Mayfly,Daisy Foil,Sheets/12_Drivers.webp,Sheets/12_Vehicles.png,Sheets/12_Robots.png,Sheets/12_Weapons.png
+N12B,Riverboat edition,Monstrous,Widow Bloom,Nightshade,Briar Shears,Sheets/12_Drivers.webp,Sheets/12_Vehicles.png,Sheets/12_Robots.png,Sheets/12_Weapons.png
+N13A,Rescue hound • Shares machines with 06,Standard,Ranger,Scent Trail,Beacon Collar,Sheets/13_Drivers.png,Sheets/06_Vehicles.png,Sheets/06_Robots.png,Sheets/06_Weapons.png
+N13B,Rescue hound • Shares machines with 06,Monstrous,Gravehound,Bone Raker,Jaw Trap,Sheets/13_Drivers.png,Sheets/06_Vehicles.png,Sheets/06_Robots.png,Sheets/06_Weapons.png
+N14A,Beekeeper • Shares machines with 07,Standard,Bramble,Honey Run,Honey Dipper,Sheets/14_Drivers.png,Sheets/07_Vehicles.png,Sheets/07_Robots.png,Sheets/07_Weapons.png
+N14B,Beekeeper • Shares machines with 07,Monstrous,Hive Father,Swarm Rig,Hive Flail,Sheets/14_Drivers.png,Sheets/07_Vehicles.png,Sheets/07_Robots.png,Sheets/07_Weapons.png

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rustfang • Nightmares | Turnaround archive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171617;color:#f6ebd9;font:15px/1.45 system-ui,sans-serif;--ember:#f49569;--dim:#c9bca9;--edge:#443e39}
+header,footer,.tools,nav,button,.label{display:flex;align-items:center}
+header{gap:20px;padding:16px 3vw;border-bottom:1px solid var(--edge)}
+h1{font:italic 900 clamp(25px,3vw,42px)/1 Georgia,serif;letter-spacing:-1px;margin:0}
+header span,.label,footer,small,.count{font:600 12px/1.45 monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
+header span{border-left:1px solid var(--edge);padding-left:20px}header b{margin-left:auto;color:var(--ember)}
+main{display:grid;grid-template-columns:252px minmax(0,1fr);gap:2.5vw;padding:20px 3vw 10px;max-width:1850px;margin:auto}
+aside .label{padding:4px 0 16px;color:var(--ember)}button,a,select{color:inherit;font:inherit;cursor:pointer;background:none;border:0;text-decoration:none;padding:0}button:hover,a:hover{color:var(--ember)}
+aside button{width:100%;text-align:left;padding:7px 8px;border-bottom:1px solid var(--edge);gap:13px;font:700 18px Georgia,serif}aside button em{font:13px monospace;color:var(--ember)}aside button small{font:12px system-ui,sans-serif;color:var(--dim);text-transform:none;display:block;letter-spacing:.2px;margin-top:4px}
+aside button[aria-pressed=true]{background:#392925;box-shadow:inset 3px 0 var(--ember)}
+aside button[aria-pressed=true] em{color:#fff}h2{font:italic bold clamp(23px,2.4vw,35px) Georgia,serif;margin:0}
+nav{gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--edge);margin-bottom:14px}
+nav button{padding:12px 10px;font-weight:600;color:var(--dim);border-bottom:2px solid transparent}nav button[aria-pressed=true]{color:var(--ember);border-bottom-color:currentColor}
+nav a{margin-left:auto;color:var(--dim);font:13px monospace}
+.tools{justify-content:space-between;gap:12px;margin-bottom:12px}.tools button{font-size:24px;color:var(--ember);padding:0 6px}
+.tools h2{flex:1}.tools i{color:var(--ember);margin:0 6px}#note{color:var(--dim);font-size:13px;margin:10px 0 0}
+figure{margin:0;overflow:auto;text-align:center;background:#100f10;max-height:calc(100vh - 278px);min-height:190px}img{display:block;margin:auto;max-height:calc(100vh - 278px);max-width:100%;cursor:zoom-in}
+figure.large img{max-height:none;max-width:none;cursor:zoom-out;width:max(160%,1536px)}select{display:none}
+footer{margin:14px 3vw 0;border-top:1px solid var(--edge);padding:12px 0;gap:10px;flex-wrap:wrap;font-size:11px}footer a{margin-left:auto;color:var(--ember)}
+@media(max-width:900px){aside{display:none}main{display:block;padding:12px 3vw}select{display:block;background:#262220;width:100%;padding:10px}header b,.count{display:none}nav button{padding:10px 5px;font-size:12px}nav a{font-size:11px}figure{min-height:0}footer{font-size:9px}header span{font-size:10px}.tools{gap:4px}.tools h2{font-size:21px}}
+#art{display:grid;gap:8px}figure{min-height:0}figure.large{grid-column:1/-1}
+aside{max-height:calc(100vh - 140px);overflow:auto}
+@media(min-width:1250px){#art.both{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#art.both figure.large{grid-column:auto}
+#art a{color:var(--dim);font-size:13px}#art figcaption{padding:6px}
+@media(max-width:460px){nav{gap:0}nav a{flex-basis:100%;padding:6px 5px}}
+#art.both figure:nth-child(3){grid-column:1/-1}
+</style>
+<header><h1>RUSTFANG</h1><span>Nightmares<br>Turnaround archive</span><b>◆</b></header>
+<main><aside><div class="label">Roster &nbsp; / &nbsp; 14 pairs</div><div id="roster"></div></aside>
+<section><select aria-label="Roster"></select><nav></nav>
+<div class="tools"><h2 aria-live="polite"></h2><span class="count"></span><button id="prev" aria-label="Previous sheet">←</button><button id="next" aria-label="Next sheet">→</button></div>
+<div id="art"></div><p id="note"></p></section></main>
+<footer>← → Change sheet &nbsp; • &nbsp; Click art to zoom &nbsp; • &nbsp; Top row is standard, lower row is monstrous <a href="Transformations.md">Transformation notes ↗</a> <a href="Roster.csv">Roster CSV ↗</a></footer>
+<script>
+const roster=[
+ {
+  "id": "01",
+  "title": "Captain Soot",
+  "alt": "Boiler Wraith",
+  "note": "Original steam racer",
+  "vehicle": [
+   "Whistlestop",
+   "Black Paddle"
+  ],
+  "weapon": [
+   "Whistle Maul",
+   "Furnace Bell"
+  ],
+  "paths": [
+   "Sheets/01_Drivers.png",
+   "Sheets/01_Vehicles.png",
+   "Sheets/01_Robots.png",
+   "Sheets/01_Weapons.png"
+  ]
+ },
+ {
+  "id": "02",
+  "title": "Dahlia Vale",
+  "alt": "Widow Bloom",
+  "note": "Original roadster",
+  "vehicle": [
+   "Mayfly",
+   "Nightshade"
+  ],
+  "weapon": [
+   "Daisy Foil",
+   "Briar Shears"
+  ],
+  "paths": [
+   "Sheets/02_Drivers.png",
+   "Sheets/02_Vehicles.png",
+   "Sheets/02_Robots.png",
+   "Sheets/02_Weapons.png"
+  ]
+ },
+ {
+  "id": "03",
+  "title": "Popeye",
+  "alt": "The Undertow",
+  "note": "Dock salvage",
+  "vehicle": [
+   "Dock Brawler",
+   "Trench King"
+  ],
+  "weapon": [
+   "Capstan Fist",
+   "Abyss Anchor"
+  ],
+  "paths": [
+   "Sheets/03_Drivers.png",
+   "Sheets/03_Vehicles.png",
+   "Sheets/03_Robots.png",
+   "Sheets/03_Weapons.png"
+  ]
+ },
+ {
+  "id": "04",
+  "title": "Olive Oyl",
+  "alt": "The Rigging Witch",
+  "note": "Rigging crew",
+  "vehicle": [
+   "Tall Order",
+   "Gallows Crane"
+  ],
+  "weapon": [
+   "Spool Lance",
+   "Gallows Hook"
+  ],
+  "paths": [
+   "Sheets/04_Drivers.png",
+   "Sheets/04_Vehicles.png",
+   "Sheets/04_Robots.png",
+   "Sheets/04_Weapons.png"
+  ]
+ },
+ {
+  "id": "05",
+  "title": "Betty Boop",
+  "alt": "Howling Diva",
+  "note": "Art Deco sound system",
+  "vehicle": [
+   "Blue Note",
+   "Feedback"
+  ],
+  "weapon": [
+   "Velvet Mic",
+   "Banshee Horn"
+  ],
+  "paths": [
+   "Sheets/05_Drivers.png",
+   "Sheets/05_Vehicles.png",
+   "Sheets/05_Robots.png",
+   "Sheets/05_Weapons.png"
+  ]
+ },
+ {
+  "id": "06",
+  "title": "Bloodhound (1930)",
+  "alt": "Gravehound",
+  "note": "The Chain Gang (1930) interpretation",
+  "vehicle": [
+   "Scent Trail",
+   "Bone Raker"
+  ],
+  "weapon": [
+   "Beacon Collar",
+   "Jaw Trap"
+  ],
+  "paths": [
+   "Sheets/06_Drivers.png",
+   "Sheets/06_Vehicles.png",
+   "Sheets/06_Robots.png",
+   "Sheets/06_Weapons.png"
+  ]
+ },
+ {
+  "id": "07",
+  "title": "Teddy Bear (1924)",
+  "alt": "Hive Father",
+  "note": "Teddy Bear (1924) interpretation",
+  "vehicle": [
+   "Honey Run",
+   "Swarm Rig"
+  ],
+  "weapon": [
+   "Honey Dipper",
+   "Hive Flail"
+  ],
+  "paths": [
+   "Sheets/07_Drivers.png",
+   "Sheets/07_Vehicles.png",
+   "Sheets/07_Robots.png",
+   "Sheets/07_Weapons.png"
+  ]
+ },
+ {
+  "id": "08",
+  "title": "Dracula",
+  "alt": "The Unshriven",
+  "note": "Carpathian coach",
+  "vehicle": [
+   "Vesper",
+   "Cathedral Bat"
+  ],
+  "weapon": [
+   "Vesper Cane",
+   "Wing Guillotine"
+  ],
+  "paths": [
+   "Sheets/08_Drivers.png",
+   "Sheets/08_Vehicles.png",
+   "Sheets/08_Robots.png",
+   "Sheets/08_Weapons.png"
+  ]
+ },
+ {
+  "id": "09",
+  "title": "Frankenstein's Creature",
+  "alt": "The Ossuary",
+  "note": "Galvanic laboratory",
+  "vehicle": [
+   "Prometheus",
+   "Resurrection"
+  ],
+  "weapon": [
+   "Storm Yoke",
+   "Spinebreaker"
+  ],
+  "paths": [
+   "Sheets/09_Drivers.png",
+   "Sheets/09_Vehicles.png",
+   "Sheets/09_Robots.png",
+   "Sheets/09_Weapons.png"
+  ]
+ },
+ {
+  "id": "10",
+  "title": "Sherlock Holmes",
+  "alt": "The Moor Hound",
+  "note": "Victorian detective",
+  "vehicle": [
+   "Baker Street",
+   "Black Dog"
+  ],
+  "weapon": [
+   "Lens Rifle",
+   "Vitreous Fang"
+  ],
+  "paths": [
+   "Sheets/10_Drivers.png",
+   "Sheets/10_Vehicles.png",
+   "Sheets/10_Robots.png",
+   "Sheets/10_Weapons.png"
+  ]
+ },
+ {
+  "id": "11",
+  "title": "Riverboat Captain",
+  "alt": "Boiler Wraith",
+  "note": "Riverboat edition",
+  "vehicle": [
+   "Whistlestop",
+   "Black Paddle"
+  ],
+  "weapon": [
+   "Whistle Maul",
+   "Furnace Bell"
+  ],
+  "paths": [
+   "Sheets/11_Drivers.webp",
+   "Sheets/11_Vehicles.png",
+   "Sheets/11_Robots.png",
+   "Sheets/11_Weapons.png"
+  ]
+ },
+ {
+  "id": "12",
+  "title": "Riverboat Belle",
+  "alt": "Widow Bloom",
+  "note": "Riverboat edition",
+  "vehicle": [
+   "Mayfly",
+   "Nightshade"
+  ],
+  "weapon": [
+   "Daisy Foil",
+   "Briar Shears"
+  ],
+  "paths": [
+   "Sheets/12_Drivers.webp",
+   "Sheets/12_Vehicles.png",
+   "Sheets/12_Robots.png",
+   "Sheets/12_Weapons.png"
+  ]
+ },
+ {
+  "id": "13",
+  "title": "Ranger",
+  "alt": "Gravehound",
+  "note": "Rescue hound • Shares machines with 06",
+  "vehicle": [
+   "Scent Trail",
+   "Bone Raker"
+  ],
+  "weapon": [
+   "Beacon Collar",
+   "Jaw Trap"
+  ],
+  "paths": [
+   "Sheets/13_Drivers.png",
+   "Sheets/06_Vehicles.png",
+   "Sheets/06_Robots.png",
+   "Sheets/06_Weapons.png"
+  ]
+ },
+ {
+  "id": "14",
+  "title": "Bramble",
+  "alt": "Hive Father",
+  "note": "Beekeeper • Shares machines with 07",
+  "vehicle": [
+   "Honey Run",
+   "Swarm Rig"
+  ],
+  "weapon": [
+   "Honey Dipper",
+   "Hive Flail"
+  ],
+  "paths": [
+   "Sheets/14_Drivers.png",
+   "Sheets/07_Vehicles.png",
+   "Sheets/07_Robots.png",
+   "Sheets/07_Weapons.png"
+  ]
+ }
+];
+const q = s => document.querySelector(s);
+const tabs = ['Drivers','Vehicles','Robots','Weapons','Compare'];
+let current = 10, mode = 0;
+function plate(path,label,both){
+  const figure=document.createElement('figure');
+  const image=new Image();
+  image.src=path;
+  image.alt=label;
+  image.tabIndex=0;
+  image.title='Click to zoom or return to fit';
+  image.onclick=e=>{
+    const x=e.offsetX/image.width, y=e.offsetY/image.height;
+    if(figure.classList.toggle('large')){
+      figure.scrollTo(x*image.width-figure.clientWidth/2,y*image.height-figure.clientHeight/2);
+    }
+  };
+  image.onkeydown=e=>{if(e.key==='Enter')figure.classList.toggle('large')};
+  figure.append(image);
+  if(both){
+    const cap=document.createElement('figcaption');
+    const link=document.createElement('a');
+    link.href=path;
+    link.target='_blank';
+    link.rel='noopener';
+    link.textContent=label+' ↗';
+    cap.append(link);
+    figure.prepend(cap);
+  }
+  q('#art').append(figure);
+}
+function show(i,t){
+  current=i;mode=t;
+  const r=roster[i], both=t===4;
+  const pair=t===0?[r.title,r.alt]:t===3?r.weapon:r.vehicle;
+  q('select').value=i;
+  for(const [sel,pos] of [['#roster button',i],['nav button',t]]){
+    document.querySelectorAll(sel).forEach((e,n)=>e.setAttribute('aria-pressed',n===pos));
+  }
+  q('h2').textContent=pair.join(' / ');
+  q('.count').textContent='Pair '+r.id+' / '+roster.length;
+  q('#art').replaceChildren();
+  q('#art').classList.toggle('both',both);
+  const link=q('nav a');
+  link.hidden=both;
+  if(!both){
+    link.href=r.paths[t];
+    link.textContent='Open '+r.paths[t].split('.').pop().toUpperCase()+' ↗';
+  }
+  for(const k of both?[1,2]:[t])plate(r.paths[k],tabs[k]+' • '+r.title,both);
+  if(both && ['11','12'].includes(r.id)){
+    plate('Sheets/'+r.id+'_Sequence.png','Transformation stages • '+r.title,true);
+  }
+  q('#note').textContent=r.title+' — '+r.note+'. '+[
+    'Use the front and profile to check costume and silhouette.',
+    'See Robots for the deployed form of each chassis.',
+    'See Vehicles for the matching road forms.',
+    'The upper and lower weapons belong to the corresponding drivers.',
+    'Compare the upper rows with each other, then the lower rows. Zoom each plate independently.'
+  ][t];
+}
+roster.forEach((r,n)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<em>'+r.id+'</em><span>'+r.title+'<small>'+r.alt+'</small></span>';
+  b.onclick=()=>show(n,mode);
+  q('#roster').append(b);
+  q('select').add(new Option(r.title+' / '+r.alt,n));
+});
+q('select').onchange=e=>show(+e.target.value,mode);
+tabs.forEach((title,n)=>{
+  const b=document.createElement('button');
+  b.textContent=title;b.onclick=()=>show(current,n);
+  q('nav').append(b);
+});
+q('nav').insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener"></a>');
+function step(d){
+  const total=roster.length;
+  if(mode===4)show((current+d+total)%total,4);
+  else{
+    const p=(current*4+mode+d+4*total)%(4*total);
+    show(Math.floor(p/4),p%4);
+  }
+  q('#roster button[aria-pressed=true]').scrollIntoView({block:'nearest'});
+}
+q('#prev').onclick=()=>step(-1);
+q('#next').onclick=()=>step(1);
+onkeydown=e=>{
+  if(e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight')step(1);
+  if(e.key==='ArrowLeft')step(-1);
+  if(e.key==='Escape')document.querySelectorAll('figure').forEach(el=>el.classList.remove('large'));
+};
+show(current,mode);
+
+</script></html>
