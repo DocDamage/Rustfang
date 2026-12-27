@@ -89,7 +89,7 @@ export const covers = (s, x, z, pad) => (
 
 /** Height of a shape's top surface at a point, clamped to its footprint. */
 export function surfaceY(shape, x, z) {
-  if(shape.roofProfile)return roofHeight(shape.roofProfile,x,z);
+  if(shape.roofProfile)return Math.min(shape.maxY,roofHeight(shape.roofProfile,x,z));
   if (!shape.rise) return shape.maxY;
   const along = Math.max(-shape.hz, Math.min(shape.hz, alongOf(shape, x, z)));
   return (shape.deckY ?? shape.minY) + (along + shape.hz) * shape.rise;
@@ -173,12 +173,20 @@ export function reindexDeck(set,shape,[x,z,h],[X,Z,H]){
 
 // A rigid cabin can cross cell boundaries while keeping its damage and contact identity.
 export function moveCabin(set,s,x,y,z,yaw){
+  s.mobile=true;
   const half=(s.maxY-s.minY)/2,cos=Math.cos(yaw),sin=Math.sin(yaw);
   const w=Math.abs(cos)*s.hx+Math.abs(sin)*s.hz,d=Math.abs(sin)*s.hx+Math.abs(cos)*s.hz;
   const changed=cellOf(s.minX)!==cellOf(x-w)||cellOf(s.maxX)!==cellOf(x+w)||
     cellOf(s.minZ)!==cellOf(z-d)||cellOf(s.maxZ)!==cellOf(z+d);
-  if(changed)removeShape(set,s);
+  // The original seat remains the ride's transform and boarding reference.
+  // Only the surviving fragments participate in the spatial hash.
+  if(s.fragments){
+    for(const q of s.fragments){
+      const {u,v,w}=q.offset;
+      moveCabin(set,q,x+u*cos+w*sin,y+v,z-u*sin+w*cos,yaw);
+    }
+  }else if(changed)removeShape(set,s);
   s.cx=x;s.cz=z;s.cos=cos;s.sin=sin;s.turned=true;
   s.minX=x-w;s.maxX=x+w;s.minZ=z-d;s.maxZ=z+d;s.minY=y-half;s.maxY=y+half;
-  if(changed)insert(set,s,s);
+  if(changed&&!s.fragments)insert(set,s,s);
 }

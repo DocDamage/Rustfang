@@ -53,13 +53,13 @@ export function createWorldRuin(world){
   // Associate custom coastal clusters first: they can share a surveyed roof with a pavilion.
   for(const c of p.coast??[])bind(c,c.collision??[],'coast');
   for(const c of p.fuel??[])bind(c,c.collision??[],'coast');
-  for(const s of p.structures){
+  for(const s of p.structures??[]){
     if(s.coastalPavilion||s.fuelRoof)continue;
     bind(s,[...s.shapes,...(groups.get(s.group)??[])],'building');
   }
   if(p.resort||p.rio)for(const c of p.coast)if(c.host?.ruin&&c.ruin)(c.host.ruin.children??=[]).push(c.ruin);
   for(const part of p.parts)bind(part,groups.get(part.group)??[],'part');
-  for(const t of p.trees)if(t.shape){
+  for(const t of p.trees??[])if(t.shape){
     const owner=bind(t,[t.shape],'tree');
     if(t.lantern?.shape){
       const light=bind(t.lantern,[t.lantern.shape],'fixture');
@@ -132,7 +132,7 @@ export function createWorldRuin(world){
     // Low, navigable fragments persist and have genuine collision. Don't leave debris in water or
     // replace a tall structure with a single impassable block.
     const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;
-    if(o.kind==='building'||o.kind==='part'||o.kind==='coast'){
+    if(p.kind!=='arena'&&(o.kind==='building'||o.kind==='part'||o.kind==='coast')){
       const building=o.kind==='building';
       const count=Math.min(building?18:12,Math.max(1,Math.ceil(Math.sqrt(w*d)/(building?1.35:3))));
       for(let i=0;i<count;i++){
@@ -157,23 +157,36 @@ export function createWorldRuin(world){
       minZ:b.z0,maxZ:b.z1,cx:x,cz:z},by});
     return true;
   }
-  function damage(o,amount,by,vx=0,vz=0){
+  function damage(o,amount,by,vx=0,vz=0,local=false){
     if(!o||o.down||!(amount>0))return false;
     o.health=Math.max(0,o.health-amount);
     if(o.health===0)return collapse(o,by,vx,vz);
     const stage=o.health/o.strength<=.35?2:o.health/o.strength<=.7?1:0;
-    if(stage!==o.stage){o.stage=stage;changed(o);}
+    if(stage!==o.stage){o.stage=stage;if(!local)changed(o);}
     return false;
   }
   function strike(o,x,y,z,radius,power,by,vx=0,vz=0){
     if(!o||power>=o.health||o.down||!(power>0))return damage(o,power,by,vx,vz);
+    let localPower=power;
+    if(power<2&&o.kind!=='vehicle'&&o.kind!=='tree'&&!o.object.shell){
+      const key=[x,y,z].map(Math.round).join(',');
+      const chips=o.chips??=new Map();
+      const accumulated=(chips.get(key)??0)+power;
+      if(accumulated<2){chips.set(key,accumulated);return damage(o,power,by,vx,vz);}
+      chips.delete(key);
+      localPower=accumulated;
+    }
+
     const shell=o.kind==='building'&&(shells||p.blocks?.breach);
     const open=shell&&(p.blocks?.breach?p.blocks.breach(set,o,byShape,x,y,z,radius,power):
       cutShell(o,x,y,z,radius,power,set,byShape));
-    if(!open&&fracture(o,set,byShape,x,y,z,radius,power,world.events)){
+    const cut=!open&&fracture(o,set,byShape,x,y,z,radius,localPower,world.events);
+    if(cut){
       if(!o.shapes.length)return collapse(o,by,vx,vz);
       if(o.shapes.some(s=>s.post)&&!pending.has(o))pending.set(o,{at:world.time+.36,by,post:true});
-      changed(o);damage(o,power,by,vx,vz);return true;
+      if(cut==='mobile')api.shape++;
+      else changed(o);
+      damage(o,power,by,vx,vz,true);return true;
     }
     if(open){
       if(o.object.shell){
@@ -192,6 +205,7 @@ export function createWorldRuin(world){
     return strike(o,b.x-b.wall.nx*d,b.y+1.25,b.z-b.wall.nz*d,r,power,by,vx,vz);
   }
   const api={
+    trafficHit(a,amount){if(a.ruin?.kind==='vehicle')damage(a.ruin,amount,null);},
     owners,byShape,shape:0,towers:[],dangers:[],
     hulls:{roomAt(){return null;},blast(){}},
     hurt(x,y,z,radius,power,by){

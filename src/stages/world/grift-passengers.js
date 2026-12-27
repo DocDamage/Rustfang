@@ -44,7 +44,7 @@ export function installPassengers(p){
   for(const slide of p.slides)stop(slide.label,slide.path[0][0],slide.path[0][2]-48,slide.hosts,[{}],{slide});
 }
 function available(ride){
-  return !ride.hosts.some(down)&&ride.seats.some(s=>!s.rider&&!down(s.car??{}));
+  return !ride.hosts.some(down)&&ride.seats.some(s=>!s.rider&&!s.shape?.gone&&!down(s.car??{}));
 }
 export function closestRide(p,b){
   let best=null,d=18;
@@ -136,7 +136,7 @@ export function parkCommand(f,cmd,dt,p){
   }
   const ride=closestRide(p,f.body);
   if(!ride||ride.wait)return false;
-  const seat=ride.seats.find(s=>!s.rider&&!s.car?.ruin?.down);
+  const seat=ride.seats.find(s=>!s.rider&&!s.shape?.gone&&!s.car?.ruin?.down);
   seat.rider=f;
   f.passenger={ride,seat,elapsed:0};
   if(ride.metro){
@@ -150,7 +150,7 @@ export function followPassengers(world,dt){
   for(const f of world.fighters){
     if(!f.passenger)continue;
     const a=f.passenger,{ride:r,seat:s}=a,b=f.body;
-    if(!f.alive||(r.metro&&f.gasp.on)||f.state!=='ok'||r.hosts.some(down)||s.car?.ruin?.down){exit(f,world.place,true);continue;}
+    if(!f.alive||(r.metro&&f.gasp.on)||f.state!=='ok'||r.hosts.some(down)||s.shape?.gone||s.car?.ruin?.down){exit(f,world.place,true);continue;}
     if(r.station&&r.arrived){
       a.ride=world.place.boarding.find(stop=>stop!==r&&stop.seats[0]===s);
       exit(f,world.place,false);

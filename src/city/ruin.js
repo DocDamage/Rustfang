@@ -15,7 +15,7 @@ const REACH = 3.4; // metres a fist gets
 const EDGE = 0.5; // counts points on the very edge of a small building as part of it
 
 export function createRuin(world) {
-  if (world.place.kind === 'world') return createWorldRuin(world);
+  if (world.place.kind === 'world'||world.place.kind==='arena'&&!world.place.show) return createWorldRuin(world);
   if (world.place.kind !== 'city') return null;
   const sections = createSections(world);
   const standsOn = (x, z) => {

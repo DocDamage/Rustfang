@@ -341,7 +341,15 @@ function rioCars(plan,solid){
     g.add(new Mesh(coastMesh([car],true),solid));
     griftShow(g,[car],true,solid);
     root.add(g);
+    let applied=0;
     return ()=>{
+      const cuts=car.shape.cuts;
+      if(cuts?.length>applied){
+        const h=(car.shape.maxY-car.shape.minY)/2;
+        clipFractures(g,cuts.slice(applied).map(q=>({...q,y0:q.y0-h,y1:q.y1-h,
+          hx:q.hx+.12,hz:q.hz+.12})),true);
+        applied=cuts.length;
+      }
       g.visible=!car.ruin?.down;
       g.position.set(car.shape.cx,car.shape.maxY,car.shape.cz);
       g.rotation.y=car.yaw;

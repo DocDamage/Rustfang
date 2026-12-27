@@ -1,3 +1,4 @@
+import {contactBridge} from './debris-contacts.js';
 // cannon-es 0.20.0 (MIT). Secondary physics stays out of the combat RNG.
 import {floorOf} from './land.js';
 import {World,Body,Box,Vec3,SAPBroadphase} from '../vendor/cannon-es/cannon-es.js';
@@ -5,19 +6,22 @@ import {queryArea} from './colliders.js';
 export const LIMIT=80;
 export function createDebris(game){
   const sim=new World({gravity:new Vec3(0,-9.81,0),allowSleep:true});
+  const contacts=contactBridge(game,sim);
+  sim.solver.iterations=6;
   sim.broadphase=new SAPBroadphase(sim);
+  sim.broadphase.useBoundingBoxes=true;
   sim.defaultContactMaterial.friction=.68;
   sim.defaultContactMaterial.restitution=.09;
-  const pieces=[],fixed=new Map(),near=[];
+  const up=new Vec3(0,1,0),pieces=[],fixed=new Map(),near=[];
   function box(x,y,z,hx,hy,hz,yaw,mass=0){
-    const b=new Body({mass,shape:new Box(new Vec3(hx,hy,hz)),position:new Vec3(x,y,z),
+    const b=new Body({mass,collisionFilterGroup:mass?4:1,shape:new Box(new Vec3(hx,hy,hz)),position:new Vec3(x,y,z),
       angularDamping:.24,sleepSpeedLimit:.22,sleepTimeLimit:.45});
     b.quaternion.setFromAxisAngle(new Vec3(0,1,0),yaw);
     sim.addBody(b);return b;
   }
   function remove(i){sim.removeBody(pieces[i].body);pieces.splice(i,1);}
   function clear(){
-    sources.length=0;
+    contacts.clear();sources.length=0;
     while(pieces.length)remove(0);
     for(const b of fixed.values())sim.removeBody(b);
     fixed.clear();
@@ -29,7 +33,7 @@ export function createDebris(game){
     // GIS shells and their hand-built interiors can overlap. Shed a single load
     // at each contact instead of stacking identical volumes of rigid bodies.
     if(lastTick!==game.tick){sources.length=0;lastTick=game.tick;}
-    if(sources.some(p=>Math.hypot(p.x-x,p.y-y,p.z-z)<Math.max(.45,p.r)))return;
+    if(sources.length>=12||sources.some(p=>Math.hypot(p.x-x,p.y-y,p.z-z)<Math.max(.45,p.r)))return;
     sources.push({x,y,z,r:Math.min(3,Math.max(hx,hz,hy))});
     const set=game.colliders,sub=floor!=null;
     floor??=Math.min(y,floorOf(set.land,x,z));
@@ -45,7 +49,7 @@ export function createDebris(game){
       const n=queryArea(set,x-6,z-6,x+6,z+6,near);
       for(let i=0;i<n&&fixed.size<156;i++){
         const s=near[i];
-        if(fixed.has(s)||!s.hx||!s.hz||s.under||s.rise||s.minY>=y+hy+3||s.maxY<=floor||s.maxY<=s.minY)continue;
+        if(fixed.has(s)||s.rings||s.easy||!s.hx||!s.hz||s.under||s.rise||s.minY>=y+hy+3||s.maxY<=floor||s.maxY<=s.minY)continue;
         fixed.set(s,box(s.cx,(s.maxY+s.minY)/2,s.cz,s.hx,(s.maxY-s.minY)/2,s.hz,Math.atan2(s.sin,s.cos)));
       }
     }
@@ -57,7 +61,8 @@ export function createDebris(game){
     hx*=.56;hz*=.56;hy*=.59;
     const cells=[{u:0,v:0,w:0,a:Math.min(4,hx),b:Math.min(5,hy),d:Math.min(4,hz)}];
     // Bisect the longest remaining span. Children start separated, with no overlap impulse.
-    for(let i=0;i<13;i++){
+    const splits=pieces.length>=48?5:pieces.length>=24?8:13;
+    for(let i=0;i<splits;i++){
       cells.sort((a,b)=>b.a*b.b*b.d-a.a*a.b*a.d);
       const p=cells[0],k=p.a>=Math.max(p.b,p.d)?'a':p.b>=p.d?'b':'d';
       if(p[k]<.22)break;
@@ -106,7 +111,16 @@ export function createDebris(game){
     for(const [s,b] of fixed)if(typeof s!=='string'&&game.colliders.list[s.index]!==s){
       sim.removeBody(b);fixed.delete(s);
     }
-    sim.step(1/120,dt,8);
+    for(const [s,b] of fixed)if(s.mobile){
+      b.position.set(s.cx,(s.minY+s.maxY)/2,s.cz);
+      b.quaternion.setFromAxisAngle(up,Math.atan2(s.sin,s.cos));b.aabbNeedsUpdate=true;
+    }
+    contacts.begin(pieces);
+    // Keep the number of steps independent of the wall clock and CPU load.
+    sim.broadphase.dirty=true;
+    const n=pieces.length>24?1:2;
+    for(let i=0;i<n;i++)sim.step(dt/n);
+    contacts.finish(dt);
     for(let i=pieces.length-1;i>=0;i--)if((pieces[i].age+=dt)>pieces[i].life)remove(i);
     if(!pieces.length)clear();
   }

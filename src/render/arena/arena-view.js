@@ -1,3 +1,4 @@
+import {clipFractures} from '../world/fracture-clip.js';
 // The stunt arena on screen. Pieces are separate meshes, so the editor only redraws what changed and pieces between
 // the camera and the fighter can thin out.
 import { Group, Mesh, MeshLambertMaterial } from 'three';
@@ -83,6 +84,7 @@ export function createArenaView(place, skins, world, surround = createYard) {
       }
       const spare = new Map();
       for (const item of items) {
+        if(item.damaged){drop(item);continue;}
         if (!spare.has(item.key)) spare.set(item.key, []);
         spare.get(item.key).push(item);
       }
@@ -104,6 +106,16 @@ export function createArenaView(place, skins, world, surround = createYard) {
       inTheWay.delete(ridden);
       plan.parts.forEach((part, i) => {
         const item = items[i];
+        if(item.mesh&&part.ruin){
+          const {cuts,down}=part.ruin;
+          if(down){item.damaged=true;item.mesh.visible=false;return;}
+          if(cuts?.length>(item.applied??0)){
+            const geo=item.mesh.geometry;
+            clipFractures(item.mesh,cuts.slice(item.applied??0));
+            if(geo!==item.mesh.geometry)geo.dispose();
+            item.damaged=true;item.applied=cuts.length;
+          }
+        }
         const goal = inTheWay.has(part.group) ? CAMERA.fadeOpacity * 2 : 1;
         if (!item.mesh || item.show === goal) return;
         item.show = approach(item.show, goal, CAMERA.fadeRate * dt);

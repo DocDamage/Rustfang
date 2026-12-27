@@ -1,27 +1,37 @@
-import {Box3,Vector3,BufferAttribute,BufferGeometry} from 'three';
+import {Matrix4,Mesh,Color,Box3,Vector3,BufferAttribute,BufferGeometry} from 'three';
 
 // Custom trim and surfaces built independently of the authored collision boxes.
 // Clip only on a damaged chunk rebuild. Preserve UVs, tint, normals and ink attributes.
-export function clipFractures(root,cuts){
+export function clipFractures(root,cuts,localSpace=false){
   if(!cuts.length)return;
-  root.updateMatrixWorld(true);
+  if(!localSpace)root.updateMatrixWorld(true);
   const box=new Box3(),point=new Vector3();
+  const instances=[];
   root.traverse(mesh=>{
-    if(!mesh.isMesh||mesh.isInstancedMesh||mesh.isSkinnedMesh||mesh.userData.publicGate||
+    if(mesh.isInstancedMesh&&!localSpace)instances.push(mesh);
+    if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||mesh.isSkinnedMesh||mesh.userData.publicGate||
        mesh.parent?.userData.publicLift)return;
     const geo=mesh.geometry,pos=geo.attributes.position;
-    if(!pos?.count||geo.groups.length&&Array.isArray(mesh.material))return;
+    if(!pos?.count)return;
     if(!geo.boundingBox)geo.computeBoundingBox();
-    box.copy(geo.boundingBox).applyMatrix4(mesh.matrixWorld);
+    box.copy(geo.boundingBox);if(!localSpace)box.applyMatrix4(mesh.matrixWorld);
     const local=cuts.filter(q=>box.max.y>=q.y0&&box.min.y<=q.y1&&
       box.min.x<=q.x+q.hx+q.hz&&box.max.x>=q.x-q.hx-q.hz&&
       box.min.z<=q.z+q.hx+q.hz&&box.max.z>=q.z-q.hx-q.hz);
     if(!local.length)return;
-    const attrs=Object.entries(geo.attributes);
-    if(attrs.some(([,a])=>a.isInterleavedBufferAttribute))return;
+    const attrs=Object.entries(geo.attributes).map(([name,a])=>{
+      if(!a.isInterleavedBufferAttribute)return [name,a];
+      const {itemSize:n,data,offset}=a,array=new data.array.constructor(a.count*n);
+      for(let i=0;i<a.count;i++)for(let j=0;j<n;j++)array[n*i+j]=data.array[i*data.stride+offset+j];
+      return [name,new BufferAttribute(array,n,a.normalized)];
+    });
     const extra=attrs.map(()=>[]),verts=[];
     function world(i){
-      if(!verts[i])verts[i]=point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld).clone();
+      if(!verts[i]){
+        point.fromBufferAttribute(pos,i);
+        if(!localSpace)point.applyMatrix4(mesh.matrixWorld);
+        verts[i]=point.clone();
+      }
       return verts[i];
     }
     function interpolate(i,j,t){
@@ -35,12 +45,20 @@ export function clipFractures(root,cuts){
       return id;
     }
     let ids=geo.index?.array??Uint32Array.from({length:pos.count},(_,i)=>i),edited=false;
-    for(const {x,z,hx,hz,y0,y1,yaw} of local){
+    let groups=geo.groups;
+    for(const {x,z,hx,hz,y0,y1,yaw=0} of local){
       const c=Math.cos(yaw),s=Math.sin(yaw);
       const planes=[p=>c*(p.x-x)-s*(p.z-z)-hx,p=>s*(p.z-z)-c*(p.x-x)-hx,
         p=>p.y-y1,p=>y0-p.y,p=>s*(p.x-x)+c*(p.z-z)-hz,p=>-s*(p.x-x)-c*(p.z-z)-hz];
-      const out=[];
+      const out=[],ranges=[];
+      let group=0;
+      function record(){
+        const g=groups[group++];
+        const start=ranges.length?ranges.at(-1).start+ranges.at(-1).count:0;
+        ranges.push({start,count:out.length-start,materialIndex:g.materialIndex});
+      }
       for(let start=0;start<ids.length;start+=3){
+        while(group<groups.length&&start>=groups[group].start+groups[group].count)record();
         const a=ids[start],b=ids[start+1],d=ids[start+2];
         if(planes.some(f=>f(world(a))>.002&&f(world(b))>.002&&f(world(d))>.002)){
           out.push(a,b,d);continue;
@@ -64,7 +82,8 @@ export function clipFractures(root,cuts){
           if(poly.length<3)break;
         }
       }
-      ids=out;
+      while(group<groups.length)record();
+      groups=ranges;ids=out;
     }
     if(!edited)return;
     const result=new BufferGeometry();
@@ -73,6 +92,49 @@ export function clipFractures(root,cuts){
       array.set(a.array);array.set(extra[i],a.array.length);
       result.setAttribute(name,new BufferAttribute(array,a.itemSize,a.normalized));
     });
-    result.setIndex(ids);mesh.geometry=result;
+    result.setIndex(ids);
+    for(const g of groups)if(g.count)result.addGroup(g.start,g.count,g.materialIndex);
+    result.userData=geo.userData;
+    mesh.geometry=result;
   });
+  for(const batch of instances)splitInstances(batch,cuts);
+}
+
+// Leave untouched instances in their original draw call. Only promoted meshes
+// get private geometry. Don't move or recolor the shared batch geometry.
+function splitInstances(batch,cuts){
+  const matrix=new Matrix4(),world=new Matrix4(),box=new Box3(),tint=new Color();
+  const geo=batch.geometry;
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  for(let i=0;i<batch.count;i++){
+    batch.getMatrixAt(i,matrix);
+    if(matrix.determinant()===0)continue;
+    world.multiplyMatrices(batch.matrixWorld,matrix);
+    box.copy(geo.boundingBox).applyMatrix4(world);
+    if(!cuts.some(q=>box.max.y>=q.y0&&box.min.y<=q.y1&&box.min.x<=q.x+q.hx+q.hz&&
+       box.max.x>=q.x-q.hx-q.hz&&box.min.z<=q.z+q.hx+q.hz&&box.max.z>=q.z-q.hx-q.hz))continue;
+    const part=new Mesh(geo,batch.material);
+    part.matrixAutoUpdate=false;part.matrix.copy(world);part.matrixWorldNeedsUpdate=true;
+    clipFractures(part,cuts);
+    if(part.geometry===geo)continue;
+    part.matrix.copy(matrix);part.matrixWorldNeedsUpdate=true;
+    part.castShadow=batch.castShadow;part.receiveShadow=batch.receiveShadow;
+    if(batch.instanceColor){
+      batch.getColorAt(i,tint);
+      const color=part.geometry.attributes.color;
+      if(color)for(let j=0;j<color.count;j++){
+        color.setXYZ(j,color.getX(j)*tint.r,color.getY(j)*tint.g,color.getZ(j)*tint.b);
+      }
+      else{
+        const rgb=new Float32Array(part.geometry.attributes.position.count*3);
+        for(let j=0;j<rgb.length;j+=3)tint.toArray(rgb,j);
+        part.geometry.setAttribute('color',new BufferAttribute(rgb,3));
+        const copy=m=>{const material=m.clone();material.vertexColors=true;return material;};
+        part.material=Array.isArray(batch.material)?batch.material.map(copy):copy(batch.material);
+      }
+    }
+    batch.add(part);
+    batch.setMatrixAt(i,matrix.makeScale(0,0,0));
+    batch.instanceMatrix.needsUpdate=true;
+  }
 }
