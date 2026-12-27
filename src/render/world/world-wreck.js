@@ -21,7 +21,8 @@ export function worldWreckMesh(objects,detail){
       for(let i=1;i<ring.length;i++){
         const [x,z]=ring[i-1],[X,Z]=ring[i],dx=X-x,dz=Z-z,l=Math.hypot(dx,dz);
         if(l<1.2)continue;
-        const y0=a.base+Math.min(1.7,(a.roof-a.base)*.3);
+        const facade=a.room?.walls&&a.room?.stock?a.room.y:a.base;
+        const y0=facade+Math.min(1.7,(a.roof-facade)*.3);
         const n=Math.max(1,Math.min(5,Math.floor(l/5)));
         for(let j=0;j<n;j++){
           let u=(j+.33)/n,y=y0;

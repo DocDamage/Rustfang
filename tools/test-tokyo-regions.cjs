@@ -31,6 +31,7 @@ async function run(page) {
   console.log('PASS full booth without hidden geometry uploads');
 
   for (const label of ['Rainbow Bridge','Shibuya Underground','Hachioji Shops','Okutama','Chichijima','Oshima','Tachikawa']) {
+    if(process.env.ONLY&&!process.env.ONLY.split(',').includes(label))continue;
     const arena='Tokyo • '+label, fight=label==='Tachikawa',mode=fight?'Quick Match':'Practice';
     console.log('Entering',arena);
     await page.evaluate(({ mode, arena, fight }) => {
@@ -79,7 +80,7 @@ async function run(page) {
       const objects=w.ruin.owners.map(o=>o.object);
       if(label==='Rainbow Bridge'){
         if(objects.filter(o=>o.pylon).length!==2||b.y<60)throw Error('Missing suspension span');
-        take('Rainbow_Bridge',[1342,104,4300],[1482,77,4200],63);
+        take('Rainbow_Bridge',[1518,108,4325],[1398,63,4168],55);
         take('Suspension',[1250,96,4190],[1460,82,4202],54);
         take('Bridge_Drive',at(-1,-9,3.2),at(0,25,1.6),60);
       }else if(label==='Shibuya Underground'){
@@ -124,7 +125,7 @@ async function run(page) {
         const s=post.shapes[1];
         w.ruin.hurt(s.cx,s.maxY-1,s.cz,1.5,999,m.player);
         if(!post.ruin.down||objects.filter(o=>o.suspended&&o.ruin.down).length<12)throw Error('Span held');
-        take('Bridge_Collapse',[1342,104,4300],[1482,77,4200],63);
+        take('Bridge_Collapse',[1518,108,4325],[1398,63,4168],55);
       }
       if(label==='Shibuya Underground'){
         const tunnel=p.colliders.land.tubeAt(b.x,b.z,b.y),s=tunnel.shapes[1];

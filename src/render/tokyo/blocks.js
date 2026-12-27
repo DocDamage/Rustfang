@@ -1,4 +1,4 @@
-import {suspension} from './bridge.js';
+import {suspension,brokenSpan} from './bridge.js';
 import {tube} from './tunnels.js';
 import {shop as drawShop} from './interiors.js';
 import {neonBatch} from '../world/vegas-batch.js';
@@ -120,6 +120,7 @@ export function buildings(group,c,detail){
   const q=neonBatch(),labels=signs();
   for(const o of c.objects){
     if(o.bore){tube(q,o,detail);continue;}
+    if(o.cable&&o.ruin?.down)brokenSpan(q,o);
     if(o.fitting||o.ruin?.down)continue;
     if(o.tower)drawTower(q,o);
     else if(o.rings)house(q,o,detail,labels);
