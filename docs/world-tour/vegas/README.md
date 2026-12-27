@@ -11,6 +11,11 @@ All 21 share a continuous 118.75 km² map.
 ## Play videos on Fremont Street and the Sphere
 
 Choose **Practice → Arena → Vegas • Fremont** or **Vegas • Sphere** for a nearby start.
+
+**Pause → Vegas screens → Play horror on both** starts a rotation of 36 silent scenes.
+Use **Fremont horror** or **Sphere horror** to loop a specific clip on either screen.
+See the [in-game screenshots, film credits and source rights](HORROR.md).
+
 In a Las Vegas practice session or match, open **Pause → Vegas screens** and choose **Fremont**
 or **Sphere**. Pick a local WebM or MP4, then go back and resume. Each screen remembers its own
 selection until you reload or quit. Files stay on your device. Use **Restore** to bring back the

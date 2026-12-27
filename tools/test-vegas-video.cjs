@@ -43,7 +43,7 @@ async function run(page){
     },name);
     await page.waitForFunction(n=>shows[n].uniforms.showFilm.value?.image.currentTime>.08,name);
   }
-  async function shot(name,label){
+  async function shot(name,label,loop=true){
     const data=await page.evaluate(name=>{
       const s=__omGame.game.stage,gl=s.renderer.getContext(),u=shows[name].uniforms;
       s.draw();
@@ -52,11 +52,53 @@ async function run(page){
         url:gl.canvas.toDataURL('image/jpeg',.95),error:gl.getError(),src:v.src};
     },name);
     console.log(label,data.time,data.copies,data.src,data.url.length);
-    assert(data.muted&&data.loop&&data.url.length>10000&&!data.error);
+    assert(data.muted&&data.loop===loop&&data.url.length>10000&&!data.error);
     if(process.env.CAPTURE)fs.writeFileSync(path.join(process.env.CAPTURE,label+'.jpg'),
       Buffer.from(data.url.split(',')[1],'base64'));
     return data;
   }
+  const click=label=>page.locator('.pause.open .menu-row button').getByText(label,{exact:true}).click();
+  async function screens(){
+    await page.evaluate(()=>__omGame.game.pause(''));
+    await click('Vegas screens');
+  }
+  async function resume(){
+    await click('Back');
+    await click('Resume');
+  }
+  await screens();
+  await click('Play horror on both');
+  await resume();
+  for(const [name,first,next] of [['fremont','bone-carriage','skeleton-duel'],['sphere','count-orlok','haunted-knight']]){
+    await visit(name);
+    await page.evaluate(n=>{
+      const v=shows[n].uniforms.showFilm.value.image;
+      v.playbackRate=.25;
+      v.currentTime=5;
+    },name);
+    await page.waitForFunction(n=>!shows[n].uniforms.showFilm.value?.image.seeking&&
+      shows[n].uniforms.showFilm.value?.image.currentTime>=4.9,name);
+    const opening=await shot(name,'horror-'+name,false);
+    assert(opening.src.endsWith('/'+first+'.webm'));
+    await page.evaluate(n=>{
+      const v=shows[n].uniforms.showFilm.value.image;
+      v.currentTime=v.duration-.16;
+      v.playbackRate=1;
+    },name);
+    await page.waitForFunction(([n,id])=>shows[n].uniforms.showFilm.value?.image.src.endsWith('/'+id+'.webm'),[name,next]);
+    await shot(name,'next-'+name,false);
+  }
+  await screens();
+  await click('Sphere horror');
+  await click('Sphere horror');
+  await resume();
+  await visit('sphere');
+  assert((await shot('sphere','single-horror')).src.endsWith('/skeleton-duel.webm'));
+  assert(await page.evaluate(()=>shows.fremont.horrorMode==='all'));
+  await screens();
+  await click('Restore Skidrift');
+  await click('Restore New Haven flyover');
+  await resume();
   for(const name of ['fremont','sphere']){
     await visit(name);
     const a=await shot(name,name);
@@ -95,9 +137,7 @@ async function run(page){
     if(name==='fremont')assert.equal(damage.spans,7);
     await shot(name,name+'-damage');
   }
-  const click=label=>page.locator('.pause.open .menu-row button').getByText(label,{exact:true}).click();
-  await page.evaluate(()=>__omGame.game.pause(''));
-  await click('Vegas screens');
+  await screens();
   assert(await page.evaluate(()=>shows.sphere.uniforms.showFilm.value.image.paused));
   const bad=page.waitForEvent('filechooser');
   await click('Sphere');
@@ -112,13 +152,11 @@ async function run(page){
   await (await chooser).setFiles(path.resolve(__dirname,'../assets/videos/vegas/flyover.webm'));
   await page.waitForFunction(()=>shows.sphere.label==='flyover.webm');
   assert.equal(await page.evaluate(()=>shows.fremont.label),'New Haven flyover');
-  await click('Back');
-  await click('Resume');
+  await resume();
   await visit('sphere');
   const custom=await shot('sphere','custom');
   assert(custom.src.startsWith('blob:')&&custom.copies===1);
-  await page.evaluate(()=>__omGame.game.pause(''));
-  await click('Vegas screens');
+  await screens();
   await click('Restore Skidrift');
   assert(await page.evaluate(()=>shows.sphere.label==='Skidrift'&&!shows.sphere.panorama));
   if(mp4){
@@ -127,8 +165,7 @@ async function run(page){
     await (await picker).setFiles(path.resolve(__dirname,'../docs/images/sculpts/skidrift-motion.mp4'));
     await page.waitForFunction(()=>shows.fremont.label==='skidrift-motion.mp4');
   }
-  await click('Back');
-  await click('Resume');
+  await resume();
   await visit('sphere');
   if(mp4){
     await visit('fremont');
@@ -138,7 +175,22 @@ async function run(page){
   await page.evaluate(()=>__omGame.game.act.home());
   assert(await page.evaluate(()=>!shows.sphere.uniforms.showFilm.value));
   assert.deepEqual(errors,[]);
-  console.log('PASS both films, off-site disposal, file picker, full wrap and title cleanup');
+  const count=await page.evaluate(async()=>{
+    const {horrorClips}=await import('/src/render/world/vegas-horror.js');
+    const v=document.createElement('video');
+    v.muted=true;
+    for(const {url} of horrorClips){
+      v.src=url;
+      await v.play();
+      if(!v.videoWidth||!v.duration)throw Error(url);
+      v.pause();
+    }
+    v.removeAttribute('src');
+    v.load();
+    return new Set(horrorClips.map(c=>c.url)).size;
+  });
+  assert.equal(count,36);
+  console.log('PASS',count,'horror clips, rotation, single loop, defaults, streaming, file picker, layout and cleanup');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
