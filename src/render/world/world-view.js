@@ -1,3 +1,4 @@
+import {guardMesh} from './guardrails.js';
 import { drawVegas } from './vegas-city.js';
 import {transitView} from './transit.js';
 import { vegasView } from './vegas-view.js';
@@ -95,6 +96,7 @@ export function createWorldView(place,skins,world){
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
     if(group.signs)poplarSigns(g,group.signs,solid,detail);
     for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
+    if(group.guards)g.add(new Mesh(guardMesh(group.guards,plan.colliders.land,detail),solid));
     if(group.freeway)g.add(new Mesh(freewayMesh(group.freeway,detail),solid));
     if(group.qBridge)g.add(new Mesh(pearlHarborMesh(group.qBridge,detail),solid));
     for(const s of group.exits??[])g.add(exitFrame(s));
@@ -179,6 +181,7 @@ export function createWorldView(place,skins,world){
     for(const s of plan.fuel??[])(groupAt(s.x,s.z).fuel??=[]).push(s);
     for(const s of plan.interstate?.signs??[])(groupAt(s.x,s.z).exits??=[]).push(s);
     if(plan.pearlHarbor)groupAt(plan.pearlHarbor.x,plan.pearlHarbor.z).qBridge=plan.pearlHarbor;
+    for(const r of plan.crossings?.guards??[])(groupAt(r.x,r.z).guards??=[]).push(r);
     for(const s of plan.interstate?.sections??[])(groupAt(s.x,s.z).freeway??=[]).push(s);
     for(const s of plan.corridors?.spans??[])(groupAt(s.x,s.z).spans??=[]).push(s);
     for(const j of plan.corridors?.junctions??[])if(j.poles.length)(groupAt(j.x,j.z).junctions??=[]).push(j);

@@ -24,6 +24,11 @@ const cuts=[
  [-48661,21074,79.6,8,28],[-20431,8481,42.5,10,30]
 ];
 const joins=[
+ // Surface returns along the High Street bridge lead-in and the ramp 189 split.
+ [-13160.14,8467.37,26.87,4,15],[-13168,8459.2,26.38,5,17],
+ [-37204.81,15897.36,25.82,6,19],
+ // Ramp 808 flares into the Pond Hill Road approach just before the slab.
+ [7425,-12865,24.04,4,17],
 
  [9778,-26184,50.2,7,27],[10385,-26084,50.26,16,45],
  [-37249,15902,25.65,6,21],[-9702,8207,8.95,8,28]

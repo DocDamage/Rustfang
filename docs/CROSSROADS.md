@@ -4,9 +4,15 @@ Load Elm City Armageddon in Practice or Match. The regional starts, highway star
 
 ## Scale and coverage
 
-The 346 CTDOT ramp paths retain their projected centerlines. Branches of one interchange may have separate records. The 2025 CTDOT lane and shoulder inventories supply 3,236 cross-section records across the network. Matching uses route identifiers plus geometry because one identifier may occur on multiple paths. Lane widths are converted from feet to metres. Segment midpoints select the nearest matching events. Where an event ends between vertices, the change takes effect at a vertex. Shoulders are distributed evenly. The asphalt boundary, tapers and medians remain approximations.
+The 346 CTDOT ramp paths retain their projected centerlines. Branches of one interchange may have separate records. The 2025 CTDOT lane and shoulder inventories supply 3,320 cross-section records across the network. Matching uses route identifiers plus geometry because one identifier may occur on multiple paths. Lane widths are converted from feet to metres. Segment midpoints select the nearest matching events. Where an event ends between vertices, the change takes effect at a vertex. The ground shader and deck paint now use separate shoulder offsets from the inside and outside events. The inventory holds the total width, positive-side width and direction per segment. Absent shoulder events contribute zero. A narrower existing slab limits the paint offset while retaining individual lane widths. The asphalt boundary, tapers and medians remain approximations.
 
 The regional layer includes 792 elevation tiles at 10 m spacing, 121 aerial tiles, 1,205 additional clipped street sections near interchanges and bridge approaches, and 10,349 building records before clearance filtering. A surface-minus-ground estimate replaces the default heights on 8,111 building records. The canopy layer stores 28,906 potential tree locations before excluding existing neighborhoods and Meriden. Some nearby streets are painted over the regional terrain. Their parcels, driveways and roadside details are incomplete.
+
+### Interchange details
+
+The inventory includes 77 distinct CTDOT interchange IDs matched by geometry and route name. Of 346 ramp records, 316 have a direct interchange ID match. The remainder keep their original route IDs. Directional signs use 166 matched exit points. The game positions boards 86 m upstream where there is room and suppresses nearby duplicates, giving 150 new signs. The signs represent the exit inventory, not surveyed board placements.
+
+The renderer streams 1,843 guardrail runs within 240 m of ramp paths. The paths come from CTDOT safety hardware. Timber, cable, concrete and metal rails use separate visual treatments. The posts and end treatments are modeled details. These rails are visual only. The bridge inventory supplies span counts, material and design descriptions. Pier candidates divide the crossing by span count and exclude nearby road envelopes. Their exact locations, drainage grilles, joints and bearings are estimates.
 
 ### Bridge inventory
 
@@ -22,9 +28,15 @@ The spatial join found 441 inventory footprints intersecting the included road p
 | Bike path, private road and abandoned road | 3 |
 | Heroes Tunnel | 1 |
 
-The 399 road and culvert-top records have 564 carriageway sections, including three divided by route boundaries. There are 517 new sections and 47 overlapping existing sections. Existing geometry remains in place where spans overlap aligned legacy decks. Lane stripes on existing decks use matched measurements when direction, lane count and available width agree. Elsewhere their original cross sections remain in place. The other decks use the road alignment through each polygon. A robust linear fit uses transverse samples of the 2023 lidar maximum surface at 2 m spacing, with targeted 0.5 m resampling where raster gaps occurred. Some short joins interpolate from adjacent spans. Elevations represent estimated pavement heights. A vehicle, tree or truss can bias the return. Approaches, clearances and the auxiliary spans use local grading adjustments. The steelwork, supports and lane ordering are visual interpretations. The inventory does not certify every physical crossing in Connecticut. Other limitations include vegetation inferred from surface heights, symmetric shoulders, abrupt changes at road boundaries, and ground textures that can show through a crossing. The road beneath each overpass and the auxiliary bridges are not independently surveyed. The 32 ground-surface culverts have no modeled drainage bore.
+The 399 road and culvert-top records have 564 carriageway sections, including three divided by route boundaries. There are 517 new sections and 47 overlapping existing sections. Existing geometry remains in place where spans overlap aligned legacy decks. Lane stripes on existing decks use matched measurements when direction, lane count and available width agree. Elsewhere their original cross sections remain in place. The other decks use the road alignment through each polygon. A robust linear fit uses transverse samples of the 2023 lidar maximum surface at 2 m spacing, with targeted 0.5 m resampling where raster gaps occurred. Some short joins interpolate from adjacent spans. Elevations represent estimated pavement heights. A vehicle, tree or truss can bias the return. Approaches, clearances and the auxiliary spans use local grading adjustments. The steelwork, supports and lane ordering are visual interpretations. The inventory does not certify every physical crossing in Connecticut. Other limitations include vegetation inferred from surface heights, abrupt changes at road boundaries, and ground textures that can show through a crossing. The road beneath each overpass and the auxiliary bridges are not independently surveyed. The 32 ground-surface culverts have no modeled drainage bore.
 
 Notch Road uses separate lidar ties on eastbound and westbound I-691. Route 127 uses the lower pavement sampled beside the Merritt overhead for culvert 06816. The Route 15 span above it is 00753. Centerline coordinates retain metre scale throughout.
+
+### Approach checks
+
+The surface sampling pass considered both ends of 564 carriageway matches. It used the median of five transverse samples at stations 3–24 m from the abutment. Candidates required four stations, a fitted absolute grade at most 10 percent and a median residual at most 0.21 m. It produced 826 candidate tangents. The game limits the correction around the original line between deck and terrain. Local profiles handle steep mismatches where a raster represents a lower crossing.
+
+Of 1,034 ends on 517 new crossings, 1,023 have separate lead-ins. Ten end at route cuts, including shared endpoints between records. The remaining 3.8 m from structure 00136 to the I-95 southbound merge on 95-S-115 lacks a reliable surface tie. The other 47 crossings reuse existing geometry. Runtime diagnostics are available under `p.crossings.transitions` and `p.crossings.unjoined`. The integrated driving checks measure motion and contact, not surveyed accuracy.
 
 ## Highway world
 
@@ -69,9 +81,11 @@ node --max-old-space-size=6000 tools/test-elm-decks.mjs
 node --expose-gc --max-old-space-size=6000 tools/test-ramp-game.mjs
 ```
 
-The physics test follows each of 386 polylines at one-metre intervals using the vehicle solver and a steering correction. It reports maximum vertical change and fails if horizontal tracking error exceeds three metres. The deck test places the car at each matched carriageway midpoint and checks forward motion for 32 ticks with civilian traffic isolated. The gameplay test uses throttle and steering for 48 ticks near the start, midpoint and end of each path, checks a round trip through the gate and exercises six-fighter starts. Passing a name pattern to the gameplay test runs only the matching bouts and gate checks. The standalone Crossroads fixtures test individual features separately. Neither suite certifies every possible merge, every lane or free-driving performance.
+The physics test follows each of 386 polylines at one-metre intervals using the vehicle solver and a steering correction. It reports maximum vertical change and fails if horizontal tracking error exceeds three metres. The deck test places the car near both ends and at the midpoint of each matched carriageway and checks forward motion for 32 ticks with civilian traffic isolated. The gameplay test uses throttle and steering for 48 ticks near the start, midpoint and end of each path, checks a round trip through the gate and exercises six-fighter starts. Passing a name pattern to the gameplay test runs only the matching bouts and gate checks. The standalone Crossroads fixtures test individual features separately. Neither suite certifies every possible merge, every lane or free-driving performance.
 
 ## Data credits
+
+- CTDOT [interchanges](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/35), [exits](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/20) and [roadside hardware](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadside_Safety_Hardware/FeatureServer/0).
 
 - CTDOT 2025 [lanes](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/21) and [shoulders](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Roadway_Classification_and_Characteristic_Data/FeatureServer/25).
 - [CTDOT bridge polygons](https://services1.arcgis.com/FCaUeJ5SOVtImake/ArcGIS/rest/services/CTDOT_Bridges/FeatureServer/0) and [Connecticut Highway Log](https://portal.ct.gov/dot/-/media/dot/policy/hwylog/highwaylog_final.pdf).
@@ -93,3 +107,12 @@ The images below use Hellblock in the integrated Elm City simulation and the low
 | Lewis Avenue | ![Separate I-691 carriageways](elm-city/Lewis.jpg) |
 | Notch Road | ![I-691 over Notch Road](elm-city/Notch.jpg) |
 | Chamberlain Highway | ![Chamberlain Highway and the ramps](elm-city/Chamberlain.jpg) |
+
+### Approach and roadside captures
+
+| Location | In-game view |
+| --- | --- |
+| Route 15 south near Exit 32A | ![Parkway signage and rails](elm-city/Approach-ParkwayExit.jpg) |
+| I-691 east near Broad Street | ![Broad Street exit](elm-city/Approach-BroadStreet.jpg) |
+| Meriden interchange | ![Meriden crossing](elm-city/Approach-Meriden.jpg) |
+| Route 15 above Route 127 | ![Parkway overpass](elm-city/Approach-Parkway.jpg) |

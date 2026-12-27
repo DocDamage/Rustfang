@@ -59,7 +59,7 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
     float joint=abs(fract(s*.42)-.5);
     verge*=1.-.18*stripe(joint,.016,aa*.4);
     verge=mix(verge,vec3(.77,.68,.57),stripe(abs(edge-.23),.23,aa));
-    float gutter=4.5;
+    float gutter=kind==1.?1.05:4.5;
     float lanes=w>12.?3.:2.;
   #else
     vec3 verge=vec3(.26,.215,.147)*(1.+grain*1.8);
@@ -83,14 +83,18 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
     vec4 a=texelFetch(ribbons,ivec2(2,row),0);
     vec4 b=texelFetch(ribbons,ivec2(3,row),0);
     vec4 c=texelFetch(ribbons,ivec2(4,row),0);
+    side-=c.z;
+    float shoulder=abs(side)-c.x*.5;
+    road*=1.-.13*smoothstep(.0,.24,shoulder);
+    road*=1.-.18*stripe(abs(shoulder-.14),.028,aa);
     float start=-c.x*.5,dist=100.;
     for(int j=0;j<7;j++){
       start+=j<4?a[j]:b[j-4];
       if(start<c.x*.5-.1)dist=min(dist,abs(side-start));
     }
-    edgeLine=stripe(abs(d-c.x*.5+.10),.08,aa);
+    edgeLine=stripe(abs(shoulder+.10),.08,aa);
     dashed=stripe(dist,.08,aa)*step(fract(s/12.192),.25);
-    center=kind==1.?step(0.,side)*edgeLine:stripe(abs(side-c.y),.09,aa);
+    center=kind==1.?step(0.,side*c.w)*edgeLine:stripe(abs(side-c.y),.09,aa);
   }
   float fade=1.-smoothstep(.42,2.2,aa);
   road=mix(road,vec3(.84,.81,.72),max(dashed,edgeLine)*clear*fade);
@@ -128,6 +132,8 @@ export function paintSurface(material,area,plan){
     if(!lanes)return;
     pixels.set(lanes,at+8);
     pixels[at+16]=lanes.reduce((a,b)=>a+b,0);
+    pixels[at+18]=profiles[i].offset??0;
+    pixels[at+19]=profiles[i].flow??1;
     pixels[at+17]=lanes.slice(0,Math.floor(lanes.length/2)).reduce((a,b)=>a+b,0)-pixels[at+16]/2;
   });
   const texture=new DataTexture(pixels,5,Math.max(1,lines.length),RGBAFormat,FloatType);

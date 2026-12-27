@@ -30,7 +30,7 @@ for(const r of process.argv[2]?[]:cases){
    const angle=f.yaw-Math.atan2(aim.x-f.body.x,aim.z-f.body.z);
    cmd.moveX=Math.min(1,Math.max(-1,2*Math.atan2(Math.sin(angle),Math.cos(angle))));
    stepWorld(w,[cmd]);
-   if(f.body.wall.hit)hits++;
+   if(f.body.wall.hit){hits++;console.error("contact",r.name,d,i,f.body.wall.shape?.road);}
    assert([f.body.x,f.body.y,f.body.z].every(Number.isFinite),r.name);
   }
   const advance=Math.hypot(f.body.x-q.x,f.body.z-q.z);
