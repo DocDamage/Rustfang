@@ -3,64 +3,24 @@ import {ACT} from '../../core/input/actions.js';
 import {wound} from '../../combat/victim.js';
 import {allied} from '../../core/teams.js';
 
-export function section(x,y,z,hall){
-  const part=hall?(y<.08?'floor':Math.abs(x)>hall.width/2-2?'wall':'roof'):(Math.abs(x)<4.1?(y<0?'floor':'roof'):'platform');
-  return Math.floor(z/8)+':'+part+((part==='wall'||part==='platform')?Math.sign(x):'');
-}
+import {damage} from './station-parts.js';
 export function nearPlatform(a){
   if(a.walk)return;
-  if(a.distance<75)return a.ride;
-  if(a.remaining<75)return a.ride.options[a.option].target;
-}
-export function platformOffset(a,r){return r===a.ride?-a.distance:a.remaining;}
-
-export function breakSection(place,x,y,z,hall){
-  const key=section(x,y,z,hall);
-  place.broken??=new Set();
-  if(place.broken.has(key))return;
-  place.broken.add(key);
-  place.revision=(place.revision??0)+1;
+  const target=a.ride.options[a.option].target;
+  const r=a.distance<a.remaining?(a.ride.options[a.option].source??a.ride):target;
+  const [x,,z]=a.pose,dx=x-r.origin[0],dz=z-r.origin[1],{yaw,start,end,left,right}=r.deck;
+  const X=dx*Math.cos(yaw)-dz*Math.sin(yaw),Z=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+  if(X>left-30&&X<right+30&&Z>start-35&&Z<end+35)return r;
 }
 function blast(a,x,z,wide){
   const m=a.walk;
-  if(m?.hall.platform){
-    const r=m.hall.platform;
-    for(const u of wide?[-8,0,8]:[0]){
-      const d=m.d-58.5+z+u;
-      if(Math.abs(d)>64)continue;
-      breakSection(r,Math.sign(x||1)*6,1,d);
-      if(wide){
-        breakSection(r,-Math.sign(x||1)*6,1,d);
-        breakSection(r,0,-3,d);
-        breakSection(r,0,7,d);
-      }
-    }
-  }else if(m){
-    const h=m.hall,d=m.d+m.dir*z;
-    for(const u of wide?[-8,0,8]:[0]){
-      if(d+u< -15||d+u>h.length+16)continue;
-      const wall=(Math.sign(x*m.dir)||1)*h.width/2;
-      breakSection(h,wall,1,d+u,h);
-      if(wide){
-        breakSection(h,-wall,1,d+u,h);
-        breakSection(h,0,0,d+u,h);
-        breakSection(h,0,h.height,d+u,h);
-      }
-    }
-  }else{
-    const r=nearPlatform(a);
-    if(!r)return;
-    const d=z-platformOffset(a,r);
-    for(const u of wide?[-8,0,8]:[0]){
-      if(Math.abs(d+u)>64)continue;
-      breakSection(r,x||5,1,d+u);
-      if(wide){
-        breakSection(r,-x||-5,1,d+u);
-        breakSection(r,0,-3,d+u);
-        breakSection(r,0,7,d+u);
-      }
-    }
-  }
+  if(m)return damage(m.hall,m.lane+m.dir*x,1.8,m.d+(m.hall.start??0)+m.dir*z,wide);
+  const r=nearPlatform(a);
+  if(!r)return;
+  const [X,Y,Z,t]=a.pose,{yaw,floor}=r.deck;
+  const dx=X-r.origin[0]+x*Math.cos(t)+z*Math.sin(t);
+  const dz=Z-r.origin[1]-x*Math.sin(t)+z*Math.cos(t);
+  damage(r.deck,dx*Math.cos(yaw)-dz*Math.sin(yaw),Y-floor+1.8,dx*Math.sin(yaw)+dz*Math.cos(yaw),wide);
 }
 
 export function railInput(a,cmd){
@@ -95,7 +55,7 @@ export function fightOnRail(f,w,dt){
   }
   const e=b.enemy;
   if(e){
-    e.x=Math.sin(b.time*1.8)*(m?2.1:3.2)-(m?m.lane*m.dir:0);
+    e.x=Math.sin(b.time*1.8)*(m?2.1:3.2)-(m&&!m.hall.platform?m.lane*m.dir:0);
     e.y=2.25+.35*Math.sin(b.time*4);
     e.z=Math.min(limit,Math.max(10,e.z-dt*5));
     if((e.cool-=dt)<=0&&e.z>1){
@@ -126,7 +86,7 @@ export function fightOnRail(f,w,dt){
   b.side=-side;
   const wall=heavy||back||Math.abs(a.steer)>.3;
   const range=back?-9:Math.min(limit+4,14);
-  const [x,y,z]=!wall&&pos?pos:!wall&&e?[e.x,e.y,e.z]:[side*(m?m.hall.width/2-.45:6)-(m?m.lane*m.dir:0),1.8,range];
+  const [x,y,z]=!wall&&pos?pos:!wall&&e?[e.x,e.y,e.z]:[side*(m&&!m.hall.platform?m.hall.width/2-.45:5)-(m&&!m.hall.platform?m.lane*m.dir:0),1.8,range];
   const power=heavy?75:14;
   if(foe&&(!wall||heavy&&Math.abs(pos[2]-z)<10))hit(foe,f,heavy?18:4,w);
   let burst=heavy;

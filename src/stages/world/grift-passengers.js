@@ -88,6 +88,15 @@ function bumperStep(p,a,cmd,dt){
 }
 function hallControl(f,cmd,dt,p){
   const a=f.passenger,m=a.walk;
+  if(wasPressed(cmd,ACT.taunt)&&m.stop&&!m.blocked){
+    const r=m.stop;
+    if(r!==a.ride){
+      a.seat.rider=null;a.ride=r;a.seat=r.seats[0];a.seat.rider=f;
+    }
+    const choices=r.hall===r.deck?r.decks:[r.hall,...r.decks];
+    enterHall(a,choices[(choices.indexOf(m.hall)+1)%choices.length]);
+    return;
+  }
   driveHall(a,cmd,dt);
   m.blocked=!!m.stop&&m.stop!==a.ride&&!available(m.stop);
   if(wasPressed(cmd,ACT.jump)&&m.stop){

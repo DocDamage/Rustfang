@@ -71,15 +71,18 @@ console.log('Station records with destructible sections',tested);
 const r=p.stations.get('128'),a=enter(r,true);
 cmd.held=ACT.fire;tick();cmd.held=0;
 assert([...r.hall.broken].some(k=>k.endsWith(':floor')));
-const saved=r.hall.broken.size;
+const initial=new Set(r.hall.broken);
 const hp=f.armor;
 for(let i=0;i<205;i++)tick();
 console.log('Enemy return fire',hp,f.armor);
 assert(f.armor<hp);
 cmd.held=ACT.gun;for(let i=0;i<120;i++)tick();
 assert(a.battle.kills>=1);
+// Enemy kills can now take out additional individual parts after the first volley.
+for(const key of initial)assert(r.hall.broken.has(key));
+const saved=new Set(r.hall.broken);
 cmd.held=0;tick(ACT.jump);
-enter(r,true);assert.equal(r.hall.broken.size,saved);
+enter(r,true);assert.deepEqual(r.hall.broken,saved);
 tick(ACT.jump);
 const t=enter(p.commuter.get('mnr1'),true);
 cmd.held=ACT.fire;tick();cmd.held=0;for(let j=0;j<87;j++)tick();cmd.held=ACT.shield;
@@ -101,7 +104,7 @@ for(const r of p.boarding){
 }
 console.log('PASS: entered, fired in and exited',p.boarding.length,'boarding locations');
 const pieces=p.coast.filter(c=>c.asset?.startsWith('Grand Central · ')&&!c.asset.includes('façade'));
-assert.equal(pieces.length,57);
+assert.equal(pieces.length,293);
 for(const part of pieces){
   const s=part.collision[0];
   w.ruin.hurt(s.cx,(s.minY+s.maxY)/2,s.cz,.1,1e5,null);

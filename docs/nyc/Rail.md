@@ -8,6 +8,7 @@ Start at **NYC · Penn Station**, **NYC · Metro-North**, **NYC · Grand Central
 | Steer | Select a route and next station while boarding. The commuter countdown resets after each selection. |
 | Accelerate | Depart early or drive forward in the station. |
 | Brake + H | Enter the station from the street. At a shared transfer end, cycle the available platform groups. |
+| J or D-pad down | At a transfer end enter the selected platform. Cycle stacked levels or return to the passage. |
 | Hold brake at arrival | Enter the destination station directly. |
 | Guns or light attack | Start a drone encounter. Fire forward at the nearest hostile rider or drone. Steer to strafe the walls. |
 | Fire or heavy attack | Blast a section of the station. Hold rear view to fire behind. |
@@ -18,11 +19,9 @@ Start at **NYC · Penn Station**, **NYC · Metro-North**, **NYC · Grand Central
 
 The commuter importer retains 326 directed links between 25 LIRR and 15 Metro-North locations inside the city. They come from trips with consecutive in-city stops and usable path geometry. Routes retain the source shape and metre-scale distances. A line name refers to the service, even when its external terminus is beyond the game map. No outside-city extension, fares, live schedules, NJ Transit or Amtrak service is included.
 
-The 491 grouped subway entrances and 40 commuter locations support transit combat. Station access is a transition into a driving space. The two Midtown passages follow their mapped horizontal axes. Other locations reuse a 117 m platform module oriented along a feed path. Floor, wall, platform and ceiling damage is grouped in eight-metre sections. Signs and fixtures break with their sections. Rubble slows driving, and damage lasts for the current level. The Grand Central surface hall uses 57 damage owners for its interior. A hit does not fracture each individual tile, and the movement bounds remain even after walls break.
+The 491 grouped subway entrances and 40 commuter locations support combat. [Platform data, elevations and limitations](Platforms.md) covers the 536 stop records, individual damage and new captures. The two Midtown passages retain their original horizontal axes. The vehicle rides on the roof of a three-car consist. Station entry and boarding are transitions.
 
-The train ride carries the combat vehicle on the roof. The subway uses a fixed gameplay layer. Commuter trains estimate their vertical position from terrain, local rail layers and road tunnel clearances. Generic station dimensions, three-car models, station depths, access points and grade transitions are approximations. A shift between station and train layers is visible. The map is not a surveyed replica of each station.
-
-## In-engine captures
+## Earlier in-engine captures
 
 ![Metro-North crossing the Harlem River](RailNorth.jpg)
 ![LIRR near Jamaica](RailJunction.jpg)

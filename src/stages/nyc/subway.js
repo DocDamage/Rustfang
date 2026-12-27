@@ -38,7 +38,7 @@ export function subway(p){
     if(i>=k||r.options.some(a=>a.line===line&&a.target===target))continue;
     const path=shapes[key].slice(i,k+1),arc=[0];
     for(let h=1;h<path.length;h++)arc.push(arc[h-1]+Math.hypot(path[h][0]-path[h-1][0],path[h][1]-path[h-1][1]));
-    if(arc.at(-1)>1)r.options.push({line,target,path,arc});
+    if(arc.at(-1)>1)r.options.push({line,target,path,arc,source:r});
   }
   // Only chain legs observed consecutively on the same feed trip.
   for(const [line,seq] of routes)for(let j=2;j<seq.length;j++){

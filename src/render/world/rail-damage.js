@@ -1,51 +1,36 @@
 import {Group,Mesh,MeshBasicMaterial,BoxGeometry,Vector3} from 'three';
-import {section} from '../../stages/nyc/rail-combat.js';
+import {parts} from '../../stages/nyc/station-parts.js';
 import {neonBatch} from './vegas-batch.js';
 
-// Split long slabs at the same eight-metre boundaries used in the simulation.
-export function stationBatch(g,place,hall){
-  const q=neonBatch(),{box}=q;
-  g.userData.revision=place.revision??0;
-  const lost=g.userData.lost=(x,y,z)=>place.broken?.has(section(x,y,z,hall));
-  q.box=(x,y,z,w,h,d,c,m=0)=>{
-    const end=z+d/2;
-    let lo=z-d/2;
-    while(lo<end-1e-6){
-      const hi=Math.min(end,(Math.floor(lo/8)+1)*8);
-      if(!lost(x,y,(lo+hi)/2))box(x,y,(lo+hi)/2,w,h,hi-lo,c,m);
-      lo=hi;
-    }
-  };
-  for(const key of place.broken??[]){
-    const [k,part]=key.split(':'),z=Number(k)*8+4;
-    const wall=part.startsWith('wall'),floor=part==='floor',roof=part==='roof';
-    const s=part.includes('-')?-1:1,R=hall?hall.width/2:7;
-    const x=wall||!hall?s*(R-.9):0,y=hall?0:-3;
-    if(roof||floor)box(0,roof?(hall?.height??7)+.8:y-.45,z,(hall?.width??14.6)+.2,.25,8,0x50483e);
-    else box(s*(R+.42),1,z,.28,11,8,0x423e45);
-    if(wall||part.startsWith('platform')){
-      for(let j=0;j<4;j++){
-        box(s*R,1.45,z-3+j*2,.38,7.8,.2,0x676371);
-        box(s*(R-.08),2.8,z-3+j*2,.18,.15,.37,0xff6114,1);
+export function stationBatch(g,h,sign){
+  const q=neonBatch(),state=h.state??h;
+  g.userData.revision=state.revision??0;
+  for(const p of parts(h)){
+    if(state.broken?.has(p.id)){
+      // Expose the rock outside the station shell instead of the sky.
+      if(h.covered&&p.kind==='box'&&p.b>3){
+        const side=p.x<h.left?-1:1;
+        q.box(p.x+side*.65,p.y,p.z,.53,2*p.b,2*p.d+.02,0x463a36);
+        for(const y of [.5,1,2])q.box(p.x+side*.29,y,p.z,.14,.13,2*p.d,0x925030);
       }
-      for(let j=0;j<3;j++)box(s*(R-.23),.8+j*.31,z,.19,.16,8,[0xa8502b,0x9b9693,0x666364][j]);
-    }
-    if(roof){
-      for(const k of [-1,1]){
-        box(k*R*.55,(hall?.height??7)-.2,z,.27,.34,8,0x82776e);
-        box(k*R*.55,(hall?.height??7)-.42,z,.13,.13,2.8,0xff6a27,1);
+      if(h.covered&&p.y>6.8)q.box(p.x,7.6,p.z,2*p.w+.02,.28,2*p.d+.02,0x463a36);
+      if(p.floor){
+        q.box(p.x,p.y-p.b-.12,p.z,p.w*2,.17,p.d*2,0x332d28);
+        for(let i=0;i<7;i++)q.box(p.x+p.w*.8*Math.cos(i*3),-.06,p.z+p.d*.74*Math.sin(i*5),
+          .19+.05*i,.31,.25,i%2?0x504c47:0x746861);
       }
+      continue;
     }
-    for(let i=0;i<20;i++){
-      const t=Math.sin(i*7+k*11),u=Math.cos(i*13+k*17);
-      const X=x+t*(wall||!hall?1.15:R-.65),Z=z+u*3.45;
-      box(X,y+(floor?-.23:.08),Z,.26+Math.abs(t)*.69,.22+.17*u,.47, i%2?0x625b59:0x413e3a);
-      if(i%4===0)box(X,y+.21,Z,.13,.095,.24,0xff651a,1);
-      if(roof&&i%3===0)box(X,(hall?.height??7)-.34,Z,.065,1.2+u,.065,0x282931);
-      if(wall&&i%3===0)box(s*R,1.8+t,Z,.49,.19,.47,0x6c5a4a);
-    }
+    if(p.kind==='sign')sign(g,...p.args);
+    else if(p.kind==='slab'){
+      q.face(p.args,0x807e78);
+      for(let i=0;i<4;i++){
+        const a=p.args[i],b=p.args[(i+1)%4];
+        q.face([a,[a[0],-1.25,a[2]],[b[0],-1.25,b[2]],b],0x534e47);
+      }
+    }else q[p.kind](...p.args);
   }
-  return q;
+  g.add(q.mesh());
 }
 
 function drone(){

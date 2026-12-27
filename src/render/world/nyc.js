@@ -1,4 +1,4 @@
-import {nearPlatform,platformOffset} from '../../stages/nyc/rail-combat.js';
+import {nearPlatform} from '../../stages/nyc/rail-combat.js';
 import {firefight} from './rail-damage.js';
 import {platform,stationHall} from './nyc-stations.js';
 import {streetProp,storefront} from './nyc-streets.js';
@@ -182,7 +182,7 @@ export function subwayView(p){
         effects.get(f).userData.show(a.battle,a.pose);
       }else if(effects.has(f)){discard(effects.get(f));effects.delete(f);}
       if(g&&(g.userData.hall!==a.walk?.hall||g.userData.service!==a.ride.service||
-        (a.walk&&g.userData.revision!==((a.walk.hall.platform??a.walk.hall).revision??0)))){discard(g);g=null;}
+        (a.walk&&g.userData.revision!==((a.walk.hall.state??a.walk.hall).revision??0)))){discard(g);g=null;}
       if(!g){g=a.walk?stationHall(a.walk.hall):consist(a.ride.service);g.userData.service=a.ride.service;root.add(g);riders.set(f,g);}
       if(a.walk)continue;
       const [x,y,z,yaw]=a.pose,t=g.userData;
@@ -192,10 +192,15 @@ export function subwayView(p){
       const key=station&&station.id+':'+leg.line+':'+station.revision;
       if(t.key!==key){
         if(t.platform)discard(t.platform);
-        t.key=key;t.platform=station&&platform(station,leg.line);
+        t.key=key;t.platform=station&&platform(station);
         if(t.platform)g.add(t.platform);
       }
-      if(t.platform)t.platform.position.z=platformOffset(a,station);
+      if(t.platform){
+        const dx=station.origin[0]-x,dz=station.origin[1]-z,c=Math.cos(yaw),s=Math.sin(yaw);
+        t.platform.position.set(c*dx-s*dz,station.deck.floor-y,s*dx+c*dz);
+        t.platform.rotation.y=station.deck.yaw-yaw;
+        t.tube.visible=false;
+      }
     }
     for(const [f,g] of effects)if(!p.metroRiders.has(f)){discard(g);effects.delete(f);}
     for(const [f,g] of riders)if(!p.metroRiders.has(f)){discard(g);riders.delete(f);}

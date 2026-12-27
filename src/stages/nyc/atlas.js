@@ -83,7 +83,8 @@ async function decode(){
   for(const [x,z] of signals)index(lights,Math.floor(x/10)*10000+Math.floor(z/10),[x,z]);
   furniture.forEach(([x,z],j)=>index(blocks.index.tiles,Math.floor(x/100)*1000+Math.floor(z/100),blocks.refs.length+j));
   const commuter=await read("commuter",1,true);
-  atlas={...m,commuter,fronts,lights,furniture,...blocks,...roads,mask:new Uint8Array(mask),h:new Uint16Array(terrain),transit,tracks};
+  const platforms=await read('platforms',1,true);
+  atlas={...m,platforms,commuter,fronts,lights,furniture,...blocks,...roads,mask:new Uint8Array(mask),h:new Uint16Array(terrain),transit,tracks};
 }
 export function ground({mask,h}){
   function cover(x,z){
