@@ -1,6 +1,7 @@
 // Squaring up: who starts on whom, and keeping them facing each other until it is over. Which blows they trade is up
 // to whoever draws them.
 import { BRAWL } from '../config/brawl.js';
+import { roleOf } from '../config/folk.js';
 import { clamp, lerp, turnToward, yawOf } from '../core/maths.js';
 import { luck } from './cast.js';
 
@@ -14,10 +15,12 @@ export function makeUp(p, world) {
 
 /** Looks for somebody close by to pick a fight with. */
 export function quarrel(p, world) {
+  if (roleOf(p.who).quiet) return;
   const { people } = world.crowd;
   if (people.reduce((n, q) => n + (q.foe ? 1 : 0), 0) >= BRAWL.most * 2) return;
   for (const q of people) {
     if (q.state !== 'walk' || q.foe || q === p || q.block !== p.block || world.time < q.calm) continue;
+    if (roleOf(q.who).quiet) continue;
     if (Math.hypot(q.x - p.x, q.z - p.z) > BRAWL.near) continue;
     if (luck(p.id * 97 + q.id, Math.floor(world.time / 9)) > BRAWL.chance) continue;
     for (const [one, other] of [[p, q], [q, p]]) Object.assign(one, { foe: other, squared: -1, work: false });

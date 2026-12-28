@@ -13,6 +13,7 @@ import numpy as np
 import OpenImageIO as oiio
 from fixes import FIXES
 from measure import Body
+from equipment import body_for, fit_equipment
 from page import Page
 from paint import paint
 from shape import ATLAS, BONES, LAYOUT, METRES, Shape
@@ -45,6 +46,8 @@ def pack(shape, atlas, strips, scale):
                 hands=[[round(float(q), 4) for q in place(np.array(getattr(shape, 'arm'+s)['hand'], 'f8'))] for s in 'LR'],
                 feet=[[round(float(q), 4) for q in place(np.array(getattr(shape, 'leg'+s)['ankle'], 'f8'))] for s in 'LR'],
                 tall=round(b.tall*scale, 3), deep=round(float(belly.max())*scale, 4), coat=bool(shape.coat), wide=round(shape.girth*scale, 4), points=len(points))
+    if hasattr(shape, 'equipment'):
+        info['equipment'] = shape.equipment
     image = oiio.ImageBuf(oiio.ImageSpec(ATLAS[0], ATLAS[1], 3, oiio.UINT8))
     image.set_pixels(oiio.ROI(0, ATLAS[0], 0, ATLAS[1]), np.ascontiguousarray((atlas*255+.5).astype('u1')))
     image.specmod().attribute('Compression', 'webp:86')
@@ -61,7 +64,8 @@ def make(sheet):
 
 
 def shaped(page, stem):
-    who = stem[:6]; body = Body(page, FIXES.get(who, {})); shape = Shape(body); atlas, strips = paint(shape)
+    who = stem[:6]; body = body_for(page, who, FIXES.get(who, {})); shape = Shape(body); atlas, strips = paint(shape)
+    fit_equipment(shape, who, atlas, strips)
     woman = stem.rsplit('_', 1)[-1][0] == 'F'; scale = METRES*(.965 if woman else 1.02)
     P = shape.parts['trunk']; low = P[(P[:, 0, 1] > shape.hip-60)]; shape.girth = float(np.abs(low[..., 0]).max())
     return who, pack(shape, atlas, strips, scale), shape, atlas
@@ -78,8 +82,10 @@ def job(args):
 if __name__ == '__main__':
     args = sys.argv[1:]; take = lambda flag, other: args[args.index(flag)+1] if flag in args else other
     out = Path(take('--out', root/'assets/pedestrians')); out.mkdir(parents=True, exist_ok=True)
-    names = [a for a in args if a.startswith('RF')]
-    sheets = [s for s in sorted(SHEETS.glob('RF*.png')) if not names or s.stem[:6] in names]
+    names = {a.upper() for a in args if a.upper().startswith('RF')}
+    # RF330D has a custom Blender bake. Never replace it during a batch build.
+    sheets = [s for s in sorted(SHEETS.glob('RF*.png'))
+              if (s.stem[:6] in names if names else s.stem[:6] != 'RF330D')]
     with Pool(int(take('--jobs', 6))) as pool:
         done = pool.map(job, [(s, out) for s in sheets], chunksize=1)
     for who, size, _, error in done:

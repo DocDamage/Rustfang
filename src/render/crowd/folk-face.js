@@ -21,7 +21,7 @@ export const faceFragment=`
 flat varying vec4 faceMarks;
 flat varying vec4 faceAct;
 vec3 expression(){
- if(vTube!=1.||faceMarks.x<1.)return texture(folkPaint,vPaint).rgb;
+ if(vTube!=1.||faceMarks.x<1.)return readCloth();
  vec2 p=vPaint.xy*vec2(512.,256.)-vec2(208.5,.5);
  p.x=mod(p.x+103.5,207.)-103.5;
  vec2 m=p-vec2(faceMarks.z,faceMarks.x);

@@ -1,6 +1,7 @@
 // How one person is holding themselves. Angles are in radians. Arms and legs swing forward about their joints, and
 // `out` lifts both arms to the side. The plain figures have no elbows, knees or waist, and leave the rest out.
 const ANGLES = { armL: 0, armR: 0, legL: 0, legR: 0, out: 0, apart: 0, lean: 0, nod: 0, elbowL: 0, elbowR: 0, kneeL: 0,
+  travel: 0, beat: 0, moving: 0, // metres rolled, step phase and motion envelope
   kneeR: 0, twist: 0, sway: 0, look: 0, tilt: 0,
   turn: 0, // the whole body, away from where they are going
   drop: 0, shift: 0, rise: 0, // metres: hips down, hips forward, and feet off the ground

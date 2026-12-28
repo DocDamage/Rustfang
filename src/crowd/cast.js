@@ -16,14 +16,17 @@ function shuffle(list, rng) {
   return list;
 }
 
-/** Everybody from a couple of acts, in place of some of those who would have been about. */
+/** Insert whole acts without displacing the roles due on the street today. */
 function invite(cast, seed) {
   if (cast.length < SEAT + APART * OUT * 3) return cast;
   let seat = SEAT;
   let next = Math.floor(luck(seed, 71) * ACTS.length);
   for (let n = 0; n < Math.min(OUT, ACTS.length); n++) {
     let role = ACTS.slice(0, next).reduce((sum, { members }) => sum + members.length, TRADES);
-    for (let i = 0; i < ACTS[next].members.length; i++, seat += APART) cast[seat] = firstOf(role++);
+    for (let i = 0; i < ACTS[next].members.length; i++, seat += APART) {
+      cast.splice(seat, 0, firstOf(role++));
+      cast.pop();
+    }
     next = (next + 1 + Math.floor(luck(seed, 72) * (ACTS.length - 1))) % ACTS.length;
   }
   return cast;
@@ -33,10 +36,20 @@ function invite(cast, seed) {
 export function castOf(seed, count) {
   const rng = createRng(seed ^ 0x5f01c);
   const cast = [];
-  const turns = TOWN.map(({ count: n }) => shuffle(Array.from({ length: n }, (_, i) => i), rng));
+  // Five days of 76 scheduled roles, with space for the bands and guests.
+  // Rotate variants once per circuit, including all twelve stage dancers.
+  const day = seed >>> 0;
+  const circuit = Math.floor(day / 5);
+  const order = shuffle(TOWN.map((_, i) => i), createRng(circuit ^ 0x6c35a));
+  const start = Math.floor(day % 5 * TRADES / 5);
+  const roles = order.slice(start).concat(order.slice(0, start));
   for (let round = 0; cast.length < Math.min(count, EVERYBODY); round++) {
-    const next = turns.flatMap((turn, i) => (round < turn.length ? [firstOf(i) + turn[round]] : []));
-    cast.push(...shuffle(next, rng));
+    const next = roles.filter(i => round < TOWN[i].count).map(i => {
+      const n = TOWN[i].count;
+      return firstOf(i) + (Math.floor(luck(i, 39) * n) + circuit + round) % n;
+    });
+    const due = Math.floor((day % 5 + 1) * TRADES / 5) - start;
+    cast.push(...shuffle(next.slice(0, due), rng), ...shuffle(next.slice(due), rng));
   }
   return invite(cast.slice(0, count), seed);
 }

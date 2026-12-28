@@ -1,4 +1,4 @@
-// The 668 people who live in the city, and its musicians: their files, jobs, how they get about and how they fight.
+// Files, jobs, travel and fight routines for the full city roster.
 import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { BRAWL } from '../src/config/brawl.js';
@@ -44,8 +44,11 @@ function faults() {
 
 {
   const files = readdirSync(folder).filter((file) => file.endsWith('.rfp'));
-  check('there is a model for everybody', FOLK.length === 668 + MUSICIANS.length
-    && FOLK.every((name) => files.includes(`${name}.rfp`)),
+  const sheets = readdirSync(new URL('../docs/images/pedestrians/turnarounds/', import.meta.url))
+    .filter(n => /^RF.*\.png$/i.test(n)).map(n => n.slice(0, 6).toLowerCase());
+  check('every sheet and musician is in the roster with a model', FOLK.length === sheets.length + MUSICIANS.length
+    && new Set(FOLK).size === FOLK.length && sheets.every(name => FOLK.includes(name))
+    && MUSICIANS.every(({ id }) => FOLK.includes(id)) && FOLK.every((name) => files.includes(`${name}.rfp`)),
     `${files.length}`);
   const bad = FOLK.filter((name) => {
     const data = readFileSync(new URL(`${name}.rfp`, folder));
@@ -69,7 +72,7 @@ function faults() {
     for (let t = 0; t < 24; t += 0.17) {
       actWork(pose, who, t);
       for (const fault of faults()) wrong.add(`${name} at work: ${fault}`);
-      seen.push(JSON.stringify([pose.hands, pose.feet, pose.armL, pose.armR, pose.drop, pose.tools.slice(0,
+      seen.push(JSON.stringify([pose.hands, pose.feet, pose.armL, pose.armR, pose.drop, pose.nod, pose.look, pose.tools.slice(0,
         pose.count)]));
       actWalk(pose, who, t * 6, 1.4, t + 300);
       for (const fault of faults()) wrong.add(`${name} walking: ${fault}`);
@@ -79,7 +82,7 @@ function faults() {
     if (new Set(seen).size < 20) wrong.add(`${name} stands still at work`);
     works.add(seen.join());
   });
-  check('all 170 roles and every musician work, walk and run', TRADES === 170 && wrong.size === 0,
+  check('all 380 roles and every musician work, walk and run', TRADES === 380 && wrong.size === 0,
     [...wrong].slice(0, 6).join(', '));
   check('no two of them work alike', works.size === ROLES.length, `${works.size}`);
   actFlail(pose, 3.3);
@@ -92,8 +95,8 @@ function faults() {
   check('everybody has basic moves and better ones', BASIC.length >= 8 && FANCY.length >= 8,
     `${BASIC.length} and ${FANCY.length}`);
   const lacking = ROLES.filter(({ name }) => SIGNATURES[name]?.length !== 3).map(({ name }) => name);
-  check('every trade has three of its own', lacking.length === 0, lacking.join(', '));
-  const all = [...BASIC, ...FANCY, ...ROLES.flatMap(({ name }) => SIGNATURES[name] ?? [])];
+  check('every trade has a three-move routine', lacking.length === 0, lacking.join(', '));
+  const all = [...BASIC, ...FANCY, ...new Set(ROLES.flatMap(({ name }) => SIGNATURES[name] ?? []))];
   check('and no two moves share a name', new Set(all.map(({ name }) => name)).size === all.length);
   const wrong = new Set();
   ROLES.forEach(({ name }, role) => {
@@ -137,7 +140,7 @@ function faults() {
   check('fights are over in time', late === 0, `${late}`);
   check('and leave both of them where they stood', astray === 0, `${astray}`);
   check('nobody jumps from one place to another', leap < 0.35, `${leap.toFixed(2)} m in a frame`);
-  check('the moves of a trade get used', own.size > 425, `${own.size} of ${ROLES.length * 3}`);
+  check('the moves of a trade get used', own.size > 425, `${own.size} of ${new Set(Object.values(SIGNATURES).flat()).size}`);
 }
 
 {
@@ -148,7 +151,7 @@ function faults() {
     crowdOf(seed).slice(0, CROWD.count).some((who) => FOLK[who] === id))));
   check('two acts are out, with everybody in them', [7, 8, 9].every((seed) => inTown(seed).length === 2));
   check('another day brings other people', crowdOf(8).some((who) => !cast.includes(who)));
-  const met = new Set(Array.from({ length: 90 }, (_, day) => crowdOf(day)).flat());
+  const met = new Set(Array.from({ length: 90 }, (_, day) => crowdOf(day).slice(0, CROWD.count)).flat());
   check('and in time all of them', met.size === FOLK.length, `${met.size} in 90 days`);
 }
 

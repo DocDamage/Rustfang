@@ -1,11 +1,8 @@
 """Paints a body from its sheet: each spot takes its colour from whichever drawing faces it."""
 import numpy as np
-from page import blur
+from page import blur, grow
 from shape import ATLAS, LAYOUT
-
-
-def ramp(v, a, b):
-    t = np.clip((v-a)/(b-a), 0, 1); return t*t*(3-2*t)
+from upper_body import ramp
 
 
 def lookup(art, x, y):
@@ -55,27 +52,202 @@ def hanging(shape, art, x, y, z, nx, edge):
     spot = across+(along-across)*ramp(np.abs(nx), .55, .8)
     return lookup(art, b.c2+spot*b.k2, b.at(y, b.k2)), ramp(x-at(edge), 0, 4)*at((shape.tail[:, 0] > 0)*1.)
 
+
+def cheek_fit(art, b, x, mid, y, v, neck, amount, start=.58, join=.78):
+    """Find the cheek below the eye. One limit per side keeps the eyes and
+    mouth at their original width when hair or an ear crosses the outline."""
+    half = np.abs(x).max(1)[:, None]
+    q = x/np.maximum(half, 1.)
+    rows = np.flatnonzero((v[:, 0] > neck*.52) & (v[:, 0] < neck*.74))
+    if len(rows) < 4: return x
+    soft = blur(art[:int(y.max())+5], 1)
+
+    def sample(side, steps):
+        u = mid[rows]+side*half[rows]*steps[None, :]
+        return lookup(soft, b.cx+u, y[rows, :1])
+
+    inside = np.concatenate([sample(s, np.linspace(.3, .55, 9)) for s in (-1, 1)], axis=1)
+    light = inside.sum(2)
+    tone = np.median(inside[light >= np.median(light)], axis=0)
+    steps = np.linspace(start, 1., 22)
+    edge = {}
+    for s in (-1, 1):
+        off = np.abs(sample(s, steps)-tone).max(2) > .24
+        edge[s] = np.median(np.where(off.any(1), steps[np.argmax(off, axis=1)], 1.))-.03
+    out = q.copy()
+    for s in (-1, 1):
+        # If one cheek is already hidden by hair, use the opposite limit.
+        last = edge[s] if edge[s] > start+.03 else edge[-s]
+        if not start+.03 < last < join: continue
+        past = s*q-start
+        out = np.where(past > 0, s*(start+past*(last-start)/(join-start)), out)
+    return mix(x, out*half, amount)
+
+
+def head_paint(shape, art, y, cols):
+    """One face per head. Sample the dense surface radially, using the profile
+    only for the ear and the back of the skull below the hairline.
+    """
+    b = shape.b
+    surface = shape.head_surface
+    u = np.linspace(0, surface.shape[1]-1, cols)[None, :]
+    v = np.clip(y-b.top, 0, len(surface)-1)
+    i, j = np.floor(v).astype(int), np.floor(u).astype(int)
+    k, l = np.minimum(i+1, len(surface)-1), np.minimum(j+1, surface.shape[1]-1)
+    a = mix(surface[i,j], surface[k,j], (v-i)[...,None])
+    c = mix(surface[i,l], surface[k,l], (v-i)[...,None])
+    x, _, z = np.moveaxis(mix(a, c, (u-j)[...,None]), -1, 0)
+    turn = np.cos(u*2*np.pi/(surface.shape[1]-1))
+    forehead = ramp(v, shape.neck*.18, shape.neck*.31)
+    # Move the join off the cheek. A second set of eyes, lips or glasses
+    # painted from either side drawing must never enter the face island.
+    back = np.interp(v, np.arange(len(shape.back)), shape.back)
+    front = np.interp(v, np.arange(len(shape.zf)), shape.zf)
+    # Map a continuous length of the temple onto the transition. Clamping
+    # here stretches one vertical line across the entire cheek.
+    temple = back + (.38+.28*turn)*(front-back)
+    lateral = mix(z, np.minimum(z,temple), forehead*ramp(turn,-.58,.06))
+    side = np.where((np.sin(u*np.pi/48) > 0)[...,None],
+                    lookup(art, b.c3-lateral*b.k3, b.at(y,b.k3)),
+                    lookup(art, b.c2+lateral*b.k2, b.at(y,b.k2)))
+    # Stop before the foreshortened front-view ear. The profile provides
+    # the ear at its natural width. Keep the nose and eyes at full scale.
+    mid = (x.max(1)+x.min(1))[:,None]/2
+    face_x = mid + cheek_fit(art, b, x-mid, mid, y, v, shape.neck, forehead)
+    face = lookup(art, b.cx+face_x, y)
+    hair = lookup(art, b.cb-x*b.kb, b.at(y,b.kb))
+    to_side = ramp(turn, .76+.02*forehead, .53+.09*forehead)
+    to_back = ramp(turn, -.43, -.78)
+    if shape.fix.get('mane'):
+        # Wide locks continue behind the skull and have their own side view.
+        to_back = to_back*(1-ramp(back-z, 1, 5)*ramp(np.abs(np.sin(u*np.pi/48)), .45, .75))
+    color = mix(mix(face,side,to_side[...,None]), hair, to_back[...,None])
+    if 'swing' in shape.fix:
+        strand, amount = hanging(shape, art, x, y, z, np.sin(u*np.pi/48), b.outer[1])
+        behind = ramp(back-z, 1, 5)
+        color = mix(color, strand, (amount*behind)[...,None])
+    return color
+
+
+def arm_paint(shape, name, art, y, cols):
+    """Wrap a masked strip of sleeve and skin around this arm. Sampling
+    the profile here would also pick up the shirt, bag or apron behind it.
+    """
+    b = shape.b
+    rows, center, radius = getattr(shape, name)['profile']
+    side = 1 if name=='armL' else -1
+    angle = np.linspace(0, 2*np.pi, cols)[None,:]
+    across = np.sin(angle)*side
+    height = np.clip(y-b.top, rows[0]+4, rows[-1]-3)
+    axis = np.interp(height, rows, center)
+    width = np.interp(height, rows, radius)
+    arm = b.limbs[side]
+    outer = np.interp(height, rows, arm['outer'][rows])
+    inner = np.interp(height, rows, arm['inner'][rows])
+    # The shoulder blends into the shirt. Stay on its outer half until
+    # there is space between the arm and the chest.
+    inside = np.maximum(inner, axis-width)
+    inside += width*.48*ramp(height, arm['pit']+4, rows[0]+4)
+    outside = np.minimum(outer, axis+width)
+    span = np.maximum(outside-inside, 1.)
+    offset = np.minimum(2.3, span*.25)
+    x = outside-offset-(1-across)*.5*(span-2*offset)
+    face = lookup(art, b.cx+side*x, height+b.top)
+    rear = lookup(art, b.cb-side*x*b.kb, b.at(height+b.top, b.kb))
+    # A mismatch in the rear outline can put a second strap or the side
+    # of the coat on the arm. Only use rear paint within the same material.
+    difference = np.max(np.abs(blur(face,2)-blur(rear,2)), axis=2)
+    blend = ramp(-np.cos(angle), -.18, .52)*ramp(difference,.34,.13)
+    color = mix(face, rear, blend[...,None])
+    if side == -1 and 'bag' in b.fix:
+        # A dark bag shows through bent fingers. Borrow the unoccluded
+        # palm below the other cuff, leaving the strap on the body.
+        other = b.limbs[1]
+        near, far = [np.interp(height, rows, other[key][rows]) for key in ('inner','outer')]
+        clean = lookup(art, b.cx + (near+far)/2 + .25*across*(far-near), height+b.top)
+        color = mix(color, clean, ramp(height, rows[-1]-32, rows[-1]-23)[...,None])
+    # Follow the curled tips on the outside of the hand. Leave the watch,
+    # cuff, gloves and any tattoos on the original strip.
+    along = (height-rows[0])/(rows[-1]-rows[0])
+    u = np.mod(angle*side/(2*np.pi),1.)
+    fingers = 0
+    for seam in (.14,.25,.36):
+        fingers += np.exp(-((u-seam-.019*np.sin(28*along))/.011)**2)
+    crease = ramp(along,.845,.93)*ramp(along,.985,.935)*fingers
+    return color*(1-.42*crease[...,None])
+
+
+def hand_paper(b):
+    """Page showing between thumb and palm, on the front and the back drawing."""
+    page = b.page
+    distance = np.abs(page.rgb-page.paper).max(2)
+    like = distance < .11
+    out = np.zeros(page.solid.shape, bool)
+    for side in (-1, 1):
+        arm = b.limbs[side]
+        for i in range(arm['end']-int(b.tall*.11), arm['end']+3):
+            for c, w, k in ((b.cx, side, 1), (b.cb, -side*b.kb, b.kb)):
+                lo, hi = sorted((c+w*(arm['inner'][i]-7), c+w*(arm['outer'][i]+3))); row = int(b.at(b.ys[i], k))
+                out[row, int(lo):int(hi)+1] = like[row, int(lo):int(hi)+1]
+    near = distance < .3
+    for _ in range(2):
+        out |= near & grow(out)
+    return out
+
+
+def profile_hands(b):
+    """The side drawings with the near hand taken off the coat or trousers behind it, for painting trunk and legs."""
+    page = b.page; gone = np.zeros(page.solid.shape, bool)
+    for side, c, k, way in ((1, b.c3, b.k3, -1), (-1, b.c2, b.k2, 1)):
+        arm = b.limbs[side]; end = arm['end']; seen = []
+        if arm['palm'] is None: continue
+        for i in range(end-int(b.tall*.07), end-6):
+            p, q = sorted((b.cx+side*(arm['inner'][i]+3), b.cx+side*(arm['outer'][i]-3)))
+            if q-p > 2: seen.append(page.rgb[b.ys[i], int(p):int(q)+1])
+        if not seen: continue
+        tone = np.median(np.concatenate(seen), axis=0); hue = tone/max(tone.sum(), 1e-3); mid = c+way*arm['palm']*k
+        y0, y1 = int(b.at(b.ys[end]-b.tall*.13, k)), int(b.at(b.ys[end]+5, k)); x0, x1 = int(mid-b.tall*.05), int(mid+b.tall*.05)
+        box = page.rgb[y0:y1, x0:x1]; light = box.sum(2)/max(tone.sum(), 1e-3)
+        like = (np.abs(box/np.maximum(box.sum(2, keepdims=True), 1e-3)-hue).max(2) < .05) & (light > .45) & (light < 1.5)
+        limit = .8 if b.fix.get('hue') else .62
+        if .12 < like.mean() < limit: gone[y0:y1, x0:x1] = like
+    return grow(gone, 4)
+
+
 def paint(shape):
-    b, page = shape.b, shape.b.page; art = page.bleed(b.slivers()); strips = {}; soft = blur(art, 3)
+    b = shape.b
+    mask = b.slivers() | hand_paper(b) | profile_hands(b)
+    for x0, y0, x1, y1 in b.fix.get('hide_profiles', ()):
+        mask[y0:y1, x0:x1] = True
+    art = b.page.bleed(mask)
+    cloth = art
+    if 'bag' in b.fix:
+        # Fill the portion of the bag covered by the moving arm.
+        hidden = np.zeros(b.page.solid.shape, bool)
+        side = b.fix.get('bag_side', -1)
+        arm = b.limbs[side]
+        for i in range(b.fix['bag'][0][0]-b.top, arm['end']+1):
+            a, c = sorted(int(b.cx+side*arm[edge][i]) for edge in ('outer','inner'))
+            hidden[b.ys[i], a-1:c+2] = True
+        cloth = b.page.bleed(hidden | mask)
+    strips = {}
+    soft = blur(cloth, 3)
     atlas = np.zeros((ATLAS[1], ATLAS[0], 3), 'f'); rows = np.arange(len(shape.back))
     for name, rings, cols, (left, top, w, h) in LAYOUT:
         P, N = shape.parts[name], shape.normals(name); v = strips[name] = strip(P)
         Q = grid(P, h, w, v); n = grid(N, h, w, v); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
         x, y, z = Q[..., 0], Q[..., 1]+b.top, Q[..., 2]; flat = np.maximum(np.hypot(n[..., 0], n[..., 2]), 1e-3)
         nx, nz = n[..., 0]/flat, n[..., 2]/flat
-        front, back = lookup(art, b.cx+x, y), lookup(art, b.cb-x*b.kb, b.at(y, b.kb))
-        profile = lambda theirs: lookup(art, b.c3-z*b.k3, b.at(y, b.k3)) if theirs else lookup(art, b.c2+z*b.k2, b.at(y, b.k2))
-        out = np.abs(x-(x.max(1)+x.min(1))[:, None]/2)/np.maximum((x.max(1)-x.min(1))[:, None]/2, 1)
         if name == 'head':
-            side = np.where((x > 0)[..., None], profile(True), profile(False)); s = ramp(out, .74, .88)
-            if shape.fix.get('wild'): s = ramp(np.abs(nx), .72, .92)          # hair all round, wider than the face
-            if shape.fix.get('mane'):                         # a lot of hair behind: its sides are in the profile
-                behind = ramp(np.interp(y-b.top, rows, shape.back)-z, 1, 5)*np.interp(y-b.top, rows, (shape.tail[:, 0] > 0)*1.)
-                s = np.maximum(s, ramp(np.abs(nx), .45, .75)*behind)
-        elif name[:3] == 'leg':
+            atlas[top:top+h,left:left+w] = head_paint(shape,art,y,w)
+            continue
+        if name.startswith('arm'):
+            atlas[top:top+h,left:left+w] = arm_paint(shape,name,art,y,w)
+            continue
+        front, back = lookup(cloth, b.cx+x, y), lookup(art, b.cb-x*b.kb, b.at(y, b.kb))
+        profile = lambda theirs: lookup(art, b.c3-z*b.k3, b.at(y, b.k3)) if theirs else lookup(art, b.c2+z*b.k2, b.at(y, b.k2))
+        if name[:3] == 'leg':
             side = profile(name[3] == 'L'); s = ramp(np.abs(nx), .62, .85)*ramp(y-b.top, shape.palm, shape.palm+10)
-        elif name[:3] == 'arm':
-            side = profile(name[3] == 'L'); s = ramp(np.abs(nx), .55, .8)
         else:
             side = np.where((x > 0)[..., None], profile(True), profile(False))
             behind = ramp(np.interp(y-b.top, rows, shape.back)-z, 1, 5)*np.interp(y-b.top, rows, (shape.tail[:, 0] > 0)*1.)
@@ -86,8 +258,8 @@ def paint(shape):
             front = front*(1-hid)+lookup(soft, b.cx+x1, y)*hid; back = back*(1-hid)+lookup(soft, b.cb-x1*b.kb, b.at(y, b.kb))*hid
         f = ramp(nz, -.12, .12)[..., None]; s = s[..., None]
         color = (front*f+back*(1-f))*(1-s)+side*s
-        if name in ('trunk', 'head') and 'swing' in shape.fix:
+        if name == 'trunk' and 'swing' in shape.fix:
             hair, much = hanging(shape, art, x, y, z, nx, b.edges[1] if name == 'trunk' else b.outer[1]-4)
-            color = mix(color, hair, (much*behind if name == 'head' else much)[..., None])
+            color = mix(color, hair, much[..., None])
         atlas[top:top+h, left:left+w] = color
     return atlas, strips

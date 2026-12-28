@@ -171,11 +171,21 @@ class Page:
         dark = self.rgb.max(2) < .3
         rim = solid & ~shrink(solid, outline+3) & dark       # the outline is wider in places
         core &= ~rim
-        rgb = self.rgb*core[..., None]; w = core.astype('f')
+        # Only sum the four neighbours of pixels reached in this pass.
+        # The empty border lets row offsets work at the edges of the page.
+        valid = np.pad(core, 1)
+        step = valid.shape[1]
+        wide = np.zeros((*valid.shape, 4), 'f')
+        wide[1:-1, 1:-1, :3] = self.rgb*core[..., None]
+        wide[1:-1, 1:-1, 3] = core
+        pixels = wide.reshape(-1, 4)
         for _ in range(reach):
-            if (w > 0).all(): break
-            wide = np.pad(np.dstack([rgb, w]), ((1, 1), (1, 1), (0, 0)))
-            total = wide[:-2, 1:-1]+wide[2:, 1:-1]+wide[1:-1, :-2]+wide[1:-1, 2:]
-            new = (w == 0) & (total[..., 3] > 0)
-            rgb[new] = total[new, :3]/total[new, 3:]; w[new] = 1
-        return np.where((w > 0)[..., None], rgb, self.rgb).astype('f')
+            fresh = ~valid[1:-1, 1:-1] & (valid[:-2, 1:-1] | valid[2:, 1:-1] |
+                                          valid[1:-1, :-2] | valid[1:-1, 2:])
+            y, x = np.nonzero(fresh)
+            if not len(y): break
+            i = (y+1)*step+x+1
+            total = pixels[i-step]+pixels[i+step]+pixels[i-1]+pixels[i+1]
+            pixels[i] = total/total[:, 3:]
+            valid[y+1, x+1] = True
+        return np.where(valid[1:-1, 1:-1, None], wide[1:-1, 1:-1, :3], self.rgb)

@@ -2,7 +2,7 @@
 // what is painted on them. A row of the first and a layer of the second is one person.
 import { DataArrayTexture, DataTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RGBAFormat,
   SRGBColorSpace } from 'three';
-import { ATLAS, POINTS } from './folk-layout.js';
+import { ATLAS, HEM_POINT, POINTS, joinStrips } from './folk-layout.js';
 
 const text = new TextDecoder();
 const POINT = 16; // bytes
@@ -35,6 +35,7 @@ export async function decodeFolk(buffer) {
     rows[i * 8 + 6] = view.getUint8(b + 3) / 255;
     rows[i * 8 + 7] = view.getUint8(b + 4) / 255;
   }
+  info.hem = rows[HEM_POINT * 8 + 1];
   return { info, rows, webp: new Uint8Array(buffer, from + packed) };
 }
 
@@ -72,7 +73,9 @@ export function createFolkStore(names, half = false) {
       points.image.data.set(rows, layer * POINTS * 8);
       pen.drawImage(image, 0, 0, wide, high);
       image.close();
-      pixels.set(pen.getImageData(0, 0, wide, high).data, layer * wide * high * 4);
+      const skin = pen.getImageData(0, 0, wide, high).data;
+      joinStrips(skin, wide);
+      pixels.set(skin, layer * wide * high * 4);
       infos[layer] = info;
       if (layer % BREATH === BREATH - 1) await new Promise((done) => { setTimeout(done, 8); });
     }

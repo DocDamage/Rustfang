@@ -11,6 +11,7 @@ import { actCharge, actDown, actFlail, actWalk, actWork } from './acting.js';
 import { createFigures } from './figure.js';
 import { actFight, actMob } from './fights/index.js';
 import { createFolk } from './folk.js';
+import { strideScale } from './folk-pose.js';
 import { phaseOf } from './gait.js';
 import { createContestantFigures } from './contestant-figure.js';
 import { drawContestant } from './contestant-poses.js';
@@ -34,7 +35,9 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
   scene.add(root);
   const material = createMachineMaterial(skins.map);
   const plain = createFigures(root, material, skins); // until the others have been fetched
-  const folk = createFolk(root, world.cast.map((who) => FOLK[who]), BATTER, LOOK, { material, skins }, half);
+  const pick = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('folk') : '';
+  const names = pick ? pick.split(',').filter(Boolean) : world.cast.map((who) => FOLK[who]);
+  const folk = createFolk(root, names, BATTER, LOOK, { material, skins }, half);
   let figures = plain;
   const missiles = createMissiles(root, material, skins, options);
   const contestants = createContestantFigures(root, material, skins);
@@ -62,12 +65,14 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
 
   /** Follows somebody's feet. Returns how fast they are going and how far round their stride is. */
   function follow(p, x, z, dt) {
-    const path = paths[p.id] ??= { x, z, yaw: p.yaw, beat: p.id * 1.7, speed: 0 };
+    const path = paths[p.id] ??= { x, z, yaw: p.yaw, beat: p.id * 1.7, travel: 0, speed: 0 };
     const ahead = (x - path.x) * Math.sin(p.yaw) + (z - path.z) * Math.cos(p.yaw);
     if (Math.abs(ahead) > LEAP) Object.assign(path, { yaw: p.yaw, speed: 0 });
     else if (dt > 0) {
       path.speed = lerp(path.speed, ahead / dt, Math.min(1, dt * 9));
-      path.beat += phaseOf(ahead, Math.abs(path.speed));
+      const info = folk.store.infos[p.id % names.length];
+      path.beat += phaseOf(ahead, Math.abs(path.speed)) / (info ? strideScale(info) : 1);
+      path.travel += ahead;
     }
     path.yaw = lerpAngle(path.yaw, p.yaw, Math.min(1, dt * 12));
     return Object.assign(path, { x, z });
@@ -80,6 +85,12 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
     else if (p.foe && p.squared >= 0) actFight(pose, p, now);
     else if (p.work) actWork(pose, p.who, now - p.since);
     else actWalk(pose, p.who, path.beat, Math.abs(path.speed), now + p.id * 3.1, p.state === 'flee');
+    pose.travel = path.travel;
+    const aid = folk.store.infos[p.id % names.length]?.equipment;
+    if (aid && !['sling','torch','bag'].includes(aid.kind)) {
+      // The frame stays on the ground, including during the panic gait.
+      pose.rise = pose.pitch = pose.roll = pose.turn = pose.ahead = pose.aside = 0;
+    }
     const [s, c] = [Math.sin(path.yaw), Math.cos(path.yaw)];
     const { ahead, aside, rise, turn, pitch, roll } = pose;
     figures.at(p.id, x + s * ahead + c * aside, y + rise, z + c * ahead - s * aside, path.yaw + turn, pitch, roll,

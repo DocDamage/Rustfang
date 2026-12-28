@@ -17,8 +17,17 @@ const ONE = new Vector3(1, 1, 1);
 const [root, goal, line, bend, was, want, at, sole] = Array.from({ length: 8 }, () => new Vector3());
 const [first, second, held] = Array.from({ length: 3 }, () => new Quaternion());
 
+/** Shorter steps under ankle-length skirts and robes. */
+export function strideScale({ coat, hem, joints }) {
+  if (!coat || hem === undefined) return 1;
+  // Very long garments limit the length of a step. Preserve normal
+  // strides for coats and aprons that stop above the knee.
+  return 1 - .34 * Math.max(0, Math.min(1, (joints[8][1] - hem) / .38));
+}
+
 /** How this person stands at ease, from the way they were drawn. */
-export function restOf({ joints, hands, feet, wide, deep = BELLY }) {
+export function restOf(info) {
+  const { joints, hands, feet, wide, deep = BELLY } = info;
   const lean = (from, to) => Math.atan2(Math.abs(to[0]) - Math.abs(from[0]), from[1] - to[1]);
   const arms = [joints[3], joints[5]].map((joint, i) => {
     const drawn = lean(joint, hands[i]);
@@ -33,7 +42,8 @@ export function restOf({ joints, hands, feet, wide, deep = BELLY }) {
     const foot = [joint[0] + (i ? -1 : 1) * Math.sin(drawn * CLOSE) * long, feet[i][1], feet[i][2]];
     return { drawn, long, foot, ankle: feet[i] };
   });
-  return { joints, arms, legs, size: (joints[3][1] + joints[5][1]) / 2 / SHOULDER, belly: Math.max(0, deep - BELLY) };
+  return { joints, arms, legs, stride: strideScale(info),
+    size: (joints[3][1] + joints[5][1]) / 2 / SHOULDER, belly: Math.max(0, deep - BELLY) };
 }
 
 /** A place written for the usual size, on this body: further out in front of anybody with more in the way. */
@@ -90,7 +100,8 @@ function reach(upper, parent, joint, middle, tip, target, px, py, pz) {
 /** Works out the bones for `pose` about their own feet. `palms` gets where the two hands are. */
 export function bendBones(rest, pose, palms) {
   const { joints, arms, legs, size } = rest;
-  bones[HIPS].makeTranslation(0, -pose.drop * size, pose.shift * size);
+  const stride = pose.moving || !pose.mode ? rest.stride : 1;
+  bones[HIPS].makeTranslation(0, -pose.drop * size * stride * stride, pose.shift * size);
   hinge(bones[CHEST], bones[HIPS], joints[CHEST], pose.lean, pose.twist, pose.sway);
   hinge(bones[HEAD], bones[CHEST], joints[HEAD], pose.nod, pose.look - pose.twist, pose.tilt);
   for (let i = 0; i < 2; i++) {
@@ -114,11 +125,49 @@ export function bendBones(rest, pose, palms) {
       continue;
     }
     const stance = legs[i].drawn;
-    hinge(bones[leg], bones[HIPS], joints[leg], -(i ? pose.legR : pose.legL), 0,
+    hinge(bones[leg], bones[HIPS], joints[leg], -stride * (i ? pose.legR : pose.legL), 0,
       side * (stance * CLOSE + pose.apart - stance));
-    hinge(bones[leg + 1], bones[leg], joints[leg + 1], i ? pose.kneeR : pose.kneeL, 0, 0);
+    hinge(bones[leg + 1], bones[leg], joints[leg + 1], stride * (i ? pose.kneeR : pose.kneeL), 0, 0);
   }
   return bones;
+}
+
+// Keep grips in the authored frame. A wheel push starts behind the axle,
+// travels along the rim, then lifts clear for the recovery stroke.
+export function supportPose(rest, info, pose) {
+  const { kind, variant } = info.equipment;
+  if (kind === 'sling') {
+    bones[3].copy(bones[CHEST]);
+    bones[4].copy(bones[CHEST]);
+    return;
+  }
+  if (kind === 'bag' || kind === 'torch') return;
+  const { moving, beat } = pose;
+  const seated = kind === 'chair' || kind === 'scooter';
+  const frame = kind === 'walker' && (variant === 'B' || variant === 'D');
+  bones[HEAD].premultiply(turn.copy(bones[CHEST]).invert());
+  for (let i = 0; i < (seated ? BONES : 7); i++) {
+    if (i !== HEAD && !(kind === 'cane' && (i === 3 || i === 4))) bones[i].identity();
+  }
+  for (let i = 0; i < 2; i++) {
+    const arm = 3 + 2*i;
+    if (kind === 'crutch' || frame) {
+      const t = frame ? 2*beat : beat + i*Math.PI;
+      const lift = Math.max(0, Math.cos(t)) ** 2;
+      const dz = Math.sin(t)*moving*(frame ? .09 : .115);
+      const dy = moving*lift*(frame ? .05 : .075);
+      // Move an entire non-rolling frame as one piece. Blend the upper
+      // arm halfway so the sleeve stays against the shoulder.
+      bones[arm].makeTranslation(0,dy*.5,dz*.5);
+      bones[arm+1].makeTranslation(0,dy,dz);
+    } else if (kind === 'chair' && (variant === 'A' || variant === 'C')) {
+      const [x,y,z] = info.hands[i];
+      const arc = Math.sin(beat)*moving;
+      const lift = Math.max(0,-Math.cos(beat))*moving;
+      sole.set(x, y + .056*lift - .025*arc*arc, z + .124*arc);
+      reach(arm, CHEST, rest.joints[arm], rest.joints[arm+1], info.hands[i], sole, i ? -.35 : .35, -.3, -1);
+    }
+  }
 }
 
 /**

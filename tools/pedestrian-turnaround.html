@@ -35,12 +35,13 @@ const cam=new PerspectiveCamera(4,innerWidth/innerHeight,1,900);
 const tall=Math.max(rows*high,cols*wide/cam.aspect),far=tall/2/Math.tan(Math.PI/90);
 cam.position.set(0,0,far);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
 function frame(now){
-  folk.begin(q.has('thin')?undefined:cam.position.clone().set(0,0,0));
+  folk.begin(q.has('thin')?undefined:cam.position.clone().set(0,0,0),now);
   ids.forEach((_,i)=>{
     const x=((i%cols)-(cols-1)/2)*wide,y=((rows-1)/2-Math.floor(i/cols))*high-.93,pose=createPose();
     const info=folk.store.infos[i],rest=restOf(info),beat=now*6;
     if(kind==='drawn')Object.assign(pose,{out:rest.arms[0].drawn-rest.arms[0].hang,apart:rest.legs[0].drawn*.58});
     if(kind==='walk'||kind==='run'){
+      Object.assign(pose,{beat,travel:now*(kind==='run'?2.3:1.25),moving:1,mode:kind});
       const s=Math.sin(beat)*(kind==='run'?1:.5),c=Math.cos(beat);
       Object.assign(pose,{legL:s,legR:-s,kneeL:Math.max(0,c)*.9+.08,kneeR:Math.max(0,-c)*.9+.08,armL:-s*.8,armR:s*.8,
         elbowL:.35,elbowR:.35,twist:s*.15});

@@ -23,7 +23,8 @@ ACTS = {
     }),
     'iron-vesper': ('vol-2/Groups/03_Iron_Vesper.png', {
         'mu-iron-morga': dict(box=(26, 44, 928, 396), cuts=(290, 502, 682), height=1.88, crossed=True, sides=True, fix=dict(
-            mane=True, wild=True)),
+            mane=True, wild=True, span={-1: ((174, 52, 77), (208, 60, 85), (235, 54, 75),
+                                             (269, 61, 82), (306, 65, 76))})),
         'mu-iron-cairn': dict(box=(26, 399, 928, 743), cuts=(287, 502, 676), height=1.96, crossed=True),
         'mu-iron-ash': dict(box=(26, 746, 928, 1104), cuts=(272, 490, 670), height=1.82, crossed=True, sides=True, fray=.14, fix=dict(
             wild=True)),

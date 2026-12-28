@@ -3,9 +3,10 @@
 import { InstancedBufferAttribute, DataTexture, Euler, FloatType, Matrix4, Mesh, NearestFilter, Quaternion, RGBAFormat, Vector3 } from 'three';
 import { crowdGeometry, sharedPoints } from './folk-layout.js';
 import { createFolkMaterials } from './folk-material.js';
-import { BONES, HEAD_BONE, bendBones, restOf, writeBones } from './folk-pose.js';
+import { BONES, HEAD_BONE, bendBones, restOf, supportPose, writeBones } from './folk-pose.js';
 import { createFolkStore } from './folk-store.js';
 import { createProps } from './props.js';
+import { createEquipment } from './folk-equipment.js';
 
 const MOST = 160; // drawn at once
 const NEAR = 26; // metres
@@ -20,6 +21,7 @@ const MIDDLE = 0.9; // what they turn about when thrown
  */
 export function createFolk(root, names, batter, ink, props, half = false) {
   const store = createFolkStore(names, half);
+  const equipment = createEquipment(root);
   const hands = props && createProps(root, props.material, props.skins);
   const bones = new DataTexture(new Float32Array(ROW * MOST), BONES * 3, MOST, RGBAFormat, FloatType);
   Object.assign(bones, { minFilter: NearestFilter, magFilter: NearestFilter });
@@ -67,15 +69,20 @@ export function createFolk(root, names, batter, ink, props, half = false) {
     const k = Math.min(1, (clock - mood.since) / CHANGE);
     const fade = k < 1 ? Math.max(1 - Math.exp(-16 * Math.max(0, clock - mood.seen)), k * k * k) : 1;
     mood.seen = clock;
+    const info = store.infos[layer], kind = info.equipment?.kind;
     const bent = bendBones(rests[layer], pose, palms);
+    if (kind) supportPose(rests[layer], info, pose);
     writeBones(bones.image.data, drawn * ROW, base, mood.last, fade);
+    if (kind && kind !== 'sling') equipment.put(info, base, bent, rests[layer], pose);
     const { elements: e } = base;
     const far = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z);
-    if (hands && pose.count && far < HANDS) {
+    if (!kind && hands && pose.count && far < HANDS) {
       hands.put(pose, rests[layer], palms, bent[HEAD_BONE], base, mood.had, k);
     }
     const { geometry } = meshes[far < NEAR ? 0 : 1];
     geometry.attributes.who.setXYZ(geometry.instanceCount, layer, drawn, coat ? 1 : 0);
+    geometry.attributes.drape.setXYZ(geometry.instanceCount, info.coat ? info.joints[0][1] : 0,
+      info.joints[8][1], info.hem ?? 0);
     if(ink.faces){
       const f=pose.face,i=geometry.instanceCount;
       geometry.attributes.landmarks.setXYZW(i,f.mouth,f.eye,f.x,f.blink);
@@ -93,6 +100,7 @@ export function createFolk(root, names, batter, ink, props, half = false) {
       drawn = 0;
       clock = now;
       hands?.begin();
+      equipment.begin();
       if (from) eye.copy(from);
       for (const { geometry } of meshes) geometry.instanceCount = 0;
     },
@@ -114,6 +122,7 @@ export function createFolk(root, names, batter, ink, props, half = false) {
       for (const mesh of meshes) {
         mesh.visible = mesh.geometry.instanceCount > 0;
         mesh.geometry.attributes.who.needsUpdate = mesh.visible;
+        mesh.geometry.attributes.drape.needsUpdate = mesh.visible;
         if(ink.faces&&mesh.visible){
           mesh.geometry.attributes.landmarks.needsUpdate=true;
           mesh.geometry.attributes.speech.needsUpdate=true;

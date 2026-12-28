@@ -43,8 +43,8 @@ function begin({ id = 'hellblock', robot = false, count = 1, who = brave, near =
 }
 
 {
-  const lacking = ROLES.filter((_, i) => !brave.some((who) => roleIndex(who) === i));
-  check('every trade has somebody brave', lacking.length === 0, `${brave.length} of ${FOLK.length} people`);
+  const lacking = ROLES.filter(({quiet}, i) => brave.some((who) => roleIndex(who) === i) === !!quiet);
+  check('each fighting trade has volunteers and quiet roles never join', lacking.length === 0, `${brave.length} of ${FOLK.length} people`);
   check('and somebody who is not', brave.length < FOLK.length / 2);
   const late = Object.entries({ basic: BASIC, fancy: FANCY, own: Object.values(SIGNATURES).flat() })
     .flatMap(([kind, list]) => list.filter(({ aim, time }) => aim !== 'thrown'

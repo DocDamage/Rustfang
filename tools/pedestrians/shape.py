@@ -4,6 +4,7 @@ Every pedestrian has the same rings, columns, triangles and paint layout (LAYOUT
 how they hang on the bones, and what is painted on them."""
 import numpy as np
 from measure import median, smooth
+from upper_body import arm_surface, head_surface
 
 #            rings, columns, and the box in the 512 x 256 atlas: left, top, width, height
 LAYOUT = [('trunk', 24, 24, (0, 0, 208, 256)), ('head', 24, 24, (208, 0, 208, 84)),
@@ -57,7 +58,8 @@ class Shape:
     def __init__(self, body):
         self.b = body; self.fix = body.fix; self.parts = {}
         self._landmarks(); self._behind()
-        self._head(); self._trunk()
+        self.parts['head'], self.head_surface = head_surface(self, ring, pick_rows)
+        self._trunk()
         for name, side in (('L', 1), ('R', -1)): self._arm(name, side); self._leg(name, side)
         self._bones(); self._weights()
 
@@ -132,18 +134,6 @@ class Shape:
         self.parts[name] = P
         return keep
 
-    def _head(self):
-        b = self.b; end = self.neck+7; i = np.arange(0, end); lo, hi = b.outer
-        xl, xr = smooth(lo, 1)[i], smooth(hi, 1)[i]
-        # Below the chin the head runs on as a neck, inside the collar.
-        k = self.neck-1; xl[k:] = np.maximum(xl[k:], xl[k]); xr[k:] = np.minimum(xr[k:], xr[k])
-        zb, zf = self.back[i].copy(), self.zf[i].copy()
-        zf[k:] = np.minimum(zf[k:], zf[k]); zb[k:] = np.maximum(zb[k:], zb[k])
-        # The nose, lips and chin stand out from the middle of the face only.
-        flat = np.array([np.min(zf[max(q-7, 0):q+8]) for q in i]); flat = np.array([np.max(flat[max(q-7, 0):q+8]) for q in i])
-        nose = np.where((i > self.neck*.42) & (i < self.neck-1), np.clip(zf-flat, 0, 9), 0); nose = smooth(nose, 1)
-        self._tube('head', i, xl, xr, zb, zf-nose, 2.25, self.tail[i], nose, extra=(nose*2,))
-
     def _trunk(self):
         b = self.b; first = self.neck-2; i = np.arange(first, self.end+1); edge = {}
         for side in (-1, 1):
@@ -151,33 +141,33 @@ class Shape:
             at = np.arange(len(e)); under = np.minimum(e, arm['inner']+4); t = np.clip((at-tip)/12, 0, 1)
             e = np.where(at < arm['pit']+2, e*(1-t)+under*t, e)          # the shoulder runs on into the sleeve
             e[tip+20:self.end+1] = level(e[tip+20:self.end+1])
-            edge[side] = smooth(e, 2)
+            # Keep the top of the sleeve on its own bone. Carry the chest
+            # into the shoulder joint, without a second pointed shoulder.
+            shoulder = arm['joint'][0]
+            overlap = np.clip(arm['sleeve']*.14, 3, 6)
+            limit = shoulder + overlap + np.maximum(0, at-tip-22)*.45
+            edge[side] = smooth(np.minimum(e, limit), 3)
         lo, hi = -edge[-1][i], edge[1][i]
-        neck = min(b.outer[1][first]-b.outer[0][first], b.tall*.2)/2
-        lo[:2], hi[:2] = np.maximum(lo[:2], -neck), np.minimum(hi[:2], neck)
+        throat_ring = self.head_surface[first]
+        collar = np.clip((i-first)/10., 0., 1.)
+        lo = np.maximum(lo, throat_ring[:,0].min()*.83-45*collar)
+        hi = np.minimum(hi, throat_ring[:,0].max()*.83+45*collar)
         zb, zf = smooth(self.back, 2)[i], smooth(self.zf, 2)[i]
         # The chin overhangs the chest in profile; the collar does not start out there.
         throat = float(np.min(self.zf[self.neck-1:self.neck+9])); q = min(8, len(i)-1)
         zf[:q] = np.minimum(zf[:q], np.linspace(throat, max(zf[q], throat), q))
+        zb = np.maximum(zb, throat_ring[:,2].min()+3-40*collar)
+        zf = np.minimum(zf, throat_ring[:,2].max()-3+40*collar)
         self._tube('trunk', i, lo, hi, zb, zf, 2.45, self.tail[i])
 
     def _arm(self, name, side):
-        b = self.b; arm = b.limbs[side]; i = np.arange(arm['first'], arm['end']+1)
-        outer, inner = arm['outer'].copy(), arm['inner'].copy(); e = arm['end']
-        outer[e+1:], inner[e+1:] = outer[e], inner[e]
-        outer, inner = smooth(outer, 1)[i], smooth(inner, 1)[i]
-        inner = np.minimum(inner, outer-3)
-        tip = arm['tip']; over = np.clip((tip+7-i)/10, 0, 1)      # rounded over at the shoulder
-        joint = arm['joint'][0]; mid = (outer+inner)/2; half = (outer-inner)/2
-        inner, outer = inner+over*np.maximum(joint-half*.75-inner, 0)*.4, outer
-        jy = arm['joint'][1]-b.top; z0 = (self.back[jy]+self.zf[jy])/2-1.5
-        t = np.clip((i-jy)/max(arm['end']-jy, 1), 0, 1); z = z0+np.clip(arm['palm']-z0, -10, 30)*t**1.3
-        half = (outer-inner)/2; deep = np.clip(half*(1.04-.06*t), 0, 24); deep = smooth(deep, 3)
-        deep[:4] = np.minimum(deep[:4], half[:4]*1.0)
-        xl, xr = (inner, outer) if side > 0 else (-outer, -inner)
-        self._tube('arm'+name, i, xl, xr, z-deep, z+deep, 2.15)
-        hand = slice(int(len(i)*.85), None)
-        self.__dict__['arm'+name] = dict(joint=(side*arm['joint'][0], jy, z0), hand=(side*float(mid[hand].mean()), arm['end'], z[-1]))
+        arm = self.b.limbs[side]
+        x, y = arm['joint']
+        y -= self.b.top
+        z = (self.back[y]+self.zf[y])/2-1.5
+        points, profile, hand = arm_surface(self.b, side, z)
+        self.parts['arm'+name] = points
+        setattr(self, 'arm'+name, dict(joint=(side*x, y, z), hand=hand, profile=profile))
 
     def _leg(self, name, side):
         b = self.b; n = len(b.ys); k = side > 0; gap = smooth(b.inner[1 if k else 0], 1)*side
@@ -227,7 +217,8 @@ class Shape:
                 W[..., HIPS] *= 1-low
             elif name[:3] == 'arm':
                 s = name[3]; e = J['fore'+s][1]; j = J['arm'+s][1]
-                bend = ramp(y, e-9, e+9); hold = .4*ramp(y, j+3, j-13)
+                bend = ramp(y, e-19, e+19)
+                hold = .55*ramp(y, j+13, j-17)
                 W[..., BONES.index('arm'+s)] = (1-bend)*(1-hold); W[..., BONES.index('fore'+s)] = bend; W[..., CHEST] = hold*(1-bend)
             else:
                 s = name[3]; k = J['shin'+s][1]; bend = ramp(y, k-11, k+11); hold = .35*ramp(y, self.hip+4, self.hip-10)

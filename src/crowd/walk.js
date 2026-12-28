@@ -109,6 +109,7 @@ export function stroll(p, dt, world) {
   }
   // Nobody runs out into the traffic, but whoever is there already takes their time getting back.
   const was = Math.max(Math.abs(p.x - m.x), Math.abs(p.z - m.z));
+  pace = Math.min(pace, roleOf(p.who).maxPace ?? Infinity);
   p.speed += (pace - p.speed) * damp(7, dt);
   p.x += Math.sin(p.yaw) * p.speed * dt;
   p.z += Math.cos(p.yaw) * p.speed * dt;

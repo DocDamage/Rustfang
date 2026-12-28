@@ -20,6 +20,9 @@ import { GAP, LAND, close, ease, guard } from './stance.js';
 
 export const SIGNATURES = { ...STREET_FIGHTS, ...INDOOR_FIGHTS, ...OUTDOOR_FIGHTS, ...NIGHT_FIGHTS, ...CALL_FIGHTS,
   ...SCENE_FIGHTS, ...DUTY_FIGHTS, ...NEIGHBOR_FIGHTS, ...EVERYDAY_FIGHTS, ...MUSIC_FIGHTS_1, ...MUSIC_FIGHTS_2 };
+for (const { name, routine } of ROLES) {
+  if (routine) SIGNATURES[name] = SIGNATURES[routine];
+}
 const OWN = ROLES.map(({ name }) => SIGNATURES[name]);
 const PAUSE = 0.16; // seconds between one move and the next
 const SETTLE = 0.5; // and before the first

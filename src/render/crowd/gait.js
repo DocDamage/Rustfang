@@ -36,6 +36,8 @@ function legs(p, beat, swing, fast) {
 
 /** `beat` is how far round they are, in radians, and `jog` whether they do this for pleasure. */
 export function walk(p, beat, speed, jog = false) {
+  p.beat = beat;
+  p.moving = clamp01(speed / .6);
   const { fast, swing } = reachOf(Math.max(0.5, speed));
   const s = legs(p, beat, swing, fast);
   const air = Math.abs(Math.cos(beat)) ** 2 * 0.07 * fast;

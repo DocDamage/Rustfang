@@ -11,6 +11,26 @@ const TUBES = [
 ];
 export const POINTS = TUBES.reduce((n, [rings, cols]) => n + rings * (cols + 1), 0);
 
+// WebP compression and phone downsampling can give the two copies of the
+// front seam different colours. Reconcile them before generating mipmaps.
+export function joinStrips(data, width) {
+  const scale = width / ATLAS[0];
+  for (const [, , left, top, wide, high] of TUBES) {
+    for (let y = top * scale; y < (top + high) * scale; y++) {
+      const a = (y * width + left * scale) * 4;
+      const b = a + (wide * scale - 1) * 4;
+      for (let c = 0; c < 3; c++) {
+        const mid = (data[a+c] + data[b+c] + 1) >> 1;
+        data[a+c] = data[b+c] = mid;
+      }
+    }
+  }
+}
+
+// Last ring of the trunk, measured in metres from the ground.
+const [trunkRings, trunkColumns] = TUBES[0];
+export const HEM_POINT = trunkRings * (trunkColumns + 1) - 1;
+
 /** Every `skip`th ring and column, always keeping the last ones. */
 const thin = (count, skip) => {
   const kept = [];
@@ -62,6 +82,7 @@ export function crowdGeometry(points, skip, most) {
   geometry.setAttribute('position', points.attributes.position);
   geometry.setAttribute('strip', points.attributes.strip);
   geometry.setAttribute('who', new InstancedBufferAttribute(new Float32Array(most * 3), 3));
+  geometry.setAttribute('drape', new InstancedBufferAttribute(new Float32Array(most * 3), 3));
   geometry.setIndex(triangles(skip));
   geometry.instanceCount = 0;
   return geometry;

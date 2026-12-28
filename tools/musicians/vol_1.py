@@ -12,7 +12,8 @@ ACTS = {
             arms=((150, 34, 33), (200, 32, 31), (225, 36, 30), (262, 46, 35), (290, 50, 43), (316, 52, 46)))),
         'mu-gilt-knox': dict(box=(26, 409, 908, 746), cuts=(268, 480, 674), height=1.88, fix=dict(
             arms=((165, 68, 67), (215, 76, 75), (260, 84, 83), (300, 84, 80), (325, 88, 84)))),
-        'mu-gilt-relay': dict(box=(26, 756, 908, 1103), cuts=(235, 480, 650), height=1.74),
+        'mu-gilt-relay': dict(box=(26, 756, 908, 1103), cuts=(235, 480, 650), height=1.74,
+                              fix=dict(hands=318)),
     }),
     'axle-choir': ('vol-1/02_Axle_Choir_Rock.png', {
         'mu-axle-kit': dict(box=(26, 42, 942, 395), cuts=(285, 510, 700), height=1.78, keep=((162, 150, 200, 185),)),

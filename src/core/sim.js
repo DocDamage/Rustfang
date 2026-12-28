@@ -74,7 +74,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan(), town = seed) {
     ferris: null, // the big wheel
     fuel: createFuel(),
     crowd: null, // the people in the streets
-    cast: crowdOf(town), // and which of the 668 who live here they are
+    cast: crowdOf(town), // the models for this match
     /** While set, dummies leave everyone alone. */
     calm: false,
   };

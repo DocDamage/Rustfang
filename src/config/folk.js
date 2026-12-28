@@ -1,6 +1,7 @@
 import { MUSICIANS } from './musicians.js';
+import { EXPANSION } from './folk-expansion.js';
 
-// Who lives here: 170 roles, most of them with four people, built from docs/images/pedestrians/turnarounds, then the
+// Who lives here: street roles built from docs/images/pedestrians/turnarounds, then the
 // musicians, and how each role spends the day. `at` is what they face while at it (the road, the wall, along the
 // pavement, or the road from a corner), `stay` how many seconds they are at it, `go` how many they walk between, and
 // `pace` how fast.
@@ -92,6 +93,21 @@ export const ROLES = [
     18, 9), role('Apartment Neighbor', 'wall', 14, 11), role('Evening Walk', 'road', 9, 20), role('Outdoor Market',
     'wall', 13, 12), role('Game Day Fan', 'road', 14, 12), role('Late Shift Home', 'road', 13, 14, SLOW),
 ];
+
+// Keep musicians last so firstOf() and the act invitations use the same indices.
+const routines = new Map(ROLES.map(r => [r.name, r]));
+const assisted = {
+  'Wheelchair User': [1.1, 1.7], 'Mobility Scooter User': [1.6, 2.4],
+  'Crutch User': [0.65, 1.05], 'Walker User': [0.55, 0.9], 'White Cane User': [0.85, 1.25],
+};
+for (const [i, [name, routine]] of EXPANSION.entries()) {
+  const source = routines.get(routine);
+  const aid = assisted[name];
+  const quiet = !!aid || ['High School Student', 'Hospital Patient', 'Expectant Parent'].includes(name);
+  ROLES.push({ ...source, name, routine, count: 4, quiet, pace: aid ?? (quiet ? SLOW : source.pace),
+    rate: .89 + (i * 37 % 211) * .001, stay: source.stay + i % 3, go: source.go + i % 4,
+    maxPace: aid && aid[1] * 1.45 });
+}
 
 /** How many roles anybody can have. The ones after that belong to one musician each, named after them. */
 export const TRADES = ROLES.length;

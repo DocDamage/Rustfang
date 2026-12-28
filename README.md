@@ -239,7 +239,8 @@ node tools/test-controller.mjs # controller regression checks (no hardware requi
 node tools/balance.mjs 72    # whole matches between bots, and who wins
 ```
 
-The people in the streets come from 668 drawn sheets. See [how they are built and moved](tools/pedestrians/README.md).
+The street roster includes 1,508 pedestrians across 380 roles and 36 musicians.
+See [how they are built and moved](tools/pedestrians/README.md).
 
 `node tools/test-audio.mjs` checks generated sounds and cue logic. It also checks the local effects pack when
 `assets/sfx/` is installed. `node tools/test-soundtracks.mjs` verifies all 60 bundled Ogg tracks and playback.

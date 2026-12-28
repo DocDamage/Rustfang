@@ -40,6 +40,7 @@ class Body:
         self.ys = np.arange(self.top, g)
         self._middle(front, back)
         self._sides(right, left)
+        self._trace()
         self._arms(front)
         self._legs(front)
         self._trunk(front)
@@ -90,6 +91,17 @@ class Body:
         self.c3 = float(np.median(np.r_[(d+(a-self.c2))[span], (c+(b-self.c2))[span]]))
         z1, z2 = np.stack([(a-self.c2)/self.k2, (self.c3-d)/self.k3]), np.stack([(b-self.c2)/self.k2, (self.c3-c)/self.k3])
         self.zb, self.zf = smooth(z1.mean(0), 1), smooth(z2.mean(0), 1)
+
+    def _trace(self):
+        """Outline rows given by hand, where a braid, hood, hose or microphone beside the neck is not part of it."""
+        told = self.fix.get('trace', {})
+        for key, name in (('front', 'outer'), ('side', None)):
+            if key not in told: continue
+            y, a, b = np.array(told[key], 'f8').T; on = (self.ys >= y[0]) & (self.ys <= y[-1])
+            lo, hi = (v.copy() for v in (self.outer if name else (self.zb, self.zf)))
+            lo[on], hi[on] = np.interp(self.ys[on], y, a), np.interp(self.ys[on], y, b)
+            if name: self.outer = (lo, hi)
+            else: self.zb, self.zf = lo, hi
 
     def _arms(self, front):
         """An arm is whatever stands apart from the trunk by a strip of paper, on up to the shoulder."""
@@ -165,6 +177,29 @@ class Body:
                 self.pits[side], self.hands[side] = self.pits[other], self.hands[other]
                 self.arms[side].update({k: self.arms[other][k].copy() for k in ('inner', 'trunk', 'apart')})
                 t = edges[side]; a, b = self.pits[side], self.hands[side]+1; t[a:b] = edges[other][a:b]
+        # Where a hand touches a bag, the last visible gap can be at the
+        # elbow. Both palms on a turnaround hang level, even in that case.
+        left, right = self.hands.values()
+        if 'hands' in self.fix or min(left,right) < .52*self.tall or abs(left-right) > .055*self.tall:
+            stop = self.fix.get('hands', self.row(.61)) - self.top
+            for side in (-1,1):
+                old = self.hands[side]
+                edge = hi if side > 0 else -lo
+                # Clear the tips before reading the first unobstructed row.
+                after = stop+8
+                if old < stop:
+                    at = np.arange(old-3, after)
+                    edges[side][at] = np.interp(at, [old-3, after], [edges[side][old-3], edge[after]])
+                elif old > stop:
+                    # A stripe or pocket on the thigh can look like more
+                    # fingers. Restore the actual leg below the hand.
+                    edges[side][stop:after] = np.linspace(edges[side][stop-1], edge[after], after-stop)
+                    edges[side][after:] = edge[after:]
+                self.hands[side] = stop
+        if 'bag' in self.fix:
+            y, reach = np.array(self.fix['bag']).T
+            rows = (self.ys >= y[0]) & (self.ys <= y[-1])
+            edges[self.fix.get('bag_side', -1)][rows] = np.interp(self.ys[rows], y, reach)
         self.edges = edges
         # A coat or skirt ends lower down, where the outline steps in on both sides.
         self.hem, self.step = self.fork, 0
@@ -182,10 +217,28 @@ class Body:
         if not self.chin: i = a+int(np.argmin(wide[a:b]))
         self.neck = self.fix.get('neck', int(self.ys[i])+2)
 
+    def _trim_hands(self):
+        """Ends an arm at its fingers where a hem, sash or pocket hangs on below them. Leaves gloves alone: only an arm
+        that shows skin and then stops showing it is cut."""
+        y = self.neck-int(self.tall*.05); x = int(self.cx); rgb = self.page.rgb
+        tone = np.median(rgb[y-6:y+6, x-9:x+10].reshape(-1, 3), axis=0); hue = tone/max(tone.sum(), 1e-3)
+        cut = {}
+        for side in (-1, 1):
+            arm, end = self.arms[side], self.hands[side]; rows = np.arange(end-int(self.tall*.17), end+1); skin = []
+            for i in rows:
+                a, b = sorted((self.cx+side*arm['inner'][i], self.cx+side*arm['outer'][i])); q = rgb[self.ys[i], int(a)+1:int(b)]
+                light = q.sum(1)/max(tone.sum(), 1e-3); near = np.abs(q/np.maximum(q.sum(1, keepdims=True), 1e-3)-hue).max(1) < .055
+                skin.append(len(q) > 2 and (near & (light > .3) & (light < 1.6)).mean() > .45)
+            on = np.flatnonzero(skin)
+            if len(on) > self.tall*.05 and len(rows)-1-on[-1] >= self.tall*.035: cut[side] = int(rows[on[-1]])+1
+        if len(cut) == 2: self.hands.update(cut)              # a hem hangs on both sides; one alone is a misread
+
     def _joints(self):
         """Shoulders sit inside the sleeve, hips above the fork, elbows and knees about half way."""
         lo, hi = self.outer; T = self.top; self.limbs = {}
-        n = self.neck-T; pit = min(self.pits.values())
+        if 'hands' not in self.fix and 'arms' not in self.fix:
+            self._trim_hands()
+        n = self.neck-T
         for side in (-1, 1):
             arm, edge = self.arms[side], (hi if side > 0 else -lo)
             pit, end = self.pits[side], self.hands[side]
@@ -195,12 +248,25 @@ class Body:
             reach = edge[pit]; tip = n
             for i in range(n, pit):
                 if edge[i+4]-edge[i] < 5.5 and edge[i] > reach*.6: tip = i; break
-            tip = min(tip, n+int(self.tall*.11))
+            # Loose hair and packs can satisfy the shoulder test up at the neck.
+            tip = int(np.clip(tip, n+self.tall*.038, n+self.tall*.105))
             broad = min(sleeve*1.12, edge[tip+8]*.52)
             at = np.arange(len(edge)); w = np.interp(at, [tip+6, max(pit, tip+7), pit+9], [broad, max(width[pit], broad*.8), width[min(pit+9, end)]])
             inner = np.where(at >= pit+9, edge-width, edge-w); inner = np.where((at > end), edge, inner)
             inner[:tip+6] = np.minimum(inner[tip+6]-(tip+6-at[:tip+6])*.12, edge[:tip+6]+0)
+            # A bag or hair behind an arm may obscure both of its edges.
+            # Follow the visible forearm without moving the bag with it.
+            if side in self.fix.get('span', {}):
+                y, inside, outside = np.array(self.fix['span'][side]).T
+                use = (self.ys >= y[0]) & (self.ys <= y[-1])
+                edge = edge.copy()
+                inner[use] = np.interp(self.ys[use], y, inside)
+                edge[use] = np.interp(self.ys[use], y, outside)
             first = tip-3
+            # A sleeve touching a long jacket can hide the gap down to
+            # the wrist. Keep it out of the upper leg as well as the coat.
+            until = min(pit, end)
+            self.edges[side][tip+12:until] = np.minimum(self.edges[side][tip+12:until], inner[tip+12:until]+4)
             self.limbs[side] = dict(tip=tip, first=first, end=end, pit=pit, outer=edge, inner=inner, sleeve=broad,
                                     joint=(float(edge[tip+8]-broad*.55), T+tip+8+int(broad*.18)))
             self.limbs[side]['palm'] = self._palm(side, inner, edge, end)
@@ -217,7 +283,18 @@ class Body:
         if not seen: return None
         tone = np.median(np.concatenate(seen), axis=0); c, k, way = (self.c3, self.k3, -1) if side > 0 else (self.c2, self.k2, 1)
         y0, y1 = (int(self.at(self.ys[end+q], k)) for q in (-24, -4)); z = np.arange(-45, 46); x = np.rint(c+way*z*k).astype(int)
-        near = (np.abs(rgb[y0:y1, x]-tone).max(2) < .17).mean(0); mass = np.convolve(near, np.ones(15)/15, 'same')
+        box = rgb[y0:y1, x]
+        near = (np.abs(box-tone).max(2) < .17).mean(0)
+        kernel = np.ones(15)/15
+        if self.fix.get('hue'):
+            # On cream and grey garments brightness alone can favour the
+            # jacket. Require a distinct patch the width of a palm.
+            light = box.sum(2)/max(tone.sum(), 1e-3)
+            hue = np.abs(box/np.maximum(box.sum(2, keepdims=True), 1e-3)-tone/max(tone.sum(), 1e-3)).max(2)
+            skin = ((hue < .04) & (light > .6) & (light < 1.35)).mean(0)
+            if np.convolve(skin, kernel, 'same').max() > .5 and skin.mean() < .45:
+                near = skin
+        mass = np.convolve(near, kernel, 'same')
         mid = (self.zb[end-8]+self.zf[end-8])/2; mass = mass*(np.abs(z-mid) < 26)
         best = int(np.argmax(mass)); return float(z[best]) if mass[best] > .27 else None
 

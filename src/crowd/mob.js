@@ -15,10 +15,11 @@ const edge = { gap: 0, x: 0, z: 0 };
 
 export const createBlow = () => ({ n: 0, kind: '', at: 0, landed: false });
 
-/** Whether they are one of the brave ones in their trade. There is always at least one. */
+/** Each participating trade has at least one volunteer. */
 export function isBrave(who) {
   const role = roleIndex(who);
-  const { name, count } = roleOf(who);
+  const { name, count, quiet } = roleOf(who);
+  if (quiet) return false;
   const place = (who - firstOf(role) + Math.floor(luck(role, 5) * count)) % count;
   return place < Math.max(1, count * (HARDY.includes(name) ? 0.75 : 0.25));
 }
