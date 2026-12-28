@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { displayRows } from '../src/ui/display-settings.js';
+import { reducedMotion } from '../src/core/input/accessibility.js';
+
+const doc = new EventTarget();
+const win = {};
+const screens = Object.assign(new EventTarget(), { screens: [{ label: 'Office' }, { label: 'TV' }] });
+const messages = [];
+let refreshes = 0;
+let requested;
+let blocked = false;
+const nav = { refresh: () => { refreshes++; }, say: (words) => messages.push(words) };
+doc.fullscreenEnabled = true;
+doc.documentElement = {
+  async requestFullscreen(options) {
+    if (blocked) throw new Error('Permission denied');
+    requested = options;
+    doc.fullscreenElement = this;
+    doc.dispatchEvent(new Event('fullscreenchange'));
+  },
+};
+doc.exitFullscreen = async () => {
+  doc.fullscreenElement = null;
+  doc.dispatchEvent(new Event('fullscreenchange'));
+};
+const [full, monitor, sync] = displayRows(nav, doc, win);
+assert.equal(sync.value(), 'Browser managed');
+assert.equal(full.value(), 'Off');
+assert.equal(monitor.value(), 'Current display');
+await full.press();
+assert.equal(full.value(), 'On');
+assert.equal(requested, undefined);
+await doc.exitFullscreen();
+assert.equal(full.value(), 'Off');
+await monitor.press();
+assert.match(messages.at(-1), /move this browser window/i);
+win.getScreenDetails = async () => { throw new Error('Permission denied'); };
+await monitor.press();
+assert.match(messages.at(-1), /access was blocked/i);
+win.getScreenDetails = async () => screens;
+await monitor.press();
+monitor.adjust(-1);
+assert.equal(monitor.value(), '2. TV');
+await full.press();
+assert.equal(requested.screen, screens.screens[1]);
+await full.press();
+assert.equal(full.value(), 'Off');
+screens.screens.pop();
+screens.dispatchEvent(new Event('screenschange'));
+assert.equal(monitor.value(), 'Current display');
+assert.match(messages.at(-1), /disconnected/);
+blocked = true;
+await full.press();
+assert.equal(full.value(), 'Off');
+assert.match(messages.at(-1), /blocked fullscreen/);
+doc.fullscreenEnabled = false;
+assert.equal(full.value(), 'Unavailable');
+await full.press();
+assert.match(messages.at(-1), /own browser tab/);
+assert.ok(refreshes);
+assert.equal(reducedMotion({ motion: 'reduced' }), true);
+assert.equal(reducedMotion({ motion: 'full' }), false);
+console.log('Display passed: fullscreen, browser refusal, monitor switching and disconnect, reduced motion.');

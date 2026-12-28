@@ -2,7 +2,10 @@ import {prepareSculpt} from '../drivers/sculpts.js';
 import { loadout } from '../drivers/kit.js';
 import { shapeBody } from '../core/fighter.js';
 import { variantOf } from '../modes/variants.js';
-import { Vector3 } from 'three';
+import { BoxGeometry, CylinderGeometry, DirectionalLight, Mesh, MeshLambertMaterial, Vector3 } from 'three';
+import { CONTESTANTS } from '../contestants/roster.js';
+import { createPartnership } from '../contestants/partnership.js';
+import { createRehearsal } from '../contestants/rehearsal.js';
 import { FACTORY } from '../config/paint.js';
 import { createEffects } from '../effects/effects.js';
 import { createArmsView } from '../render/arms/arms-view.js';
@@ -21,14 +24,45 @@ export function viewer(canvas) {
   const { camera, scene } = stage;
   const deck = createDemo();
   const { world, hero } = deck;
+  const partnership = createPartnership(world, hero);
+  const rehearsal = createRehearsal(world, hero);
   const skins = createSkins();
   const cast = createCast(stage, world, skins);
   const arms = createArmsView(scene, world, skins);
-  const crowd = createCrowdView(scene, world, skins);
+  const crowd = createCrowdView(scene, world, skins, stage.compact, options);
   crowd.folk.prepare();
   const props = createPropsView(scene, skins, cast.viewOf);
   const place = booth(scene);
   const focus = new Vector3();
+  const portrait = new DirectionalLight(0xffe8de, 1.15);
+  portrait.visible = false;
+  scene.add(portrait, portrait.target);
+  const wall = new Mesh(new BoxGeometry(), new MeshLambertMaterial({ color: 0x70858a }));
+  const rail = new Mesh(new CylinderGeometry(0.09, 0.09, 1), new MeshLambertMaterial({ color: 0xff791d }));
+  const water = new Mesh(new BoxGeometry(50, 0.02, 48), new MeshLambertMaterial({ color: 0x244e74,
+    transparent: true, opacity: 0.62 }));
+  const offset = new Vector3(), up = new Vector3(0, 1, 0);
+  scene.add(wall, rail, water);
+
+  function fixtures(fixture) {
+    wall.visible = Boolean(fixture?.box);
+    rail.visible = Boolean(fixture?.rail);
+    water.visible = fixture?.water !== undefined;
+    if (wall.visible) {
+      const { minX, maxX, minY, maxY, minZ, maxZ } = fixture.box;
+      wall.position.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
+      wall.scale.set(maxX - minX, maxY - minY, maxZ - minZ);
+    }
+    if (rail.visible) {
+      const { from, to } = fixture.rail;
+      offset.set(to.x - from.x, to.y - from.y, to.z - from.z);
+      rail.position.set(from.x, from.y, from.z).addScaledVector(offset, 0.5);
+      rail.scale.y = offset.length();
+      rail.quaternion.setFromUnitVectors(up, offset.normalize());
+    }
+    if (water.visible) water.position.set(0, fixture.water, 4);
+  }
+  fixtures(null);
   const effects = createEffects(stage, world, {
     cast, options, rig: { focus, shake() {} }, rumble: { hit() {} }, scenery: { isThin: () => false },
   });
@@ -36,7 +70,7 @@ export function viewer(canvas) {
   new ResizeObserver(stage.resize).observe(canvas);
   const orbit = { angle: 0.64, pitch: 0.18, zoom: 1, rotate: false };
   let move, running = false, elapsed = 0, accumulator = 0;
-  let id, form, pedestrian=false, alternate=false, request = 0;
+  let id, form, human, paired, pedestrian=false, alternate=false, request = 0;
 
   let slot=0;
   function equip(index){
@@ -46,23 +80,35 @@ export function viewer(canvas) {
   }
   function play(next) {
     move = next;
-    deck.reset(id, next?.form ?? form, next);
-    hero.variant=alternate?id:null;
-    hero.driver=pedestrian?loadout(id,slot,alternate):null;
-    shapeBody(hero);
+    if (human) {
+      const machineForm = next?.key?.endsWith('-car') || next?.key === 'showcase' && human.id === 'luz'
+        ? 'car' : next?.key?.endsWith('-robot') ? 'robot' : form;
+      deck.reset(human.machine, machineForm, { key: 'contestant' });
+      rehearsal.reset(partnership, human, next, paired);
+    } else {
+      deck.reset(id, next?.form ?? form, next);
+      hero.variant=alternate?id:null;
+      hero.driver=pedestrian?loadout(id,slot,alternate):null;
+      shapeBody(hero);
+    }
+    fixtures(human ? world.contestantFixture : null);
     cast.show();
     props.show(world.props);
     effects.follow();
     elapsed = accumulator = 0;
     running = true;
   }
-  async function choose(name, mode, alt=false, foot=false) {
+  async function choose(name, mode, alt = false, foot = false, withMachine = true) {
     const token = ++request;
-    await Promise.all([cast.load([name,rivalOf(name)]),foot&&prepareSculpt(name,alt)]);
+    const spec = CONTESTANTS[name];
+    const machine = spec?.machine ?? name;
+    await Promise.all([cast.load([machine, rivalOf(machine)]), foot && prepareSculpt(machine, alt)]);
     if (request !== token) return false;
     id = name;pedestrian=foot;
     alternate=Boolean(alt&&variantOf(name));
     form = mode;
+    human = spec;
+    paired = withMachine;
     play();
     return true;
   }
@@ -77,11 +123,14 @@ export function viewer(canvas) {
   function position(dt) {
     const target = cast.views[1];
     const motion = cast.views[0].motion;
-    const { x, y, z } = motion;
+    const subject = human && partnership.human?.visible ? partnership.human.body : motion;
+    const { x, y, z } = subject;
     const enemy = target.motion;
-    target.group.visible = Boolean(move?.gap) && target.group.visible;
+    const humanFight = human && move && ['Combat', 'Specials', 'Showcase', 'Weapons'].includes(move.group);
+    target.group.visible = Boolean(move?.gap || humanFight) && target.group.visible;
+    if (human && !paired) cast.views[0].group.visible = false;
     const combat = target.group.visible;
-    const blend = hero.flip.p;
+    const blend = human && partnership.human?.visible ? 0 : hero.flip.p;
     const gap = combat ? Math.hypot(x - enemy.x, z - enemy.z) : 0;
     const part = gap ? Math.min(0.48, 3.3 / gap) : 0;
     focus.set(x + part * (enemy.x - x), y + (pedestrian?1.19:1.13 + blend * 1.33), z + part * (enemy.z - z));
@@ -90,21 +139,28 @@ export function viewer(canvas) {
     const yaw = orbit.angle + (combat || move?.key === 'wall' ? 0.81 : 0);
     const tilt = orbit.pitch + (1 - blend) * 0.13;
     const wide = Math.max(1, (1.22 - blend * 0.36) / stage.aspect);
-    const distance = ((pedestrian?5.35:8.65 + blend * 2.1) + Math.min(gap, 10) * 0.62 + (move?.height ?
-      2 : 0)) * wide * orbit.zoom;
+    const base = human ? paired ? 8.15 : 5.5 : pedestrian ? 5.35 : 8.65;
+    const distance = (base + blend * 2.1 + Math.min(gap, 10) * 0.62 + (move?.height ? 2 : 0)) * wide * orbit.zoom;
     camera.position.set(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt));
     camera.position.multiplyScalar(distance).add(focus);
     camera.position.y = Math.max(camera.position.y, 0.35);
     camera.lookAt(focus);
+    portrait.visible = Boolean(human);
+    if (portrait.visible) {
+      portrait.position.copy(camera.position);
+      portrait.position.y += 3;
+      portrait.target.position.copy(focus);
+    }
     stage.follow(x, y, z);
-    place(x, y, z, move?.key);
+    place(x, y, z, human ? '' : move?.key);
   }
   function draw(dt, speed) {
     if (!running) return;
     const flow = speed * dt;
     accumulator += flow;
     while (accumulator >= 1 / 60) {
-      deck.tick();
+      if (human) rehearsal.tick();
+      else deck.tick();
       accumulator -= 1 / 60;
       elapsed += 1 / 60;
     }

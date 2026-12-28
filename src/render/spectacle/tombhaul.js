@@ -3,6 +3,7 @@ import { ALL_IDS } from '../../config/fighters.js';
 import { ULTIMATES } from '../../config/ultimates.js';
 import { clamp01, lerp, smooth } from '../../core/maths.js';
 import { BLADE, MOUND, remains, SKULL, STONE, TYRE, WHEEL } from './haulage.js';
+import { launchProgress } from '../crowd/launch-animation.js';
 import { HUES } from './palette.js';
 
 const { crawl } = ULTIMATES;
@@ -24,7 +25,9 @@ export const FLYERS = {
       Math.sin(s.age * 14) * 0.2);
   },
   tyre(s, draw, alpha) {
-    draw.at('meatTyre', ...mid(s, alpha), s.yaw, 1.15, s.age * ROLL, Math.sin(s.age * 5) * 0.08);
+    const grow = smooth(clamp01((launchProgress(s, alpha) - 0.2) / 0.68));
+    if (grow > 0.02) draw.at('meatTyre', ...mid(s, alpha), s.yaw, 1.15 * grow, s.age * ROLL,
+      Math.sin(s.age * 5) * 0.08);
   },
 };
 

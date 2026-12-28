@@ -1,4 +1,5 @@
 // The move list: held open with View or Tab, two pages long, and ticked off as each combo lands.
+import { contestantLibrary } from '../contestants/catalog.js';
 import { bookOf } from '../combat/combo-book.js';
 import { TRAVERSAL } from '../config/traversal.js';
 import { buttonIcon, describe } from './button-icon.js';
@@ -60,6 +61,16 @@ export function createMoveList(input, events, hero) {
         grid(travelMoves(TRAVERSAL[def.id]))] }),
   ];
 
+  function contestantPage(spec) {
+    const all = contestantLibrary(spec, true);
+    const groups = page === 0 ? ['Combat', 'Specials'] : ['Weapons', 'Traversal', 'Partnership'];
+    const parts = groups.flatMap((group) => [
+      make('h2', '', group),
+      grid(all.filter((move) => move.group === group).map((move) => ({ ...move, steps: [], note: move.input }))),
+    ]);
+    return { name: spec.name, tally: '', parts };
+  }
+
   function fitPage() {
     if (!root.classList.contains('open')) return;
     root.style.zoom = '1';
@@ -71,7 +82,7 @@ export function createMoveList(input, events, hero) {
   function draw(def) {
     stale = false;
     shown = def;
-    const { name, tally, parts } = pages[page](def);
+    const { name, tally, parts } = def.machine ? contestantPage(def) : pages[page](def);
     title.textContent = name;
     count.textContent = tally;
     body.replaceChildren(...parts);

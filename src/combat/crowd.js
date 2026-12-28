@@ -6,7 +6,7 @@ const CARS = 2.9; // cars are longer than they are wide, so two of them keep fur
 
 export function separate(world) {
   for (const f of world.fighters) {
-    if (!f.alive || f.climb.active || f.dash.time > 0 || (f.form !== BOT && !world.bout)) continue;
+    if (f.parked || !f.alive || f.climb.active || f.dash.time > 0 || (f.form !== BOT && !world.bout)) continue;
     for (const t of world.targets) {
       if (t === f || !t.canBeHit() || t.state === 'air') continue;
       const dy = t.body.y - f.body.y;

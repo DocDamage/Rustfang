@@ -30,8 +30,11 @@ export async function firstLaunch() {
     make('b', '', 'RUSTFANG     /     BEFORE THE BELL'),
     make('h2', '', 'FLASHING LIGHTS'),
     make('p', '', 'Fast movement and flashes may affect people with photosensitive epilepsy. '
-      + 'You can turn off impact flashes here and change this later in Comfort.'),
+      + 'You can turn off impact flashes here and change this later in Accessibility.'),
     ...all, make('small', '', 'Up / Down to move    •    Enter or the bottom face button to choose')));
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', 'Flashing lights warning');
   document.body.append(root);
   let at = 1;
   function select(i) {
@@ -39,7 +42,8 @@ export async function firstLaunch() {
     all.forEach((b, n) => b.classList.toggle('selected', n === at));
     flash.textContent = 'Impact flashes   /   ' + (options.flashes ? 'On' : 'Off');
   }
-  select(at);
+  for (const [i, button] of all.entries()) button.onfocus = () => select(i);
+  flash.focus();
   return new Promise((resolve) => {
     let frame;
     function choose(i) {
@@ -56,12 +60,18 @@ export async function firstLaunch() {
       resolve(i === 1);
     }
     function key(e) {
+      if (e.code === 'Tab') {
+        e.preventDefault();
+        select(at + (e.shiftKey ? -1 : 1));
+        all[at].focus();
+        return;
+      }
       if (e.repeat) return;
-      if (!['Tab', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'Space', 'Enter', 'Escape'].includes(e.code)) return;
+      if (!['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'Escape'].includes(e.code)) return;
       e.preventDefault();
       if (['ArrowUp', 'KeyW'].includes(e.code)) select(at - 1);
-      if (['ArrowDown', 'KeyS', 'Tab'].includes(e.code)) select(at + 1);
-      if (['Enter', 'Space'].includes(e.code)) choose(at);
+      if (['ArrowDown', 'KeyS'].includes(e.code)) select(at + 1);
+      all[at].focus();
       if (e.code === 'Escape') choose(2);
     }
     let held = false;

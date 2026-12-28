@@ -13,7 +13,14 @@ export function createKeyboardMouse(target) {
   const typing = (e) => e.target.matches?.('input[type=text], textarea');
 
   addEventListener('keydown', (e) => {
-    if (typing(e)) return;
+    if (e.defaultPrevented || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const capturing = document.querySelector('.pause.open .capturing');
+    if (e.code === 'Tab' && !capturing && document.querySelector('.pause.open, .title.open, .story-page.open')) return;
+    const button = e.target.closest?.('.pause button, .title button, .story-page button');
+    if (!capturing && button && (e.code === 'Enter' || e.code === 'Space')) {
+      if (e.repeat) e.preventDefault();
+      return;
+    }
     if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     if (!e.repeat) press(e.code === 'ShiftRight' ? 'ShiftLeft' : e.code);
   });

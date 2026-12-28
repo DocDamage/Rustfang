@@ -9,15 +9,18 @@ export function installHook(game) {
   const { player, world } = match;
 
   function getState() {
-    const { x, y, z } = player.body;
+    const { partnership } = match;
+    const { x, y, z } = partnership.active ? partnership.human.body : player.body;
     return {
       tick: world.tick,
       phase: game.phase === 'playing' ? 'playing' : 'ready',
       selfId: 'player-1',
       players: {
         'player-1': {
-          connected: true, x: round(x), y: round(y), z: round(z), form: player.form, climbing: player.climb.active,
+          connected: true, x: round(x), y: round(y), z: round(z), form: partnership.active ? 'human' : player.form,
+          climbing: partnership.active ? Boolean(partnership.human.wall) : player.climb.active,
           turbo: round(player.turbo.value),
+          pilot: partnership.human?.spec.id, machineForm: player.form, recalling: partnership.returning,
         },
       },
     };

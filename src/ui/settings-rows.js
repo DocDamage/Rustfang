@@ -1,4 +1,5 @@
 // Each chapter owns its reset and writes changes as the player makes them.
+import { displayRows } from './display-settings.js';
 import { DIAL } from '../config/radio.js';
 import { ALBUMS } from '../config/albums.js';
 import { ACTION_LABELS } from '../core/input/actions.js';
@@ -33,14 +34,16 @@ const chapters = {
     station: 'Radio', radioVolume: 'Radio level', radioHosts: 'DJ & sponsors',
     effectVolume: 'Effects', voiceVolume: 'Speech' },
   Gore: { gore: 'Gore' },
-  Comfort: { reducedMotion: 'Reduce motion',
+  Accessibility: { motion: 'Reduced motion', highContrast: 'High contrast menus',
     impactFX: 'Impact effects', comicWords: 'Comic words', comicPanels: 'Finisher panels',
-    shake: 'Finisher shake', flashes: 'Finisher flash', blur: 'Boost motion blur',
-    palette: 'Colorblind palette', textScale: 'Text size', holdMash: 'Hold instead of mash' },
+    shake: 'Screen shake', flashes: 'Impact flashes', blur: 'Boost motion blur',
+    palette: 'Colorblind palette', textScale: 'Text size', holdMash: 'Hold instead of mash',
+    manualStory: 'Manual story advance' },
   HUD: HUD_PARTS,
 };
 const sizes = [0, 0.75, 1, 1.25, 1.5];
-const names = { xbox: 'Xbox', playstation: 'PlayStation', auto: 'Automatic' };
+const names = { system: 'Follow system', reduced: 'On', full: 'Off',
+  xbox: 'Xbox', playstation: 'PlayStation', auto: 'Automatic' };
 const groups = { both: 'Both forms', move: 'Movement', car: 'Car', robot: 'Robot' };
 
 function valueOf(key, value) {
@@ -54,6 +57,7 @@ function valueOf(key, value) {
 
 export function settingsPages(input, act, nav, level) {
   const { options } = input;
+  const display = displayRows(nav);
   const back = { label: 'Back', press: nav.back };
   const link = (label) => ({ label, press: () => nav.open(label) });
   const save = () => {
@@ -86,12 +90,13 @@ export function settingsPages(input, act, nav, level) {
         : key === 'controllerSpeaker' ? 'Requires a selected native audio endpoint.'
         : key === 'wheelFeedback' ? 'Requires a calibrated wheel or HOTAS in the native app.'
         : key === 'radioHosts' ? 'Play recorded station links and fictional ads.'
+        : key === 'motion' ? 'Reduces camera shake, speed effects and menu animation.'
+        : key === 'manualStory' ? 'Keep story panels on screen until you advance them.'
         : key === 'holdUltimate' ? 'Hold Super for half a second to use an Ultimate. Tap for a Super.'
         : key === 'triggerPress' ? 'Lower values let a lighter trigger pull activate a button.'
         : key === 'impactFX' ? 'Adjust hit sparks, shock rings and stars. Zero hides them. Damage stays the same.'
         : key === 'comicPanels' ? 'Frame finishers as a comic strip. Reduce motion keeps the regular view.'
         : key === 'comicWords' ? 'Show sound effects as comic lettering when impact effects are enabled.'
-        : key === 'reducedMotion' ? 'Stops camera shake, speed zoom, boost blur, speed lines and impact flashes.'
         : key === 'track' ? 'Automatic follows the action. Choose a number to loop that song.'
         : key === 'voiceVolume' ? 'Adjusts Mister Till, radio and club dialogue. Captions stay enabled.' : '',
       adjust(dir) {
@@ -112,6 +117,7 @@ export function settingsPages(input, act, nav, level) {
     pages[name] = () => {
       const rows = Object.entries(chapter).map(([key, label]) => control(key, label, hud));
       if (name === 'Game') rows.unshift(level);
+      if (name === 'Video') rows.unshift(...display);
       if (name === 'Controls') rows.unshift(link('Keyboard and mouse'));
       if (name === 'Controller') rows.unshift(link('Controller buttons'), link('Controller calibration'));
       rows.push(reset(() => {

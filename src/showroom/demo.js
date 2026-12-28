@@ -144,7 +144,8 @@ export function createDemo() {
     cmds[1].aimYaw = Math.PI;
     dress(hero, id, undefined, hero.paint, demo.socket);
     const anchor = demo.key === 'gear' && TRAVERSAL[id].gear === 'hook';
-    const fixture = demo.key === 'bar' ? bar : demo.key === 'wall' ? wall : place;
+    const fixture = demo.key === 'contestant' ? arenaPlan(EMPTY_YARD) : demo.key === 'bar' ? bar
+      : demo.key === 'wall' ? wall : place;
     startBout(world, anchor ? hook : fixture, [rivalOf(id)], 0);
     hero.athlete = null;
     hero.badges = demo.key === 'toll' ? { finish: true } : undefined;

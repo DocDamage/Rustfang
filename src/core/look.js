@@ -70,7 +70,7 @@ function pickLock(look, f, world, side = 0) {
   let best = null;
   let bestScore = Infinity;
   for (const t of world.targets) {
-    if (t === f || !t.canBeHit() || (side && t === look.lock)) continue;
+    if (t === f || t === f.contestantOwner || !t.canBeHit() || (side && t === look.lock)) continue;
     const to = angleTo(f, t);
     if (to.gap > INPUT.lockRange) continue;
     const off = wrapAngle(to.yaw - look.yaw);
@@ -86,7 +86,8 @@ function pickLock(look, f, world, side = 0) {
 }
 
 function followLock(look, input, f, world, dt) {
-  const usable = look.lock && look.lock.canBeHit() && angleTo(f, look.lock).gap < INPUT.lockRange;
+  const usable = look.lock && look.lock !== f.contestantOwner && look.lock.canBeHit()
+    && angleTo(f, look.lock).gap < INPUT.lockRange;
   if (!usable) look.lock = pickLock(look, f, world);
   const push = input.look.x;
   if (Math.abs(push) > INPUT.lockFlick && !look.flicked) {

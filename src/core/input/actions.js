@@ -4,7 +4,7 @@ export const ACT = {
   taunt: 256, board: 512, pause: 1024, gun: 2048, fire: 4096, boost: 8192, lookBack: 16384,
   light: 32768, heavy: 65536, dash: 131072, aim: 262144, grab: 524288, turnAround: 1048576,
   handbrake: 2097152, finisher: 4194304, slot1: 8388608, slot2: 16777216, slot3: 33554432, carMove: 67108864,
-  signature: 134217728, radio: 268435456,
+  signature: 134217728, radio: 268435456, pilot: 536870912, recall: 1073741824,
 };
 
 export const ACTION_NAMES = Object.keys(ACT);
@@ -16,7 +16,7 @@ export const ACTION_LABELS = {
   lookBack: 'Look back', light: 'Light attack', heavy: 'Heavy attack', dash: 'Dash / slide', aim: 'Aim',
   grab: 'Grab', turnAround: 'Turn around', handbrake: 'Handbrake', finisher: 'Finisher',
   slot1: 'Weapon 1', slot2: 'Weapon 2', slot3: 'Weapon 3', carMove: 'Special move', signature: 'Signature part',
-  radio: 'Radio wheel',
+  radio: 'Radio wheel', pilot: 'Board / exit', recall: 'Recall machine',
   throttle: 'Accelerate',
   brake: 'Brake / reverse',
 };

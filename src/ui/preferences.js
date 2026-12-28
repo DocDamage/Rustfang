@@ -1,3 +1,5 @@
+import { reducedMotion, motionPreference } from '../core/input/accessibility.js';
+
 // Color remapping covers the world and its indicators together.
 const matrices = {
   deuteranopia: '1 0 0 0 0   .28 .6 .12 0 0   -.24 .26 1 0 0',
@@ -19,7 +21,14 @@ export function preferences(options, groups) {
     svg.append(filter);
   }
   document.body.append(svg);
+  function setMotion() {
+    options.reducedMotion = reducedMotion(options);
+    document.body.classList.toggle('reduced-motion', options.reducedMotion);
+  }
+  motionPreference?.addEventListener('change', setMotion);
   return () => {
+    setMotion();
+    document.body.classList.toggle('high-contrast', options.highContrast);
     document.body.style.setProperty('--words', options.textScale);
     document.documentElement.style.filter = matrices[options.palette] ? 'url(#' + options.palette + ')' : '';
     for (const [key, nodes] of Object.entries(groups)) {

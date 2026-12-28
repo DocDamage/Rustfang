@@ -10,25 +10,38 @@ const HINTS = [['Move', 'Stick', 'Arrows'], ['Choose', 0, 'Enter'], ['Back', 1, 
 /** `act` holds what the menu can ask the game to do. */
 export function createPauseMenu(input, act) {
   const title = make('h2', '', 'PAUSED');
+  title.id = 'pause-title';
   const alert = make('p', 'menu-alert');
+  alert.setAttribute('role', 'status');
   const text = make('textarea', 'menu-text');
   text.spellcheck = false;
   text.setAttribute('aria-label', 'Arena as text');
   const table = make('div', 'menu-table');
-  const menu = createMenu();
+  const menu = createMenu({ tabbable: true });
   const hint = make('p', 'menu-hint');
   const box = fill(make('div', 'menu-box'), title, alert, text, table, menu.root, menu.note, hint);
   const root = fill(make('section', 'pause'), box);
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-labelledby', title.id);
   let page = 'main';
   let capture = null;
   const stack = [];
   let exit;
   let keyboard = false;
   const close = make('button', 'page-close', '×');
-  close.tabIndex = -1;
   close.ariaLabel = 'Back';
   close.onclick = () => reading ? read(false) : capture ? endCapture() : goBack();
   root.append(close);
+  root.addEventListener('keydown', (event) => {
+    if (event.code !== 'Tab' || capture) return;
+    const stops = [...root.querySelectorAll('button, textarea')]
+      .filter((node) => node.tabIndex >= 0 && !node.disabled && node.checkVisibility({ visibilityProperty: true }));
+    const boundary = event.shiftKey ? stops[0] : stops.at(-1);
+    if (event.target !== boundary) return;
+    event.preventDefault();
+    (event.shiftKey ? stops.at(-1) : stops[0])?.focus();
+  });
   root.addEventListener('mousedown', (e) => {
     if (!keyboard || !capture || e.target === close) return;
     e.preventDefault();
@@ -44,7 +57,7 @@ export function createPauseMenu(input, act) {
   const say = (words) => { alert.textContent = words; };
 
   const nav = {
-    say, back: goBack, capture: startCapture,
+    say, back: goBack, capture: startCapture, refresh: menu.refresh,
     text: () => text.value,
     moves: () => read(true),
     open(name) {
@@ -70,6 +83,8 @@ export function createPauseMenu(input, act) {
     reading = open;
     act.showMoves(open);
     root.classList.toggle('reading', open);
+    if (open) close.focus();
+    else if (root.classList.contains('open')) menu.focus();
   }
 
   function turnTo(name, index = 0) {
@@ -82,6 +97,7 @@ export function createPauseMenu(input, act) {
     table.replaceChildren(...(next.table ? [next.table] : []));
     root.dataset.page = name === 'main' ? act.mode() : name;
     menu.show(next.rows, Math.min(index, next.rows.length - 1));
+    if (root.classList.contains('open')) menu.focus();
     drawHint();
   }
 
@@ -128,15 +144,16 @@ export function createPauseMenu(input, act) {
       exit = leave;
       read(false);
       endCapture();
-      turnTo(first);
-      drawHint();
-      say(message);
       root.classList.add('open');
+      turnTo(first);
+      say(message);
     },
     hide() {
       endCapture();
       read(false);
+      const focused = root.contains(document.activeElement);
       root.classList.remove('open');
+      if (focused) document.getElementById('view')?.focus({ preventScroll: true });
     },
     refresh() {
       drawHint();

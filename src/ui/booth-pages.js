@@ -121,6 +121,10 @@ export function boothPages(act, nav, level, back) {
   return { setup, destinations, album, story, ...careerPages(act, nav, back),
     training: () => ({ title: 'PRACTICE', rows: [
       { label: 'Start practice', value: act.fighterName, press: act.practise }, arena, build,
+      { label: 'Duel as Mara', note: 'Fight Luz on foot. Both matching machines stay in the arena.',
+        press: () => act.duel('mara') },
+      { label: 'Duel as Luz', note: 'Fight Mara on foot. Both matching machines stay in the arena.',
+        press: () => act.duel('luz') },
       { label: 'Play the two-minute intro', press: () => act.train(true) },
       { label: 'Build an arena', press: act.build }, back] }),
     credits: () => ({ title: 'CREDITS', table: fill(make('div', 'credits'),

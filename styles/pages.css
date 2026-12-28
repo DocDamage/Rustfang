@@ -146,3 +146,51 @@ body:has([data-phase="paused"]) #view { filter: saturate(.35) contrast(1.35); }
   position: absolute; left: .4vmin; bottom: 4.2vmin; width: 7.2vmin; height: 7.2vmin;
   border: .32vmin solid var(--ink); transform: rotate(-5deg); background: var(--paper);
 }
+/* Accessible pause menus keep their controls readable when text wraps. */
+.pause .menu-row {
+  grid-template: "label label label label" auto "less value value more" auto / 2rem 1fr 1fr 2rem;
+  min-height: 2.5rem;
+  padding-block: .35rem;
+}
+.pause .menu-row:not(:has(.menu-more)) {
+  grid-template: "label value" auto / minmax(0, 1fr) minmax(0, auto);
+}
+.pause .menu-row button,
+.pause .menu-value {
+  font-size: calc(max(1rem, 2.2vmin) * var(--words, 1));
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.pause .menu-value { text-align: center; }
+.pause .menu-row .menu-less { grid-area: less; margin: 0; }
+.pause .menu-row :is(.menu-less, .menu-more) { width: 2rem; font-size: .85rem; }
+.pause :is(.menu-note, .menu-alert) { font-size: calc(max(.875rem, 2vmin) * var(--words, 1)); }
+.pause .menu-note { max-height: 22vh; overflow: auto; }
+.pause .menu { min-height: 4rem; }
+:is(.title, .pause, .admission) button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.high-contrast :is(.menu-box, .admission article, .ticket) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.high-contrast .menu-row.on { background: var(--paper); color: var(--ink); }
+.high-contrast :is(.menu-hint, .menu-heading, .menu-alert) { color: var(--paper); }
+.reduced-motion :is(#ui *, .admission *, .arena-ticker *) {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+
+.contestant-hud,
+.contestant-hint {
+  position: absolute;
+  right: var(--edge);
+  max-width: min(30rem, 55vw);
+  padding: 0.45em 0.72em;
+  color: var(--paper);
+  background: var(--ink);
+  font: 700 calc(0.875rem * var(--words, 1))/1.25 var(--body);
+}
+.contestant-hud { top: calc(var(--edge) + 3.4rem); }
+.contestant-hint { bottom: var(--edge); }

@@ -19,7 +19,7 @@ export function shootSkydiver(f, spec, from, way, send) {
 function release(s, spec, world) {
   const y = floorAt(world, s.x, s.y - 2, s.z);
   const time = Math.sqrt((2 * Math.max(1, s.y - y)) / spec.gravity);
-  Object.assign(s, { bounces: 1, vx: 0, vy: 0, vz: 0, life: time + 1 });
+  Object.assign(s, { bounces: 1, releasedAt: s.age, vx: 0, vy: 0, vz: 0, life: time + 1 });
   mark(world, s.by, { x: s.x, y, z: s.z }, spec.blast, time);
   world.events.emit('chuteDud', { by: s.by, x: s.x, y: s.y, z: s.z });
 }

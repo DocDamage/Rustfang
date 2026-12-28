@@ -3,6 +3,7 @@ import { ULTIMATES } from '../../config/ultimates.js';
 import { SUPERS } from '../../config/supers.js';
 import { clamp01, lerp, smooth } from '../../core/maths.js';
 import { box, orbit, plate, ring, rod } from '../../parts/pieces.js';
+import { launchProgress } from '../crowd/launch-animation.js';
 import { COFFIN_BOX, COFFIN_LID, GHOST, GHOST_HEARSE, NAIL } from './coffin.js';
 
 const { grave } = ULTIMATES;
@@ -50,8 +51,10 @@ function shutBox(s, draw, alpha) {
   const [sin, cos] = [Math.sin(s.yaw), Math.cos(s.yaw)];
   const roll = Math.sin(s.age * 9) * 0.1;
   draw.at('coffinBox', x, y, z, s.yaw, 0.62, -FLAT, roll);
+  const open = s.kind === 'tomb' ? 1 - smooth(clamp01((launchProgress(s, alpha) - 0.23) / 0.64)) : 0;
   const rattle = 0.5 + Math.max(0, Math.sin(s.age * 26)) * 0.12;
-  draw.at('coffinLid', x + sin * 0.05, y + rattle, z + cos * 0.05, s.yaw, 0.62, -FLAT, roll);
+  draw.at('coffinLid', x + sin * 0.05 + cos * 0.64 * open, y + rattle + open * 0.72,
+    z + cos * 0.05 - sin * 0.64 * open, s.yaw, 0.62, -FLAT, roll + open * 0.94);
 }
 
 export const FLYERS = {

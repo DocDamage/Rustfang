@@ -1,3 +1,4 @@
+import { reducedMotion } from '../core/input/accessibility.js';
 // The camera: chase view for cars, over the shoulder for robots, further back on walls, one smooth blend between.
 import { Quaternion, Vector3 } from 'three';
 import { CAMERA } from '../config/camera.js';
@@ -122,7 +123,7 @@ export function createCameraRig(camera, f, options = {}, scene) {
 
   function shake(now, dt, world, motion) {
     trauma = Math.max(0, trauma - trauma * damp(CAMERA.shakeDecay, dt) - dt * 0.02);
-    if (options.reducedMotion) trauma = 0;
+    if (reducedMotion(options)) trauma = 0;
     const power = trauma * trauma * CAMERA.shakeMax * (options.shake ?? 1);
     camera.position.x += Math.sin(now * 71) * power;
     camera.position.y += Math.sin(now * 83 + 1) * power;
@@ -191,9 +192,10 @@ export function createCameraRig(camera, f, options = {}, scene) {
       const beat = cinema && f.tie.kind === 'finish' ? (f.tie.step ?? 0) / 5 : 0;
       close += (beat - close) * damp(CAMERA.slowZoomRate, dt);
       lean(dt);
-      if (options.reducedMotion) rush = close = around = 0;
+      const calm = reducedMotion(options);
+      if (calm) rush = close = around = 0;
       const distance = (frame.distance + rush * CAMERA.speedPull) * (1 - close * CAMERA.slowZoom);
-      const shift = melee?.update(dt, cinema, options.reducedMotion);
+      const shift = melee?.update(dt, cinema, calm);
       place(look, (distance + (shift?.distance ?? 0)) * (options.cameraDistance ?? 1), shift);
       if (world.colliders.curves.length) {
         clearCurves(world.colliders);

@@ -7,6 +7,7 @@ export function createBook(root, game, home) {
   const label = make('h2');
   const line = make('p');
   const skip = make('button');
+  const nextPage = make('button', '', 'Next panel');
   const exit = make('button', '', 'Return to title');
   const counter = make('span');
   const ticket = fill(make('div', 'six-fresh'), ...Array.from({ length: 6 }, () => make('i', '', 'ADMIT ONE')));
@@ -17,7 +18,7 @@ export function createBook(root, game, home) {
     wheel.append(spoke);
   }
   const page = fill(make('section', 'story-page'), art, ticket, wheel, fill(make('article'), label, line),
-    fill(make('footer'), counter, exit, skip));
+    fill(make('footer'), counter, nextPage, exit, skip));
   const hint = make('span');
   const bar = make('i');
   const header = make('b');
@@ -42,6 +43,7 @@ export function createBook(root, game, home) {
     retry = !Number.isFinite(left);
     skip.textContent = retry ? 'Retry' : 'Skip';
     exit.hidden = !retry;
+    nextPage.hidden = retry || !game.input.options.manualStory;
     counter.textContent = (at + 1) + ' / ' + deck.length;
     label.textContent = now.label;
     line.textContent = now.words;
@@ -61,6 +63,7 @@ export function createBook(root, game, home) {
     return next();
   }
   skip.onclick = () => advance(true);
+  nextPage.onclick = () => advance(false);
   exit.onclick = home;
   page.onclick = (ev) => { if (!ev.target.closest('button')) advance(false); };
   return {
@@ -71,12 +74,14 @@ export function createBook(root, game, home) {
       after = done;
       page.classList.add('open');
       display();
+      if (!nextPage.hidden) nextPage.focus();
     },
     step(dt) {
       const { menu } = game.input;
       if (retry && menu.back && after) home();
-      else if (menu.back || menu.confirm || game.input.keys.fresh.has('Space')) advance(true);
-      else if ((left -= dt) <= 0) advance(false);
+      else if (menu.back) advance(true);
+      else if (menu.confirm) advance(retry || !game.input.options.manualStory);
+      else if (!game.input.options.manualStory && (left -= dt) <= 0) advance(false);
       game.input.latched = 0;
     },
     meter() {

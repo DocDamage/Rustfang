@@ -2,6 +2,7 @@ import { arenaPlan } from './places.js';
 import { EMPTY_YARD } from '../arena/plaza.js';
 import { placeIn } from './bout.js';
 // The game's states: title, playing, building, garage, paused, and the results of a match.
+import { CONTESTANTS, PAIRS } from '../contestants/roster.js';
 import { createMatchControls } from './match-controls.js';
 import { ACT, clearCommand, isHeld } from './input/actions.js';
 import { createProfile, watchAwards } from './profile.js';
@@ -54,6 +55,7 @@ export function createGame(canvas, uiRoot) {
   const act = createMenuActions(game, match, arenas, shop, rounds, { resume, build, test, begin, garage, workOn });
   const story = act.story = createStory(game, uiRoot, act, profile, locker, setPhase);
   Object.assign(act, { roster, home: toTitle, locker, profile, highlights, speak: (text) => speak(input.options, text),
+    duel: (id) => begin('duel', id),
     introActive: () => ui.training.active, train: (intro) => {
       rounds.endless = false;
       rounds.arena = rounds.city;
@@ -106,7 +108,11 @@ export function createGame(canvas, uiRoot) {
     garage.testing = false;
     shop.testing = false;
     try {
-      await (mode === 'fight' ? rounds.fight() : rounds.practise(intro));
+      if (mode === 'duel') {
+        const spec = CONTESTANTS[intro] ?? PAIRS[match.player.def.id] ?? CONTESTANTS.mara;
+        rounds.fighter = spec.machine;
+        await match.duel(spec.id, rounds.level);
+      } else await (mode === 'fight' ? rounds.fight() : rounds.practise(intro));
     } catch(error) {
       loading=false;
       arenas.current=match.world.place.name;
@@ -122,7 +128,7 @@ export function createGame(canvas, uiRoot) {
   function resume() {
     if (game.phase === 'results') return;
     if (game.from === 'playing') {
-      if (!story.active && rounds.stale) begin('fight');
+      if (!story.active && rounds.mode !== 'duel' && rounds.stale) begin('fight');
       else play();
       return;
     }
@@ -221,7 +227,9 @@ export function createGame(canvas, uiRoot) {
     input.latched &= ~pages;
   }
   function before(dt) {
+    input.partnership = game.phase === 'playing' && match.partnership.available && !garage.testing && !shop.testing;
     const { wantsPause, lost, secondLost } = controls.poll(dt);
+    if (!input.partnership) input.latched &= ~(ACT.pilot | ACT.recall);
     if (game.phase === 'photo') return controls.photo(dt);
     if (rounds.waiting && game.phase !== 'title') {
       if (rounds.prepare()) begin('fight');

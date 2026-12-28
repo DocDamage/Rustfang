@@ -155,6 +155,16 @@ The original and alternate share the same chassis, moves, progression and garage
 
 ![Showroom alternate vehicle transformation](docs/images/alternates/showroom-vehicle.jpg)
 
+Select **Mara** or **Luz** to rehearse on foot. Switch between **With matching machine** and **Human only**
+to see the same contestant with or without Hellblock or Skidrift.
+
+Pick Hellblock or Skidrift in Practice or Quick Match to play the matching contestant. Use **U** to exit or
+board and **I** to recall the machine. On a controller hold the brake or aim trigger and press your
+Transform button to board or exit. Hold Aim and press D-pad up to recall while on foot.
+On foot, cycle weapons with the wheel or D-pad left/right, then use Fire. Guns recover cells after a pause.
+Open **Practice → Duel as Mara** or **Duel as Luz** to fight the other contestant under computer control.
+Both contestants start on foot with their matching machines parked nearby.
+
 ## Controls
 
 Best with a controller. Keyboard and mouse work too.
@@ -189,6 +199,14 @@ The bumpers or Tab switch between the two pages of covers. Pick a saved build be
 On first launch, set impact flashes before starting or skipping the seven-part introduction.
 Choose Practice to replay it or try combo trials in the city. Hold View or Tab for the move list.
 Press D-pad up or N to change trials. Settings save as you go. Each section has its own reset.
+
+Open **Settings → Accessibility** to adjust text size, menu contrast, color palettes, impact flashes,
+screen shake, motion blur, hold instead of mash, or manual story advance. Reduced motion can follow your operating system.
+Use Tab or the arrow keys to move through the settings, Enter to activate, and left or right to adjust values.
+
+In **Settings → Video**, enter fullscreen on the current display or allow monitor access and select a display
+before entering fullscreen. If monitor access is unavailable, move the browser window to the desired monitor.
+The browser controls VSync. The game's frame cap limits rendering frequency.
 
 Win with a fighter to open the Blood Money paint and Final Toll finisher in Scrapbook.
 The double horn rewards a hit with a rival's own arm. Drop a tower on three rivals for the crown.

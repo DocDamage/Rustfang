@@ -1,9 +1,10 @@
 // Merges controller, keyboard and mouse into one command per simulation tick.
 import { ACT, clearCommand, createCommand } from './actions.js';
+import { PAD } from './bindings.js';
 import { createKeyboardMouse } from './keyboard-mouse.js';
 import { mapKeys } from './map-keys.js';
 import { createMenuInput, mapMenu } from './map-menu.js';
-import { mapPad } from './map-pad.js';
+import { mapPad, padButtonFor } from './map-pad.js';
 import { cancelWeaponWheel, createWeaponWheel, updateWeaponWheel } from './weapon-wheel.js';
 import { motionContext, motionOptions } from './motion-layout.js';
 import { quickWheel, resetQuick, updateQuick } from './quick-wheel.js';
@@ -23,6 +24,7 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
     pad, keys, options, command: createCommand(), device: 'keys', padType: 'xbox',
     look: { x: 0, y: 0, mouseX: 0, mouseY: 0 }, latched: 0, lastHeld: 0, anyPress: false,
     menu: createMenuInput(), wheel: createWeaponWheel(), quick: quickWheel(), stationCount: 0, context: '',
+    partnership: false,
     eager: false, // while set, the keyboard's light and heavy key is heavy at once, for moments that ask for timing
   };
 
@@ -75,7 +77,14 @@ export function createInput(canvas, options, { getPads, keyboard = true } = {}) 
     clearCommand(frame);
     if (pad.connected && pad.mapped && focused) {
       chord.signs = input.signs;
-      mapPad(pad, motionOptions(options, context), form, chord, frame, dt);
+      const layout = motionOptions(options, context);
+      mapPad(pad, layout, form, chord, frame, dt);
+      const modifier = 1 << padButtonFor(layout, form, form === 'car' ? 'brake' : 'aim');
+      if (input.partnership && (pad.buttons & modifier)) {
+        const fresh = pad.buttons & ~pad.previous;
+        if (frame.pressed & ACT.transform) frame.pressed = (frame.pressed & ~ACT.transform) | ACT.pilot;
+        if (fresh & (1 << PAD.UP)) frame.pressed = (frame.pressed & ~ACT.horn) | ACT.recall;
+      }
       frame.moveX = pad.left.x;
       frame.moveY = pad.left.y;
     }

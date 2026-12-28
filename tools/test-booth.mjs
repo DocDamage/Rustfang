@@ -29,7 +29,8 @@ assert.equal(KEY_BINDINGS.car.throttle, 'KeyY');
 assert.ok(KEYS.every((k) => k.name));
 rebindPad(prefs.pad, 'both', 'super', PAD_BINDINGS.car.gun);
 prefs.hud.radar = 1.5;
-Object.assign(prefs, { quality: 'medium', cap: 30, deadzone: 0.23, flashes: false, holdMash: true, shake: 0 });
+Object.assign(prefs, { quality: 'medium', cap: 30, deadzone: 0.23, flashes: false, holdMash: true, shake: 0,
+  highContrast: true, motion: 'reduced', textScale: 2 });
 saveOptions(prefs);
 assert.deepEqual(loadOptions(), prefs);
 assert.equal(MOVE_KEYS.up, 'KeyY');

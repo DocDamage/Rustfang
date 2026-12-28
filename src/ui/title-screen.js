@@ -3,6 +3,8 @@ import { driverOf } from '../drivers/roster.js';
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { BOOTH_QUOTES, BOOTH_TICKETS as NAMES } from '../audio/voice-lines.js';
+import { PAIRS } from '../contestants/roster.js';
+import { reducedMotion } from '../core/input/accessibility.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
@@ -41,7 +43,6 @@ const BIOS = {
 };
 const button = (cls, text, run) => {
   const b = make('button', cls, text);
-  b.tabIndex = -1;
   b.onclick = run;
   return b;
 };
@@ -75,6 +76,7 @@ export function createTitleScreen(act, input, pause) {
       make('b', '', label), make('small', '', status));
     ticket.classList.toggle('locked', Boolean(status));
     ticket.onmouseenter = () => focus(i);
+    ticket.onfocus = () => focus(i);
     return ticket;
   });
   fill(board, fillSign('ADMIT ONE'), ...tickets);
@@ -116,6 +118,8 @@ export function createTitleScreen(act, input, pause) {
       pause.hide();
       root.classList.remove('under');
       driverTag();
+      if (picking) pick.querySelector('.accept').focus();
+      else tickets[index].focus();
     });
   }
 
@@ -126,7 +130,7 @@ export function createTitleScreen(act, input, pause) {
       return;
     }
     const ticket = tickets[i];
-    if (!input.options.reducedMotion && input.options.flashes) {
+    if (input.options.flashes && !reducedMotion(input.options)) {
       const stub = ticket.cloneNode(true);
       const { x, y, width, height } = ticket.getBoundingClientRect();
       Object.assign(stub.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
@@ -156,13 +160,15 @@ export function createTitleScreen(act, input, pause) {
     cursor=appearanceKey(rounds.fighter,profile.records[rounds.fighter]?.alt);
     if(!entries.some(e=>e.key===cursor))cursor=entries[0].key;
     browse(cursor);
+    choose.focus();
   }
 
-  function back() {
+  function back(restoreFocus = true) {
     if(picking)act.pick(rounds.fighter);
     picking = false;
     rounds.endless = false;
     root.classList.remove('picking');
+    if (restoreFocus) tickets[index].focus();
   }
   function browse(key) {
     const entry=entries.find(e=>e.key===key);
@@ -214,7 +220,8 @@ export function createTitleScreen(act, input, pause) {
     [...covers.children].forEach((node,n)=>node.classList.toggle('selected',n===at%6));
     choose.disabled=entry.locked;
     choose.textContent=entry.locked?'Locked':'Choose  ►';
-    const build='Build '+(locker.at(f.id)+1)+' / 5';
+    const partner = PAIRS[f.id];
+    const build = partner ? partner.name + ' • U to exit or board' : 'Build '+(locker.at(f.id)+1)+' / 5';
     bio.replaceChildren(fill(make('div'),make('b','',entry.name),
       make('span','',driverOf(f.id,entry.alt).name+' • '+build)),
       make('p','',entry.locked?entry.unlock:entry.alt?entry.detail:BIOS[f.id]),
@@ -231,22 +238,23 @@ export function createTitleScreen(act, input, pause) {
         tickets[4].querySelector('small').textContent = profile.storyCleared ? '' : 'Locked';
         root.classList.remove('under');
         driverTag();
-        back();
-        focus(0);
+        back(false);
+        tickets[0].focus();
       }
     },
     step(dt) {
       const m = input.menu;
       if (pause.root.classList.contains('open')) return pause.update(false);
       if (!picking) {
-        if (m.down || m.up || m.left || m.right) focus(index + (m.down || m.right ? 1 : -1));
+        const direction = m.down || m.right ? 1 : m.up || m.left ? -1 : 0;
+        if (direction) tickets[(index + direction + tickets.length) % tickets.length].focus();
         if (input.keys.fresh.has('KeyG') || m.button === PAD.Y) punch(2);
         else if (m.confirm) punch(index);
         idle += dt;
         stall.classList.toggle('idle', idle > 9);
       } else if (m.back) back();
       else if (m.confirm) accept();
-      else if (m.button === PAD.LB || m.button === PAD.RB || input.keys.fresh.has('Tab')) {
+      else if (m.button === PAD.LB || m.button === PAD.RB) {
         change(m.button === PAD.LB ? -6 : 6);
       }
       else if (m.left || m.right || m.up || m.down) change(m.left ? -1 : m.right ? 1 : m.up ? -3 : 3);
@@ -255,7 +263,7 @@ export function createTitleScreen(act, input, pause) {
       const pad = input.device === 'pad';
       const confirm = input.options.menuNintendo && input.pad.type === 'nintendo' ? PAD.B : PAD.A;
       setTip(pad ? [PAD.LB, PAD.RB].map((k) => padButtonName(input.padType, k)).join(' / ') + '   Switch cover page'
-        : 'Tab   /   Switch cover page');
+        : 'Tab   /   Browse controls');
       setHelp(pad ? 'Stick to browse   /   ' + padButtonName(input.padType, confirm) + ' to punch'
         : 'Arrows to browse   /   Enter to punch');
       loading.textContent = rounds.waiting ? 'Building rivals… ' + Math.round(rounds.ready * 100) + '%' : '';

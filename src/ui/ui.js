@@ -7,6 +7,7 @@ import { vegasHud } from './vegas.js';
 import { createModeHud } from './mode-hud.js';
 // Puts the interface together and keeps it in step with the game.
 import { classSetter, fill, make } from './dom.js';
+import { equipped } from '../contestants/weapons.js';
 import { createWeaponWheelView } from './weapon-wheel-view.js';
 import { createQuickWheelView } from './quick-wheel-view.js';
 import { createSplitStatus } from './split-status.js';
@@ -41,6 +42,10 @@ export function createUi(root, input, match, act, radio, display) {
   const hud = createHud(world, input);
   const objectives = createModeHud();
   const ballGame = createSportHud(input);
+  const pilot = make('p', 'contestant-hud');
+  const pilotHint = make('p', 'contestant-hint');
+  pilot.hidden = pilotHint.hidden = true;
+  root.append(pilot, pilotHint);
   const split = createSplitStatus();
   const wheel = createWeaponWheelView(input);
   const quick = createQuickWheelView(input, radio);
@@ -49,6 +54,7 @@ export function createUi(root, input, match, act, radio, display) {
   const practice = createPracticePanel(input);
   const prompts = createPrompts(input);
   const moves = createMoveList(input, world.events, match.player);
+  const moveListActor = () => match.partnership.active ? match.partnership.human.spec : match.player.def;
   const scores = createScores();
   const training = createTraining(match, input, act);
   training.stop();
@@ -63,7 +69,7 @@ export function createUi(root, input, match, act, radio, display) {
   const pause = createPauseMenu(input, { ...act, world, optionsChanged: refresh,
     showMoves: (open) => {
       moves.refresh();
-      moves.show(open, match.player.def);
+      moves.show(open, moveListActor());
     },
     turnMoves: moves.turn });
   const title = createTitleScreen(act, input, pause);
@@ -82,6 +88,7 @@ export function createUi(root, input, match, act, radio, display) {
   root.dataset.testing = false;
   root.dataset.phase = 'title';
   const showList = classSetter(root, 'list-open');
+  const testingActive = () => root.dataset.testing !== 'false';
 
   return {
     pause, title, training,
@@ -105,6 +112,7 @@ export function createUi(root, input, match, act, radio, display) {
       wayBack.textContent = testing === 'garage' ? 'Back to the garage' : 'Keep building';
       title.show(phase === 'title');
       if (phase !== 'playing') {
+        pilot.hidden = pilotHint.hidden = true;
         wheel.hide();
         quick.hide();
         hideSecond();
@@ -158,11 +166,33 @@ export function createUi(root, input, match, act, radio, display) {
       } else hideSecond();
       wheel.update(player);
       quick.update();
+      const { partnership } = match;
+      const human = partnership.human;
+      pilot.hidden = !partnership.active;
+      pilotHint.hidden = !partnership.available || testingActive();
+      if (human && partnership.active) {
+        const bonus = human.spec.id === 'mara' ? human.readUntil : human.carryUntil;
+        const status = human.move?.move.name ?? (bonus > world.time ? human.spec.badge : '');
+        const key = equipped(human);
+        const tool = human.armory.items[key];
+        const ammo = tool?.cells ? ' ' + human.armory.cells[key] + '/' + tool.cells : '';
+        const action = status || (tool ? tool.name + ammo : 'Unarmed');
+        const rival = world.rivalPartnership?.human;
+        const opponent = rival ? ' / ' + rival.spec.short + ' ' + Math.ceil(rival.armor) : '';
+        pilot.textContent = human.spec.short + ' · ' + Math.ceil(human.armor) + ' health' + opponent + ' · ' + action;
+      }
+      if (!pilotHint.hidden) {
+        const pad = input.device === 'pad';
+        const exit = pad ? 'Trigger + Transform' : 'U';
+        const recall = pad ? 'Aim + D-pad up' : 'I';
+        pilotHint.textContent = partnership.message || (partnership.active
+          ? exit + ' Board  ·  ' + recall + ' Recall' : exit + ' Exit as ' + human.spec.short);
+      }
       if (world.bout) scores.show(listOpen, world, dt);
       else {
         practice.update(player);
         training.update(dt);
-        moves.show(listOpen, player.def);
+        moves.show(listOpen, moveListActor());
       }
       prompts.update(player, world);
       showList(listOpen);

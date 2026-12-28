@@ -93,6 +93,6 @@
   max-width: 48vw;
   padding: 0.46em 1em;
   white-space: pre-line;
-  font: 700 clamp(11px, 1.8vmin, 17px)/1.26 var(--body);
+  font: 700 calc(clamp(11px, 1.8vmin, 17px) * var(--words, 1))/1.26 var(--body);
 }
 .rf-broadcast::first-line { color: var(--hot); text-transform: uppercase; }

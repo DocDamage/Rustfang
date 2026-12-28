@@ -34,7 +34,8 @@ export function createMatchControls(game, act, audio, canvas, root, setPhase) {
       display.checkWindow();
       const { player, local } = match;
       input.stationCount = audio.radio.stations.length;
-      if (input.poll(player, dt, game.phase)) game.ui.deviceChanged();
+      const driver = match.partnership?.active ? match.partnership.human : player;
+      if (input.poll(driver, dt, game.phase)) game.ui.deviceChanged();
       nativeEffects.update(input, player, game.phase, dt);
       local?.poll(dt, game.phase, input.stationCount);
       const wantsPause = Boolean((input.latched | local?.input.latched) & ACT.pause);

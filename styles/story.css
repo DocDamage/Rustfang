@@ -49,6 +49,8 @@
   color: var(--ink);
   max-width: min(46vw, 39em);
   margin-bottom: 5vh;
+  max-height: 65vh;
+  overflow-y: auto;
   animation: print-ink 280ms ease-out;
 }
 
@@ -68,7 +70,7 @@
   transform: rotate(-1.2deg);
 }
 
-.story-page p { font: bold clamp(16px, 2.8vmin, 35px)/1.3 var(--body); }
+.story-page p { font: bold calc(clamp(16px, 2.8vmin, 35px) * var(--words, 1))/1.3 var(--body); }
 .story-page footer { grid-row: 2; display: flex; justify-content: flex-end; align-items: center; gap: 1rem; }
 .story-page footer span { margin-right: auto; font: 2em var(--display); }
 

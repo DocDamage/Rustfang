@@ -106,6 +106,8 @@ export function setPlace(world, place) {
   world.ruts=null;
   world.sprays.length=0;
   leaveBoss(world);
+  world.rivalPartnership?.reset(null);
+  world.rivalPartnership = null;
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
   world.coco=waterSession(place);
   world.sports=sportsSession(place);
@@ -213,7 +215,9 @@ export function stepWorld(world, commands) {
     const f = world.fighters[i], lock = formLock(world, f);
     if (lock) forceForm(f, lock);
     if(!held&&f.alive&&commands[i])world.place.tokyo?.interact(f,commands[i]);
-    stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, i?commands[i]:local), dt, world);
+    const command = held ? holdBack(commands[i]) : filterCommand(world, f, i ? commands[i] : local);
+    const pair = i === 0 ? world.partnership : i === 1 ? world.rivalPartnership : null;
+    if (!pair?.step(command, dt, held)) stepFighter(f, command, dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
     updateTour(world.fighters[i], world, dt);
     tickChain(world.fighters[i], world, dt);

@@ -1,5 +1,6 @@
 // Draws the people: in the street, on board, on the chain, and on their way to somebody.
-import { Color, Euler, Group, Matrix4, Quaternion, Vector3 } from 'three';
+import { BufferGeometry, Color, Euler, Group, Line, LineBasicMaterial, Matrix4, Quaternion, Vector3 } from 'three';
+import { reducedMotion } from '../../core/input/accessibility.js';
 import { MEAT } from '../../config/crowd.js';
 import { FOLK } from '../../config/folk.js';
 import { MARK } from '../../config/ink.js';
@@ -11,27 +12,39 @@ import { createFigures } from './figure.js';
 import { actFight, actMob } from './fights/index.js';
 import { createFolk } from './folk.js';
 import { phaseOf } from './gait.js';
+import { createContestantFigures } from './contestant-figure.js';
+import { drawContestant } from './contestant-poses.js';
+import { launchProgress, shapeLaunch } from './launch-animation.js';
+import { createMissiles } from './missiles.js';
 import { BATTER, SEATS } from './passengers.js';
 import { createPose } from './pose.js';
 
 const SEEN = 130; // metres from the camera
 const FLAT = Math.PI / 2;
-const LAID = { roundtrip: 1 }; // flat on their backs, whichever way it is going
 const FLYING = { body: 1, sling: 1, snack: 1, tyre: 1,
-  roundtrip: 1, skydiver: 1, spitfire: 1, nonstop: 1, conscript: 1 }; // the rest arrive in a box
+  roundtrip: 1, skydiver: 1, spitfire: 1, nonstop: 1, conscript: 1, tomb: 1 }; // the rest arrive in a box
 const ROLL = 15; // how fast a tyre turns, and whoever is in it
 const LOOK = { mark: MARK.props, lift: 0.8, line: 0.8 }; // how the ink treats them
 const LEAP = 2; // metres in one go: somebody else's place rather than a step
 const batter = new Color(BATTER);
 
 /** With `half` they are painted at half the size, for phones. */
-export function createCrowdView(scene, world, skins, half = false) {
+export function createCrowdView(scene, world, skins, half = false, options = {}) {
   const root = new Group();
   scene.add(root);
   const material = createMachineMaterial(skins.map);
   const plain = createFigures(root, material, skins); // until the others have been fetched
   const folk = createFolk(root, world.cast.map((who) => FOLK[who]), BATTER, LOOK, { material, skins }, half);
   let figures = plain;
+  const missiles = createMissiles(root, material, skins, options);
+  const contestants = createContestantFigures(root, material, skins);
+  const beams = Array.from({ length: 2 }, () => {
+    const line = new Line(new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]), new LineBasicMaterial());
+    line.visible = false;
+    line.frustumCulled = false;
+    root.add(line);
+    return line;
+  });
   const pose = createPose();
   const frame = new Matrix4();
   const local = new Matrix4();
@@ -40,6 +53,8 @@ export function createCrowdView(scene, world, skins, half = false) {
   const euler = new Euler(0, 0, 0, 'YXZ');
   const one = new Vector3(1, 1, 1);
   const at = { x: 0, y: 0, z: 0, yaw: 0 };
+  const launch = {};
+  const flightSize = new Vector3();
   const paths = []; // how everybody is getting along: where they were, which way they faced and which foot is next
   let last = 0;
 
@@ -109,23 +124,42 @@ export function createCrowdView(scene, world, skins, half = false) {
     });
   }
 
-  function inFlight(s, alpha, now) {
-    const [x, y, z] = [lerp(s.px, s.x, alpha), lerp(s.py, s.y, alpha), lerp(s.pz, s.z, alpha)];
-    flail(now, s.look);
-    const fried = s.kind === 'snack';
-    // Head first, except for the ones going round and round.
-    const pitch = LAID[s.kind] ? FLAT : fried ? s.age * 7 : s.kind === 'tyre' ? s.age * ROLL
-      : s.kind === 'sling' ? s.age * 16
-      : FLAT - Math.atan2(s.vy, Math.hypot(s.vx, s.vz));
-    figures.at(s.look, x, y - 0.9, z, LAID[s.kind] ? s.yaw : Math.atan2(s.vx, s.vz), pitch,
-      s.kind === 'body' ? s.age * 9 : 0, pose,
-      fried ? batter : null, fried ? 1.45 : 1.25);
+  function inFlight(s, alpha, now, calm) {
+    const progress = launchProgress(s, alpha, calm);
+    const color = missiles.paint(s);
+    if (progress < 1) flail(now, s.look, calm ? 0.3 : 1);
+    shapeLaunch(s, progress, progress < 1 ? pose : null, calm, launch);
+    if (launch.human > 0.025) {
+      const { human, width, height, humanPitch, yaw, spin, cross } = launch;
+      const clearance = s.kind === 'tomb' ? 0.53 * (1 - cross) : s.kind === 'tyre' ? 0.2 * (1 - cross) : 0;
+      spot.set(lerp(s.px, s.x, alpha), lerp(s.py, s.y, alpha) + clearance, lerp(s.pz, s.z, alpha));
+      quat.setFromEuler(euler.set(humanPitch, yaw, spin));
+      local.compose(spot, quat, flightSize.set(width * human, height * human, width * human));
+      const coated = cross > 0.1 || s.kind === 'snack' ? color : null;
+      figures.on(s.look, local, pose, coated, 1, s.kind === 'snack' ? Math.max(0.45, cross) : cross);
+    }
+    if (launch.cross > 0.025) missiles.draw(s, alpha, launch, color);
   }
 
   return {
     root, folk,
     /** `eye` is where the camera is. */
     update(alpha, now, views, eye) {
+      contestants.begin();
+      [world.partnership, world.rivalPartnership].forEach((pair, index) => {
+        drawContestant(contestants, pair, alpha, now);
+        const tracer = pair?.human?.tracer;
+        const beam = beams[index];
+        beam.visible = Boolean(tracer && now < tracer.until && options.flashes);
+        if (!beam.visible) return;
+        const { x, y, z, dx, dz, length } = tracer;
+        const line = beam.geometry.attributes.position;
+        line.setXYZ(0, x + dx * 0.64, y, z + dz * 0.64);
+        line.setXYZ(1, x + dx * length, y, z + dz * length);
+        line.needsUpdate = true;
+        beam.material.color.setHex(tracer.color);
+      });
+      missiles.begin();
       const people = world.crowd?.people ?? [];
       const dt = Math.min(0.1, Math.max(0, now - last));
       last = now;
@@ -139,7 +173,12 @@ export function createCrowdView(scene, world, skins, half = false) {
         inTheStreet(p, alpha, now, dt);
       }
       for (const view of views) if (view.fighter.alive && MEAT[view.fighter.def.id]) onBoard(view, now);
-      for (const s of world.flyers) if (s.life > 0 && FLYING[s.kind]) inFlight(s, alpha, now);
+      const calm = reducedMotion(options);
+      for (const s of world.flyers) {
+        if (s.life <= 0 || !Object.hasOwn(FLYING, s.kind)) continue;
+        inFlight(s, alpha, now, calm);
+      }
+      missiles.end();
       for (const all of [plain, folk]) all.end();
     },
   };

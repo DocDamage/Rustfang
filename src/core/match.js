@@ -13,6 +13,13 @@ import { createSportView } from '../sports/view/sport-view.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { spawnRules } from '../modes/state.js';
 import { bossRivals } from '../modes/bosses.js';
+import { Vector3 } from 'three';
+import { duelArena, opponentOf, startContestantDuel } from '../contestants/duel.js';
+import { CONTESTANTS } from '../contestants/roster.js';
+import { createPartnership } from '../contestants/partnership.js';
+import { clamp, damp } from './maths.js';
+import { castSegment } from '../physics/queries.js';
+import { reducedMotion } from './input/accessibility.js';
 // One session, practice or a match: the simulation, everyone's controls, and everything that draws them.
 import { addFighter, createWorld, placeFighter, setPlace, stepWorld } from './sim.js';
 import { endBout, rivalsOf, startBout } from './line-up.js';
@@ -50,6 +57,9 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   world.events.on('place', () => {stage.club=null;stage.conditions('');});
   const player = addFighter(world, FIRST);
   const teamView=createTeamView(stage,world);
+  const partnership = createPartnership(world, player);
+  const humanFocus = new Vector3();
+  const humanCamera = new Vector3();
   let crew = null;
   let local = null;
   let commands = [input.command];
@@ -67,7 +77,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const flying = createFlyingView(world.tyres);
   stage.scene.add(flying.root);
   const arms = createArmsView(stage.scene, world, skins, stage.quality);
-  const crowd = createCrowdView(stage.scene, world, skins, stage.compact);
+  const crowd = createCrowdView(stage.scene, world, skins, stage.compact, input.options);
   const effects = createEffects(stage, world, { cast, rig, rumble, options: input.options, scenery,
     getLocal: () => local });
   const showcase = createShowcase(world, cast, effects);
@@ -103,6 +113,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   }
   function toSpot({ x, y, z, yaw }) {
     placeFighter(world, player, x, y, z, yaw);
+    partnership.reset();
     face(yaw);
   }
   function face(yaw) {
@@ -118,7 +129,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   }
 
   const match = {
-    world, player, look, rig, teamView, scenery, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
+    world, player, look, rig, teamView, scenery, partnership, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
+    /** Reserve cinematic timing for the local driver's execution. */
     pace(dt) {
       if(world.sports?.match)return 1;
       const pace = paceOf(world, dt);
@@ -137,7 +149,10 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       if (wanted !== request) return;
       const other = player.def.id !== id;
       match.wear(id,buildOf(id),alternate);
-      if (other) show();
+      if (other) {
+        partnership.reset();
+        show();
+      }
     },
     wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id), alternate) {
       const before=player.variant;
@@ -150,8 +165,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       booth = next;
     },
     showcase,
-    async fight(place, level, bots = 5, story = null, rule = 'hybrid', modeRules = null) {
-      const rivals = story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,
+    async fight(place, level, bots = 5, story = null, rule = 'hybrid', modeRules = null, opponent = null) {
+      const rivals = opponent ? [opponent] : story ? [story.rival] : modeRules?.boss ? bossRivals(player.def.id, modeRules).slice(0,
         modeRules.players-1)
         : rivalsOf(player.def.id, world.rng).slice(0, modeRules ? modeRules.players-1 : bots);
       if (modeRules?.boss) await cast.loadSkins(bossRivals(player.def.id,modeRules));
@@ -169,7 +184,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
         story.start?.(world);
       }
       local?.dispose();
-      const useLocal = !story && world.fighters.length > 1 && !modeRules?.boss && modeRules?.id !== 'sandbox'
+      const useLocal = !story && !opponent && world.fighters.length > 1 && !modeRules?.boss && modeRules?.id !== 'sandbox'
         && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
       local = useLocal ? createLocalPlayer(input, null, world.fighters[1], world) : null;
       if (world.sport) world.sport.second = Boolean(local);
@@ -206,6 +221,16 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       crew=createCrew(world,world.fighters.slice(1),world.bout.level);
       commands=[input.command,...crew.commands]; show(); return true;
     },
+    async duel(id, level) {
+      const spec = CONTESTANTS[id];
+      const other = opponentOf(id);
+      await match.choose(spec.machine);
+      const place = duelArena();
+      await match.fight(place, level, 1, null, 'hybrid', null, other.machine);
+      crew = startContestantDuel(world, partnership, world.fighters[1], spec);
+      commands = [input.command, ...crew.commands];
+      face(partnership.human.yaw);
+    },
     tick() {
       input.beginTick();
       if(world.sports?.match){stepWorld(world,commands);return;}
@@ -217,7 +242,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       stepWorld(world, commands);
     },
     aim(dt) {
-      updateLook(look, input, player, world, dt);
+      updateLook(look, input, partnership.active ? partnership.human : player, world, dt);
     },
     go(place, stay = false) {
       if (world.bout) {
@@ -261,7 +286,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
         if(stage.club)return;
       }
       showcase.update(orbit ? (booth ? 'garage' : 'title') : '', orbit ? dt : flow);
-      stage.page.blurring = !input.options.reducedMotion && input.options.blur && player.car.boosting && !orbit;
+      stage.page.blurring = input.options.blur && !reducedMotion(input.options)
+        && player.car.boosting && !orbit;
       const eye = stage.camera.position;
       cast.update(alpha, flow, now, eye);
       sportView.update(alpha, flow, now);
@@ -277,7 +303,22 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else if (watch.away) rig.circle(seen.motion, world, dt, performance.now() / 1000);
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else if (sportView.on) sportView.shoot(dt, input.options);
-      else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
+      else if (partnership.active) {
+        const { body, prev } = partnership.human;
+        humanFocus.set(prev.x + (body.x - prev.x) * alpha, prev.y + (body.y - prev.y) * alpha + 1.24,
+          prev.z + (body.z - prev.z) * alpha);
+        const distance = 6.8 * input.options.cameraDistance;
+        const pitch = clamp(look.pitch + 0.11, -0.5, 0.75);
+        humanCamera.set(-Math.sin(look.yaw) * distance * Math.cos(pitch), 0.8 + Math.sin(pitch) * distance,
+          -Math.cos(look.yaw) * distance * Math.cos(pitch)).add(humanFocus);
+        const clear = castSegment(world.colliders, humanFocus.x, humanFocus.y, humanFocus.z,
+          humanCamera.x, humanCamera.y, humanCamera.z);
+        humanCamera.lerp(humanFocus, clear < 1 ? 1 - Math.max(0.15, clear - 0.07) : 0);
+        stage.camera.position.lerp(humanCamera, damp(17, dt));
+        stage.camera.up.set(0, 1, 0);
+        stage.camera.lookAt(humanFocus);
+        rig.snap(humanFocus);
+      } else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       if(!orbit&&!local&&world.coco?.active)rideView(world.coco,stage.camera);
       let park=null; // where a park challenge is, for its shadows
       if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu||world.sports?.active)){
@@ -301,8 +342,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       effects.impact.update(dt, stage.camera);
       effects.update(flow, now, stage.camera);
       stage.atmosphere(world);
-      scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1,
-        local?.camera.position);
+      const points = partnership.active ? [humanFocus] : rig.points(seen.motion);
+      scenery.clearView(eye, points, dt, now, ride.on ? ride.curve.group : -1, local?.camera.position);
       if (booth) stage.follow(seen.motion.x, 0, seen.motion.z);
       else if (sportView.on && !orbit) stage.follow(sportView.focus.x, 0, sportView.focus.z);
       else if (park) stage.follow(park.x, park.y, park.z);

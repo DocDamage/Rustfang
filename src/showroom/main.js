@@ -1,6 +1,8 @@
 import { portrait,fallbackPortrait } from '../drivers/portrait.js';
 import { driverOf } from '../drivers/roster.js';
 import { appearances, appearanceKey } from '../modes/appearance.js';
+import { CONTESTANTS } from '../contestants/roster.js';
+import { contestantLibrary } from '../contestants/rehearsal.js';
 import { PRIZES } from '../config/career.js';
 import { css } from '../core/color.js';
 import { ALL_IDS, FIGHTERS } from '../config/fighters.js';
@@ -24,17 +26,30 @@ for (const p of PRIZES) paint.add(new Option(p.name, p.id));
 const params=new URLSearchParams(query);
 const initial=params.get('paint');
 if (PRIZES.some((p) => p.id === initial)) paint.value = initial;
-const entries=appearances(ALL_IDS);
-let id=ALL_IDS.includes(first)?first:ALL_IDS[0];
-let alternate=first===id&&params.get('alt')==='1';
-let foot=mode==='driver',slot=Number(params.get('kit'));
+const entries = [...appearances(ALL_IDS), ...Object.values(CONTESTANTS).map(human => ({
+  id: human.id, key: human.id, name: human.name, human,
+}))];
+let id=ALL_IDS.includes(first)||CONTESTANTS[first]?first:ALL_IDS[0];
+let alternate=!CONTESTANTS[id]&&first===id&&params.get('alt')==='1';
+let foot=!CONTESTANTS[id]&&mode==='driver',slot=Number(params.get('kit'));
 if(!Number.isInteger(slot)||slot<0||slot>5)slot=0;
+let paired = mode !== 'solo';
+const selectedEntry = () => entries.find(entry => entry.key === (CONTESTANTS[id] ? id : appearanceKey(id, alternate)));
 let form = mode === 'car' ? 'car' : 'robot';
 let app, active, replay, list, token = 0, last, ready = false;
 let paused = false, loop = false, tour = false, speed = 1;
 const buttons = new Map();
 const rosterButtons=entries.map(entry=>{
-  const button=document.createElement('button'), image=new Image();
+  const button = document.createElement('button');
+  if (entry.human) {
+    button.className = 'contestant-portrait';
+    button.ariaLabel = entry.name;
+    button.textContent = entry.human.short;
+    button.onclick = () => select(entry);
+    roster.append(button);
+    return button;
+  }
+  const image = new Image();
   button.title=button.ariaLabel=entry.name;
   button.dataset.appearance=entry.key;
   image.onerror=()=>{if(foot&&!image.src.startsWith('data:'))image.src=fallbackPortrait(entry.id,entry.alt);};
@@ -111,7 +126,7 @@ function share() {
   if(foot&&slot)options.set('kit',slot);
   if(alternate)options.set('alt','1');
   if(paint.value)options.set('paint',paint.value);
-  const tag='#'+id+'/'+(foot?'driver':form)+move+(options.size?'?'+options:'');
+  const tag='#'+id+'/'+(CONTESTANTS[id] && !paired ? 'solo' : foot ? 'driver' : form)+move+(options.size?'?'+options:'');
   if (location.hash !== tag) {
     try { history.replaceState(null, '', tag); } catch { /* Some file viewers disable history. */ }
   }
@@ -134,12 +149,17 @@ function play(m) {
 }
 function refresh() {
   replay = undefined; search.value = '';
-  list = foot?driverLibrary(id,slot,alternate):library(id, form);
-  el('mode').textContent = (foot?'Driver':word(form)) + ' moves';
+  const human = CONTESTANTS[id];
+  list = human ? contestantLibrary(human, paired) : foot?driverLibrary(id,slot,alternate):library(id, form);
+  el('mode').textContent = (human?'Contestant':foot?'Driver':word(form)) + ' moves';
   const flip=el('flip');
   flip.firstChild.nodeValue=foot?'Kit ':'Transform ';
   flip.title=foot?app.equip(slot)+' • Next kit (T)':'Transform (T)';
   flip.lastElementChild.textContent=foot?(slot+1)+' / 6':'→ '+word(other(form));
+  el('partner').hidden = !human;
+  pressed('partner', paired);
+  el('partner').textContent = paired ? 'With matching machine' : 'Human only';
+  flip.hidden = Boolean(human && !paired);
   el('search').placeholder = 'Search ' + list.length + ' moves';
   showMoves();
 }
@@ -155,17 +175,22 @@ async function select(entry, key) {
   if (!app) return;
   ready = false;
   loading.hidden = false;
+  const human = entry.human;
   loading.textContent = 'Building ' + entry.name + '…';
   setTour(false);
   try {
-    if (!await app.choose(name, form, entry.alt,foot) || pending !== token) return;
-    id=name;alternate=entry.alt;
+    if (!await app.choose(name, form, entry.alt, foot && !human, paired) || pending !== token) return;
+    id=name;alternate=Boolean(entry.alt);
+    if (human) foot = false;
     const i=entries.indexOf(entry),def=FIGHTERS[id];
-    el('number').textContent='Appearance '+number(i)+' / '+entries.length;
+    el('number').textContent = human ? 'Contestant' : 'Appearance '+number(i)+' / '+(entries.length-Object.keys(CONTESTANTS).length);
+    el('stage').classList.toggle('contestant-stage', Boolean(human));
     document.querySelector('h1').textContent=foot?driverOf(id,alternate).name:entry.name;
+    el('driver').hidden = Boolean(human);
     el('driver').textContent=foot?'Machine':'Driver';
     rosterButtons.forEach((button,j)=>{
       const e=entries[j];
+      if (e.human) return;
       if(!foot)button.firstChild.src='assets/covers/'+e.id+'.webp';
       else if(j===i)button.firstChild.src=portrait(e.id,e.alt);
       else setTimeout(()=>{
@@ -173,7 +198,7 @@ async function select(entry, key) {
       },j*35);
       button.title=button.ariaLabel=foot?driverOf(e.id,e.alt).name+' / '+e.name:e.name;
     });
-    el('ride').textContent=foot?entry.name+' • '+driverOf(id,alternate).bio
+    el('ride').textContent=human ? (paired ? human.style + ' · ' + human.ride : human.style) : foot?entry.name+' • '+driverOf(id,alternate).bio
       :def.ride+(alternate?' • '+def.name+' alternate':'');
     rosterButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     rosterButtons[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -189,17 +214,21 @@ async function select(entry, key) {
   } catch (error) { if (pending === token) fail(error); }
 }
 function transform() {
-  if (!ready) return;
+  if (!ready || CONTESTANTS[id] && !paired) return;
   if(foot){slot=(slot+1)%6;setTour(false);refresh();app.play();mark();return;}
   const before = form;
   form = other(form);
+  if (CONTESTANTS[id]) {
+    select(selectedEntry());
+    return;
+  }
   app.transform(form);
   setTour(false);
   refresh();
   mark({ key: 'transform', form: before, name: word(before) + ' → ' + word(form), seconds: 1.15 });
 }
 function step(delta) {
-  const i=entries.findIndex(e=>e.key===appearanceKey(id,alternate));
+  const i=entries.indexOf(selectedEntry());
   select(entries[(i+entries.length+delta)%entries.length]);
 }
 function frame(now) {
@@ -239,9 +268,14 @@ el('out').onclick = () => zoom(1 / 0.85);
 el('driver').onclick=()=>{
   if(!ready)return;
   foot=!foot;form='robot';
-  select(entries.find(e=>e.key===appearanceKey(id,alternate)));
+  select(selectedEntry());
 };
 el('flip').onclick = transform;
+el('partner').onclick = () => {
+  if (!CONTESTANTS[id] || !ready) return;
+  paired = !paired;
+  select(selectedEntry(), replay?.key);
+};
 el('previous').onclick = () => step(-1);
 el('next').onclick = () => step(1);
 el('replay').onclick = () => play(replay);
@@ -293,7 +327,7 @@ async function start() {
   await installFont();
   app = viewer(canvas);
   previewPaint();
-  await select(entries.find(e=>e.key===appearanceKey(id,alternate))??entries[0],cue);
+  await select(selectedEntry() ?? entries[0], cue);
   requestAnimationFrame(frame);
 }
 start().catch(fail);

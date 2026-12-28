@@ -5,7 +5,7 @@ import { fill, make } from './dom.js';
  * A row is { label, value?(), press?(), adjust?(direction), heading?, note? }.
  * `note` is text or a function; `value` returns text or a node; `adjust` receives -1 or 1.
  */
-export function createMenu() {
+export function createMenu({ tabbable = false } = {}) {
   const root = make('ul', 'menu');
   const note = make('p', 'menu-note');
   let rows = [];
@@ -17,7 +17,21 @@ export function createMenu() {
     const node = make('li', 'menu-row');
     const button = make('button', '', row.label);
     button.type = 'button';
-    button.tabIndex = -1;
+    button.tabIndex = tabbable ? 0 : -1;
+    if (tabbable) {
+      button.addEventListener('focus', () => focus(i));
+      button.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || root.closest('.capturing')) return;
+        const direction = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!direction) return;
+        event.preventDefault();
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') move(direction);
+        else if (row.adjust) {
+          row.adjust(direction);
+          refresh();
+        }
+      });
+    }
     const value = make('span', 'menu-value');
     fill(node, button, value);
     if (row.adjust) fill(node, arrow(row, i, -1, '◀'), arrow(row, i, 1, '▶'));
@@ -61,7 +75,12 @@ export function createMenu() {
       if (row.slider) {
         display.firstElementChild.value = parseInt(value, 10);
         display.lastElementChild.textContent = value;
-      } else display.replaceChildren(value);
+      } else if (typeof value !== 'string' || display.textContent !== value) display.replaceChildren(value);
+      if (tabbable) {
+        const button = nodes[i].querySelector('button');
+        const label = display.textContent ? row.label + ', ' + display.textContent : row.label;
+        if (button.ariaLabel !== label) button.ariaLabel = label;
+      }
     });
     if (rows[at] && !rows[at].heading) drawNote();
   }
@@ -83,6 +102,7 @@ export function createMenu() {
     do next = (next + step + rows.length) % rows.length;
     while (rows[next].heading);
     focus(next);
+    if (tabbable) nodes[next].querySelector('button').focus({ preventScroll: true });
     nodes[next].scrollIntoView({ block: 'nearest' });
   }
 
@@ -96,6 +116,7 @@ export function createMenu() {
 
   return {
     root, note, refresh,
+    focus: () => nodes[at]?.querySelector('button')?.focus(),
     show(list, start = 0) {
       rows = list;
       nodes = rows.map(drawRow);
