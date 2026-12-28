@@ -1,3 +1,4 @@
+import {createTeamMatch,tickTeam} from './matches/match.js';
 import {ACT,createCommand} from '../../core/input/actions.js';
 import {recall,remember} from '../../core/storage.js';
 import {at,local} from './grounds.js';
@@ -91,7 +92,13 @@ function fly(s,dt){
 export function sportsSession(p){
  if(!p.sports?.length)return null;
  const blank=createCommand(),land=p.colliders.land;
- const s={tick,here:null,active:false};
+ const s={tick,here:null,active:false,match:null};
+ function beginMatch(f){
+  f.body.vx=f.body.vz=0;
+  s.active=true;s.phase='team';
+  s.match=createTeamMatch(s.here,Math.floor(Math.random()*4294967296));
+ }
+ function leave(){s.active=false;s.match=null;s.phase='';}
  function reset(){
   s.key='rustfang.sports.v1.'+s.here.title+'.'+s.here.sport;
   s.best=Number(recall(s.key))||0;s.score=s.tries=0;s.active=true;
@@ -99,13 +106,18 @@ export function sportsSession(p){
  }
  function tick(f,cmd,dt,roam){
   const a=roam&&f.alive&&!f.passenger&&!f.riding?find(p.sports,f.body,land):null;
-  if(a!==s.here||s.placement!==f?.placement){s.active=false;s.here=a;s.placement=f?.placement;}
+  if(a!==s.here||s.placement!==f?.placement){leave();s.here=a;s.placement=f?.placement;}
   if(!a)return cmd;
   const tap=cmd.pressed&ACT.horn;
-  if(!s.active){
+  if(cmd.pressed&ACT.jump&&s.active)leave();
+  else if(s.match){
+   if(s.match.final&&cmd.pressed&ACT.taunt)beginMatch(f);
+   else tickTeam(s.match,cmd,dt);
+  }else if(!s.active&&cmd.pressed&ACT.taunt)beginMatch(f);
+  else if(!s.active){
    if(!tap)return cmd;
    f.body.vx=f.body.vz=0;reset();
-  }else if(cmd.pressed&ACT.jump)s.active=false;
+  }
   else if(s.phase==='result'){
    if(s.tries===5){if(tap)reset();}
    else if((s.timer+=dt)>.98)prepare(s,land);

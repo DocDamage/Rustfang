@@ -170,6 +170,11 @@ function holdBack(cmd) {
 /** Advances every fighter by one tick. `commands[i]` drives `fighters[i]`. */
 export function stepWorld(world, commands) {
   const dt = SIM.tick;
+  // Keep the parked hero and the surrounding traffic still during a team game.
+  if(world.sports?.match){
+    world.sports.tick(world.hero,commands[0],dt,!!commands[0]&&!world.calm);
+    return;
+  }
   world.time += dt;
   world.tick += 1;
   tickAir(world,dt);
@@ -182,6 +187,7 @@ export function stepWorld(world, commands) {
   const club=world.clubs?.tick(world.hero,commands[0],dt,roam)??commands[0];
   const river=world.river?.tick(world.hero,club,dt,roam&&!world.clubs?.panel)??club;
   const local=world.sports?.tick(world.hero,river,dt,roam&&!world.clubs?.target&&!world.river?.target)??river;
+  if(world.sports?.match)return;
   if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
     if (world.encounter?.script && i === 1) continue;

@@ -33,7 +33,7 @@ export function parkPlay(){
  ball.add(seams);
  root.add(ball,target,guard);root.visible=false;
  return {root,update(s){
-  root.visible=!!s?.active;
+  root.visible=!!s?.active&&!s.match;
   if(!root.visible)return;
   const {here:a,ball:q,radius:r}=s;
   position(ball,a,q.u,q.y,q.v);
@@ -53,6 +53,7 @@ export function parkPlay(){
  }};
 }
 export function sportsShot(s,c,reduced){
+ if(s.match)return;
  const a=s.here,k=a.sport,derby=k==='baseball'||k==='softball',hoops=k==='basketball';
  // Keep the ball above the timing panel. Ease into a chase only after contact.
  const advance=s.start-s.ball.v;

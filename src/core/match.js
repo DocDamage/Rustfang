@@ -115,6 +115,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const match = {
     world, player, look, rig, scenery, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
     pace(dt) {
+      if(world.sports?.match)return 1;
       const pace = paceOf(world, dt);
       const involved = player.tie.kind === 'finish' || world.time - player.finish.doneAt < 0.6;
       if (!involved || input.options.reducedMotion) return 1;
@@ -201,6 +202,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     },
     tick() {
       input.beginTick();
+      if(world.sports?.match){stepWorld(world,commands);return;}
       const cue=activeCinema(world);
       if(cue && input.command.pressed & ACT.jump) {cue.until=world.time;input.command.pressed &= ~ACT.jump;}
       if (!local && tagPartner(world,input.command)) { show(); face(player.yaw); rig.snap(player.body); }
