@@ -1,3 +1,5 @@
+import {boxOffice} from './box-office.js';
+import {controller} from './autoplay.js';
 import {createTeamMatch,tickTeam} from './matches/match.js';
 import {ACT,createCommand} from '../../core/input/actions.js';
 import {recall,remember} from '../../core/storage.js';
@@ -99,6 +101,7 @@ function fly(s,dt){
  s.ball.y=Math.max(s.goal+s.radius,s.ball.y);
  s.flight.over=Math.min(over,s.timer);
  s.result=reason;s.timer=0;s.phase='result';
+ s.crowdCue={at:s.clock,side:good?0:1,force:good?1:.62};
  react(s,good);s.tries++;
  if(good)s.score++;
  if(s.tries===5&&s.score>s.best){
@@ -108,23 +111,26 @@ function fly(s,dt){
 export function sportsSession(p){
  if(!p.sports?.length)return null;
  const blank=createCommand(),land=p.colliders.land;
- const s={tick,here:null,active:false,match:null,clock:0,land};
- function beginMatch(f){
+ const desk=boxOffice(p);
+ const s={tick,desk,here:null,active:false,match:null,clock:0,land};
+ function beginMatch(f,watching=false){
   f.body.vx=f.body.vz=0;
   s.active=true;s.phase='team';
   s.match=createTeamMatch(s.here,Math.floor(Math.random()*4294967296));
+  Object.assign(s.match,{watching,seat:0,autoTick:0});
   s.problem=null;s.match.loading=typeof document!=="undefined";
   const site=s.here,offset=s.match.bags?site.plate??0:0;
   s.match.ground=(x,y)=>land.heightAt(...at(site,x,y+offset))+(site.name?.065:0);
  }
- function leave(){s.active=false;s.match=null;s.phase='';}
+ function leave(){s.active=false;s.match=null;s.crowdCue=null;s.phase='';}
  function reset(){
   s.key='rustfang.sports.v1.'+s.here.title+'.'+s.here.sport;
   s.best=Number(recall(s.key))||0;s.score=s.tries=0;s.active=true;
   prepare(s,land);
  }
  function tick(f,cmd,dt,roam){
-  const a=roam&&f.alive&&!f.passenger&&!f.riding?find(p.sports,f.body,land):null;
+  const counter=desk.visit(f,roam);
+  const a=counter||(roam&&f.alive&&!f.passenger&&!f.riding?find(p.sports,f.body,land):null);
   if(a!==s.here||s.placement!==f?.placement){leave();s.here=a;s.placement=f?.placement;}
   if(!a)return cmd;
   s.who=f;
@@ -132,8 +138,16 @@ export function sportsSession(p){
   if(s.active&&!s.match)s.clock+=dt;
   if(cmd.pressed&ACT.jump&&s.active)leave();
   else if(s.match){
-   if(s.match.final&&cmd.pressed&ACT.taunt)beginMatch(f);
-   else if(!s.match.loading)tickTeam(s.match,cmd,dt);
+   const m=s.match;
+   if(m.final&&cmd.pressed&ACT.taunt)beginMatch(f,m.watching);
+   else if(!m.loading){
+    if(m.watching&&tap)m.seat=(m.seat+1)%3;
+    tickTeam(m,m.watching?controller(m,m.autoTick++):cmd,dt);
+   }
+  }else if(!s.active&&counter){
+   if(desk.near.entry&&desk.has(a)&&cmd.pressed&ACT.taunt)beginMatch(f,true);
+   else if(!desk.buy(cmd))return cmd;
+   else f.body.vx=f.body.vz=0;
   }else if(!s.active&&cmd.pressed&ACT.taunt)beginMatch(f);
   else if(!s.active){
    if(!tap)return cmd;

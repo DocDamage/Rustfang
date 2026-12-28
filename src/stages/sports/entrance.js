@@ -21,6 +21,7 @@ export function entrance(point,a,v,space){
   if(space<3)continue;
   const b=point(7.6*s,v-.2);
   if(club){
+   (a.windows??=[]).push({x:7.6*s,z:v-.2,y:b.a.y,entry:s>0,host:b.a});
    b.box(0,0,3.31,2.62,-.4,3.54,base);
    b.paint(0,1.329,2.98,.1,1.19,1.47,glass);
    for(let i=-2;i<=2;i++)b.paint(i*.69,1.424,.064,.09,1.19,1.47,steel);

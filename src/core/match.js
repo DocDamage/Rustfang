@@ -1,4 +1,4 @@
-import {createTeamView} from "../render/sports/world-match.js";
+import {createTeamView,counterView} from "../render/sports/world-match.js";
 import {sportsShot} from '../render/world/park-play.js';
 import {riverShot} from '../render/world/river-cast.js';
 import {clubShot} from '../render/world/club-show.js';
@@ -249,6 +249,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       stage.follow(middle.x, 0, middle.z);
     },
     draw(alpha, flow, dt, orbit) {
+      if(!orbit&&!local&&!panels.on&&teamView.stationary(world.sports?.match,dt,alpha))return;
       modeView.update();
       if(orbit||!world.sports?.match)teamView.clear();
       const now = world.time - (1 - alpha) / 60;
@@ -288,6 +289,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
         if(seen.driverRig)seen.driverRig.root.visible=false;
         if(seen.damageRoot)seen.damageRoot.visible=false;
       }
+      if(!orbit&&!local&&!panels.on&&world.sports?.desk?.near&&!world.clubs?.panel&&!world.river?.menu)
+        counterView(world.sports,stage.camera);
       panels.release(stage.camera);
       if (!orbit && !local && input.options.comicPanels && !input.options.reducedMotion) {
         panels.update(seen.fighter, dt, stage.camera);

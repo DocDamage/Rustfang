@@ -24,11 +24,11 @@ function grain(c,seed,turf){
  c.save();c.resetTransform();c.fillStyle=c.createPattern(s,'repeat');c.globalCompositeOperation='source-atop';
  c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore();
 }
-export function paint(a){
+export function paint(a,compact=false,adjacent=false){
  const {w,d,shift,accent,abbrev,edge,campus,soft,small,diamond}=profile(a);
  const k=a.sport,title=a.title.toUpperCase(),rng=dice(title);
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
- const scale=Math.min(w>20?18:59,1664/(2*Math.max(w,d)));
+ const scale=Math.min(w>20?18:59,(adjacent?320:compact?1024:1664)/(2*Math.max(w,d)));
  canvas.width=Math.round(2*w*scale);canvas.height=Math.round(2*d*scale);
  c.translate(canvas.width/2,canvas.height/2);c.scale(canvas.width/(2*w),canvas.height/(2*d));c.translate(0,-shift);
  const fill=(x,z,W,D,col)=>{c.fillStyle=col;c.fillRect(x-W/2,z-D/2,W,D);};

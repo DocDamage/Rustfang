@@ -40,6 +40,7 @@ export function doubles(m){
   carry(m,p,1);m.flight=null;m.target={x:-x,y:sign*(small?4.4:4)};
  }
  function award(t,reason){
+  m.crowdCue={at:m.crowdTime,side:t,force:.84};
   m.flight=null;attempt=0;m.won=t;
   let done=false;
   if(small){

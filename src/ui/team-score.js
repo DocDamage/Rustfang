@@ -27,16 +27,21 @@ function scoreboard(c,m,button,move){
   }
  }
  box(c,18,660,1244,44,'#0a1427f5');box(c,18,660,5,44,gold);
- label(c,(m.user.driver?.name||'YOU')+'    /    '+move,39,683,16,gold,'left',213);
- const help=m.final?button('taunt')+'   Play again':m.help().replace('@',button('transform')).replace('#',button('shield')).replace('$',button('super'));
+ label(c,m.watching?'GRANDSTAND   '+(m.seat+1):(m.user.driver?.name||'YOU')+'    /    '+move,39,683,16,gold,'left',213);
+ const help=m.final?button('taunt')+'   Play again':m.watching?button('horn')+'   Change view     •     Computer vs computer':m.help().replace('@',button('transform')).replace('#',button('shield')).replace('$',button('super'));
  label(c,help,653,682,19,paper,'center',791);
  label(c,button('jump')+'   Exit',1238,682,17,paper,'right');
 }
 export function teamScore(canvas,button,move){
  canvas.width=1280;canvas.height=720;
  const c=canvas.getContext('2d');
+ let last='';
  return m=>{
-  if(!m)return;
+  if(!m){last='';return;}
+  const key=[m.site.title,m.side,m.period(),m.score[0],m.score[1],m.flash>0?m.note:'',m.final,m.loading,
+   m.user.driver?.name,m.watching,m.seat,m.help(),move(),button('transform'),button('jump')].join('|');
+  if(key===last)return;
+  last=key;
   c.clearRect(0,0,1280,720);
   scoreboard(c,m,button,move());
   if(m.loading){

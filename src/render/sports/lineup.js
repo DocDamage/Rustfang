@@ -1,6 +1,7 @@
-import {BufferGeometry,BufferAttribute} from 'three';
+import {BufferGeometry,BufferAttribute,MeshBasicMaterial} from 'three';
 import {DRIVERS,suit} from '../../drivers/roster.js';
 import {prepareSculpt,sculptOf} from '../../drivers/sculpts.js';
+import {inked} from '../ink/shared.js';
 import {figureRig} from '../../drivers/figure.js';
 
 // Cluster the actual driver's indexed triangles for the distant players. Each
@@ -12,10 +13,12 @@ function reduce(geo,scale){
   if(!map.has(cell)){map.set(cell,ids.length);ids.push(i);}
   lookup.push(map.get(cell));
  }
- const indices=[],source=geo.index.array;
+ const indices=[],source=geo.index.array,seen=new Set(),n=ids.length;
  for(let i=0;i<source.length;i+=3){
   const x=lookup[source[i]],y=lookup[source[i+1]],z=lookup[source[i+2]];
-  if(x!==y&&x!==z&&y!==z)indices.push(x,y,z);
+  if(x===y||x===z||y===z)continue;
+  const key=Math.min((x*n+y)*n+z,(z*n+x)*n+y,(y*n+z)*n+x);
+  if(!seen.has(key)){seen.add(key);indices.push(x,y,z);}
  }
  const remap=v=>{
   const n=v.itemSize,arr=new v.array.constructor(ids.length*n);
@@ -32,12 +35,19 @@ function reduce(geo,scale){
 function athlete(d,model){
  const rig=figureRig(d,model,()=>[]);
  const skins=rig.root.children.filter(n=>n.isSkinnedMesh).map(mesh=>({mesh,full:mesh.geometry}));
- rig.setDetail=(low)=>{
-  for(const s of skins)s.mesh.geometry=low?(s.low??=reduce(s.full,s.mesh.name==='face'?32:15)):s.full;
+ rig.surfaces=skins.map(s=>s.mesh);
+ let fast=null;
+ rig.setDetail=(low,compact=false,distant=false)=>{
+  for(const s of skins){
+   const face=s.mesh.name==='face';
+   s.mesh.geometry=!low?s.full:compact&&distant?(s.far??=reduce(s.full,face?12:7)):compact?(s.tiny??=reduce(s.full,face?19:10)):(s.low??=reduce(s.full,face?32:15));
+   s.mesh.material=compact?(fast??=inked(new MeshBasicMaterial({map:model.figure.material.map}))):model.figure.material;
+  }
  };
  rig.release=()=>{
   rig.root.removeFromParent();rig.skeleton.dispose();
-  for(const s of skins)s.low?.dispose();
+  fast?.dispose();
+  for(const s of skins){s.low?.dispose();s.tiny?.dispose();s.far?.dispose();}
  };
  return rig;
 }

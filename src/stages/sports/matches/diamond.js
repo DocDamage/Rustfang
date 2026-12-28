@@ -25,6 +25,7 @@ export function diamond(m){
   carry(m,pitcher,1.36);m.flight=null;m.target=null;
  }
  function advance(reason,out=false){
+  m.crowdCue={at:m.crowdTime,side:out?1-bat:bat,force:.8};
   m.won=out?1-bat:bat;
   if(out)outs++;
   balls=strikes=0;order[bat]=(order[bat]+1)%9;
@@ -68,6 +69,7 @@ export function diamond(m){
   const distance=fence*power,high=bunt?.43:power>.8?14:power>.49?5:1.05;
   const x=Math.sin(angle)*distance,y=-Math.cos(angle)*distance;
   launch(m,x,y,0,.63+distance/(soft?20:29),high,'hit');
+  m.crowdCue={at:m.crowdTime,side:bat,force:.64};
   m.phase='field';hit={x,y,angle,distance,high};
   runGoal=power>.86?3:power>.58?2:1;
   runners=[batter,...bases].flatMap((p,i)=>p?[{p,start:i,progress:i}]:[]);

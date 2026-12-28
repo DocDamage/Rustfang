@@ -68,6 +68,12 @@ export function createStage(canvas, options = {}) {
   const daylight=outdoorLighting(scene,sky,sun,fill);
   const stage = {
     renderer, scene, camera, quality, page, compact, software,
+    releaseTeamView() {
+      // Drop the old scene and render targets before streaming the next venue.
+      // Otherwise a fixed-camera render may keep both stadiums alive until the next draw.
+      fixed?.(null);
+      renderer.renderLists.dispose();
+    },
     configure() {
       const setting = options.quality + ':' + options.resolution;
       if (quality.setting === setting) return;

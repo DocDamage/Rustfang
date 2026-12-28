@@ -16,27 +16,9 @@ export function tree(k,x,z,h){
  for(let i=0;i<5;i++)oval(x+(r()-.5)*2,z+(r()-.5)*2,y+.34,1.7,1.4,.89,pick(r,leaves));
 }
 export function fan(k,x,z,y,angle,team,seated=true,far=false){
- const {oval,rod,rng:r}=k,c=Math.cos(angle),s=Math.sin(angle),h=.9+r()*.24;
- const shirt=r()<.45?team:pick(r,shirts),face=pick(r,skin);
- const base=y+(seated?0:.79*h),head=base+.75*h;
- oval(x,z,base+.336*h,.535,.36,h*.81,shirt,angle);
- oval(x,z,head,.327,.32,.41,face,angle);
- if(far)return;
- const hat=r()<.37;
- oval(x-s*.034,z-c*.034,head+.128,.35,.362,hat?.171:.234,hat?team:0x352221,angle);
- if(hat)oval(x+s*.137,z+c*.137,head+.083,.33,.262,.048,team,angle);
- const cheer=r()<.12;
- for(const q of sides){
-  const X=x+c*q*.211,Z=z-s*q*.211;
-  const ex=X+s*.156+c*q*.088,ez=Z+c*.156-s*q*.088,ey=base+(cheer?.75:.284)*h;
-  rod(X,Z,base+.541*h,ex,ez,ey,.084,shirt);
-  rod(ex,ez,ey,X+s*.37,Z+c*.37,base+(cheer?1.03:.19)*h,.058,face);
-  const a=x+c*q*.112,b=z-s*q*.112;
-  const ax=a+s*(seated?.4:.057),bz=b+c*(seated?.4:.057),low=base-(seated?.386:.73)*h;
-  rod(a,b,base+.085,ax,bz,base-(seated?0:.32)*h,.1,iron);
-  rod(ax,bz,base-(seated?0:.32)*h,ax,bz,low,.076,0x30425c);
-  oval(ax+s*.06,bz+c*.06,low,.165,.29,.132,white,angle);
- }
+ const r=k.rng,h=.9+r()*.24;
+ k.fans.push({x,z,y:y+(seated?0:.79*h),angle,h,seat:seated,far,
+  shirt:r()<.45?team:pick(r,shirts),skin:pick(r,skin),seed:r()});
 }
 export function bench(k,x,z,tint,dir=1){
  const {box,rod,flat}=k,y=flat(x,z);

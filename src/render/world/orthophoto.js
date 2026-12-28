@@ -51,15 +51,33 @@ export function photoRoofGeometry(area){
   geometry.setAttribute('uv',new Float32BufferAttribute(uv,2));
   geometry.computeVertexNormals();return geometry;
 }
-export function attachOrthophoto(terrain,area){
-  new TextureLoader().load(new URL(area.photo.file,base).href,texture=>{
+// Limit simultaneous decodes when crossing a tile boundary on low memory devices.
+const pending=[];
+let decoding=0;
+function pump(){
+  while(decoding<2&&pending.length){
+    const job=pending.shift();
+    if(job.terrain.userData.released)continue;
+    decoding++;
+    const done=()=>{decoding--;pump();};
+    new TextureLoader().load(job.url,texture=>{
+      try{job.apply(texture);}finally{done();}
+    },undefined,()=>{console.error('Failed to load CT orthophoto',job.url);done();});
+  }
+}
+export function attachOrthophoto(terrain,area,compact=false){
+  const url=new URL(area.photo.file,base).href;
+  if(compact){pending.push({terrain,url,apply});pump();}
+  else new TextureLoader().load(url,apply,undefined,()=>console.error('Failed to load CT orthophoto',area.photo.file));
+  function apply(texture){
     if(terrain.userData.released){texture.dispose();return;}
-    if(area.photo.uv){
-      const [u,v,w,h]=area.photo.uv,img=texture.image;
+    if(area.photo.uv||compact){
+      const [u,v,w,h]=area.photo.uv??[0,0,1,1],img=texture.image;
       const crop=document.createElement('canvas');
-      crop.width=Math.round(img.width*w);crop.height=Math.round(img.height*h);
+      const ratio=compact?Math.min(1,768/Math.max(img.width*w,img.height*h)):1;
+      crop.width=Math.round(img.width*w*ratio);crop.height=Math.round(img.height*h*ratio);
       crop.getContext('2d').drawImage(img,u*img.width,v*img.height,crop.width,crop.height,0,0,crop.width,crop.height);
-      texture.image=crop;
+      texture.image=crop;texture.userData.parkSurface=true;
     }
     texture.flipY=false;texture.colorSpace=SRGBColorSpace;
     texture.minFilter=LinearMipmapLinearFilter;texture.anisotropy=4;texture.needsUpdate=true;
@@ -71,5 +89,5 @@ export function attachOrthophoto(terrain,area){
     const material=inked(new MeshLambertMaterial({map:texture,polygonOffset:true,
       polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
     const roof=new Mesh(geo,material);roof.receiveShadow=true;terrain.add(roof);
-  },undefined,()=>console.error('Failed to load CT orthophoto',area.photo.file));
+  }
 }

@@ -80,7 +80,7 @@ export function shadeGround(material,plan,area){
   if(typeof document==='undefined')return;
   const mask=shadowTile(plan,area),before=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.refreshShadow=()=>shadowTile(plan,area,mask);
-  material.addEventListener('dispose',()=>mask.dispose());
+  material.addEventListener('dispose',()=>{mask.dispose();mask.image.width=1;});
   material.customProgramCacheKey=()=>'shadow-tile-'+key;
   material.onBeforeCompile=(shader,renderer)=>{
     before.call(material,shader,renderer);

@@ -5,7 +5,7 @@ import {paint,profile} from '../sports/parks/paint.js';
 import {dressPark} from '../sports/parks/details.js';
 import {at} from '../../stages/sports/grounds.js';
 
-export function parkDetail(group,a,land){
+export function parkDetail(group,a,land,adjacent=false){
  if(a.host?.ruin?.down)return;
  const {w,d,shift}=profile(a);
  const geo=new PlaneGeometry(w*2,d*2,Math.ceil(w),Math.ceil(d));
@@ -16,11 +16,11 @@ export function parkDetail(group,a,land){
   v.setXYZ(i,x,land.heightAt(x,z)+(a.name?.065:.047),z);
  }
  geo.computeVertexNormals();
- const map=new CanvasTexture(paint(a));map.colorSpace=SRGBColorSpace;map.anisotropy=8;
+ const map=new CanvasTexture(paint(a,group.userData.compactPark,adjacent));map.userData.parkSurface=true;map.colorSpace=SRGBColorSpace;map.anisotropy=8;
  const mesh=new Mesh(geo,inked(new MeshLambertMaterial({map,alphaTest:.5,polygonOffset:true,
   polygonOffsetFactor:-2,polygonOffsetUnits:-3}),{lift:.76,line:.08}));
  mesh.name='Playing surface • '+a.sport+' • '+a.title;mesh.receiveShadow=true;group.add(mesh);
- return dressPark(group,a,land);
+ if(!adjacent)return dressPark(group,a,land);
 }
 
 export function parkSurfaces(g,items){

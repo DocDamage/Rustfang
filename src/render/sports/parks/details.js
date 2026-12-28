@@ -81,7 +81,7 @@ function racquets(k,a,p,sign){
    box(s*12,0,0,2.06,28,1.16,iron);
   }
   for(let j=0;j<3;j++)oval(x,-2.64+j*.135,flat(x,-3.26)+.57,.1,.1,.1,0xe6ff31);
-  if(!p.small)for(let j=0;j<3;j++)fan(k,s*(W-.05),-4.25+j*.53,flat(x,-3.26)+.532,-s*pi/2,p.primary);
+  for(let j=0;j<3;j++)fan(k,s*(W-.05),-4.25+j*.53,flat(x,-3.26)+.532,-s*pi/2,p.primary);
  }
  const Y=flat(0,-D);
  {

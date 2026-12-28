@@ -29,6 +29,14 @@ The team view uses Rustfang’s painted RF25 skinned driver meshes, their joint 
 
 Each facility defines a local field coordinate system. The match solver uses metres, terrain elevation, 60 Hz steps, gravity, ball radii and rebound velocities. Rules use contact distances and timing windows for hits, catches and tackles. This is an arcade simulation with assisted targeting and keyed animation. It does not resolve every finger, cloth or bat triangle against the ball.
 
+## Grandstand passes
+
+Yankee Stadium, Citi Field and Arthur Ashe Stadium have two street-facing windows. Approach the **TICKETS** counter on the left, tap **H** to see the price and tap **H** again to confirm. **R** cancels before payment. A $10 in-game pass covers repeat spectator visits to that stadium. The game uses the local economy when one exists and otherwise starts a profile with $40 for passes. Previously purchased passes are saved with the profile.
+
+At **ENTRY** on the right, press **J** to watch a computer-controlled match. **H** cycles the two side views and an elevated end view. **R** leaves the stands. The normal field challenges and player-controlled team matches remain free. On a controller use the actions shown on the prompt.
+
+Home and visiting supporters respond independently to scoring, turnovers, rallies and other plays. Sections stand, raise arms, sway or slump with staggered timing. Applause and crowd noise respond to the event and attendance. On software WebGL the audience is composited with scene depth at a lower cadence than the players. Stationary shots reuse a small set of camera views. The low setting limits simultaneous aerial image loads to two and reduces oversized terrain masks. During Connecticut matches on low, nearby courts retain their painted surfaces while the active venue gets the detailed crowd and signs. Leaving the match restores the surrounding detail.
+
 ## Solo challenges
 
 Choose a location in Practice or Free Roam. Drive or walk inside the court, field or stadium until its sport appears. Tap the horn button (H or D-pad Up by default). Tap again when the marker reaches the gold zone to set aim, then once more to set power. A short tap works alongside the existing hold for the radio wheel.
@@ -73,7 +81,7 @@ The same controls work at 26 existing facilities across Chapel Park, Edgewood Pa
 
 All 42 surfaces follow the city terrain. The park renderer groups repeated geometry by shape and generates the court markings, wear, field paint, and sign artwork from the facility profile. The same local frame places the athletes, bases, scoreboards, and sideline equipment. Live boards display the current score and reset when the match ends. The Edgewood soccer pitches use a narrower sideline on both the painted turf and the match boundary.
 
-The 16 newer approaches have framed gates, with ticket windows at the three large New York stadiums. Pier and booth colliders leave the centre clear. The extra spectators, seats, foliage, banners, and equipment are decorative. Spectators use static poses. Ticket windows have no purchase interaction. The layouts are stylized game adaptations. The two overview images above show the earlier layout.
+The 16 newer approaches have framed gates, with ticket windows at the three large New York stadiums. Pier and booth colliders leave the centre clear. Seats, foliage, banners and sideline equipment are decorative. The layouts are stylized game adaptations. The two overview images above show the earlier layout.
 
 ## Map details
 
@@ -86,5 +94,7 @@ Run `node --max-old-space-size=5700 tools/test-park-sports.mjs` with the map ass
 The same test drives team games from first possession to the final score, restarts and exits through ordinary input commands. For a browser run, serve the repository at http://127.0.0.1:8779 with Playwright, Chromium, Three.js 0.170.0 and the city assets installed. Run `node tools/test-team-browser.cjs`. Set `RECORD=1` for real-time canvas recordings with match effects. Set `TEAM_CAPTURE` to select the output folder. The browser suite uses the live game loop for recordings and accelerated fixed ticks for completion checks. The automated controller uses the same actions as a human player.
 
 On memory-constrained systems set `CITY=ny` and `CITY=ct` in separate runs with different output directories. The regional runs load Rustfang’s native NYC and Elm City maps, covering 7 and 35 venues respectively. The default browser test loads the entire corridor. Each run saves venue frames and scores. The full-game loop checks both camera paths on software WebGL, with one rendered sample from each path per venue. Set `CHECK_ONLY=1` to skip the extra capture matches. Set `SMOKE=1` for just the capture and keyboard paths. Add `PARK_VIEWS=1` to save alternate in-engine views from the streets, stands and sidelines.
+
+Run `node tools/test-park-audience.mjs` to verify ticket persistence, charge handling, damaged counters and both teams’ reactions. For a browser performance pass set `FPS=all RESOLUTION=1`. The browser measures actual draw calls over a short interval inside each match including a final GPU readback. It advances other portions using fixed ticks. The simulation rate is independent of rendered FPS. Add `BOX_OFFICE=1` on the NY run to exercise all three windows and camera changes. With `RECORD=1 FAN_CAM=1` the recorder also captures the Rucker bleachers and the stadium spectator view. The bleacher recording checks the reaction values on the active WebGL program. For a longer two-venue sample, use `CITY=ny SMOKE=1 CHECK_ONLY=1 FPS=Rucker,Yankee MEASURE_MS=20000 RESOLUTION=1` with the browser test.
 
 Run `node tools/test-sports-3d.mjs` to check ball trajectories and the base and alternate driver meshes. The test exercises bone matrices, wrist movement and both mesh detail levels. See [the score log](match-checks.md) for the per-facility browser results.

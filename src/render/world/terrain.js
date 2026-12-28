@@ -53,7 +53,7 @@ function semanticBlend(material,map){
     `);
   };
 }
-export function terrainTile(plan,area,step=4){
+export function terrainTile(plan,area,step=4,compact=false){
   const {x,z,w,l}=area,land=plan.colliders.land,geo=new BufferGeometry();
   const cols=Math.ceil(w/step)+1,rows=Math.ceil(l/step)+1,vertices=[],colors=[],uv=[],indices=[],waterMask=[];
   const info=area.cover,map=info?tileTexture(info):plan.vegas?vegasGround(plan,area):null;
@@ -102,7 +102,7 @@ export function terrainTile(plan,area,step=4){
     paintSurface(material,area,plan);
   }
   if(info&&area.photo)semanticBlend(material,map);
-  if(info)corridorFinish(material,area,plan.corridors,plan.university);
+  if(info)corridorFinish(material,area,plan.corridors,plan.university,compact);
   if(plan.university)entryLines(material,area);
   if(info)greenFinish(material,area,plan.green);
   if(info)fairFinish(material,area,plan.fairHaven);
@@ -110,9 +110,9 @@ export function terrainTile(plan,area,step=4){
   if(info)woosterFinish(material,area,plan.wooster);
   if(info)riverParkFinish(material,area,plan.riverPark);
   if(info)chapelParkFinish(material,area,plan.chapelPark);
-  if(info&&typeof document!=='undefined')unhSportsFinish(material,area,plan.unhSports);
+  if(info&&typeof document!=='undefined')unhSportsFinish(material,area,plan.unhSports,compact);
   if(info)fleaFinish(material,area,plan.flea);
-  if(info)edgewoodGround(material,area,plan.edgewood);
+  if(info)edgewoodGround(material,area,plan.edgewood,compact);
   withPuddles(material,false,true);
   elmWater(material,geo,waterMask);
   shadeGround(material,plan,area);

@@ -1,3 +1,4 @@
+import {audience} from './crowd.js';
 import {BoxGeometry,Color,CylinderGeometry,Group,IcosahedronGeometry,InstancedMesh,MeshLambertMaterial,Matrix4,Quaternion,Vector3} from 'three';
 import {inked} from '../../ink/shared.js';
 import {at} from '../../../stages/sports/grounds.js';
@@ -14,7 +15,7 @@ export function furnishing(group,a,land){
  root.name='Park detail • '+a.sport+' • '+a.title;
  root.position.set(a.x,base,a.z);root.rotation.y=a.yaw;
  group.add(root);
- const batches=[[],[],[]],rng=dice(a.title+a.sport);
+ const fans=[],batches=[[],[],[]],rng=dice(a.title+a.sport);
  const flat=(x,z)=>land.heightAt(...at(a,x,z))-base;
  const mat=new Matrix4(),q=new Quaternion(),pos=new Vector3(),size=new Vector3(),up=new Vector3(0,1,0),axis=new Vector3();
  function put(kind,x,y,z,w,h,d,color){
@@ -34,6 +35,7 @@ export function furnishing(group,a,land){
   q.setFromUnitVectors(up,axis.normalize());put(2,(x+X)/2,(y+Y)/2,(z+Z)/2,r,len,r,color);
  }
  function finish(){
+  audience(root,a,fans);
   const color=new Color();
   for(const [kind,b] of batches.entries()){
    if(!b.length)continue;
@@ -45,5 +47,5 @@ export function furnishing(group,a,land){
    m.computeBoundingSphere();root.add(m);
   }
  }
- return {root,box,oval,rod,rng,flat,finish};
+ return {root,fans,box,oval,rod,rng,flat,finish};
 }

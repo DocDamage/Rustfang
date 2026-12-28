@@ -20,6 +20,15 @@ export function sportsHud(root,input){
   const hit=button('horn');
   track.hidden=!s.active||!['aim','power'].includes(s.phase);
   if(!s.active){
+   const desk=s.desk;
+   if(desk?.near){
+    const pass=desk.has(a),entry=desk.near.entry;
+    score.textContent=pass?'GRANDSTAND PASS':'$'+desk.balance;
+    prompt.textContent=entry?(pass?button('taunt')+'   Watch live match':'Pick up a pass at TICKETS'):
+      pass?'Pass issued • Go to ENTRY':desk.message||hit+(desk.confirm?'   Confirm purchase':'   Buy season pass')+'   $'+desk.price;
+    help.textContent=desk.confirm?button('jump')+'   Cancel':pass?'Unlimited spectator entry at this stadium':'Team play and solo challenges remain free';
+    return;
+   }
    score.textContent=a.sport.toUpperCase();
    prompt.textContent=button('taunt')+'   Team match     '+hit+'   Solo';help.textContent='';return;
   }

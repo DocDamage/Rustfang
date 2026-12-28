@@ -8,7 +8,7 @@ const {chromium} = require('playwright');
 async function run(){
   const browser=await chromium.launch({
     executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',
-    args:['--disable-accelerated-2d-canvas','--autoplay-policy=no-user-gesture-required','--js-flags=--max-old-space-size=3000 --expose-gc --memory-reducer','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--disable-gpu-watchdog']
+    args:['--disable-accelerated-2d-canvas','--autoplay-policy=no-user-gesture-required','--js-flags=--max-old-space-size=2450 --max-semi-space-size=8 --expose-gc --memory-reducer','--enable-precise-memory-info','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--disable-gpu-watchdog']
   });
   const out=process.env.TEAM_CAPTURE||'/tmp/team-game';
   const city=process.env.CITY||'both';
@@ -31,13 +31,13 @@ async function run(){
     await page.addInitScript(()=>localStorage.setItem('rustfang.admission.v1','true'));
     await page.goto((process.env.GAME_URL||'http://127.0.0.1:8779')+'/?hook&smallArenaTest&arena=Empty%20yard');
     await page.waitForFunction(()=>window.__omGame?.game?.match?.view,null,{timeout:45000});
-    await page.evaluate(quality=>{
+    await page.evaluate(([quality,resolution])=>{
       const game=window.__omGame.game;
       game.play();game.loop.stop();
-      Object.assign(game.input.options,{quality,resolution:1.32});
+      Object.assign(game.input.options,{quality,resolution});
       game.stage.configure();
       document.querySelector('#ui').style.display='block';
-    },process.env.NY_QUALITY||'low');
+    },[process.env.NY_QUALITY||'low',Number(process.env.RESOLUTION||1.32)]);
     await page.evaluate(async city=>{
       const {loadElmWorld,elmWorld}=await import('/src/stages/elm-city/world-data.js');
       const {registerWorldLoaders,coldWorld,worldByName}=await import('/src/stages/world/registry.js');
@@ -93,6 +93,10 @@ async function run(){
         const batches=park?.children.filter(o=>o.isInstancedMesh);
         if(!floor?.material.map?.isCanvasTexture||!batches?.length||
           batches.some(o=>!o.count||!o.instanceMatrix.array.every(Number.isFinite)))throw Error('Missing or invalid park geometry '+venue);
+        const fans=game.audience;
+        if(!fans||!fans.parent||!fans.children.some(o=>o.isInstancedMesh&&o.count>0)||
+          fans.userData.site!==game.site.title||!fans.userData.pulse.toArray().every(Number.isFinite))
+          throw Error('Missing supporters '+venue);
         const {root,rigs}=m.teamView;
         if(root.parent!==g.stage.scene||!root.visible||rigs.length!==game.players.length)throw Error('Missing team');
         for(const [i,r] of rigs.entries()){
@@ -103,26 +107,73 @@ async function run(){
             !r.skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite))||
             // A dive or a slide ends a few steps from where the rules leave a player.
             Math.hypot(pt.x-x,pt.z-z)>4||Math.abs(pt.y-game.ground(a.x,a.y))>.5)
-            throw Error('Bad placement or model '+a.driver.name+' at '+game.site.title);
+            throw Error('Bad placement or model '+a.driver.name+' at '+game.site.title+' '+JSON.stringify({pt,x,z,h:game.ground(a.x,a.y),phase:game.phase,t:game.time,at:m.teamView.men[i].at}));
         }
         return g.stage.renderer.domElement.toDataURL('image/jpeg',.86);
       }
-      window.testSports={render,p,w,m,g,enter,canvas,controller,stepWorld,ACT,createCommand};
+      async function measure(game,initial,duration){
+        const draw=g.stage.draw,model=m.draw,begin=g.input.beginTick,cap=g.loop.cap;
+        let ticks=initial,frames=0,modelMs=0,renderMs=0,last=0,intervals=[];
+        const gl=g.stage.renderer.getContext();
+        const read=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+        g.input.beginTick=()=>{begin();return Object.assign(g.input.command,controller(game,ticks++));};
+        g.stage.draw=(...args)=>{
+          const t=performance.now();draw.apply(g.stage,args);renderMs+=performance.now()-t;
+          if(last)intervals.push(t-last);last=t;frames++;
+        };
+        m.draw=(...args)=>{const t=performance.now();model.apply(m,args);modelMs+=performance.now()-t;};
+        try{
+          g.loop.cap=60;g.loop.start();
+          await new Promise(resolve=>setTimeout(resolve,600));
+          read();frames=modelMs=renderMs=last=0;intervals=[];
+          const start=performance.now(),sim=game.time;
+          await new Promise(resolve=>setTimeout(resolve,duration));
+          g.loop.stop();read();
+          const ms=performance.now()-start,info=g.stage.renderer.info.render;
+          intervals.sort((a,b)=>a-b);
+          return {ticks:ticks-initial,title:game.site.title,sport:game.kind,ms,frames,fps:frames*1000/ms,
+            p95:intervals[Math.floor(intervals.length*.95)],sim:game.time-sim,draw:renderMs/frames,model:modelMs/frames,
+            calls:info.calls,triangles:info.triangles,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight};
+        }finally{
+          g.loop.stop();g.input.beginTick=begin;g.stage.draw=draw;m.draw=model;g.loop.cap=cap;
+        }
+      }
+      window.testSports={measure,render,p,w,m,g,enter,canvas,controller,stepWorld,ACT,createCommand};
     });
     // Exercise the normal moving perspective camera for every site as well
     // as the software renderer path used during live captures.
+    const inlineSample=process.env.FPS==='all'&&!process.env.SMOKE;
+    const duration=Number(process.env.MEASURE_MS||3000),timings=[];
+    await page.exposeFunction('saveTiming',sample=>{
+      console.log('Real time',JSON.stringify(sample));
+      assert(sample.frames>0&&Number.isFinite(sample.fps));
+      timings.push(sample);fs.writeFileSync(out+'/fps.json',JSON.stringify(timings));
+    });
     if(!process.env.SMOKE){
       if(!process.env.RESUME)fs.writeFileSync(out+'/completed.jsonl','');
       await page.exposeFunction('saveFrame',(index,frame,row)=>{
         fs.writeFileSync(out+'/field-'+index+'.jpg',Buffer.from(frame.split(',')[1],'base64'));
         fs.appendFileSync(out+'/completed.jsonl',JSON.stringify(row)+'\n');
       });
-      const results=await page.evaluate(async start=>{
+      const results=await page.evaluate(async ([start,sampleMs])=>{
         const {p,w,m,g,enter,controller,stepWorld,canvas}=window.testSports,rows=[];
         for(const a of p.sports.slice(start)){
-          const game=await enter(a);let t=0,frame;
+          const game=await enter(a);let t=0,frame,reacted=false;
           for(;t<600000&&!game.final;t++){
+            if(t===126&&sampleMs){
+              const sample=await window.testSports.measure(game,t,sampleMs);
+              await window.saveTiming(sample);t+=sample.ticks;
+            }
             stepWorld(w,[controller(game,t)]);
+            // Keep action cues in sync when the harness fast-forwards to a scoring play.
+            if(!reacted&&t%3===0&&t!==60)m.teamView.update(game,3/60,1);
+            if(!reacted&&t>130&&game.crowdCue&&game.crowdTime-game.crowdCue.at>.72&&game.crowdTime-game.crowdCue.at<1.25){
+              frame=window.testSports.render(game);
+              const pulse=game.audience.userData.pulse;
+              if(pulse.w<=0||pulse.z!==game.crowdCue.side||Math.abs(pulse.y-game.crowdTime+game.crowdCue.at)>.01)
+                throw Error('Stale crowd response '+a.title);
+              reacted=true;
+            }
             if(t===60)frame=window.testSports.render(game);
             if(t===125&&g.stage.software){
               g.stage.software=false;g.stage.fixedTeam=null;
@@ -130,17 +181,76 @@ async function run(){
             }
           }
           g.ui.update(m,false,false,g.stage.camera,1/60);
-          if(canvas.hidden||!game.final||game.score[game.winner]<=game.score[1-game.winner])throw Error(a.title);
+          if(!reacted||canvas.hidden||!game.final||game.score[game.winner]<=game.score[1-game.winner])throw Error(a.title);
           rows.push([a.title,a.sport,game.score,t]);
           await window.saveFrame(rows.length+start,frame,rows.at(-1));
-          console.log('Facility',a.title);
+          console.log('Facility',a.title,Math.round(performance.memory.usedJSHeapSize/1e6),JSON.stringify(g.stage.renderer.info.memory));
         }
         return rows;
-      },Number(process.env.RESUME||0));
+      },[Number(process.env.RESUME||0),inlineSample?duration:0]);
       if(process.env.RESUME)results.unshift(...fs.readFileSync(out+'/completed.jsonl','utf8').trim().split('\n').slice(0,Number(process.env.RESUME)).map(JSON.parse));
       assert.equal(results.length,city==='ct'?35:city==='ny'?7:42);
       console.log('Completed',results.length,'in-game matches');
       fs.writeFileSync(out+'/matches.json',JSON.stringify(results));
+    }
+    if(process.env.BOX_OFFICE&&city!=='ct'){
+      for(const title of ['Yankee','Citi Field','Ashe']){
+        for(const action of ['quote','buy','entry','watch','switch','exit']){
+          await page.evaluate(async([title,action])=>{
+            const {p,w,m,g,stepWorld,ACT,createCommand}=window.testSports;
+            const {placeFighter}=await import('/src/core/sim.js');
+            const {at}=await import('/src/stages/sports/grounds.js');
+            const a=p.sports.find(a=>a.title.includes(title)),s=w.sports,d=s.desk;
+            const tick=(pressed=0)=>stepWorld(w,[{...createCommand(),pressed}]);
+            const ensure=(check,text)=>{if(!check)throw Error(title+' '+action+' '+text);};
+            if(action==='quote'||action==='entry'){
+              if(s.active)tick(ACT.jump);
+              const window=a.windows.find(o=>o.entry===(action==='entry'));
+              const gate={...a,yaw:a.yaw+a.side*Math.PI/2};
+              const [x,z]=at(gate,window.x,window.z+4.3);
+              placeFighter(w,w.hero,x,p.colliders.land.heightAt(x,z),z,gate.yaw+Math.PI);
+              tick();ensure(d.near===window,'wrong counter');
+            }
+            if(action==='quote'){
+              const before=d.balance;
+              tick(ACT.horn);ensure(d.confirm,'no quote');
+              tick(ACT.jump);ensure(!d.confirm&&d.balance===before,'cancel charged');
+              tick(ACT.horn);
+            }
+            if(action==='buy'){
+              const before=d.balance;
+              tick(ACT.horn);tick(ACT.horn);
+              ensure(d.balance===before-d.price&&d.has(a),'incorrect charge');
+            }
+            if(action==='watch'){
+              tick(ACT.taunt);ensure(s.match?.watching,'no admission');
+              m.draw(1,0,1/60,false);await s.match.ready;
+              for(let i=0;i<245;i++)tick();
+              ensure(s.match.autoTick===245&&s.match.shots>0,'AI stalled');
+            }
+            if(action==='switch'){tick(ACT.horn);ensure(s.match.seat===1,'camera');}
+            if(action==='exit'){tick(ACT.jump);ensure(!s.active&&!s.match,'exit');return;}
+            for(let i=0;i<17;i++)m.draw(1,0,1/60,false);
+            if(s.match)window.testSports.render(s.match);
+            else{
+              g.ui.update(m,false,false,g.stage.camera,1/60);
+              g.stage.draw();
+            }
+          },[title,action]);
+          if(action!=='exit')await page.screenshot({path:out+'/'+title+'-'+action+'.jpg',quality:92});
+        }
+        console.log('Ticket purchase, admission, spectator AI and camera OK',title);
+      }
+    }
+    if(process.env.FPS&&!inlineSample){
+      for(const title of (process.env.FPS==='all'?await page.evaluate(()=>window.testSports.p.sports.map((_,i)=>i)):process.env.FPS.split(','))){
+        await page.evaluate(async([title,duration])=>{
+          const {p,enter,measure,render}=window.testSports;
+          const game=await enter(typeof title==='number'?p.sports[title]:p.sports.find(a=>a.title.includes(title)));
+          render(game);
+          await window.saveTiming(await measure(game,0,duration));
+        },[title,duration]);
+      }
     }
     const games=process.env.CHECK_ONLY?[]:[
       ...city==='ct'?[]:['Rucker','Yankee','Ashe'],
@@ -159,29 +269,68 @@ async function run(){
     }
     if(process.env.RECORD){
       await page.exposeFunction('storeClip',(name,data)=>fs.appendFileSync(out+'/'+name+'.webm',Buffer.from(data,'base64')));
-      for(const title of games){
+      const captures=[...games];
+      if(process.env.FAN_CAM&&city!=='ct'){
+        captures.push('Bleachers');
+        if(process.env.BOX_OFFICE)captures.push('Grandstand');
+      }
+      for(const title of captures){
         if(process.env.CLIPS&&!process.env.CLIPS.split(",").includes(title))continue;
         fs.writeFileSync(out+'/'+title+'.webm','');
         const info=await page.evaluate(async title=>{
-          const {p,enter,g,controller,w,canvas}=window.testSports;
-          const game=await enter(p.sports.find(a=>a.title.includes(title)));
+          const {p,enter,g,controller,w,m,canvas,ACT,stepWorld,createCommand}=window.testSports;
+          const {at}=await import('/src/stages/sports/grounds.js');
+          const {placeFighter}=await import('/src/core/sim.js');
+          const focus=title==='Bleachers',watch=title==='Grandstand';
+          const a=p.sports.find(a=>a.title.includes(focus?'Rucker':watch?'Yankee':title));
+          let game;
+          if(watch){
+            const tick=(pressed=0)=>stepWorld(w,[{...createCommand(),pressed}]);
+            if(w.sports.match)tick(ACT.jump);
+            const gate=a.windows.find(b=>b.entry);
+            const [x,z]=at(a,gate.x,gate.z+4);
+            placeFighter(w,w.hero,x,p.colliders.land.heightAt(x,z),z,a.yaw+Math.PI);
+            tick();tick(ACT.taunt);game=w.sports.match;
+            if(!game?.watching)throw Error('Grandstand entry failed');
+            m.draw(1,0,1/60,false);await game.ready;
+            for(let j=0;j<18;j++)m.draw(1,0,1/60,false);
+          }else game=await enter(a);
           window.testSports.render(game);
           const video=document.createElement('canvas');
           video.width=960;video.height=540;
           const ctx=video.getContext('2d'),draw=g.stage.draw;
-          let frames=0;
+          let frames=0,cheer=false;
           g.stage.draw=(...args)=>{
+            if(focus){
+              const c=g.stage.camera,base=game.ground(0,0);
+              const [x,z]=at(a,3.6,-4.5),[u,v]=at(a,10.6,-8.8);
+              c.position.set(x,base+2.45,z);c.lookAt(u,base+1.89,v);
+              c.near=.4;c.fov=48;c.updateProjectionMatrix();c.updateMatrixWorld();
+            }
             draw.apply(g.stage,args);frames++;
+            // Check what reached WebGL, not just the CPU reaction timer.
+            if(focus&&!cheer&&game.crowdCue&&game.crowdTime-game.crowdCue.at>.65){
+              const r=g.stage.renderer,gl=r.getContext();
+              for(const fan of game.audience.children.filter(o=>o.isInstancedMesh)){
+                const program=r.properties.get(fan.material).currentProgram?.program;
+                const loc=program&&gl.getUniformLocation(program,'reaction');
+                const state=loc&&gl.getUniform(program,loc);
+                if(state&&state[3]>0&&state[2]===game.crowdCue.side&&state[1]>.4&&state[1]<2)cheer=true;
+              }
+            }
             ctx.drawImage(g.stage.renderer.domElement,0,0,960,540);
             ctx.drawImage(canvas,0,0,960,540);
           };
           const begin=g.input.beginTick;let ticks=0;
-          g.input.beginTick=()=>{begin();return Object.assign(g.input.command,controller(game,ticks++));};
+          g.input.beginTick=()=>{
+            begin();
+            return Object.assign(g.input.command,watch?{...createCommand(),pressed:++ticks%210===0?ACT.horn:0}:controller(game,ticks++));
+          };
           g.audio.mixer.wake();
-          g.loop.cap=30;
+          g.loop.cap=60;
           g.loop.start();
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          const stream=video.captureStream(30);
+          const stream=video.captureStream(60);
           const audio=g.audio.mixer.ctx.createMediaStreamDestination();
           g.audio.sports.output.connect(audio);
           stream.addTrack(audio.stream.getAudioTracks()[0]);
@@ -198,6 +347,7 @@ async function run(){
           const real=(performance.now()-start)/1000;
           recorder.stop();g.loop.stop();g.input.beginTick=begin;g.stage.draw=draw;
           await done;await queue;g.audio.sports.output.disconnect(audio);stream.getTracks().forEach(a=>a.stop());
+          if(focus&&!cheer)throw Error('Crowd reaction missing from the active GPU program');
           return {real,frames,elapsed:game.time-sim,fps:g.loop.fps,phase:g.phase};
         },title);
         console.log('Live',title,info);

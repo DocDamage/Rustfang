@@ -165,7 +165,9 @@ export function diamond(s) {
     }
     for (const man of running) {
       if (!man.p.visible) continue;
-      if (man === batter && (duel || man.cue === 'swing' || man.cue === 'bunt')) atThePlate(man);
+      // A late swing cue must never pull a runner back to the plate after a hit.
+      const swing = (man.cue === 'swing' || man.cue === 'bunt') && Math.hypot(man.p.x, man.p.y) < 2;
+      if (man === batter && (duel || swing)) atThePlate(man);
       else if (duel) {
         man.athlete.stance = 'ready';
         man.look = home;

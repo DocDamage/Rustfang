@@ -1,11 +1,11 @@
 // The path network, recreation surfaces and pond margins are projected into a single local mask.
 import { CanvasTexture } from 'three';
 
-function surface(park){
+function surface(park,compact){
   const canvas=document.createElement('canvas');
-  canvas.width=1600;canvas.height=2840;
+  const scale=compact?1:2;canvas.width=800*scale;canvas.height=1420*scale;
   const c=canvas.getContext('2d',{alpha:false});
-  c.setTransform(2,0,0,2,7600,3820);
+  c.setTransform(scale,0,0,scale,3800*scale,1910*scale);
   const path=g=>{
     c.beginPath();c.moveTo(...g[0]);
     for(const p of g.slice(1))c.lineTo(...p);
@@ -110,13 +110,13 @@ const paint=`
     }
   }
 }`;
-export function edgewoodGround(material,area,park){
+export function edgewoodGround(material,area,park,compact=false){
   if(!park||typeof document==='undefined'||area.x> -3040||area.z>=-490||area.z+area.l<=-1900)return;
   const before=material.onBeforeCompile,key=material.customProgramCacheKey();
-  const map=park.surface??=surface(park);
+  const map=park.surface??=surface(park,compact);
   park.refs=(park.refs??0)+1;
   material.addEventListener('dispose',()=>{
-    if(!--park.refs){map.dispose();park.surface=null;}
+    if(!--park.refs){map.dispose();map.image.width=1;park.surface=null;}
   });
   material.customProgramCacheKey=()=>'edgewood-'+key;
   material.onBeforeCompile=(shader,renderer)=>{

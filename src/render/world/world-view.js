@@ -1,3 +1,4 @@
+import {respond} from '../sports/parks/crowd.js';
 import {parkPlay} from './park-play.js';
 import {updateBoard} from '../sports/parks/signs.js';
 import {parkDetail,parkSurfaces} from './park-surfaces.js';
@@ -82,11 +83,15 @@ function free(root,shared){
     o.geometry?.dispose();
     if(o.material&&o.material!==shared){if(o.material.map)maps.add(o.material.map);o.material.dispose();}
   });
-  for(const map of maps)map.dispose();
+  for(const map of maps){
+    map.dispose();
+    // Release private canvas backing stores immediately during cross-city travel.
+    if(map.userData.parkSurface)map.image.width=map.image.height=1;
+  }
 }
 export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
-  let play=null,shortCourt=null;
+  let play=null,shortCourt=null,field=null;
   // Edgewood's back fence is between the baseline player and the lens.
   // Cull only that wire section during a match. The collider stays intact.
   function inShot(part){
@@ -179,7 +184,7 @@ export function createWorldView(place,skins,world,quality){
     for(const s of group.spans??[])g.add(new Mesh(spanMesh(s,detail),solid));
     if(group.junctions)g.add(southSigns(group.junctions.map(j=>({...j,poles:j.poles.filter(alive)})),detail));
     if(group.guides)g.add(guides(group.guides));
-    if(group.unhSports)g.add(new Mesh(unhSportsMesh(group.unhSports,detail),solid));
+    if(group.unhSports)g.add(new Mesh(unhSportsMesh(group.unhSports,detail&&!lowDetail),solid));
     if(group.unhEntry){
       g.add(new Mesh(unhEntryMesh(group.unhEntry,detail),solid));
       if(detail)g.add(unhEntrySigns(group.unhEntry));
@@ -196,7 +201,7 @@ export function createWorldView(place,skins,world,quality){
     if(!plan.vegas&&detail&&group.structures.length){
       for(const s of group.structures)if(s.hospital)g.add(hospitalView(s.hospital));
       for(const s of group.structures)if(s.venue)g.add(venueView(s.venue));
-      for(const s of group.structures)for(const r of s.unhRooms??[])g.add(venueView(r));
+      if(!field)for(const s of group.structures)for(const r of s.unhRooms??[])g.add(venueView(r));
       const care=satelliteSigns(group.structures);
       if(care)g.add(care);
       const panels=yaleYorkSigns(group.structures);
@@ -232,10 +237,12 @@ export function createWorldView(place,skins,world,quality){
     if(plan.renderChild)g.position.set(0,0,0);
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
     if(group.parks&&typeof document!=='undefined'){
-      g.userData.parkBoards=[];
+      g.userData.compactPark=quality?.step===3;
+      g.userData.parkBoards=[];g.userData.crowds=[];
       for(const a of group.parks){
-        const detailRoot=parkDetail(g,a,plan.colliders.land);
-        detailRoot?.traverse(o=>{if(o.userData.parkScore)g.userData.parkBoards.push(o);});
+        const adjacent=field&&field!==a;
+        const detailRoot=parkDetail(g,a,plan.colliders.land,adjacent);
+        detailRoot?.traverse(o=>{if(o.userData.parkScore)g.userData.parkBoards.push(o);if(o.userData.pulse)g.userData.crowds.push(o);});
       }
     }
     return g;
@@ -341,6 +348,18 @@ export function createWorldView(place,skins,world,quality){
     if(world?.place===plan&&world.sports?.here&&!play){play=parkPlay();root.add(play.root);}
     play?.update(world?.sports,now-world?.time);
     const game=world?.sports?.match;
+    // Several CT campus courts and indoor venues can share the same chunk.
+    // While locked in a match, only that field needs its detailed crowd and signs.
+    // Restore the whole block (including walk-in interiors) when the match ends.
+    const nextField=quality?.step===3&&plan.unhSports&&plan.sports?.includes(game?.site)?game.site:null;
+    if(nextField!==field){
+      for(const [key,item] of resident){
+        const a=item.area;
+        if(a.parks?.includes(field)||a.parks?.includes(nextField)||
+          (!field||!nextField)&&(a.parks||a.structures?.some(s=>s.unhRooms)))dirty.add(key);
+      }
+      field=nextField;
+    }
     const court=plan.edgewood&&game?.kind==='pickleball'?game.site:null;
     if(court!==shortCourt){
       shortCourt=court;
@@ -450,7 +469,7 @@ export function createWorldView(place,skins,world,quality){
     }
     for(const [key,group] of candidates){
       const d=nearest(group);
-      if(d<reach)desired.set(key,{area:group,terrain:false,detail:d<(low?Math.min(58,detailReach):detailReach)});
+      if(d<reach)desired.set(key,{area:group,terrain:false,detail:!field&&d<(low?Math.min(58,detailReach):detailReach)});
     }
     if(plan.night&&typeof document!=='undefined')for(const r of plan.night.rooms){
       const key='night:'+r.club.title;
@@ -477,16 +496,17 @@ export function createWorldView(place,skins,world,quality){
       if(old){content.remove(old.mesh);free(old.mesh,solid);}
       const scarred=plan.vegas&&item.terrain&&plan.colliders.land.scars.get(item.area.x,item.area.z).length;
       const step=plan.resort?2:plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
-      const mesh=item.night?nightInterior(item.night):item.terrain?terrainTile(plan,item.area,step):makeGroup(item.area,item.detail);
+      const mesh=item.night?nightInterior(item.night):item.terrain?terrainTile(plan,item.area,step,low):makeGroup(item.area,item.detail);
       if(item.night){
         interiors.set(item.night,mesh);
         const cuts=damage.query(mesh);
         if(cuts.length){clipFractures(mesh,cuts,false,fragmentSink(world));batchVenueCuts(mesh);}
       }
-      if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
+      if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area,low);
       content.add(mesh);resident.set(key,{mesh,step,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
     }
     for(const {mesh} of resident.values())if(mesh.userData.parkBoards){
+      for(const crowd of mesh.userData.crowds)respond(crowd,world?.sports,now);
       for(const board of mesh.userData.parkBoards)updateBoard(board,game);
     }
     for(const item of resident.values())if(item.terrain&&(item.area.cover||item.area.north))

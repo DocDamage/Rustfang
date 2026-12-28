@@ -16,7 +16,7 @@ export function graphics(kit,a){
    const canvas=document.createElement('canvas');canvas.width=ratio<=4?768:1024;canvas.height=Math.round(canvas.width/ratio);
    const c=canvas.getContext('2d');c.scale(canvas.width/960,canvas.height/240);
    draw(c);
-   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;map.anisotropy=4;
+   const map=new CanvasTexture(canvas);map.userData.parkSurface=true;map.colorSpace=SRGBColorSpace;map.anisotropy=4;
    maps.set(id,inked(new MeshBasicMaterial({map,side:DoubleSide,alphaTest:.47}),{line:.15}));
   }
   const p=new Mesh(new PlaneGeometry(w,h),maps.get(id));p.rotation.y=angle;p.position.set(x,y,z);
