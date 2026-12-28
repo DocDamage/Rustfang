@@ -15,6 +15,7 @@ import { hearParts } from './hear/parts.js';
 import { hearRoad, watchTyres } from './hear/road.js';
 import { hearRobots, watchSteps } from './hear/robots.js';
 import { hearSinking } from './hear/sinking.js';
+import { hearSports } from './hear/sports.js';
 import { createMixer } from './mixer.js';
 import { createRadio } from './radio.js';
 import { createMusic } from './music.js';
@@ -46,6 +47,7 @@ export function createAudio(world, cast, input, neon) {
   hearArms(world, cues);
   hearCity(world, cues, mixer);
   hearParts(world, cues);
+  hearSports(world, cues);
   const sinking = hearSinking(world, cues, mixer, bank);
   const grind = hearBlows(world, cues, mixer, options);
   const count = hearBout(world, cues, mixer);

@@ -2,7 +2,9 @@
 
 Choose a location in Practice or Free Roam. Drive or walk inside the court, field or stadium until its sport appears. Tap the horn button (H or D-pad Up by default). Tap again when the marker reaches the gold zone to set aim, then once more to set power. A short tap works alongside the existing hold for the radio wheel.
 
-Each solo challenge lasts five attempts. The best score for each facility stays on the device. Tap the same button to replay or use Jump (R or Xbox A by default) to exit. Competitive bouts retain their normal controls.
+Each solo challenge lasts five attempts. The best score for each facility stays on the device. Tap the same button to replay or use Jump (R or Xbox A by default) to exit. Competitive bouts retain their normal controls. Tapping during the pause after a shot starts the next one early.
+
+Your driver plays every shot: a free throw, a run-up for a penalty or field goal, a toss and serve, or a swing at a ball from the pitching machine. The ball leaves at the exact moment of contact, so scoring follows the second tap by the length of that wind-up. Another driver keeps goal in penalties. The moves are listed in [SPORTS.md](../SPORTS.md), and which ones each challenge uses is in `src/stages/sports/acts.js`.
 
 ## New York
 

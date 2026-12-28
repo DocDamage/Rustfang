@@ -3,6 +3,7 @@
 //   vary: spread of pitch (0.07)
 //   gap: least seconds between two (0.03)
 import { ROSTER_CUES } from './cues-roster.js';
+import { SPORT_CUES } from './cues-sports.js';
 
 const some = (name, count) => Array.from({ length: count }, (_, i) => `${name}_0${i + 1}`);
 const BIG = { near: 22, gap: 0.12 };
@@ -10,6 +11,7 @@ const HUGE = { near: 45, gap: 0.3 };
 
 export const CUE_LIST = {
   ...ROSTER_CUES,
+  ...SPORT_CUES,
   // On the road
   shift: [some('gear_stick', 2), 0.35, { vary: 0.12 }],
   backfire: [some('backfire', 4), 0.55, { gap: 0.09 }],

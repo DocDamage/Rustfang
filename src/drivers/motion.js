@@ -2,6 +2,8 @@ import {perform} from './performance.js';
 import {prepareSculpt,sculptOf,releaseSculpt} from './sculpts.js';
 import {sample} from './choreography.js';
 import {buildDriver} from './rig.js';
+import {createActor} from '../sports/animate.js';
+import {restBody} from '../sports/body.js';
 const smooth=(a,b,k)=>a+(b-a)*k;
 const sat=x=>Math.min(1,Math.max(0,x));
 const blend=(joint,x,y,z,k)=>{
@@ -51,6 +53,7 @@ export function driverLayer(scene){
   function retire(key,r){
     cache.delete(key);
     if(!r)return;
+    r.actor?.dispose();
     scene.remove(r.root);
     r.root.traverse(o=>o.geometry?.dispose());
     r.skeleton?.dispose();
@@ -64,7 +67,7 @@ export function driverLayer(scene){
       for(const [key,r] of cache){
         const unused=cache.size>8&&(!r||r.lastFrame<frame-1);
         if(unused&&!fighters.some(f=>f.driver&&f.def.id+(f.variant?"-alt":"")===key))retire(key,r);
-        else if(r)r.root.visible=false;
+        else if(r){r.root.visible=false;r.actor?.hide();}
       }
       frame++;
     },
@@ -86,7 +89,15 @@ export function driverLayer(scene){
       const rig=cache.get(key);if(!rig)return;
       rig.lastFrame=frame;
       rig.root.visible=view.group.visible;view.group.visible=false;
-      poseDriver(rig,f,view.motion,now,dt);
+      // Someone playing a sport moves by its book instead of the fighting one.
+      if(f.athlete){
+        rig.actor??=createActor(rig,scene);rig.playing=true;
+        rig.actor.update(f,view.motion,now,dt);
+        if(!rig.root.visible)rig.actor.hide();
+      }else{
+        if(rig.playing){restBody(rig);rig.playing=false;}
+        poseDriver(rig,f,view.motion,now,dt);
+      }
       view.driverRig=rig;
       return rig.root;
     },

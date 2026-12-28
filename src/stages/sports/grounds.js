@@ -67,7 +67,9 @@ export function originals(p){
     {x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:a.yaw},{rim:l-2.31,goal:l});
   }
  }
- pairs('court').forEach((a,i)=>add('Edgewood Park • Court '+(i+1),a.w<7?'pickleball':'tennis',a));
+ // Pickleball is served from the open end. The other baseline is right against the fence.
+ pairs('court').forEach((a,i)=>add('Edgewood Park • Court '+(i+1),...a.w<7?
+  ['pickleball',a,{yaw:a.yaw+Math.PI}]:['tennis',a]));
  if(p.regional)add('Yale Bowl','football',{x:-3823,z:-517,yaw:-.64},{goal:59,bar:4.3});
  if(p.zolad)add('Kathy Zolad Stadium','soccer',p.zolad,{yaw:p.zolad.yaw+Math.PI/2,goal:50.35});
  const s=p.unhSports;

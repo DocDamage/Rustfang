@@ -26,6 +26,7 @@ const NEVER = -100;
 export function createFighter(def, x, y, z, yaw) {
   const f = {
     def, giant:false, driver:null,
+    athlete: null, // what it is doing in a ball game (see sports/animate.js)
     tour: { pressure: 100, tokens: def.id === 'prismwrit' ? 2 : 0, moving: 0, path: [], anchor: 0, credited: 0,
       ramAfter: 0 },
     form: CAR,

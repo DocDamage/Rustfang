@@ -311,8 +311,8 @@ export function createWorldView(place,skins,world,quality){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
-    if(world?.place===plan&&world.sports?.active&&!play){play=parkPlay();root.add(play.root);}
-    play?.update(world?.sports);
+    if(world?.place===plan&&world.sports?.here&&!play){play=parkPlay();root.add(play.root);}
+    play?.update(world?.sports,now-world?.time);
     if(plan.nycPlan){
       const c=plan.nycPlan;
       const eyes=[eye,otherEye].filter(Boolean).map(c.local).filter(b=>b.x<26500&&b.z> -17500);

@@ -4,6 +4,7 @@ import { createCareer } from '../modes/career.js';
 import { circuitNames } from '../modes/circuits.js';
 // What is being played: a match or practice, how hard, and where. Starts both, and knows when a choice needs a restart.
 import { chooseRule } from './form-rules.js';
+import { openVenue, venueOf, venuesOf } from '../sports/venues.js';
 import { FIGHTER_IDS } from '../config/fighters.js';
 import { LEVEL } from '../config/bots.js';
 import { LEVELS } from '../config/bout.js';
@@ -17,7 +18,18 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
   const custom = { ...CUSTOM, ...(recall('rustfang.custom.v1') ?? {}), id: 'custom', name: 'Custom Match' };
   const rounds = {
     selected: 'classic', custom, career: createCareer(locker),
-    circuit: 'Auto circuit', bossTarget:'',
+    circuit: 'Auto circuit', bossTarget:'', venues: { ...(recall('rustfang.venues.v1') ?? {}) },
+    venue: (sport) => venueOf(sport, rounds.venues[sport]),
+    nextVenue(sport, n) {
+      const all = venuesOf(sport), at = all.indexOf(rounds.venue(sport));
+      rounds.venues[sport] = all[(at + n + all.length) % all.length].id;
+      remember('rustfang.venues.v1', rounds.venues);
+    },
+    /** The place the next match is in: a ball game has a court of its own to go to. */
+    get destination() {
+      const { sport } = rounds.preset ?? {};
+      return sport ? rounds.venue(sport).world : rounds.arena;
+    },
     nextBossTarget(n) { const ids=['',...BOSS_VARIANTS.map(v=>v.id).filter(id=>id!==rounds.fighter)];
       rounds.bossTarget=ids[(Math.max(0,ids.indexOf(rounds.bossTarget))+n+ids.length)%ids.length]; },
     get preset() { return rounds.selected === 'custom' ? custom : modeById(rounds.selected); },
@@ -60,6 +72,7 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       const { bout } = match.world;
       return Boolean(bout) && (bout.level !== rounds.level || rounds.arena !== arenas.current
         || (!bout.mode && (bout.rule ?? 'hybrid') !== chooseRule(arenas.rules, rounds.rule))
+        || (bout.mode?.rules.sport && match.world.place.venue?.id !== rounds.venue(bout.mode.rules.sport).id)
         || (match.world.show && match.world.show.mode !== arenas.rules)
         || (bout.mode?.rules.id !== 'tag' && rounds.fighter !== match.player.def.id));
     },
@@ -95,7 +108,8 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       else if (mode?.id === 'vertical') rounds.arena='Vertical Foundry';
       else if (mode?.group === 'world' && !arenas.isWorld(rounds.arena)) rounds.arena=rounds.city;
       arenas.current = rounds.arena;
-      const place = arenas.plan(rounds.arena);
+      const court = mode?.sport ? rounds.venue(mode.sport) : null;
+      const place = court ? openVenue(arenas.plan(court.world), court) : arenas.plan(rounds.arena);
       place.endless = rounds.endless && rounds.arena === rounds.city;
       place.sinkOff = !rounds.sinking && !place.endless;
       const rule = place.endless ? 'hybrid' : chooseRule(arenas.rules, rounds.rule);

@@ -66,6 +66,7 @@ export function createWorld(seed = SIM.seed, place = cityPlan(), town = seed) {
     zones: [], shots: createShots(), flyers: createFlyers(), fires: createFires(), pickups: [],
     hero: null, // the fighter a person is playing: only their near misses slow time down
     bout: null, // the match being fought, or null while practising
+    sport: null, // the ball game being played in it, which then moves everybody (see sports/play/session.js)
     props: null, // everything lying about that can be picked up
     ruin: null, // the towers that can fall and the small buildings that can be driven through
     sinking: null, // which blocks of the city go under, and when
@@ -167,6 +168,14 @@ function holdBack(cmd) {
   return waiting;
 }
 
+/** The town goes about its business behind a ball game. */
+function tickSurroundings(world, held, dt) {
+  world.ferris?.tick(dt);
+  world.crowd?.tick(dt);
+  if (!held && world.place.transit) tickTransit(world, dt);
+  tickWater(world, dt);
+}
+
 /** Advances every fighter by one tick. `commands[i]` drives `fighters[i]`. */
 export function stepWorld(world, commands) {
   const dt = SIM.tick;
@@ -177,6 +186,11 @@ export function stepWorld(world, commands) {
   tickBout(world, dt);
   if (world.bout) tickReturns(world);
   const held = isHeldBack(world);
+  if (world.sport) {
+    world.sport.tick(commands, held, dt);
+    tickSurroundings(world, held, dt);
+    return;
+  }
   const roam=!held&&!world.calm&&world.hero&&commands[0]&&(!world.bout||
     ['cruise','foot-roam','robot-roam'].includes(world.bout.mode?.rules?.id));
   const club=world.clubs?.tick(world.hero,commands[0],dt,roam)??commands[0];

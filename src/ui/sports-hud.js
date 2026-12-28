@@ -27,7 +27,7 @@ export function sportsHud(root,input){
    zone.style.left=(50+mid*50)+'%';
    needle.style.left=(50+s.meter*49)+'%';
    prompt.textContent=s.label+'   •   '+(s.tries+1)+' of 5';
-  }else prompt.textContent=s.phase==='flight'?s.label:(done?'Final   •   ':'')+s.result;
+  }else prompt.textContent=['windup','flight'].includes(s.phase)?s.label:(done?'Final   •   ':'')+s.result;
   help.textContent=(done?hit+'   Play again':!track.hidden?hit+(aim?'   Lock aim in gold':'   Set power in gold'):'')+'     '+button('jump')+'   Exit';
  };
 }

@@ -44,6 +44,11 @@ The same 3D heads appear in the selection portraits, matches and standalone show
 
 [Compare the six weapon pairs](docs/images/drivers/weapons.jpg)
 
+## Basketball, football and baseball
+
+Open **Game Modes → Sports** to play three on three with the drivers, at nine real courts and fields on the maps.
+Each driver has signature shots, dunks, jukes, swings and celebrations. See the [sports guide](docs/SPORTS.md).
+
 ## Matches and career
 
 Choose a preset or build a **Custom Match**. Four championships track separate results and garage rewards.

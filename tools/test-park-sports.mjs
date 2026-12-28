@@ -11,7 +11,7 @@ import {at} from '../src/stages/sports/grounds.js';
 import {sportStarts} from '../src/stages/sports/map.js';
 import {openGround,nearestOpen} from '../src/stages/world/plan.js';
 import {sportsShot,parkPlay} from '../src/render/world/park-play.js';
-import {PerspectiveCamera} from 'three';
+import {PerspectiveCamera,Vector3} from 'three';
 
 global.fetch=async url=>new Response(await readFile(url));
 registerWorldLoaders(loadElmWorld);
@@ -25,6 +25,13 @@ assert(p.parkBlocks.some(b=>b.x<0)&&p.parkBlocks.some(b=>b.x>0));
 const w=createWorld(42,p),f=addFighter(w,'hellblock'),cmd=createCommand(),s=w.sports;
 const camera=new PerspectiveCamera(60,1.6,.1,450),view=parkPlay();
 const failures=[];
+const who=()=>view.root.children.find(o=>o.userData.player).position;
+const spot=a=>{const [x,z]=at(a,0,s.start);return new Vector3(x,s.base,z);};
+function show(){
+ for(const lag of [-1/120,0]){view.update(s,lag);sportsShot(s,camera,false,lag);} // also between two ticks
+ assert(camera.matrixWorld.elements.every(Number.isFinite));
+ view.root.traverse(o=>assert(Number.isFinite(o.position.x+o.quaternion.x+o.scale.x),'broken pose '+o.name));
+}
 function tick(hit=0){cmd.pressed=hit;stepWorld(w,[cmd]);}
 function drive(a){
  const b=createBody(a.X,land.heightAt(a.X,a.Z),a.Z);
@@ -56,21 +63,23 @@ function round(a){
  tick();
  assert(s.here===a,'found '+s.here?.title);
  tick(ACT.horn);
- assert(s.active,'no session');
+ assert(s.active,'no session');delete s.windAt;show();
  for(let j=0;j<5;j++){
   assert.equal(s.phase,'aim');
   const step=(hit=0)=>s.tick(f,{...cmd,pressed:hit},1/60,true);
-  for(let i=0;i<120&&s.meter<s.offset/s.span&&j!==4;i++)step();
+  for(let i=0;i<120&&s.meter<s.offset/s.span&&j!==4;i++){step();show();}
   step(ACT.horn);
   for(let i=0;i<120&&s.meter<0;i++)step();
   step(ACT.horn);
-  for(let i=0;i<400&&s.phase==='flight';i++){
-   step();view.update(s);sportsShot(s,camera,false);
-   assert(camera.matrixWorld.elements.every(Number.isFinite));
+  assert.equal(s.phase,'windup');
+  for(let i=0;i<500&&/windup|flight/.test(s.phase);i++){
+   const age=s.clock-s.struck;
+   step();show();
+   if(age<0&&s.phase==='flight')assert(who().distanceTo(spot(a))<4.5,'nobody at the ball');
   }
   assert.equal(s.phase,'result');
   assert.equal(s.score,Math.min(j+1,4),s.result);
-  if(j<4)for(let i=0;i<61&&s.phase==='result';i++)step();
+  if(j<4)for(let i=0;i<240&&s.phase==='result';i++){step();show();}
  }
  assert.equal(s.best,4);
  tick(ACT.horn);assert(s.active&&s.score===0&&s.tries===0);

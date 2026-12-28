@@ -9,6 +9,7 @@ import { EXECUTIONS } from '../config/finish.js';
 import { signOf, SOCKETS } from '../config/signature.js';
 import { TRAVERSAL } from '../config/traversal.js';
 import { WEAPONS } from '../config/weapons.js';
+import { sportsLibrary } from './sports.js';
 import { bigMoves, carMoves, combosOf, GRAB_MOVES, travelMoves } from '../ui/move-data.js';
 
 const keys = { L: 'Light', H: 'Heavy', D: 'Dash', J: 'Jump', a: 'Air', w: 'Wall', g: 'Grab', S: 'Smash',
@@ -118,5 +119,6 @@ export function driverLibrary(id,slot,alt=false){
   gun.name=kit.gunName;
   const jump={group:'Movement',key:'jump',name:'Charged jump',input:'Jump',note:'Hold and release.',
     form:'robot',seconds:2.25};
-  return [strike,gun,jump,...list.filter(m=>m!==gun).map(m=>m.move&&!m.grab?{...m,gap:1.68}:m)];
+  return [strike,gun,jump,...list.filter(m=>m!==gun).map(m=>m.move&&!m.grab?{...m,gap:1.68}:m),
+    ...sportsLibrary(id,alt)];
 }

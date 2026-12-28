@@ -95,8 +95,8 @@ export function createGame(canvas, uiRoot) {
       return;
     }
     loading = true;
-    const arena = rounds.arena;
-    if (arenas.coldWorld(arena) && (!await arenas.prepareWorld(arena) || arena !== rounds.arena)) {
+    const target = () => (mode === 'fight' ? rounds.destination : rounds.arena), arena = target();
+    if (arenas.coldWorld(arena) && (!await arenas.prepareWorld(arena) || arena !== target())) {
       loading = false;
       return;
     }

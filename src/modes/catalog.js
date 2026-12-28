@@ -4,6 +4,8 @@ const make = (id, name, group, objective, note, extra = {}) => ({
   players: 6, lives: 4, minutes: 5, goal: 3, teams: false, pickups: true, supers: true,
   hazards: true, repair: true, destructible: true, traffic: true, ...extra,
 });
+const BALL_GAME = { foot: 'all', form: 'robot', teams: true, minutes: 0, lives: 1, pickups: false, supers: false,
+  hazards: false, destructible: false, traffic: false };
 export const MODES = [
   make('classic', 'Rustfang Classic', 'hybrid', 'elimination', 'Last machine standing.', { minutes: 0 }),
   make('kaijus','Kill the Kaijus','foot','waves','Defeat six giant machine bosses on foot.',
@@ -26,6 +28,12 @@ export const MODES = [
     {foot:'mixed',players:3}),
   make('foot-roam','Street Free Roam','foot','roam','Explore on foot with traversal gear.',
     {foot:'all',form:'robot',minutes:0,players:1}),
+  make('hoops', 'Blacktop Threes', 'sport', 'sport', 'Three on three at one hoop. First to eleven.',
+    { ...BALL_GAME, sport: 'basketball', goal: 11 }),
+  make('gridiron', 'Friday Night Threes', 'sport', 'sport', 'Football, three on three. Three drives each.',
+    { ...BALL_GAME, sport: 'football', goal: 0 }),
+  make('sandlot', 'Sandlot Threes', 'sport', 'sport', 'Baseball, three on three. Three innings.',
+    { ...BALL_GAME, sport: 'baseball', goal: 0 }),
   make('derby', 'Demolition Derby', 'driver', 'elimination', 'Wreck every rival without transforming.'),
   make('death-race', 'Death Race', 'hybrid', 'race', 'Complete three checkpoint laps while under fire.'),
   make('convoy', 'Convoy Assault', 'driver', 'convoy', 'Escort the convoy through its checkpoints.', { teams: true }),
@@ -82,7 +90,8 @@ export const MODES = [
   make('city-championship', 'City Championship', 'world', 'territory', 'Win the district control event.', { goal: 90 }),
 ];
 export const modeById = (id) => MODES.find((m) => m.id === id) ?? MODES[0];
-export const OBJECTIVES = [...new Set(MODES.map((m) => m.objective))];
+/** What a custom match can be about. A ball game brings its own rules, so it is not one of them. */
+export const OBJECTIVES = [...new Set(MODES.map((m) => m.objective))].filter((name) => name !== 'sport');
 const integer = (n, min, max, fallback) => Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
 export function rulesFor(id, overrides = {}) {
   const base = id === 'custom' ? CUSTOM : modeById(id);

@@ -7,6 +7,7 @@ import { activeCinema } from '../modes/boss-cinema.js';
 import { ACT } from './input/actions.js';
 import { tagPartner } from '../modes/tag.js';
 import { createModeView } from '../render/mode-view.js';
+import { createSportView } from '../sports/view/sport-view.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { spawnRules } from '../modes/state.js';
 import { bossRivals } from '../modes/bosses.js';
@@ -69,6 +70,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   const showcase = createShowcase(world, cast, effects);
   const panels = createPanels(world, stage);
   const modeView = createModeView(stage.scene, world);
+  const sportView = createSportView(stage.scene, world, cast, stage.camera);
   const watch = createWatch(world, input);
   world.events.on('back', (f) => {
     if (f === local?.fighter) {
@@ -166,7 +168,8 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       const useLocal = !story && world.fighters.length > 1 && !modeRules?.boss && modeRules?.id !== 'sandbox'
         && input.options.localPlayers === 2 && input.pad.devices.length >= 2;
       local = useLocal ? createLocalPlayer(input, null, world.fighters[1], world) : null;
-      crew = createCrew(world, world.fighters.slice(local ? 2 : 1), level);
+      if (world.sport) world.sport.second = Boolean(local);
+      crew = createCrew(world, world.sport ? [] : world.fighters.slice(local ? 2 : 1), level);
       commands = local ? [input.command, local.input.command, ...crew.commands] : [input.command, ...crew.commands];
       scenery.show();
       show();
@@ -254,6 +257,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       stage.page.blurring = !input.options.reducedMotion && input.options.blur && player.car.boosting && !orbit;
       const eye = stage.camera.position;
       cast.update(alpha, flow, now, eye);
+      sportView.update(alpha, flow, now);
       const seen = watch.pick(cast.viewOf(player), cast, dt);
       const { ride } = seen.fighter.body;
       scenery.update(alpha, flow, now, player, seen.motion, eye);
@@ -265,9 +269,11 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else if (bossShot(world,stage.camera,rig,input.options)) { /* encounter camera */ }
       else if (watch.away) rig.circle(seen.motion, world, dt, performance.now() / 1000);
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
+      else if (sportView.on) sportView.shoot(dt, input.options);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
+      let park=null; // where a park challenge is, for its shadows
       if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu||world.sports?.active)){
-        if(world.sports?.active)sportsShot(world.sports,stage.camera,input.options.reducedMotion);
+        if(world.sports?.active)park=sportsShot(world.sports,stage.camera,input.options.reducedMotion,now-world.time);
         else if(world.river?.menu)riverShot(world.river,stage.camera,input.options.reducedMotion);
         else clubShot(world.clubs,stage.camera,input.options.reducedMotion);
         seen.group.visible=false;
@@ -284,9 +290,11 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       scenery.clearView(eye, rig.points(seen.motion), dt, now, ride.on ? ride.curve.group : -1,
         local?.camera.position);
       if (booth) stage.follow(seen.motion.x, 0, seen.motion.z);
+      else if (sportView.on && !orbit) stage.follow(sportView.focus.x, 0, sportView.focus.z);
+      else if (park) stage.follow(park.x, park.y, park.z);
       else stage.follow(rig.focus.x, rig.focus.y, rig.focus.z);
       if (!orbit && !watch.winner) rumble.update(dt, steadyRumble());
-      if (local && !orbit) {
+      if (local && !orbit && !sportView.on) {
         const second = cast.viewOf(local.fighter);
         local.camera.aspect = stage.aspect / 2;
         local.camera.updateProjectionMatrix();
@@ -294,7 +302,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       }
     },
     drawSplit(display) {
-      if (!local) return false;
+      if (!local || sportView.on) return false; // both players share the broadcast of a ball game
       const separate = display.active();
       stage.camera.aspect = separate ? stage.aspect : stage.aspect / 2;
       stage.camera.updateProjectionMatrix();

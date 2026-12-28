@@ -68,7 +68,7 @@ export function tickAir(world,dt){
     b.sprayAt=world.time+.075;
     if(sprays.length>=32)sprays.shift();
     sprays.push({time:world.time,x:b.x,y:b.y,z:b.z,vx:b.vx,vz:b.vz,mud:b.mud,depth});
-    if(speed>8&&world.time>=(b.splashSound??0)){
+    if(speed>8&&!world.sport&&world.time>=(b.splashSound??0)){ // sized for machines, not for ball games
       world.events.emit('plop',{x:b.x,y:b.y,z:b.z});
       b.splashSound=world.time+.5;
     }

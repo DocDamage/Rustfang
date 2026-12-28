@@ -4,6 +4,7 @@ import { FIGHTERS } from '../config/fighters.js';
 import { MODES, OBJECTIVES, modeById } from '../modes/catalog.js';
 import { CHAMPIONSHIPS } from '../modes/career.js';
 const cycle = (values, value, n) => values[(values.indexOf(value) + n + values.length) % values.length];
+const VENUE_WORDS = { basketball: 'Court', football: 'Field', baseball: 'Diamond' };
 export function modePages(act, nav) {
   const r = act.rounds;
   const back = { label: 'Back', press: nav.back };
@@ -48,6 +49,7 @@ export function modePages(act, nav) {
     ] }),
     modes: () => ({ title: 'GAME MODES', rows: [
       { label: 'Drivers on foot', note: 'Street fights, giant battles and free roam.',press:()=>nav.open('footModes') },
+      { label: 'Sports', note: 'Ball games at the courts and fields on the map.', press: () => nav.open('sportModes') },
       { label: 'Motor Mayhem', note: 'Standalone vehicle competition.', press: () => nav.open('driverModes') },
       { label: 'Machine Warfare', note: 'Standalone robot competition.', press: () => nav.open('robotModes') },
       { label: 'Rustfang Classic / Hybrid', press: () => nav.open('hybridModes') },
@@ -78,6 +80,15 @@ export function modePages(act, nav) {
       title:group.name.toUpperCase(),rows:[...group.members.map(alternateRow),back],
     })])),
     footModes: category('foot','DRIVERS ON FOOT'),
+    sportModes: () => ({ title: 'SPORTS', rows: [
+      ...MODES.filter((m) => m.sport).flatMap((m) => [
+        { label: m.name, note: m.note, press: () => act.startMode(m.id) },
+        { label: VENUE_WORDS[m.sport], value: () => r.venue(m.sport).name, note: () => r.venue(m.sport).where,
+          adjust: (n) => r.nextVenue(m.sport, n) },
+      ]),
+      { label: 'Player', value: act.fighterName, adjust: act.nextFighter },
+      { label: 'Difficulty', value: () => r.levelName, adjust: r.nextLevel }, back,
+    ] }),
     driverModes: category('driver', 'MOTOR MAYHEM'),
     robotModes: category('robot', 'MACHINE WARFARE'),
     hybridModes: category('hybrid', 'RUSTFANG CLASSIC'),

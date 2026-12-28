@@ -69,7 +69,8 @@ for(const c of CIRCUITS){
  console.log('PASS continuous AI driving, no teleports',c.name,w.time.toFixed(1)+'s');
 }
 
-for(const preset of MODES){
+// Ball games need a real court or field and are played through in test-sports.mjs.
+for(const preset of MODES.filter(p=>p.objective!=='sport')){
  const {w,h,m,tick,move}=setup(preset.id,EMPTY_YARD,{goal:1,minutes:0,lives:1});
  const o=m.rules.objective;
  const foes=()=>w.fighters.filter(f=>f!==h&&(!m.rules.teams||record(w,f).team!==record(w,h).team));

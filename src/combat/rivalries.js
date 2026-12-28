@@ -22,6 +22,7 @@ export function watchRivalries(world) {
   }
 
   function speak(by, target, kind, reply = false) {
+    if (world.sport || world.bout?.setup?.sport) return false; // nobody picks a fight in the middle of a ball game
     if (!active || !by || !target || (!reply && quiet > world.time)) return false;
     const line = exchange(by.def?.id, target.def?.id)?.[kind];
     if (!line) return false;

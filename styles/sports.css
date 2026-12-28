@@ -1,3 +1,4 @@
+/* Solo challenges in the parks and stadiums on the map. */
 #ui.sports-focus > :not(.park-play,.map-credit),#ui.sports-focus > :not(.park-play,.map-credit) *{visibility:hidden!important}
 .park-play:not([hidden]){position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(29em,86vw);
  box-sizing:border-box;z-index:94;background:linear-gradient(115deg,#0a192af5,#142d3af2);color:#fff7db;

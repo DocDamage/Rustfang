@@ -1,5 +1,6 @@
 import {ACT,createCommand} from '../../core/input/actions.js';
 import {recall,remember} from '../../core/storage.js';
+import {follow,react,ready,strike} from './acts.js';
 import {at,local} from './grounds.js';
 
 const games={
@@ -31,7 +32,7 @@ function prepare(s,land){
  }else if(k==='football'){
   end=-(a.goal??54.86);start=end+25+s.tries*5;h=.16;H=6.3;peak=5;span=9;depth=8;
  }else if(k==='soccer'){
-  end=-(a.goal??46);start=end+11;h=.14;H=1.32;peak=.75;offset=side*2.35;depth=3.2;
+  end=-(a.goal??46);start=end+11;h=.12;H=1.32;peak=.75;offset=side*2.35;depth=3.2;
  }else if(k==='tennis'||k==='pickleball'){
   const small=k==='pickleball';
   start=small?6.7:11.88;end=small?-5:-4;h=small?.87:2.6;peak=small?1.24:.83;
@@ -44,7 +45,13 @@ function prepare(s,land){
  const base=land.heightAt(x,z),goal=land.heightAt(X,Z);
  const [label,radius,color]=games[k];
  Object.assign(s,{start,end,base,goal,h,H,span,offset,peak,depth,label,radius,color,
-  phase:'aim',timer:0,meter:-1,aim:0,ball:{u:0,v:start,y:base+h},result:''});
+  phase:'aim',timer:0,meter:-1,aim:0,ball:{u:0,v:start,y:base+h},result:'',flight:null,struck:Infinity});
+ ready(s);
+}
+// The driver winds up first. The ball leaves when that move reaches it.
+function windup(s){
+ const wait=strike(s);
+ s.phase='windup';s.windAt=s.clock;s.struck=s.clock+wait;
 }
 function launch(s){
  const k=s.here.sport,dx=s.aim*s.span,error=s.meter,wide=Math.abs(dx);
@@ -73,16 +80,25 @@ function launch(s){
  }
  // Solve a ballistic arc with fixed gravity, then sample in simulation time.
  const duration=Math.sqrt(8*s.peak/9.81);
- Object.assign(s,{phase:'flight',timer:0,flight:{distance,height,dx,duration,good,reason}});
+ Object.assign(s,{phase:'flight',timer:s.clock-s.struck,
+  flight:{distance,height,dx,duration,good,reason,over:reason==='Net'?duration*s.start/distance:duration}});
+ follow(s,good);
+}
+/** Where the ball is `age` seconds into its flight. */
+export function flightAt(s,age){
+ const {duration,distance,dx,height}=s.flight,t=Math.min(1,Math.max(0,age/duration));
+ return {u:dx*t,v:s.start-distance*t,y:(s.base+s.h)*(1-t)+(s.goal+height)*t+4*s.peak*t*(1-t)};
 }
 function fly(s,dt){
- const {duration,distance,dx,height,good,reason}=s.flight;
+ const {duration,over,good,reason}=s.flight;
  s.timer+=dt;
  const t=Math.min(1,s.timer/duration);
- s.ball={u:dx*t,v:s.start-distance*t,y:(s.base+s.h)*(1-t)+(s.goal+height)*t+4*s.peak*t*(1-t)};
- if(t<1&&s.ball.y>=(s.base*(1-t)+s.goal*t))return;
+ s.ball=flightAt(s,s.timer);
+ if(s.timer<over&&s.ball.y>=(s.base*(1-t)+s.goal*t))return;
  s.ball.y=Math.max(s.goal+s.radius,s.ball.y);
- s.result=reason;s.timer=0;s.phase='result';s.tries++;
+ s.flight.over=Math.min(over,s.timer);
+ s.result=reason;s.timer=0;s.phase='result';
+ react(s,good);s.tries++;
  if(good)s.score++;
  if(s.tries===5&&s.score>s.best){
   s.best=s.score;remember(s.key,s.best);
@@ -91,7 +107,7 @@ function fly(s,dt){
 export function sportsSession(p){
  if(!p.sports?.length)return null;
  const blank=createCommand(),land=p.colliders.land;
- const s={tick,here:null,active:false};
+ const s={tick,here:null,active:false,clock:0,land};
  function reset(){
   s.key='rustfang.sports.v1.'+s.here.title+'.'+s.here.sport;
   s.best=Number(recall(s.key))||0;s.score=s.tries=0;s.active=true;
@@ -101,18 +117,23 @@ export function sportsSession(p){
   const a=roam&&f.alive&&!f.passenger&&!f.riding?find(p.sports,f.body,land):null;
   if(a!==s.here||s.placement!==f?.placement){s.active=false;s.here=a;s.placement=f?.placement;}
   if(!a)return cmd;
+  s.who=f;
   const tap=cmd.pressed&ACT.horn;
   if(!s.active){
    if(!tap)return cmd;
    f.body.vx=f.body.vz=0;reset();
-  }else if(cmd.pressed&ACT.jump)s.active=false;
+   blank.aimYaw=cmd.aimYaw;blank.aimPitch=cmd.aimPitch;return blank;
+  }
+  s.clock+=dt;
+  if(cmd.pressed&ACT.jump)s.active=false;
   else if(s.phase==='result'){
    if(s.tries===5){if(tap)reset();}
-   else if((s.timer+=dt)>.98)prepare(s,land);
-  }else if(s.phase==='flight')fly(s,dt);
+   else if((s.timer+=dt)>s.pause||tap&&s.timer>.5)prepare(s,land);
+  }else if(s.phase==='windup'){if(s.clock>=s.struck)launch(s);}
+  else if(s.phase==='flight')fly(s,dt);
   else if(tap){
    if(s.phase==='aim'){s.aim=s.meter;s.phase='power';s.timer=0;s.meter=-1;}
-   else launch(s);
+   else windup(s);
   }else{
    s.timer+=dt;
    s.meter=-Math.cos(s.timer*(2.25+.22*s.tries+(s.phase==='power'?.32:0)));

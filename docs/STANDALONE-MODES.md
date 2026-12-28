@@ -14,6 +14,7 @@ systems remain available. Choose a fighter, arena and difficulty before starting
   Boss Rush, shrinking ring, extraction and faction rules).
 - World: nine presets, including free driving, robot roam, chaos, Patrol,
   Patrol Dispatch, Conquest, Survival, Sandbox and City Championship.
+- Sports: basketball, football and baseball, three on three. See [the sports guide](SPORTS.md).
 
 The standalone director controls objectives rather than competing with venue
 rules. Locked forms, team protection, pickups, hazards, destruction and repairs

@@ -1,6 +1,7 @@
 import { bossRivals, newBoss } from '../modes/bosses.js';
 import { initPatrol } from '../modes/patrol.js';
 import { initMode } from '../modes/state.js';
+import { startSport } from '../sports/play/session.js';
 // Starting and ending matches: who fights, where they stand, and going back to practice afterwards.
 import { applyForm, chooseRule } from './form-rules.js';
 import { dress } from '../build/dress.js';
@@ -57,6 +58,7 @@ export function rivalsOf(id, rng = null) {
  */
 export function startBout(world, place, rivals, level, partsFor = () => undefined, signFor = () => undefined,
   rule = 'hybrid', modeRules = null) {
+  leaveSport(world);
   if (signFor && typeof signFor === 'object') { modeRules = signFor; signFor = () => undefined; }
   world.fighters.length = 1;
   if (world.hero) world.hero.driver = null;
@@ -79,12 +81,19 @@ export function startBout(world, place, rivals, level, partsFor = () => undefine
     if (modeRules.boss) newBoss(world,m);
     if (modeRules.objective === 'patrol') initPatrol(world,m);
     if (!modeRules.pickups) world.pickups.length = 0;
+    if (modeRules.sport && place.venue) world.sport = startSport(world,modeRules.sport);
   }
   world.events.emit('bout', world.bout);
 }
 
+function leaveSport(world) {
+  world.sport?.leave();
+  world.sport = null;
+}
+
 /** Back to one fighter and the dummies. */
 export function endBout(world, place = world.place) {
+  leaveSport(world);
   if (world.hero) world.hero.driver = null;
   world.bout = null;
   world.fighters.length = 1;

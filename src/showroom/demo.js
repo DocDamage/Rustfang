@@ -16,6 +16,7 @@ import { arenaPlan } from '../core/places.js';
 import { addFighter, createWorld, placeFighter, stepWorld } from '../core/sim.js';
 import { addBox } from '../physics/colliders.js';
 import { startGear } from '../traversal/gear.js';
+import { playSport } from './sports.js';
 import { PASSENGERS, TOWN } from './town.js';
 
 const heldFrames = new Map(Object.entries({ jump: 34, gear: 75, wall: 75, gun: 50, slide: 55, dash: 2, flip: 2 }));
@@ -145,6 +146,7 @@ export function createDemo() {
     const anchor = demo.key === 'gear' && TRAVERSAL[id].gear === 'hook';
     const fixture = demo.key === 'bar' ? bar : demo.key === 'wall' ? wall : place;
     startBout(world, anchor ? hook : fixture, [rivalOf(id)], 0);
+    hero.athlete = null;
     hero.badges = demo.key === 'toll' ? { finish: true } : undefined;
     world.bout.phase = 'fight';
     world.pickups.length = 0;
@@ -180,6 +182,7 @@ export function createDemo() {
       }
     }
     stepWorld(world, cmds);
+    if (preview.sport) playSport(hero, preview, frame / 60, world.time, 1 / 60);
     cmds[1].pressed = cmds[1].held = 0;
     cmd.pressed = cmd.released = 0;
     ++frame;
