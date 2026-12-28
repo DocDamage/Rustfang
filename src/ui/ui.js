@@ -1,3 +1,4 @@
+import {sportsHud} from './sports-hud.js';
 import {riverHud} from './river-hud.js';
 import {clubHud} from './club-hud.js';
 import { vegasPlayback } from '../render/world/vegas-media.js';
@@ -27,6 +28,7 @@ export function createUi(root, input, match, act, radio, display) {
   const vegas = vegasHud(root);
   const clubs=clubHud(root,input);
   const river=riverHud(root,input);
+  const sports=sportsHud(root,input);
   const ticker = createTicker(world);
   root.append(ticker.root);
   const hud = createHud(world, input);
@@ -82,6 +84,7 @@ export function createUi(root, input, match, act, radio, display) {
       vegas(world, phase === 'playing');
       clubs(world,phase==="playing");
       river(world,phase==="playing");
+      sports(world,phase==="playing");
       objectives.root.hidden = phase !== 'playing' || !world.bout?.mode;
       split.update(match, phase === 'playing' && Boolean(match.local));
       root.dataset.testing = testing;
@@ -112,6 +115,7 @@ export function createUi(root, input, match, act, radio, display) {
       if(world.clubs?.panel&&!current.local)return;
       vegas(world, true);
       river(world,phase==="playing");
+      sports(world,phase==="playing");
       card.update(dt);
       objectives.update(world, current.player);
       ticker.update();

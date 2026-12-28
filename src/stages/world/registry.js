@@ -1,3 +1,4 @@
+import {connecticut} from '../sports/grounds.js';
 import {places} from '../river/places.js';
 import {clubStarts} from '../crossroads/venues.js';
 import {nyStarts} from '../crossroads/ny-starts.js';
@@ -31,6 +32,7 @@ const entries=[['Elm City Armageddon',elmWorld,true],['Timberfall',timberWorld],
   ...gates.map(([name])=>[name,()=>elmWorld(name),true]),
   ...nycStarts.map(([name])=>[name,()=>nycWorld(name),false,false,false,false,true]),
   ...places.map(({name})=>[name,()=>elmWorld(name),true]),
+  ...connecticut.map(({name})=>[name,()=>elmWorld(name),true]),
   ...townStarts.map(name=>[name,()=>elmWorld(name),true]),
   ...rioStarts.map(([name])=>[name,()=>rioWorld(name),false,false,false,true]),
   ...parkStarts.map(([name])=>[name,()=>griftworld(name),false,false,true])];

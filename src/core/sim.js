@@ -1,3 +1,4 @@
+import {sportsSession} from '../stages/sports/session.js';
 import {createRiverSession} from '../stages/river/session.js';
 import {createClubSession} from '../stages/clubs/session.js';
 import {createDebris} from '../physics/debris.js';
@@ -104,6 +105,7 @@ export function setPlace(world, place) {
   world.sprays.length=0;
   leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
+  world.sports=sportsSession(place);
   world.clubs = createClubSession(place);
   world.river?.close();world.river=createRiverSession(place);
   world.dummies.length = 0;
@@ -178,7 +180,8 @@ export function stepWorld(world, commands) {
   const roam=!held&&!world.calm&&world.hero&&commands[0]&&(!world.bout||
     ['cruise','foot-roam','robot-roam'].includes(world.bout.mode?.rules?.id));
   const club=world.clubs?.tick(world.hero,commands[0],dt,roam)??commands[0];
-  const local=world.river?.tick(world.hero,club,dt,roam&&!world.clubs?.panel)??club;
+  const river=world.river?.tick(world.hero,club,dt,roam&&!world.clubs?.panel)??club;
+  const local=world.sports?.tick(world.hero,river,dt,roam&&!world.clubs?.target&&!world.river?.target)??river;
   if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
     if (world.encounter?.script && i === 1) continue;

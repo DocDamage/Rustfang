@@ -1,3 +1,4 @@
+import {installParks,sportStarts} from '../sports/map.js';
 import {loadRegion} from '../crossroads/relief.js';
 import {joinHighways} from '../crossroads/join.js';
 import {northExtension} from './region/north.js';
@@ -288,6 +289,10 @@ export function elmWorld(entry,city){
   fairStarts(p,entry);
   neighborhoodStarts(p,entry);
   if(p.regional)regionStarts(p,entry);
-  if(data.regionalData)joinHighways(p,data.regionalData,entry,city);
+  if(data.regionalData){
+    joinHighways(p,data.regionalData,entry,city);
+    installParks(p,false);
+    sportStarts(p,entry);
+  }
   return p;
 }

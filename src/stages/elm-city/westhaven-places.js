@@ -1,3 +1,4 @@
+import {connecticut,local} from '../sports/grounds.js';
 import {addBlock} from '../../physics/colliders.js';
 // Public POIs from mapped data. Match names to measured exterior footprints; never add entrances.
 import { openGround } from '../world/plan.js';
@@ -45,6 +46,20 @@ function nearestRoad(plan,x,z){
 }
 export function mapWestHavenPlaces(plan){
   const wh=plan.geo.wh;if(!wh)return;
+  // The mapped stadium POI can be on the fifty-yard line. Keep its record there
+  // and place the free-standing sign and collider outside the playing area.
+  const west=connecticut.filter(a=>a.name.startsWith('West Haven'));
+  function onField(x,z){
+    if(plan.unhSports?.clear(x,z))return true;
+    if(plan.zolad){
+      const [u,v]=local(plan.zolad,x,z);
+      if(Math.abs(u)<56&&Math.abs(v)<32)return true;
+    }
+    return west.some(a=>{
+      const [u,v]=local(a,x,z);
+      return Math.abs(u)<a.w+5&&Math.abs(v)<a.d+5;
+    });
+  }
   const grid=new Map(),attached=new Map(),out=[],records=[],byId=new Map(plan.structures.map(s=>[s.id,s]));
   for(const s of plan.structures){
     for(const shape of s.shapes){
@@ -75,9 +90,10 @@ export function mapWestHavenPlaces(plan){
     // Do not attribute a tenant to an unverified neighbouring footprint.
     const r=nearestRoad(plan,x,z);
     let placed=false;
-    for(let n=0;n<57&&!placed;n++){
+    const attempts=onField(x,z)?177:57;
+    for(let n=0;n<attempts&&!placed;n++){
       const angle=n*Math.PI/4,dist=n?Math.ceil(n/8)*3.8:0,u=x+Math.sin(angle)*dist,v=z+Math.cos(angle)*dist;
-      if(inMilford(wh,u,v)||plan.corridors.inRoad(u,v)||!openGround(plan,u,v,.45))continue;
+      if(onField(u,v)||inMilford(wh,u,v)||plan.corridors.inRoad(u,v)||!openGround(plan,u,v,.45))continue;
       const y=plan.colliders.land.heightAt(u,v);
       out.push({x:u,z:v,y:y+1.8,yaw:r?Math.atan2(r.x-u,r.z-v):0,width:Math.min(6,Math.max(2.8,name.length*.18)),
         height:1.05,names:[name],kind,outdoor:true});

@@ -69,7 +69,7 @@ for(const [label,a,b,prefer] of tests){
   console.log(label,drive(points));
   console.log(label,'return',drive(points.slice().reverse()));
 }
-// Verify the municipal collision terminal at both mapped road crossings.
+// The regional map extends into Milford. Only the standalone map ends at the municipal line.
 for(const [label,start,end] of [
   ['US 1 Milford line',[-8889.087,6353.139],[-8917.26,6382.911]],
   ['Ocean Avenue Milford line',[-6046.398,8084.594],[-6062.306,8107.271]]
@@ -84,6 +84,12 @@ for(const [label,start,end] of [
     const [a,z0]=g[i-1],[A,Z]=g[i],u=A-a,v=Z-z0,len=u*u+v*v;if(len<.01)continue;
     const t=Math.min(1,Math.max(0,((b.x-a)*u+(b.z-z0)*v)/len));
     dist=Math.min(dist,Math.hypot(b.x-a-t*u,b.z-z0-t*v));
+  }
+  if(plan.geo.regionalData){
+    assert(!inMilford(wh,x,z)&&inMilford(wh,b.x,b.z),label+' crossing blocked '+[b.x,b.z]);
+    assert(Math.hypot(b.x-x,b.z-z)>=l+15&&dist>5,label+' stopped at the old map boundary');
+    console.log(label,'crossed into Milford',Math.round(dist*10)/10,'m beyond boundary');
+    continue;
   }
   assert(dist<6&&dist>.2,label+' missed terminal or blocked early '+[dist,b.x,b.z]);
   assert(!inMilford(wh,b.x,b.z),label+' vehicle crossed town line');

@@ -170,6 +170,10 @@ export function tileRibbons(plan,area){
     const local=ribbonSegments(streets,area);
     lines.push(...local.lines);sizes.push(...local.sizes);profiles.push(...local.profiles);
   }
+  if(plan.parkRoads){
+    const access=ribbonSegments(plan.parkRoads,area);
+    lines.push(...access.lines);sizes.push(...access.sizes);profiles.push(...access.profiles);
+  }
   const pixels=new Float32Array(Math.max(1,lines.length)*20);
   lines.forEach((line,i)=>{
     const at=i*20;

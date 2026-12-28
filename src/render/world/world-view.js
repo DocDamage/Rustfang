@@ -1,3 +1,5 @@
+import {parkPlay} from './park-play.js';
+import {parkSurfaces} from './park-surfaces.js';
 import {terrainCells} from './stream-cells.js';
 import {createRiverCast} from './river-cast.js';
 import {installDisplays} from './river-displays.js';
@@ -83,6 +85,7 @@ function free(root,shared){
 }
 export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
+  let play=null;
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
   let riverCast=null,clubPlayers=null,cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
@@ -146,6 +149,7 @@ export function createWorldView(place,skins,world,quality){
     if(geo)g.add(new Mesh(geo,solid));
     for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
+    if(group.coast&&typeof document!=='undefined')parkSurfaces(g,group.coast);
     if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
     if(detail&&plan.riverVenues&&group.coast)installDisplays(g,group.coast,world);
     if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
@@ -307,6 +311,8 @@ export function createWorldView(place,skins,world,quality){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    if(world?.place===plan&&world.sports?.active&&!play){play=parkPlay();root.add(play.root);}
+    play?.update(world?.sports);
     if(plan.nycPlan){
       const c=plan.nycPlan;
       const eyes=[eye,otherEye].filter(Boolean).map(c.local).filter(b=>b.x<26500&&b.z> -17500);

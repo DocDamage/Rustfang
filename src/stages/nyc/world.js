@@ -1,3 +1,5 @@
+import {newYork} from '../sports/grounds.js';
+import {installParks,sportStarts,ballparkParcels} from '../sports/map.js';
 import {venueParcels} from '../crossroads/ny-clubs.js';
 import {commuterRail} from './commuter.js';
 import {traffic} from '../vegas/traffic.js';
@@ -22,13 +24,14 @@ export const nycStarts=[
   ['Brooklyn · DUMBO',-369,6074],['Brooklyn · Williamsburg',2677,4817],
   ['Brooklyn · Barclays Center',856,8329],['Brooklyn · Coney Island',-661,20154],
   ['Queens · Astoria',4632,-1558],['Queens · Flushing',14159,-839],['Queens · Bayside',17566,-1180],
-  ['Bronx · Yankee Stadium',4988,-7942],['Bronx · Fordham',7307,-11249],['Bronx · Hunts Point',8531,-6068],
+  ['Bronx · Fordham',7307,-11249],['Bronx · Hunts Point',8531,-6068],
   ['Staten Island · St. George',-7602,12700],['Staten Island · Richmond',-12944,20477],
   ['NYC · Grand Central Madison',817,315],['NYC · Metro-North',682,555],
-  ['Queens · Jamaica Station',14926,6469],['Brooklyn · Atlantic Terminal',800,8262]
+  ['Queens · Jamaica Station',14926,6469],['Brooklyn · Atlantic Terminal',800,8262],
+  ...newYork.map(a=>[a.name,a.x,a.z])
 ];
 export function nycWorld(name=nycStarts[0][0],linked=false){
-  const atlas=nycData(),land=ground(atlas),data=linked?venueParcels(atlas,land):atlas;
+  const atlas=nycData(),land=ground(atlas),data=ballparkParcels(linked?venueParcels(atlas,land):atlas);
   const p=createWorldPlan(name,'nyc','nyc',{minX:-25980,minZ:-18980,maxX:25980,maxZ:30980},land);
   p.nyc=data;p.streamTerrain=true;p.coast=[];p.roads=data.roads;
   tunnels(p);streamNYC(p);
@@ -37,10 +40,12 @@ export function nycWorld(name=nycStarts[0][0],linked=false){
   decks(p,p.roads.filter(r=>r.flag===1).map(r=>({...r,layer:Math.max(1,r.layer)})));
   viaducts(p);crossings(p);
   commuterRail(p);
+  installParks(p,true);
   p.districts=nycStarts.map(([name,x,z])=>({name,x,z}));
   const ordered=p.districts.slice().sort((a,b)=>Number(b.name===name)-Number(a.name===name));
   setCombatSites(p,ordered.map(d=>[d.x,d.z,grid(p,d)]));
   p.plan.startDistricts=[p.plan.starts];
+  sportStarts(p,name);
   p.blocks.trim(true);
   p.fleet=traffic(p);
   return p;

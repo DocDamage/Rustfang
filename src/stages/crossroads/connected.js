@@ -82,6 +82,8 @@ export function connectedWorld(name){
  Object.assign(city,{dx:DX,dz:DZ,local,streamTerrain:false,renderChild:true,ruinChanges:[]});
  sharedPhysics(p,city);
  p.districts.push(...city.districts.map(shift));
+ p.sports.push(...city.sports.map(a=>({...shift(a),X:a.X+DX,Z:a.Z+DZ})));
+ p.parkRoads.push(...city.parkRoads.map(r=>({...r,path:rings([r.path])[0]})));
  p.pickups.push(...city.pickups.map(([x,z])=>[x+DX,z+DZ]));
  p.boarding=city.boarding;p.metroRiders=city.metroRiders;
  if(inCity){

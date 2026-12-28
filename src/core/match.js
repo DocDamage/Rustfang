@@ -1,3 +1,4 @@
+import {sportsShot} from '../render/world/park-play.js';
 import {riverShot} from '../render/world/river-cast.js';
 import {clubShot} from '../render/world/club-show.js';
 import {prepareSculpt} from '../drivers/sculpts.js';
@@ -265,8 +266,9 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else if (watch.away) rig.circle(seen.motion, world, dt, performance.now() / 1000);
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
-      if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu)){
-        if(world.river?.menu)riverShot(world.river,stage.camera,input.options.reducedMotion);
+      if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu||world.sports?.active)){
+        if(world.sports?.active)sportsShot(world.sports,stage.camera,input.options.reducedMotion);
+        else if(world.river?.menu)riverShot(world.river,stage.camera,input.options.reducedMotion);
         else clubShot(world.clubs,stage.camera,input.options.reducedMotion);
         seen.group.visible=false;
         if(seen.damageRoot)seen.damageRoot.visible=false;
