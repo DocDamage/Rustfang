@@ -1,3 +1,4 @@
+import {teamSportsAudio} from './team-sports.js';
 import {riverLive,riverCues} from './river-live.js';
 import {createClubAudio} from './club-audio.js';
 // Everything that is heard. It listens to the game and never changes it.
@@ -30,6 +31,7 @@ export function createAudio(world, cast, input, neon) {
   const { options } = input;
   const mixer = createMixer(options);
   const clubs = createClubAudio(mixer);
+  const sports = teamSportsAudio(mixer);
   const bank = createBank();
   const voices = createVoices(mixer, bank);
   const cues = createCues(voices, () => mixer.ctx?.currentTime ?? 0);
@@ -76,7 +78,7 @@ export function createAudio(world, cast, input, neon) {
   }
 
   return {
-    mixer, music, heat, bank, radio, concert, clubs,
+    mixer, music, heat, bank, radio, concert, clubs, sports,
     /** Reads every sound. The game plays on without waiting for it. */
     load() { bank.load(); radio.load(); },
     squelch() { cues.plain('tune', 0.32); },
@@ -87,6 +89,7 @@ export function createAudio(world, cast, input, neon) {
       const paused = phase === 'paused' || phase === 'building';
       lookUp(camera, dt);
       mixer.update(dt, { pace: paused ? 1 : pace, indoors, paused });
+      sports.update(phase==='playing'?world.sports?.match:null);
       voices.update(camera);
       menus(phase);
       if (!paused) {

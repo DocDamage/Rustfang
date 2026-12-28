@@ -122,6 +122,7 @@ export function createUi(root, input, match, act, radio, display) {
       vegas(world, true);
       river(world,phase==="playing");
       sports(world,phase==="playing");
+      if(world.sports?.match)return;
       card.update(dt);
       objectives.update(world, current.player);
       ballGame.update(world, current.cast, camera);

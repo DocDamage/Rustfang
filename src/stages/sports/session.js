@@ -1,3 +1,4 @@
+import {createTeamMatch,tickTeam} from './matches/match.js';
 import {ACT,createCommand} from '../../core/input/actions.js';
 import {recall,remember} from '../../core/storage.js';
 import {follow,react,ready,strike} from './acts.js';
@@ -107,7 +108,16 @@ function fly(s,dt){
 export function sportsSession(p){
  if(!p.sports?.length)return null;
  const blank=createCommand(),land=p.colliders.land;
- const s={tick,here:null,active:false,clock:0,land};
+ const s={tick,here:null,active:false,match:null,clock:0,land};
+ function beginMatch(f){
+  f.body.vx=f.body.vz=0;
+  s.active=true;s.phase='team';
+  s.match=createTeamMatch(s.here,Math.floor(Math.random()*4294967296));
+  s.problem=null;s.match.loading=typeof document!=="undefined";
+  const site=s.here,offset=s.match.bags?site.plate??0:0;
+  s.match.ground=(x,y)=>land.heightAt(...at(site,x,y+offset))+(site.name?.065:0);
+ }
+ function leave(){s.active=false;s.match=null;s.phase='';}
  function reset(){
   s.key='rustfang.sports.v1.'+s.here.title+'.'+s.here.sport;
   s.best=Number(recall(s.key))||0;s.score=s.tries=0;s.active=true;
@@ -115,17 +125,20 @@ export function sportsSession(p){
  }
  function tick(f,cmd,dt,roam){
   const a=roam&&f.alive&&!f.passenger&&!f.riding?find(p.sports,f.body,land):null;
-  if(a!==s.here||s.placement!==f?.placement){s.active=false;s.here=a;s.placement=f?.placement;}
+  if(a!==s.here||s.placement!==f?.placement){leave();s.here=a;s.placement=f?.placement;}
   if(!a)return cmd;
   s.who=f;
   const tap=cmd.pressed&ACT.horn;
-  if(!s.active){
+  if(s.active&&!s.match)s.clock+=dt;
+  if(cmd.pressed&ACT.jump&&s.active)leave();
+  else if(s.match){
+   if(s.match.final&&cmd.pressed&ACT.taunt)beginMatch(f);
+   else if(!s.match.loading)tickTeam(s.match,cmd,dt);
+  }else if(!s.active&&cmd.pressed&ACT.taunt)beginMatch(f);
+  else if(!s.active){
    if(!tap)return cmd;
    f.body.vx=f.body.vz=0;reset();
-   blank.aimYaw=cmd.aimYaw;blank.aimPitch=cmd.aimPitch;return blank;
   }
-  s.clock+=dt;
-  if(cmd.pressed&ACT.jump)s.active=false;
   else if(s.phase==='result'){
    if(s.tries===5){if(tap)reset();}
    else if((s.timer+=dt)>s.pause||tap&&s.timer>.5)prepare(s,land);

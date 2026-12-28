@@ -1,3 +1,4 @@
+import {teamScore} from './team-score.js';
 import {describe} from './button-icon.js';
 export function sportsHud(root,input){
  const panel=document.createElement('aside');
@@ -6,17 +7,21 @@ export function sportsHud(root,input){
  const heading=add('header'),name=add('b',heading),score=add('strong',heading);
  const prompt=add('div'),track=add('section'),zone=add('span',track),needle=add('i',track),help=add('footer');
  const button=k=>describe(input,'robot',k).text;
+ const screen=add('canvas',root);screen.className='sports-score';screen.hidden=true;
+ const draw=teamScore(screen,button,()=>button('move'));
  return (world,playing)=>{
   const s=world.sports,a=s?.here,on=playing&&!!a;
-  panel.hidden=!on;
+  screen.hidden=!on||!s.match;
+  panel.hidden=!on||!!s.match;
+  draw(screen.hidden?null:s.match);
   root.classList.toggle('sports-focus',on&&s.active);
-  if(!on)return;
-  name.textContent=a.title;
+  if(!on||s.match)return;
+  name.textContent=s.problem||a.title;
   const hit=button('horn');
   track.hidden=!s.active||!['aim','power'].includes(s.phase);
   if(!s.active){
    score.textContent=a.sport.toUpperCase();
-   prompt.textContent=hit+'   Play '+a.sport;help.textContent='';return;
+   prompt.textContent=button('taunt')+'   Team match     '+hit+'   Solo';help.textContent='';return;
   }
   const done=s.tries===5;
   score.textContent=s.score+' / 5   •   Best '+s.best;

@@ -1,4 +1,5 @@
 // Full stitched map, including streamed buildings, real vehicle contact and live commands.
+import {controller} from './team-controls.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {registerWorldLoaders,coldWorld,worldByName} from '../src/stages/world/registry.js';
@@ -84,7 +85,27 @@ function round(a){
  assert.equal(s.best,4);
  tick(ACT.horn);assert(s.active&&s.score===0&&s.tries===0);
  tick(ACT.jump);assert(!s.active);
- console.log(a.title,a.sport,'OK');
+ // Play to the whistle through the live world dispatcher, without altering clocks,
+ // scores, athlete positions, AI decisions or the outcome of any scoring play.
+ tick(ACT.taunt);assert(s.match&&s.active);
+ const m=s.match,n={tennis:2,pickleball:2,baseball:9,softball:9,soccer:11,football:11,basketball:5}[a.sport];
+ assert(m.players.length===n*2&&m.site===a);
+ let moved=false,opposed=false,t=0;
+ const opening=m.teams[1].map(q=>[q.x,q.y]);
+ for(;t<600000&&!m.final;t++){
+  stepWorld(w,[controller(m,t)]);
+  if(t%60===0){
+   assert.equal(s.match===m,true);
+   assert(m.players.every(q=>Number.isFinite(q.x+q.y))&&Number.isFinite(m.ball.x+m.ball.y+m.ball.z));
+   moved||=m.teams[1].some((q,j)=>q.x!==opening[j][0]||q.y!==opening[j][1]);
+   opposed||=m.side===1;
+  }
+ }
+ assert(m.final&&m.score[m.winner]>m.score[1-m.winner]&&m.shots>0&&moved&&opposed,
+   'incomplete match '+[m.phase,m.period(),m.score,moved,opposed]);
+ tick(ACT.taunt);assert(s.match!==m&&s.match.time===0&&!s.match.final);
+ tick(ACT.jump);assert(!s.match&&!s.active);
+ console.log(a.title,a.sport,m.score.join('–'),t,'ticks OK');
 }
 for(const a of p.sports){
  try{round(a);}catch(e){failures.push([a.title,e.message.slice(0,200)]);}

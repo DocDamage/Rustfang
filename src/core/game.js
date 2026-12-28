@@ -68,6 +68,7 @@ export function createGame(canvas, uiRoot) {
   const ui = createUi(uiRoot, input, match, act, audio.radio, controls.display);
   const tuner = createRadioWheel(uiRoot, input, audio);
   const loop = createLoop({ before, tick: match.tick, draw });
+  loop.teamActive=()=>!!match.world.sports?.match;
   loop.pace = (dt) => match.pace(dt) * (tuner.open ? 0.18 : 1);
   act.configure();
   let loading = false;

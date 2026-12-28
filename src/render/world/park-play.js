@@ -13,10 +13,10 @@ export function parkPlay(){
  let last=0,ground=null;
  /** `lag` is how far, in seconds, the picture is from the last tick: never more than one of them behind. */
  return {root,update(s,lag=0){
-  root.visible=!!s?.active;
+  root.visible=!!s?.active&&!s.match;
   if(!root.visible){
    // Their models load while somebody is still looking round the place.
-   if(s?.here&&s.who){
+   if(s?.here&&s.who&&!s.match){
     who.wear(s.who.def.id,!!s.who.variant);if(s.here.sport==='soccer')keeper.wear(guardFor(s));
    }
    ground=null;return;
