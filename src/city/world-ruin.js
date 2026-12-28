@@ -46,7 +46,7 @@ export function createWorldRuin(world){
       kind==='coast'?Math.min(180,45+Math.sqrt(w*d)*4):
       Math.min(740,45+Math.sqrt(Math.max(1,w*d))*3.5+h*3);
     const o={object,shapes:own,kind,box,strength,health:strength,stage:0,down:false,debris:[]};
-    object.ruin=o;o.slot=owners.length;owners.push(o);
+    object.ruin=o;o.index=owners.length;owners.push(o);
     if(saved){
       Object.assign(o,saved);
       if(o.down){
@@ -93,7 +93,7 @@ export function createWorldRuin(world){
       if(!o)return;
       for(const shape of o.shapes)byShape.delete(shape);
       const last=owners.pop();
-      if(last!==o){last.slot=o.slot;owners[last.slot]=last;}
+      if(last!==o){last.index=o.index;owners[last.index]=last;}
     };
   }
   if(p.fleet){
@@ -236,7 +236,7 @@ export function createWorldRuin(world){
       for(const s of o.shapes)byShape.delete(s);
       for(const s of o.fragments??[])if(active(set,s))removeShape(set,s);
       const last=owners.pop();
-      if(last!==o){owners[o.slot]=last;last.slot=o.slot;}
+      if(last!==o){owners[o.index]=last;last.index=o.index;}
     },
     owners,byShape,shape:0,towers:[],dangers:[],
     hulls:{roomAt(){return null;},blast(){}},
