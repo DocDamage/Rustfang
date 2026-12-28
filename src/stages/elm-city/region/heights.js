@@ -18,11 +18,8 @@ export function heights(p){
   replace(p,1215961);
   const x=-3823,z=-517,y=5.42,r=-.64;
   const field=site(p,x,z,r,y);
-  field.paint(0,0,61,113,0,.08,green);
-  for(let v=-50;v<=50;v+=5)field.paint(0,v,49,.17,.09,.05,cream);
+  // Yard lines and end zones are drawn on the terrain by parkDetail.
   for(const s of [-1,1]){
-    field.paint(s*24.5,0,.22,100,.08,.06,cream);
-    field.paint(0,s*54,49,8,.08,.05,blue);
     field.box(0,s*59,.36,.36,0,4,gold);
     field.box(0,s*59,7,.32,4,.3,gold);
     for(const k of [-1,1])field.box(k*3.4,s*59,.26,.26,4,6,gold);
@@ -32,6 +29,7 @@ export function heights(p){
     const a=i*tau/48,s=Math.sin(a),c=Math.cos(a);
     const [u,v]=field.at(72*s,95*c);
     const seat=site(p,u,v,r+a,y);
+    seat.a.parkCenter={x,z};
     for(let j=0;j<15;j++){
       const d=(j-7)*3.35,w=(49+j*3.35+23*s*s)*tau/48+.35;
       seat.box(0,d,w,3.5,-1,2+j*.94,j%4?stone:blue);
@@ -39,8 +37,9 @@ export function heights(p){
     }
   }
   const board=site(p,...field.at(0,-98),r,y);
+  board.a.parkCenter={x,z};
   for(const k of [-1,1])board.box(k*12,0,1,1,0,23,steel);
-  board.box(0,0,32,2,17,9,blue);board.sign('YALE BOWL',0,1.2,22);
+  board.box(0,0,32,2,17,9,blue);
 }
 export function hamden(p){
   for(const side of [-1,1])for(const i of [-1.5,-.5,.5,1.5])

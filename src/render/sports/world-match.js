@@ -84,7 +84,11 @@ export function createTeamView(stage,world){
   if(current!==m){clear();current=m;m.loading=true;m.ready=start(m);}
   cameraView(m,stage,dt);
   if(m.loading)return;
-  if(stage.software)stage.fixedTeam=root;
+  if(stage.software){
+   stage.fixedTeam=root;
+   const score=m.score.join('/');
+   if(m.lastDisplay!==score){root.userData.shot={};m.lastDisplay=score;}
+  }
   const distance=(p)=>root.localToWorld(point.set(p.x,m.ground(p.x,p.y),p.y)).distanceTo(stage.camera.position);
   rigs.forEach((r,i)=>{
    const p=m.players[i];

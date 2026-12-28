@@ -2,7 +2,7 @@ import {clamp,dir,team,move,steer,pose,place,separate,nearest,gap,launch,fly,fin
 
 export function field(m){
  const hoops=m.kind==='basketball';
- const w=m.w=hoops?7.5:29,h=m.h=hoops?(m.site.rim??13.56)+.44:(m.site.goal??46);
+ const w=m.w=hoops?7.5:(m.site.pitchWidth??29),h=m.h=hoops?(m.site.rim??13.56)+.44:(m.site.goal??46);
  const period=hoops?60:90,rounds=hoops?4:2;
  players(m,hoops?5:11);
  const shape=hoops?[[0,0],[-.72,.27],[.72,.27],[-.45,.58],[.45,.58]]:

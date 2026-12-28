@@ -87,6 +87,12 @@ async function run(){
         m.draw(1,1/60,1/60,false);
         g.ui.update(m,false,false,g.stage.camera,1/60);
         g.stage.draw();
+        const venue=game.site.sport+' • '+game.site.title;
+        const park=g.stage.scene.getObjectByName('Park detail • '+venue);
+        const floor=g.stage.scene.getObjectByName('Playing surface • '+venue);
+        const batches=park?.children.filter(o=>o.isInstancedMesh);
+        if(!floor?.material.map?.isCanvasTexture||!batches?.length||
+          batches.some(o=>!o.count||!o.instanceMatrix.array.every(Number.isFinite)))throw Error('Missing or invalid park geometry '+venue);
         const {root,rigs}=m.teamView;
         if(root.parent!==g.stage.scene||!root.visible||rigs.length!==game.players.length)throw Error('Missing team');
         for(const [i,r] of rigs.entries()){
@@ -195,6 +201,47 @@ async function run(){
         },title);
         console.log('Live',title,info);
         assert(info.phase==='playing'&&info.elapsed>info.real*.93);
+      }
+    }
+    // Alternate views for visual inspection of gates, stands, sidelines and playing surfaces.
+    if(process.env.PARK_VIEWS){
+      const views=[
+        ['Rucker','Harlem',-8,5,12,1,1,-5],
+        ['Rucker','Frederick Douglass Boulevard',-28,3,2,-10,4,0],
+        ['Yankee','Bronx',-23,14,52,5,4,-21],
+        ['Citi Field','Seaver Way',125,4,2,105,4,0],
+        ['Citi Field','Queens',-38,16,31,4,4,-37],
+        ['Arthur Ashe','Flushing Meadows',9,7.5,16,-2,3,-4],
+        ['West Fourth','The Cage',-6,4,12,2,1,-6],
+        ['Wilbur Cross','Mitchell Drive',-23,9,29,9,1,-13],
+        ['Hubbard','Hubbard',6,6,14,-3,1,-4],
+        ['Yale Bowl','Yale',22,12,43,-20,4,-23],
+        ['Seaside','Bridgeport',27,8,29,-5,1,-18],
+        ['Edgewood Park • Court 7','Edgewood',7,5,7,-3,1,-5],
+        ['DellaCamera','West Haven',18,10,29,-22,4,-10]
+      ];
+      for(const [match,label,...pose] of views){
+        if(process.env.CLIPS&&!process.env.CLIPS.split(',').includes(match))continue;
+        const shot=await page.evaluate(async([match,pose])=>{
+          const {p,enter,g,controller,w,stepWorld}=window.testSports;
+          const {at}=await import('/src/stages/sports/grounds.js');
+          const a=p.sports.find(s=>s.title.includes(match));
+          if(!a)return;
+          const game=await enter(a);
+          for(let t=0;t<83;t++)stepWorld(w,[controller(game,t)]);
+          window.testSports.render(game);
+          const stage=g.stage,cam=stage.camera,r=stage.renderer,ratio=r.getPixelRatio();
+          const point=(u,h,v)=>{
+            const [x,z]=at(a,u,v);
+            return [x,p.colliders.land.heightAt(a.x,a.z)+h,z];
+          };
+          cam.position.set(...point(...pose.slice(0,3)));cam.lookAt(...point(...pose.slice(3)));
+          cam.near=.3;cam.fov=57;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+          stage.fixedTeam=null;r.setPixelRatio(1.5);stage.draw();
+          const data=r.domElement.toDataURL('image/jpeg',.92);
+          r.setPixelRatio(ratio);return data;
+        },[match,pose]);
+        if(shot)fs.writeFileSync(out+'/'+label+'.jpg',Buffer.from(shot.split(',')[1],'base64'));
       }
     }
     // Send real keyboard events to the normal input mapper with no test controller.
