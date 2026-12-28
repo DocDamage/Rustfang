@@ -24,7 +24,7 @@ All 78 appearances share the same motion controls, with a weighted 32-bone rig p
 Watch the eyes and jaw during combat and the hair and loose fabric as the driver turns or lands.
 
 [See all 46 in-game appearances](docs/images/sculpts/README.md) or [edit the Blender models](tools/sculpt/README.md).
-Open [the branch showroom](showroom.html#sawtooth/driver) on a local server. Choose **Driver**,
+Open [the showroom](showroom.html#sawtooth/driver) on a local server. Choose **Driver**,
 press **T** to cycle kits and use **Machine** to return to the vehicle and robot.
 
 ![Vivi Gnash in the showroom](docs/images/drivers/vivi.jpg)
