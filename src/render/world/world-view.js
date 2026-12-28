@@ -570,4 +570,3 @@ function rioCars(plan,solid,world){
   root.userData.sync=()=>cars.forEach(sync=>sync());
   return root;
 }
-}
