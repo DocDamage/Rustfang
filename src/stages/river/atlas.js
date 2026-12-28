@@ -1,3 +1,4 @@
+import {makeRoof} from '../../physics/roof-profile.js';
 import {approaches} from './approaches.js';
 import {loadElmBytes,loadElmFile} from '../elm-city/load.js';
 import {addPrism} from '../../physics/colliders.js';
@@ -6,15 +7,19 @@ import {indexBuildings} from '../vegas/stream.js';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t);};
 export async function loadRiver(){
- const [roads,trees,blocks,shore,cove]=await Promise.all([
+ const [roads,trees,blocks,shore,cove,streets,homes,land,water,[links,drives]]=await Promise.all([
   ...['roads','trees','blocks'].map(n=>loadElmFile('river/'+n+'.gz')),
-  loadElmBytes('river/shore.gz'),loadElmBytes('river/cove.gz')
+  loadElmBytes('river/shore.gz'),loadElmBytes('river/cove.gz'),
+  ...['roads','homes','land'].map(n=>loadElmFile('valley/'+n+'.gz')),
+  loadElmBytes('valley/water.gz'),loadElmFile('valley/drives.gz')
  ]);
- if(shore.length!==7501*6501||cove.length!==1501*2001)throw Error('Invalid Connecticut shore atlas');
+ if(water.length!==1201*2601||shore.length!==7501*6501||cove.length!==1501*2001)throw Error('Invalid Connecticut shore atlas');
  // Hartford's attached Civic Center frontage is rebuilt around the vehicle entrance.
  const entries=blocks.filter(([id,,ring])=>id!==1582426688&&!ring.some(([x,z])=>occupied(x,z,5)));
+ const firstHome=entries.length;
+ for(const row of homes)if(!occupied(...row[2][0],8))entries.push(row);
  const index=indexBuildings(entries.map(([id,,ring])=>[id,0,0,0,0,0,[ring]]));
- return {roads:roads.concat(approaches),trees,entries,index,shore,cove};
+ return {roads:roads.concat(approaches,streets,links),trees:trees.concat(land[3]),entries,index,shore,cove,water,land,drives,firstHome};
 }
 // Negative stream ids leave the existing Sound and Westchester indexes intact.
 export function riverIndex(base,data){
@@ -30,13 +35,28 @@ export function riverBlock(p,id){
  const closed=ring.concat([ring[0]]);
  const shapes=[addPrism(p.colliders,[closed],base,roof,group)];
  const s={group,id:osm,base,roof,polygons:[[closed]],shapes,sound:true};
+ if(-1-id>=p.river.firstHome&&h<=10&&ring.length<=14){
+  let best=0,angle=0;
+  for(let i=0;i<ring.length;i++){
+   const [x,z]=closed[i],[u,v]=closed[i+1],length=Math.hypot(u-x,v-z);
+   if(length>best){angle=Math.atan2(v-z,u-x);best=length;}
+  }
+  if(best<36){
+   shapes[0].roofProfile=makeRoof([closed],roof-2.2,roof,angle);
+   if(shapes[0].roofProfile){
+    const floors=Math.max(1,Math.round((h-2.2)/3));
+    s.poplar={seed:osm,floors,ground:roof-h,story:(h-2.2)/floors,front:ring[0]};
+   }
+  }
+ }
  p.structures.push(s);
  return s;
 }
 function distance(data,x,z){
+ const north=z< -55000&&x>=19000&&x<31000;
  const fine=x>=68000&&x<71000&&z>=-12000&&z< -8000;
- const a=fine?data.cove:data.shore,w=fine?1501:7501,step=fine?2:10;
- const u=(x-(fine?68000:10000))/step,v=(z+(fine?12000:56000))/step;
+ const a=north?data.water:fine?data.cove:data.shore,w=north?1201:fine?1501:7501,step=fine?2:10;
+ const u=(x-(north?19000:fine?68000:10000))/step,v=(z+(north?80000:fine?12000:56000))/step;
  if(u<0||v<0||u>=w-1||v>=(fine?2000:6500))return 320;
  const i=Math.floor(u),j=Math.floor(v),k=i+j*w;
  const at=n=>a[n]===255?-1:a[n];
@@ -70,6 +90,10 @@ export function installRiverLand(p,data){
     }
    }
    const margin=Math.max(x-20100,-z-40100);
+   if(x<10800&&z< -40100){
+    const f=smooth((-z-40100)/850)*smooth((10800-x)/800);
+    return old(x,z)*(1-f)+height(x,z,320)*f;
+   }
    if(margin<=0||x<10000)return old(x,z);
    const h=height(x,z,distance(data,x,z));
    const f=smooth(margin/850)*smooth((x-10000)/800);

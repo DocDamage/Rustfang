@@ -189,7 +189,7 @@ async function run(){
         return rows;
       },[Number(process.env.RESUME||0),inlineSample?duration:0]);
       if(process.env.RESUME)results.unshift(...fs.readFileSync(out+'/completed.jsonl','utf8').trim().split('\n').slice(0,Number(process.env.RESUME)).map(JSON.parse));
-      assert.equal(results.length,city==='ct'?35:city==='ny'?7:42);
+      assert.equal(results.length,city==='ct'?50:city==='ny'?7:57);
       console.log('Completed',results.length,'in-game matches');
       fs.writeFileSync(out+'/matches.json',JSON.stringify(results));
     }

@@ -122,7 +122,7 @@ export function buildGround(p,a){
  const {sport,w,d,color}=a;
  if(a.outer)stadium(p,a);
  if(sport==='basketball'){
-  cage(p,a);
+  if(!a.indoor)cage(p,a);
   a.goals=[hoop(p,a,-1),hoop(p,a,1)];
  }else if(sport==='tennis'){
   b.box(0,0,12.7,.05,0,.96,steel);b.a.boxes.pop();

@@ -110,6 +110,22 @@ export function casino(p,o,b){
    b.paint(u*k,-D+1.3,6.53,.4,7,.54,gold);
   }
  }
+ // A separate, playable salon west of the concert floor.
+ for(let first=0;first<3;first++){
+  const u=-32-12*first;
+  b.a.tables.push({u,v:-35,first});
+  b.box(u,-35,6,3,0,1.17,wood);
+  b.box(u,-36.2,6,.24,3.13,1.4,midnight);
+ }
+ b.box(42,-39,sun?20:6,sun?12:6,0,.59,stone);
+ for(const s of [-1,1]){
+  b.box(42+s*12,-39,3,3,0,.74,stone);
+  const x=s*(W-9);
+  b.box(x,-16,14,1.8,0,1.3,wood);
+  b.box(x,-16,14.3,1.97,1.3,.19,cream);
+  b.box(x,-20,13,1,0,5,wood);
+  for(const z of [17,27,37])b.box(x,z,4.5,1.9,0,1,wood);
+ }
  stage(b,32,-D+9,12,accent);
  const show=site(p,...b.at(0,-D+14),o.yaw,b.y);
  marquee(show,sun?'WOLF DEN':'GREAT CEDAR',0,14,24,accent);

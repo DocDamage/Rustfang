@@ -65,7 +65,7 @@ export function selectGate(p,name){
 export function joinHighways(p,data,entry,city){
  if(city)data={...data,sound:linkSound(data.sound)};
  const set=p.colliders;
- Object.assign(set.bounds,{minX:-69000,maxX:84000,minZ:-55500,maxZ:40000});
+ Object.assign(set.bounds,{minX:-69000,maxX:84000,minZ:-79800,maxZ:40000});
  p.stage.reach=set.limit=84000;
  installRelief(p,data);
  soundTerrain(p,data.sound);

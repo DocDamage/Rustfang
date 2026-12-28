@@ -1,3 +1,4 @@
+import {interiors as decorateCampus} from '../campus/interiors.js';
 import {respond} from '../sports/parks/crowd.js';
 import {parkPlay} from './park-play.js';
 import {updateBoard} from '../sports/parks/signs.js';
@@ -163,7 +164,10 @@ export function createWorldView(place,skins,world,quality){
     if(geo)g.add(new Mesh(geo,solid));
     for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
-    if(group.coast&&typeof document!=='undefined')parkSurfaces(g,group.coast);
+    if(group.coast&&typeof document!=='undefined'){
+      parkSurfaces(g,group.coast);
+      decorateCampus(g,group.coast,plan.colliders.land);
+    }
     if(group.coast){
       g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));
       const labels=detail?group.coast:group.coast.filter(a=>a.bill?.parkGate);
@@ -527,6 +531,7 @@ export function createWorldView(place,skins,world,quality){
       if(world.river?.room&&!riverCast){riverCast=createRiverCast(skins);root.add(riverCast.root);}
       riverCast?.update(world.river,eye,world.time);
     }
+    if(plan.coco)for(const item of resident.values())item.mesh.userData.waterTick?.(world?.coco,now);
     if(plan.riverVenues)for(const item of resident.values())item.mesh.userData.riverTick?.();
     if(plan.resort)for(const item of resident.values())item.mesh.userData.showtime?.(now);
     if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);

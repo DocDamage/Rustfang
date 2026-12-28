@@ -85,4 +85,4 @@ for(const b of p.riverVenues){
  assert.equal(tick(ACT.horn,false),cmd);assert(!s.target);
 }
 assert.equal(locate(s.rooms,{x:0,z:0,y:1}),undefined);
-console.log('PASS all 288 slot faces, 16 tables, 14 acts, best scores, encore, controls, closure and persisted chips');
+console.log('PASS all 288 slot faces, 22 tables, 14 acts, best scores, encore, controls, closure and persisted chips');

@@ -48,6 +48,26 @@ export function poseDriver(rig,f,m,now,dt){
   }
   if(rig.bones)perform(rig,pose,now,dt,hurt,down,run,special);
 }
+// A guest uses the selected driver's rig even when a vehicle brought them to the deck.
+function ridePose(rig,m,s,now,dt){
+ const {root,hips,chest,face,limbs}=rig;
+ const swim=s.index===5,standing=s.index===4,fast=s.index<3;
+ const rock=Math.sin(s.time*4),pump=Math.min(1,s.splash*3);
+ root.position.set(m.x,m.y,m.z);root.rotation.y=m.yaw;
+ hips.position.y=standing?(rig.stand??1):swim?.18:.47+rock*.055;
+ hips.rotation.set(swim?1.24:0,0,fast?rock*.11:0);
+ chest.rotation.set(swim?0:standing?.2*pump:-.24,0,.04*rock);
+ face.rotation.set(swim?-1.05:.13,Math.sin(s.time)*.16,0);
+ for(const [i,{arm,leg,hand,shin,items}] of limbs.entries()){
+  const side=i?1:-1,wave=s.time*6+i*Math.PI;
+  arm.rotation.set(swim?wave%(Math.PI*2):standing?-1.6+pump:fast?-2.5+.22*rock:-.65,0,side*(swim?.4:fast?.61:1.12));
+  hand.rotation.set(swim?-.62:-.27,0,0);
+  leg.rotation.set(swim?.29*Math.cos(wave):standing?0:-1.66+.09*side*rock,0,side*.19);
+  shin.rotation.set(swim?.36:standing?.11:.55,0,0);
+  for(const item of items)item.visible=false;
+ }
+ if(rig.bones)perform(rig,{weight:0,shoot:0,impact:0,air:true},now,dt,false,false,swim?.6:0,fast);
+}
 export function driverLayer(scene){
   const cache=new Map();
   function retire(key,r){
@@ -71,9 +91,9 @@ export function driverLayer(scene){
       }
       frame++;
     },
-    draw(view,now,dt){
+    draw(view,now,dt,water){
       view.driverRig=null;
-      const f=view.fighter;if(!f.driver)return;
+      const f=view.fighter;if(!f.driver&&!water?.active)return;
       const key=f.def.id+(f.variant?'-alt':'');
       // Reinforcements can enter after match loading. Swap in the bake on the next frame.
       const old=cache.get(key);
@@ -90,7 +110,9 @@ export function driverLayer(scene){
       rig.lastFrame=frame;
       rig.root.visible=view.group.visible;view.group.visible=false;
       // Someone playing a sport moves by its book instead of the fighting one.
-      if(f.athlete){
+      if(water?.active){
+        rig.actor?.hide();ridePose(rig,view.motion,water,now,dt);
+      }else if(f.athlete){
         rig.actor??=createActor(rig,scene);rig.playing=true;
         rig.actor.update(f,view.motion,now,dt);
         if(!rig.root.visible)rig.actor.hide();

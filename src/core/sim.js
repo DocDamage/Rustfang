@@ -1,3 +1,4 @@
+import {waterSession} from '../stages/coco/session.js';
 import {sportsSession} from '../stages/sports/session.js';
 import {createRiverSession} from '../stages/river/session.js';
 import {createClubSession} from '../stages/clubs/session.js';
@@ -106,6 +107,7 @@ export function setPlace(world, place) {
   world.sprays.length=0;
   leaveBoss(world);
   Object.assign(world, { place, colliders: place.colliders, perches: place.perches, zones: place.zones });
+  world.coco=waterSession(place);
   world.sports=sportsSession(place);
   world.clubs = createClubSession(place);
   world.river?.close();world.river=createRiverSession(place);
@@ -198,6 +200,7 @@ export function stepWorld(world, commands) {
   }
   const roam=!held&&!world.calm&&world.hero&&commands[0]&&(!world.bout||
     ['cruise','foot-roam','robot-roam'].includes(world.bout.mode?.rules?.id));
+  const riding=world.coco?.tick(world.hero,commands[0],dt,roam);
   const club=world.clubs?.tick(world.hero,commands[0],dt,roam)??commands[0];
   const river=world.river?.tick(world.hero,club,dt,roam&&!world.clubs?.panel)??club;
   const local=world.sports?.tick(world.hero,river,dt,roam&&!world.clubs?.target&&!world.river?.target)??river;
@@ -205,6 +208,7 @@ export function stepWorld(world, commands) {
   if (world.encounter) directBoss(world, commands[1], dt, commands[0]);
   for (let i = 0; i < world.fighters.length; i++) {
     if (world.encounter?.script && i === 1) continue;
+    if(!i&&riding)continue;
     const f = world.fighters[i], lock = formLock(world, f);
     if (lock) forceForm(f, lock);
     stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, i?commands[i]:local), dt, world);
@@ -233,7 +237,7 @@ export function stepWorld(world, commands) {
     world.place.tickCity?.(world,dt);
   }
   if (!held && world.place.transit) tickTransit(world,dt);
-  if(roam)world.place.life?.tick(world,local,dt);
+  if(roam&&!riding)world.place.life?.tick(world,local,dt);
   tickWater(world, dt);
   tickFuel(dt, world);
   if (world.bout?.mode?.rules.pickups !== false) tickPickups(dt, world);

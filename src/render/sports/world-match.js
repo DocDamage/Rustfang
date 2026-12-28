@@ -60,6 +60,7 @@ function cameraView(m,stage,dt){
   cam.near=.65;cam.fov=diamond?56:48;cam.updateProjectionMatrix();cam.updateMatrixWorld();
   return;
  }
+ if(m.site.indoor){dist=Math.min(dist,23-y);height=Math.min(height,10);}
  const pose=m.camera??={x,y,dist,height,look};
  const speed=stage.software?1:1-Math.exp(-dt*7);
  for(const [key,n] of Object.entries({x,y,dist,height,look}))pose[key]+=(n-pose[key])*speed;

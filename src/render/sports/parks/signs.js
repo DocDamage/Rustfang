@@ -10,7 +10,7 @@ function type(c,label,x,y,w,h,color=cream,face='italic 900'){
 }
 export function graphics(kit,a){
  const {accent,abbrev}=profile(a),maps=new Map(),name=a.title.toUpperCase();
- const home=a.name?.split(' · ')[0].toUpperCase()??(a.title.startsWith('UNH')?'WEST HAVEN':'NEW HAVEN');
+ const home=a.campus?.split(' · ')[0].toUpperCase()??a.name?.split(' · ')[0].toUpperCase()??(a.title.startsWith('UNH')?'WEST HAVEN':'NEW HAVEN');
  function panel(id,x,z,y,w,h,angle,draw,ratio=6){
   if(!maps.has(id)){
    const canvas=document.createElement('canvas');canvas.width=ratio<=4?768:1024;canvas.height=Math.round(canvas.width/ratio);

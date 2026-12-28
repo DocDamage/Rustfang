@@ -1,3 +1,7 @@
+import {installCoco} from '../coco/park.js';
+import {replace} from './region/kit.js';
+import {installValley} from '../valley/install.js';
+import {installSchools} from '../schools/install.js';
 import {installParks,sportStarts} from '../sports/map.js';
 import {loadRegion} from '../crossroads/relief.js';
 import {joinHighways} from '../crossroads/join.js';
@@ -290,8 +294,13 @@ export function elmWorld(entry,city){
   neighborhoodStarts(p,entry);
   if(p.regional)regionStarts(p,entry);
   if(data.regionalData){
+    // Replace the old Hillhouse footprint before the stream takes ownership of the structures array.
+    replace(p,1215270);
     joinHighways(p,data.regionalData,entry,city);
     installParks(p,false);
+    installSchools(p,entry);
+    installValley(p,entry);
+    installCoco(p,entry);
     sportStarts(p,entry);
   }
   return p;

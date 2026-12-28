@@ -14,7 +14,7 @@ function basketball(k,a,p,sign){
  }else{
   sign.mural(0,-D-2.1,1,9.2,1.43,0);
   for(const s of sides){
-   for(let j=0;j<4;j++)tree(k,s*(2.7+1.84*j),-D-5-rng()*2,5+rng()*4);
+   if(!a.indoor)for(let j=0;j<4;j++)tree(k,s*(2.7+1.84*j),-D-5-rng()*2,5+rng()*4);
    for(let j=0;j<3;j++)fan(k,s*(5.36+j*.8),-D-2.6,flat(s*6,-D-2.6),0,p.primary,false);
   }
   for(const t of sides)rod(t*4.28,-D-2.1,-.25,t*4.28,-D-2.1,1.82,.05,steel);

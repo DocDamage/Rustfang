@@ -66,7 +66,7 @@ export function createCast({ scene, page, quality }, world, skins) {
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
-    const root=drivers.draw(view,now,flow)??view.group;
+    const root=drivers.draw(view,now,flow,f===world.hero?world.coco:null)??view.group;
     sampleHands(world,view);
     if(view.damageRoot&&(view.damageRoot!==root||view.damageOwner!==f||view.damagePlacement!==f.placement||(!view.wasAlive&&f.alive)))damage.reset(view.damageRoot);
     view.damageRoot=root;view.damageOwner=f;view.damagePlacement=f.placement;view.wasAlive=f.alive;

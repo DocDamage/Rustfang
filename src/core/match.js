@@ -1,3 +1,4 @@
+import {rideView} from '../render/campus/water.js';
 import {createTeamView,counterView} from "../render/sports/world-match.js";
 import {sportsShot} from '../render/world/park-play.js';
 import {riverShot} from '../render/world/river-cast.js';
@@ -277,6 +278,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else if (sportView.on) sportView.shoot(dt, input.options);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
+      if(!orbit&&!local&&world.coco?.active)rideView(world.coco,stage.camera);
       let park=null; // where a park challenge is, for its shadows
       if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu||world.sports?.active)){
         if(world.sports?.match)teamView.update(world.sports.match,dt,alpha);

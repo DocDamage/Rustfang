@@ -53,8 +53,15 @@ export function paint(a,compact=false,adjacent=false){
  }
  if(k==='basketball'){
   const street=a.style==='rucker',cage=a.style==='cage',base=a.name?14:a.rim+.44;
-  const lane=street?'#db622f':cage?'#487499':edge?'#4b8b8a':'#bc512f';
+  const lane=a.indoor?accent:street?'#db622f':cage?'#487499':edge?'#4b8b8a':'#bc512f';
   fill(0,0,w*2,d*2,accent);fill(0,0,15,base*2,street?'#217766':cage?'#273747':'#38617a');
+  if(a.indoor){
+   for(let i=0;i<60;i++){
+    const x=-7.375+i*.25;
+    fill(x,0,.25,base*2,['#dca468','#e6b97e','#eaba84','#dbad77'][i%4]);
+    for(let j=0;j<4;j++)fill(x,-base+rng()*2+j*6.9,.25,.018,'#805b42');
+   }
+  }
   for(const sign of sides){
    c.save();if(sign===1)c.rotate(pi);
    const rim=base-.44,arc=base-1.57;
