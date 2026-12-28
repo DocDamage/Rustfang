@@ -154,6 +154,6 @@ export function tickSwing(f, cmd, dt, world) {
   resolveWalls(world.colliders, b);
   if (Math.hypot(b.x - x, b.z - z) > 0.05) s.turn *= -0.4;
   if (wasPressed(cmd, ACT.jump)) letGo(f, world, true);
-  else if (wasPressed(cmd, ACT.dash) || b.y < bottomAt(world.colliders, b.x, b.z) + 0.1) letGo(f, world, false);
+  else if (wasPressed(cmd, ACT.dash) || b.y < bottomAt(world.colliders, b.x, b.z, b.y) + 0.1) letGo(f, world, false);
   return true;
 }

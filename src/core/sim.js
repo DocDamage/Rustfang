@@ -152,7 +152,7 @@ function clearShots(world) {
 
 export function addFighter(world, name, spot = world.place.spawn) {
   const { x, z, yaw } = spot;
-  const y = groundAt(world.colliders, x, z, 200, 0, 0.5, ground).y;
+  const y = world.colliders.land?.startAt?.(x,z) ?? groundAt(world.colliders, x, z, 200, 0, 0.5, ground).y;
   const f = makeTarget(createFighter(FIGHTERS[name], x, y, z, yaw), world);
   // Only the first fighter defaults to the player. Bot-only matches can clear that slot before adding rivals.
   if (!world.fighters.length) world.hero = f;
@@ -180,6 +180,7 @@ function tickSurroundings(world, held, dt) {
 
 /** Advances every fighter by one tick. `commands[i]` drives `fighters[i]`. */
 export function stepWorld(world, commands) {
+  if(world.place.tokyo&&!world.place.tokyo.tick(world))return;
   const dt = SIM.tick;
   // Keep the parked hero and the surrounding traffic still during a team game.
   if(world.sports?.match){
@@ -211,6 +212,7 @@ export function stepWorld(world, commands) {
     if(!i&&riding)continue;
     const f = world.fighters[i], lock = formLock(world, f);
     if (lock) forceForm(f, lock);
+    if(!held&&f.alive&&commands[i])world.place.tokyo?.interact(f,commands[i]);
     stepFighter(f, held ? holdBack(commands[i]) : filterCommand(world, f, i?commands[i]:local), dt, world);
     if (world.zones.length) tickZones(world.fighters[i], world);
     updateTour(world.fighters[i], world, dt);

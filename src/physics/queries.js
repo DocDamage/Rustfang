@@ -12,9 +12,14 @@ const near = [];
  * The ground itself always exists, so nothing can fall out of the world.
  */
 export function groundAt(set, x, z, y, step, foot, out) {
-  out.y = floorOf(set.land, x, z);
-  out.slopeX = set.land?.heightAt ? (floorOf(set.land,x+.25,z)-floorOf(set.land,x-.25,z))*2 : 0;
-  out.slopeZ = set.land?.heightAt ? (floorOf(set.land,x,z+.25)-floorOf(set.land,x,z-.25))*2 : 0;
+  const tube=set.land?.tubeAt?.(x,z,y);
+  if(tube){
+    out.y=tube.at(x,z);out.slopeX=tube.shapes[0].slopeX;out.slopeZ=tube.shapes[0].slopeZ;
+  }else{
+    out.y = floorOf(set.land, x, z);
+    out.slopeX = set.land?.heightAt ? (floorOf(set.land,x+.25,z)-floorOf(set.land,x-.25,z))*2 : 0;
+    out.slopeZ = set.land?.heightAt ? (floorOf(set.land,x,z+.25)-floorOf(set.land,x,z-.25))*2 : 0;
+  }
   const n = queryArea(set, x - foot, z - foot, x + foot, z + foot, near);
   for (let i = 0; i < n; i++) {
     const s = near[i];
@@ -30,6 +35,8 @@ export function groundAt(set, x, z, y, step, foot, out) {
 
 /** District starts and pickups can sit on the street under an overpass or hospital walkway. */
 export function spawnHeight(set, x, z) {
+  const start=set.land?.startAt?.(x,z);
+  if(start!==undefined)return start;
   const ceiling = set.land?.heightAt ? set.land.heightAt(x, z) + 1 : 200;
   return groundAt(set, x, z, ceiling, 0, 0.5, {}).y;
 }
@@ -39,7 +46,7 @@ export function footingAt(set, x, z, y, step, foot, draft, out) {
   groundAt(set, x, z, y, step, foot, out);
   out.bed = out.y;
   const top = waterAt(set.land,x,z)-draft;
-  out.wet = Boolean(set.land) && out.y < top;
+  out.wet = Boolean(set.land) && out.y < top && !set.land.tubeAt?.(x,z,y);
   if (out.wet) Object.assign(out, { y: top, slopeX: 0, slopeZ: 0 });
   return out;
 }

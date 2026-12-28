@@ -32,6 +32,10 @@ export function createUi(root, input, match, act, radio, display) {
   const river=riverHud(root,input);
   const sports=sportsHud(root,input);
   const water=waterHud(root,input);
+  const source=make('span','tokyo-credit','© OpenStreetMap contributors · ODbL  |  GSI Japan  |  MLIT PLATEAU · Indigo');
+  source.hidden=true;
+  root.append(source);
+  world.events.on('place',p=>{source.hidden=!p.tokyo;});
   const ticker = createTicker(world);
   root.append(ticker.root);
   const hud = createHud(world, input);

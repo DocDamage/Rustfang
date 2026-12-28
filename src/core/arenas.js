@@ -9,6 +9,7 @@ import { coldWorld, prepareWorld, worldByName, worldNames } from '../stages/worl
 export function createArenas(match) {
   const city = match.world.place.kind === 'city' ? match.world.place : cityPlan();
   const layouts = createLayouts();
+  let request=0;
   const arenas = {
     layouts, coldWorld, prepareWorld,
     current: match.world.place.name, city: city.name,
@@ -31,9 +32,18 @@ export function createArenas(match) {
       return stage ? stagePlan(stage) : arenaPlan(layouts.get(name));
     },
     /** Goes to a place by name and puts the player at its start. */
+    cancelPending() { request++; },
     go(name) {
       arenas.current = name;
-      match.go(arenas.plan(name));
+      const target=arenas.plan(name),token=++request;
+      if(target.prepare)return target.prepare().then(()=>{
+        if(token===request&&arenas.current===name)match.go(target);
+      }).catch(error=>{
+        if(token!==request)return;
+        arenas.current=match.world.place.name;
+        throw error;
+      });
+      match.go(target);
     },
     /** The name `direction` steps along the list from `from`. */
     beside(from, direction) {

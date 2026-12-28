@@ -116,7 +116,7 @@ function fly(s, dt, world) {
   const nx = s.x + s.vx * dt;
   const ny = s.y + s.vy * dt;
   const nz = s.z + s.vz * dt;
-  const low = bottomAt(world.colliders, nx, nz) + 0.25;
+  const low = bottomAt(world.colliders, nx, nz, ny) + 0.25;
   const ground = ny < low ? (s.y <= low ? 0 : (s.y-low)/(s.y-ny)) : 1;
   const t = Math.min(ground,castSegment(world.colliders, s.x, s.y, s.z, nx, ny, nz));
   if(s.id!=='mine'&&meetTargets(s,world,nx-s.x,ny-s.y,nz-s.z,t,dt))return;

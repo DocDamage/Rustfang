@@ -107,9 +107,11 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
       else if (mode?.id === 'rally' && rounds.circuit === 'Auto circuit') rounds.arena='Quarry Run';
       else if (mode?.id === 'vertical') rounds.arena='Vertical Foundry';
       else if (mode?.group === 'world' && !arenas.isWorld(rounds.arena)) rounds.arena=rounds.city;
+      arenas.cancelPending?.();
       arenas.current = rounds.arena;
       const court = mode?.sport ? rounds.venue(mode.sport) : null;
       const place = court ? openVenue(arenas.plan(court.world), court) : arenas.plan(rounds.arena);
+      if (place.prepare) await place.prepare();
       place.endless = rounds.endless && rounds.arena === rounds.city;
       place.sinkOff = !rounds.sinking && !place.endless;
       const rule = place.endless ? 'hybrid' : chooseRule(arenas.rules, rounds.rule);
@@ -125,13 +127,13 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
         place.homes = place.homes.slice(0, 1);
         arenas.current = rounds.city;
         match.go(place);
-      } else arenas.go(rounds.arena);
+      } else await arenas.go(rounds.arena);
     },
   };
 
   function preview() {
     if (arenas.coldWorld?.(rounds.arena)) return;
-    if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena);
+    if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena)?.catch(console.error);
   }
   function keep() {
     const { mode, level, arena, fighter, bots, sinking, endless } = rounds;

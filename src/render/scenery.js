@@ -56,7 +56,10 @@ export function createScenery(scene, world, skins, onFurniture, viewOf, quality)
       const next = views.get(place.kind);
       if (next.furniture) onFurniture(next.furniture);
       if (shown !== next) {
-        if (shown) scene.remove(shown.root);
+        if (shown) {
+          shown.releaseStream?.();
+          scene.remove(shown.root);
+        }
         scene.add(next.root);
         shown = next;
       }

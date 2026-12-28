@@ -20,6 +20,7 @@ import {griftShow,parkTrains} from './grift-show.js';
 import {bridgeParts,updateLeaves} from './washington.js';
 import {guardMesh} from './guardrails.js';
 import { drawVegas } from './vegas-city.js';
+import {tokyoView} from '../tokyo/view.js';
 import {transitView} from './transit.js';
 import { vegasView } from './vegas-view.js';
 import {worldWreckMesh} from './world-wreck.js';
@@ -349,6 +350,7 @@ export function createWorldView(place,skins,world,quality){
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
     zones.update(dt,now);
+    if(plan.tokyo)return tokyoView(plan,content,resident,solid,free,eye,otherEye,first);
     if(world?.place===plan&&world.sports?.here&&!play){play=parkPlay();root.add(play.root);}
     play?.update(world?.sports,now-world?.time);
     const game=world?.sports?.match;
@@ -536,7 +538,12 @@ export function createWorldView(place,skins,world,quality){
     if(plan.resort)for(const item of resident.values())item.mesh.userData.showtime?.(now);
     if(plan.washington)for(const item of resident.values())if(item.mesh.userData.leaves)updateLeaves(item.mesh);
   }
-  return {root,show,update,rooms,focused};
+  function releaseStream(){
+    if(!plan?.tokyo)return;
+    for(const item of resident.values())free(item.mesh,solid);
+    resident.clear();content.clear();plan=null;
+  }
+  return {root,show,update,rooms,focused,releaseStream};
 }
 
 function rioCars(plan,solid,world){
@@ -562,4 +569,5 @@ function rioCars(plan,solid,world){
   });
   root.userData.sync=()=>cars.forEach(sync=>sync());
   return root;
+}
 }
