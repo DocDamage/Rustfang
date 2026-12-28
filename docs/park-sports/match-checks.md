@@ -1,50 +1,50 @@
 # Team match verification
 
-Rustfang in Chromium, connected New York and Connecticut world. Each row is one complete game driven by the test controller against the game AI. The harness sends movement and action commands through the simulation at 60 fixed ticks per game second. It advances those ticks faster than wall time for the full-game checks. The separate live recordings use the browser frame loop at normal speed.
+Chromium loaded the New York and Connecticut maps separately. Each row is one complete match against the game AI. The controller uses ordinary movement and button commands. Every site was drawn using both the software fixed camera and the tracking camera code path, on software WebGL. Each active skinned driver was checked for a painted texture, finite bone transforms and field placement.
 
-Scores show home first. Tennis and pickleball report sets or games won. The recordings use separate matches, so their scores can differ from these runs.
+The test advances fixed ticks faster than real time between render samples. Scores show home first, with sets for tennis and games for pickleball. Live recordings use separate matches at normal speed.
 
-| Facility | Sport | Final | Simulation ticks |
-| --- | --- | ---: | ---: |
-| Scantlebury Park | basketball | 55–17 | 17213 |
-| Blake Field | baseball | 2–5 | 23948 |
-| East Shore Park | soccer | 5–0 | 11316 |
-| De Gale Field | softball | 10–4 | 23416 |
-| Wilbur Cross Athletic Complex | football | 24–23 | 52361 |
-| Quigley Memorial Stadium | baseball | 4–1 | 21539 |
-| Fulton Park | basketball | 47–28 | 17300 |
-| Hubbard Park | tennis | 2–0 | 65899 |
-| Seaside Park | soccer | 7–1 | 11536 |
-| Chapel Park West | basketball | 50–30 | 17630 |
-| Chapel Park East | basketball | 49–22 | 17153 |
-| Chapel Park | baseball | 8–1 | 26340 |
-| Edgewood Park 1 | soccer | 9–2 | 11726 |
-| Edgewood Park 2 | soccer | 10–7 | 12228 |
-| Edgewood Park 1 | basketball | 44–28 | 17213 |
-| Edgewood Park • Court 1 | tennis | 2–0 | 68812 |
-| Edgewood Park • Court 2 | tennis | 2–0 | 68612 |
-| Edgewood Park • Court 3 | tennis | 2–0 | 51487 |
-| Edgewood Park • Court 4 | tennis | 2–0 | 57665 |
-| Edgewood Park • Court 5 | tennis | 2–0 | 44599 |
-| Edgewood Park • Court 6 | tennis | 2–0 | 79273 |
-| Edgewood Park • Court 7 | pickleball | 0–2 | 26742 |
-| Edgewood Park • Court 8 | pickleball | 0–2 | 32700 |
-| Edgewood Park • Court 9 | pickleball | 0–2 | 50059 |
-| Yale Bowl | football | 24–23 | 52240 |
-| Kathy Zolad Stadium | soccer | 6–2 | 11520 |
-| DellaCamera Stadium | football | 36–26 | 51411 |
-| Vieira Field | baseball | 2–0 | 22755 |
-| New Haven Softball Field | softball | 6–5 | 25586 |
-| UNH • Court 1 | tennis | 2–0 | 81924 |
-| UNH • Court 2 | tennis | 2–0 | 65530 |
-| UNH • Court 3 | tennis | 2–0 | 59932 |
-| UNH • Court 4 | tennis | 2–0 | 71544 |
-| UNH • Court 5 | tennis | 2–0 | 107550 |
-| UNH • Court 6 | tennis | 2–0 | 65886 |
-| Holcombe Rucker Park | basketball | 50–18 | 17227 |
-| Yankee Stadium | baseball | 2–3 | 31620 |
-| Macombs Dam Park | baseball | 1–3 | 20821 |
-| Citi Field | baseball | 2–1 | 27096 |
-| Arthur Ashe Stadium | tennis | 2–0 | 57715 |
-| West Fourth Street Courts | basketball | 36–25 | 16819 |
-| North Meadow | softball | 13–2 | 23070 |
+| State | Facility | Sport | Final | Simulation ticks |
+| --- | --- | --- | ---: | ---: |
+| NY | Holcombe Rucker Park | basketball | 25–26 | 16414 |
+| NY | Yankee Stadium | baseball | 12–10 | 35925 |
+| NY | Macombs Dam Park | baseball | 1–0 | 18176 |
+| NY | Citi Field | baseball | 7–5 | 31105 |
+| NY | Arthur Ashe Stadium | tennis | 2–0 | 74829 |
+| NY | West Fourth Street Courts | basketball | 26–18 | 16472 |
+| NY | North Meadow | softball | 4–3 | 19239 |
+| CT | Scantlebury Park | basketball | 17–14 | 15900 |
+| CT | Blake Field | baseball | 2–1 | 20674 |
+| CT | East Shore Park | soccer | 2–3 | 11328 |
+| CT | De Gale Field | softball | 3–4 | 20718 |
+| CT | Wilbur Cross Athletic Complex | football | 21–19 | 47376 |
+| CT | Quigley Memorial Stadium | baseball | 6–1 | 21925 |
+| CT | Fulton Park | basketball | 22–26 | 16536 |
+| CT | Hubbard Park | tennis | 2–0 | 79688 |
+| CT | Seaside Park | soccer | 5–3 | 11646 |
+| CT | Chapel Park West | basketball | 23–26 | 16520 |
+| CT | Chapel Park East | basketball | 27–26 | 16674 |
+| CT | Chapel Park | baseball | 4–3 | 21804 |
+| CT | Edgewood Park 1 | soccer | 10–4 | 11939 |
+| CT | Edgewood Park 2 | soccer | 6–8 | 11867 |
+| CT | Edgewood Park 1 | basketball | 34–28 | 16910 |
+| CT | Edgewood Park • Court 1 | tennis | 2–0 | 72311 |
+| CT | Edgewood Park • Court 2 | tennis | 2–0 | 109294 |
+| CT | Edgewood Park • Court 3 | tennis | 2–0 | 87889 |
+| CT | Edgewood Park • Court 4 | tennis | 2–0 | 84568 |
+| CT | Edgewood Park • Court 5 | tennis | 2–0 | 85971 |
+| CT | Edgewood Park • Court 6 | tennis | 2–0 | 82531 |
+| CT | Edgewood Park • Court 7 | pickleball | 0–2 | 38798 |
+| CT | Edgewood Park • Court 8 | pickleball | 1–2 | 73439 |
+| CT | Edgewood Park • Court 9 | pickleball | 0–2 | 41042 |
+| CT | Yale Bowl | football | 33–19 | 48096 |
+| CT | Kathy Zolad Stadium | soccer | 6–2 | 11507 |
+| CT | DellaCamera Stadium | football | 30–13 | 47463 |
+| CT | Vieira Field | baseball | 4–0 | 21632 |
+| CT | New Haven Softball Field | softball | 4–3 | 17083 |
+| CT | UNH • Court 1 | tennis | 2–0 | 120409 |
+| CT | UNH • Court 2 | tennis | 2–0 | 63111 |
+| CT | UNH • Court 3 | tennis | 2–0 | 65678 |
+| CT | UNH • Court 4 | tennis | 2–0 | 81229 |
+| CT | UNH • Court 5 | tennis | 2–0 | 79090 |
+| CT | UNH • Court 6 | tennis | 2–1 | 127444 |

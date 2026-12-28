@@ -20,6 +20,8 @@ export function createArmsView(scene, world, skins, quality) {
     /** Builds one more of the big props. Returns false when all of them are ready. */
     warm: spectacle.warm,
     update(alpha, flow, now, views, eye, otherEye) {
+      root.visible=!world.sports?.match;
+      if(!root.visible)return;
       shots.update(world.shots, alpha, now);
       pickups.update(world.pickups, now, world.time, eye, otherEye, quality?.step===3 && world.place.kind==="world");
       streaks.update(flow);

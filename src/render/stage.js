@@ -1,3 +1,4 @@
+import {fixedView} from "./sports/depth.js";
 import {createClubPass} from './club-pass.js';
 import { outdoorLighting } from './atmosphere.js';
 import { createReflection } from './reflections.js';
@@ -43,6 +44,7 @@ export function createStage(canvas, options = {}) {
   scene.add(sky, fill, sun, sun.target);
 
   const page = createPage(renderer, scene.fog, options);
+  const fixed=software?fixedView(renderer,scene,page):null;
 
   const quality = {};
   resetQuality(quality, options);
@@ -65,7 +67,7 @@ export function createStage(canvas, options = {}) {
   let land,override=false;
   const daylight=outdoorLighting(scene,sky,sun,fill);
   const stage = {
-    renderer, scene, camera, quality, page, compact,
+    renderer, scene, camera, quality, page, compact, software,
     configure() {
       const setting = options.quality + ':' + options.resolution;
       if (quality.setting === setting) return;
@@ -150,6 +152,10 @@ export function createStage(canvas, options = {}) {
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
     draw(panel = null, eye = camera) {
+      if(fixed){
+        if(stage.fixedTeam&&!panel&&eye===camera)return fixed(stage.fixedTeam,eye);
+        fixed(null);
+      }
       if(stage.club&&!panel&&eye===camera)return clubPass.draw(stage.club,eye);
       clubPass.release();
       SHARED.inkTime.value = (performance.now() / 1000) % 600;

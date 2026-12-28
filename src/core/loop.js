@@ -22,7 +22,8 @@ export function createLoop({ before, tick, draw }) {
     if (loop.cap && stamp < due - 0.5) return;
     const interval = loop.cap ? 1000 / loop.cap : 0;
     due = (stamp - due >= interval ? stamp : due) + interval;
-    const real = Math.min(0.25, Math.max(0, (stamp - last) / 1000));
+    const limit=loop.teamActive?.()?60:SIM.maxCatchUpTicks;
+    const real = Math.min(limit===60?1:.25, Math.max(0, (stamp - last) / 1000));
     last = stamp;
     // Ignore one loading hitch per sample. Repeated stalls must still reach adaptive quality.
     if (real > HITCH && !skipped) skipped = true;
@@ -37,18 +38,18 @@ export function createLoop({ before, tick, draw }) {
       clock = 0;
       loop.onSecond?.(loop.fps);
     }
-    const dt = Math.min(real, SIM.tick * SIM.maxCatchUpTicks);
+    const dt = Math.min(real, SIM.tick * limit);
     before(dt);
     const flow = loop.running && loop.pace ? dt * loop.pace(dt) : dt;
     if (loop.running) {
       spare += flow;
       let steps = 0;
-      while (loop.running && spare >= SIM.tick && steps < SIM.maxCatchUpTicks) {
+      while (loop.running && spare >= SIM.tick && steps < limit) {
         tick();
         spare -= SIM.tick;
         steps += 1;
       }
-      if (steps === SIM.maxCatchUpTicks) spare = Math.min(spare, SIM.tick);
+      if (steps === limit) spare = Math.min(spare, SIM.tick);
     }
     draw(Math.min(1, spare / SIM.tick), flow, dt);
   }

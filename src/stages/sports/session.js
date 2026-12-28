@@ -97,6 +97,9 @@ export function sportsSession(p){
   f.body.vx=f.body.vz=0;
   s.active=true;s.phase='team';
   s.match=createTeamMatch(s.here,Math.floor(Math.random()*4294967296));
+  s.problem=null;s.match.loading=typeof document!=="undefined";
+  const site=s.here,offset=s.match.bags?site.plate??0:0;
+  s.match.ground=(x,y)=>land.heightAt(...at(site,x,y+offset))+(site.name?.065:0);
  }
  function leave(){s.active=false;s.match=null;s.phase='';}
  function reset(){
@@ -112,7 +115,7 @@ export function sportsSession(p){
   if(cmd.pressed&ACT.jump&&s.active)leave();
   else if(s.match){
    if(s.match.final&&cmd.pressed&ACT.taunt)beginMatch(f);
-   else tickTeam(s.match,cmd,dt);
+   else if(!s.match.loading)tickTeam(s.match,cmd,dt);
   }else if(!s.active&&cmd.pressed&ACT.taunt)beginMatch(f);
   else if(!s.active){
    if(!tap)return cmd;

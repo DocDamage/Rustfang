@@ -1,4 +1,4 @@
-import {clamp,dir,team,move,steer,pose,place,nearest,gap,launch,fly,finish,players,carry,wait,say} from './engine.js';
+import {bounce as reflect,clamp,dir,team,move,steer,pose,place,nearest,gap,launch,fly,finish,players,carry,wait,say} from './engine.js';
 
 export function doubles(m){
  const small=m.kind==='pickleball',w=m.w=small?3.05:5.485,h=m.h=small?6.705:11.885;
@@ -90,7 +90,7 @@ export function doubles(m){
   y+=(m.random()-.5)*h*err;
   if(serve)Object.assign(m.ball,{x:p.x,y:p.y,z:small?.69:2.45});
   const dist=gap(m.ball,{x,y}),time=Math.max(.5,dist/(small?12:20))*(lob?1.62:1);
-  pose(p,'swing');launch(m,x,y,.05,time,lob?3.7:small?1.04:serve?.92:1.18,'rally');
+  p.overhead=serve&&!small;pose(p,'swing');launch(m,x,y,.05,time,lob?3.7:small?1.04:serve?.92:1.18,'rally');
   turn=p.t;m.side=1-turn;m.owner=null;m.phase='rally';bounce=false;m.shots++;rally++;
   m.target={x,y};
   const receivers=team(m,m.side);
@@ -107,7 +107,7 @@ export function doubles(m){
   }
   const f=m.flight,b=m.ball,y0=b.y;
   const end=fly(m,dt);
-  if(y0*b.y<=0&&b.z<net){if(serve)fault();else award(1-turn,'Net');return;}
+  if(y0*b.y<=0&&b.z-f.radius<net){if(serve)fault();else award(1-turn,'Net');return;}
   if(c.f)m.user=team(m,0)[1-m.user.i];
   const must=serve||small&&rally===2;
   for(const a of m.players){
@@ -123,7 +123,7 @@ export function doubles(m){
    if(serve&&(Math.abs(b.x)>(small?w:4.115)||b.x*side>=0||(small?Math.abs(b.y)<=box||Math.abs(b.y)>h:Math.abs(b.y)>box))){fault();return;}
    if(Math.abs(b.x)>w||Math.abs(b.y)>h){award(1-turn,'Out');return;}
    bounce=true;
-   launch(m,b.x+(b.x-f.from.x)*.21,b.y+(b.y-f.from.y)*.21,0,.63,.96,'bounce');
+   reflect(m,f,small?.51:.72,small?.44:.57);
   }
   if((!must||bounce)&&b.y*dir(turn)>0&&b.z<2.3){
    for(const p of [m.user,...team(m,m.side)]){

@@ -1,4 +1,4 @@
-import {broadcast} from '../render/sports/broadcast.js';
+import {teamScore} from './team-score.js';
 import {describe} from './button-icon.js';
 export function sportsHud(root,input){
  const panel=document.createElement('aside');
@@ -7,8 +7,8 @@ export function sportsHud(root,input){
  const heading=add('header'),name=add('b',heading),score=add('strong',heading);
  const prompt=add('div'),track=add('section'),zone=add('span',track),needle=add('i',track),help=add('footer');
  const button=k=>describe(input,'robot',k).text;
- const screen=add('canvas',root);screen.className='sports-broadcast';screen.hidden=true;
- const draw=broadcast(screen,button,()=>button('move'));
+ const screen=add('canvas',root);screen.className='sports-score';screen.hidden=true;
+ const draw=teamScore(screen,button,()=>button('move'));
  return (world,playing)=>{
   const s=world.sports,a=s?.here,on=playing&&!!a;
   screen.hidden=!on||!s.match;
@@ -16,7 +16,7 @@ export function sportsHud(root,input){
   draw(screen.hidden?null:s.match);
   root.classList.toggle('sports-focus',on&&s.active);
   if(!on||s.match)return;
-  name.textContent=a.title;
+  name.textContent=s.problem||a.title;
   const hit=button('horn');
   track.hidden=!s.active||!['aim','power'].includes(s.phase);
   if(!s.active){

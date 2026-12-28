@@ -1,3 +1,4 @@
+import {createTeamView} from "../render/sports/world-match.js";
 import {sportsShot} from '../render/world/park-play.js';
 import {riverShot} from '../render/world/river-cast.js';
 import {clubShot} from '../render/world/club-show.js';
@@ -46,6 +47,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   world.events.on('arenaEnd', () => stage.conditions(''));
   world.events.on('place', () => {stage.club=null;stage.conditions('');});
   const player = addFighter(world, FIRST);
+  const teamView=createTeamView(stage,world);
   let crew = null;
   let local = null;
   let commands = [input.command];
@@ -113,7 +115,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
   }
 
   const match = {
-    world, player, look, rig, scenery, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
+    world, player, look, rig, teamView, scenery, rumble, cast, watch, panels, skipWarmUp: Boolean(testPlace),
     pace(dt) {
       if(world.sports?.match)return 1;
       const pace = paceOf(world, dt);
@@ -245,6 +247,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     },
     draw(alpha, flow, dt, orbit) {
       modeView.update();
+      if(orbit||!world.sports?.match)teamView.clear();
       const now = world.time - (1 - alpha) / 60;
       stage.club=null;
       if(!orbit&&!local&&world.clubs?.panel&&!world.river?.menu&&!panels.on){
@@ -269,10 +272,12 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else if (isHeldBack(world) && world.bout.clock < SHOWCASE.stand) rig.present(seen.motion, look, dt);
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu||world.sports?.active)){
-        if(world.sports?.active)sportsShot(world.sports,stage.camera,input.options.reducedMotion);
+        if(world.sports?.match)teamView.update(world.sports.match,dt);
+        else if(world.sports?.active)sportsShot(world.sports,stage.camera,input.options.reducedMotion);
         else if(world.river?.menu)riverShot(world.river,stage.camera,input.options.reducedMotion);
         else clubShot(world.clubs,stage.camera,input.options.reducedMotion);
         seen.group.visible=false;
+        if(seen.driverRig)seen.driverRig.root.visible=false;
         if(seen.damageRoot)seen.damageRoot.visible=false;
       }
       panels.release(stage.camera);

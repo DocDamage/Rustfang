@@ -82,7 +82,7 @@ export function gridiron(m){
    const f=m.flight;
    if(!fly(m,dt))return;
    if(f.kind==='fg'){
-    if(Math.abs(f.x)<2.82){m.score[t]+=3;change(d*25*yard,'Field goal!');}
+    if(Math.abs(f.x)+f.radius<2.82&&f.z-f.radius>(m.site.bar??3.11)){m.score[t]+=3;change(d*25*yard,'Field goal!');}
     else change(line,'Wide • missed kick');
    }else if(f.kind==='punt')change(f.y,'Punt');
    else{

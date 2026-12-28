@@ -79,7 +79,8 @@ export function field(m){
   const x=hoops?0:t?(m.random()-.5)*6.8:c.x*3.05;
   const prob=hoops?clamp(1.1-dist*.078-pressure*.23,.045,.96):clamp(1.2-dist*.022-pressure*.13,.03,.96);
   const miss=m.random()>prob;
-  const end=miss?(hoops?.73:4.4)*(m.random()>.5?1:-1):x;
+  const error=hoops?(miss?.12+m.random()*.34:m.random()*.1):miss?4.4:0;
+  const end=x+error*(m.random()>.5?1:-1);
   pose(p,hoops?'shoot':'kick',.62);m.owner=null;m.shots++;
   launch(m,end,y,hoops?3.05:1.05,hoops?.55+dist*.052:.25+dist*.034,hoops?1.48:.77,'shot');
   m.flight.value=hoops?(dist>=6.75?3:2):1;
@@ -95,13 +96,19 @@ export function field(m){
   }
   if(!fly(m,dt))return;
   if(f.kind==='pass'){receive(f.to);pose(f.to,'catch');return;}
-  const good=hoops?f.x===0:Math.abs(f.x)<3.6&&Math.abs(f.x-def[10].x)>1.2;
+  if(f.kind==='rebound'){
+   const q=nearest(m.players,m.ball);
+   receive(q);shot=q.t===t?14:24;pose(q,'catch');say(m,'Rebound');return;
+  }
+  const good=hoops?Math.abs(f.x)+f.radius<.229&&f.vz<0&&f.z>3:
+   Math.abs(f.x)+f.radius<3.66&&f.z+f.radius<2.44&&Math.abs(f.x-def[10].x)>1.2;
   if(good){
    point(m,t,f.value,'');
    wait(m,hoops?f.value===3?'Three pointer!':'Basket!':'Goal!',()=>start(1-t,hoops));
   }else if(hoops){
-   const q=nearest(m.players,{x:f.x+(m.random()-.5)*3,y:f.y-dir(t)*1.8});
-   receive(q);shot=q.t===t?14:24;pose(q,'catch');say(m,'Rebound');
+   const back=Math.min(4,Math.abs(f.vy)*.37),up=-f.vz*.34;
+   const time=(up+Math.sqrt(up*up+2*9.81*1.55))/9.81;
+   launch(m,f.x+Math.sign(f.x)*time*1.6,f.y-dir(t)*time*back,1.5,time,0,'rebound');
   }else{
    say(m,Math.abs(f.x)<3.6?'Saved!':'Goal kick');receive(def[10]);pose(def[10],'catch');
   }
@@ -145,7 +152,8 @@ export function field(m){
   m.held+=dt;
   const dist=gap(p,closest),near=hoops?1.85:2.6;
   const pressure=clamp(1.7-dist/near,0,1);
-  Object.assign(m.ball,{x:p.x+.3,y:p.y+d*.37,z:hoops?.2+Math.abs(Math.sin(m.time*7))*1.05:.18});
+  const beat=(m.time%.92)-.46,cs=Math.cos(p.face),sn=Math.sin(p.face);
+  Object.assign(m.ball,{x:p.x+.46*cs-.43*sn,y:p.y+.46*sn+.43*cs,z:hoops?1.16-4.905*beat*beat:.12});
   if(t&&c.a&&steal<=0){
    pose(m.user,'reach');steal=1.02;
    if(gap(m.user,p)<near*1.12&&m.random()<.48){say(m,hoops?'Steal':'Tackle');receive(m.user);return;}

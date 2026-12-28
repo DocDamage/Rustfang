@@ -17,7 +17,7 @@ export function diamond(m){
   const spots=[[0,-mound],[0,1.7],[r,-r],[.54*r,-2.04*r],[-r,-r],[-.54*r,-2.04*r],
    [-.47*fence,-.56*fence],[0,-.71*fence],[.47*fence,-.56*fence]];
   for(const p of team(m,bat))p.visible=false;
-  field.forEach((a,i)=>{place(a,...spots[i]);a.face=Math.PI/2;});
+  field.forEach((a,i)=>{place(a,...spots[i]);a.face=i===1?-Math.PI/2:Math.atan2(-a.y,-a.x);});
   bases.forEach((a,i)=>{if(a)place(a,bags[i+1].x+.75,bags[i+1].y);});
   batter=team(m,bat)[order[bat]];place(batter,-1.02,.1);batter.face=0;
   m.batter=batter;m.user=bat?pitcher:batter;
@@ -155,7 +155,7 @@ export function diamond(m){
      Object.assign(m.ball,{x:0,y:0,z:1});contact(error,c,!bat&&c.b);return;
     }
    }
-   if(fly(m,dt))count(swung||f.zone);
+   if(fly(m,dt)){pose(field[1],'catch');count(swung||f.zone);}
   }else play(c,dt);
  }
  setup();m.step=tick;

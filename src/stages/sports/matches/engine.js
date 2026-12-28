@@ -16,21 +16,51 @@ export function steer(p,c,speed,dt,w,h){
  p.x=clamp(p.x,-w,w);p.y=clamp(p.y,-h,h);
 }
 export function pose(p,action,duration=.42){
- p.action=action;p.anim=p.duration=duration;
+ p.aimAngle=null;p.action=action;p.anim=p.duration=duration;
 }
 export function say(m,text,duration=1.45){
  m.note=text;m.flash=duration;
 }
+const g=9.81;
+const ground=(m,x,y)=>m.ground?.(x,y)??0;
+const radii={basketball:.12,football:.108,soccer:.11,tennis:.034,pickleball:.037,baseball:.037,softball:.048};
+// Solve in world elevation. Horizontal speed is set by the pass or shot,
+// gravity acts in metres per second squared irrespective of render rate.
 export function launch(m,x,y,z,time,peak,kind,to=null){
- m.flight={from:{...m.ball},x,y,z,time,peak,kind,to,age:0};
+ const a={...m.ball},radius=radii[m.kind];
+ if(kind==='shot'&&m.kind==='basketball')a.z=2.09;
+ if(kind==='pass'&&m.kind==='basketball')a.z=1.32;
+ if(kind==='fg'||kind==='punt')a.z=.24;
+ if(kind==='pitch')a.z=m.kind==='softball'?.72:1.81;
+ if(kind==='shot'&&m.kind==='basketball'||kind==='hit'||kind==='fg'||kind==='punt')
+  time=Math.sqrt(8*peak/g);
+ if(kind==='rally')time=Math.max(time,Math.sqrt(8*peak/g));
+ z=Math.max(z,radius);
+ const y0=ground(m,a.x,a.y)+a.z,dy=ground(m,x,y)+z-y0;
+ const vx=(x-a.x)/time,vy=(y-a.y)/time,vz=dy/time+g*time*.5;
+ m.flight={from:a,x,y,z,time,kind,to,age:0,y0,vx,vy,vz,radius};
+ const p=m.owner||m.players.find(b=>b.visible&&b.anim===b.duration&&b.anim>0);
+ if(p&&kind!=='bounce'&&kind!=='rebound'&&kind!=='hit')p.aimAngle=Math.atan2(vy,vx);
+ Object.assign(m.ball,a);
 }
 export function fly(m,dt){
- const f=m.flight,a=f.from,t=Math.min(1,(f.age+=dt)/f.time);
- m.ball.x=a.x+(f.x-a.x)*t;m.ball.y=a.y+(f.y-a.y)*t;
- m.ball.z=a.z+(f.z-a.z)*t+4*f.peak*t*(1-t);
- if(t<1)return false;
+ const f=m.flight,b=m.ball;
+ const h=Math.min(dt,f.time-f.age);
+ f.age+=h;
+ b.x=f.from.x+f.age*f.vx;b.y=f.from.y+f.age*f.vy;
+ f.y0+=h*(f.vz-g*h*.5);f.vz-=g*h;
+ b.z=f.y0-ground(m,b.x,b.y);
+ b.spin=((b.spin||0)+h*Math.hypot(f.vx,f.vy)/(f.radius*4))%(2*Math.PI);
+ const landed=b.z<f.radius&&f.vz<0;
+ b.z=Math.max(f.radius,b.z);
+ if(!landed&&f.age<f.time-1e-7)return false;
+ f.x=b.x;f.y=b.y;f.z=b.z;
  m.flight=null;
  return true;
+}
+export function bounce(m,f,restitution,friction){
+ const time=Math.max(.1,-2*f.vz*restitution/g),b=m.ball;
+ launch(m,b.x+f.vx*friction*time,b.y+f.vy*friction*time,f.radius,time,0,'bounce');
 }
 export function finish(m,t){
  m.final=true;m.winner=t;m.flight=null;

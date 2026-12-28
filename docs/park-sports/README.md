@@ -2,9 +2,9 @@
 
 ## Team matches
 
-Tap **J** or **D-pad Down** inside any of the 42 playable facilities in Practice or Free Roam. A team match opens in a dedicated 2.5D broadcast view. The open world pauses and resumes at your spot when you exit. Each venue offers its mapped sport. The gold marker follows your athlete. You control the blue home team, the computer runs the visitors and your teammates.
+Tap **J** or **D-pad Down** inside any of the 42 playable facilities in Practice or Free Roam. Players take the field in the current city scene. Your selected driver and appearance occupy the first home roster slot. Control moves with possession, fielding assignments and the batting order. Your vehicle and surrounding traffic stay parked until you leave. Each venue offers its mapped sport. The gold marker follows your athlete. You control the blue home team, the computer runs the visitors and your teammates.
 
-Use WASD or the left stick to move and aim. These are the default bindings. The broadcast shows the active controls for each phase of play.
+Use WASD or the left stick to move and aim. These are the default bindings. The HUD shows the active controls for each phase of play.
 
 | Sport | Space / RB | Q / LB | F / right stick click |
 | --- | --- | --- | --- |
@@ -20,8 +20,14 @@ Tap **R / A** to leave at any time. Tap **J / D-pad Down** after the final score
 - **Soccer** plays eleven per side over two 90-second halves. The keeper covers the goal automatically in open play. In a tied match, take five alternating penalties per team, then sudden death if needed. Move sideways to guard the goal or aim a kick.
 - **Football** plays eleven per side over four 75-second live-ball quarters. Use the blue line of scrimmage and yellow line to gain. Choose between a run and a pass before crossing the line. Four downs, turnovers, sacks, safeties, punts, field goals, touchdowns with an automatic extra point and overtime determine the winner.
 - **Baseball and softball** have nine-player lineups, three outs per side, nine and seven innings respectively, extra innings and walk-offs. The visitors bat first. Aim your pitch with movement and mix speeds. Time swings as the pitch reaches home. On defense the nearest fielder pursues the ball unless you steer. Use the throw button after gathering it. Running is assisted, with an option to push for another base.
-- **Tennis** plays doubles, best of three sets. Two service attempts, deuce, advantage and a tiebreak at six games each apply. **Pickleball** uses doubles side-out scoring, two servers after the opening possession, the two-bounce rule and the non-volley zone. Win two games to eleven by two points. The gold ring shows the projected bounce.
+- **Tennis** plays doubles, best of three sets. Two service attempts, deuce, advantage and a tiebreak at six games each apply. **Pickleball** uses doubles side-out scoring, two servers after the opening possession, the two-bounce rule and the non-volley zone. Win two games to eleven by two points. The white ring shows the projected bounce.
 - These are arcade rules. Play restarts automatically. Officiating, penalties, substitutions, baseball baserunning and football special teams are simplified. There is one local player against AI.
+
+## On the field
+
+The team view uses Rustfang’s painted RF25 skinned driver meshes, their joint chains and facial morphs. Bat and racket grips follow the wrist. A simplified mesh using the same atlas and bone weights is used at distance. The camera tracks play on hardware WebGL. Software WebGL uses fixed camera angles with the city color and depth buffers reused while the view is stationary. Exit and re-entry rebuild the shot.
+
+Each facility defines a local field coordinate system. The match solver uses metres, terrain elevation, 60 Hz steps, gravity, ball radii and rebound velocities. Rules use contact distances and timing windows for hits, catches and tackles. This is an arcade simulation with assisted targeting and keyed animation. It does not resolve every finger, cloth or bat triangle against the ball.
 
 ## Solo challenges
 
@@ -70,3 +76,7 @@ The venues use Rustfang’s existing coordinate systems and street data. The fin
 Run `node --max-old-space-size=5700 tools/test-park-sports.mjs` with the map assets and Three.js available. The test loads the connected world, checks both neighborhood additions, follows each new driveway with the vehicle solver, checks six starts per site, enters all 42 facilities and exercises scoring, misses, camera placement, replay and exit. Run `node tools/test-nyc.mjs` for the borough, transit and damage regression suite.
 
 The same test drives team games from first possession to the final score, restarts and exits through ordinary input commands. For a browser run, serve the repository at http://127.0.0.1:8779 with Playwright, Chromium, Three.js 0.170.0 and the city assets installed. Run `node tools/test-team-browser.cjs`. Set `RECORD=1` for real-time canvas recordings with match effects. Set `TEAM_CAPTURE` to select the output folder. The browser suite uses the live game loop for recordings and accelerated fixed ticks for completion checks. The automated controller uses the same actions as a human player.
+
+On memory-constrained systems set `CITY=ny` and `CITY=ct` in separate runs with different output directories. The regional runs load Rustfang’s native NYC and Elm City maps, covering 7 and 35 venues respectively. The default browser test loads the entire corridor. Each run saves venue frames and scores. The full-game loop checks both camera paths on software WebGL, with one rendered sample from each path per venue. Set `CHECK_ONLY=1` to skip the extra capture matches. Set `SMOKE=1` for just the capture and keyboard paths.
+
+Run `node tools/test-sports-3d.mjs` to check ball trajectories and the base and alternate driver meshes. The test exercises bone matrices, wrist movement and both mesh detail levels. See [the score log](match-checks.md) for the per-facility browser results.

@@ -1,4 +1,4 @@
-#ui.sports-focus > :not(.park-play,.sports-broadcast,.map-credit),#ui.sports-focus > :not(.park-play,.sports-broadcast,.map-credit) *{visibility:hidden!important}
+#ui.sports-focus > :not(.park-play,.sports-score,.map-credit),#ui.sports-focus > :not(.park-play,.sports-score,.map-credit) *{visibility:hidden!important}
 .park-play:not([hidden]){position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(29em,86vw);
  box-sizing:border-box;z-index:94;background:linear-gradient(115deg,#0a192af5,#142d3af2);color:#fff7db;
  font:600 clamp(12px,min(1.38vw,2.1vh),21px)/1.32 Arial,sans-serif;letter-spacing:normal;border-left:.32em solid #ffbc4d;
@@ -10,4 +10,4 @@
 .park-play section span,.park-play section i{position:absolute;transform:translateX(-50%);background:#ffbc4d;width:19%;height:100%}
 .park-play section i{width:.23em;background:white;top:-45%;height:190%;box-shadow:0 0 3px #0d111a}
 .park-play footer{font-size:.89em;color:#d2e3ef}
-#ui .sports-broadcast:not([hidden]){position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#070e1b;z-index:95;pointer-events:none}
+#ui .sports-score:not([hidden]){position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:95;pointer-events:none}

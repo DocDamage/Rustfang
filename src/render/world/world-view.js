@@ -85,7 +85,15 @@ function free(root,shared){
 }
 export function createWorldView(place,skins,world,quality){
   const root=new Group(),atlas=createArenaAtlas(),zones=createZoneView();
-  let play=null;
+  let play=null,shortCourt=null;
+  // Edgewood's back fence is between the baseline player and the lens.
+  // Cull only that wire section during a match. The collider stays intact.
+  function inShot(part){
+    if(!shortCourt||part.kind!=='fence')return true;
+    const a=shortCourt,c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+    const x=part.x-a.x,z=part.z-a.z,v=x*s+z*c;
+    return !(v>0&&v<14&&Math.abs(x*c-z*s)<part.l*.5+3&&Math.abs(Math.cos(a.yaw-part.yaw))<.3);
+  }
   const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
   const rooms=[],content=new Group();root.add(content,zones.root);
   let riverCast=null,clubPlayers=null,cast=null,trains=null,transit=null,plan=null,areas=[],groups=new Map(),resident=new Map(),seen=0;
@@ -176,7 +184,7 @@ export function createWorldView(place,skins,world,quality){
       if(detail)g.add(fleaSigns(group.flea));
     }
     if(group.sundial)g.add(new Mesh(sundialMesh(group.sundial,detail),solid));
-    if(group.edgewood)g.add(new Mesh(edgewoodMesh(group.edgewood,detail),solid));
+    if(group.edgewood)g.add(new Mesh(edgewoodMesh(group.edgewood.filter(inShot),detail),solid));
     if(group.chapelPark)g.add(new Mesh(chapelParkMesh(group.chapelPark,detail),solid));
     if(group.riverPark)g.add(new Mesh(riverParkMesh(group.riverPark,detail),solid));
     if(group.memorial)g.add(new Mesh(memorialMesh(group.memorial,detail),solid));
@@ -313,6 +321,12 @@ export function createWorldView(place,skins,world,quality){
     zones.update(dt,now);
     if(world?.place===plan&&world.sports?.active&&!play){play=parkPlay();root.add(play.root);}
     play?.update(world?.sports);
+    const game=world?.sports?.match;
+    const court=plan.edgewood&&game?.kind==='pickleball'?game.site:null;
+    if(court!==shortCourt){
+      shortCourt=court;
+      for(const [key,item] of resident)if(item.area?.edgewood)dirty.add(key);
+    }
     if(plan.nycPlan){
       const c=plan.nycPlan;
       const eyes=[eye,otherEye].filter(Boolean).map(c.local).filter(b=>b.x<26500&&b.z> -17500);
@@ -340,7 +354,7 @@ export function createWorldView(place,skins,world,quality){
     // Reduce resident draw batches under sustained GPU pressure without
     // changing terrain scale, damage persistence or simulation distances.
     const low=quality?.step===3;
-    const reach=low?Math.min(range,195):range;
+    const reach=low?Math.min(range,world?.sports?.match?Math.max(94,world.sports.match.h+25):195):range;
     const detailReach=plan.nyc?155:plan.rio?36:plan.extensionTiles?150:260;
     let visibleAreas=nearbyTerrain(eye,otherEye,reach);
     if(plan.streamTerrain){
