@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // Blue Plate Special: up, out of sight, and then a shadow that keeps up with them and gets bigger.
 import { ULTIMATES } from '../config/ultimates.js';
 import { gapTo } from '../combat/hits.js';
@@ -37,11 +38,11 @@ function follow(f, dt, world) {
   s.y = footingAt(world.colliders, s.x, s.z, Math.max(s.y, t?.body.y ?? 0) + 3, 0.5, 0.3, 0, ground).y;
 }
 
-function hit(f, t, part, blow, world) {
+function hit(f, t, part, blow, world, contact) {
   const s = f.super;
   const [dx, dz] = [t.body.x - s.x, t.body.z - s.z];
   const far = Math.hypot(dx, dz) || 1;
-  const answer = land(world, f, t, part, blow.knock, blow.stop, dx / far, dz / far);
+  const answer = land(world, f, t, part, blow.knock, blow.stop, dx / far, dz / far, contact);
   if (answer === 'hit' || answer === 'broken') countHit(f, shareOf(t, part), special.name);
 }
 
@@ -49,8 +50,10 @@ function arrive(f, world) {
   const s = f.super;
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || gapTo(t, s.x, s.y + 1, s.z) > special.radius) continue;
+    const contact=volumeContact(world,t,s.x,s.y+1,s.z,special.radius);
+    if(contact===null)continue;
     s.hits.push(t);
-    hit(f, t, special.part, special, world);
+    hit(f, t, special.part, special, world, contact);
   }
   f.hitstop = 0;
   boom(world, f, s.x, s.y + 1.2, s.z, special.blast, special.wall, 'special');

@@ -16,7 +16,7 @@ export function sortPieces(part, palette, skins) {
   for (const [name, wanted] of [['solid', false], ['bright', true]]) {
     const pieces = part.shape.flat(4).filter((piece) => Boolean(piece.glow) === wanted);
     out[name] = buildEach(pieces, palette, skins.layerOf, part.side < 0)
-      .map((geo, i) => ({ geo, span: spanOf(geo), key: pieces[i].color }));
+      .map((geo, i) => ({ geo, span: spanOf(geo) * Math.max(1, part.fold ?? 1), key: pieces[i].color }));
   }
   return out;
 }
@@ -38,6 +38,7 @@ export function tie(entries, free = false) {
       weight[at * 4] = 255;
     }
   }
+  geo.userData.rigidSkin=true;
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(index, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4, true));
   return { geo, coats };

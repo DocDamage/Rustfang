@@ -7,7 +7,7 @@ import { createShieldsView } from './shields-view.js';
 import { createShotsView } from './shots-view.js';
 import { createStreaks } from './streaks.js';
 
-export function createArmsView(scene, world, skins) {
+export function createArmsView(scene, world, skins, quality) {
   const root = new Group();
   scene.add(root);
   const material = createMachineMaterial(skins.map);
@@ -20,8 +20,10 @@ export function createArmsView(scene, world, skins) {
     /** Builds one more of the big props. Returns false when all of them are ready. */
     warm: spectacle.warm,
     update(alpha, flow, now, views, eye, otherEye) {
+      root.visible=!world.sports?.match;
+      if(!root.visible)return;
       shots.update(world.shots, alpha, now);
-      pickups.update(world.pickups, now, world.time, eye, otherEye);
+      pickups.update(world.pickups, now, world.time, eye, otherEye, quality?.step===3 && world.place.kind==="world");
       streaks.update(flow);
       spectacle.update(alpha, now, views, eye);
       shields.update(views, now);

@@ -56,7 +56,9 @@ function resolveCircle(b, s, ox, oz) {
   if(s.stairTread&&b.axle>0&&!covers(s,b.x,b.z,b.radius*.45))return;
   // A long car's nose reaches up a slope before its centre does, so ramps are judged at the centre.
   const top = s.rise ? surfaceY(s, b.x, b.z) : s.maxY;
-  if (top <= b.y + b.step || s.minY >= b.y + b.height) return;
+  // A tyre can straddle small differences between overlapping sloped interchange decks.
+  const rise=s.merge&&b.axle>0&&b.grounded?Math.max(.75,b.step):b.step;
+  if (top <= b.y + rise || s.minY >= b.y + b.height) return;
   const dx = across - clamp(across, -s.hx, s.hx);
   const dz = along - clamp(along, -s.hz, s.hz);
   const d2 = dx * dx + dz * dz;

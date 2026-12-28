@@ -1,4 +1,6 @@
 // The paint shop. A fighter's signature colour is not for sale: everything else can be sprayed.
+import { nightly } from './nightmares.js';
+
 export const SKIN_LAYERS = 104; // Clear layer, finishes, stickers and all twelve machines.
 export const KIT = { bones: 110 }; // the most separate pieces one build can bolt on
 
@@ -34,6 +36,9 @@ export const GRIME = [
 
 /** Which of a fighter's own colours each can of paint covers. */
 export const COATS = {
+  'punchline': { main: ['body', 'shade'], trim: ['trim'] },
+  'highwire': { main: ['body', 'shade'], trim: ['trim'] },
+  ...nightly(() => ({ main: ['body', 'shade'], trim: ['trim'] })),
   'till': { main: ['body', 'shade'], trim: ['trim'] },
   'earthmover': { main: ['body', 'shade'], trim: ['trim'] },
   'railreaper': { main: ['body', 'shade'], trim: ['trim'] },

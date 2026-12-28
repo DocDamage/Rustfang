@@ -1,3 +1,6 @@
+import {teamSportsAudio} from './team-sports.js';
+import {riverLive,riverCues} from './river-live.js';
+import {createClubAudio} from './club-audio.js';
 // Everything that is heard. It listens to the game and never changes it.
 import { createAmbience } from './ambience.js';
 import { createBank } from './bank.js';
@@ -13,6 +16,7 @@ import { hearParts } from './hear/parts.js';
 import { hearRoad, watchTyres } from './hear/road.js';
 import { hearRobots, watchSteps } from './hear/robots.js';
 import { hearSinking } from './hear/sinking.js';
+import { hearSports } from './hear/sports.js';
 import { createMixer } from './mixer.js';
 import { createRadio } from './radio.js';
 import { createMusic } from './music.js';
@@ -26,11 +30,14 @@ const FIRST = ['pointerdown', 'pointerup', 'keydown', 'touchend'];
 export function createAudio(world, cast, input, neon) {
   const { options } = input;
   const mixer = createMixer(options);
+  const clubs = createClubAudio(mixer);
+  const sports = teamSportsAudio(mixer);
   const bank = createBank();
   const voices = createVoices(mixer, bank);
   const cues = createCues(voices, () => mixer.ctx?.currentTime ?? 0);
   const heat = createHeat(world);
   const music = createMusic(mixer, heat, options);
+  const concert=riverLive(mixer),floorSounds=riverCues(cues);
   const radio = createRadio(mixer, options);
   let speechUntil = 0;
   world.events.on('mutter', ({ time }) => { speechUntil = performance.now() + time * 1000; });
@@ -42,6 +49,7 @@ export function createAudio(world, cast, input, neon) {
   hearArms(world, cues);
   hearCity(world, cues, mixer);
   hearParts(world, cues);
+  hearSports(world, cues);
   const sinking = hearSinking(world, cues, mixer, bank);
   const grind = hearBlows(world, cues, mixer, options);
   const count = hearBout(world, cues, mixer);
@@ -70,7 +78,7 @@ export function createAudio(world, cast, input, neon) {
   }
 
   return {
-    mixer, music, heat, bank, radio,
+    mixer, music, heat, bank, radio, concert, clubs, sports,
     /** Reads every sound. The game plays on without waiting for it. */
     load() { bank.load(); radio.load(); },
     squelch() { cues.plain('tune', 0.32); },
@@ -81,6 +89,7 @@ export function createAudio(world, cast, input, neon) {
       const paused = phase === 'paused' || phase === 'building';
       lookUp(camera, dt);
       mixer.update(dt, { pace: paused ? 1 : pace, indoors, paused });
+      sports.update(phase==='playing'?world.sports?.match:null);
       voices.update(camera);
       menus(phase);
       if (!paused) {
@@ -95,9 +104,12 @@ export function createAudio(world, cast, input, neon) {
       stopped = paused;
       ambience(dt, indoors, paused);
       sinking(dt, paused);
+      const clubFocus = clubs.update(world.clubs,phase,quiet);
       const speaking = performance.now() < speechUntil;
-      radio.update(quiet ? 'quiet' : phase, Boolean(world.encounter), speaking);
-      music.update(dt, phase, from, quiet, radio.live ? 0 : speaking ? 0.25 : 1);
+      if(phase==='playing'&&!quiet)floorSounds(world.river);
+      const live=concert.update(world.river,!clubFocus&&!quiet&&phase==='playing'&&!document.hidden);
+      radio.update(quiet||live||clubFocus ? 'quiet' : phase, Boolean(world.encounter), speaking);
+      music.update(dt, phase, from, quiet, live||clubFocus||radio.live ? 0 : speaking ? 0.25 : 1);
       neon.value = pulse(dt);
     },
   };

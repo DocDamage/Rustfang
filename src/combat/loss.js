@@ -14,7 +14,7 @@ function fling(f, kind, hit, world) {
   const [dx, dz] = force > 1 ? [hit.vx / force, hit.vz / force] : [Math.sin(f.yaw), Math.cos(f.yaw)];
   const item = world.props.spawn(kind, x, y + 2.4, z, dx * along + rng.range(-5, 5), up * rng.range(0.7, 1),
     dz * along + rng.range(-5, 5));
-  if (item) Object.assign(item, { tint: f.def.signature, from: f.def.id, bornAt: world.time });
+  if (item) Object.assign(item, { tint: f.def.signature, from: f.def.id, variant: f.variant ?? null, bornAt: world.time });
   return item;
 }
 

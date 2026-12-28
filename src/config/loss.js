@@ -1,4 +1,6 @@
 // Battle damage that changes how somebody fights: what comes off, when, and what is done without it.
+import { nightly } from './nightmares.js';
+
 export const LOSS = {
   below: 0.5, // share of armor under which arms and wheels can be torn off
   tear: 0.4, // chance that a heavy blow does it
@@ -32,6 +34,9 @@ export const STAND_IN_NAMES = { headbutt: 'Headbutt', shoulder: 'Shoulder charge
 
 /** Attacks each fighter throws with the other arm alone, and so keeps. The missing one is always the left. */
 export const KEEPS = {
+  ...nightly(() => ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep']),
+  'punchline': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
+  'highwire': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   'till': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   'earthmover': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],
   'railreaper': ['cross', 'straight', 'haymaker', 'airCross', 'wallJab', 'sweep'],

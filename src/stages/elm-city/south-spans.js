@@ -24,6 +24,7 @@ export function southSpans(plan,network){
     const top=s=>h+(k-h)*s/l+rise*4*s/l*(1-s/l);
     const at=(s,w,dy=0)=>[a+s*u+w*v,top(s)+dy,b+s*v-w*u];
     const s={x:(a+c)/2,z:(b+d)/2,id,a,b,l,width,u,v,extra,at,top,lanes,yaw,piers:[]};
+    const before=colliders.list.length;
     const over=lanes===3;
     const n=Math.ceil((l+2*extra)/3);
     for(let j=0;j<n;j++){
@@ -46,7 +47,7 @@ export function southSpans(plan,network){
         s.piers.push(pier);addBlock(colliders,pier);
       }
     }
-    spans.push(s);
+    s.collision=colliders.list.slice(before);spans.push(s);
   }
   const {heightAt:ground,sourceHeight:bare,visualHeightAt:visual}=land;
   const at=(x,z,draw)=>{
@@ -57,6 +58,7 @@ export function southSpans(plan,network){
       if(w>s.width*.5+1.5)continue;
       const edge=Math.max(0,-t-s.extra,t-s.l-s.extra);
       if(edge>5)continue;
+      if(s.ruin?.down)return bare(x,z);
       const y=s.top(t),base=bare(x,z);
       if(draw)return Math.min(base,y-.08);
       if(s.lanes===3)return base;

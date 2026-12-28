@@ -1,3 +1,4 @@
+import {animatedContact} from '../combat/armor-contact.js';
 // Six Feet Under: arms wide, a lunge, up over his head, and down. If there is nobody in the arms he falls over them.
 import { SUPERS } from '../config/supers.js';
 import { cancelAttack } from '../combat/attack.js';
@@ -35,7 +36,9 @@ function grasp(f, dt, world) {
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || t.tie?.kind) continue;
     if (gapTo(t, b.x + sin * 1.5, b.y + 1.8, b.z + cos * 1.5) > sixfeet.reach * 0.7) continue;
-    if (!seize(f, t, sixfeet.lift + 0.4, world)) continue;
+    const contact=animatedContact(world,f,t,'grip',b.x + sin * 1.5, b.y + 1.8, b.z + cos * 1.5,sixfeet.reach * 0.7);
+    if(contact===null)continue;
+    if (!seize(f, t, sixfeet.lift + 0.4, world, false, contact)) continue;
     tieUp(f, t, 'bury', sixfeet.lift + 0.3, { fromX: t.body.x, fromY: t.body.y, fromZ: t.body.z }, world);
     Object.assign(s, { step: LIFT, time: sixfeet.lift });
     world.events.emit('hoisted', { by: f, target: t });

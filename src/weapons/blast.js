@@ -7,7 +7,7 @@ import { scar } from '../city/scars.js';
 
 const spec = { damage: 0, knock: [0, 0], stop: 0, shot: true, heavy: false, kind: 'blast' };
 
-function hurl(world, shot, target, share) {
+function hurl(world, shot, target, share, contact) {
   const { gear } = shot;
   const b = target.body;
   const dx = b.x - shot.x + shot.vx * 0.02;
@@ -18,7 +18,7 @@ function hurl(world, shot, target, share) {
   spec.knock[1] = gear.knock[1] * share;
   spec.stop = gear.stop;
   spec.heavy = gear.knock[1] > 6 && share > 0.8;
-  return deliver(world, shot.by, target, spec, dx / gap, dz / gap);
+  return deliver(world, shot.by, target, spec, dx / gap, dz / gap, 1, contact);
 }
 
 /** Sets a shot off where it is. `direct` is whoever it flew into, who has already been asked about shields. */
@@ -26,7 +26,7 @@ export function explode(shot, direct, world) {
   const { gear, by } = shot;
   shot.life = 0;
   blowMines(world, by, shot.x, shot.y, shot.z, gear.blast);
-  if (direct) hurl(world, shot, direct, 1);
+  if (direct) hurl(world, shot, direct, 1, world.armorRays?.has(direct) ? shot : undefined);
   for (const t of world.targets) {
     if (t === direct || t === by || !t.canBeHit()) continue;
     const gap = gapTo(t, shot.x, shot.y, shot.z);

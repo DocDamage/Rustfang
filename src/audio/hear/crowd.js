@@ -1,5 +1,10 @@
 // The public: what they have to say about it, and how each car sends them on.
+import { nightly } from '../../config/nightmares.js';
+
 const LAUNCH = {
+  'punchline': [['launch', 0.9, 0.82], ['shift', 0.7, 0.8]],
+  'highwire': [['launch', 0.9, 1.34], ['shift', 0.7, 0.8]],
+  ...nightly(({ def }) => [['launch', 0.9, 1.76 - def.mass * 0.8], ['shift', 0.7, 0.8]]),
   'till': [['launch', 0.9, 0.65], ['shift', 0.7, 0.8]],
   'earthmover': [['launch', 0.9, 0.65], ['shift', 0.7, 0.8]],
   'railreaper': [['launch', 0.9, 0.73], ['shift', 0.7, 0.8]],
@@ -39,6 +44,11 @@ export function hearCrowd(world, cues, spill) {
       cues.at('thump', x, y + 1, z, 0.7, 1.2);
       cues.at('yelp', x, y + 1, z, 0.9);
       spill(x, y + 1, z, 0.8, false, 0.04);
+    },
+    dared: ({ x, y, z }) => cues.at('yelp', x, y + 1.6, z, 1, 0.72),
+    mobbed({ kind, safe, x, y, z }) {
+      if (kind === 'own') cues.at('clang', x, y, z, 0.55, 1.35);
+      cues.at(safe ? 'ricochet' : 'thump', x, y, z, safe ? 0.4 : 0.55, 1.6);
     },
     meatShot({ by, x, y, z }) {
       for (const [name, level, pitch] of LAUNCH[by.def.id]) cues.on(name, by, level, pitch);

@@ -14,12 +14,20 @@ function paint(c,info,exit){
   }
   rect(0,0,896,448,green);
   c.strokeStyle=white;c.lineWidth=9;c.strokeRect(9,9,878,430);
+  if(info.border){
+    print(info.north?'WELCOME TO':'APPROACHING',448,108,735,61);
+    print(info.title,448,241,824,112);
+    rect(30,297,836,112,info.north?green:gold);
+    print(info.sub,448,373,788,63,info.north?white:'#182221');
+    return;
+  }
   if(exit){
     rect(558,0,338,105,white);
     rect(567,9,320,87,green);
     print('EXIT '+info.number,727,73,300,58);
     print(info.title,448,213,834,88);
     print(info.sub,448,312,786,84);
+    if(info.regional)return;
     rect(10,339,876,101,gold);
     print('EXIT   ONLY',420,419,514,82,'#182221');
     c.save();c.translate(772,391);c.rotate(Math.PI*.24);
@@ -59,8 +67,8 @@ export function exitFrame(s){
       tube(steel,p(w*(i/6-1),a,-.52),p(w*(i/6-1),a,.52),.061,0x6f787d);
     }
   }
-  for(let i=0;i<2;i++){
-    const a=7.995-8.13*i,b=a-7.86,center=(a+b)*.5;
+  for(let i=s.regional?1:0;i<2;i++){
+    const a=s.regional?3.93:7.995-8.13*i,b=a-7.86,center=(a+b)*.5;
     ctx.save();ctx.translate(i*896,0);paint(ctx,s,i===1);ctx.restore();
     q.quad([p(a,6.12,-.73),p(b,6.12,-.73),p(b,10.05,-.73),p(a,10.05,-.73)],0xffffff,
       {uv:[i*.5+.001,.019,(i+1)*.5-.001,.999]});

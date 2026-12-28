@@ -1,0 +1,191 @@
+way,junction,type,destination,length_m,max_offset_m
+5696004,4A,motorway_link,New Haven,478.3,0.126
+9745160,,motorway,,253.5,8.955
+23464936,,motorway_link,Mamaroneck;White Plains,48.0,0.1
+23465035,,motorway_link,New York City;Connecticut,526.1,0.168
+23465079,,motorway_link,,36.3,0.006
+23465117,,motorway_link,,367.6,0.175
+23465358,21,motorway_link,Port Chester;Governor Mario M. Cuomo Bridge,233.8,0.174
+23465721,15,motorway_link,New Rochelle;The Pelhams,50.5,0.005
+23465937,12,motorway_link,New York,239.6,0.187
+23466000,,motorway_link,,510.0,0.177
+23466007,,motorway_link,,34.5,0.171
+23466319,19,motorway_link,Rye;Harrison,457.3,0.137
+23466348,18B,motorway_link,White Plains,58.4,0.005
+23466662,19,motorway_link,Rye;Harrison,506.8,0.176
+23467301,18A,motorway_link,Mamaroneck Avenue East;Mamaroneck,244.7,0.061
+23467325,18B,motorway_link,Mamaroneck Avenue West;White Plains,221.3,0.168
+23467772,,motorway_link,,631.7,0.168
+23467776,,motorway_link,,372.7,0.163
+23467960,,motorway_link,Connecticut,142.0,0.004
+23468754,18A,motorway_link,Fenimore Road;Mamaroneck,336.2,0.179
+23468795,,motorway_link,North Avenue,91.8,0.096
+23469062,,motorway_link,,10.6,0.006
+23469236,15,motorway_link,New Rochelle;The Pelhams,377.5,0.163
+23469239,,motorway_link,New Rochelle,91.5,0.175
+23469577,,motorway_link,New York City,421.8,0.005
+23469842,,motorway_link,,43.7,0.19
+23470282,,motorway_link,,202.0,0.005
+23470410,,motorway_link,,600.8,0.187
+23470746,,motorway_link,,75.1,0.008
+23470753,,motorway_link,,39.4,0.11
+23471422,,motorway_link,New York,260.2,0.119
+23471692,,motorway_link,New Rochelle,34.6,0.142
+23512251,,motorway,,97.5,0.115
+23512316,,motorway,,512.2,0.052
+23528953,,motorway_link,Conn,457.3,0.18
+23530458,,motorway_link,,243.8,0.005
+38855739,,motorway,,81.5,0.004
+38855740,,motorway,,219.5,0.129
+38855741,,motorway,,79.4,0.005
+38855742,,motorway,,256.3,0.032
+38855745,22,motorway_link,Port Chester;Rye,212.9,0.005
+38855756,,motorway_link,,282.7,0.182
+38855758,,motorway,,147.1,0.006
+38855759,,motorway,,182.6,0.037
+38855760,,motorway,,114.7,0.132
+38855761,,motorway,,240.9,0.136
+38855765,,motorway,,136.7,0.034
+38855766,,motorway,,270.2,0.148
+38855767,20,motorway_link,Rye,254.5,0.178
+38855768,,motorway,,137.2,0.006
+38855769,,motorway,,475.9,0.171
+38855770,,motorway,,29.7,0.005
+38855771,,motorway,,3767.7,0.184
+38855772,,motorway,,29.6,0.005
+38855773,,motorway,,466.9,0.1
+38855777,,motorway_link,,35.3,0.002
+38855778,,motorway_link,,403.1,0.119
+38855779,,motorway_link,,35.3,0.005
+38855780,,motorway_link,,37.1,0.188
+38855790,,motorway,,63.3,0.006
+38855791,,motorway,,1395.4,0.192
+38855792,,motorway_link,,63.1,0.003
+38855793,,motorway_link,,294.2,0.094
+38855794,,motorway,,63.6,0.004
+38855795,,motorway,,498.0,0.159
+38855796,,motorway_link,,347.3,0.114
+38855797,,motorway_link,,76.8,0.19
+38855798,,motorway_link,,285.3,0.181
+38855802,,motorway,,49.1,0.006
+38855803,,motorway,,1065.7,0.185
+38855804,,motorway,,48.8,0.004
+38855805,,motorway,,2096.7,0.193
+39293884,,motorway,,421.5,0.144
+42700900,,motorway,,41.2,0.177
+42700901,,motorway,,249.7,0.157
+42700903,,motorway,,39.8,0.005
+42700906,,motorway,,395.2,0.156
+42709370,16,motorway_link,North Avenue;Cedar Street;New Rochelle,494.0,0.146
+42709375,,motorway,,1207.6,0.17
+42709380,,motorway,,51.3,0.155
+42709382,,motorway,,50.8,0.056
+42709383,,motorway,,49.5,0.13
+42709384,,motorway,,40.9,0.004
+42709385,,motorway,,18.7,0.103
+42709386,,motorway,,40.0,0.122
+45209128,,motorway,,192.8,0.11
+45209129,,motorway,,320.0,0.128
+45209130,,motorway,,192.8,0.129
+45209132,,motorway,,33.1,0.1
+45209133,,motorway,,306.2,0.126
+45209134,,motorway,,42.3,0.108
+45209135,,motorway,,500.8,0.13
+45209136,,motorway,,50.1,0.047
+45209137,,motorway,,598.5,0.169
+45209139,,motorway,,48.9,0.092
+45209140,,motorway,,630.0,0.187
+45209141,,motorway,,398.2,0.171
+45209142,,motorway,,74.0,0.055
+45209144,,motorway,,885.2,0.114
+45209149,,motorway_link,,67.1,0.051
+71918226,,motorway,,363.4,0.138
+71918249,,motorway,,595.7,0.17
+71918297,,motorway,,41.0,0.005
+71918333,,motorway,,40.8,0.005
+89946060,,motorway,,268.7,0.151
+89946135,,motorway,,178.5,0.005
+118714411,,motorway_link,,61.8,0.008
+119547853,11,motorway_link,Port Chester;Rye,284.8,0.179
+119550884,,motorway_link,Port Chester,277.5,0.048
+119550886,,motorway_link,White Plains;Tappan Zee Bridge,309.6,0.006
+119550887,,motorway_link,New York,678.0,0.006
+119607458,,motorway_link,,93.1,0.123
+119613570,,motorway_link,,484.9,0.181
+119704570,,motorway,,599.0,0.079
+119704571,,motorway,,121.9,0.127
+120907905,,motorway_link,Pelhams,70.7,0.178
+120907909,,motorway_link,,180.4,0.152
+120907912,,motorway_link,,281.4,0.105
+120907916,,motorway_link,Pelhams,55.2,0.006
+121197900,,motorway,,268.3,0.122
+121197902,,motorway,,47.9,0.056
+121197903,,motorway,,216.2,0.16
+121197905,,motorway,,215.3,0.187
+121197906,,motorway,,422.8,0.189
+121197907,,motorway_link,,336.0,0.06
+121640396,16,motorway_link,North Avenue;Cedar Street;New Rochelle,77.3,0.004
+121640408,,motorway_link,New Roc City;Cedar Street,72.0,0.034
+121916875,,motorway,,1148.5,0.167
+121916879,17,motorway_link,Chatsworth Avenue;Larchmont,303.1,0.166
+123987008,,motorway,,935.3,0.182
+123987017,,motorway,,1720.9,0.146
+123987028,,motorway,,267.0,0.006
+123987037,,motorway,,264.0,0.006
+175164930,,motorway_link,,36.2,0.115
+218541942,,motorway,,267.0,15.197
+294852261,,motorway_link,Mamaroneck Avenue East;Mamaroneck,174.0,0.183
+295925428,,motorway_link,,292.6,0.133
+295925434,,motorway_link,,53.4,0.158
+420272453,,motorway,,225.5,0.112
+420272454,,motorway,,330.9,0.094
+497400944,,motorway,,19.1,0.004
+497400945,,motorway,,766.8,0.19
+659143731,,motorway,,605.3,0.172
+659143732,,motorway,,620.3,0.187
+667551594,,motorway,,393.7,0.113
+667551596,,motorway,,5.0,0.004
+667551603,,motorway,,112.8,0.046
+667551604,,motorway,,234.1,0.157
+669988664,18B-A,motorway_link,Mamaroneck Avenue;Mamaroneck;White Plains,213.9,0.058
+669988665,,motorway_link,,41.5,0.004
+684263552,,motorway,,490.0,0.18
+684263553,,motorway,,50.2,0.005
+684263554,,motorway,,48.9,0.005
+684263555,,motorway,,2850.0,0.185
+847097983,,motorway,,280.8,0.138
+847111887,,motorway_link,,10.7,0.162
+847111888,,motorway_link,,370.1,0.148
+965740355,,motorway,,36.3,0.097
+1042141312,,motorway,,44.9,0.006
+1044673788,,motorway,,116.7,0.005
+1044676753,,motorway,,310.3,0.183
+1044676754,,motorway,,69.6,0.005
+1044680584,,motorway,,155.9,0.099
+1044680585,,motorway,,86.9,0.005
+1044682700,,motorway,,1506.4,0.157
+1044682701,,motorway,,73.1,0.005
+1044684905,,motorway,,139.5,0.006
+1046117646,,motorway_link,Connecticut,190.2,0.102
+1051008809,16,motorway_link,North Avenue;Cedar Street;New Rochelle,14.5,0.004
+1051008810,16,motorway_link,North Avenue;Cedar Street;New Rochelle,8.7,0.104
+1090446764,,motorway,,26.5,0.006
+1090464363,,motorway,,86.6,0.174
+1112860133,,motorway,,8.6,0.005
+1112860134,,motorway,,1058.6,0.139
+1121428271,,motorway_link,,11.5,0.003
+1166157912,,motorway,,651.9,0.177
+1168265944,,motorway,,146.2,0.142
+1168265945,,motorway,,92.7,0.004
+1264369901,,motorway_link,,94.8,0.01
+1341742940,,motorway,,6.4,0.006
+1341745993,,motorway,,58.6,0.071
+1341762863,,motorway,,18.9,0.005
+1341762864,,motorway_link,Connecticut,20.6,0.004
+1360993549,14,motorway_link,Hutchinson Parkway South;Whitestone Bridge,328.9,0.123
+1368699945,,motorway_link,,13.7,0.001
+1371847604,,motorway,,111.8,0.185
+1491340014,,motorway,,29.0,0.113
+1491340015,,motorway,,90.7,0.081
+1500162608,,motorway_link,,75.6,0.006
+1502764406,22,motorway_link,Port Chester;Rye,59.6,0.076

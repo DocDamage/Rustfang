@@ -1,0 +1,18 @@
+Indexed footprints after overlap and clearance filtering 930788
+Road paths 89094 bridges 1698 tunnels 201
+Rio de Janeiro spawn offset 65.0 m
+Rio · Lapa spawn offset 65.1 m
+Rio · Maracanã spawn offset 65.0 m
+Rio · Praia Vermelha spawn offset 65.0 m
+Rio · Ipanema spawn offset 65.0 m
+Rio · Leblon spawn offset 65.0 m
+Rio · Barra da Tijuca spawn offset 65.0 m
+Rio · Recreio spawn offset 69.0 m
+Rio · Santa Cruz spawn offset 65.0 m
+Rio · Campo Grande spawn offset 77.0 m
+Rio · Galeão spawn offset 65.0 m
+Rio · Madureira spawn offset 57.9 m
+Rio · Tijuca spawn offset 59.6 m
+Rio · Botafogo spawn offset 63.7 m
+Rio · São Cristóvão spawn offset 59.6 m
+Rio · Porto Maravilha spawn offset 80.7 m

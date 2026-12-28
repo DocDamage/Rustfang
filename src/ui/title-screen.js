@@ -1,12 +1,20 @@
+import { portrait,fallbackPortrait } from '../drivers/portrait.js';
+import { driverOf } from '../drivers/roster.js';
 // The ticket booth and four racks of original comic covers. The right side stays live during selection.
+import { appearances, appearanceKey } from '../modes/appearance.js';
+import { BOOTH_QUOTES, BOOTH_TICKETS as NAMES } from '../audio/voice-lines.js';
 import { FIGHTERS } from '../config/fighters.js';
 import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
-import { fill, make, textSetter } from './dom.js';
+import { css, fill, make, textSetter } from './dom.js';
 import { lettered } from './lettered.js';
+import { nightly } from '../config/nightmares.js';
 
 const BIOS = {
+  ...nightly((row) => row.line),
+  'punchline': 'Everybody sees it coming. That is the joke.',
+  'highwire': 'Has never once looked down.',
   'till': 'Six tickets, one winner.',
   'earthmover': 'A road should outlive its builder.',
   'railreaper': 'Never once delayed. Never once early.',
@@ -31,8 +39,6 @@ const BIOS = {
   machwraith: 'Outruns the sound of the starting gun.',
   warbringer: 'The last tank left on the wrong side of town.',
 };
-const NAMES = ['Quick Match', 'Practice', 'Garage', 'Story', 'Endless', 'Scrapbook', 'Settings', 'Credits',
-  'Showroom', 'Profiles'];
 const button = (cls, text, run) => {
   const b = make('button', cls, text);
   b.tabIndex = -1;
@@ -53,7 +59,7 @@ export function createTitleScreen(act, input, pause) {
     const svg = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
     if (svg.localName === 'svg') till.append(svg);
   });
-  const quote = make('p', 'quote', 'Step right up!');
+  const quote = make('p', 'quote', BOOTH_QUOTES[0]);
   const stall = fill(make('div', 'stall'), till, make('b', '', 'MISTER TILL'), quote);
   const board = make('div', 'board');
   const help = make('p', 'ticket-help');
@@ -62,7 +68,7 @@ export function createTitleScreen(act, input, pause) {
   let picking = false;
   let idle = 0;
   let mode;
-  let shown = '';
+  let shown = '', cursor = '', entries = [];
   const tickets = NAMES.map((label, i) => {
     const status = i === 4 && !profile.storyCleared ? 'Locked' : '';
     const ticket = fill(button('ticket', '', () => punch(i)), make('i', '', String(i + 1).padStart(2, '0')),
@@ -81,8 +87,9 @@ export function createTitleScreen(act, input, pause) {
   const bar = fill(make('div', 'browse'),
     button('', '◀', () => change(-6)), issue, button('', '▶', () => change(6)));
   fill(rack, fill(make('div', 'volume'), chapter, bar), covers, bio);
+  const choose=button('accept', 'Choose  ►', accept);
   const pick = fill(make('div', 'selection'), rack, fill(make('div', 'pick-bar'),
-    button('', 'Back', back), button('accept', 'Choose  ►', accept)));
+    button('', 'Back', back), choose));
   const tip = make('small', 'rack-tip');
   pick.append(tip);
   const setTip = textSetter(tip);
@@ -93,8 +100,8 @@ export function createTitleScreen(act, input, pause) {
     idle = 0;
     index = (i + tickets.length) % tickets.length;
     tickets.forEach((node, n) => node.classList.toggle('selected', n === index));
-    quote.textContent = index === 3 ? 'Six tickets. One wish.' : index === 4 && !profile.storyCleared
-      ? 'Beat Story to enter!' : 'Step right up!';
+    quote.textContent = index === 3 ? BOOTH_QUOTES[1] : index === 4 && !profile.storyCleared
+      ? BOOTH_QUOTES[2] : BOOTH_QUOTES[0];
   }
 
   function driverTag() {
@@ -132,10 +139,12 @@ export function createTitleScreen(act, input, pause) {
     }
     if (i === 2) return act.garage();
     if (i === 9) return open('profiles');
+    if (i === 10) return open('modes');
     if (i === 8) return location.assign(new URL('showroom.html', location.href));
     act.speak(NAMES[i]);
     if (i >= 5) return open(['album', 'settings', 'credits'][i - 5]);
     mode = i === 3 ? 'story' : i === 1 ? 'training' : 'setup';
+    rounds.select('classic'); rounds.career.active = null;
     rounds.endless = i === 4;
     if (rounds.endless) act.pickArena(rounds.city);
     if (i === 0) rounds.restore();
@@ -143,53 +152,78 @@ export function createTitleScreen(act, input, pause) {
     chapter.textContent = NAMES[i].toUpperCase();
     root.classList.add('picking');
     shown = '';
-    draw();
+    entries=appearances(act.roster(),profile);
+    cursor=appearanceKey(rounds.fighter,profile.records[rounds.fighter]?.alt);
+    if(!entries.some(e=>e.key===cursor))cursor=entries[0].key;
+    browse(cursor);
   }
 
   function back() {
+    if(picking)act.pick(rounds.fighter);
     picking = false;
     rounds.endless = false;
     root.classList.remove('picking');
   }
-  function accept() { open(mode); }
-  function change(delta) {
-    if (Math.abs(delta) === 6) {
-      const ids = act.roster();
-      const at = ids.indexOf(rounds.fighter);
-      const pages = Math.ceil(ids.length / 6);
-      const to = (Math.floor(at / 6) + Math.sign(delta) + pages) % pages;
-      act.pick(ids[Math.min(ids.length - 1, to * 6 + at % 6)]);
-    } else act.nextFighter(delta);
+  function browse(key) {
+    const entry=entries.find(e=>e.key===key);
+    if(!entry)return;
+    cursor=key;
+    act.previewAppearance(entry.id,entry.alt&&!entry.locked);
     draw();
   }
-
+  function accept() {
+    const entry=entries.find(e=>e.key===cursor);
+    if(!entry||entry.locked||!act.selectAppearance(entry.id,entry.alt))return;
+    open(mode);
+  }
+  function change(delta) {
+    const at=entries.findIndex(e=>e.key===cursor);
+    let to=(at+delta+entries.length)%entries.length;
+    if(Math.abs(delta)===6){
+      const pages=Math.ceil(entries.length/6);
+      const page=(Math.floor(at/6)+Math.sign(delta)+pages)%pages;
+      to=Math.min(entries.length-1,page*6+at%6);
+    }
+    browse(entries[to].key);
+  }
   function draw() {
-    const f = act.fighter();
-    const ids = act.roster();
-    const at = ids.indexOf(f.id);
-    const page = Math.floor(at / 6);
-    const rackKey = page + '-' + ids.length;
-    if (shown !== rackKey) {
-      shown = rackKey;
-      issue.textContent = 'VOL. ' + (page + 1) + ' / ' + Math.ceil(ids.length / 6);
-      covers.replaceChildren(...ids.slice(page * 6, page * 6 + 6).map((id, n) => {
-        const art = make('img');
-        art.src = 'assets/covers/' + id + '.webp';
-        const cover = fill(button('cover', '', () => { act.pick(id); draw(); accept(); }), art,
-          make('i', '', '#' + String(page * 6 + n + 1).padStart(2, '0')), make('b', '', FIGHTERS[id].name));
-        cover.onmouseenter = () => { act.pick(id); draw(); };
+    const at=entries.findIndex(e=>e.key===cursor),entry=entries[at], f=FIGHTERS[entry.id];
+    const page=Math.floor(at/6), rackKey=page+'-'+entries.length;
+    if(shown!==rackKey){
+      shown=rackKey;
+      issue.textContent='VOL. '+(page+1)+' / '+Math.ceil(entries.length/6);
+      covers.replaceChildren(...entries.slice(page*6,page*6+6).map((e,n)=>{
+        const art=make('img');
+        art.src='assets/covers/'+e.id+'.webp';art.alt='';
+        const cover=fill(button('cover','',()=>{browse(e.key);accept();}),art,
+          make('i','','#'+String(page*6+n+1).padStart(2,'0')),make('b','',e.name));
+        const mug=make('img','driver-mug');
+        mug.onerror=()=>{mug.onerror=null;mug.src=fallbackPortrait(e.id,e.alt);};
+        mug.src=portrait(e.id,e.alt);mug.alt=driverOf(e.id,e.alt).name;cover.append(mug);
+        cover.dataset.appearance=e.key;
+        cover.setAttribute('aria-label',e.name+(e.locked?' — Locked':''));
+        if(e.alt){
+          cover.classList.add('alternate');cover.style.setProperty('--accent',css(e.edge));
+          cover.append(make('small','variant-stamp',e.locked?'LOCKED':'ALT'));
+        }
+        cover.classList.toggle('variant-locked',e.locked);
+        cover.onmouseenter=()=>browse(e.key);
         return cover;
       }));
     }
-    [...covers.children].forEach((node, n) => node.classList.toggle('selected', n === at % 6));
-    const build = 'Build ' + (locker.at(f.id) + 1) + ' / 5';
-    bio.replaceChildren(fill(make('div'), make('b', '', f.name), make('span', '', f.ride + '  •  ' + build)),
-      make('p', '', BIOS[f.id]), make('strong', '', f.armor + ' ARMOR     /     ' + Math.round(f.topSpeed * 3.6)
-        + ' KM/H     /     ' + f.flipTime + 's FLIP'));
+    [...covers.children].forEach((node,n)=>node.classList.toggle('selected',n===at%6));
+    choose.disabled=entry.locked;
+    choose.textContent=entry.locked?'Locked':'Choose  ►';
+    const build='Build '+(locker.at(f.id)+1)+' / 5';
+    bio.replaceChildren(fill(make('div'),make('b','',entry.name),
+      make('span','',driverOf(f.id,entry.alt).name+' • '+build)),
+      make('p','',entry.locked?entry.unlock:entry.alt?entry.detail:BIOS[f.id]),
+      make('strong','',f.armor+' ARMOR     /     '+Math.round(f.topSpeed*3.6)+' KM/H     /     '+f.flipTime+'s FLIP'));
   }
   focus(0);
   return {
     root,
+    get coversStage() { return !picking && !root.classList.contains('under'); },
     show(on) {
       root.classList.toggle('open', on);
       if (on) {

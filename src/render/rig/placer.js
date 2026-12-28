@@ -166,6 +166,10 @@ export function createPlacer(own, mesh, rig, lostWheels) {
           }
           blendPart(local[i], carSide, botSide, t, paths[i], i < own.length ? rig.flip : wide);
           habits.move(local[i], i, t);
+          if (part.fold && t > 0) {
+            const size = part.rolled ? part.fold + (part.rolled - part.fold) * smooth(gear) : part.fold;
+            local[i].scale(pos.setScalar(1 + (size - 1) * t));
+          }
           if (size[i] !== 1) local[i].scale(pos.setScalar(size[i]));
         }
         bones[i].matrixWorld.multiplyMatrices(base, local[i]);

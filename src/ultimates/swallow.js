@@ -1,3 +1,4 @@
+import {mountedContact} from '../combat/mounted-contact.js';
 // Big Swallow: the jaw comes off its hinge, the street empties into it, and what comes out is one large item.
 import { ULTIMATES } from '../config/ultimates.js';
 import { gapTo } from '../combat/hits.js';
@@ -34,7 +35,9 @@ function gulp(f, felt, world) {
   const { body: b } = f;
   for (const t of felt) {
     if (gapTo(t, b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6) > swallow.close) continue;
-    if (!seize(f, t, s.time + 0.25, world)) continue;
+    const contact=mountedContact(world,f,t,b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6,swallow.close);
+    if(contact===null)continue;
+    if (!seize(f, t, s.time + 0.25, world, false, contact)) continue;
     s.hits.push(t);
     world.events.emit('gulped', { by: f, target: t });
   }
@@ -61,8 +64,8 @@ function spit(f, world) {
     if (t.state !== 'held' && !t.isDummy) continue;
     Object.assign(t.body, { x, y: b.y + 1, z, grounded: false });
     t.letGo();
-    land(world, f, t, 1, swallow.knock, swallow.stop, sin, cos);
-    countHit(f, shareOf(t, 1), swallow.name);
+    const result=land(world, f, t, 1, swallow.knock, swallow.stop, sin, cos);
+    if(result==='hit'||result==='broken')countHit(f, shareOf(t, 1), swallow.name);
   }
   f.hitstop = 0;
   sendFlyer(world, f, 'trashBall', { x, y: b.y + 2.4, z, vx: sin * ball.speed, vy: ball.lift, vz: cos * ball.speed,

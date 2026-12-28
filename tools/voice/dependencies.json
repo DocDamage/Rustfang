@@ -1,0 +1,15 @@
+[
+  ["QwenLM/Qwen3-TTS", "022e286b98fbec7e1e916cb940cdf532cd9f488e", "required"],
+  ["LAION-AI/chatterbox-voice-conversion", "9043873c7501033991e9907af7ddf8c394d74522", "enhanced"],
+  ["resemble-ai/chatterbox", "cc812d31d4a9b05452a1b906b086f5417a4cbd4a", "enhanced"],
+  ["Plachtaa/seed-vc", "51383efd921027683c89e5348211d93ff12ac2a8", "alternate"],
+  ["myshell-ai/OpenVoice", "74a1d147b17a8c3092dd5430504bd83ef6c7eb23", "alternate"],
+  ["RVC-Project/Retrieval-based-Voice-Conversion-WebUI", "81eed5e8f68b6bed1789f682fe78cdd324495afc", "alternate"],
+  ["resemble-ai/resemble-enhance", "8e978149bfe8abab3eb77d965d579a111afdb0ff", "alternate"],
+  ["index-tts/index-tts", "d9e41aac89fd00b3d71497fddb287b7f24613712", "alternate"],
+  ["SYSTRAN/faster-whisper", "619594221564e7928c830db85773aa407a047dcc", "required"],
+  ["spotify/pedalboard", "ef2aa99cfd1f3e8fa7b253756036fdbcf229eec6", "alternate"],
+  ["FFmpeg/FFmpeg", "e14354e603f0f34530b8d0445eba75e63dce7dfc", "binary-source"],
+  ["resemble-ai/Perth", "ff1c8ac55a976971245cdd53c18d6131ca00d993", "enhanced"],
+  ["myshell-ai/MeloTTS", "209145371cff8fc3bd60d7be902ea69cbdb7965a", "alternate"]
+]

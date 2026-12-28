@@ -15,9 +15,11 @@ export const SHARED = {
   inkRoomShade: { value: new Color(INK.roomShade) },
   inkRoomLow: { value: Array.from({ length: ROOMS }, nowhere) },
   inkRoomHigh: { value: Array.from({ length: ROOMS }, nowhere) },
+  inkCompact:{value:0},
   inkStroke: { value: INK.stroke }, // pixels between strokes on this screen
   inkNeon: { value: 1 }, // how hard the signs burn, with the music
   inkTime: { value: 0 },
+  roadWeather: { value: new Vector4() },
 };
 
 /**

@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // A travelling collision pass and a timed kata. Each beat has a separate contact list.
 // The shared ultimate rules own warning time, Rage payment and damage per target.
 import { TOUR } from '../config/tour.js';
@@ -56,13 +57,15 @@ function swing(f, world, p, radius) {
   const [x, z] = [Math.sin(f.yaw), Math.cos(f.yaw)];
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || s.hits.includes(t) || gapTo(t, ...p) > radius) continue;
+    const contact=volumeContact(world,t,...p,radius);
+    if(contact===null)continue;
     if (clear(f, world, [t.body.x, t.body.y + 1, t.body.z]) < 0.98) continue;
     s.hits.push(t);
     f.tour.ramAfter = world.time + 1.9;
     t.rammedAt = world.time;
-    if (s.ultimate) land(world, f, t, 1 / s.beats, knock, 0.055, x, z);
+    if (s.ultimate) land(world, f, t, 1 / s.beats, knock, 0.055, x, z, contact);
     else deliver(world, f, t, { damage: TOUR_SUPERS[s.on].damage / s.beats, heavy: final, free: true,
-      knock, stop: 0.05, kind: 'super' }, x, z);
+      knock, stop: 0.05, kind: 'super' }, x, z, 1, contact);
     if (!s.on) return;
   }
 }

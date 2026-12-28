@@ -23,7 +23,7 @@ export function createNativeEffects() {
     const needsContext = device.steamContext !== undefined && device.steamContext !== wanted;
     if (wanted !== context || (needsContext && next <= 0)) { context = wanted; device.setContext?.(context); }
     const focused = globalThis.document?.visibilityState !== 'hidden' &&
-      (typeof globalThis.document?.hasFocus !== 'function' || document.hasFocus());
+      (typeof globalThis.document?.hasFocus !== 'function' || (input.hasFocus?.() ?? document.hasFocus()));
     const active = phase === 'playing' && focused && fighter.alive && input.device === 'pad';
     const mode = input.pad.calibration?.deviceMode;
     const wantsForce = active && input.options.wheelFeedback && device.forceFeedback &&

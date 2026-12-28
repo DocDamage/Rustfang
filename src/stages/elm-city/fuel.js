@@ -17,16 +17,16 @@ const sites=[
     aisles:[-11.25,-3.75,3.75,11.25],truck:true},
   {id:1193613,name:'BEST GAS',address:'161 Boston Post Rd',store:'FOOD MART',
     roof:[-3484.6,1348.84,24.41,12.09,7.34],shop:[-3496.05,1338.83,24.7,19.6,13.03,4.25,1193612],
-    sign:[-3474.4,1349.1,-63],aisles:[-3.5,3.5]},
+    sign:[-3474.4,1348.1,-63],aisles:[-3.5,3.5]},
   {id:1199257,name:'FIRST FUEL',address:'810 First Ave',store:'FIRST FUEL',
     roof:[-3242.78,2598.25,-43.57,33.79,12.05],shop:[-3242.32,2608.88,136.43,4.8,3.75,3.2],
-    sign:[-3241,2579,-44],aisles:[-12,-4,4,12],pairs:true},
+    sign:[-3242.06,2577.94,-44],aisles:[-12,-4,4,12],pairs:true},
   {id:1198916,name:'XTRA FUELS',address:'750 First Ave',store:'XTRA FUELS',
     roof:[-3082.26,2719.24,52.9,14.64,8.77],shop:[-3088.43,2733.05,141.8,20.69,10.25,5.73,1198915],
-    sign:[-3071.8,2717.3,52.9],aisles:[-3.8,3.8]},
+    sign:[-3071.8,2721.3,52.9],aisles:[-3.8,3.8]},
   {id:1196582,name:'CITGO',address:'62 Elm St',store:'S S MINIMART',
     roof:[-2239.46,3287.4,-64.51,19.7,9.47],shop:[-2226.94,3296.02,205.49,20.64,8.31,3.91],
-    sign:[-2254.9,3283.1,24.5],aisles:[-6.7,0,6.7]},
+    sign:[-2255.9,3283.1,24.5],aisles:[-6.7,0,6.7]},
   {id:1198038,name:'SHELL',address:'658 Campbell Ave',store:'CHESTNUT MARKET',
     roof:[-3218.92,3646.88,-64.24,29.94,14.79],shop:[-3230.33,3628.37,26.07,15.45,6.07,4.11,1197805],
     sign:[-3194.6,3647.8,23.5],aisles:[-10.85,0,10.85],pairs:true},
@@ -87,5 +87,6 @@ export function mapFuel(plan){
   const map=new Map(plan.structures.filter(s=>wanted.has(s.id)).map(s=>[s.id,s]));
   plan.fuel=[];
   for(const site of sites)if(map.has(site.id))
-    plan.fuel.push(install(plan,site,map.get(site.id),map.get(site.shop[6])));
+    {const before=new Set(plan.colliders.list);const out=install(plan,site,map.get(site.id),map.get(site.shop[6]));
+    out.collision=plan.colliders.list.filter(s=>!before.has(s));plan.fuel.push(out);}
 }

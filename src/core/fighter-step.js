@@ -1,3 +1,5 @@
+import {parkCommand} from '../stages/world/grift-passengers.js';
+import { changeKit } from '../drivers/kit.js';
 // One simulation tick for a fighter, in either form.
 import { racingInput } from './form-rules.js';
 import { DRIVE } from '../config/drive.js';
@@ -193,13 +195,19 @@ const mayFlip = (f, world) => f.state === 'ok' || (f.state === 'air' && world.ti
 export function stepFighter(f, given, dt, world) {
   const order = world.bout?.rule === 'race' ? racingInput(given) : whileSigning(f, given);
   let cmd = order;
+  // Preserve the last tick's start before interpolation overwrites it.
+  const frame=f.strikeFrame??={};
+  frame.x=f.prev.x;frame.y=f.prev.y;frame.z=f.prev.z;frame.yaw=f.prev.yaw;
+  frame.placement=f.placement;
   rememberPrevious(f);
   if (!f.alive) return;
+  if(world.place.boarding&&parkCommand(f,order,dt,world.place))return;
   if (f.riding) {
     carryRider(f, order, f.riding.tower, dt, world);
     return;
   }
   const { turned } = f.body.ride;
+  changeKit(f,order,world);
   tickGasp(f, world);
   if (!f.alive) return;
   slipLoose(f, world.time);

@@ -1,5 +1,7 @@
 // Each route has five contacts. The third opens the chassis, the last determines the wreck.
 // Victim offsets are forward, vertical and lateral in the attacker's frame.
+import { nightly } from './nightmares.js';
+
 const ROUTES = {
   hoist: [[2.2, 0], [1.6, 0.6], [1.5, 2.1], [1.6, 2.9], [2, 0]],
   twist: [[2.3, 0], [1.8, 0.3, -1], [1.6, 0.8, 1.1], [2, 1, -0.6], [2.5, 0]],
@@ -23,6 +25,7 @@ function pair(name, route, wreck, carName, drive, crash, pace, reach) {
 }
 
 export const ENCORES = {
+  ...nightly((row) => pair(...row.encore)),
   hellblock: pair('SOUTHPAW', 'twist', 'halves', 'BLOCK PARTY', 'press', 'cube', 1, -1),
   sawtooth: pair('RIP CUT', 'kneel', 'apart', 'CROSSCUT', 'sweep', 'halves', 0.94, 1.12),
   pallbearer: pair('LAST RITES', 'hoist', 'buried', 'FUNERAL TRAIN', 'plough', 'boxed', 1.08, -0.88),
@@ -46,6 +49,8 @@ export const ENCORES = {
   'iron-tithe': pair('REPOSSESSED', 'hoist', 'cube', 'DEBT CRUSHER', 'press', 'apart', 1.09, -1.13),
   prismwrit: pair('FRACTURE', 'twist', 'whirled', 'SPLIT IMAGE', 'sweep', 'halves', 0.91, -1.23),
   till: pair('FINAL AUDIT', 'hoist', 'boxed', 'CASH OUT', 'press', 'buckshot', 1.11, 1.3),
+  punchline: pair('SLAPSTICK', 'twist', 'boxed', 'PIE IN THE FACE', 'plough', 'cube', 1.07, 1.21),
+  highwire: pair('TRAPDOOR', 'hoist', 'lawndart', 'CENTER RING', 'sweep', 'apart', 0.9, -1.2),
 };
 
 export function routeFor(f, t, steer) {

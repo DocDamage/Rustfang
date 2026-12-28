@@ -1,3 +1,4 @@
+import {scriptedContact} from '../combat/armor-contact.js';
 // Getting hold of people for as long as an ultimate wants them.
 import { BOT, shapeBody } from '../core/fighter.js';
 import { seekTarget } from '../combat/targeting.js';
@@ -11,7 +12,8 @@ export function placeSpot(f, seek, ahead, world) {
 }
 
 /** Takes hold of somebody, unless they dodge. They are free again when the time is up, whatever happens to `f`. */
-export function seize(f, t, seconds, world, upright = false) {
+export function seize(f, t, seconds, world, upright = false, contact) {
+  if(!contact&&scriptedContact(world,f,t,{volume:'grip'})===null)return false;
   const hit = { from: f, heavy: true, pierce: true, shot: false, vx: 0, vy: 0, vz: 0 };
   const answer = t.guard ? t.guard(hit) : 'hit';
   if (answer !== 'hit' && answer !== 'broken') return false;

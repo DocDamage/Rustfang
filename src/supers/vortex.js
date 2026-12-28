@@ -1,3 +1,4 @@
+import {mountedContact} from '../combat/mounted-contact.js';
 // Vortex: jaw down, fan up, and everybody in the street starts leaning the same way. Then it shuts.
 import { SUPERS } from '../config/supers.js';
 import { cancelAttack } from '../combat/attack.js';
@@ -21,7 +22,9 @@ function snap(f, world) {
   let count = 0;
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || gapTo(t, b.x + sin * 1.8, b.y + 1.4, b.z + cos * 1.8) > vortex.bite * 0.7) continue;
-    if (landed(deliver(world, f, t, spec, sin, cos))) count += 1;
+    const contact=mountedContact(world,f,t,b.x + sin * 1.8, b.y + 1.4, b.z + cos * 1.8,vortex.bite * 0.7);
+    if(contact===null)continue;
+    if (landed(deliver(world, f, t, spec, sin, cos, 1, contact))) count += 1;
   }
   scar(world, b.x + sin * 3, b.y + 1.6, b.z + cos * 3, 3, vortex.wall, f);
   nameIt(f, vortex.name);

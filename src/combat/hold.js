@@ -1,7 +1,9 @@
+import {scriptedContact} from './armor-contact.js';
 // Carrying a scooped target overhead for a moment.
 import { COMBAT } from '../config/combat.js';
 
 export function grabOntoHood(f, target, world) {
+  if(scriptedContact(world,f,target,{volume:'hood'})===null)return;
   f.hold.target = target;
   f.hold.time = COMBAT.holdTime;
   target.beHeld(f);

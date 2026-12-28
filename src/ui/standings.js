@@ -25,13 +25,14 @@ export function drawStandings(world) {
     const place = f.lives > 0 && !over ? '' : placeName(placeIn(bout, f, fighters.length));
     const { show } = world;
     let result = f.kills === 1 ? '1 wreck' : f.kills + ' wrecks';
+    if (bout.mode) result = Math.floor(bout.mode.stats.get(f)?.score ?? 0) + ' pts';
     if (show && pointMode(show.mode)) result = pointsOf(show, f) + ' pts';
     if (show && raceMode(show.mode)) result = (show.scores.get(f)?.cleared ?? 0) + ' gates';
     if (show?.mode === 'Team battle') result = 'Crew ' + (fighters.indexOf(f) % 2 + 1);
     const bar = make('i');
     bar.style.transform = `scaleX(${(f.armor / f.def.armor).toFixed(3)})`;
     return fill(row, make('span', 'rank', place), fill(make('b', '', f.def.name),
-      fill(make('span', 'lives'), ...lifeMarks(f.lives))),
+      fill(make('span', 'lives'), ...lifeMarks(Math.min(10,f.lives)))),
       fill(make('div', 'rank-bar'), bar), make('span', 'rank-kills', result));
   });
   return fill(make('ul', 'standings'), ...rows);

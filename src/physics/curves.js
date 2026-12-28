@@ -104,6 +104,11 @@ export function readCurve(c, x, y, z, out, turn = -1) {
   const dx = x - c.x;
   const dz = z - c.z;
   KINDS[c.kind](c, dx * c.cos - dz * c.sin, y - c.y, dx * c.sin + dz * c.cos, out, turn);
+  if(out.inside&&c.cuts)for(const q of c.cuts){
+    if(Math.abs(x-q.x)<q.hx&&Math.abs(z-q.z)<q.hz&&y>=q.y0&&y<=q.y1){
+      out.inside=false;break;
+    }
+  }
   return out;
 }
 

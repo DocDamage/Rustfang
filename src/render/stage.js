@@ -1,3 +1,7 @@
+import {fixedView} from "./sports/depth.js";
+import {createClubPass} from './club-pass.js';
+import { outdoorLighting } from './atmosphere.js';
+import { createReflection } from './reflections.js';
 // The renderer, the lights, and quality that steps down by itself when the frame rate drops.
 import {
   Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
@@ -14,6 +18,12 @@ installInk();
 
 export function createStage(canvas, options = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // Software WebGL uses system memory for both GPU and CPU copies, including the texture array.
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=debug&&
+    /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const compact=options.quality==='low'||(options.quality==='auto'&&
+    (software||(globalThis.navigator?.deviceMemory??8)<=4));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.info.autoReset = false;
@@ -34,6 +44,7 @@ export function createStage(canvas, options = {}) {
   scene.add(sky, fill, sun, sun.target);
 
   const page = createPage(renderer, scene.fog, options);
+  const fixed=software?fixedView(renderer,scene,page):null;
 
   const quality = {};
   resetQuality(quality, options);
@@ -46,15 +57,29 @@ export function createStage(canvas, options = {}) {
     renderer.setSize(width, height, false);
     page.samples = step.samples;
     sun.castShadow = step.shadows;
+    page.compact=quality.step===3;
+    scene.userData.lowRoad=page.compact;
+    SHARED.inkCompact.value=page.compact?1:0;
   }
 
+  const clubPass=createClubPass(renderer);
+  const reflect=createReflection(renderer,scene,compact);
+  let land,override=false;
+  const daylight=outdoorLighting(scene,sky,sun,fill);
   const stage = {
-    renderer, scene, camera, quality, page,
+    renderer, scene, camera, quality, page, compact, software,
+    releaseTeamView() {
+      // Drop the old scene and render targets before streaming the next venue.
+      // Otherwise a fixed-camera render may keep both stadiums alive until the next draw.
+      fixed?.(null);
+      renderer.renderLists.dispose();
+    },
     configure() {
       const setting = options.quality + ':' + options.resolution;
       if (quality.setting === setting) return;
       quality.setting = setting;
       resetQuality(quality, options);
+      if (compact && options.quality==='auto') quality.step=2;
       applyQuality();
     },
     resize() {
@@ -68,7 +93,24 @@ export function createStage(canvas, options = {}) {
     watchFrameRate(fps) {
       if (adjustQuality(quality, options, fps)) applyQuality();
     },
+    atmosphere(world){
+      land=world.colliders.land;
+      daylight.update(world.air,!override);
+    },
+    vegasTime(minutes) {
+      const hour=minutes/60;
+      const daylight=Math.min(1,Math.max(0,Math.cos((hour-12)*Math.PI/12)*3));
+      const night=Math.min(1,Math.max(0,-Math.cos((hour-12)*Math.PI/12)*3-.3));
+      const light=1-night*.62;
+      sky.material.color.setRGB(light,light+daylight*.38,1+daylight*.5);
+      scene.fog.near=135;
+      scene.fog.far=490;
+      scene.fog.color.setRGB(.175*light+.15*daylight,.058*light+.33*daylight,.165-.09*night+.31*daylight);
+      sun.intensity=LOOK.sunPower*light;
+      fill.intensity=LOOK.fillPower*(1-night*.45);
+    },
     conditions(event) {
+      override=['night_race','last_ride','dirt_storm'].includes(event);
       const storm = event === 'dirt_storm';
       const night = event === 'night_race';
       const midway = event === 'last_ride';
@@ -100,7 +142,7 @@ export function createStage(canvas, options = {}) {
       const sy = Math.round(y / snap) * snap;
       const sz = Math.round(z / snap) * snap;
       sun.target.position.set(sx, sy, sz);
-      sun.position.set(sx + 62, sy + 118, sz - 74);
+      sun.position.copy(sun.target.position).add(daylight.direction);
     },
     /** Thins the haze, so the arena editor can see from one end to the other. */
     clearAir(on) {
@@ -112,11 +154,19 @@ export function createStage(canvas, options = {}) {
     /** With a `panel`, draws only that part of a comic page. */
     drawHalf(eye, side) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      reflect(eye,land);
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
-    draw(panel = null) {
+    draw(panel = null, eye = camera) {
+      if(fixed){
+        if(stage.fixedTeam&&!panel&&eye===camera)return fixed(stage.fixedTeam,eye);
+        fixed(null);
+      }
+      if(stage.club&&!panel&&eye===camera)return clubPass.draw(stage.club,eye);
+      clubPass.release();
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
-      page.draw(scene, camera, panel);
+      reflect(eye,land);
+      page.draw(scene, eye, panel);
     },
   };
   stage.resize();

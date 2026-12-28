@@ -223,3 +223,55 @@ See the [interstate sources and build](../../../docs/ELM-CITY-INTERSTATE.md) and
 [East Shore attribution and build](../../../docs/ELM-EAST-SHORE.md).
 The [shore manifest](shore/manifest.json) and [heights manifest](heights/manifest.json) record
 the terrain, buildings and 44 additional 2023 orthophoto tiles. Follow the existing Connecticut source credits above.
+
+### Newhallville and Lighthouse Point extensions
+The `north/` and `point/` exports continue the same Connecticut ECO/OSM-derived grid and attribution. Their manifests record projected bounds and SHA-256 hashes; the gameplay details and caveats are documented in [New-Haven-Waterfront-North.md](../../../docs/New-Haven-Waterfront-North.md).
+
+### West Haven / Milford extension
+Six `wh*` packages add the measured terrain and public aerials; `westhaven/` contains the OSM street graph, shoreline geometry, CT DOT terminal boundary, and named exterior POIs including a small public commercial parcel supplement. See [West-Haven-Milford-Expansion.md](../../../docs/West-Haven-Milford-Expansion.md) for attribution, reconstruction commands and validation limits.
+
+## Inland Connecticut
+
+The [inland streets database](inland/roads.gz) is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+It was extracted from [Geofabrik Connecticut](https://download.geofabrik.de/north-america/us/connecticut.html)
+on December 27, 2026. The separate physical terrain, building and image layers use the
+[USGS 3DEP one arc-second DEM](https://www.usgs.gov/3d-elevation-program),
+[CT ECO 2023 imagery and elevation](https://cteco.uconn.edu/) and
+[Connecticut 2D Building Footprints](https://www.arcgis.com/home/item.html?id=9b1f400d896845b482463be3b4530f10).
+The extraction boundary uses Census TIGER/Line 2024 county subdivisions.
+
+### Playing the expansion
+
+Open Practice or Quick Match and choose a town entry ending in **Streets**.
+All 28 starts share Elm City Armageddon. Each has six positions on a street near the town or neighborhood center.
+The world uses the original EPSG:6433 metre grid. The 2 km imagery insets have denser detail than the
+4 km regional imagery tiles. Imagery outside these centers can show roofs, waterways and trees that
+do not have physics. Only the extracted blocks and previously authored areas have building collisions.
+Generated façades and roof fits are approximations. The new highway widths use lane tags with estimates
+where missing. New bridge profiles approximate clearance using terrain, span length and layer order.
+The CTDOT profiles remain authoritative at existing interchanges.
+
+### Rebuilding from a local cache
+
+Use Python 3.12 with NumPy, Pillow, PyProj, Requests, Rasterio, SciPy, Shapely 2.1+, pyshp and osmium.
+Run at the repository root. Supply a writable cache directory with these four inputs.
+
+- [state.pbf](https://download.geofabrik.de/north-america/us/connecticut/connecticut-261226.osm.pbf)
+- [towns.zip](https://www2.census.gov/geo/tiger/TIGER2024/COUSUB/tl_2024_09_cousub.zip)
+- [coarse073.tif](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n42w073/USGS_1_n42w073.tif)
+- [coarse074.tif](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n42w074/USGS_1_n42w074.tif)
+
+```sh
+python tools/elm_towns.py CACHE
+python tools/build-elm-inland.py CACHE terrain blocks roofs photos
+python tools/build-elm-roads.py CACHE
+python tools/build-elm-inland.py CACHE clearance
+node tools/test-elm-connections.mjs
+node tools/test-elm-inland.mjs
+node tools/test-elm-region.mjs
+```
+
+The first command caches CT service responses. Keep town order synchronized with
+src/stages/crossroads/towns.js when adding insets. The road test checks graph connectivity.
+The driving test exercises short runs with the game controller and builds bridge meshes.
+Neither test certifies every exit, turn, or interchange.

@@ -1,3 +1,4 @@
+import {rangeFor} from './world/fracture-skin.js';
 // Draws a whole machine as one skinned mesh: every rigid part is its own bone. Pieces are stored from big to small,
 // so a machine far away draws only the start of the list. Whatever came from the garage is a second mesh on spare
 // bones.
@@ -44,14 +45,15 @@ function createPartMesh(parts, { geo: solidGeo, coats }, brightGeo, { counts, pa
   body.receiveShadow = true;
   let detail = 0;
   // Shadows never need the small pieces.
-  body.onBeforeShadow = () => solidGeo.setDrawRange(0, counts[Math.max(detail, DETAIL.shadow)]);
-  body.onAfterShadow = () => solidGeo.setDrawRange(0, counts[detail]);
+  body.onBeforeShadow = () => rangeFor(body,counts[Math.max(detail, DETAIL.shadow)]);
+  body.onAfterShadow = () => rangeFor(body,counts[detail]);
   const kit = createKitMesh({ skeleton, solid, bright, first: parts.length, palette, skins });
   coat.cover(solidGeo, coats);
   const group = new THREE.Group();
   group.add(body, skinned(brightGeo, bright, skeleton), kit.group);
   return {
     group, bones, solid, marks, geometry: body.geometry,
+    road: {body,source:solidGeo,limit:counts[2],kit},
     /** Vertices worth looking at when working out the shape of the whole machine. */
     outline: counts[1],
     /** Bolts these pieces on in place of the last ones. */
@@ -68,7 +70,7 @@ function createPartMesh(parts, { geo: solidGeo, coats }, brightGeo, { counts, pa
     setDetail(step) {
       if (detail === step) return;
       detail = step;
-      solidGeo.setDrawRange(0, counts[step]);
+      rangeFor(body,counts[step]);
       kit.setDetail(step);
     },
     /** Flash from a hit: 0 is normal, 1 is fully lit. */

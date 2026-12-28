@@ -4,6 +4,8 @@ import { createRng } from '../../core/rng.js';
 import { LOOK, WORLD_REACH } from '../../config/look.js';
 const W=4096,H=W/2,Y=H/2;
 const palettes={
+  vegas:{sky:['#090825','#221453','#742765','#fd7147'],mist:'#744471',
+    clouds:['#462257','#902c68','#d83b6a','#fc845c'],sun:.102,seed:702},
   elm:{sky:['#18395e','#3d80a6','#80bad0','#fee2ad'],mist:'#d0d4be',
     clouds:['#86a2b6','#c7d6d9','#ffeecc','#fff9e7'],sun:.33,seed:71},
   timber:{sky:['#142740','#27546c','#6796a0','#f8cd9a'],mist:'#a3bcba',
@@ -110,7 +112,8 @@ export function setWorldSky(scene,theme){
   if(!state.defaultMap){state.defaultMap=sky.material.map;state.defaultGeo=sky.geometry;}
   if(sky.material.map!==state.defaultMap)sky.material.map.dispose();
   if(p&&!state.globe)state.globe=new SphereGeometry(480,96,48);
-  sky.geometry=p?state.globe:state.defaultGeo;
+  if(p&&!state.lowGlobe)state.lowGlobe=new SphereGeometry(480,48,24);
+  sky.geometry=p?(scene.userData.lowRoad?state.lowGlobe:state.globe):state.defaultGeo;
   sky.material.map=p?skyArt(theme):state.defaultMap;
   state.theme=theme;
 }

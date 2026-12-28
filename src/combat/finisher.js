@@ -1,3 +1,5 @@
+import {scriptedContact} from './armor-contact.js';
+import { formLock } from '../modes/state.js';
 // Finishers: the end of somebody who is nearly dead anyway, in five beats and in each fighter's own way. Whoever does
 // it can still be hit, which sets the other one free.
 import { allied } from '../core/teams.js';
@@ -28,13 +30,14 @@ export function findVictim(f, world) {
   let best = null;
   let bestGap = FINISH.reach;
   for (const t of world.targets) {
-    if (allied(world, t, f)) continue;
+    if (allied(world, t, f) || formLock(world,t) === 'car') continue;
     if (world.encounter?.boss === t || t === f || !weak(t) || !t.canBeHit() || t.tie.kind) continue;
     const gap = Math.hypot(t.body.x - f.body.x, t.body.z - f.body.z);
     if (gap >= bestGap || Math.abs(t.body.y - f.body.y) > FINISH.high) continue;
     if (!t.isDummy && (world.time < t.hurt.safe || world.time < t.evade.safe)) continue;
     const { x, y, z } = f.body;
     if (castSegment(world.colliders, x, y + 1.4, z, t.body.x, t.body.y + 1.4, t.body.z) < 1) continue;
+    if(scriptedContact(world,f,t,{volume:'finisher'})===null)continue;
     best = t;
     bestGap = gap;
   }
@@ -134,6 +137,10 @@ export function runFinisher(f, dt, world) {
   f.tie.step += 1;
   const last = f.tie.step === blows.length;
   t.tie.step = f.tie.step;
+  if(scriptedContact(world,f,t,{volume:'finisher'})===null){
+    if(last)untie(f);
+    return;
+  }
   t.tie.struckAt = world.time;
   if (cut && !t.isDummy && f.tie.step === 3) {
     const part = t.form === CAR ? 'wheel' : 'arm';

@@ -13,9 +13,35 @@ function normalOf(a, b, d) {
   return n.map((k) => k / size);
 }
 
+// Large seating bowls and fences can have millions of components. Keep the
+// working set in typed pages instead of growing five boxed arrays in tandem.
+// Small meshes stay on a short, ordinary array until the first page fills.
+function stream(ArrayType) {
+  const pages = [];
+  let tail = [];
+  return {
+    get length() { return pages.length * 3072 + tail.length; },
+    push(...values) {
+      tail.push(...values);
+      // Each attribute is written in groups of 3, 6 or 8 values.
+      if (tail.length === 3072) {
+        pages.push(new ArrayType(tail));
+        tail = [];
+      }
+    },
+    pack() {
+      if (!pages.length) return new ArrayType(tail);
+      const result = new ArrayType(this.length);
+      pages.forEach((page, i) => result.set(page, i * 3072));
+      result.set(tail, pages.length * 3072);
+      return result;
+    },
+  };
+}
 export function createMeshBuilder() {
-  const data = { position: [], normal: [], color: [], uv: [] };
-  const index = [];
+  const data = { position: stream(Float32Array), normal: stream(Float32Array),
+    color: stream(Float32Array), uv: stream(Float32Array) };
+  const index = stream(Uint32Array);
 
   const builder = {
     /** Corners run anticlockwise from the lower left as seen from the front. */
@@ -72,9 +98,9 @@ export function createMeshBuilder() {
     build() {
       const geo = new BufferGeometry();
       for (const [name, values] of Object.entries(data)) {
-        geo.setAttribute(name, new BufferAttribute(new Float32Array(values), name === 'uv' ? 2 : 3));
+        geo.setAttribute(name, new BufferAttribute(values.pack(), name === 'uv' ? 2 : 3));
       }
-      geo.setIndex(new BufferAttribute(new Uint32Array(index), 1));
+      geo.setIndex(new BufferAttribute(index.pack(), 1));
       return geo;
     },
   };

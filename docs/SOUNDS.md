@@ -3,6 +3,7 @@
 ## Where they are
 
 - `assets/sfx/` holds the recordings the game plays, copied from the player's pack.
+- Without the private pack, `src/audio/recipes/road.js` supplies all 110 effects. The loader probes the muscle car idle loop first. A missing loop (HTTP 404) selects synthesis for the bank. A complete installation overrides the generated effects. A failed decode falls back per sound.
 - `src/audio/recipes/` makes everything else in code when the game loads: servos, weapons, impacts, walls, climbing,
   tower groans, splats, horns and menu ticks.
 - `src/config/cues.js` says which sounds each moment uses, how loud, and how far it carries.

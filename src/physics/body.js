@@ -32,6 +32,7 @@ function land(b) {
 function settle(set, b) {
   if (b.vy > 0) hitCeiling(set, b);
   footingAt(set, b.x, b.z, b.y, b.step, b.radius * 0.45, b.draft, ground);
+  if (ground.wet && b.afloat) ground.y = Math.max(ground.bed, ground.y + (b.heave || 0));
   const rate = ground.slopeX * b.vx + ground.slopeZ * b.vz;
   // A rising body still lands when a slope comes up to meet it faster than it climbs.
   if (b.vy > 0 && (b.y >= ground.y || rate <= b.vy)) {

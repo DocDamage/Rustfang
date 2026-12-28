@@ -32,6 +32,7 @@ export function wideOpen(streets,x,z) {
   return true;
 }
 function open(streets,x,z) {
+  if(streets.revision!==streets.set.revision){streets.cache.clear();streets.revision=streets.set.revision;}
   const k=key(x,z);
   if(!streets.cache.has(k)){
     if(streets.cache.size>250000)streets.cache.clear();

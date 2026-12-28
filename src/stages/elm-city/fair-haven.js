@@ -36,8 +36,8 @@ function corner(plan,cross,side){
       const Z=z+hand*u*Math.sin(crossAxis)+back*v*Math.sin(axis);
       if(land.coverAt(X,Z)!==8||!openGround(plan,X,Z,1))continue;
       const y=land.heightAt(X,Z);
-      addBlock(plan.colliders,{x:X,z:Z,y0:y,y1:y+3.25,hx:.07,hz:.07});
-      return {...cross,x:X,z:Z,y};
+      const shape=addBlock(plan.colliders,{x:X,z:Z,y0:y,y1:y+3.25,hx:.07,hz:.07}),sign={...cross,x:X,z:Z,y};
+      (plan.destructibleFixtures??=[]).push({object:sign,shapes:[shape]});return sign;
     }
   }
 }
@@ -172,7 +172,8 @@ function serviceRun(plan,path,crossings){
         const y=land.heightAt(x,z),last=poles.at(-1);
         const pole={x,z,y,yaw:-Math.atan2(dz,dx),index:poles.length};
         if(last&&Math.hypot(last.x-x,last.z-z)<64)last.next=pole;
-        addBlock(plan.colliders,{x,z,hx:.152,hz:.152,y0:y,y1:y+10.25});
+        const shape=addBlock(plan.colliders,{x,z,hx:.152,hz:.152,y0:y,y1:y+10.25});
+        (plan.destructibleFixtures??=[]).push({object:pole,shapes:[shape]});
         poles.push(pole);gap+=33;
         break;
       }

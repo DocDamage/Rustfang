@@ -1,0 +1,84 @@
+<!doctype html><base href="../"><title>Venue damage audit</title>
+<script type="importmap">{"imports":{"three/addons/":"./node_modules/three/examples/jsm/","three":"./node_modules/three/build/three.module.min.js"}}</script>
+<body><script type="module">
+import {WebGLRenderTarget,Scene,WebGLRenderer,PerspectiveCamera,Matrix4,Vector3} from 'three';
+import {installInk} from './src/render/ink/chunks.js';
+import {batchVenueCuts} from './src/render/world/venue-batch.js';
+import {nyLayout} from './src/stages/crossroads/ny-rooms.js';
+import {nyClubs} from './src/stages/crossroads/ny-clubs.js';
+import {loadVegas} from './src/stages/vegas/map.js';
+import {vegasWorld} from './src/stages/world/vegas.js';
+import {nightInterior} from './src/render/world/vegas-night.js';
+import {venues} from './src/stages/crossroads/venues.js';
+import {clubLayout} from './src/stages/crossroads/club-layout.js';
+import {clubView} from './src/render/world/club-view.js';
+import {clipFractures} from './src/render/world/fracture-clip.js';
+import {unmatched} from './tools/posed-edges.mjs';
+installInk();
+const renderer=new WebGLRenderer(),camera=new PerspectiveCamera(70,2,.1,90),scene=new Scene();
+renderer.setSize(480,240);
+renderer.setRenderTarget(new WebGLRenderTarget(480,240,{count:2}));
+const result={venues:0,instances:0,changed:0,batches:0,fragments:0,open:0,errors:[]};
+renderer.debug.onShaderError=(gl,p,vs,fs)=>result.errors.push(gl.getShaderInfoLog(vs)+gl.getShaderInfoLog(fs));
+const rooms=[...venues,...nyClubs].map(club=>({club,x:club.x,z:club.z,y:0,angle:club.yaw,
+  layout:(club.ny?nyLayout:clubLayout)(club,()=>{})}));
+await loadVegas();
+rooms.push(...vegasWorld('Vegas • Red Light District').night.rooms);
+for(const room of rooms){
+  const {club}=room;
+  const g=room.camera?nightInterior(room):clubView(room);
+  scene.add(g);
+  g.updateMatrixWorld(true);
+  camera.position.set(room.x,room.y+3,room.z+7);
+  camera.lookAt(room.x,room.y+2,room.z);
+  renderer.render(scene,camera);
+  const cuts=[];
+  const initial=result.open;
+  g.traverse(m=>{
+    if(!m.isMesh)return;
+    const matrix=new Matrix4();
+    if(m.isInstancedMesh){
+      result.instances+=m.count;
+      m.getMatrixAt(Math.floor(m.count/2),matrix);
+    }
+    const p=new Vector3().fromBufferAttribute(m.geometry.attributes.position,0)
+      .applyMatrix4(matrix).applyMatrix4(m.matrixWorld);
+    cuts.push({x:p.x,z:p.z,y0:p.y-.17,y1:p.y+.21,hx:.22,hz:.19,yaw:.22});
+  });
+  const before=result.changed;
+  const sink=(ids,point)=>{
+    result.fragments++;
+    const edges=new Map();
+    const keys=ids.map(i=>point(i).toArray().map(n=>Math.round(n*1e5)).join(','));
+    keys.forEach((x,i)=>{
+      const y=keys[i%3===2?i-2:i+1],key=x<y?x+' '+y:y+' '+x;
+      if(x!==y)edges.set(key,(edges.get(key)??0)+(x<y?1:-1));
+    });
+    for(const n of edges.values())result.open+=Math.abs(n);
+  };
+  clipFractures(g,cuts,false,sink);
+  g.traverse(m=>{
+    if(!m.geometry?.userData.fractureSolid)return;
+    result.changed++;result.open+=unmatched(m);
+    m.frustumCulled=false;
+  });
+  batchVenueCuts(g);
+  g.traverse(m=>{
+    if(!m.geometry?.userData.fractureSolid)return;
+    result.batches++;result.open+=unmatched(m);
+  });
+  if(before===result.changed)result.errors.push(club.name);
+  renderer.render(scene,camera);
+  const err=renderer.getContext().getError();
+  if(err)result.errors.push(err);
+  scene.remove(g);
+  g.traverse(m=>{
+    m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();
+    if(m.isInstancedMesh)m.dispose();
+  });
+  if(initial!==result.open)result.errors.push([club.title,result.open-initial]);
+  result.venues++;
+}
+window.result=result;
+document.body.append(JSON.stringify(result));
+</script>

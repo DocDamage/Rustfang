@@ -32,7 +32,7 @@ function charger(c){
   round(c,4.48,-1.57,.27,paper);round(c,6.45,.28,.27,gold);
   c.restore();
 }
-function gridiron(c){
+export function gridiron(c){
   const yard=.9144,w=24.384;
   c.fillStyle='#15468f';c.fillRect(-35.9,-59.5,71.8,119);
   c.fillStyle=paper;c.fillRect(-26.02,-56.5,52.04,113);
@@ -118,11 +118,11 @@ function courts(c){
     }
   }
 }
-function prepare(site){
+function prepare(site,compact){
   const canvas=document.createElement('canvas');
-  canvas.width=4000;canvas.height=2560;
+  const scale=compact?4:10;canvas.width=400*scale;canvas.height=256*scale;
   const c=canvas.getContext('2d');
-  c.scale(10,10);c.translate(4480,-1244);
+  c.scale(scale,scale);c.translate(4480,-1244);
   const draw=(s,fn)=>{
     c.save();c.translate(s.x,s.z);c.rotate(-s.yaw);fn(c);c.restore();
   };
@@ -145,13 +145,13 @@ const fragment=`
   float scaleSport=.899+.155*noiseSport.r+.12*(noiseSport.g-.5);
   diffuseColor.rgb=mix(diffuseColor.rgb,paint.rgb*scaleSport,paint.a);
 }`;
-export function unhSportsFinish(material,area,s){
+export function unhSportsFinish(material,area,s,compact=false){
   if(!s||area.x> -4080||area.x+area.w< -4480||area.z>1500||area.z+area.l<1244)return;
-  const entry=turf.get(s)??prepare(s);
+  const entry=turf.get(s)??prepare(s,compact);
   turf.set(s,entry);entry.refs++;
   const before=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.addEventListener('dispose',()=>{
-    if(--entry.refs===0){entry.map.dispose();turf.delete(s);}
+    if(--entry.refs===0){entry.map.dispose();entry.map.image.width=1;turf.delete(s);}
   });
   material.customProgramCacheKey=()=>'unh-athletics-'+key;
   material.onBeforeCompile=(shader,renderer)=>{

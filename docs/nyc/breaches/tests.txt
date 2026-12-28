@@ -1,0 +1,138 @@
+PASS nyc vehicle opening, surviving piers, unsupported lintel, perimeter failure, rubble
+PASS rio vehicle opening, surviving piers, unsupported lintel, perimeter failure, rubble
+PASS elm vehicle opening, surviving piers, unsupported lintel, perimeter failure, rubble
+PASS: height-relative collapse, secondary dust, materials, repeatable debris, pooled world-space impacts
+PASS: falling wall rotation, instance cap and retirement
+PASS nyc 30 live footprint breaches, colliders and mesh attributes 20000001,20000002,20000003,20000004,20000006,20000007,20000008,20000009,20000010,20000011,20000012,20000013,20000014,20000015,20000016,20000017,20000018,20000019,20000020,20000021,20000022,20000024,20000026,20000027,20000036,20000038,20000039,20000040,20000041,20000044
+PASS rio 30 live footprint breaches, colliders and mesh attributes 20000000,20000002,20000003,20000004,20000005,20000006,20000007,20000009,20000010,20000011,20000013,20000014,20000016,20000017,20000018,20000019,20000020,20000021,20000022,20000023,20000024,20000025,20000026,20000027,20000028,20000029,20000030,20000032,20000034,20000035
+PASS elm 30 live footprint breaches, colliders and mesh attributes 1186703,1186706,1186713,1186715,1186718,1186732,1186733,1186738,1186739,1186743,1186747,1186748,1186861,1186865,1186915,1186930,1186935,1186938,1186940,1186942,1186944,1186951,1186952,1187011,1187012,1187019,1187060,1187091,1187096,1187100
+Building collapse -2390 5273 12
+Building collapse -5780 6510 9
+Building collapse -3477 5966 12
+Building collapse -8910 6370 16
+Building collapse -1701 -2800 10
+Building collapse 940 6645 8
+Building collapse -1692 503 8
+Building collapse -3957 1827 15
+tree destroyed
+coast destroyed
+fixture destroyed
+Elm damageable groups { coast: 58369, building: 94151, part: 7, tree: 158513, fixture: 3021 }
+Timberfall 13719 destructible objects
+Gilded Apocalypse 2932 destructible objects
+New York City · Times Square spawn -34 4 travel 5.78
+NYC · Duffy Square spawn 3 -91 travel 5.40
+NYC · Times Sq–42 St spawn -101 201 travel 5.77
+NYC · Empire State Building spawn -21 1021 travel 5.75
+NYC · One World Trade Center spawn -2322 5019 travel 5.79
+NYC · Liberty Island spawn -4981 7671 travel 5.79
+NYC · Grand Central Terminal spawn 645 664 travel 5.70
+NYC · Penn Station spawn -684 767 travel 5.79
+NYC · Bryant Park spawn 129 489 travel 5.70
+NYC · Central Park spawn 1024 -1122 travel 5.80
+NYC · Harlem spawn 3347 -5537 travel 5.68
+NYC · SoHo spawn -1148 3893 travel 5.80
+NYC · Chinatown spawn -940 4621 travel 5.80
+NYC · Tribeca spawn -2043 4733 travel 5.81
+NYC · Wall Street spawn -2180 5679 travel 5.77
+Brooklyn · DUMBO spawn -373 6074 travel 5.81
+Brooklyn · Williamsburg spawn 2673 4817 travel 5.81
+Brooklyn · Barclays Center spawn 856 8329 travel 5.81
+Brooklyn · Coney Island spawn -661 20154 travel 5.76
+Queens · Astoria spawn 4632 -1558 travel 5.78
+Queens · Flushing spawn 14159 -839 travel 5.82
+Queens · Bayside spawn 17566 -1180 travel 5.82
+Bronx · Yankee Stadium spawn 4988 -7942 travel 5.82
+Bronx · Fordham spawn 7307 -11245 travel 5.82
+Bronx · Hunts Point spawn 8531 -6068 travel 5.79
+Staten Island · St. George spawn -7591 12688 travel 5.83
+Staten Island · Richmond spawn -12944 20477 travel 5.83
+NYC · Grand Central Madison spawn 817 315 travel 5.88
+NYC · Metro-North spawn 682 555 travel 5.98
+Queens · Jamaica Station spawn 14930 6469 travel 5.81
+Brooklyn · Atlantic Terminal spawn 800 8262 travel 5.89
+Subway 496 stop records 531 boarding locations 2402 directional links
+Full simulated trip Times Sq-42 St 2 50 St 782.6 m
+Two stops Times Sq-42 St 2 34 St-Penn Station 28 St
+Brooklyn Bridge deck drive 9.6 m
+Manhattan Bridge deck drive 9.6 m
+Verrazzano deck drive 9.6 m
+George Washington Bridge deck drive 9.6 m
+Williamsburg Bridge deck drive 9.6 m
+7106 motorway and link records 34041 bridge sections 709 tunnel chains
+motorway -1300 7988 travel 16.3
+motorway -18236 24970 travel 16.3
+motorway -18343 25031 travel 16.3
+motorway 8426 -9118 travel 16.3
+motorway 10994 -8183 travel 16.3
+motorway 13439 -9376 travel 16.3
+motorway_link 6405 17992 travel 16.3
+motorway_link 13889 10502 travel 16.3
+motorway_link -14097 16207 travel 16.3
+motorway_link 4647 2381 travel 16.3
+motorway_link 12521 -8186 travel 16.3
+motorway_link 15015 8001 travel 16.3
+Brooklyn–Battery Tunnel tunnel travel 9.6
+Brooklyn–Battery Tunnel tunnel travel 9.6
+Holland Tunnel tunnel travel 9.6
+Lincoln Tunnel tunnel travel 7.0
+Lincoln Tunnel tunnel travel 7.0
+Lincoln Tunnel tunnel travel 9.6
+PASS: five boroughs, map integrity, subway, bridge samples and persistent damage
+Ground floor bays in six by six streamed Midtown tiles 420
+Cars 26 stopped on red 7 continued 5
+Drove in Jollibee 3.50
+Drove in Guy’s American Kitchen & Bar 3.50
+Drove in Virgil's Real BBQ 3.85
+Drove in Gap 3.51
+Drove in hotel mela 3.49
+Drove in Millennium Premier Hotel New York Times Squar 3.85
+Drove in Disney Store 3.51
+Drove in Bar 54 3.51
+Drove in Museum of Broadway 3.52
+Drove in Le Marais 3.85
+Drove in The Pocket Jazz Club 3.85
+Drove in Havana Central 3.48
+Drove in Palace Theater 3.35
+Drove in Express 3.53
+Drove in McDonald's 3.53
+Drove in Junior's 3.48
+Drove in Levi's 3.53
+Drove in Grand Slam New York 3.53
+Drove in Bond 45 3.54
+Drove in Dos Caminos 3.54
+PASS: signals, taxi damage, store entry, persistent building and fixture destruction
+11788 bridge sections 19446 landmark sections
+Rio de Janeiro 16 m
+Rio · Lapa 16 m
+Rio · Maracanã 16 m
+Rio · Praia Vermelha 16 m
+Rio · Ipanema 16 m
+Rio · Leblon 16 m
+Rio · Barra da Tijuca 16 m
+Rio · Recreio 16 m
+Rio · Santa Cruz 16 m
+Rio · Campo Grande 16 m
+Rio · Galeão 16 m
+Rio · Madureira 16 m
+Rio · Tijuca 16 m
+Rio · Botafogo 16 m
+Rio · São Cristóvão 16 m
+Rio · Porto Maravilha 15 m
+Rio · Corcovado 14 m
+Rio · Santa Marta 13 m
+Rio · Rocinha 12 m
+Rio · Vidigal 13 m
+Rio · Morro da Providência 13 m
+Rio · Morro do Alemão 13 m
+Rio · Jacarezinho 12 m
+Rio · Babilônia 13 m
+Rio · Cantagalo 13 m
+Rio · Trem do Corcovado 13 m
+Rio · Bondinho 13 m
+Rio · Morro da Urca 13 m
+Rio · Teleférico 13 m
+PASS: district starts, driving, damage after eviction and independent stadium sections
+PASS: stadium restart, 6 fighters, 420 ticks, 11788 destructible deck segments
+375754 wall facets, including 3905 courtyard edges. { tag: 351, lidar: 43568, published: 2, levels: 46, estimate: 300 }
+PASS projectile, car passage, upper and rear breaches, return, ram, collapse and cleanup

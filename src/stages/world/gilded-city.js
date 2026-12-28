@@ -129,8 +129,8 @@ function palm(p,x,z,height,angle){
   if(!openGround(p,x,z,4.6)||clearance(p,x,z)<6.3)return null;
   const y=p.colliders.land.heightAt(x,z);
   const tree={x,z,y,h:height,w:3.3+height*.085,kind:'palm',garden:angle};
+  tree.shape=addBlock(p.colliders,{x,z,y0:y,y1:y+height,hx:.32,hz:.32});
   p.trees.push(tree);
-  addBlock(p.colliders,{x,z,y0:y,y1:y+height,hx:.32,hz:.32});
   return tree;
 }
 export function gardenWalks(p){
@@ -145,7 +145,7 @@ export function gardenWalks(p){
       if(!openGround(p,u,v,2)||clearance(p,u,v)<6.05)continue;
       const y=p.colliders.land.heightAt(u,v);
       tree.lantern={x:u,z:v,y,angle,sign};
-      addBlock(p.colliders,{x:u,z:v,y0:y,y1:y+7.4,hx:.18,hz:.18});
+      tree.lantern.shape=addBlock(p.colliders,{x:u,z:v,y0:y,y1:y+7.4,hx:.18,hz:.18});
     }
   }
   for(const {x,z,name} of p.districts){

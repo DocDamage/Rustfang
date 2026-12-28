@@ -128,4 +128,25 @@ function loft({ sections }) {
   return round(fromTriangles(triangles));
 }
 
-export const SOLIDS = { box: bevelBox, rod, lathe, ring, tube, plate, loft };
+// Blender exports closed, triangulated detail plates in part-local metres.
+function blenderMesh({ positions, indices }) {
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  if (indices) geo.setIndex(indices);
+  const out=indices?geo.toNonIndexed():geo;
+  if (out!==geo) geo.dispose();
+  out.computeVertexNormals();
+  return out;
+}
+
+/** Triangles from a machine file, with a normal for every corner. */
+function forged({ positions, indices, normals }) {
+  const points = new Float32Array(indices.length * 3);
+  for (let i = 0; i < points.length; i++) points[i] = positions[indices[Math.floor(i / 3)] * 3 + (i % 3)];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(points, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(normals, (v) => v / 127), 3));
+  return geo;
+}
+
+export const SOLIDS = { blenderMesh, forged, box: bevelBox, rod, lathe, ring, tube, plate, loft };

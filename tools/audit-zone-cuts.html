@@ -1,0 +1,36 @@
+<!doctype html><base href="../"><title>Arena zone seam checks</title>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.min.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<body><script type="module">
+import {Mesh,Vector3} from 'three';
+import {createZoneView} from './src/render/arena/zone-view.js';
+import {DUMMY_COLORS,DUMMY_PIECES,FAR_DUMMY_PIECES} from './src/render/dummy-model.js';
+import {buildPieces} from './src/render/shapes.js';
+import {arenaPlan} from './src/core/places.js';
+import {PIECES,tidyPiece} from './src/arena/pieces.js';
+import {unmatched} from './tools/posed-edges.mjs';
+import {clipFractures} from './src/render/world/fracture-clip.js';
+const counts={},failures=[];
+function audit(mesh,k){
+  const g=mesh.geometry;
+  const v=mesh.getVertexPosition(g.index?.getX(0)??0,new Vector3()).applyMatrix4(mesh.matrixWorld);
+  clipFractures(mesh,[{x:v.x,z:v.z,hx:.12,hz:.14,y0:v.y-.12,y1:v.y+.12,yaw:.35}]);
+  const open=unmatched(mesh);
+  if(open||mesh.geometry===g)failures.push({k,open,unchanged:mesh.geometry===g});
+  counts[k]=(counts[k]??0)+1;
+  if(g!==mesh.geometry)g.dispose();
+}
+for(const pieces of [DUMMY_PIECES,FAR_DUMMY_PIECES]){
+  const m=new Mesh(buildPieces(pieces,DUMMY_COLORS,()=>0));
+  audit(m,'target');m.geometry.dispose();m.material.dispose();
+}
+const view=createZoneView();
+for(const k of ['pad','strip','hoop'])for(const choice of [0,1,2]){
+  const raw={k,r:27};
+  for(const [dim,range] of Object.entries(PIECES[k].sizes))raw[dim]=range[choice];
+  const p=arenaPlan({name:k,spawn:[0,0,0],pieces:[tidyPiece(raw,250)]});
+  view.show(p.zones);view.update(1/60,1);view.root.updateMatrixWorld(true);
+  view.root.traverse(m=>{if(m.isMesh)audit(m,k);});
+}
+window.result={counts,failures};
+document.body.append(JSON.stringify(window.result));
+</script>

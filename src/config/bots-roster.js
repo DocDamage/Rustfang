@@ -1,9 +1,15 @@
 // How bots play each fighter. `strings` are presses in ai/fists.js form; every list holds the shared ones as well.
 // `reach` is [nearest, furthest] metres at which each big move is worth using, by form.
+import { nightly } from './nightmares.js';
+
 const SHARED = ['LLLL', 'LLH', 'LHH', 'DLH', 'LLF', 'LLHF', 'LLHJLLH', 'LLLL'];
 const style = (strings, reach) => ({ strings: [...SHARED, ...strings, ...strings], reach });
 
 export const HABITS = {
+  ...nightly(({ strings, far: [car, robot] }) => style(strings,
+    { car: [2, car], robot: [0, robot], carUlt: [3, car + 6], robotUlt: [0, 9] })),
+  'punchline': style(['LLH', 'DH', 'HL'], { car: [2, 20], robot: [0, 6], carUlt: [3, 26], robotUlt: [0, 9] }),
+  'highwire': style(['LHL', 'DH', 'LLH'], { car: [2, 26], robot: [0, 7], carUlt: [3, 30], robotUlt: [0, 9] }),
   'till': style(['LLH', 'HL', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'earthmover': style(['LLH', 'LHH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
   'railreaper': style(['LLH', 'DH'], { car: [2, 22], robot: [0, 6], carUlt: [3, 28], robotUlt: [0, 9] }),
@@ -39,6 +45,11 @@ export const HABITS = {
  * `repair` overrides the usual armor fraction for taking a detour to a repair pickup.
  */
 export const NATURES = {
+  ...nightly((row) => row.nature),
+  'punchline': { repair: 0.52, stay: [5, 10], rest: [7, 11], spare: 'wreck',
+    weak: 16, busy: 7, last: 11, calm: 0.58, shove: 14 },
+  'highwire': { repair: 0.6, stay: [4, 8], rest: [8, 12], spare: 'ride',
+    weak: 21, busy: 12, last: 16, calm: 0.5, shove: 18 },
   'till': { repair: 0.48, stay: [4, 9], rest: [7, 11], spare: 'wreck',
     weak: 14, busy: 6, last: 10, calm: 0.86, shove: 12 },
   'earthmover': { repair: 0.48, stay: [4, 9], rest: [7, 11], spare: 'wreck',

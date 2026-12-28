@@ -1,0 +1,72 @@
+"""What the sheets do not say on their own, by pedestrian. Rows and columns are sheet pixels.
+
+`pack` is something carried on the back: first and last row, half width, squareness, middle (their left is
+positive); a pair is its top and its bottom.
+`arms` is for arms drawn against a coat, with no paper to tell them apart: rows, each with how far out the inside of
+the arm is there, and the side of the coat.
+`coat` says whether the trunk runs down to the hem; `hem`, `fork` and `neck` are rows; `holes` are spots of paper
+between limbs that would be taken for cloth, and `keep` boxes of cloth that would be taken for paper; `hair` turns
+off looking for hair hanging behind, `swing` is how far to their left it hangs, `mane` paints its sides from the profile, and
+`wild` is for hair that stands out so far that the profile's face would show at the edges of the front."""
+
+FIXES = {
+    'RF003A': dict(keep=((120, 125, 140, 165), (668, 112, 684, 130), (657, 134, 684, 152))),
+    'RF014C': dict(holes=((662, 229),)),
+    'RF016C': dict(holes=((75, 251), (669, 251))),
+    'RF017A': dict(pack=(102, 226, 40, 3.5, 0)),
+    'RF017B': dict(pack=(100, 226, 39, 3.5, 0)),
+    'RF017D': dict(pack=(118, 218, 38, 3.5, 0)),
+    'RF034A': dict(pack=(108, 222, 43, 9, 0)),
+    'RF034B': dict(pack=(110, 226, 43, 9, -3)),
+    'RF034C': dict(pack=(103, 217, 44, 9, 0)),
+    'RF034D': dict(pack=(122, 240, 46, 9, -6)),
+    'RF035D': dict(keep=((112, 100, 187, 190), (700, 85, 748, 100), (692, 100, 760, 182))),
+    'RF037A': dict(keep=((690, 115, 704, 186), (778, 143, 794, 168))),
+    'RF042D': dict(pack=(138, 239, 40, 3.5, -5)),
+    'RF043C': dict(keep=((661, 238, 768, 252),)),
+    'RF044A': dict(pack=(105, 218, 39, 3.5, -4)),
+    'RF044B': dict(pack=(125, 230, 37, 3.5, 0)),
+    'RF045A': dict(pack=(98, 238, (17, 26), 3, (-12, -2))),
+    'RF045B': dict(pack=(90, 243, (20, 36), 3, (-9, 0))),
+    'RF045C': dict(pack=(80, 245, (17, 33), 3, (-26, 0))),
+    'RF045D': dict(pack=(80, 250, (18, 34), 3, 0)),
+    'RF046B': dict(holes=((71, 260), (202, 260))),
+    'RF061A': dict(holes=((334, 93),)),
+    'RF061G': dict(holes=((541, 113),)),
+    'RF087B': dict(arms=((148, 58, 57), (183, 62, 61), (219, 70, 69), (250, 73, 73), (276, 78, 77))),
+    'RF091D': dict(holes=((304, 179), (555, 181))),
+    'RF092C': dict(holes=((206, 229), (83, 231))),
+    'RF096B': dict(holes=((678, 223),)),
+    'RF097D': dict(holes=((803, 232),)),
+    'RF098B': dict(holes=((190, 203),)),
+    'RF100A': dict(holes=((295, 210), (579, 208))),
+    'RF100B': dict(holes=((287, 211), (572, 212))),
+    'RF100C': dict(holes=((324, 96),)),
+    'RF103A': dict(holes=((177, 170), (747, 172), (684, 173), (110, 172), (89, 239), (662, 242), (767, 223), (771, 255))),
+    'RF104C': dict(holes=((319, 170), (545, 154), (184, 197), (112, 178), (753, 178), (549, 178))),
+    'RF108A': dict(holes=((317, 92), (547, 94), (310, 178))),
+    'RF117A': dict(arms=((142, 35, 33), (165, 37, 27), (189, 38, 32), (212, 60, 48), (235, 69, 62), (278, 78, 78)),
+                   holes=((544, 175), (329, 175), (114, 175), (689, 175), (181, 179), (85, 225), (657, 231))),
+    'RF119D': dict(holes=((547, 171),)),
+    'RF120A': dict(holes=((786, 230),)),
+    'RF123C': dict(holes=((774, 222),)),
+    'RF134A': dict(holes=((555, 182), (314, 182))),
+    'RF137C': dict(arms=((120, 40, 39), (211, 41, 40), (225, 45, 44), (250, 51, 51), (278, 57, 57))),
+    'RF137D': dict(arms=((120, 46, 45), (191, 52, 51), (227, 58, 57), (251, 60, 60), (278, 68, 68))),
+    'RF138A': dict(holes=((328, 138), (546, 138))),
+    'RF138D': dict(holes=((547, 181), (307, 187))),
+    'RF140A': dict(holes=((546, 183), (314, 185))),
+    'RF140C': dict(holes=((311, 156), (550, 156), (553, 176), (308, 180))),
+    'RF140D': dict(holes=((565, 181), (295, 183))),
+    'RF142A': dict(holes=((333, 81), (541, 81))),
+    'RF142B': dict(holes=((576, 173), (294, 179))),
+    'RF146B': dict(arms=((130, 47, 46), (177, 51, 49), (219, 57, 56), (259, 61, 61), (276, 67, 66))),
+    'RF148B': dict(holes=((79, 231),)),
+    'RF151C': dict(holes=((667, 224), (200, 225))),
+    'RF154B': dict(holes=((311, 169), (553, 170)), keep=((100, 98, 178, 204),)),
+    'RF157A': dict(arms=((134, 33, 32), (155, 35, 34), (203, 45, 44), (231, 53, 49), (251, 56, 52), (270, 59, 53))),
+    'RF157C': dict(arms=((134, 42, 41), (191, 48, 47), (223, 52, 51), (251, 63, 62), (275, 70, 69))),
+    'RF158A': dict(arms=((140, 53, 52), (191, 57, 56), (223, 61, 60), (251, 64, 63), (276, 69, 68))),
+    'RF164C': dict(holes=((773, 220),)),
+    'RF165C': dict(keep=((95, 285, 140, 400),)),
+}

@@ -36,7 +36,7 @@ export function universitySigns(plan){
   const {land}=plan.colliders;
   const markers=[];
   for(const [a,b,yaw,title,subtitle] of posts){
-    for(const d of [0,-1,1,-2,2,3,-3,4,-4]){
+    for(const d of [0,-1,1,-2,2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9,10,-10,11,-11,12,-12]){
       const x=a+Math.cos(yaw)*d,z=b-Math.sin(yaw)*d;
       if(!openGround(plan,x,z,1.19)||plan.corridors.inRoad(x,z))continue;
       const y=land.heightAt(x,z);

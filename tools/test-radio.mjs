@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { locateEpisode } from '../src/audio/radio.js';
-const m = JSON.parse(readFileSync(new URL('../assets/radio/manifest.json', import.meta.url)));
+const source = process.env.RUSTFANG_VOICE_SOURCE;
+const manifest = source ? pathToFileURL(resolve(source, 'assets/radio/manifest.json'))
+  : new URL('../assets/radio/manifest.json', import.meta.url);
+const m = JSON.parse(readFileSync(manifest));
 assert.equal(m.schema,1);
 const ids=new Set();
 let count=0;
@@ -12,7 +17,7 @@ for(const s of m.stations) {
     assert(!ids.has(t.id));ids.add(t.id);
     assert(t.duration_seconds>0);
     assert(['Public domain (US)','CC BY 4.0','CC BY-SA 4.0'].includes(t.license));
-    const f=new URL(t.file,new URL('../assets/radio/manifest.json',import.meta.url));
+    const f=new URL(t.file, manifest);
     assert(existsSync(f));assert.equal(statSync(f).size,t.bytes);
     assert.equal(createHash('sha256').update(readFileSync(f)).digest('hex'),t.sha256);
     count++;

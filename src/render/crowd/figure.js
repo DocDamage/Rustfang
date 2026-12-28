@@ -8,9 +8,6 @@ const NECK = 0.64;
 const SHOULDER = [0.3, 0.55];
 const ONE = new Vector3(1, 1, 1);
 
-/** Angles in radians. Arms and legs swing forward about their joints; `out` lifts both arms to the side. */
-export const createPose = () => ({ armL: 0, armR: 0, legL: 0, legR: 0, out: 0, apart: 0, lean: 0, nod: 0 });
-
 /** `limit` is how many people may be drawn at once. */
 export function createFigures(root, material, skins) {
   const meshes = {};

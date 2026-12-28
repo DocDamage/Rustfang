@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8"><base href="../">
+<title>Rustfang • Pedestrian turnaround</title>
+<style>
+body{margin:0;background:#221e28;color:#fff0ce;font:700 14px Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<canvas></canvas>
+<script type="module">
+// Pedestrians in the game's own ink, to hold against their sheets.
+// ?id=rf001a (or several, or &from=0&count=24) &cols=6 &pose=drawn|stand|walk|run|fly &turn=degrees &views=4
+import {Color,PerspectiveCamera} from 'three';
+import {FOLK} from './src/config/folk.js';
+import {MARK} from './src/config/ink.js';
+import {createFolk} from './src/render/crowd/folk.js';
+import {createPose} from './src/render/crowd/pose.js';
+import {restOf} from './src/render/crowd/folk-pose.js';
+import {createStage} from './src/render/stage.js';
+const q=new URLSearchParams(location.search),num=(k,v)=>Number(q.get(k)??v);
+const from=num('from',0),ids=q.get('id')?.split(',')??FOLK.slice(from,from+num('count',1));
+const stage=createStage(document.querySelector('canvas'),{quality:'high',resolution:num('sharp',1.5),outline:1});
+stage.scene.userData.stageSky.visible=false;
+stage.scene.background=new Color(q.has('dark')?0x4a4250:0xc9c7c6);
+stage.scene.fog.near=9000;stage.scene.fog.far=9999;
+const folk=createFolk(stage.scene,ids,0xe0a048,{mark:MARK.props,lift:.8,line:.8});
+await folk.prepare();
+const kind=q.get('pose')??'drawn',views=num('views',4),cols=num('cols',Math.min(ids.length,3)),
+  rows=Math.ceil(ids.length/cols),step=1.06,wide=step*views+.12,high=2.02;
+const yaws=views===1?[0]:views===2?[0,Math.PI]:[0,Math.PI/2,-Math.PI/2,Math.PI];
+const cam=new PerspectiveCamera(4,innerWidth/innerHeight,1,900);
+const tall=Math.max(rows*high,cols*wide/cam.aspect),far=tall/2/Math.tan(Math.PI/90);
+cam.position.set(0,0,far);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
+function frame(now){
+  folk.begin(q.has('thin')?undefined:cam.position.clone().set(0,0,0));
+  ids.forEach((_,i)=>{
+    const x=((i%cols)-(cols-1)/2)*wide,y=((rows-1)/2-Math.floor(i/cols))*high-.93,pose=createPose();
+    const info=folk.store.infos[i],rest=restOf(info),beat=now*6;
+    if(kind==='drawn')Object.assign(pose,{out:rest.arms[0].drawn-rest.arms[0].hang,apart:rest.legs[0].drawn*.58});
+    if(kind==='walk'||kind==='run'){
+      const s=Math.sin(beat)*(kind==='run'?1:.5),c=Math.cos(beat);
+      Object.assign(pose,{legL:s,legR:-s,kneeL:Math.max(0,c)*.9+.08,kneeR:Math.max(0,-c)*.9+.08,armL:-s*.8,armR:s*.8,
+        elbowL:.35,elbowR:.35,twist:s*.15});
+      if(kind==='run')Object.assign(pose,{armL:2.6,armR:2.6,lean:.24,out:.35});
+    }
+    if(kind==='fly')Object.assign(pose,{armL:2.9,armR:1.6,legL:.8,legR:-.7,out:.6,apart:.25,kneeL:.9,kneeR:.3});
+    yaws.forEach((yaw,v)=>folk.at(i,x+(v-(yaws.length-1)/2)*step,y,0,yaw+num('turn',0)*Math.PI/180,0,0,pose));
+  });
+  folk.end();
+}
+frame(num('time',.3));
+stage.follow(0,0,0,cam);
+if(q.has('live'))stage.renderer.setAnimationLoop(t=>{frame(t/1000);stage.draw(null,cam);});
+else for(let i=0;i<3;i++)stage.draw(null,cam);
+document.body.dataset.ready='yes';
+window.plate={stage,cam,folk,frame,far};
+</script>

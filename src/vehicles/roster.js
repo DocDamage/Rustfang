@@ -1,8 +1,19 @@
 // Finds a fighter's model and style. Hellblock is always ready; the others load the first time they are picked.
+import { nightly } from '../config/nightmares.js';
 import { STYLE } from '../robots/styles/hellblock.js';
 import { MODEL } from './hellblock/model.js';
+import { prepareForged } from './forged.js';
+
+async function nightmare(id) {
+  const [{ MODELS }, { STYLES }] = await Promise.all([import('./nightmares/models.js'),
+    import('../robots/styles/nightmares.js')]);
+  return [{ MODEL: MODELS[id] }, { STYLE: STYLES[id] }];
+}
 
 const LOADERS = {
+  ...nightly((row, id) => () => nightmare(id)),
+  'punchline': () => Promise.all([import('./punchline/model.js'), import('../robots/styles/punchline.js')]),
+  'highwire': () => Promise.all([import('./highwire/model.js'), import('../robots/styles/highwire.js')]),
   'till': () => Promise.all([import('./till/model.js'), import('../robots/styles/till.js')]),
   'earthmover': () => Promise.all([import('./earthmover/model.js'), import('../robots/styles/earthmover.js')]),
   'railreaper': () => Promise.all([import('./railreaper/model.js'), import('../robots/styles/railreaper.js')]),
@@ -33,6 +44,7 @@ const ready = new Map([['hellblock', { model: MODEL, style: STYLE }]]);
 export const lookOf = (id) => ready.get(id);
 
 export async function loadLook(id) {
+  await Promise.all([prepareForged(id), prepareForged(`${id}-alt`)]);
   if (!ready.has(id)) {
     const [model, style] = await LOADERS[id]();
     ready.set(id, { model: model.MODEL, style: style.STYLE });

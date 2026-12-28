@@ -55,7 +55,7 @@ export function createPickupsView(root, material, skins) {
 
   return {
     /** `eye` is where the camera is: markers right in front of it are left out. */
-    update(pickups, now, time, eye, otherEye) {
+    update(pickups, now, time, eye, otherEye, compact=false) {
       reserve(pickups.length);
       for (const meshes of kinds.values()) for (const mesh of meshes) mesh.count = 0;
       let n = 0;
@@ -75,7 +75,7 @@ export function createPickupsView(root, material, skins) {
         const tall = ready ? (p.health ? 15 : 8) : 0;
         beam.setMatrixAt(n, matrix.compose(pos, quat, size.set(wide, tall * wide, wide)));
         n += 1;
-        if (!ready) return;
+        if (!ready || (compact && far > 80)) return;
         const pop = Math.min(1, Math.max(0.05, (time - p.back) * 4));
         quat.setFromAxisAngle(UP, now * 1.7 + i);
         pos.set(p.x, p.y + 1.7 + Math.sin(now * 2.4 + i) * 0.16, p.z);

@@ -1,3 +1,4 @@
+import {mountedContact} from '../combat/mounted-contact.js';
 // Buzzsaw Highway: the whole motorcycle becomes one blade the size of a house front. Streets, people and walls are all
 // the same to it: it goes along the first, through the second and straight up the third.
 import { scar } from '../city/scars.js';
@@ -49,8 +50,10 @@ function cut(f, world) {
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || cutsOf(s, t) > 1 || lately(s, t, world.time)) continue;
     if (gapTo(t, b.x + sin * buzzsaw.reach, b.y + 1.6, b.z + cos * buzzsaw.reach) > buzzsaw.radius) continue;
+    const contact=mountedContact(world,f,t,b.x + sin * buzzsaw.reach, b.y + 1.6, b.z + cos * buzzsaw.reach,buzzsaw.radius);
+    if(contact===null)continue;
     s.hits.push({ t, at: world.time });
-    const answer = land(world, f, t, buzzsaw.cut, buzzsaw.knock, buzzsaw.stop, sin, cos);
+    const answer = land(world, f, t, buzzsaw.cut, buzzsaw.knock, buzzsaw.stop, sin, cos, contact);
     if (answer === 'hit' || answer === 'broken') countHit(f, shareOf(t, buzzsaw.cut), buzzsaw.name);
     f.hitstop = 0;
   }

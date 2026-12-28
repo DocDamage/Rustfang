@@ -1,3 +1,4 @@
+import {rigidVertex} from '../rigid-shader.js';
 // Lamps and embers: unshaded, unless they have been knocked out.
 import { MeshBasicMaterial } from 'three';
 import { inked } from '../ink/shared.js';
@@ -14,6 +15,7 @@ export function createLampMaterial(marks, ink) {
         vOut = mod(floor(gone / (position.x > 0.0 ? 1.0 : 2.0)), 2.0);
         transformed.z -= vOut * 0.06;`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>${WOUND_VERTEX_SMEAR}`);
+    shader.vertexShader=rigidVertex(shader.vertexShader);
     shader.fragmentShader = `flat varying float vOut;\n${shader.fragmentShader}`
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.01, 0.018), vOut);`);

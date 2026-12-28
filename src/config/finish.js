@@ -1,4 +1,6 @@
 // Dying hard, and killing properly.
+import { nightly } from './nightmares.js';
+
 export const GASP = {
   time: 3, // seconds a fighter burns instead of dying, once a life
   armor: 45, // what landing a hit gives back
@@ -23,6 +25,11 @@ export const FINISH = {
  * it ([ahead, up]), and `way` what becomes of them.
  */
 export const EXECUTIONS = {
+  ...nightly((row) => row.finish),
+  'punchline': { name: 'LAST LAUGH', way: 'boxed', blows: [0.3, 0.6, 1, 1.38, 1.9],
+    place: [[2.7, 0], [2.4, 0], [2.1, 0.3], [2.1, 0]] },
+  'highwire': { name: 'FINAL BOW', way: 'whirled', blows: [0.3, 0.6, 1, 1.38, 1.84],
+    place: [[2.6, 0], [2.3, 0], [2, 0.7], [2, 0]] },
   'till': { name: 'NO REFUNDS', way: 'buried', blows: [0.3, 0.6, 1, 1.38, 1.7],
     place: [[2.6, 0], [2.3, 0], [2, 0.25], [2, 0]] },
   'earthmover': { name: 'SIGNED OFF', way: 'buried', blows: [0.3, 0.6, 1, 1.38, 1.7],

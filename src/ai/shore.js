@@ -104,7 +104,7 @@ export function evacuate(brain, world) {
   if (left > SHORE.late * inertia(f) && world.time < brain.goAt) return false;
   // Once on the way, stay on course even if transforming or closing the gap makes the trip look shorter.
   // Damaged or heavier frames need longer to turn and accelerate clear of the edge.
-  const travel = (SHORE.spare + gap * (car ? SHORE.drive : SHORE.run)) * inertia(f);
+  const travel = (SHORE.spare + 1.5 * Math.max(f.body.roadWet || 0, f.body.mud || 0) + gap * (car ? SHORE.drive : SHORE.run)) * inertia(f);
   if (brain.goAt !== LEAVING && left > travel) return false;
   brain.goAt = LEAVING;
   brain.string = '';

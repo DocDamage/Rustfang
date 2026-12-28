@@ -22,6 +22,7 @@ same simulation as the original stages. All coordinates are in metres.
 | Elm City Armageddon | 79.76 km² | New Haven and West Haven at 1:1 horizontal scale |
 | Timberfall | 2,500 x 2,500 m | Original Pacific Northwest region, eight districts |
 | Gilded Apocalypse | 2,000 x 2,000 m | Original Dubai-inspired city, seven districts |
+| [Las Vegas](world-tour/vegas/README.md) | 9,500 × 12,500 m | Central Las Vegas, 21 starts |
 
 Elm City spans downtown, the Green, Old Campus, Cross Campus, Whalley,
 Dixwell, Grand Avenue, Grand Avenue Bridge, Tomlinson Bridge, Union Station
@@ -73,7 +74,7 @@ an exact real-world GIS replica.
   vegetation and road markings. Render geometry is released outside reach.
 - `assets/stages/elm-city/`: compressed geographic tiles and source credit.
 
-The three maps have distinct skies, mist and ground shading. The original regions
+The four maps have distinct skies, mist and ground shading. The original regions
 use terrain-following roads with lane markings, shoulders and animated water.
 Timberfall has 13,572 firs, three steel crossings, 65 collidable gables and detailed
 shorelines and industrial yards. Gilded Apocalypse has stepped towers, an opera
@@ -99,6 +100,7 @@ matches and practice sessions without unlocking the bosses.
 From the repository root:
 ```sh
 node tools/check.mjs
+node tools/test-vegas.mjs
 node tools/test-elm-city.mjs
 node tools/test-elm-detail.mjs
 node tools/test-elm-landmarks.mjs

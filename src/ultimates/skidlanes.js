@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // No Brakes, on wheels: a line, a skid, a line, a skid. He has to drive every metre of it, and between two of them
 // everybody can see which way he is pointing.
 import { scar } from '../city/scars.js';
@@ -50,9 +51,11 @@ function through(f, sin, cos, world) {
     const had = s.hits.filter((hit) => hit.t === t);
     if (had.length >= lanes.most || had.some(({ step }) => step === s.step)) continue;
     if (Math.hypot(t.body.x - x, t.body.z - z) > lanes.radius) continue;
+    const contact=volumeContact(world,t,x,b.y+1,z,lanes.radius);
+    if(contact===null)continue;
     s.hits.push({ t, step: s.step });
     const last = had.length === lanes.most - 1;
-    const answer = land(world, f, t, lanes.part, last ? lanes.last : lanes.knock, lanes.stop, sin, cos);
+    const answer = land(world, f, t, lanes.part, last ? lanes.last : lanes.knock, lanes.stop, sin, cos, contact);
     if (!landed(answer)) continue;
     countHit(f, shareOf(t, lanes.part), lanes.name);
     world.events.emit('skidThrough', { by: f, x: t.body.x, y: t.body.y + 1.6, z: t.body.z, dx: sin, dz: cos });

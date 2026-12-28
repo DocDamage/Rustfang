@@ -1,3 +1,4 @@
+import {bladeContact} from '../combat/armor-contact.js';
 // Street Cleaning: both brushes come out until they touch the shops on either side, and then he sets off.
 import { scar } from '../city/scars.js';
 import { seekTarget } from '../combat/targeting.js';
@@ -37,11 +38,13 @@ function sweep(f, world) {
     const [ahead, side] = [dx * sin + dz * cos, dx * cos - dz * sin];
     if (ahead < -1 || ahead > cleaning.front || Math.abs(side) > cleaning.half + 0.6) continue;
     if (Math.abs(t.body.y - b.y) > cleaning.high) continue;
+    const contact=bladeContact(world,f,t,1,cleaning.front,cleaning.half+.6,cleaning.high);
+    if(contact===null)continue;
     s.hits.push({ t, at: world.time });
     const lean = side / cleaning.half / 2; // off to whichever side they were on
     const long = Math.hypot(1, lean);
     const answer = land(world, f, t, cleaning.part, cleaning.knock, cleaning.stop, (sin + cos * lean) / long,
-      (cos - sin * lean) / long);
+      (cos - sin * lean) / long, contact);
     if (landed(answer)) {
       countHit(f, shareOf(t, cleaning.part), cleaning.name);
       world.events.emit('swept', { by: f, target: t });

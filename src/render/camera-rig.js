@@ -7,7 +7,7 @@ import { CAR } from '../core/fighter.js';
 import { clamp, clamp01, damp, lerp, smooth, wrapAngle } from '../core/maths.js';
 import { isAloft } from '../ultimates/special.js';
 import { createReading, nearCurve, readCurve } from '../physics/curves.js';
-import { groundAt } from '../physics/queries.js';
+import { groundAt, castSegment } from '../physics/queries.js';
 import { createIntro } from './camera-intro.js';
 import { createCombatFrame } from './combat-frame.js';
 import { createVenueCamera } from './venue-camera.js';
@@ -151,6 +151,27 @@ export function createCameraRig(camera, f, options = {}, scene) {
       return seen;
     },
     update(motion, look, world, dt, now) {
+      if(f.passenger){
+        const yaw=motion.yaw+(look.back?Math.PI:0),s=Math.sin(yaw),c=Math.cos(yaw);
+        const hall=f.passenger.walk;
+        const d=hall?7.2:f.passenger.ride.bumper?8:12;
+        focus.set(motion.x,motion.y+1.5,motion.z);
+        camera.up.set(0,1,0);
+        camera.position.set(motion.x-d*s,motion.y+(hall?2.92:5),motion.z-d*c);
+        if(f.passenger.ride.service&&!hall&&!f.passenger.tunnel){
+          // Keep the roof in view beneath short overpasses. Try a lower chase
+          // angle before shortening the camera arm.
+          const reach=()=>castSegment(world.colliders,focus.x,focus.y,focus.z,
+            camera.position.x,camera.position.y,camera.position.z);
+          if(reach()<1){
+            camera.position.y=motion.y+2.65;
+            const clear=reach();
+            if(clear<1)camera.position.lerp(focus,1-Math.max(0,clear-.05));
+          }
+        }
+        camera.lookAt(motion.x+4*s,motion.y+1,motion.z+4*c);
+        return;
+      }
       airTime = f.body.grounded || f.climb.active ? 0 : airTime + dt;
       const cinema = staged(f, world.time) && !options.reducedMotion;
       const room = venue.locate(world.colliders, motion, look, f.form === CAR);

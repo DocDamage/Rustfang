@@ -1,3 +1,4 @@
+import {scriptedContact} from '../combat/armor-contact.js';
 // Final Round: a ring of fire goes up round somebody. If they are still in it when the bell goes they get twelve
 // punches and an uppercut that clears the skyline.
 import { scar } from '../city/scars.js';
@@ -40,7 +41,7 @@ const inside = ({ body: b }, s) => Math.hypot(b.x - s.x, b.z - s.z) <= round.rin
 /** The bell. Returns whoever is caught: the one it was meant for, or the nearest to the middle. */
 function trap(f, world) {
   const s = f.super;
-  const caught = world.targets.filter((t) => t !== f && t.canBeHit() && !t.tie.kind && inside(t, s));
+  const caught = world.targets.filter((t) => t !== f && t.canBeHit() && !t.tie.kind && inside(t, s) && scriptedContact(world,f,t,{volume:'jab'})!==null);
   const t = caught.includes(s.target) ? s.target : caught[0];
   if (!t) return null;
   const hit = { from: f, heavy: true, pierce: true, shot: false, vx: 0, vy: 0, vz: 0 };
@@ -61,7 +62,7 @@ function uppercut(f, t, world) {
   const [sin, cos] = [Math.sin(f.yaw), Math.cos(f.yaw)];
   const { x, y, z } = t.body;
   untie(f);
-  land(world, f, t, round.upper, [round.out, round.up], round.stop, sin, cos);
+  if(land(world, f, t, round.upper, [round.out, round.up], round.stop, sin, cos)==='missed')return;
   countHit(f, shareOf(t, round.upper), round.name);
   for (const other of world.targets) {
     if (other === f || other === t || !other.canBeHit() || gapTo(other, x, y + 1, z) > round.blast * 0.7) continue;
@@ -98,6 +99,7 @@ function flurry(f, t, dt, world) {
   s.step += 1;
   s.time = round.jabTime;
   if (s.step < round.punches) {
+    if(scriptedContact(world,f,t,{volume:'jab'})===null)return;
     Object.assign(t.tie, { step: s.step + 1, struckAt: world.time });
     const damage = shareOf(t, round.jab);
     countHit(f, damage, round.name);

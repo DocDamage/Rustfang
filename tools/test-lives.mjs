@@ -87,6 +87,7 @@ function start(seed = 3) {
 for (const [form, rate] of [[CAR, MEND.car], [BOT, MEND.robot]]) {
   const { world, step } = start(6);
   const [f, by] = world.fighters;
+  for (const p of world.crowd.people) p.dare = Infinity; // nobody in the street joins in
   f.form = form;
   f.flip.p = form === BOT ? 1 : 0;
   shapeBody(f);

@@ -1,0 +1,33 @@
+Orlando 69473 buildings 46028 trees 938 galleries
+Connected [ -1640, -155 ] [ -1658.3000000000002, -152.5 ] Sand Pines Estates Blvd
+Connected [ -1640, 155 ] [ -1647.5, 203.9 ] Dowdy Ct
+Connected [ 1640, -155 ] [ 1650.8000000000002, -434.20000000000005 ] Major Blvd
+Connected [ 1640, 155 ] [ 1799.3000000000002, 147.20000000000002 ] Belz Pkwy
+Connected [ -155, -1640 ] [ -174.60000000000002, -1716.1000000000001 ] Winder Lynne Ln
+Connected [ 155, -1640 ] [ 153.5, -1718.8000000000002 ] Oak Chase Ct
+Connected [ -155, 1640 ] [ -48.400000000000006, 1894.1000000000001 ] International Dr
+Connected [ 155, 1640 ] [ -48.400000000000006, 1894.1000000000001 ] International Dr
+Road probes 52445 blocked 0
+Panic Pier 602.2 40 40
+Shuttle 1024.0 48 48
+Dead Letter 1468.4 112 112
+Timber Panic 1187.0 112 112
+Sugar Crash 1477.5 112 112
+Time Share 1188.2 112 112
+Pay Spiral 1120.1 112 112
+Gold Rush 1102.7 112 112
+Sidewinder 1339.5 112 112
+Ice Breaker 1293.7 112 112
+Afterburn 1167.3 112 112
+Tidal Wave 1271.3 112 112
+Night Shift 1225.1 112 112
+Final Notice 1683.2 112 112
+Coaster meters 16126.228608130074
+Drive -1640 -155 59 1799 -419.5 -155.0
+Drive -1640 155 109 1799 -419.5 155.0
+Drive 1640 -155 440 1799 419.5 -155.0
+Drive 1640 155 267 1799 419.5 155.0
+Drive -155 -1640 151 1799 -155.0 -419.5
+Drive 155 -1640 151 1799 155.0 -419.5
+Drive -155 1640 434 1799 -155.0 419.5
+Drive 155 1640 506 1799 155.0 419.5

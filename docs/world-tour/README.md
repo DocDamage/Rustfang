@@ -13,6 +13,15 @@ The preview uses the game's Three.js version. A successful draw sets
 
 [Venue interiors](#inside-the-venues) · [Boulevard and West Haven](#the-boulevard-and-west-haven) · [UNH](#university-of-new-haven) · [Hospital areas](#yale-new-haven-hospital-areas)
 
+## Cinematic flyover
+
+[![Rustfang — Elm City / World Tour](new-haven-trailer-poster.jpg)](Rustfang_New_Haven_Cinematic_Flyover.mp4)
+
+[Watch / download the full 59.5-second MP4](Rustfang_New_Haven_Cinematic_Flyover.mp4). The cinematic montage uses
+25 moving cameras from the World Tour renderer, including New Haven, West Haven and both Milford approaches.
+The capture uses interpolated 24 fps playback, a 2.39:1 film frame (1280 × 720 export), and the supplied Midnight
+Velocity score (track 01, embedded title "Midnight Overpass"). The repository contains a web-optimized encode of the full trailer, with its soundtrack and named location chapters.
+
 ## New Haven
 
 [Landmark references, measurements and limits](../ELM-LANDMARKS.md)

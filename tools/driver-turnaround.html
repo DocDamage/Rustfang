@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8"><base href="../">
+<title>Rustfang • Driver turnaround</title>
+<style>
+body{margin:0;background:#221e28;color:#fff0ce;font:700 14px Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}img{display:block;width:100vw}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}
+</script>
+<canvas></canvas>
+<script type="module">
+// One driver from the front, side and back in the game's own ink, to hold against the drawn sheet.
+// ?id=skidrift &alt &armed=0..5 &close (heads) &shout|blink|surprise|focus &lift=0..1 (shade strength)
+import {Color,PerspectiveCamera} from 'three';
+import {FIGHTERS} from './src/config/fighters.js';
+import {createFighter} from './src/core/fighter.js';
+import {createStage} from './src/render/stage.js';
+import {buildDriver} from './src/drivers/rig.js';
+import {prepareSculpt} from './src/drivers/sculpts.js';
+import {poseDriver} from './src/drivers/motion.js';
+import {loadout} from './src/drivers/kit.js';
+const q=new URLSearchParams(location.search),id=q.get('id')??'skidrift',alt=q.has('alt'),close=q.has('close');
+const stage=createStage(document.querySelector('canvas'),{quality:'high',resolution:1.5,outline:1});
+stage.scene.userData.stageSky.visible=false;
+stage.scene.background=new Color(q.has('dark')?0x4a4250:0xc9c7c6);
+stage.scene.fog.near=80;stage.scene.fog.far=140;
+await prepareSculpt(id,alt);
+const views=[0,-Math.PI/2,Math.PI,-.6],gap=close?.82:1.12,look=close?1.77:1.06;
+views.forEach((yaw,i)=>{
+  const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0),armed=q.get('armed');
+  f.driver=loadout(id,Number(armed??0));f.body.grounded=true;
+  for(let k=0;k<40;k++)poseDriver(rig,f,{x:(i-1.5)*gap,y:0,z:0,yaw,moved:0},2+k/60,1/60);
+  if(armed===null)rig.limbs.forEach(l=>l.items.forEach(item=>item.visible=false));
+  const {morphTargetDictionary:map,morphTargetInfluences:mix}=rig.expression??{};
+  for(const name of ['Blink','Look','Focus','Surprise','Shout'])if(q.has(name.toLowerCase())){
+    mix[map[name]]=Number(q.get(name.toLowerCase())||1);
+    if(name==='Shout')rig.bones.jaw.rotation.x=.21*mix[map[name]];
+  }
+  if(q.has('lift')&&rig.expression)rig.expression.material.userData.ink.inkLift.value=Number(q.get('lift'));
+  stage.scene.add(rig.root);
+});
+const cam=new PerspectiveCamera(8,innerWidth/innerHeight,.1,100);
+const width=gap*4,tall=Math.max(close?.62:2.3,width/cam.aspect);
+cam.position.set(0,look,tall/2/Math.tan(Math.PI/45));
+cam.lookAt(0,look,0);cam.updateProjectionMatrix();
+stage.renderer.setAnimationLoop(()=>stage.draw(null,cam));
+document.body.dataset.ready='yes';
+window.plate={stage,cam};
+</script>

@@ -1,11 +1,18 @@
 // Draws the people: in the street, on board, on the chain, and on their way to somebody.
 import { Color, Euler, Group, Matrix4, Quaternion, Vector3 } from 'three';
 import { MEAT } from '../../config/crowd.js';
+import { FOLK } from '../../config/folk.js';
+import { MARK } from '../../config/ink.js';
 import { onChain } from '../../crowd/meat/flail.js';
 import { clamp01, lerp, lerpAngle } from '../../core/maths.js';
 import { createMachineMaterial } from '../machine-material.js';
-import { createFigures, createPose } from './figure.js';
+import { actCharge, actDown, actFlail, actWalk, actWork } from './acting.js';
+import { createFigures } from './figure.js';
+import { actFight, actMob } from './fights/index.js';
+import { createFolk } from './folk.js';
+import { phaseOf } from './gait.js';
 import { BATTER, SEATS } from './passengers.js';
+import { createPose } from './pose.js';
 
 const SEEN = 130; // metres from the camera
 const FLAT = Math.PI / 2;
@@ -13,12 +20,18 @@ const LAID = { roundtrip: 1 }; // flat on their backs, whichever way it is going
 const FLYING = { body: 1, sling: 1, snack: 1, tyre: 1,
   roundtrip: 1, skydiver: 1, spitfire: 1, nonstop: 1, conscript: 1 }; // the rest arrive in a box
 const ROLL = 15; // how fast a tyre turns, and whoever is in it
+const LOOK = { mark: MARK.props, lift: 0.8, line: 0.8 }; // how the ink treats them
+const LEAP = 2; // metres in one go: somebody else's place rather than a step
 const batter = new Color(BATTER);
 
-export function createCrowdView(scene, world, skins) {
+/** With `half` they are painted at half the size, for phones. */
+export function createCrowdView(scene, world, skins, half = false) {
   const root = new Group();
   scene.add(root);
-  const figures = createFigures(root, createMachineMaterial(skins.map), skins);
+  const material = createMachineMaterial(skins.map);
+  const plain = createFigures(root, material, skins); // until the others have been fetched
+  const folk = createFolk(root, world.cast.map((who) => FOLK[who]), BATTER, LOOK, { material, skins }, half);
+  let figures = plain;
   const pose = createPose();
   const frame = new Matrix4();
   const local = new Matrix4();
@@ -27,42 +40,48 @@ export function createCrowdView(scene, world, skins) {
   const euler = new Euler(0, 0, 0, 'YXZ');
   const one = new Vector3(1, 1, 1);
   const at = { x: 0, y: 0, z: 0, yaw: 0 };
-  const yaws = [];
+  const paths = []; // how everybody is getting along: where they were, which way they faced and which foot is next
+  let last = 0;
 
-  /** Arms and legs all over the place. */
-  function flail(now, id, amount = 1) {
-    const beat = now * 17 + id * 2.3;
-    Object.assign(pose, { armL: 2.2 + Math.sin(beat) * 0.9 * amount, armR: 2.2 + Math.cos(beat * 1.1) * 0.9 * amount,
-      legL: Math.sin(beat * 0.9) * 0.9 * amount, legR: Math.cos(beat) * 0.9 * amount, out: 0.6, apart: 0.25,
-      lean: 0, nod: -0.3 });
+  const flail = (now, id, amount = 1) => actFlail(pose, now + id * 2.3, amount);
+
+  /** Follows somebody's feet. Returns how fast they are going and how far round their stride is. */
+  function follow(p, x, z, dt) {
+    const path = paths[p.id] ??= { x, z, yaw: p.yaw, beat: p.id * 1.7, speed: 0 };
+    const ahead = (x - path.x) * Math.sin(p.yaw) + (z - path.z) * Math.cos(p.yaw);
+    if (Math.abs(ahead) > LEAP) Object.assign(path, { yaw: p.yaw, speed: 0 });
+    else if (dt > 0) {
+      path.speed = lerp(path.speed, ahead / dt, Math.min(1, dt * 9));
+      path.beat += phaseOf(ahead, Math.abs(path.speed));
+    }
+    path.yaw = lerpAngle(path.yaw, p.yaw, Math.min(1, dt * 12));
+    return Object.assign(path, { x, z });
   }
 
-  /** One step for every 1.5 metres or so, longer when running. */
-  function stride(p, now) {
-    const fast = clamp01((p.speed - 2) / 3);
-    const beat = now * lerp(6.2, 14, fast) + p.id * 1.7;
-    const wide = clamp01(p.speed / 1.2) * lerp(0.5, 1, fast);
-    const swing = Math.sin(beat) * wide;
-    Object.assign(pose, { legL: swing, legR: -swing, out: 0.08 + fast * 0.35, apart: 0, lean: fast * 0.24,
-      nod: -fast * 0.2, armL: fast > 0.3 ? 2.6 + Math.sin(beat * 1.3) * 0.4 : -swing * 0.8,
-      armR: fast > 0.3 ? 2.6 - Math.sin(beat * 1.3) * 0.4 : swing * 0.8 });
-    return Math.abs(Math.cos(beat)) * lerp(0.03, 0.1, fast);
+  function onFoot(p, x, y, z, now, dt) {
+    const path = follow(p, x, z, dt);
+    if (p.prey && p.squared >= 0) actMob(pose, p, now);
+    else if (p.prey) actCharge(pose, path.beat, Math.abs(path.speed), now + p.id);
+    else if (p.foe && p.squared >= 0) actFight(pose, p, now);
+    else if (p.work) actWork(pose, p.who, now - p.since);
+    else actWalk(pose, p.who, path.beat, Math.abs(path.speed), now + p.id * 3.1, p.state === 'flee');
+    const [s, c] = [Math.sin(path.yaw), Math.cos(path.yaw)];
+    const { ahead, aside, rise, turn, pitch, roll } = pose;
+    figures.at(p.id, x + s * ahead + c * aside, y + rise, z + c * ahead - s * aside, path.yaw + turn, pitch, roll,
+      pose);
   }
 
-  function inTheStreet(p, alpha, now) {
+  function inTheStreet(p, alpha, now, dt) {
     const [x, y, z] = [lerp(p.px, p.x, alpha), lerp(p.py, p.y, alpha), lerp(p.pz, p.z, alpha)];
     if (p.state === 'fly') {
       const since = now - p.at;
       flail(now, p.id);
       figures.at(p.id, x, y, z, p.yaw, since * p.spin, since * p.spin * 0.3, pose);
     } else if (p.state === 'down') {
-      Object.assign(pose, { armL: 2.4, armR: 0.5, legL: 0.3, legR: -0.2, out: 0.7, apart: 0.3, lean: 0, nod: 0.2 });
+      actDown(pose);
       const gone = clamp01(p.wait * 1.4); // sinks out of sight at the end
       figures.at(p.id, x, y - 0.74 - (1 - gone) * 0.5, z, p.yaw, p.id % 2 ? FLAT : -FLAT, 0, pose);
-    } else {
-      yaws[p.id] = lerpAngle(yaws[p.id] ?? p.yaw, p.yaw, 0.2);
-      figures.at(p.id, x, y + stride(p, now), z, yaws[p.id], 0, 0, pose);
-    }
+    } else onFoot(p, x, y, z, now, dt);
   }
 
   function onBoard(view, now) {
@@ -104,18 +123,24 @@ export function createCrowdView(scene, world, skins) {
   }
 
   return {
-    root,
+    root, folk,
     /** `eye` is where the camera is. */
     update(alpha, now, views, eye) {
-      figures.begin();
       const people = world.crowd?.people ?? [];
+      const dt = Math.min(0.1, Math.max(0, now - last));
+      last = now;
+      if (people.length || world.flyers.some((s) => s.life > 0) || views.some((v) => v.fighter.meat.cargo.length)) {
+        folk.prepare();
+      }
+      figures = folk.ready ? folk : plain;
+      for (const all of [plain, folk]) all.begin(eye, now);
       for (const p of people) {
         if (p.state === 'gone' || Math.abs(p.x - eye.x) > SEEN || Math.abs(p.z - eye.z) > SEEN) continue;
-        inTheStreet(p, alpha, now);
+        inTheStreet(p, alpha, now, dt);
       }
       for (const view of views) if (view.fighter.alive && MEAT[view.fighter.def.id]) onBoard(view, now);
       for (const s of world.flyers) if (s.life > 0 && FLYING[s.kind]) inFlight(s, alpha, now);
-      figures.end();
+      for (const all of [plain, folk]) all.end();
     },
   };
 }

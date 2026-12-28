@@ -1,0 +1,103 @@
+{
+  "boundsEN": [
+    282800,
+    200100,
+    286800,
+    201700
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "whmid/buildings.json.gz",
+    "sha256": "0efd2bfd22e784ae6d56dc533251f5369f7a39c7520489117904a5d7679392d2"
+  },
+  "ground": {
+    "file": "whmid/ground.json.gz",
+    "sha256": "b7828d40509d7fc82870637101006cc84c8f22d1ffe5f23e3e1854153db48507"
+  },
+  "network": null,
+  "photos": [
+    {
+      "x": -6,
+      "z": 8,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm0-0.webp",
+      "sha256": "131eda94c34f4dc05264779c8d24a64bde274ee38c6401c6d50f89d3f9c12646"
+    },
+    {
+      "x": -6,
+      "z": 9,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm0-1.webp",
+      "sha256": "794a5443b856b7afbfd0f837ec6175048d572edbab162b1724618933f292675d"
+    },
+    {
+      "x": -5,
+      "z": 8,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm1-0.webp",
+      "sha256": "e166032f9d5baa15e8ee11bfa7ae085dbca5760dceace5cecb7088c030827aa4"
+    },
+    {
+      "x": -5,
+      "z": 9,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm1-1.webp",
+      "sha256": "e69e9f7d12a3f93d227599a9ab869ba4de665f9d14b3bff6f1ff0edc56071305"
+    },
+    {
+      "x": -4,
+      "z": 8,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm2-0.webp",
+      "sha256": "7e40e97a41c1ef6c4ca2584622d30dbdca17418f7041597446b0834378d77c13"
+    },
+    {
+      "x": -4,
+      "z": 9,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm2-1.webp",
+      "sha256": "b01119a12bde6138788aca872363f94ad3b445d64df785674ce44e6ebf7d9bd8"
+    },
+    {
+      "x": -3,
+      "z": 8,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm3-0.webp",
+      "sha256": "0c91584f08583ceb2201db3ab42668250ee3dfb2e5fc379c5f0b5d32808a4aab"
+    },
+    {
+      "x": -3,
+      "z": 9,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm3-1.webp",
+      "sha256": "66f0f0e4b04005e956d26cbfef5144eff8307965ff5979621ad335a9251c892d"
+    },
+    {
+      "x": -2,
+      "z": 8,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm4-0.webp",
+      "sha256": "ba7eb9f2f47d6d9b85e149068a57ba3aef41dc172e9b91fd460485df89e794ec"
+    },
+    {
+      "x": -2,
+      "z": 9,
+      "width": 800,
+      "height": 800,
+      "file": "whmid/wm4-1.webp",
+      "sha256": "f7e5938164c1b67ee04f80cb09c719101cc465b1342f5622d633092a6229a51b"
+    }
+  ],
+  "buildings": 1735,
+  "profiles": 793,
+  "crowns": 7939
+}

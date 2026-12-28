@@ -1,0 +1,87 @@
+{
+  "boundsEN": [
+    286800,
+    198500,
+    290000,
+    200100
+  ],
+  "epsg": 6433,
+  "ct": {
+    "file": "wheast/buildings.json.gz",
+    "sha256": "be22b33f24bfa8fb0cc63eb2efb0c8c234bcf087e0642838207916a324b3bf8a"
+  },
+  "ground": {
+    "file": "wheast/ground.json.gz",
+    "sha256": "a20a71e2a5526ba6f03b3e7bceb7bfb331d26fd23a49a30bf93ab3bfe8fa26e9"
+  },
+  "network": null,
+  "photos": [
+    {
+      "x": -1,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we0-0.webp",
+      "sha256": "45137e6cd37dd5adf559dbfe0ad77eeac087d1ad67de5a787426f1c72294d113"
+    },
+    {
+      "x": -1,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we0-1.webp",
+      "sha256": "2e14b0011761b6a2acfbc9490e5dc75244a46c17e1adcd44971f4102980e323a"
+    },
+    {
+      "x": 0,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we1-0.webp",
+      "sha256": "059bad250f23e9bfdbd0c66a2c3b3367a5c0eba00e412e9b2b18ed9b7a7e2db9"
+    },
+    {
+      "x": 0,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we1-1.webp",
+      "sha256": "6bf7f735472d8252cb5c1c2a6ea4c7118a12dbf29f3e38e1e64f517fd9674ac3"
+    },
+    {
+      "x": 1,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we2-0.webp",
+      "sha256": "158bb21b31149eb235a2d3a4a76411bf6b32f2768188e732b04d11215327222d"
+    },
+    {
+      "x": 1,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we2-1.webp",
+      "sha256": "72351418937ffbd3a4184c3e1632285f2a3bf3cca4663619e99a8a3d68ca7d6a"
+    },
+    {
+      "x": 2,
+      "z": 10,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we3-0.webp",
+      "sha256": "584ef500f03fcef7f8256d12a6fe9f4885d9f02d90ab87f31159765b93d71deb"
+    },
+    {
+      "x": 2,
+      "z": 11,
+      "width": 800,
+      "height": 800,
+      "file": "wheast/we3-1.webp",
+      "sha256": "a5c797a1dc672fa20b43a55bd7d7fa0271765201b0ae8b1b1b39f3b3de57f686"
+    }
+  ],
+  "buildings": 1348,
+  "profiles": 742,
+  "crowns": 1481
+}

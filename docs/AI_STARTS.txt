@@ -1,0 +1,171 @@
+Registered starts 170
+PASS Meltdown City detour
+PASS The Colosseum detour wet-brake
+PASS Wasteland Grand Prix detour wet-brake
+PASS Elm City Armageddon detour
+PASS Timberfall wet-brake
+PASS Gilded Apocalypse wet-brake
+PASS Neon Circuit wet-brake
+PASS Las Vegas detour
+PASS Vegas • Fountain Lake detour
+PASS Vegas • Welcome Sign wet-brake
+PASS Vegas • Pyramid detour wet-brake
+PASS Vegas • Tropicana wet-brake
+PASS Vegas • Casino Run detour
+PASS Vegas • High Roller wet-brake
+PASS Vegas • Sphere wet-brake
+PASS Vegas • North Strip wet-brake
+PASS Vegas • Tower detour
+PASS Vegas • Arts District wet-brake
+PASS Vegas • Fremont wet-brake
+PASS Vegas • I-15 detour wet-brake
+PASS Vegas • Chinatown detour wet-brake
+PASS Vegas • Paradise Palms detour wet-brake
+PASS Vegas • UNLV wet-brake
+PASS Vegas • Neon Museum detour
+PASS Vegas • Pinball Hall detour
+PASS Vegas • Convention Center detour
+PASS Vegas • Huntridge
+PASS Vegas • Container Park wet-brake
+PASS Vegas • Fashion Show detour wet-brake
+PASS Fair Haven - Poplar St detour wet-brake
+PASS Chapel Park wet-brake
+PASS Edgewood Park detour wet-brake
+PASS Wooster Street
+PASS York Street wet-brake
+PASS Ella T. Grasso Boulevard
+PASS Boulevard Flea Market detour wet-brake
+PASS Campbell Avenue detour wet-brake
+PASS First Avenue detour
+PASS West Haven Pharmacy climb
+PASS University of New Haven wet-brake
+PASS DellaCamera Stadium detour bog
+PASS Yale New Haven Hospital
+PASS Saint Raphael Campus
+PASS Yale Psychiatric Hospital
+PASS Temple Medical Center climb
+PASS Sargent Drive Primary Care wet-brake
+PASS One Long Wharf detour
+PASS Yale Physicians Building
+PASS Yale Health Center climb
+PASS Woodward Avenue detour wet-brake
+PASS Townsend Avenue detour
+PASS Ferry Street Bridge detour
+PASS I-95 North wet-brake
+PASS Newhallville wet-brake
+PASS Dixwell Avenue wet-brake
+PASS Whalley Avenue detour
+PASS Lighthouse Point Park wet-brake
+PASS Fort Nathan Hale
+PASS Pardee Seawall wet-brake
+PASS West Haven Beach breach
+PASS Savin Rock breach detour
+PASS Park Street detour
+PASS Benham Hill Road
+PASS Ocean Avenue detour
+PASS Boston Post Road - Orange detour wet-brake
+PASS Oyster River Shore
+PASS I-95 South wet-brake
+PASS East Rock Park climb
+PASS West Rock Ridge detour
+PASS Yale Bowl detour
+PASS Westville Village
+PASS Tweed Airport detour
+PASS Port of New Haven
+PASS Long Wharf wet-brake
+PASS Union Station
+PASS IKEA New Haven
+PASS New Haven Coliseum wet-brake
+PASS Yale Peabody Museum
+PASS Hamden Center detour wet-brake
+PASS Sleeping Giant wet-brake
+PASS Lake Whitney detour wet-brake
+PASS I-95 Milford detour wet-brake
+PASS I-95 Branford detour
+PASS I-91 Meriden detour wet-brake
+PASS Merritt Parkway
+PASS Heroes Tunnel climb
+PASS Wilbur Cross Parkway
+PASS Route 34 Derby
+PASS Boston Post Road detour
+PASS Route 10 Hamden
+PASS Q Bridge detour
+PASS Downtown New Haven detour
+PASS Undercliff Road detour wet-brake
+PASS Meriden Mall detour wet-brake
+PASS 7-Eleven Chamberlain detour
+PASS East Haven Center
+PASS Momauguin detour wet-brake
+PASS East Haven Town Beach detour wet-brake
+PASS Cosey Beach Avenue detour wet-brake
+PASS Abandoned Subway wet-brake
+PASS Yale Society Vault wet-brake
+PASS Downtown Garages detour wet-brake
+PASS New Haven Sewers detour
+PASS Harbor Glassway detour wet-brake
+PASS Trolley Graveyard wet-brake
+PASS Buried New Haven detour wet-brake
+PASS Cold War Command detour
+PASS Underground Fight Club detour wet-brake
+PASS Prototype Lab detour
+PASS Rio de Janeiro
+PASS Rio · Lapa climb
+PASS Rio · Maracanã detour
+PASS Rio · Praia Vermelha detour
+PASS Rio · Ipanema
+PASS Rio · Leblon detour
+PASS Rio · Barra da Tijuca detour wet-brake
+PASS Rio · Recreio
+PASS Rio · Santa Cruz detour
+PASS Rio · Campo Grande
+PASS Rio · Galeão detour wet-brake
+PASS Rio · Madureira climb
+PASS Rio · Tijuca climb
+PASS Rio · Botafogo wet-brake
+PASS Rio · São Cristóvão wet-brake
+PASS Rio · Porto Maravilha
+PASS Rio · Corcovado wet-brake
+PASS Rio · Santa Marta wet-brake
+PASS Rio · Rocinha wet-brake
+PASS Rio · Vidigal
+PASS Rio · Morro da Providência
+PASS Rio · Morro do Alemão wet-brake
+PASS Rio · Jacarezinho detour wet-brake
+PASS Rio · Babilônia wet-brake
+PASS Rio · Cantagalo
+PASS Griftworld wet-brake
+PASS Grift • Backlot detour
+PASS Grift • Orbit wet-brake
+PASS Grift • Jungle
+PASS Grift • Midway
+PASS Grift • Splash cross
+PASS Grift • Frost cross
+PASS Grift • Hotels detour
+PASS Grift • Dead Letter detour wet-brake
+PASS Grift • Timber Panic detour wet-brake
+PASS Grift • Sugar Crash detour
+PASS Grift • Time Share detour
+PASS Grift • Pay Spiral
+PASS Grift • Gold Rush
+PASS Grift • Sidewinder detour
+PASS Grift • Ice Breaker detour
+PASS Grift • Afterburn detour
+PASS Grift • Tidal Wave
+PASS Grift • Night Shift detour
+PASS Grift • Final Notice
+PASS Grift • Ransom Reef wet-brake
+PASS Grift • Clown Heights
+PASS Grift • Crash Carnival wet-brake detour
+PASS Grift • Spin City
+PASS Grift • Downtown
+PASS Grift • International Drive detour
+PASS Grift • Church Street
+PASS Grift • Sand Lake Road
+PASS The Unpaid Vault detour
+PASS The Margin detour wet-brake
+PASS Rust Bowl wet-brake
+PASS Empty yard detour
+PASS Foundry Loop detour
+PASS Quarry Run
+PASS Slag Switchback detour
+PASS Vertical Foundry detour

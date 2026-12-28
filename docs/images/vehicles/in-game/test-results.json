@@ -1,0 +1,3104 @@
+[
+  {
+    "key": "hellblock",
+    "shells": 7,
+    "variant": null,
+    "parts": 102,
+    "detail": 13,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 270753,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 270753,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05555555555555556,
+        0.2777777777777778,
+        0.5000000000000001,
+        0.7222222222222224,
+        0.9444444444444448,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9444444444444444,
+        0.6666666666666665,
+        0.3888888888888886,
+        0.1111111111111108,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "hellblock-alt",
+    "shells": 7,
+    "variant": "hellblock",
+    "parts": 102,
+    "detail": 13,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 274237,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 274237,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05555555555555556,
+        0.2777777777777778,
+        0.5000000000000001,
+        0.7222222222222224,
+        0.9444444444444448,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9444444444444444,
+        0.6666666666666665,
+        0.3888888888888886,
+        0.1111111111111108,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "sawtooth",
+    "shells": 7,
+    "variant": null,
+    "parts": 108,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 240185,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 240185,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.08333333333333333,
+        0.41666666666666663,
+        0.75,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9166666666666666,
+        0.49999999999999983,
+        0.08333333333333325,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "sawtooth-alt",
+    "shells": 7,
+    "variant": "sawtooth",
+    "parts": 108,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 241929,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 241929,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.08333333333333333,
+        0.41666666666666663,
+        0.75,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9166666666666666,
+        0.49999999999999983,
+        0.08333333333333325,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "pallbearer",
+    "shells": 7,
+    "variant": null,
+    "parts": 108,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 258791,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 258791,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.04761904761904762,
+        0.2380952380952381,
+        0.4285714285714286,
+        0.6190476190476192,
+        0.8095238095238099,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9523809523809523,
+        0.714285714285714,
+        0.47619047619047566,
+        0.23809523809523758,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "pallbearer-alt",
+    "shells": 7,
+    "variant": "pallbearer",
+    "parts": 108,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 263955,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 263955,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.04761904761904762,
+        0.2380952380952381,
+        0.4285714285714286,
+        0.6190476190476192,
+        0.8095238095238099,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9523809523809523,
+        0.714285714285714,
+        0.47619047619047566,
+        0.23809523809523758,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "gallows",
+    "shells": 7,
+    "variant": null,
+    "parts": 108,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 266681,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 266681,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.04761904761904762,
+        0.2380952380952381,
+        0.4285714285714286,
+        0.6190476190476192,
+        0.8095238095238099,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9523809523809523,
+        0.714285714285714,
+        0.47619047619047566,
+        0.23809523809523758,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "gallows-alt",
+    "shells": 7,
+    "variant": "gallows",
+    "parts": 108,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 269853,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 269853,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.04761904761904762,
+        0.2380952380952381,
+        0.4285714285714286,
+        0.6190476190476192,
+        0.8095238095238099,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9523809523809523,
+        0.714285714285714,
+        0.47619047619047566,
+        0.23809523809523758,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "guttermaw",
+    "shells": 7,
+    "variant": null,
+    "parts": 99,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 268045,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 268045,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.041666666666666664,
+        0.20833333333333331,
+        0.375,
+        0.5416666666666666,
+        0.7083333333333331,
+        0.8749999999999997,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9583333333333334,
+        0.7500000000000002,
+        0.5416666666666671,
+        0.3333333333333337,
+        0.12500000000000036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "guttermaw-alt",
+    "shells": 7,
+    "variant": "guttermaw",
+    "parts": 99,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 274813,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 274813,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.041666666666666664,
+        0.20833333333333331,
+        0.375,
+        0.5416666666666666,
+        0.7083333333333331,
+        0.8749999999999997,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9583333333333334,
+        0.7500000000000002,
+        0.5416666666666671,
+        0.3333333333333337,
+        0.12500000000000036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "greasetrap",
+    "shells": 7,
+    "variant": null,
+    "parts": 105,
+    "detail": 13,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 267495,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 267495,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.037037037037037035,
+        0.18518518518518517,
+        0.3333333333333333,
+        0.48148148148148145,
+        0.6296296296296295,
+        0.7777777777777775,
+        0.9259259259259254,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.962962962962963,
+        0.7777777777777781,
+        0.5925925925925932,
+        0.40740740740740816,
+        0.222222222222223,
+        0.03703703703703781,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "greasetrap-alt",
+    "shells": 7,
+    "variant": "greasetrap",
+    "parts": 105,
+    "detail": 13,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 269807,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 269807,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.037037037037037035,
+        0.18518518518518517,
+        0.3333333333333333,
+        0.48148148148148145,
+        0.6296296296296295,
+        0.7777777777777775,
+        0.9259259259259254,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.962962962962963,
+        0.7777777777777781,
+        0.5925925925925932,
+        0.40740740740740816,
+        0.222222222222223,
+        0.03703703703703781,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "tombhaul",
+    "shells": 7,
+    "variant": null,
+    "parts": 60,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 233361,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 233361,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.041666666666666664,
+        0.20833333333333331,
+        0.375,
+        0.5416666666666666,
+        0.7083333333333331,
+        0.8749999999999997,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9583333333333334,
+        0.7500000000000002,
+        0.5416666666666671,
+        0.3333333333333337,
+        0.12500000000000036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "tombhaul-alt",
+    "shells": 7,
+    "variant": "tombhaul",
+    "parts": 60,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 237749,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 237749,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.041666666666666664,
+        0.20833333333333331,
+        0.375,
+        0.5416666666666666,
+        0.7083333333333331,
+        0.8749999999999997,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9583333333333334,
+        0.7500000000000002,
+        0.5416666666666671,
+        0.3333333333333337,
+        0.12500000000000036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "skidrift",
+    "shells": 7,
+    "variant": null,
+    "parts": 70,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 184137,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 184137,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.08333333333333333,
+        0.41666666666666663,
+        0.75,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9166666666666666,
+        0.49999999999999983,
+        0.08333333333333325,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "skidrift-alt",
+    "shells": 7,
+    "variant": "skidrift",
+    "parts": 70,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 185297,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 185297,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.08333333333333333,
+        0.41666666666666663,
+        0.75,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9166666666666666,
+        0.49999999999999983,
+        0.08333333333333325,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "skyreaver",
+    "shells": 7,
+    "variant": null,
+    "parts": 64,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 64,
+      "triangles": 165453,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 64,
+      "triangles": 165453,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05555555555555556,
+        0.2777777777777778,
+        0.5000000000000001,
+        0.7222222222222224,
+        0.9444444444444448,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9444444444444444,
+        0.6666666666666665,
+        0.3888888888888886,
+        0.1111111111111108,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "skyreaver-alt",
+    "shells": 7,
+    "variant": "skyreaver",
+    "parts": 64,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 172103,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 172103,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05555555555555556,
+        0.2777777777777778,
+        0.5000000000000001,
+        0.7222222222222224,
+        0.9444444444444448,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9444444444444444,
+        0.6666666666666665,
+        0.3888888888888886,
+        0.1111111111111108,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "blacktop",
+    "shells": 7,
+    "variant": null,
+    "parts": 67,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 194449,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 194449,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05952380952380952,
+        0.2976190476190476,
+        0.5357142857142857,
+        0.7738095238095238,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9404761904761905,
+        0.6428571428571428,
+        0.3452380952380951,
+        0.04761904761904748,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "blacktop-alt",
+    "shells": 7,
+    "variant": "blacktop",
+    "parts": 67,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 195437,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 195437,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05952380952380952,
+        0.2976190476190476,
+        0.5357142857142857,
+        0.7738095238095238,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9404761904761905,
+        0.6428571428571428,
+        0.3452380952380951,
+        0.04761904761904748,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "machwraith",
+    "shells": 7,
+    "variant": null,
+    "parts": 79,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 61,
+      "triangles": 195919,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 61,
+      "triangles": 195919,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.07575757575757576,
+        0.3787878787878788,
+        0.6818181818181819,
+        0.9848484848484851,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9242424242424242,
+        0.5454545454545452,
+        0.16666666666666646,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "machwraith-alt",
+    "shells": 7,
+    "variant": "machwraith",
+    "parts": 79,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 196391,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 196391,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.07575757575757576,
+        0.3787878787878788,
+        0.6818181818181819,
+        0.9848484848484851,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9242424242424242,
+        0.5454545454545452,
+        0.16666666666666646,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "warbringer",
+    "shells": 7,
+    "variant": null,
+    "parts": 87,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 193481,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 193481,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.037037037037037035,
+        0.18518518518518517,
+        0.3333333333333333,
+        0.48148148148148145,
+        0.6296296296296295,
+        0.7777777777777775,
+        0.9259259259259254,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.962962962962963,
+        0.7777777777777781,
+        0.5925925925925932,
+        0.40740740740740816,
+        0.222222222222223,
+        0.03703703703703781,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "warbringer-alt",
+    "shells": 7,
+    "variant": "warbringer",
+    "parts": 87,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 199209,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 199209,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.037037037037037035,
+        0.18518518518518517,
+        0.3333333333333333,
+        0.48148148148148145,
+        0.6296296296296295,
+        0.7777777777777775,
+        0.9259259259259254,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.962962962962963,
+        0.7777777777777781,
+        0.5925925925925932,
+        0.40740740740740816,
+        0.222222222222223,
+        0.03703703703703781,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "earthmover",
+    "shells": 7,
+    "variant": null,
+    "parts": 49,
+    "detail": 14,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 179409,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 179409,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.03875968992248062,
+        0.1937984496124031,
+        0.34883720930232565,
+        0.5038759689922482,
+        0.6589147286821705,
+        0.8139534883720928,
+        0.9689922480620151,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9612403100775194,
+        0.7674418604651165,
+        0.5736434108527136,
+        0.37984496124031053,
+        0.18604651162790736,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "earthmover-alt",
+    "shells": 7,
+    "variant": "earthmover",
+    "parts": 49,
+    "detail": 14,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 61,
+      "triangles": 185937,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 61,
+      "triangles": 185937,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.03875968992248062,
+        0.1937984496124031,
+        0.34883720930232565,
+        0.5038759689922482,
+        0.6589147286821705,
+        0.8139534883720928,
+        0.9689922480620151,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9612403100775194,
+        0.7674418604651165,
+        0.5736434108527136,
+        0.37984496124031053,
+        0.18604651162790736,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "railreaper",
+    "shells": 7,
+    "variant": null,
+    "parts": 83,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 191773,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 191773,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.050505050505050504,
+        0.25252525252525254,
+        0.45454545454545453,
+        0.6565656565656566,
+        0.8585858585858586,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9494949494949495,
+        0.696969696969697,
+        0.44444444444444453,
+        0.19191919191919204,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "railreaper-alt",
+    "shells": 7,
+    "variant": "railreaper",
+    "parts": 83,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 191065,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 191065,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.050505050505050504,
+        0.25252525252525254,
+        0.45454545454545453,
+        0.6565656565656566,
+        0.8585858585858586,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9494949494949495,
+        0.696969696969697,
+        0.44444444444444453,
+        0.19191919191919204,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "frostbite",
+    "shells": 7,
+    "variant": null,
+    "parts": 68,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 64,
+      "triangles": 173233,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 64,
+      "triangles": 173233,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.0462962962962963,
+        0.2314814814814815,
+        0.41666666666666663,
+        0.6018518518518517,
+        0.7870370370370369,
+        0.972222222222222,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9537037037037037,
+        0.7222222222222223,
+        0.4907407407407409,
+        0.2592592592592595,
+        0.02777777777777799,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "frostbite-alt",
+    "shells": 7,
+    "variant": "frostbite",
+    "parts": 68,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 64,
+      "triangles": 179453,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 64,
+      "triangles": 179453,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.0462962962962963,
+        0.2314814814814815,
+        0.41666666666666663,
+        0.6018518518518517,
+        0.7870370370370369,
+        0.972222222222222,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9537037037037037,
+        0.7222222222222223,
+        0.4907407407407409,
+        0.2592592592592595,
+        0.02777777777777799,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "backdraft",
+    "shells": 7,
+    "variant": null,
+    "parts": 59,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 194711,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 194711,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.042735042735042736,
+        0.2136752136752137,
+        0.3846153846153847,
+        0.5555555555555556,
+        0.7264957264957264,
+        0.8974358974358971,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9572649572649573,
+        0.7435897435897438,
+        0.5299145299145304,
+        0.3162393162393166,
+        0.10256410256410288,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "backdraft-alt",
+    "shells": 7,
+    "variant": "backdraft",
+    "parts": 59,
+    "detail": 16,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 60,
+      "triangles": 194829,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 60,
+      "triangles": 194829,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.042735042735042736,
+        0.2136752136752137,
+        0.3846153846153847,
+        0.5555555555555556,
+        0.7264957264957264,
+        0.8974358974358971,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9572649572649573,
+        0.7435897435897438,
+        0.5299145299145304,
+        0.3162393162393166,
+        0.10256410256410288,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "skyhook",
+    "shells": 7,
+    "variant": null,
+    "parts": 71,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 61,
+      "triangles": 199545,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 61,
+      "triangles": 199545,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.050505050505050504,
+        0.25252525252525254,
+        0.45454545454545453,
+        0.6565656565656566,
+        0.8585858585858586,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9494949494949495,
+        0.696969696969697,
+        0.44444444444444453,
+        0.19191919191919204,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "skyhook-alt",
+    "shells": 7,
+    "variant": "skyhook",
+    "parts": 71,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 198721,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 198721,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.050505050505050504,
+        0.25252525252525254,
+        0.45454545454545453,
+        0.6565656565656566,
+        0.8585858585858586,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9494949494949495,
+        0.696969696969697,
+        0.44444444444444453,
+        0.19191919191919204,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "undertow",
+    "shells": 7,
+    "variant": null,
+    "parts": 50,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 168429,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 168429,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05208333333333333,
+        0.26041666666666663,
+        0.4687499999999999,
+        0.6770833333333334,
+        0.8854166666666669,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9479166666666666,
+        0.6874999999999998,
+        0.42708333333333304,
+        0.16666666666666646,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "undertow-alt",
+    "shells": 7,
+    "variant": "undertow",
+    "parts": 50,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 168453,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 168453,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.05208333333333333,
+        0.26041666666666663,
+        0.4687499999999999,
+        0.6770833333333334,
+        0.8854166666666669,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9479166666666666,
+        0.6874999999999998,
+        0.42708333333333304,
+        0.16666666666666646,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "lowblow",
+    "shells": 7,
+    "variant": null,
+    "parts": 64,
+    "detail": 14,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 64,
+      "triangles": 163321,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 64,
+      "triangles": 163321,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.06944444444444445,
+        0.3472222222222222,
+        0.6249999999999999,
+        0.9027777777777776,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9305555555555556,
+        0.5833333333333335,
+        0.23611111111111135,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "lowblow-alt",
+    "shells": 7,
+    "variant": "lowblow",
+    "parts": 64,
+    "detail": 14,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 64,
+      "triangles": 170353,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 64,
+      "triangles": 170353,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.06944444444444445,
+        0.3472222222222222,
+        0.6249999999999999,
+        0.9027777777777776,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9305555555555556,
+        0.5833333333333335,
+        0.23611111111111135,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "graveworm",
+    "shells": 7,
+    "variant": null,
+    "parts": 82,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 205777,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 205777,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.04065040650406504,
+        0.2032520325203252,
+        0.36585365853658536,
+        0.5284552845528455,
+        0.6910569105691057,
+        0.8536585365853658,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.959349593495935,
+        0.7560975609756098,
+        0.5528455284552846,
+        0.34959349593495936,
+        0.14634146341463417,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "graveworm-alt",
+    "shells": 7,
+    "variant": "graveworm",
+    "parts": 82,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 64,
+      "triangles": 209977,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 64,
+      "triangles": 209977,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.04065040650406504,
+        0.2032520325203252,
+        0.36585365853658536,
+        0.5284552845528455,
+        0.6910569105691057,
+        0.8536585365853658,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.959349593495935,
+        0.7560975609756098,
+        0.5528455284552846,
+        0.34959349593495936,
+        0.14634146341463417,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "iron-tithe",
+    "shells": 7,
+    "variant": null,
+    "parts": 64,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 188661,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 188661,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.041666666666666664,
+        0.20833333333333331,
+        0.375,
+        0.5416666666666666,
+        0.7083333333333331,
+        0.8749999999999997,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9583333333333334,
+        0.7500000000000002,
+        0.5416666666666671,
+        0.3333333333333337,
+        0.12500000000000036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "iron-tithe-alt",
+    "shells": 7,
+    "variant": "iron-tithe",
+    "parts": 64,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 191089,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 191089,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.041666666666666664,
+        0.20833333333333331,
+        0.375,
+        0.5416666666666666,
+        0.7083333333333331,
+        0.8749999999999997,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9583333333333334,
+        0.7500000000000002,
+        0.5416666666666671,
+        0.3333333333333337,
+        0.12500000000000036,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "prismwrit",
+    "shells": 7,
+    "variant": null,
+    "parts": 79,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 172681,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 172681,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.06172839506172839,
+        0.30864197530864196,
+        0.5555555555555556,
+        0.8024691358024694,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9382716049382716,
+        0.6296296296296293,
+        0.32098765432098725,
+        0.01234567901234529,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "prismwrit-alt",
+    "shells": 7,
+    "variant": "prismwrit",
+    "parts": 79,
+    "detail": 15,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 178725,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 178725,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.06172839506172839,
+        0.30864197530864196,
+        0.5555555555555556,
+        0.8024691358024694,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9382716049382716,
+        0.6296296296296293,
+        0.32098765432098725,
+        0.01234567901234529,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": [
+      {
+        "socket": "crest",
+        "finite": true
+      },
+      {
+        "socket": "relic",
+        "finite": true
+      },
+      {
+        "socket": "discipline",
+        "finite": true
+      }
+    ]
+  },
+  {
+    "key": "till",
+    "shells": 7,
+    "variant": null,
+    "parts": 65,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 66,
+      "triangles": 186885,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 66,
+      "triangles": 186885,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.06944444444444445,
+        0.3472222222222222,
+        0.6249999999999999,
+        0.9027777777777776,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9305555555555556,
+        0.5833333333333335,
+        0.23611111111111135,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": []
+  },
+  {
+    "key": "till-alt",
+    "shells": 7,
+    "variant": "till",
+    "parts": 65,
+    "detail": 17,
+    "car": {
+      "form": "car",
+      "p": 0,
+      "calls": 63,
+      "triangles": 194257,
+      "finite": true
+    },
+    "robot": {
+      "form": "robot",
+      "p": 1,
+      "calls": 63,
+      "triangles": 194257,
+      "finite": true
+    },
+    "motion": {
+      "history": [
+        0.06944444444444445,
+        0.3472222222222222,
+        0.6249999999999999,
+        0.9027777777777776,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "from": "robot"
+    },
+    "back": {
+      "form": "car",
+      "history": [
+        0.9305555555555556,
+        0.5833333333333335,
+        0.23611111111111135,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "finite": true
+    },
+    "weapons": []
+  }
+]

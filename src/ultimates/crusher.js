@@ -1,3 +1,4 @@
+import {bladeContact} from '../combat/armor-contact.js';
 // World Crusher, on wheels: up on the springs, blade down, and one long line through whatever is on it. It bends
 // a little toward whoever he picked, so stepping off it works best at the last moment.
 import { scar } from '../city/scars.js';
@@ -35,11 +36,13 @@ function plough(f, sin, cos, world) {
     const [ahead, side] = [dx * sin + dz * cos, dx * cos - dz * sin];
     if (ahead < -1.5 || ahead > crusher.reach + 2 || Math.abs(side) > crusher.radius) continue;
     if (Math.abs(t.body.y - b.y) > crusher.high) continue;
+    const contact=bladeContact(world,f,t,1.5,crusher.reach+2,crusher.radius,crusher.high);
+    if(contact===null)continue;
     s.hits.push({ t, at: world.time });
     const lean = side * 0.08;
     const long = Math.hypot(1, lean);
     const answer = land(world, f, t, crusher.part, crusher.knock, crusher.stop, (sin + cos * lean) / long,
-      (cos - sin * lean) / long);
+      (cos - sin * lean) / long, contact);
     if (landed(answer)) countHit(f, shareOf(t, crusher.part), crusher.name);
     f.hitstop = 0;
   }

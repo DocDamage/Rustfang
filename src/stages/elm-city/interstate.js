@@ -1,3 +1,4 @@
+import {reserved} from '../crossroads/clearance.js';
 import { exitSigns } from './exit-signs.js';
 import { mapPearlHarbor } from './q-bridge.js';
 // Sloping carriageways are separate physical decks. Traffic below a flyover stays at its own elevation.
@@ -7,7 +8,7 @@ const key=(x,z)=>Math.floor(x/32)*2048+Math.floor(z/32);
 const cap=t=>Math.max(0,Math.min(1,t));
 const qWays=new Set([257531194,1161689261,1093558673,514921959,256103890]);
 const terminalKey=([x,z])=>x+','+z;
-function section(way,a,b,metres,j){
+export function section(way,a,b,metres,j){
   const [x,z,h]=a,[X,Z,H]=b,len=Math.hypot(X-x,Z-z);
   const u=(X-x)/len,v=(Z-z)/len;
   const cx=(x+X)*.5,cz=(z+Z)*.5;
@@ -18,7 +19,7 @@ function section(way,a,b,metres,j){
   const yaw=Math.atan2(u,v);
   return {way,x:cx,z:cz,h:(h+H)*.5,u,v,yaw,len,half,meters:metres,j,a,b,at,bridge,rails:[],supports:[]};
 }
-function index(sections){
+export function index(sections){
   const grid=new Map();
   for(const s of sections){
     const r=s.half+15;
@@ -83,6 +84,7 @@ function slab(s,set,query,street){
   s.width=base.hx;
   const deck=addBlock(set,{...base,y0:low-.98,y1:high});
   deck.road=s.way.id;
+  if(set.regionalRoads&&reserved(s.x,s.z,s.width+3))deck.merge=true;
   deck.rise=(high-low)/(depth*2);
   deck.deckY=low;
   deck.slopeX=deck.rise*deck.sin;deck.slopeZ=deck.rise*deck.cos;
@@ -90,6 +92,8 @@ function slab(s,set,query,street){
   for(const side of [-1,1]){
     if(!edge(s,side,query))continue;
     const [a,,b]=s.at(.5,side*(s.half-.24));
+    // Do not close a mapped merge with an outer guard inherited from the OSM surface.
+    if(set.regionalRoads&&reserved(a,b,3.7))continue;
     const rail=addBlock(set,{x:a,z:b,hx:.215,hz:depth,yaw:s.yaw,y0:low-.19,y1:high+.89});
     rail.guard=s.way.id;
     s.rails.push(side);
@@ -120,6 +124,7 @@ function trimTerrain(land,query){
 }
 export function mapInterstate(plan){
   const data=plan.geo.interstate;
+  plan.colliders.regionalRoads=!!plan.geo.regionalData;
   if(!data)return;
   const ways=[],sections=[],{colliders:set}=plan;
   const terminal=new Set(data.joins.map(terminalKey));
@@ -141,10 +146,11 @@ export function mapInterstate(plan){
   }
   const query=index(sections);
   for(const s of sections){
+    const before=set.list.length;
     slab(s,set,query,s.open);
     s.lowClearance=s.z>2050&&(Math.abs(s.x-1705)<23||Math.abs(s.x-1865)<24||s.x>1988)||
       query(s.x,s.z).some(o=>o.h>s.h+3&&o.h<s.h+12&&local(o,s.x,s.z)[0]<s.half+o.half+4);
-    supports(s,query,plan);
+    supports(s,query,plan);s.collision=set.list.slice(before);
   }
   trimTerrain(set.land,query);
   const clear=(x,z,r)=>query(x,z)?.some(s=>local(s,x,z)[0]<s.half+r);

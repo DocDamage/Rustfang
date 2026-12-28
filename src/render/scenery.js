@@ -33,7 +33,7 @@ const KINDS = { city: createCity, arena: createArenaView, lot: createLotView, wo
  * `onFurniture` is called with the furniture of each place that has rooms, so effects can listen, and `viewOf` finds a
  * fighter's picture.
  */
-export function createScenery(scene, world, skins, onFurniture, viewOf) {
+export function createScenery(scene, world, skins, onFurniture, viewOf, quality) {
   const views = new Map();
   let shown = null;
   let perches = null;
@@ -52,7 +52,7 @@ export function createScenery(scene, world, skins, onFurniture, viewOf) {
     show() {
       const { place } = world;
       setWorldSky(scene,place.kind==='world'?place.stage.theme:undefined);
-      if (!views.has(place.kind)) views.set(place.kind, KINDS[place.kind](place, skins, world));
+      if (!views.has(place.kind)) views.set(place.kind, KINDS[place.kind](place, skins, world, place.kind === 'world' ? quality : undefined));
       const next = views.get(place.kind);
       if (next.furniture) onFurniture(next.furniture);
       if (shown !== next) {

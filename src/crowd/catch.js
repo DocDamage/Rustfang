@@ -1,4 +1,5 @@
 // People meeting machines: scooped up by a car with room for them, run over by one without, and kicked by a robot.
+import { BRAWL } from '../config/brawl.js';
 import { CROWD, MEAT } from '../config/crowd.js';
 import { TURBO } from '../config/turbo.js';
 import { CAR } from '../core/fighter.js';
@@ -9,6 +10,8 @@ import { launch } from './tumble.js';
 const TAIL = -1.4; // how far behind its middle a car still catches somebody
 const HIGH = 2.2;
 const FOOT = 1.5; // reach of a robot's feet
+const SWAT = 13; // metres a second at which a swing sends somebody off
+const BACK = -0.35; // how far round behind it that reaches
 
 function reward(f) {
   f.turbo.value = Math.min(TURBO.max, f.turbo.value + CROWD.turbo);
@@ -54,11 +57,29 @@ function robotMeets(f, people, speed, world) {
   }
 }
 
+/** A robot can always swing at whoever is bothering it, unless they are behind its back. */
+function swing(f, people, world) {
+  const { body: b, attack: a } = f;
+  const { reach = 1.5, radius = 1.5 } = a.move;
+  for (const p of people) {
+    if (p.prey !== f || Math.abs(p.y - b.y) > HIGH) continue;
+    const [dx, dz] = [p.x - b.x, p.z - b.z];
+    const far = Math.hypot(dx, dz) || 1;
+    if (far > Math.max(reach + radius, b.radius + BRAWL.gap + 0.7) || dx * a.dirX + dz * a.dirZ < BACK * far) continue;
+    launch(p, (dx / far) * SWAT, 8, (dz / far) * SWAT, f, world);
+    reward(f);
+    world.events.emit('runOver', { by: f, person: p, x: p.x, y: p.y, z: p.z, speed: SWAT });
+  }
+}
+
 export function catchPeople(f, people, world) {
   const speed = Math.hypot(f.body.vx, f.body.vz);
   if (f.form === CAR) {
     if (speed > CROWD.scoop && f.state === 'ok') carMeets(f, people, speed, world);
-  } else if (speed > CROWD.stomp) robotMeets(f, people, speed, world);
+    return;
+  }
+  if (speed > CROWD.stomp) robotMeets(f, people, speed, world);
+  if (f.attack.phase === 'active' && f.attack.move) swing(f, people, world);
 }
 
 /** Everybody on board leaves at once when the car does. */

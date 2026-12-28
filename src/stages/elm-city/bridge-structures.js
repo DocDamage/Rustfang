@@ -1,3 +1,4 @@
+import {inRing as inside} from '../../physics/prisms.js';
 // Section geometry derived from the mapped bridge boundary and the already verified deck profile.
 import { addBlock } from '../../physics/colliders.js';
 import { GRAND_ROAD } from './bridges.js';
@@ -28,6 +29,7 @@ export function bridgePoint(b,s,t,y){
 }
 export function bridgeStructures(plan){
   plan.bridgeWorks=plan.geo.bridges.map(b=>{
+    const before=plan.colliders.list.length;
     const sections=bridgeFrame(b);
     const towers=b.name.includes('Tomlinson')?[.29,.55]:[];
     // Guardrails use actual deck limits; they keep cars away from the deck edge.
@@ -59,6 +61,12 @@ export function bridgeStructures(plan){
         addBlock(plan.colliders,{x,z,hx:.9,hz:.9,y0:y,y1:y+38});
       }
     }
-    return {b,sections,towers,x:(b.a[0]+b.b[0])/2,z:(b.a[1]+b.b[1])/2};
+    const work={collision:plan.colliders.list.slice(before),b,sections,towers,x:(b.a[0]+b.b[0])/2,z:(b.a[1]+b.b[1])/2};
+    return work;
   });
+  const land=plan.colliders.land,{heightAt,visualHeightAt,sourceHeight}=land;
+  const fallen=(x,z)=>plan.bridgeWorks.some(w=>w.ruin?.down&&x>=w.b.minX&&x<=w.b.maxX&&z>=w.b.minZ&&z<=w.b.maxZ&&
+    inside(w.b.outline,x,z));
+  land.heightAt=(x,z)=>fallen(x,z)?sourceHeight(x,z):heightAt(x,z);
+  land.visualHeightAt=(x,z)=>fallen(x,z)?sourceHeight(x,z):visualHeightAt(x,z);
 }

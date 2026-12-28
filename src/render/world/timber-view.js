@@ -100,6 +100,7 @@ export function timberDetail(group,plan,detail=true){
     q=createMeshBuilder();timberShore(q,group,plan.colliders.land,detail);
   }
   for(const w of plan.timberWorks){
+    if(w.ruin?.down)continue;
     if(w.x<group.x||w.z<group.z||w.x>=group.x+group.w||w.z>=group.z+group.l)continue;
     q??=createMeshBuilder();
     if(w.kind==='span')bridge(q,w,detail);

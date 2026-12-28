@@ -7,7 +7,7 @@ import { combosOf } from './move-data.js';
 import { describe } from './button-icon.js';
 import { fill, make, textSetter } from './dom.js';
 
-const LESSONS = [
+export const LESSONS = [
   ['Take the wheel', 'throttle', 'Drive straight down the avenue.', 15],
   ['Flip', 'transform', 'Turn into a robot.', 12],
   ['Scale the wall', 'move', 'Run forward into the wall. Keep climbing.', 20],

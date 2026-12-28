@@ -1,3 +1,4 @@
+import {scriptedContact} from './armor-contact.js';
 // Finding what a blow touches and delivering it.
 import { transmit } from './weight.js';
 import { allied } from '../core/teams.js';
@@ -45,8 +46,12 @@ function partsBite(f, t, hit, world) {
  * `pierce` goes through shields, and `exact` does exactly the damage it says. Two heavy blows that meet answer
  * 'clash', and neither lands.
  */
-export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
+export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1, contact = null) {
   if (allied(world, attacker, target)) return 'missed';
+  if(!contact&&!spec.shot){
+    contact=scriptedContact(world,attacker,target,spec,dirX,dirZ);
+    if(contact===null)return 'missed';
+  }
   if (blowsMeet(attacker, target, spec, world)) {
     startClash(attacker, target, world);
     return 'clash';
@@ -101,7 +106,9 @@ export function deliver(world, attacker, target, spec, dirX, dirZ, power = 1) {
     kind: hit.kind,
     weapon: spec.kind === 'swing' ? attacker.grab?.item : null,
     attacker, target, damage: hit.damage, heavy: hit.heavy, perfect, open, stop: spec.stop, shot: hit.shot,
-    x: target.body.x - dirX * 0.6, y: target.body.y + 2.3, z: target.body.z - dirZ * 0.6, dirX, dirZ,
+    x: contact?.x ?? target.body.x - dirX * 0.6,
+    y: contact?.y ?? target.body.y + 2.3,
+    z: contact?.z ?? target.body.z - dirZ * 0.6, dirX, dirZ,
     up: spec.knock[1],
   });
   return answer;
@@ -113,7 +120,15 @@ export function strikeSphere(world, attacker, hitList, spec, x, y, z, radius, po
   for (const target of world.targets) {
     if (target === attacker || !target.canBeHit() || hitList.includes(target)) continue;
     if (attacker.hold.target === target) continue;
-    if (gapTo(target, x, y, z) > radius) continue;
+    const test=!spec.shot&&world.armorRays?.get(target)?.sphere;
+    // The front and rear armor extend beyond the central body capsule.
+    if (gapTo(target, x, y, z) > radius+(test?target.body.axle+target.body.height:0)) continue;
+    // Authored reach is a candidate test. Use the actual animated limb
+    // for direct melee. Explosions and landing shocks keep their own centres.
+    const direct=test&&attacker.attack?.move===spec&&!spec.ownHits&&!spec.endsOnLanding&&spec.kind!=='blast';
+    const contact=direct?scriptedContact(world,attacker,target,spec,attacker.attack.dirX,attacker.attack.dirZ):
+      test?test(x,y,z,radius):null;
+    if(test&&!contact)continue;
     hitList.push(target);
     let dx = target.body.x - attacker.body.x;
     let dz = target.body.z - attacker.body.z;
@@ -125,7 +140,7 @@ export function strikeSphere(world, attacker, hitList, spec, x, y, z, radius, po
       dx /= gap;
       dz /= gap;
     }
-    const answer = deliver(world, attacker, target, spec, dx, dz, power);
+    const answer = deliver(world, attacker, target, spec, dx, dz, power, contact);
     if (answer === 'hit' || answer === 'broken') count += 1;
     if (answer === 'parried' || answer === 'clash') break; // the attacker has lost its swing
   }

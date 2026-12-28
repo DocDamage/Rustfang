@@ -1,5 +1,9 @@
 // Stunt cards in stick order. Combat, tutorials, AI and effects read the same timings and labels.
+import { nightly } from './nightmares.js';
+
 export const TOUR = {
+  ...nightly(({ car, robot, powers, hints, finish, tour }) => (
+    { car, robot, powers, hints, finish: finish.name, ...tour })),
   till: {
     car: [
       ['Loose Change', 4, 'short burst of coins'],
@@ -20,6 +24,48 @@ export const TOUR = {
     finish: 'NO REFUNDS', tempo: [34, 38, 23, 3, 0.28],
     range: 16, reach: 7, vault: 15, reload: 6, rush: 0.65,
     voice: 'toll', pitch: 1.1,
+  },
+  'punchline': {
+    car: [
+      ['Squirting Flower', 4, 'short burst from the big red nose'],
+      ['Pop Goes the Weasel', 12, 'fire a glove out through the grin'],
+      ['Clown Car', 15, 'shove forward, all fenders'],
+      ['Seltzer Hop', 0, 'spring off the coils'],
+      ['Pie Slide', 7, 'swing the round tail out sideways'],
+    ],
+    robot: [
+      ['Honk', 7, 3, 'quick left glove'],
+      ['Setup', 15, 3.8, 'long spring-loaded right'],
+      ['Rule of Three', 19, 3, 'two taps and the one that matters'],
+      ['Banana Peel', 12, 3.1, 'skid in behind both gloves'],
+      ['Pratfall', 15, 4, 'both gloves down from the air'],
+    ],
+    powers: ['CLOWN CAR PILEUP', 'RUNNING GAG', 'SEND IN THE CLOWN', 'THE PUNCHLINE'],
+    hints: ['Grin first', 'Four springs', 'Through the big top', 'Wait for it'],
+    finish: 'LAST LAUGH', tempo: [32, 36, 24, 3, 0.2],
+    range: 15, reach: 16, vault: 13, reload: 6, rush: 0.8,
+    voice: 'spring', pitch: 0.86,
+  },
+  'highwire': {
+    car: [
+      ['Bell Toss', 4, 'short burst of brass bells'],
+      ['Flying Hoop', 11, 'send the bladed ring down the road'],
+      ['Tightrope', 13, 'needle nose first, dead straight'],
+      ['Safety Net', 0, 'light hop with no net under it'],
+      ['Half Turn', 7, 'whip both tails round'],
+    ],
+    robot: [
+      ['Crescent', 7, 3.1, 'quick cut with the left hook'],
+      ['Crossed Hooks', 14, 3.7, 'both hooks from outside in'],
+      ['Double Bill', 18, 3, 'cut low, then cut high'],
+      ['Wire Walk', 12, 3.1, 'long thin step into a reap'],
+      ['Without a Net', 14, 4, 'drop from the air, hooks first'],
+    ],
+    powers: ['LOOP THE LOOP', 'BALANCING ACT', 'GRAND TRAPEZE', 'FALLING STAR'],
+    hints: ['Dead straight', 'Hook and turn', 'Under the whole tent', 'From the top'],
+    finish: 'FINAL BOW', tempo: [34, 37, 33, 3, 0.5],
+    range: 21, reach: 18, vault: 11, reload: 6, rush: 0.55,
+    voice: 'whooshBig', pitch: 1.22,
   },
   'earthmover': {
     car: [

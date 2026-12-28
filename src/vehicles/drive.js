@@ -60,12 +60,15 @@ export function tickDrive(f, cmd, dt, now) {
   let side = b.vz * sin - b.vx * cos;
   const grip = c.drifting ? DRIVE.driftGrip : c.looseGrip > 0 ? DRIVE.hitGrip : DRIVE.grip * tune.grip;
   if (c.looseGrip > 0) c.looseGrip -= dt;
-  const kept = side * Math.exp(-grip * dt);
+  const traction=(b.soilGrip??1)*(1-.32*(b.roadWet||0));
+  const kept = side * Math.exp(-grip * traction * dt);
   // Sideways speed becomes forward speed, so corners never kill momentum.
   const total = Math.hypot(forward, side);
   forward = Math.sign(forward || 1) * Math.sqrt(Math.max(0, total * total - kept * kept));
   side = kept;
-  forward = nextSpeed(f, cmd, forward, dt / (cmd.throttle || cmd.brake ? load : 1));
+  const driven = nextSpeed(f, cmd, forward, dt / (cmd.throttle || cmd.brake ? load : 1));
+  forward += (driven-forward)*traction;
+  forward = approach(forward,0,(b.rolling||0)*dt);
   if (c.drifting) forward = approach(forward, 0, DRIVE.driftScrub * dt);
   c.slip = side;
   c.reversing = forward < -1;

@@ -1,3 +1,4 @@
+import { spawnRules, record } from '../modes/state.js';
 // Coming back after a wreck: a while later, somewhere open and out of the way, dropped in from above.
 import { outsideOval } from '../config/track.js';
 import { BOUT } from '../config/bout.js';
@@ -38,6 +39,9 @@ function placeFor(world, f) {
   for (let i = 0; i < TRIES; i++) {
     const x = anchor ? anchor.x + world.rng.range(-130, 130) : world.rng.range(-reach, reach);
     const z = anchor ? anchor.z + world.rng.range(-130, 130) : world.rng.range(-reach, reach);
+    const m = world.bout?.mode;
+    if (m?.rules.objective === 'ring' && Math.hypot(x-m.center.x,z-m.center.z)
+      > Math.max(14,m.ring-(m.rules.shrink?m.elapsed*.65:0))-5) continue;
     if (!isOpen(world, x, z, streets)) continue;
     let room = FAR;
     for (const t of world.fighters) {
@@ -57,7 +61,10 @@ function dropAt(world, x, z) {
 }
 
 function comeBack(world, f) {
-  const spot = placeFor(world, f);
+  const m = world.bout?.mode;
+  const gate = m?.rules.objective === 'race' && m.points[Math.max(0, record(world,
+    f).checkpoint - 1) % m.points.length];
+  const spot = gate ? [gate.x, gate.z] : placeFor(world, f);
   if (!spot) return; // tries again next tick
   const { kills, lives, rage, body, build, stolen, paint, signed } = f;
   const { charge } = f.super;
@@ -71,6 +78,7 @@ function comeBack(world, f) {
   f.body = body;
   placeFighter(world, f, x, drop, z, yaw);
   applyForm(f, world.bout);
+  spawnRules(world, f);
   f.body.grounded = false;
   f.super.charge = charge;
   f.combo.best = best;

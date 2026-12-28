@@ -1,5 +1,9 @@
 import { make } from './dom.js';
 
+export const playerStatus = (fighter, player) =>
+  `P${player} · ${fighter.def.name} · ${fighter.form.toUpperCase()} · ${Math.ceil(fighter.armor)} HP`
+  + ` · ${fighter.lives} LIVES · ${Math.round(fighter.turbo.value)} TURBO`;
+
 export function createSplitStatus() {
   const root = make('div', 'split-status');
   Object.assign(root.style, { position: 'absolute', inset: '0', pointerEvents: 'none', zIndex: '12' });
@@ -15,12 +19,11 @@ export function createSplitStatus() {
     return node;
   });
   root.hidden = true;
-  return { root, update(match, active) {
+  return { root, update(match, active, separate = false) {
     root.hidden = !active;
     if (!active) return;
-    [match.player, match.local.fighter].forEach((f, i) => {
-      rows[i].textContent = `P${i + 1} · ${f.def.name} · ${f.form.toUpperCase()} · ${Math.ceil(f.armor)} HP`
-        + ` · ${f.lives} LIVES · ${Math.round(f.turbo.value)} TURBO`;
-    });
+    divider.hidden = rows[1].hidden = separate;
+    rows[0].textContent = playerStatus(match.player, 1);
+    if (!separate) rows[1].textContent = playerStatus(match.local.fighter, 2);
   } };
 }

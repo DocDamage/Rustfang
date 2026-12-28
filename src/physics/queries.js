@@ -19,7 +19,7 @@ export function groundAt(set, x, z, y, step, foot, out) {
   for (let i = 0; i < n; i++) {
     const s = near[i];
     const h = surfaceY(s, x, z);
-    if (h > y + step || h < out.y || (s.turned && !covers(s, x, z, foot))) continue;
+    if (h > y + (s.merge&&step>0?Math.max(.75,step):step) || h < out.y || (s.turned && !covers(s, x, z, foot))) continue;
     out.y = h;
     out.slopeX = s.slopeX;
     out.slopeZ = s.slopeZ;
@@ -37,6 +37,7 @@ export function spawnHeight(set, x, z) {
 /** The same, but water holds up whatever comes down on it. `draft` is how deep that floats. */
 export function footingAt(set, x, z, y, step, foot, draft, out) {
   groundAt(set, x, z, y, step, foot, out);
+  out.bed = out.y;
   const top = waterAt(set.land,x,z)-draft;
   out.wet = Boolean(set.land) && out.y < top;
   if (out.wet) Object.assign(out, { y: top, slopeX: 0, slopeZ: 0 });

@@ -1,0 +1,23 @@
+{
+  "parts": [
+    "whwest",
+    "whmid",
+    "whpost",
+    "whbeach",
+    "wheast",
+    "whseam"
+  ],
+  "roads": 6703,
+  "points": 116,
+  "places": 576,
+  "boundarySegments": 162,
+  "network": {
+    "file": "westhaven/network.json.gz",
+    "sha256": "a86fcea03c3dcdf970bd68d28ac1558acb8840121d315e2924467bdabc6ce2a8"
+  },
+  "supplement": {
+    "file": "westhaven/supplement.json",
+    "sha256": "c1e3eddf5550ea807bd3635d5931d2af7cfe86d1f7878678b4426100b91c5334",
+    "places": 10
+  }
+}

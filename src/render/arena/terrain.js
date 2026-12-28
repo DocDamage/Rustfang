@@ -1,3 +1,4 @@
+import { withPuddles } from '../ink/puddles.js';
 // Paint in metres. The track, the battle deck and the buried trap use the same coordinates as their colliders.
 import { CanvasTexture, Mesh, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { TRACK, station } from '../../config/track.js';
@@ -233,7 +234,7 @@ function painted(rome, deck) {
   const map = new CanvasTexture(el);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
-  return inked(new MeshLambertMaterial({ map, vertexColors: deck }));
+  return inked(withPuddles(new MeshLambertMaterial({ map, vertexColors: deck }),!rome));
 }
 
 export function makeDeck() {

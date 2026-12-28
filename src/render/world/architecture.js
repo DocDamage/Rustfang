@@ -1,3 +1,5 @@
+import {breachedFace} from '../ruin/breach.js';
+import {communityHouse} from './rio-houses.js';
 import { raphaelFront } from './yale-raphael.js';
 import { yaleYork } from './yale-york.js';
 import { satelliteFront } from './yale-satellites.js';
@@ -61,7 +63,17 @@ function roof(q,rings,y,color,profile=null){
 export function buildingMesh(structures,detail=true){
   const q=createMeshBuilder();
   for(const s of structures){
+    if(s.coastalPavilion)continue;
+    if(s.community){communityHouse(q,s,detail,roof);continue;}
     const p=styleOf(s);
+    if(s.shell){
+      roof(q,s.polygons[0],s.roof,p[3]);
+      for(const w of s.walls){
+        if(w.cut)breachedFace(w,(points,hex)=>q.quad(points,hex),p[0]);
+        else facade(q,w.a,w.b,s.base,s.roof,s,detail);
+      }
+      continue;
+    }
     if(s.gate)phelpsGate(q,s);
     if(s.taft){
       for(const [rings,lo,hi,base] of [[s.polygons[0],s.base,s.taft.podium,true],
@@ -99,6 +111,7 @@ export function buildingMesh(structures,detail=true){
     for(const [index,rings] of s.polygons.entries()){
       const profile=s.shapes[index]?.roofProfile;
       roof(q,rings,s.roof,p[3],profile);
+      if(s.arcade)roof(q,rings,s.base,0xe7d6ba);
       for(const ring of rings){
         const area=ring.slice(1).reduce((v,b,i)=>v+ring[i][0]*b[1]-b[0]*ring[i][1],0);
         const normal=(area>0?1:-1)*(ring===rings[0]?1:-1);

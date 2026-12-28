@@ -3,7 +3,7 @@ import { allowedForms, chooseRule, FORM_RULES } from '../core/form-rules.js';
 import { careerLinks, careerPages } from './career-pages.js';
 import { eligible } from '../story/progress.js';
 import { BUILDS } from '../build/locker.js';
-import { ALL_IDS } from '../config/fighters.js';
+import { ALL_IDS, FIGHTER_IDS } from '../config/fighters.js';
 import { fill, make } from './dom.js';
 
 export function boothPages(act, nav, level, back) {
@@ -67,7 +67,8 @@ export function boothPages(act, nav, level, back) {
       act.nextFighter(dir);
       nav.redraw();
     } }];
-    rows.push(...careerLinks(profile, nav));
+    rows.push({label:'Cast alternates',press:()=>nav.open('castVariants')},
+      {label:'Boss alternates',press:()=>nav.open('bossVariants')},...careerLinks(profile, nav));
     for (const [key, label, reward, open, note] of [
       ['paint', 'Win paint', 'Blood money', record.wins, 'Win with this fighter.'],
       ['finish', 'Finisher', 'Final toll', record.wins, 'Win with this fighter.'],
@@ -89,8 +90,10 @@ export function boothPages(act, nav, level, back) {
 
   function story() {
     const id = rounds.fighter;
-    if (id === 'till') return { title: 'TICKET BOOTH', rows: [
-      { label: 'Pick a challenger', note: 'Till runs the booth. Choose another fighter to challenge him.',
+    if (!FIGHTER_IDS.includes(id)) return { title: 'TICKET BOOTH', rows: [
+      { label: 'Pick a challenger',
+        note: id === 'till' ? 'Till runs the booth. Choose another fighter to challenge him.'
+        : 'Guests have no story of their own. Choose another fighter for a story.',
         press: back.press }, back] };
     const { runs, enter } = act.story;
     const run = runs[id];
@@ -126,6 +129,6 @@ export function boothPages(act, nav, level, back) {
       make('p', '', 'Ticket booth • Mister Till'),
       make('p', '', 'Stunts • The Rustfang roster'),
       make('p', '', 'Rendering • Three.js r170, MIT license'),
-      make('p', '', 'Voice • Your device’s local speech engine')), rows: [back] }),
+      make('p', '', 'Voice • Recorded locally for Rustfang')), rows: [back] }),
   };
 }

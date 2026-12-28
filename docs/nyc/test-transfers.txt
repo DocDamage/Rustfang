@@ -1,0 +1,16 @@
+128 34 St-Penn Station -482 855 283.0834682562724
+Transfer A28 261.3 m
+A28 34 St-Penn Station -674 645 283.0834682562724
+Transfer 128 261.3 m
+127 Times Sq-42 St -190 311 282.91131560968006
+Transfer A27 261.0 m
+A27 42 St-Port Authority Bus Terminal -365 67 282.91131560968006
+Transfer 127 261.1 m
+725 Times Sq-42 St -214 271 282.91131560968006
+Transfer A27 261.0 m
+902 Times Sq-42 St -107 201 282.91131560968006
+Transfer A27 261.0 m
+R16 Times Sq-42 St -164 388 282.91131560968006
+Transfer A27 261.0 m
+PASS: seven station entries, transfers in both directions and seat release
+PASS: Times Square 2 to Penn, concourse to A/C/E, East End Gateway entry and damage

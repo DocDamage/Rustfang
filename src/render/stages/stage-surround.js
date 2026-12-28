@@ -1,3 +1,4 @@
+import { withPuddles } from '../ink/puddles.js';
 // Unique ground finishes, permanent boundary walls, and non-playable skyline dressing for each authored stage.
 import { Group, Mesh, MeshLambertMaterial } from 'three';
 import { createMeshBuilder } from '../arena/mesh-builder.js';
@@ -117,7 +118,7 @@ export function createStageSurround(atlas,{theme,reach}) {
   const q=createMeshBuilder(), colors=HUES[theme];
   floor(q,theme,reach,colors);walls(q,theme,reach,colors);exterior(q,theme,reach,colors);
   const root=new Group();
-  const mesh=new Mesh(q.build(),inked(new MeshLambertMaterial({map:atlas,vertexColors:true})));
+  const mesh=new Mesh(q.build(),inked(withPuddles(new MeshLambertMaterial({map:atlas,vertexColors:true}))));
   mesh.receiveShadow=true;
   root.add(mesh);
   return root;

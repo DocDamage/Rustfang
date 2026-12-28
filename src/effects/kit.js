@@ -1,3 +1,5 @@
+import {fallingWalls} from './falling-walls.js';
+import {mineralDust} from './mineral-dust.js';
 // The basic bits every effect is made of: sparks, scrap, dust and flame. Smoke and fire are drawings that change a
 // dozen times a second; scrap is solid and falls.
 import {
@@ -49,6 +51,7 @@ function lump(rng) {
 export function createKit(scene) {
   const rng = createRng(31); // looks only, so it stays apart from the match's own random numbers
   const map = createSheet();
+  const walls=fallingWalls(scene);
   const card = () => new PlaneGeometry(1, 1);
   const { hold } = EFFECTS;
   const streaks = createPool(new OctahedronGeometry(0.5), inked(new MeshBasicMaterial(), { mark: MARK.plain, line: 0 }),
@@ -56,8 +59,11 @@ export function createKit(scene) {
       const fast = Math.hypot(b.vx, b.vy, b.vz);
       s.set(b.size * 0.42 * k, b.size * 0.42 * k, b.size * (0.8 + fast * 0.11) * (0.3 + k * 0.7));
     } });
-  const lumps = createPool(lump(rng), inked(new MeshLambertMaterial(), { mark: MARK.effects }), EFFECTS.lumps,
-    { hold: hold.scrap, shape: (k, b, s) => s.setScalar(b.size * Math.min(1, k * 5)) });
+  const lumps = createPool(lump(rng), inked(new MeshLambertMaterial(), { mark: MARK.effects,line:.35 }), EFFECTS.lumps,
+    { hold: hold.scrap, shape(k,b,s) {
+      const scale=b.size*Math.min(1,k*6);
+      s.set(scale,b.flake?scale*.09:scale*(.45+.19*(b.i%4)),scale*(.58+.22*(b.i%5)));
+    } });
   const puffs = createPool(card(), drawnMaterial(map), EFFECTS.puffs, { aim: 'eye', hold: hold.smoke,
     shape: (k, b, s) => s.setScalar(b.size * 1.35 * swell(k)),
     cell: (k, b) => (k > 0.42 ? SHEET.puff : SHEET.wisp) + (b.i % SHEET.each) });
@@ -67,9 +73,12 @@ export function createKit(scene) {
       s.set(big * (b.frame & 1 ? 1 : -1), big * (1.1 + 0.3 * (b.frame % 3)), 1);
     },
     cell: (k, b) => SHEET.flame + (b.frame % SHEET.each) });
-  const clouds = createPool(card(), drawnMaterial(map), EFFECTS.clouds, { aim: 'eye', hold: hold.smoke,
-    shape: (k, b, s) => s.setScalar(b.size * 1.3 * Math.min(1, (1 - k) * 5 + 0.3) * Math.min(1, k * 2.2 + 0.1)),
-    cell: (k, b) => (k > 0.3 ? SHEET.puff : SHEET.wisp) + (b.i % SHEET.each) });
+  const mist=new MeshBasicMaterial({map:mineralDust(),transparent:true,opacity:.9,depthWrite:false});
+  const clouds=createPool(card(),mist,EFFECTS.clouds,{aim:'eye',hold:.025,
+    shape(k,b,s){
+      const r=b.size*2.05*(.26+Math.sqrt(1-k))*Math.min(1,k*3.4);
+      s.set(r*1.19,r,1);
+    }});
   for (const pool of [tongues, puffs, clouds]) pool.mesh.material.side = 2; // drawings are mirrored to vary them
   lumps.mesh.castShadow = true;
   const pools = [streaks, lumps, puffs, tongues, clouds];
@@ -77,6 +86,7 @@ export function createKit(scene) {
 
   return {
     rng,
+    walls:walls.release,
     sparks(n, x, y, z, dx, dy, dz, speed, hex, size = 0.24) {
       for (let i = 0; i < n; i++) {
         const b = streaks.take(rng.next() < 0.4 ? EFFECTS.hotSpark : hex, x, y, z, size * rng.range(0.6, 1.4),
@@ -93,7 +103,14 @@ export function createKit(scene) {
         b.vx = rng.range(-1, 1) * speed;
         b.vy = rng.range(0.4, 1.3) * speed;
         b.vz = rng.range(-1, 1) * speed;
-        b.gravity = 38;
+        b.flake=colors===EFFECTS.glass;
+        b.restitution=b.flake?.31:.16;
+        if(!b.flake){
+          b.size*=1.32;
+          b.vy*=.77;
+          b.life=b.span=Math.max(b.span,1.8);
+        }
+        b.gravity = 22;
         b.floor = floor + 0.15;
         b.spin = rng.range(-14, 14);
         b.ax = rng.range(-1, 1);
@@ -131,6 +148,7 @@ export function createKit(scene) {
       Object.assign(b, { vx, vy: rng.range(1.5, 5), vz, gravity: -6, turn: rng.range(-0.25, 0.25), spin: 0 });
     },
     update(dt, camera) {
+      walls.update(dt);
       for (const pool of pools) pool.update(dt, camera);
     },
   };

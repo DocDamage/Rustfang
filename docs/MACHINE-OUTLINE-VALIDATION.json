@@ -1,0 +1,324 @@
+[
+  {
+    "id": "hellblock",
+    "form": "vehicle",
+    "frontDifferencePct": 14.79,
+    "sideDifferencePct": 7.62,
+    "minNewPanelHeightMetres": 0.093
+  },
+  {
+    "id": "hellblock",
+    "form": "robot",
+    "frontDifferencePct": 7.91,
+    "sideDifferencePct": 4.43,
+    "minNewPanelHeightMetres": 0.7417
+  },
+  {
+    "id": "sawtooth",
+    "form": "vehicle",
+    "frontDifferencePct": 7.99,
+    "sideDifferencePct": 12.59,
+    "minNewPanelHeightMetres": 0.4685
+  },
+  {
+    "id": "sawtooth",
+    "form": "robot",
+    "frontDifferencePct": 7.43,
+    "sideDifferencePct": 7.84,
+    "minNewPanelHeightMetres": 1.1199
+  },
+  {
+    "id": "pallbearer",
+    "form": "vehicle",
+    "frontDifferencePct": 9.97,
+    "sideDifferencePct": 2.71,
+    "minNewPanelHeightMetres": 0.2295
+  },
+  {
+    "id": "pallbearer",
+    "form": "robot",
+    "frontDifferencePct": 4.78,
+    "sideDifferencePct": 7.31,
+    "minNewPanelHeightMetres": 0.915
+  },
+  {
+    "id": "gallows",
+    "form": "vehicle",
+    "frontDifferencePct": 5.14,
+    "sideDifferencePct": 6.37,
+    "minNewPanelHeightMetres": 0.5734
+  },
+  {
+    "id": "gallows",
+    "form": "robot",
+    "frontDifferencePct": 7.85,
+    "sideDifferencePct": 6.04,
+    "minNewPanelHeightMetres": 0.5135
+  },
+  {
+    "id": "guttermaw",
+    "form": "vehicle",
+    "frontDifferencePct": 15.46,
+    "sideDifferencePct": 4.93,
+    "minNewPanelHeightMetres": 0.3435
+  },
+  {
+    "id": "guttermaw",
+    "form": "robot",
+    "frontDifferencePct": 5.78,
+    "sideDifferencePct": 4.17,
+    "minNewPanelHeightMetres": 0.1131
+  },
+  {
+    "id": "greasetrap",
+    "form": "vehicle",
+    "frontDifferencePct": 20.03,
+    "sideDifferencePct": 3.41,
+    "minNewPanelHeightMetres": 1.3337
+  },
+  {
+    "id": "greasetrap",
+    "form": "robot",
+    "frontDifferencePct": 11.55,
+    "sideDifferencePct": 4.82,
+    "minNewPanelHeightMetres": 0.2361
+  },
+  {
+    "id": "tombhaul",
+    "form": "vehicle",
+    "frontDifferencePct": 14.69,
+    "sideDifferencePct": 7,
+    "minNewPanelHeightMetres": 1.1441
+  },
+  {
+    "id": "tombhaul",
+    "form": "robot",
+    "frontDifferencePct": 5.18,
+    "sideDifferencePct": 6.63,
+    "minNewPanelHeightMetres": 0.5156
+  },
+  {
+    "id": "skidrift",
+    "form": "vehicle",
+    "frontDifferencePct": 10.98,
+    "sideDifferencePct": 8.76,
+    "minNewPanelHeightMetres": 0.5184
+  },
+  {
+    "id": "skidrift",
+    "form": "robot",
+    "frontDifferencePct": 10.26,
+    "sideDifferencePct": 9.49,
+    "minNewPanelHeightMetres": 1.1395
+  },
+  {
+    "id": "skyreaver",
+    "form": "vehicle",
+    "frontDifferencePct": 20.89,
+    "sideDifferencePct": 6.28,
+    "minNewPanelHeightMetres": 0.5017
+  },
+  {
+    "id": "skyreaver",
+    "form": "robot",
+    "frontDifferencePct": 10.91,
+    "sideDifferencePct": 7.58,
+    "minNewPanelHeightMetres": 1.3716
+  },
+  {
+    "id": "blacktop",
+    "form": "vehicle",
+    "frontDifferencePct": 16.03,
+    "sideDifferencePct": 3.41,
+    "minNewPanelHeightMetres": 0.1183
+  },
+  {
+    "id": "blacktop",
+    "form": "robot",
+    "frontDifferencePct": 8.18,
+    "sideDifferencePct": 5.08,
+    "minNewPanelHeightMetres": 0.4739
+  },
+  {
+    "id": "machwraith",
+    "form": "vehicle",
+    "frontDifferencePct": 21.66,
+    "sideDifferencePct": 10.81,
+    "minNewPanelHeightMetres": 0.4513
+  },
+  {
+    "id": "machwraith",
+    "form": "robot",
+    "frontDifferencePct": 11.61,
+    "sideDifferencePct": 14.02,
+    "minNewPanelHeightMetres": 1.2917
+  },
+  {
+    "id": "warbringer",
+    "form": "vehicle",
+    "frontDifferencePct": 11.87,
+    "sideDifferencePct": 5.6,
+    "minNewPanelHeightMetres": 0.1018
+  },
+  {
+    "id": "warbringer",
+    "form": "robot",
+    "frontDifferencePct": 8.06,
+    "sideDifferencePct": 5.03,
+    "minNewPanelHeightMetres": 0.7556
+  },
+  {
+    "id": "earthmover",
+    "form": "vehicle",
+    "frontDifferencePct": 9.91,
+    "sideDifferencePct": 7.48,
+    "minNewPanelHeightMetres": 0.2944
+  },
+  {
+    "id": "earthmover",
+    "form": "robot",
+    "frontDifferencePct": 7.08,
+    "sideDifferencePct": 8.04,
+    "minNewPanelHeightMetres": 0.8919
+  },
+  {
+    "id": "railreaper",
+    "form": "vehicle",
+    "frontDifferencePct": 17.98,
+    "sideDifferencePct": 3.07,
+    "minNewPanelHeightMetres": 0.2752
+  },
+  {
+    "id": "railreaper",
+    "form": "robot",
+    "frontDifferencePct": 5.61,
+    "sideDifferencePct": 4.48,
+    "minNewPanelHeightMetres": 0.532
+  },
+  {
+    "id": "frostbite",
+    "form": "vehicle",
+    "frontDifferencePct": 22.17,
+    "sideDifferencePct": 8.37,
+    "minNewPanelHeightMetres": 0.257
+  },
+  {
+    "id": "frostbite",
+    "form": "robot",
+    "frontDifferencePct": 6.84,
+    "sideDifferencePct": 7.05,
+    "minNewPanelHeightMetres": 0.9403
+  },
+  {
+    "id": "backdraft",
+    "form": "vehicle",
+    "frontDifferencePct": 14.38,
+    "sideDifferencePct": 3.4,
+    "minNewPanelHeightMetres": 0.8417
+  },
+  {
+    "id": "backdraft",
+    "form": "robot",
+    "frontDifferencePct": 11.35,
+    "sideDifferencePct": 6.37,
+    "minNewPanelHeightMetres": 0.9274
+  },
+  {
+    "id": "skyhook",
+    "form": "vehicle",
+    "frontDifferencePct": 10.93,
+    "sideDifferencePct": 7.53,
+    "minNewPanelHeightMetres": 0.7301
+  },
+  {
+    "id": "skyhook",
+    "form": "robot",
+    "frontDifferencePct": 10.02,
+    "sideDifferencePct": 8.69,
+    "minNewPanelHeightMetres": 1.2666
+  },
+  {
+    "id": "undertow",
+    "form": "vehicle",
+    "frontDifferencePct": 9.29,
+    "sideDifferencePct": 15.5,
+    "minNewPanelHeightMetres": 0.1631
+  },
+  {
+    "id": "undertow",
+    "form": "robot",
+    "frontDifferencePct": 10.15,
+    "sideDifferencePct": 13.73,
+    "minNewPanelHeightMetres": 1.0169
+  },
+  {
+    "id": "lowblow",
+    "form": "vehicle",
+    "frontDifferencePct": 11.18,
+    "sideDifferencePct": 6.45,
+    "minNewPanelHeightMetres": 0.0302
+  },
+  {
+    "id": "lowblow",
+    "form": "robot",
+    "frontDifferencePct": 6.02,
+    "sideDifferencePct": 8.53,
+    "minNewPanelHeightMetres": 0.6724
+  },
+  {
+    "id": "graveworm",
+    "form": "vehicle",
+    "frontDifferencePct": 24.75,
+    "sideDifferencePct": 8.05,
+    "minNewPanelHeightMetres": 0.4583
+  },
+  {
+    "id": "graveworm",
+    "form": "robot",
+    "frontDifferencePct": 11.39,
+    "sideDifferencePct": 5.45,
+    "minNewPanelHeightMetres": 0.761
+  },
+  {
+    "id": "iron-tithe",
+    "form": "vehicle",
+    "frontDifferencePct": 11.47,
+    "sideDifferencePct": 1.82,
+    "minNewPanelHeightMetres": 0.9105
+  },
+  {
+    "id": "iron-tithe",
+    "form": "robot",
+    "frontDifferencePct": 8.12,
+    "sideDifferencePct": 5.2,
+    "minNewPanelHeightMetres": 0.8053
+  },
+  {
+    "id": "prismwrit",
+    "form": "vehicle",
+    "frontDifferencePct": 13.94,
+    "sideDifferencePct": 4.41,
+    "minNewPanelHeightMetres": 0.4782
+  },
+  {
+    "id": "prismwrit",
+    "form": "robot",
+    "frontDifferencePct": 8.14,
+    "sideDifferencePct": 4.91,
+    "minNewPanelHeightMetres": 1.2769
+  },
+  {
+    "id": "till",
+    "form": "vehicle",
+    "frontDifferencePct": 9.41,
+    "sideDifferencePct": 3.06,
+    "minNewPanelHeightMetres": 0.3699
+  },
+  {
+    "id": "till",
+    "form": "robot",
+    "frontDifferencePct": 6.57,
+    "sideDifferencePct": 5.23,
+    "minNewPanelHeightMetres": 0.7631
+  }
+]

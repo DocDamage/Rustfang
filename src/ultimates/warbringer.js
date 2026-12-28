@@ -68,8 +68,10 @@ export const firingline = {
       if (gap < bot.near || gap > bot.far || Math.abs(x * dz - z * dx) > gap * bot.cone + t.body.radius) continue;
       if (castSegment(world.colliders, b.x, b.y + 2, b.z, t.body.x, t.body.y + 1, t.body.z) < 0.98) continue;
       if (s.hits.filter((other) => other === t).length >= bot.most) continue;
+      const result=land(world, f, t, bot.part, last ? bot.last : bot.knock, bot.stop, dx, dz);
+      if(result==='missed')continue;
       s.hits.push(t);
-      if (landed(land(world, f, t, bot.part, last ? bot.last : bot.knock, bot.stop, dx, dz))) {
+      if (landed(result)) {
         countHit(f, shareOf(t, bot.part), bot.name);
       }
     }

@@ -1,3 +1,6 @@
+import {scriptedContact} from './armor-contact.js';
+import { formLock } from '../modes/state.js';
+import { allied } from '../core/teams.js';
 // Two heavy blows that meet lock both fighters together. A signal comes, and whoever answers it better with a heavy
 // press wins. Boosted cars that meet head-on rear up into robots and do the same.
 import { CLASH } from '../config/clash.js';
@@ -40,6 +43,7 @@ export function blowsMeet(a, t, spec, world) {
 
 /** Two boosted cars, nose to nose. */
 export function carsMeet(a, t, world) {
+  if (allied(world, a, t) || formLock(world,a) || formLock(world,t)) return false;
   if (world.bout?.rule === 'car' || world.bout?.rule === 'race') return false;
   if (!a.clash || !t.clash || t.form !== CAR || !a.car.boosting || !t.car.boosting) return false;
   if (!able(a) || !able(t) || !rested(a, t, world.time)) return false;
@@ -142,6 +146,7 @@ function towardWall(f, x, z, world) {
 function won(winner, loser, world) {
   const { at, middle } = winner.tie;
   untie(winner);
+  if(scriptedContact(world,winner,loser,{volume:'clash'})===null)return;
   const [x, z] = towardWall(loser, Math.sin(winner.yaw), Math.cos(winner.yaw), world);
   const { dealt } = scoreHit(winner, CLASH.harm, world.time);
   winner.combo.name = 'Clash';

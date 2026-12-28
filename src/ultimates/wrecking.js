@@ -1,3 +1,4 @@
+import {volumeContact} from '../combat/armor-contact.js';
 // Wrecking Ball: he pulls the corner off a building, and then there is a corner of a building going round him.
 import { ULTIMATES } from '../config/ultimates.js';
 import { scar } from '../city/scars.js';
@@ -51,11 +52,14 @@ export function runWrecking(f, cmd, dt, world) {
       b.z - cos * out * 0.5) > 2.4) {
       continue;
     }
+    const contact=volumeContact(world,t,s.x,s.y,s.z,wrecking.radius)??
+      volumeContact(world,t,b.x-sin*out*.5,s.y,b.z-cos*out*.5,2.4);
+    if(contact===null)continue;
     const second = timesHit(s, t) === 1;
     s.hits.push({ t, at: world.time });
     // The first one only stands them up for the second.
     const answer = land(world, f, t, wrecking.part, second ? wrecking.last : wrecking.knock, wrecking.stop,
-      second ? dirX : sin, second ? dirZ : cos);
+      second ? dirX : sin, second ? dirZ : cos, contact);
     if (landed(answer)) countHit(f, shareOf(t, wrecking.part), wrecking.name);
     f.hitstop = 0;
   }

@@ -44,8 +44,8 @@ function driveway(c,site){
     }
   }
 }
-function roadMask(x,z,w,l,ways,junctions,site){
-  const canvas=document.createElement('canvas'),scale=2.5;
+function roadMask(x,z,w,l,ways,junctions,site,compact){
+  const canvas=document.createElement('canvas'),scale=compact?1.25:2.5;
   canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(l*scale);
   const c=canvas.getContext('2d',{alpha:false});
   c.setTransform(scale,0,0,scale,-x*scale,-z*scale);
@@ -87,15 +87,15 @@ function roadMask(x,z,w,l,ways,junctions,site){
   return texture;
 }
 
-export function corridorFinish(material,area,net,university){
+export function corridorFinish(material,area,net,university,compact=false){
   if(!net||typeof document==='undefined')return;
   const x=area.x-2,z=area.z-2,w=area.w+4,l=area.l+4;
   const ways=net.roads.filter(r=>r.x1>=x-15&&r.z1>=z-15&&r.x0<=x+w+15&&r.z0<=z+l+15);
   if(!ways.length)return;
   const nearby=net.junctions.filter(j=>j.x>=x-20&&j.x<x+w+20&&j.z>=z-20&&j.z<z+l+20);
   const site=x< -3650&&x+w> -4700&&z<2300&&z+l>1070?university:null;
-  const texture=roadMask(x,z,w,l,ways,nearby,site);
-  material.addEventListener('dispose',()=>texture.dispose());
+  const texture=roadMask(x,z,w,l,ways,nearby,site,compact);
+  material.addEventListener('dispose',()=>{texture.dispose();texture.image.width=1;});
   const before=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.customProgramCacheKey=()=>'south-road-'+key;
   material.onBeforeCompile=(shader,renderer)=>{

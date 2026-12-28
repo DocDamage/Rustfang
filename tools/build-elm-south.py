@@ -65,6 +65,11 @@ known=set(b[0] for b in west['buildings'])
 if folder=='heights':
     coast=json.loads(gzip.decompress((master/'shore/buildings.json.gz').read_bytes()))
     known.update(b[0] for b in coast['buildings'])
+if folder.startswith('wh'):
+    # Existing UNH, Point and other already integrated footprints must retain their identities.
+    for name in ('unh','shore','heights','north','point'):
+        existing=json.loads(gzip.decompress((master/name/'buildings.json.gz').read_bytes()))
+        known.update(b[0] for b in existing['buildings'])
 if folder!='south':
     south=json.loads(gzip.decompress((master/'south/buildings.json.gz').read_bytes()))
     known.update(b[0] for b in south['buildings'])
@@ -138,7 +143,7 @@ def extract(name):
         keys=['name','ref','surface','highway','bridge','tunnel','layer','oneway','lanes','junction','destination',
               'amenity','brand','addr:housenumber','addr:street','waterway','natural','water']
         yield [f['id'],{k:tags[k] for k in keys if k in tags},g]
-if folder=='shore':
+if folder in ('shore','north','point'):
     roads=[]
     signals=[]
     # One projected street layer across both tilesets. Leave interstate alignments to the deck network.
@@ -146,11 +151,13 @@ if folder=='shore':
     for f in json.loads((source/'streets.json').read_text())['elements']:
         tags=f['tags']
         g=[project(p) for p in f.get('geometry',[f])]
-        if not any(870<=x<=5000 and -2700<=z<(6700 if x<=3400 else 2700) for x,z in g):continue
+        if folder=='shore':
+            if not any(870<=x<=5000 and -2700<=z<(6700 if x<=3400 else 2700) for x,z in g):continue
+        elif not any(x0-291000-80<=x<=x1-291000+80 and 205200-top-80<=z<=205200-area.bounds[1]+80 for x,z in g):continue
         line=[f['id'],{k:tags[k] for k in keys if k in tags},g]
         (signals if tags['highway']=='traffic_signals' else roads).append(line)
     net=pack('streets.json.gz',dict(roads=roads,points=signals))
-elif folder=='heights':
+elif folder=='heights' or folder.startswith('wh'):
     net=None
 elif unh:
     ways=[]
