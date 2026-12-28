@@ -32,3 +32,24 @@ Select an act to open the original PNG. To browse Volume 2 offline, open [Index.
 | [Indigo Quill](vol-2/Solo/09_Indigo_Quill.png) | Jazz rap | Brass mic and verse book |
 | [Gravel Jack](vol-2/Solo/10_Gravel_Jack.png) | Southern rap | Piston mic and twin subwoofers |
 | [Mothbyte](vol-2/Solo/11_Mothbyte.png) | Glitch rap | Iridescent mic and wearable loop pad |
+
+## In the game
+
+All 16 acts are in the game, 36 people in all. They play the [Connecticut venues](../../river/README.md#live-performances) and the clubs. Between shows two acts at a time are out in the city with their gear, where they practice, pose and get into fights like everybody else.
+
+| To change | Edit |
+| --- | --- |
+| Who is in an act, where they stand and how long they stay in one place | `src/config/musicians/` |
+| How they play, on stage and in the street | `src/render/crowd/stage/` |
+| Their instruments | `src/render/crowd/prop-models-acts-1.js`, `-2.js` and `-3.js`, from the parts in `prop-parts-acts.js` |
+| Their fighting moves | `src/render/crowd/fights/signatures-musicians-1.js` and `-2.js` |
+| Which venue books them | `src/stages/river/playbill.js` |
+| How a sheet is read | `tools/musicians/vol_1.py`, `vol_2.py`, `solo_1.py` and `solo_2.py` |
+
+Build the models with Blender's own Python, from the root of the project. Name some to build only those:
+
+```
+"C:/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe" tools/musicians/make.py mu-gilt-vesper
+```
+
+With a web server running, `tools/pedestrian-moves.html?role=171&count=3&do=stage` shows Gilt Signal on stage. The musicians are roles 171 to 206, in the order of `src/config/musicians.js`.

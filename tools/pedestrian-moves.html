@@ -12,14 +12,16 @@ canvas{display:block;width:100vw;height:100vh}
 <canvas></canvas>
 <script type="module">
 // Every job as a strip of frames, one role to a row.
-// ?role=1 &count=6 &do=work|walk|day|flee|all|own|fight &frames=6 &every=.7 &from=0 &turn=35 &live
+// ?role=1 &count=6 &do=work|walk|day|flee|all|own|fight|stage &frames=6 &every=.7 &from=0 &turn=35 &live
 // `day` is work with two frames of walking at the end; `all` has one of everybody's trade at work;
 // `own` shows the three moves only that role has, three frames of each, and `fight` whichever &moves= names,
-// or a whole &bout
+// or a whole &bout. `stage` is for the musicians, roles 171 and up: a show from beat &from=, &every= beats apart,
+// going through &steps=, with &house when the place has its own drums
 import {Color,PerspectiveCamera} from 'three';
 import {FOLK,ROLES,firstOf} from './src/config/folk.js';
 import {MARK} from './src/config/ink.js';
 import {actWalk,actWork} from './src/render/crowd/acting.js';
+import {actStage} from './src/render/crowd/stage/index.js';
 import {createFolk} from './src/render/crowd/folk.js';
 import {createPose} from './src/render/crowd/pose.js';
 import {createMachineMaterial} from './src/render/machine-material.js';
@@ -65,6 +67,12 @@ function frame(now){
       const foe=foeOf(who,r),[dx,dz]=[Math.sin(yaw)*.75,Math.cos(yaw)*.75];
       playMove(pose,who,names?.[r]??Math.floor(i/3),u,false);put(slot*2,who,x-dx,y,-dz,yaw);
       playMove(pose,who,names?.[r]??Math.floor(i/3),u,true);put(slot*2+1,foe,x+dx,y,dz,yaw+Math.PI);
+      continue;
+    }
+    if(kind==='stage'){
+      const beat=(num('from',0)+i*every+(q.has('live')?now*2:0))%32;
+      actStage(pose,FOLK[who],{beat,steps:(q.get('steps')??'snap,mirror,break,spin').split(',')},q.has('house'));
+      put(slot,who,x,y,0,yaw);
       continue;
     }
     const walks=kind==='day'?i>frames-3:kind!=='work'&&!crowd;

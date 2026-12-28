@@ -38,7 +38,8 @@ export function brawl(p, dt, world) {
   if (gap > 0.01) p.yaw = turnToward(p.yaw, yawOf(dx, dz), 8 * dt);
   const off = gap - BRAWL.gap;
   if (p.squared < 0) {
-    if (Math.abs(off) < 0.04) p.squared = foe.squared = world.time;
+    const still = Math.max(p.speed, foe.speed) < 0.1; // or they would drift on into each other
+    if (still && Math.abs(off) < 0.04) p.squared = foe.squared = world.time;
     const by = clamp(off / 2, -STEP * dt, STEP * dt);
     const [x, z] = gap > 0.01 ? [dx / gap, dz / gap] : [p.id < foe.id ? 1 : -1, 0];
     p.x += x * by;

@@ -5,6 +5,7 @@ import {TURBO} from '../../config/turbo.js';
 import {stories} from '../../render/world/club-stories.js';
 import {H} from '../crossroads/ny-rooms.js';
 import {programs} from './program.js';
+import {actAt} from '../../config/musicians.js';
 
 const int=(v,fallback=0)=>Number.isSafeInteger(v)&&v>=0?v:fallback;
 export function houseRooms(place){
@@ -159,10 +160,11 @@ export function createClubSession(p){
  }
  function start(i){
   const {steps,bpm}=a.script;
-  const order=[[0,1,2,3],[2,0,3,1],[1,3,0,2]][i];
-  s.show={stage:s.target.type==="stage"?s.target.index:0,i,name:a.story.shows[i],level:a.level,bpm:bpm+[-6,0,8][i],steps:order.map(k=>steps[k]),
+  const order=[[0,1,2,3],[2,0,3,1],[1,3,0,2]][i],act=actAt(a.story.seed,i);
+  s.show={stage:s.target.type==="stage"?s.target.index:0,i,act:act.id,name:a.story.shows[i],
+   level:a.level,bpm:bpm+[-6,0,8][i],steps:order.map(k=>steps[k]),
    beat:0,hits:0,last:-1,flash:0,good:false};
-  page(a.story.title,s.show.name,[],'Live');
+  page(a.story.title,s.show.name+' with '+act.name,[],'Live');
  }
  function play(dt,pressed){
   const q=s.show;

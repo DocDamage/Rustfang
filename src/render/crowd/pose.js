@@ -6,7 +6,7 @@ const ANGLES = { armL: 0, armR: 0, legL: 0, legR: 0, out: 0, apart: 0, lean: 0, 
   drop: 0, shift: 0, rise: 0, // metres: hips down, hips forward, and feet off the ground
   ahead: 0, aside: 0, pitch: 0, roll: 0, // all of them, away from where they stand, and turned about their middle
 };
-export const [L, R, BODY] = [0, 1, 2];
+export const [L, R, BODY, HEAD] = [0, 1, 2, 3];
 
 /**
  * A hand that is `on` goes to a place in front of the body instead, and with `plant` both feet do, `feet` metres from
@@ -63,7 +63,10 @@ function take(p, name, by) {
   return Object.assign(tool, { name, by, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, aimed: false, size: 1, about: 0 });
 }
 
-/** Something in hand `by`, or with BODY standing in front of them. Turned by `rx`, `ry`, `rz` from upright. */
+/**
+ * Something in hand `by`, with BODY standing in front of them, or with HEAD worn, `x`, `y`, `z` from the neck. Turned
+ * by `rx`, `ry`, `rz` from upright.
+ */
 export function tool(p, name, by, rx = 0, ry = 0, rz = 0, x = 0, y = 0, z = 0) {
   return Object.assign(take(p, name, by), { rx, ry, rz, x, y, z });
 }

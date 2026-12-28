@@ -9,6 +9,8 @@ import {createMachineMaterial} from '../machine-material.js';
 import {perform} from './club-show.js';
 import {point} from '../../stages/clubs/session.js';
 import {performance} from '../../stages/river/playbill.js';
+import {actOf} from '../../config/musicians.js';
+import {createStageActs} from './stage-act.js';
 
 const roles=['Lounge Singer','Rock Guitarist','Jazz Musician','Stage Dancer','Casino Dealer','Festival Fan','Goth Clubber','Date Night'];
 function lighting(root){
@@ -48,7 +50,17 @@ export function createRiverCast(skins){
  const folks=createFolk(root,ids.map(id=>FOLK[id]),0x832a28,{mark:MARK.props,lift:.8,line:.8},
   {material:createMachineMaterial(skins.map),skins});
  root.name='Connecticut live';root.userData.loaded=folks.prepare();
- const light=lighting(root),felt=createFelt(root);
+ const light=lighting(root),felt=createFelt(root),acts=createStageActs(skins);
+ root.add(acts.root);
+ /** The booked act, each of them on their own mark. */
+ function headline(a,q,z,side){
+  for(const {id,place} of actOf(q.act).members){
+   const k=place==='left'?-1:1;
+   const [x,v,y,turn]={lead:[-Math.min(a.concertRig.w*.12,2.13),z+1.97,1.31,0],riser:[0,z-.64,1.79,0]}[place]
+    ??[k*side,z+1.36,1.31,-k*.23];
+   acts.put(q.act,id,q,(dx,dz)=>point(a,x+dx,v+dz,y),a.angle+turn,place==='riser');
+  }
+ }
  function update(session,eye,time){
   const a=session?.room;
   root.visible=!!(a&&!a.ruin?.down&&folks.ready);
@@ -56,7 +68,8 @@ export function createRiverCast(skins){
   const q=performance(a,time,session),{z,w}=a.concertRig;
   const beat=q.beat,side=Math.min(w*.27,6);
   light(a,q);felt(session);
-  folks.begin(eye,time);
+  const booked=acts.ready(q.act),act=booked&&actOf(q.act);
+  acts.begin(eye,time);folks.begin(eye,time);
   let actor=0;
   function add(role,x,v,y,angle,variant,action){
    const slot=role*4+(q.index+variant)%4,id=slot+ids.length*(actor++ + q.index*96);
@@ -66,13 +79,17 @@ export function createRiverCast(skins){
    folks.at(id,X,Y,Z,a.angle+angle+pose.turn,pose.pitch,pose.roll,pose);
   }
   // A central lead, two instrumentalists, percussion and optional dancers.
-  add(0,-Math.min(w*.12,2.13),z+1.97,1.31,0,0,()=>perform(pose,q,true,1));
+  // A solo artist has the house band to either side.
+  const alone=!booked||act.members.length<2;
+  if(booked)headline(a,q,z,side);
+  else add(0,-Math.min(w*.12,2.13),z+1.97,1.31,0,0,()=>perform(pose,q,true,1));
   for(const k of [-1,1]){
    const role=q.style==='dance'?3:q.style==='jazz'?(k<0?2:1):1;
-   add(role,k*side,z+1.36,1.31,-k*.23,k+1,role===3?()=>perform(pose,q,false,k):null);
-   if(w>=26)add(3,k*Math.min(w*.37,9),z+.46,1.31,-k*.13,k+2,()=>perform(pose,q,false,k));
+   if(alone)add(role,k*side,z+1.36,1.31,-k*.23,k+1,role===3?()=>perform(pose,q,false,k):null);
+   if(w>=26&&(!booked||act.dancers))add(3,k*Math.min(w*.37,9),z+.46,1.31,-k*.13,k+2,()=>perform(pose,q,false,k));
   }
-  add(5,0,z-.64,1.79,0,0,()=>{
+  // Whoever has no drummer of their own gets the one who comes with the drums.
+  if(!booked||!act.members.some(m=>m.place==='riser'))add(5,0,z-.64,1.79,0,0,()=>{
    clearPose(pose,'work');pose.nod=.19*Math.sin(beat*Math.PI*2);
    for(const i of [L,R])hand(pose,i,i?-.39:.39,1.4+.34*Math.sin(beat*Math.PI*2+i*Math.PI),.56,.35);
   });
@@ -92,7 +109,7 @@ export function createRiverCast(skins){
     pose.count=0;
    });
   }
-  folks.end();root.userData.count=actor;
+  folks.end();acts.end();root.userData.count=actor+(booked?act.members.length:0);
  }
  return {root,update};
 }

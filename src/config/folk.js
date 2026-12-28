@@ -1,6 +1,9 @@
-// Who lives here: 170 roles, most of them with four people, built from docs/images/pedestrians/turnarounds, and how
-// each role spends the day. `at` is what they face while at it (the road, the wall, along the pavement, or the road
-// from a corner), `stay` how many seconds they are at it, `go` how many they walk between, and `pace` how fast.
+import { MUSICIANS } from './musicians.js';
+
+// Who lives here: 170 roles, most of them with four people, built from docs/images/pedestrians/turnarounds, then the
+// musicians, and how each role spends the day. `at` is what they face while at it (the road, the wall, along the
+// pavement, or the road from a corner), `stay` how many seconds they are at it, `go` how many they walk between, and
+// `pace` how fast.
 const role = (name, at, stay, go, pace = [1.1, 1.7], count = 4) => ({ name, at, stay, go, pace, count });
 const SLOW = [0.8, 1.1];
 const BRISK = [1.5, 1.9];
@@ -90,9 +93,13 @@ export const ROLES = [
     'wall', 13, 12), role('Game Day Fan', 'road', 14, 12), role('Late Shift Home', 'road', 13, 14, SLOW),
 ];
 
+/** How many roles anybody can have. The ones after that belong to one musician each, named after them. */
+export const TRADES = ROLES.length;
+for (const { id, at, stay, go, pace } of MUSICIANS) ROLES.push({ name: id, at, stay, go, pace, count: 1 });
+
 const LETTERS = [...'abcdefghijkl'];
-export const FOLK = ROLES.flatMap(({ count }, i) => (
-  LETTERS.slice(0, count).map((one) => `rf${String(i + 1).padStart(3, '0')}${one}`)));
+export const FOLK = ROLES.flatMap(({ name, count }, i) => (i < TRADES
+  ? LETTERS.slice(0, count).map((one) => `rf${String(i + 1).padStart(3, '0')}${one}`) : [name]));
 
 // `who` is a number in the list of people, and everybody in a role comes one after the other.
 const OWNER = ROLES.flatMap(({ count }, i) => Array(count).fill(i));
