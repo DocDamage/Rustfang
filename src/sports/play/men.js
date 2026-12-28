@@ -67,7 +67,8 @@ function wayOf(man, name) {
  */
 export function play(man, name, now, { rate = 1, face, free = false, hold = false, to = null, by = 0, from = 0 } = {}) {
   const clip = clipOf(man.id, name, man.alt), a = man.athlete;
-  Object.assign(a, { move: name, way: wayOf(man, name), at: now - from / rate, rate, hold, free, idle: false });
+  Object.assign(a, { move: name, way: wayOf(man, name), at: now - from / rate, rate, hold, free, idle: false,
+    until: undefined });
   Object.assign(man, { clip, clock: from, was: from ? from - 1e-4 : -1, glide: null,
     down: Boolean(clip.ends) || /^getUp/.test(name) });
   if (face !== undefined) man.face = man.f.yaw = face;
@@ -75,7 +76,7 @@ export function play(man, name, now, { rate = 1, face, free = false, hold = fals
   return clip;
 }
 export function stop(man) {
-  Object.assign(man.athlete, { move: '', way: '', rate: 1, hold: false, free: false });
+  Object.assign(man.athlete, { move: '', way: '', rate: 1, hold: false, free: false, until: undefined });
   Object.assign(man, { clip: null, clock: 0, was: 0, glide: null, down: false, lift: 0 });
 }
 /** Nothing else can be started while this is true. Waiting poses can always be left. */
@@ -96,12 +97,12 @@ function travel(clip, until) {
   return far;
 }
 
-export function tickMan(man, now, dt) {
-  const { f, body: b, athlete: a } = man;
-  rememberPrevious(f);
+/** On with whatever move somebody is in the middle of, to its end or to the moment it waits for. */
+export function advance(man, now, dt) {
+  const { athlete: a } = man;
   man.was = man.clock;
   if (man.clip) {
-    man.clock += dt * a.rate;
+    man.clock = Math.min(a.until ?? Infinity, man.clock + dt * a.rate);
     if (a.idle && man.pace > 0.4) stop(man);
     else if (!man.clip.loop && man.clock >= man.clip.length && !a.hold) {
       const { ends } = man.clip;
@@ -110,6 +111,12 @@ export function tickMan(man, now, dt) {
     }
   }
   if (!man.clip) a.idle = false;
+}
+
+export function tickMan(man, now, dt) {
+  const { f, body: b, athlete: a } = man;
+  rememberPrevious(f);
+  advance(man, now, dt);
   const slow = now < man.slowUntil ? 0.35 : 1;
   let x = man.wishX * man.pace * slow, z = man.wishZ * man.pace * slow, k = damp(speedOf(man) > man.pace ? 7 : 5.2, dt);
   man.lift = 0;

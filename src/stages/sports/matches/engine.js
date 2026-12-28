@@ -15,8 +15,9 @@ export function steer(p,c,speed,dt,w,h){
  move(p,p.x+c.x*speed*dt,p.y+c.y*speed*dt,speed,dt);
  p.x=clamp(p.x,-w,w);p.y=clamp(p.y,-h,h);
 }
+// `count` goes up with every action, so whoever draws the player can tell a new one from the last.
 export function pose(p,action,duration=.42){
- p.aimAngle=null;p.action=action;p.anim=p.duration=duration;
+ p.count++;p.aimAngle=null;p.action=action;p.anim=p.duration=duration;
 }
 export function say(m,text,duration=1.45){
  m.note=text;m.flash=duration;
@@ -24,6 +25,8 @@ export function say(m,text,duration=1.45){
 const g=9.81;
 const ground=(m,x,y)=>m.ground?.(x,y)??0;
 const radii={basketball:.12,football:.108,soccer:.11,tennis:.034,pickleball:.037,baseball:.037,softball:.048};
+// `m.won` is the side the last play went to, until the next one, and `m.due` the time at which the computer lets go of
+// a pitch, a serve or a kick. Nothing in the rules reads either: they are for the moves on screen.
 // Solve in world elevation. Horizontal speed is set by the pass or shot,
 // gravity acts in metres per second squared irrespective of render rate.
 export function launch(m,x,y,z,time,peak,kind,to=null){
@@ -67,19 +70,19 @@ export function finish(m,t){
  m.note=t?'Visitors win':'Home wins';m.flash=Infinity;
 }
 export function point(m,t,n,text){
- m.score[t]+=n;say(m,text);
+ m.score[t]+=n;m.won=t;say(m,text);
 }
 export function wait(m,text,next,time=1.18){
  say(m,text,time);m.wait=time;m.next=next;
 }
 export function players(m,count){
  m.teams=[0,1].map(t=>Array.from({length:count},(_,i)=>({
-  t,i,n:i+1,x:0,y:0,face:dir(t)*Math.PI/2,anim:0,stride:0,running:false,visible:true
+  t,i,n:i+1,x:0,y:0,face:dir(t)*Math.PI/2,anim:0,count:0,stride:0,running:false,visible:true
  })));
  m.players=m.teams.flat();
 }
 export function place(p,x,y){
- p.x=x;p.y=y;p.anchor={x,y};p.anim=0;p.visible=true;
+ p.x=p.px=x;p.y=p.py=y;p.anchor={x,y};p.anim=0;p.visible=true;
 }
 export function separate(list,r){
  for(let i=0;i<list.length;i++)for(let j=0;j<i;j++){

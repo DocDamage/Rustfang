@@ -1,8 +1,13 @@
 import {Group,Vector3} from 'three';
 import {at} from '../../stages/sports/grounds.js';
-import {animate} from './motion.js';
+import {COMMON,SPORTS} from '../../sports/book.js';
+import {framesOf} from '../../sports/frames.js';
+import {signatureOf} from '../../sports/signature/index.js';
+import {createAthlete} from './athlete.js';
+import {createDirector} from './direct.js';
 import {loadTeam} from './lineup.js';
-import {implement,equipment,markers,ring,shadow} from './gear.js';
+import {markers,ring,shadow} from './gear.js';
+import {createMatchBall} from './match-ball.js';
 
 function cameraView(m,stage,dt){
  const b=m.ball,p=m.user,k=m.kind,diamond=m.bags;
@@ -43,18 +48,21 @@ function cameraView(m,stage,dt){
  cam.fov=62;cam.updateProjectionMatrix();cam.updateMatrixWorld();
 }
 export function createTeamView(stage,world){
- const root=new Group(),point=new Vector3(),near=stage.camera.near;
+ // Players and the ball stand in the world. What is painted on the ground is in the metres of the field.
+ const root=new Group(),field=new Group(),point=new Vector3(),near=stage.camera.near;
  root.name='Park teams';stage.scene.add(root);
- let current=null,rigs=[],drawBall,mark;
+ let current=null,rigs=[],men=[],director,ball,mark,clock=0,unmade=[];
  function dispose(n){if(n.isMesh){n.geometry.dispose();n.material.dispose();}}
  function clear(){
   if(!current)return;
   current=null;stage.fixedTeam=null;
   stage.camera.near=near;stage.camera.updateProjectionMatrix();
-  for(const r of rigs){r.grip.traverse(dispose);r.release();}
-  rigs=[];
+  if(men.length)for(const man of men)man.dispose();
+  else for(const r of rigs)r.release();
+  ball?.dispose();
+  rigs=[];men=[];ball=null;unmade=[];
   root.traverse(dispose);
-  root.clear();root.visible=false;
+  field.clear();root.clear();root.visible=false;
  }
  async function start(m){
   const hero=world.hero;
@@ -63,16 +71,18 @@ export function createTeamView(stage,world){
    if(current!==m||world.sports?.match!==m){team.forEach(r=>r.release());return;}
    rigs=team;
    const [x,z]=at(m.site,0,m.bags?m.site.plate??0:0);
-   root.position.set(x,0,z);root.rotation.y=m.site.yaw;
+   root.add(field);field.position.set(x,0,z);field.rotation.y=m.site.yaw;
    root.visible=true;root.userData.shot={};
-   rigs.forEach((r,i)=>{
+   men=rigs.map((r,i)=>{
     const p=m.players[i];
     root.add(r.root);
-    r.marker=ring(root,.49,p.t?0xff542d:0x2accff);
-    r.shadow=shadow(root,.45);
-    if(m.bags||['tennis','pickleball'].includes(m.kind))r.tool=implement(m.kind,r.grip);
+    r.marker=ring(field,.49,p.t?0xff542d:0x2accff);
+    r.shadow=shadow(field,.45);
+    return createAthlete(r,p,m,i,root);
    });
-   drawBall=equipment(root,m);mark=markers(root,m);
+   ball=createMatchBall(root,m);director=createDirector(m,men,ball);
+   mark=markers(field,m,p=>men[m.players.indexOf(p)].at);
+   unmade=[...COMMON,...SPORTS[m.kind].clips,...men.flatMap(man=>Object.values(signatureOf(man.id,man.alt)))];
    m.loading=false;
   }catch(e){
    console.error(e);
@@ -80,7 +90,12 @@ export function createTeamView(stage,world){
    if(current===m)clear();
   }
  }
- function update(m,dt){
+ /** Makes a few moves ready each frame, so none holds up play the first time it is seen. */
+ function prepare(){
+  for(const until=performance.now()+2;unmade.length&&performance.now()<until;)framesOf(unmade.pop());
+ }
+ /** `alpha` is how far the picture is between the last two ticks of the rules. */
+ function update(m,dt,alpha=1){
   if(current!==m){clear();current=m;m.loading=true;m.ready=start(m);}
   cameraView(m,stage,dt);
   if(m.loading)return;
@@ -89,22 +104,24 @@ export function createTeamView(stage,world){
    const score=m.score.join('/');
    if(m.lastDisplay!==score){root.userData.shot={};m.lastDisplay=score;}
   }
-  const distance=(p)=>root.localToWorld(point.set(p.x,m.ground(p.x,p.y),p.y)).distanceTo(stage.camera.position);
-  rigs.forEach((r,i)=>{
-   const p=m.players[i];
+  prepare();
+  const lag=(1-alpha)/60,step=Math.min(.1,dt),dead=m.wait>0||m.final;
+  clock+=step;
+  for(const man of men)man.follow(alpha,clock,step,dead);
+  ball.watch();
+  director.update(clock,step,lag);
+  for(const man of men){
+   const {rig:r,p}=man;
    r.root.visible=r.marker.visible=r.shadow.visible=p.visible;
-   if(!p.visible)return;
-   r.setDetail(distance(p)>(stage.software?6:22));
-   const h=m.ground(p.x,p.y);
-   r.root.position.set(p.x,h,p.y);
-   r.marker.position.set(p.x,h+.105,p.y);r.shadow.position.set(p.x,h+.09,p.y);
-   if(r.tool)r.tool.visible=!m.bags||p===m.batter&&(['windup','pitch'].includes(m.phase)||p.anim>0);
-   animate(r,p,m,dt);
-  });
-  mark();
-  const hand=m.owner&&m.kind!=='basketball'&&m.kind!=='soccer'?
-   rigs[m.players.indexOf(m.owner)].grip:null;
-  drawBall(distance(m.ball),hand&&root.worldToLocal(hand.getWorldPosition(point)));
+   if(!p.visible){man.actor.hide();man.fresh=true;continue;}
+   man.arrive();
+   const {x,y}=man.at,h=m.ground(x,y);
+   man.draw(h,clock,step);
+   r.setDetail(r.root.getWorldPosition(point).distanceTo(stage.camera.position)>(stage.software?6:22));
+   r.marker.position.set(x,h+.105,y);r.shadow.position.set(x,h+.09,y);
+  }
+  ball.update(director,lag,step,stage.camera);
+  mark(clock);
  }
- return {update,clear,root,get rigs(){return rigs;}};
+ return {update,clear,root,get rigs(){return rigs;},get men(){return men;},get ball(){return ball;}};
 }

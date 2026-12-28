@@ -13,6 +13,7 @@ export function diamond(m){
  m.period=()=> (bat?'Top ':'Bot ')+inning+'   '+outs+' out   '+balls+'–'+strikes+'   '+bases.map(a=>a?'◆':'◇').join(' ');
  function setup(){
   m.side=bat;m.phase='windup';age=0;delay=1.1+m.random()*.7;swung=false;
+  m.due=bat?null:m.time+delay;
   field=team(m,1-bat);pitcher=field[0];
   const spots=[[0,-mound],[0,1.7],[r,-r],[.54*r,-2.04*r],[-r,-r],[-.54*r,-2.04*r],
    [-.47*fence,-.56*fence],[0,-.71*fence],[.47*fence,-.56*fence]];
@@ -24,6 +25,7 @@ export function diamond(m){
   carry(m,pitcher,1.36);m.flight=null;m.target=null;
  }
  function advance(reason,out=false){
+  m.won=out?1-bat:bat;
   if(out)outs++;
   balls=strikes=0;order[bat]=(order[bat]+1)%9;
   if(!bat&&inning>=regulation&&m.score[0]>m.score[1]){finish(m,0);return;}
@@ -149,7 +151,7 @@ export function diamond(m){
   }else if(m.phase==='pitch'){
    const f=m.flight;
    if(!swung&&(bat?f.age>=aiSwing:c.a||c.b)){
-    swung=true;pose(batter,'swing',.53);
+    swung=true;pose(batter,!bat&&c.b?'bunt':'swing',.53);
     const error=f.age-f.time;
     if(Math.abs(error)<(c.b&&!bat?.26:.185)&&Math.abs(f.x)<.63){
      Object.assign(m.ball,{x:0,y:0,z:1});contact(error,c,!bat&&c.b);return;

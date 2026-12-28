@@ -35,11 +35,12 @@ export function doubles(m){
   const receive=team(m,1-server)[receiver],front=team(m,1-server)[1-receiver];
   place(p,x,-sign*(h+.42));place(partner,-x,-sign*(small?h-.4:h*.32));
   place(receive,-x,sign*(h-.62));place(front,x,sign*(small?box+.6:h*.33));
+  m.due=server?m.time+delay:null;
   m.user=server?receive:p;m.phase='serve';m.side=server;
   carry(m,p,1);m.flight=null;m.target={x:-x,y:sign*(small?4.4:4)};
  }
  function award(t,reason){
-  m.flight=null;attempt=0;
+  m.flight=null;attempt=0;m.won=t;
   let done=false;
   if(small){
    if(t===server){points[t]++;right[t]^=1;}

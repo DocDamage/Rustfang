@@ -1,4 +1,4 @@
-import {BufferGeometry,BufferAttribute,Group} from 'three';
+import {BufferGeometry,BufferAttribute} from 'three';
 import {DRIVERS,suit} from '../../drivers/roster.js';
 import {prepareSculpt,sculptOf} from '../../drivers/sculpts.js';
 import {figureRig} from '../../drivers/figure.js';
@@ -30,9 +30,7 @@ function reduce(geo,scale){
  return out;
 }
 function athlete(d,model){
- const grip=new Group();
- const rig=figureRig(d,model,(_,__,left)=>left?[]:[grip]);
- rig.grip=grip;
+ const rig=figureRig(d,model,()=>[]);
  const skins=rig.root.children.filter(n=>n.isSkinnedMesh).map(mesh=>({mesh,full:mesh.geometry}));
  rig.setDetail=(low)=>{
   for(const s of skins)s.mesh.geometry=low?(s.low??=reduce(s.full,s.mesh.name==='face'?32:15)):s.full;

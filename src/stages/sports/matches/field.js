@@ -29,7 +29,7 @@ export function field(m){
   receive(team(m,t)[0]);
  }
  function penalty(){
-  m.phase='penalty';m.side=kicks%2;m.flight=null;m.wind=0;
+  m.phase='penalty';m.side=kicks%2;m.flight=null;m.wind=0;m.due=m.side?m.time+1.35:null;
   const d=dir(m.side);
   for(const p of m.players)place(p,(p.i-5)*2.5,-d*(p.t?5:8));
   const p=team(m,m.side)[kicks>>1&7],g=team(m,1-m.side)[10];
@@ -60,7 +60,7 @@ export function field(m){
    if(fly(m,dt)){
     const good=Math.abs(g.x-m.ball.x)>1.15;
     if(good)m.score[t]++;
-    kicks++;
+    kicks++;m.won=good?t:1-t;
     wait(m,good?'Goal!':'Saved!',()=>{
      if(kicks>=10&&kicks%2===0&&m.score[0]!==m.score[1])finish(m,Number(m.score[1]>m.score[0]));
      else penalty();

@@ -15,7 +15,8 @@ export function gridiron(m){
   const d=dir(t);
   m.side=t;m.phase='snap';line=clamp(y,-end+.3,end-.3);
   if(fresh){down=1;first=d*Math.min(end,d*line+10*yard);}
-  m.line=line;m.first=first;elapsed=0;passed=false;snapDelay=1+m.random();
+  m.line=line;m.first=first;m.down=down;elapsed=0;passed=false;snapDelay=1+m.random();
+  m.due=t&&down===4?m.time+snapDelay:null;
   const offense=[[0,-4],[-4,0],[-2,0],[0,0],[2,0],[4,0],[-19,-.3],[18,-.3],[8,-.5],[-9,-1.2],[-2,-7]];
   const defense=[[0,6],[-4,1.4],[-1.4,1.4],[1.4,1.4],[4,1.4],[-7,4],[-18,5],[18,5],[8,6],[-8,13],[7,14]];
   for(const p of m.players){
@@ -26,15 +27,15 @@ export function gridiron(m){
   m.user=team(m,0)[0];
  }
  function change(y,reason){
-  m.turns++;wait(m,reason,()=>set(1-m.side,y));
+  m.won??=1-m.side;m.turns++;wait(m,reason,()=>set(1-m.side,y));
  }
  function stop(y,msg){
   const d=dir(m.side);
   if(y*d<=-end){m.score[1-m.side]+=2;change(-d*-25*yard,'Safety • 2');}
   else if(y*d>=end){
-   m.score[m.side]+=7;m.shots++;
+   m.score[m.side]+=7;m.shots++;m.won=m.side;
    wait(m,'Touchdown + PAT',()=>set(1-m.side,d*25*yard),1.7);
-  }else if((y-first)*d>=0)wait(m,'First down!',()=>set(m.side,y));
+  }else if((y-first)*d>=0){m.won=m.side;wait(m,'First down!',()=>set(m.side,y));}
   else if(down===4)change(y,'Turnover on downs');
   else{down++;wait(m,msg,()=>set(m.side,y,false));}
  }
@@ -82,7 +83,7 @@ export function gridiron(m){
    const f=m.flight;
    if(!fly(m,dt))return;
    if(f.kind==='fg'){
-    if(Math.abs(f.x)+f.radius<2.82&&f.z-f.radius>(m.site.bar??3.11)){m.score[t]+=3;change(d*25*yard,'Field goal!');}
+    if(Math.abs(f.x)+f.radius<2.82&&f.z-f.radius>(m.site.bar??3.11)){m.score[t]+=3;m.won=t;change(d*25*yard,'Field goal!');}
     else change(line,'Wide • missed kick');
    }else if(f.kind==='punt')change(f.y,'Punt');
    else{

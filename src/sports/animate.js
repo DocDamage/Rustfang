@@ -8,6 +8,7 @@
 //   beat       bounces of the dribble so far               lefty   everything mirrored
 //   racquet    'racquet', 'paddle' or nothing
 //   bat, mitt  whether they are held                       alone   nobody else is there, so balls fly by themselves
+//   until      how many seconds of the move to play before waiting there, a loaded swing for one
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { secondary } from '../drivers/secondary.js';
 import { applyPose, measure } from './body.js';
@@ -101,7 +102,7 @@ export function createActor(rig, scene) {
       const pace = (run.speed * style.cadence) / stride + (run.speed < 0.5 ? Math.min(2.2, Math.abs(pivot) * 0.3) : 0);
       phase += pace * dt;
       const clip = a.move ? clipOf(rig.d.id, a.way || a.move, rig.d.alt) : null;
-      const t = clip ? (now - a.at) * (a.rate ?? 1) : 0;
+      const t = clip ? Math.min(a.until ?? Infinity, (now - a.at) * (a.rate ?? 1)) : 0;
       const where = clip?.ball.length ? clip.placeAt(clip.loop ? t % clip.length : t) : a.place ?? '';
       const stance = a.stance ?? 'stand', beat = a.beatAt ? a.beat - (a.beatAt - now) * a.beatRate : a.beat;
       const busy = /^bounce/.test(a.place) ? 'dribble' : /^tuck/.test(a.place) ? 'tuck' : a.place === 'both' ? 'ball'

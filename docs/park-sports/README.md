@@ -25,7 +25,7 @@ Tap **R / A** to leave at any time. Tap **J / D-pad Down** after the final score
 
 ## On the field
 
-The team view uses Rustfang’s painted RF25 skinned driver meshes, their joint chains and facial morphs. Bat and racket grips follow the wrist. A simplified mesh using the same atlas and bone weights is used at distance. The camera tracks play on hardware WebGL. Software WebGL uses fixed camera angles with the city color and depth buffers reused while the view is stationary. Exit and re-entry rebuild the shot.
+The team view uses Rustfang’s painted RF25 skinned driver meshes, their joint chains and facial morphs. Everything they do comes from the moves in [SPORTS.md](../SPORTS.md): dribbles, dunks, blocks, tackles, throws, pitches, swings, saves, their own signature moves, and what they feel about it between plays. The match decides what happens and the moves only show it. The ball stays in the hand, or on its way to the bat, until the move lets go of it, and still arrives exactly when the match says. A simplified mesh using the same atlas and bone weights is used at distance. The camera tracks play on hardware WebGL. Software WebGL uses fixed camera angles with the city color and depth buffers reused while the view is stationary. Exit and re-entry rebuild the shot.
 
 Each facility defines a local field coordinate system. The match solver uses metres, terrain elevation, 60 Hz steps, gravity, ball radii and rebound velocities. Rules use contact distances and timing windows for hits, catches and tackles. This is an arcade simulation with assisted targeting and keyed animation. It does not resolve every finger, cloth or bat triangle against the ball.
 

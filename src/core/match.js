@@ -278,7 +278,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
       else rig.update(seen.motion, look, world, dt, performance.now() / 1000);
       let park=null; // where a park challenge is, for its shadows
       if(!orbit&&!local&&(world.clubs?.panel||world.river?.menu||world.sports?.active)){
-        if(world.sports?.match)teamView.update(world.sports.match,dt);
+        if(world.sports?.match)teamView.update(world.sports.match,dt,alpha);
         else if(world.sports?.active){
           park=sportsShot(world.sports,stage.camera,input.options.reducedMotion,now-world.time);
         }

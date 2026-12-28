@@ -41,7 +41,8 @@ To watch any of them, open the [showroom](../showroom.html), choose **Driver** a
 
 ## Soccer, tennis, pickleball and softball
 
-These are played as solo [park challenges](park-sports/README.md) and have 69 more moves, also in the showroom:
+These are played as solo [park challenges](park-sports/README.md) and as
+[team matches](park-sports/README.md#team-matches), and have 69 more moves, also in the showroom:
 
 - **Soccer:** penalties, free kicks, volleys, headers, tricks, tackles, goalkeeping and goal celebrations.
 - **Tennis:** serves, ground strokes, slices, lobs, volleys, smashes, and what follows a point.
@@ -49,6 +50,7 @@ These are played as solo [park challenges](park-sports/README.md) and have 69 mo
 - **Softball:** windmill pitches, slap hits and fielding. Batting uses the baseball swings.
 
 `src/sports/meet.js` works out where a foot or racquet of each driver meets the ball, so contact fits every build.
+
 ## For developers
 
 - `src/sports/` holds the poses, moves and signatures. `play/` holds the rules and computer players and never imports
@@ -59,9 +61,12 @@ These are played as solo [park challenges](park-sports/README.md) and have 69 mo
 - `vary(move, name, note, changes)` in `pose.js` makes another way of doing a move. It keeps the length, the ball and the
   distance covered, and is picked by itself whenever the rules ask for the plain move.
 - `play/feelings.js` lists which gestures suit which moment. Add a move's name to a list there to see it in games.
+- The team matches in the parks have their own rules in `src/stages/sports/matches/`. `src/render/sports/acts/` picks the
+  move for everything that happens there, `athlete.js` moves each player and `match-ball.js` shows the ball.
 - A new venue needs an entry in `VENUES` with the map to load and a function that finds the field in it.
 
 ```sh
 node tools/test-sports.mjs         # every move, and two whole games of each sport between computer teams
 node tools/test-sports-venues.mjs  # all nine venues on the real maps
+node tools/test-team-moves.mjs     # the seven team sports in the parks, drawn: smooth paths, the ball on time
 ```

@@ -101,7 +101,8 @@ async function run(){
           const [x,z]=at(game.site,a.x,a.y+(game.bags?game.site.plate??0:0));
           if(!r.expression.isSkinnedMesh||!r.root.userData.sculpt||!r.expression.material.map||
             !r.skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite))||
-            Math.abs(pt.x-x)+Math.abs(pt.z-z)+Math.abs(pt.y-game.ground(a.x,a.y))>.001)
+            // A dive or a slide ends a few steps from where the rules leave a player.
+            Math.hypot(pt.x-x,pt.z-z)>4||Math.abs(pt.y-game.ground(a.x,a.y))>.5)
             throw Error('Bad placement or model '+a.driver.name+' at '+game.site.title);
         }
         return g.stage.renderer.domElement.toDataURL('image/jpeg',.86);
