@@ -97,7 +97,7 @@ class Shape:
                 if (line-zb[i]).mean() > 5:
                     back[i] = np.maximum(self.zb[i], line); thick = line-zb[i]; on = i[thick > 2]
                     half = np.clip(thick[thick > 2]*.75, 9, 26); half = smooth(np.maximum(half, np.median(half)*.8), 3)
-                    self.tail[on] = np.c_[half, -self.zb[on], np.full(len(on), 2.2), np.zeros(len(on))]
+                    self.tail[on] = np.c_[half, -self.zb[on], np.full(len(on), 2.2), np.full(len(on), self.fix.get('swing', 0))]
         # A tail of hair behind the head.
         wide = 2*np.minimum(-b.outer[0], b.outer[1]); i = np.arange(0, neck)       # it may swing out to one side in front
         face = float(np.median(wide[int(neck*.35):int(neck*.85)]))
@@ -110,7 +110,7 @@ class Shape:
             back[k] = line; on = depth > 1
             # A bun that stands above the crown is no wider than it looks from the front.
             lo, hi = b.outer[0][k], b.outer[1][k]; room = (hi-lo)/2+1; slim = half > room
-            half = np.where(slim, room, half); middle = np.where(slim, (lo+hi)/2, 0)
+            half = np.where(slim, room, half); middle = np.where(slim, (lo+hi)/2, self.fix.get('swing', 0))
             self.tail[k[on]] = np.c_[half[on], -self.zb[k[on]], np.full(on.sum(), 2.2), middle[on]]
 
     def _tube(self, name, rows, xl, xr, zb, zf, square, tail=None, nose=None, caps=(True, True), extra=()):

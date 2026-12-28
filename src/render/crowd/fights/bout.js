@@ -8,6 +8,8 @@ import { CALL_FIGHTS } from './signatures-calls.js';
 import { DUTY_FIGHTS, SCENE_FIGHTS } from './signatures-duty.js';
 import { INDOOR_FIGHTS } from './signatures-indoors.js';
 import { EVERYDAY_FIGHTS, NEIGHBOR_FIGHTS } from './signatures-neighbors.js';
+import { MUSIC_FIGHTS_1 } from './signatures-musicians-1.js';
+import { MUSIC_FIGHTS_2 } from './signatures-musicians-2.js';
 import { NIGHT_FIGHTS } from './signatures-nights.js';
 import { OUTDOOR_FIGHTS } from './signatures-outdoors.js';
 import { STREET_FIGHTS } from './signatures-streets.js';
@@ -17,7 +19,7 @@ import { mix, round, sway, track } from '../moves.js';
 import { GAP, LAND, close, ease, guard } from './stance.js';
 
 export const SIGNATURES = { ...STREET_FIGHTS, ...INDOOR_FIGHTS, ...OUTDOOR_FIGHTS, ...NIGHT_FIGHTS, ...CALL_FIGHTS,
-  ...SCENE_FIGHTS, ...DUTY_FIGHTS, ...NEIGHBOR_FIGHTS, ...EVERYDAY_FIGHTS };
+  ...SCENE_FIGHTS, ...DUTY_FIGHTS, ...NEIGHBOR_FIGHTS, ...EVERYDAY_FIGHTS, ...MUSIC_FIGHTS_1, ...MUSIC_FIGHTS_2 };
 const OWN = ROLES.map(({ name }) => SIGNATURES[name]);
 const PAUSE = 0.16; // seconds between one move and the next
 const SETTLE = 0.5; // and before the first

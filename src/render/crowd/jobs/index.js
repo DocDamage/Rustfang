@@ -2,6 +2,7 @@
 import { ROLES, roleIndex } from '../../../config/folk.js';
 import { CALLERS } from './callers.js';
 import { CARE } from './care.js';
+import { STAGE } from '../stage/index.js';
 import { ERRANDS } from './errands.js';
 import { HARBOR } from './harbor.js';
 import { LAW } from './law.js';
@@ -17,7 +18,7 @@ import { TRANSIT } from './transit.js';
 import { UNIFORM } from './uniform.js';
 
 export const JOBS = { ...STREETS, ...TRANSIT, ...CARE, ...LEISURE, ...HARBOR, ...NIGHTLIFE, ...SERVICE, ...CALLERS,
-  ...SPORT, ...SCENES, ...UNIFORM, ...LAW, ...NEIGHBORS, ...ERRANDS, ...OUTINGS };
+  ...SPORT, ...SCENES, ...UNIFORM, ...LAW, ...NEIGHBORS, ...ERRANDS, ...OUTINGS, ...STAGE };
 const LIST = ROLES.map(({ name }) => JOBS[name]);
 
 /** `who` is a number in the list of people. */

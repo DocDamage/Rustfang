@@ -43,6 +43,18 @@ def beside(shape, x, y, z):
     return out
 
 
+def mix(a, b, t): return a*(1-t)+b*t
+
+
+def hanging(shape, art, x, y, z, nx, edge):
+    """Hair hung out to one side, past the `edge` of the body, where the front and the back have an arm in the way. It is
+    about as wide as it is deep, so all of it is painted from the profile. Also says how much of a spot is such hair."""
+    b = shape.b; rows = np.arange(len(shape.back)); at = lambda v: np.interp(y-b.top, rows, v)
+    half, far, near = np.maximum(at(shape.tail[:, 0]), 6), at(shape.zb), at(shape.back); mid, deep = (far+near)/2, (near-far)*.4
+    across = mid+((x-shape.fix['swing'])/half).clip(-1, 1)*deep; along = np.clip(z, mid-deep, mid+deep)
+    spot = across+(along-across)*ramp(np.abs(nx), .55, .8)
+    return lookup(art, b.c2+spot*b.k2, b.at(y, b.k2)), ramp(x-at(edge), 0, 4)*at((shape.tail[:, 0] > 0)*1.)
+
 def paint(shape):
     b, page = shape.b, shape.b.page; art = page.bleed(b.slivers()); strips = {}; soft = blur(art, 3)
     atlas = np.zeros((ATLAS[1], ATLAS[0], 3), 'f'); rows = np.arange(len(shape.back))
@@ -56,6 +68,10 @@ def paint(shape):
         out = np.abs(x-(x.max(1)+x.min(1))[:, None]/2)/np.maximum((x.max(1)-x.min(1))[:, None]/2, 1)
         if name == 'head':
             side = np.where((x > 0)[..., None], profile(True), profile(False)); s = ramp(out, .74, .88)
+            if shape.fix.get('wild'): s = ramp(np.abs(nx), .72, .92)          # hair all round, wider than the face
+            if shape.fix.get('mane'):                         # a lot of hair behind: its sides are in the profile
+                behind = ramp(np.interp(y-b.top, rows, shape.back)-z, 1, 5)*np.interp(y-b.top, rows, (shape.tail[:, 0] > 0)*1.)
+                s = np.maximum(s, ramp(np.abs(nx), .45, .75)*behind)
         elif name[:3] == 'leg':
             side = profile(name[3] == 'L'); s = ramp(np.abs(nx), .62, .85)*ramp(y-b.top, shape.palm, shape.palm+10)
         elif name[:3] == 'arm':
@@ -69,5 +85,9 @@ def paint(shape):
             mid = (x.max(1)+x.min(1))[:, None]/2; x1 = mid+(x-mid)*.86; hid = ramp(np.abs(nx), .6, .9)[..., None]
             front = front*(1-hid)+lookup(soft, b.cx+x1, y)*hid; back = back*(1-hid)+lookup(soft, b.cb-x1*b.kb, b.at(y, b.kb))*hid
         f = ramp(nz, -.12, .12)[..., None]; s = s[..., None]
-        atlas[top:top+h, left:left+w] = (front*f+back*(1-f))*(1-s)+side*s
+        color = (front*f+back*(1-f))*(1-s)+side*s
+        if name in ('trunk', 'head') and 'swing' in shape.fix:
+            hair, much = hanging(shape, art, x, y, z, nx, b.edges[1] if name == 'trunk' else b.outer[1]-4)
+            color = mix(color, hair, (much*behind if name == 'head' else much)[..., None])
+        atlas[top:top+h, left:left+w] = color
     return atlas, strips

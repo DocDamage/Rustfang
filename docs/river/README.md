@@ -35,24 +35,24 @@ The stake is debited when you start a round. Exiting or losing contact with the 
 
 Enter a venue and use the watch prompt. At the casino resorts, move toward the rear stage past the slots. Each concert uses an animated cast, a light rig, audience reactions and a different existing soundtrack cut. Choose the wide, close or side camera. Cheer once on the last two gold beats of each eight-beat phrase. Four phrases make a challenge. The show keeps playing after scoring, and you can request an encore or leave. The best score for each stage is saved per driver.
 
-The cast includes a lead, percussionist, guitarists, sax players or dancers, plus fans and casino dealers. The audio comes from the game's [three supplied packs](../../assets/music/README.md). Stage movements follow the approximate tempos of the backing tracks. There are no generated vocals or live microphone inputs.
+Every venue has booked an act from the [musician sheets](../images/musicians/README.md), who bring their own instruments and moves. A solo artist also has two players from the house band. There are fans in front of every stage and dealers at the casinos. The audio comes from the game's [three supplied packs](../../assets/music/README.md). Stage movements follow the approximate tempos of the backing tracks. There are no generated vocals or live microphone inputs. The linked stills were taken before the acts were booked.
 
 | Venue | Act | Backing track |
 | --- | --- | --- |
-| [Wolf Den](live/2-show.jpg) | Sable & the Sparks | Bassline Ritual |
-| [Mohegan Sun Arena](live/3-show.jpg) | Signal Parade | Orbit City |
-| [Great Cedar](live/4-show.jpg) | The Copper Keys | Velvet Neon |
-| [Premier Theater](live/5-show.jpg) | Emberlight | Dragon Riders |
-| [PeoplesBank Arena](live/6-show.jpg) | Northbound Static | Turbo Pulse |
-| [Xfinity Theatre](live/7-show.jpg) | Open Circuit | King of the Night |
-| [The Bushnell](live/8-show.jpg) | Gilded Steps | Royal Citadel |
-| [The Webster](live/9-show.jpg) | Dead Channel | OVERDRIVE.exe |
-| [Infinity Music Hall](live/10-show.jpg) | Orbit Quartet | The Crystal Nebula |
-| [Hartford Stage](live/11-show.jpg) | The Looking Glass | Aurora Prime |
-| [Total Mortgage Arena](live/12-show.jpg) | Harbor Voltage | Disco Mirage |
-| [Hartford HealthCare Amphitheater](live/13-show.jpg) | Soundside Sundown | Beyond the Horizon |
-| [The Klein](live/14-show.jpg) | The Gold Thread | The New Flight |
-| [Park City Music Hall](live/15-show.jpg) | Black Rock Social | Vinyl Paradise |
+| [Wolf Den](live/2-show.jpg) | Briar County | Bassline Ritual |
+| [Mohegan Sun Arena](live/3-show.jpg) | Prism Crush | Orbit City |
+| [Great Cedar](live/4-show.jpg) | Gilt Signal | Velvet Neon |
+| [Premier Theater](live/5-show.jpg) | Iron Vesper | Dragon Riders |
+| [PeoplesBank Arena](live/6-show.jpg) | Axle Choir | Turbo Pulse |
+| [Xfinity Theatre](live/7-show.jpg) | Curb Voltage | King of the Night |
+| [The Bushnell](live/8-show.jpg) | Last Rites FM | Royal Citadel |
+| [The Webster](live/9-show.jpg) | Fog Index | OVERDRIVE.exe |
+| [Infinity Music Hall](live/10-show.jpg) | Cherry Toll | The Crystal Nebula |
+| [Hartford Stage](live/11-show.jpg) | Indigo Quill | Aurora Prime |
+| [Total Mortgage Arena](live/12-show.jpg) | Sugar Circuit | Disco Mirage |
+| [Hartford HealthCare Amphitheater](live/13-show.jpg) | Sol de Cobre | Beyond the Horizon |
+| [The Klein](live/14-show.jpg) | Velvet Venom | The New Flight |
+| [Park City Music Hall](live/15-show.jpg) | Mile Marker | Vinyl Paradise |
 
 ## In-game captures
 

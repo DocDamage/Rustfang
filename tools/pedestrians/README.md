@@ -4,6 +4,9 @@ The 668 people in the city streets, built from the sheets in `docs/images/pedest
 roles, most of them with four people. 84 are out at once, and each match brings others. Each model is a `.rfp` file in `assets/pedestrians` of about 50 kB, with 1,902 points, 11 bones and a
 painted skin taken from its sheet.
 
+The musicians use the same format and are built by `tools/musicians/make.py`. See
+[their sheets](../../docs/images/musicians/README.md#in-the-game).
+
 ## Build them
 
 Blender's own Python has everything the build needs. Run it from the root of the project:

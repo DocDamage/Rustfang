@@ -1,50 +1,13 @@
 import {Group,Mesh,MeshBasicMaterial,CylinderGeometry,CircleGeometry,AdditiveBlending} from 'three';
-import {clearPose,L,R,hand,step,tool} from '../crowd/pose.js';
-import {phraseAt} from '../../stages/clubs/program.js';
+export {perform} from '../crowd/stage/phrases.js';
 import {point} from '../../stages/clubs/session.js';
 import {H} from '../../stages/crossroads/ny-rooms.js';
 
-// Return to an open stance on the eighth count so any two figures can be queued.
-export function perform(p,q,singer,side){
- clearPose(p,'work');
- const b=q.beat%8,t=Math.PI*b,w=Math.sin(t/4),wave=Math.sin(t/2)*side;
- const accent=Math.sin(t)**2,back=Math.cos(t/2),a=Math.sin(t)*side;
- let reach=.46,up=1.39,arc=.39*wave,kick=0,travel=0;
- p.sway=.09*wave;p.drop=.07*accent;p.look=-.14*wave;
- switch(phraseAt(q)){
-  case 'cruise':travel=.46*wave;p.twist=.35*a;reach-=.24*w;break;
-  case 'fan':reach+=.29*w;up+=.36*w;arc=.21*a;break;
-  case 'twist':p.twist=.73*a;p.turn=.22*wave;up-=.27*w;break;
-  case 'bow':p.lean=.84*w*w;p.drop+=.18*w;up-=.53*w;arc*=1-w;break;
-  case 'mirror':travel=.31*wave;arc=.51*wave;p.tilt=.21*wave;break;
-  case 'spin':p.turn=side*Math.PI*(1-Math.cos(t/4));reach-=.26*w;up+=.43*w;break;
-  case 'kick':kick=.89*a*accent;reach+=.18*w;p.lean=-.18*accent;arc*=.3;break;
-  case 'break':p.drop+=.36*accent;p.turn=.49*wave;travel=.21*a;break;
-  case 'glide':travel=.67*wave;p.tilt=-.21*wave;up-=.29*w;arc=.16*wave;break;
-  case 'cross':reach-=.64*accent;p.twist=.43*wave;travel=.24*wave;break;
-  case 'snap':p.turn=.4*Math.tanh(5*a);arc=.5*Math.tanh(6*wave);p.nod=.23*accent;break;
-  case 'tick':arc=.44*Math.tanh(4*wave);p.tilt=.18*Math.tanh(4*a);up+=.23*accent;break;
-  case 'turn':p.turn=side*1.51*wave;reach+=.21*w;break;
-  case 'swell':p.rise=.11*w*accent;up+=.46*accent;p.lean=.23*wave;break;
-  case 'sail':reach+=.21*w;p.tilt=.29*wave;travel=.38*wave;arc=-.24*wave;break;
-  case 'veil':reach-=.38*w;up+=.23*w;arc*=1-w;p.turn=.39*wave;break;
-  case 'fall':p.drop+=.45*w;up-=.58*w;p.lean=.32*w;reach+=.22*w;break;
-  case 'sway':p.sway=.21*wave;p.twist=.28*wave;arc=.42*a;break;
- }
- p.aside=travel;
- for(const [i,k]of [[L,1],[R,-1]]){
-  const lift=Math.max(0,k*kick),stride=Math.max(0,k*a);
-  step(p,i,-travel*.29,.09*stride+lift,.14*stride+.57*lift);
-  if(singer&&i===R){hand(p,R,-.06,1.52-p.drop,.27,.21);tool(p,'mic',R,-.55);continue;}
-  hand(p,i,k*reach,up+k*arc,.21+.11*w*back,.47);
-  if(!singer)tool(p,'plume',i,.13,0,-k*(.48+reach));
- }
-}
 function counter(a,i){
  const {floor:f,room:r}=a,[x,z]=f.bars?.[i]??f.bar,dir=-Math.sign(x);
  return f.island?[-5.46,z,1]:[x-dir*(r.club.ny?1.22:1.53),z+1.28,dir];
 }
-function stageFor(a,q){
+export function stageFor(a,q){
  const stage=a.floor.stages[q.stage];
  return stage?.[2]>=4&&!(q.stage&&['star','palace'].includes(a.room.club.style))?stage:a.floor.stages[0];
 }

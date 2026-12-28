@@ -1,9 +1,10 @@
-// The 668 people who live in the city: their files, their jobs, how they get about and how they fight.
+// The 668 people who live in the city, and its musicians: their files, jobs, how they get about and how they fight.
 import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { BRAWL } from '../src/config/brawl.js';
 import { CROWD } from '../src/config/crowd.js';
-import { FOLK, ROLES, firstOf, roleOf } from '../src/config/folk.js';
+import { FOLK, ROLES, TRADES, firstOf, roleOf } from '../src/config/folk.js';
+import { ACTS, MUSICIANS } from '../src/config/musicians.js';
 import { cityPlan } from '../src/core/places.js';
 import { placeFighter } from '../src/core/sim.js';
 import { crowdOf } from '../src/crowd/crowd.js';
@@ -13,6 +14,8 @@ import { actFight, playMove } from '../src/render/crowd/fights/index.js';
 import { BASIC, FANCY } from '../src/render/crowd/fights/shared.js';
 import { createPose } from '../src/render/crowd/pose.js';
 import { HELD, POLES } from '../src/render/crowd/prop-models.js';
+import { GEAR_1 } from '../src/render/crowd/prop-models-acts-1.js';
+import { GEAR_2 } from '../src/render/crowd/prop-models-acts-2.js';
 import { DAYS } from '../src/render/crowd/prop-models-days.js';
 import { DUTY, HOME } from '../src/render/crowd/prop-models-duty.js';
 import { LARGE } from '../src/render/crowd/prop-models-large.js';
@@ -20,7 +23,7 @@ import { NIGHT } from '../src/render/crowd/prop-models-night.js';
 import { createReport, createRun } from './harness.mjs';
 
 const { check, finish } = createReport('pedestrians');
-const PROPS = { ...HELD, ...POLES, ...LARGE, ...NIGHT, ...DAYS, ...DUTY, ...HOME };
+const PROPS = { ...HELD, ...POLES, ...LARGE, ...NIGHT, ...DAYS, ...DUTY, ...HOME, ...GEAR_1, ...GEAR_2 };
 const folder = new URL('../assets/pedestrians/', import.meta.url);
 const pose = createPose();
 
@@ -41,7 +44,8 @@ function faults() {
 
 {
   const files = readdirSync(folder).filter((file) => file.endsWith('.rfp'));
-  check('there is a model for everybody', FOLK.length === 668 && FOLK.every((name) => files.includes(`${name}.rfp`)),
+  check('there is a model for everybody', FOLK.length === 668 + MUSICIANS.length
+    && FOLK.every((name) => files.includes(`${name}.rfp`)),
     `${files.length}`);
   const bad = FOLK.filter((name) => {
     const data = readFileSync(new URL(`${name}.rfp`, folder));
@@ -75,7 +79,8 @@ function faults() {
     if (new Set(seen).size < 20) wrong.add(`${name} stands still at work`);
     works.add(seen.join());
   });
-  check('all 170 roles work, walk and run', wrong.size === 0, [...wrong].slice(0, 6).join(', '));
+  check('all 170 roles and every musician work, walk and run', TRADES === 170 && wrong.size === 0,
+    [...wrong].slice(0, 6).join(', '));
   check('no two of them work alike', works.size === ROLES.length, `${works.size}`);
   actFlail(pose, 3.3);
   check('people in the air drop what they had', pose.count === 0 && faults().length === 0);
@@ -139,6 +144,9 @@ function faults() {
   const cast = crowdOf(7);
   check('nobody is in town twice', new Set(cast).size === cast.length && cast.length === CROWD.count + CROWD.spare);
   check('and no two are out in the same role', new Set(cast.map((who) => roleOf(who).name)).size === cast.length);
+  const inTown = (seed) => ACTS.filter(({ members }) => members.every(({ id }) => (
+    crowdOf(seed).slice(0, CROWD.count).some((who) => FOLK[who] === id))));
+  check('two acts are out, with everybody in them', [7, 8, 9].every((seed) => inTown(seed).length === 2));
   check('another day brings other people', crowdOf(8).some((who) => !cast.includes(who)));
   const met = new Set(Array.from({ length: 90 }, (_, day) => crowdOf(day)).flat());
   check('and in time all of them', met.size === FOLK.length, `${met.size} in 90 days`);

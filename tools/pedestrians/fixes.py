@@ -6,7 +6,8 @@ positive); a pair is its top and its bottom.
 the arm is there, and the side of the coat.
 `coat` says whether the trunk runs down to the hem; `hem`, `fork` and `neck` are rows; `holes` are spots of paper
 between limbs that would be taken for cloth, and `keep` boxes of cloth that would be taken for paper; `hair` turns
-off looking for hair hanging behind."""
+off looking for hair hanging behind, `swing` is how far to their left it hangs, `mane` paints its sides from the profile, and
+`wild` is for hair that stands out so far that the profile's face would show at the edges of the front."""
 
 FIXES = {
     'RF003A': dict(keep=((120, 125, 140, 165), (668, 112, 684, 130), (657, 134, 684, 152))),

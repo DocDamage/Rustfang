@@ -9,6 +9,7 @@ const SHOULDER = 1.36; // metres up, on somebody of the size poses are written f
 const BELLY = 0.19; // how far forward theirs comes
 const PALM = 0.9; // of the way down the arm to the fingertips
 const [HIPS, CHEST, HEAD] = [0, 1, 2];
+export const HEAD_BONE = HEAD;
 const turn = new Matrix4();
 const bones = Array.from({ length: BONES }, () => new Matrix4());
 const placed = new Matrix4();

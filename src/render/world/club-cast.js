@@ -4,8 +4,10 @@ import {Group} from 'three';
 import {FOLK,ROLES,firstOf} from '../../config/folk.js';
 import {MARK} from '../../config/ink.js';
 import {createFolk} from '../crowd/folk.js';
-import {perform,houseEffects} from './club-show.js';
-import {closed} from '../../stages/clubs/session.js';
+import {perform,houseEffects,stageFor} from './club-show.js';
+import {createStageActs} from './stage-act.js';
+import {actOf} from '../../config/musicians.js';
+import {closed,point} from '../../stages/clubs/session.js';
 import {createPose,hand,L} from '../crowd/pose.js';
 import {actWork} from '../crowd/acting.js';
 import {createMachineMaterial} from '../machine-material.js';
@@ -93,17 +95,33 @@ export function clubCast(skins,rooms){
  const ready=people.prepare();
  root.name='Club regulars';root.userData.loaded=ready;
  for(const m of root.children)m.castShadow=false;
- const effects=houseEffects(root);
+ const effects=houseEffects(root),acts=createStageActs(skins);
+ root.add(acts.root);
+ /** Tonight's act: all of them where there is room, and the singer alone where there is not. */
+ function headline(here,q){
+  const {room,level}=here,[x,z,w]=stageFor(here,q),y=level*H+(room.club.ny?.57:.31);
+  const wide=w>=7.8,off=Math.min(1.52,w*.26);
+  const spots=wide?[[off,.76,-.12],[-off*1.25,.3,.18],[-.2,-1.5,0]]:[[off,.4,-.12]];
+  const members=actOf(q.act).members.slice(0,spots.length);
+  for(const [i,m]of members.entries()){
+   const [u,v,turn]=members.length===1&&wide?[off,.76,-.12]:spots[i];
+   acts.put(q.act,m.id,q,(dx,dz)=>point(room,x+u+dx,z+v+dz,y),room.angle+turn);
+  }
+  return r=>r.level===level&&Math.abs(r.u-x)<=w/2&&Math.abs(r.v-z)<4;
+ }
  function update(near,eye,now,world){
   root.visible=people.ready&&near.length>0;
   if(!root.visible)return;
   const session=world.clubs;
   effects(near.includes(session?.here?.room)?session:null);
-  people.begin(eye,now);
+  people.begin(eye,now);acts.begin(eye,now);
+  const here=session?.here,booked=session?.show&&near.includes(here?.room)&&acts.ready(session.show.act);
+  const off=booked?headline(here,session.show):null;
   for(const a of near){
    if(closed(world.place,a))continue;
    for(const [j,r]of cache.get(a).entries()){
     const s=session?.here?.room===a&&session.here.level===r.level?session:null;
+    if(off&&s&&off(r)&&(r.name==='Stage Dancer'||r.name==='Lounge Singer'))continue;
     if(s?.show&&(r.name==='Stage Dancer'||r.name==='Lounge Singer')){
      perform(pose,s.show,r.name==='Lounge Singer',r.yaw>a.angle?-1:1);
     }else if(s?.order&&r.bar===s.order.bar)actWork(pose,r.action,s.order.time*7/2.7);
@@ -128,7 +146,7 @@ export function clubCast(skins,rooms){
      r.yaw+pose.turn,pose.pitch,pose.roll,pose);
    }
   }
-  people.end();
+  people.end();acts.end();
  }
  return {root,update};
 }
