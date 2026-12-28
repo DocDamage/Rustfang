@@ -1,5 +1,6 @@
 import {parkPlay} from './park-play.js';
-import {parkSurfaces} from './park-surfaces.js';
+import {updateBoard} from '../sports/parks/signs.js';
+import {parkDetail,parkSurfaces} from './park-surfaces.js';
 import {terrainCells} from './stream-cells.js';
 import {createRiverCast} from './river-cast.js';
 import {installDisplays} from './river-displays.js';
@@ -158,7 +159,11 @@ export function createWorldView(place,skins,world,quality){
     for(const site of group.upper??[])g.add(upperView(site,solid,world));
     if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
     if(group.coast&&typeof document!=='undefined')parkSurfaces(g,group.coast);
-    if(group.coast){g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));if(detail)g.add(coastLabels(group.coast));}
+    if(group.coast){
+      g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));
+      const labels=detail?group.coast:group.coast.filter(a=>a.bill?.parkGate);
+      if(labels.length)g.add(coastLabels(labels));
+    }
     if(detail&&plan.riverVenues&&group.coast)installDisplays(g,group.coast,world);
     if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
     if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
@@ -226,6 +231,13 @@ export function createWorldView(place,skins,world,quality){
     }
     if(plan.renderChild)g.position.set(0,0,0);
     g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
+    if(group.parks&&typeof document!=='undefined'){
+      g.userData.parkBoards=[];
+      for(const a of group.parks){
+        const detailRoot=parkDetail(g,a,plan.colliders.land);
+        detailRoot?.traverse(o=>{if(o.userData.parkScore)g.userData.parkBoards.push(o);});
+      }
+    }
     return g;
   }
   function show(next){
@@ -262,8 +274,15 @@ export function createWorldView(place,skins,world,quality){
       const a=s.shapes[0];groupAt(a.cx,a.cz).structures.push(s);
     }
     for(const site of plan.upperPublic??[])(groupAt(site.x,site.z).upper??=[]).push(site);
+    for(const a of plan.sports??[]){
+      // The connected NYC child owns its field geometry in local metres.
+      if(plan.nycPlan?.sports.some(b=>b.host&&b.host===a.host))continue;
+      (groupAt(a.x,a.z).parks??=[]).push(a);
+    }
     for(const a of plan.coast??[]){
-      (groupAt(a.x,a.z).coast??=[]).push(a);
+      // The stands must stream with their seats and spectators, even on a short draw distance.
+      const center=a.parkCenter??a;
+      (groupAt(center.x,center.z).coast??=[]).push(a);
       if(a.kind==='pavilion'&&!a.ruin?.down){
         a.reviewLight={x0:a.x-a.w/2,x1:a.x+a.w/2,z0:a.z-a.d/2,z1:a.z+a.d/2,
           y0:a.y-.2,y1:a.y+5.5,yaw:a.yaw};
@@ -466,6 +485,9 @@ export function createWorldView(place,skins,world,quality){
       }
       if(item.terrain&&item.area.photo)attachOrthophoto(mesh,item.area);
       content.add(mesh);resident.set(key,{mesh,step,detail:item.detail,area:item.area,terrain:item.terrain});dirty.delete(key);
+    }
+    for(const {mesh} of resident.values())if(mesh.userData.parkBoards){
+      for(const board of mesh.userData.parkBoards)updateBoard(board,game);
     }
     for(const item of resident.values())if(item.terrain&&(item.area.cover||item.area.north))
       groundWindow(item.mesh.geometry,item.area,item.step,eye,otherEye,low?reach:0);

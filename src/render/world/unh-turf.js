@@ -32,7 +32,7 @@ function charger(c){
   round(c,4.48,-1.57,.27,paper);round(c,6.45,.28,.27,gold);
   c.restore();
 }
-function gridiron(c){
+export function gridiron(c){
   const yard=.9144,w=24.384;
   c.fillStyle='#15468f';c.fillRect(-35.9,-59.5,71.8,119);
   c.fillStyle=paper;c.fillRect(-26.02,-56.5,52.04,113);

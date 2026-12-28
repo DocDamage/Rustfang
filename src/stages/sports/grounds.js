@@ -55,7 +55,7 @@ export function originals(p){
    const [x,z]=at(a,u,0);
    add('Chapel Park '+(u<0?'West':'East'),'basketball',{x,z,yaw:a.yaw},{rim:11.65});
   }
-  plate('Chapel Park','baseball',p.chapelPark.plate,-3*Math.PI/4);
+  plate('Chapel Park','baseball',p.chapelPark.plate,3*Math.PI/4);
  }
  const items=p.edgewood?.parts??[];
  const pairs=kind=>items.filter(o=>o.kind===kind);
@@ -64,7 +64,7 @@ export function originals(p){
   for(let i=0;i<ends.length;i+=2){
    const a=ends[i],b=ends[i+1],l=Math.hypot(a.x-b.x,a.z-b.z)/2;
    add('Edgewood Park '+(i/2+1),kind==='goal'?'soccer':'basketball',
-    {x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:a.yaw},{rim:l-2.31,goal:l});
+    {x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:a.yaw},{rim:l-2.31,goal:l,...(kind==='goal'?{pitchWidth:24.5}:{})});
   }
  }
  pairs('court').forEach((a,i)=>add('Edgewood Park • Court '+(i+1),a.w<7?'pickleball':'tennis',a));

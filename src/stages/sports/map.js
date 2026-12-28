@@ -1,3 +1,4 @@
+import {entrance} from "./entrance.js";
 import {parkNeighborhoods} from './neighborhoods.js';
 import {removeShape} from '../../physics/colliders.js';
 import {site,steel,cream,gold,wood} from '../elm-city/region/kit.js';
@@ -45,10 +46,7 @@ function access(p,a){
   const [x,z]=b.at(u,v);
   return site(p,x,z,theta,land.heightAt(x,z));
  };
- const sign=point(0,Math.min(start+3,end));
- for(const s of [-1,1])sign.box(4.6*s,0,.32,.34,-.6,7.4,steel);
- sign.box(0,0,10.4,.35,5.6,1.97,a.color);
- sign.sign(a.title.toUpperCase(),0,.22,6.58);
+ entrance(point,a,Math.min(start+3,end),end-start-3);
  const streetSign=point(-5.4,end);
  streetSign.box(0,0,.15,.15,-.5,4.9,steel);
  streetSign.box(0,0,6.6,.25,3.8,1.34,0x134838);
@@ -82,7 +80,13 @@ export function installParks(p,ny){
    return original(x,z);
   };
  }
- const clear=({x,z})=>nearby(x,z)?.some(a=>reserve(a,x,z));
+ const legacy=ny?[]:originals(p);
+ const diamonds=legacy.filter(a=>a.plate===0);
+ const clear=({x,z})=>nearby(x,z)?.some(a=>reserve(a,x,z))||diamonds.some(a=>{
+  if(Math.abs(x-a.x)>100||Math.abs(z-a.z)>100)return false;
+  const [u,v]=local(a,x,z);
+  return Math.abs(u)<-v+3&&Math.hypot(u,v)<(a.sport==='softball'?54:90);
+ });
  p.trees=p.trees.filter(t=>{
   if(!clear(t))return true;
   if(t.shape&&p.colliders.list[t.shape.index]===t.shape)removeShape(p.colliders,t.shape);
@@ -91,7 +95,7 @@ export function installParks(p,ny){
  p.props=p.props.filter(t=>!clear(t));
  p.parkRoads=[];
  if(!ny&&p.inland)parkNeighborhoods(p);
- p.sports=list.concat(ny?[]:originals(p));
+ p.sports=list.concat(legacy);
  for(const a of list){
   buildGround(p,a);access(p,a);
   if(!ny)p.districts.push({name:a.name,x:a.x,z:a.z});

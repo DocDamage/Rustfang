@@ -67,9 +67,15 @@ Each solo challenge lasts five attempts. The best score for each facility stays 
 
 The same controls work at 26 existing facilities across Chapel Park, Edgewood Park, Yale Bowl, Kathy Zolad Stadium and the University of New Haven sports grounds. Edgewood also has pickleball serves.
 
+## Park art
+
+All 42 surfaces follow the city terrain. The park renderer groups repeated geometry by shape and generates the court markings, wear, field paint, and sign artwork from the facility profile. The same local frame places the athletes, bases, scoreboards, and sideline equipment. Live boards display the current score and reset when the match ends. The Edgewood soccer pitches use a narrower sideline on both the painted turf and the match boundary.
+
+The 16 newer approaches have framed gates, with ticket windows at the three large New York stadiums. Pier and booth colliders leave the centre clear. The extra spectators, seats, foliage, banners, and equipment are decorative. Spectators use static poses. Ticket windows have no purchase interaction. The layouts are stylized game adaptations. The two overview images above show the earlier layout.
+
 ## Map details
 
-The venues use Rustfang’s existing coordinate systems and street data. The final drives are built for player access and do not add ambient traffic routes. Stadiums, court layouts and driveways are game adaptations. The Waterbury and Meriden houses are generated along existing streets and do not represent individual surveyed homes. The pictures above are in-engine overview captures.
+The venues use Rustfang’s existing coordinate systems and street data. The final drives are built for player access and do not add ambient traffic routes. Stadiums, court layouts and driveways are game adaptations. The Waterbury and Meriden houses are generated along existing streets and do not represent individual surveyed homes.
 
 ## Verification
 
@@ -77,6 +83,6 @@ Run `node --max-old-space-size=5700 tools/test-park-sports.mjs` with the map ass
 
 The same test drives team games from first possession to the final score, restarts and exits through ordinary input commands. For a browser run, serve the repository at http://127.0.0.1:8779 with Playwright, Chromium, Three.js 0.170.0 and the city assets installed. Run `node tools/test-team-browser.cjs`. Set `RECORD=1` for real-time canvas recordings with match effects. Set `TEAM_CAPTURE` to select the output folder. The browser suite uses the live game loop for recordings and accelerated fixed ticks for completion checks. The automated controller uses the same actions as a human player.
 
-On memory-constrained systems set `CITY=ny` and `CITY=ct` in separate runs with different output directories. The regional runs load Rustfang’s native NYC and Elm City maps, covering 7 and 35 venues respectively. The default browser test loads the entire corridor. Each run saves venue frames and scores. The full-game loop checks both camera paths on software WebGL, with one rendered sample from each path per venue. Set `CHECK_ONLY=1` to skip the extra capture matches. Set `SMOKE=1` for just the capture and keyboard paths.
+On memory-constrained systems set `CITY=ny` and `CITY=ct` in separate runs with different output directories. The regional runs load Rustfang’s native NYC and Elm City maps, covering 7 and 35 venues respectively. The default browser test loads the entire corridor. Each run saves venue frames and scores. The full-game loop checks both camera paths on software WebGL, with one rendered sample from each path per venue. Set `CHECK_ONLY=1` to skip the extra capture matches. Set `SMOKE=1` for just the capture and keyboard paths. Add `PARK_VIEWS=1` to save alternate in-engine views from the streets, stands and sidelines.
 
 Run `node tools/test-sports-3d.mjs` to check ball trajectories and the base and alternate driver meshes. The test exercises bone matrices, wrist movement and both mesh detail levels. See [the score log](match-checks.md) for the per-facility browser results.

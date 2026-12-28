@@ -63,6 +63,7 @@ function stadium(p,a){
  const r=ashe?27:74,n=56,tiers=ashe?3:2;
  for(let i=0;i<n;i++){
   const t=i*tau/n,[x,z]=at(a,r*Math.sin(t),r*Math.cos(t)),b=site(p,x,z,a.yaw+t,a.y);
+  b.a.parkCenter={x:a.x,z:a.z};
   const gate=i%14===0,width=d=>(r+d)*2*Math.tan(Math.PI/n)+.12;
   const low=!ashe&&Math.cos(t)<-.46;
   if(!gate&&!(ashe&&(i%14===1||i%14===13))){
@@ -109,6 +110,7 @@ function stadium(p,a){
  for(const k of [-1,1])screen.box(k*(ashe?7:16),0,.8,.8,0,27,steel);
  screen.box(0,0,ashe?19:40,1.8,15,12,0x101c2c);
  screen.paint(0,1,ashe?18:39,.25,15.6,10.8,a.color);
+ screen.a.parkCenter={x:a.x,z:a.z};
  screen.sign(a.title.toUpperCase(),0,1.25,23);
  screen.a.bill={accent:gold,w:ashe?16:32};
  for(let j=-5;j<=5;j++)screen.paint(j*(ashe?1.4:3.2),1.18,ashe?1.1:2.75,.18,17,2.1,j%2?gold:cream);

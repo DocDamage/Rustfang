@@ -8,7 +8,7 @@ import {createBody,moveBody} from '../src/physics/body.js';
 import {DRIVE} from '../src/config/drive.js';
 import {createWorld,addFighter,placeFighter,stepWorld} from '../src/core/sim.js';
 import {createCommand,ACT} from '../src/core/input/actions.js';
-import {at} from '../src/stages/sports/grounds.js';
+import {at,local} from '../src/stages/sports/grounds.js';
 import {sportStarts} from '../src/stages/sports/map.js';
 import {openGround,nearestOpen} from '../src/stages/world/plan.js';
 import {sportsShot,parkPlay} from '../src/render/world/park-play.js';
@@ -25,6 +25,16 @@ console.log("Block infill",p.parkBlocks.length,[...new Set(p.parkBlocks.map(b=>b
 assert(p.parkBlocks.some(b=>b.x<0)&&p.parkBlocks.some(b=>b.x>0));
 const w=createWorld(42,p),f=addFighter(w,'hellblock'),cmd=createCommand(),s=w.sports;
 const camera=new PerspectiveCamera(60,1.6,.1,450),view=parkPlay();
+// The two pitches share a narrow boundary. Home plate at Chapel faces away from the backstop.
+const pitches=p.sports.filter(a=>a.pitchWidth);
+assert.equal(pitches.length,2);
+assert(Math.abs(local(pitches[0],pitches[1].x,pitches[1].z)[0])>pitches[0].pitchWidth+pitches[1].pitchWidth);
+const chapel=p.sports.find(a=>a.title==='Chapel Park'&&a.sport==='baseball');
+for(const o of [...p.chapelPark.fence,...p.trees]){
+ if(Math.abs(o.x-chapel.x)>90||Math.abs(o.z-chapel.z)>90)continue;
+ const [u,v]=local(chapel,o.x,o.z);
+ assert(Math.abs(u)>-v||Math.hypot(u,v)>90,'obstruction in Chapel Park fair territory');
+}
 const failures=[];
 function tick(hit=0){cmd.pressed=hit;stepWorld(w,[cmd]);}
 function drive(a){
@@ -81,6 +91,7 @@ function round(a){
  tick(ACT.taunt);assert(s.match&&s.active);
  const m=s.match,n={tennis:2,pickleball:2,baseball:9,softball:9,soccer:11,football:11,basketball:5}[a.sport];
  assert(m.players.length===n*2&&m.site===a);
+ if(a.pitchWidth)assert.equal(m.w,a.pitchWidth);
  let moved=false,opposed=false,t=0;
  const opening=m.teams[1].map(q=>[q.x,q.y]);
  for(;t<600000&&!m.final;t++){
