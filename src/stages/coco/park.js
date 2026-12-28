@@ -57,6 +57,12 @@ export function installCoco(p,entry){
  for(const u of [-39,-33])for(const v of [-23,-16,-5,3])b.box(u,v,.39,.39,0,12.3,steel);
  for(const s of [-1,1])for(const v of [13,17])b.box(s*3,v,.35,.35,0,6.1,0xe84d30);
  b.box(0,15,8,6,5.73,.34,gold);
+ // Continuous ramp collision beneath the two stepped approaches.
+ for(const s of [-1,1]){
+  b.box(s*6.45,15,5.18,5.77,5.71,.36,wood);
+  b.box(s*12.9,15,2.49,7.8,0,6.07,wood,-s*Math.PI/2,true,true);
+  for(const v of [12.4,17.6])for(const u of [4.32,8.58])b.box(s*u,v,.28,.28,0,9.18,steel);
+ }
  b.box(43,11,.45,13,1,8,steel);
  b.box(-32.6,27.1,7,1.65,0,3.35,steel);
  b.box(-20,28,9,1.25,0,1.16,wood);

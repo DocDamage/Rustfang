@@ -62,3 +62,6 @@ assert(spine.every(([i])=>ids.has(i)));
 console.log(spine.length,'CT 80 road ids,',p.coast.filter(a=>a.estate).length,'estates,',p.coast.filter(a=>a.parcel).length,'plots');
 console.log(problems.slice(0,6));assert.equal(problems.length,0);
 checkWater(p);
+for(const s of [-1,1])walk(p.coco,17.4*s,15,0,0,15,6.07);
+assert.deepEqual(problems,[]);
+console.log('PASS both stairways to the Parrot’s Perch bridge');

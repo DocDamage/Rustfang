@@ -1,3 +1,5 @@
+import {learning} from './learning.js';
+import {frontage} from './frontage.js';
 import {iron,steel,white,wood,sun,red,sides,pi} from '../sports/parks/kit.js';
 const teal=0x136271,ivory=0xe6e1cc,light=0xfffbe5,oak=0xb97c4c,slate=0x214844;
 const books=[red,teal,sun,0x6c84ac,ivory];
@@ -11,6 +13,8 @@ function station(k,x,z,y,type,s,color,i){
   box(x,z+s*.27,y+.94,.96,.12,.6,iron);
   box(x,z+s*.2,y+1,.85,.035,.48,i%2?teal:0x73c3d7);
   box(x,z-s*.18,y+.77,.65,.28,.04,ivory);
+  for(let j=0;j<5;j++)box(x-.13+(j%2)*.07,z+s*.17,y+1.08+j*.08,.31+j*.045,.02,.023,j%2?white:sun);
+  oval(x+.51,z-s*.16,y+.81,.17,.22,.095,iron);
  }else if(type==='science'){
   box(x,z,y+.76,.58,.4,.04,steel);
   for(const t of sides){
@@ -23,6 +27,13 @@ function station(k,x,z,y,type,s,color,i){
   box(x,z-s*.42,y+.88,.72,.05,.58,iron);
   box(x,z-s*.46,y+1.09,.62,.05,.33,0x608395);
   box(x,z,y+1.7,.9,.83,.11,red);
+  const f=z-s*.49;
+  box(x,f,y+1.39,.69,.06,.059,steel);
+  rod(x+.07,f,y+1.39,x+.07,f,y+1.16,.051,iron);
+  box(x-.11,f,y+1.09,.38,.08,.08,sun);
+  box(x+.51,f,y+1.03,.27,.16,.49,iron);
+  box(x+.51,f-s*.09,y+1.29,.19,.03,.16,0x91dbce);
+  for(const t of sides)oval(x+.51+t*.059,f-s*.1,y+1.16,.087,.06,.087,t>0?red:sun);
  }else if(type==='music'){
   box(x,z,y+.76,1.42,.58,.11,iron);
   for(let j=0;j<14;j++){
@@ -31,7 +42,11 @@ function station(k,x,z,y,type,s,color,i){
   }
  }else if(type==='art'){
   box(x,z,y+.78,.85,.13,1,white);
-  oval(x,z-.07*s,y+1.31,.52,.07,.55,books[i%5]);
+  oval(x+.17,z-.075*s,y+1.51,.26,.07,.26,sun);
+  for(const t of sides){
+   oval(x+t*.18,z-.09*s,y+1.11,.49,.064,.48+(i%4)*.09,books[(i+t+5)%5]);
+   rod(x+t*.36,z+.08*s,y+.76,x+t*.16,z+.08*s,y+1.93,.043,wood);
+  }
   box(x,z-.12*s,y+.82,.83,.03,.24,teal);
  }else{
   box(x,z,y+.77,.53,.39,.06,books[i%5],i*.18);
@@ -54,8 +69,6 @@ function classroom(k,c,r){
   for(let j=0;j<3;j++){
    const x=u+t*(3.47+j*.55);
    box(x,s*3.79,h,.53,.51,2.03,j===1?frame:color);
-   box(x,s*3.51,h+1.65,.27,.06,.084,iron);
-   box(x+.13,s*3.5,h+.96,.064,.06,.19,steel);
   }
   box(u+t*2.4,v,h+4.51,.51,6,.12,light);
   for(const m of sides)for(const row of sides){
@@ -79,7 +92,7 @@ function classroom(k,c,r){
  box(u,s*15.57,h+.73,8.1,.42,.21,ivory);
 }
 export function classrooms(k,c){
- const {box,label,rod}=k,{east,color,title}=c;
+ const {box,label,rod}=k,{east,color}=c;
  for(const r of c.rooms)classroom(k,c,r);
  for(const h of [0,5]){
   for(const t of sides){
@@ -104,10 +117,11 @@ export function classrooms(k,c){
   box(u,v+.18,4.86,.11,.28,5.7,ivory,a);
   for(const y of [5,7,9,10.4])box(u,v+.15,y,east?1.12:1.52,.25,.095,ivory,a);
  }
- label(0,21.12,4.98,15.7,1.51,title.toUpperCase(),color,0,east?sun:white);
+ frontage(k,c);learning(k,c);
  for(const t of sides){
-  box(t*22,27,.08,18,5,.24,ivory);
-  for(let j=-2;j<=2;j++){
+  const short=!east&&t>0;
+  box(short?17.3:t*22,27,.08,short?8.6:18,5,.24,ivory);
+  for(let j=-2;j<=(short?-1:2);j++){
    const x=t*22+j*3.22;
    box(x,27,.32,2.96,4,.53,0x416344);
    box(x,27,.85,1.7,2.5,.42,0x668943);

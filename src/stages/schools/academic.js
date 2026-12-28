@@ -52,7 +52,7 @@ export function academic(p,c){
  }
  b.box(0,18,16,6,4.45,.36,color);
  b.box(0,18,15,5.7,10.6,.44,cream);
- b.sign(c.title,0,20.98,6.3);
+ // The two entrance signs follow their distinct fascia profiles in campus/frontage.
  // The courtyard separates the quiet wing, dining commons and performance hall.
  for(const [u,kind] of [[-43,'library'],[0,'dining'],[43,'theater']]){
   const a=site(p,...b.at(u,-41),yaw,y);

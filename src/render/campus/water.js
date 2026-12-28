@@ -1,3 +1,5 @@
+import {perch} from './perch.js';
+import {lagoon,pools} from './lagoon.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,MeshLambertMaterial,DoubleSide,
  CylinderGeometry,Group,SphereGeometry,TorusGeometry,CanvasTexture,PlaneGeometry,SRGBColorSpace} from 'three';
 import {inked} from '../ink/shared.js';
@@ -25,7 +27,6 @@ function chute(k,i){
   const [X,Z,H]=slide(i,(j-1)/110);
   if(j%18===0)k.rod(x,z,.05,x,z,h,.21,steel);
   for(const s of sides)k.rod(x,z+s*2.57,h+2.57,X,Z+s*2.57,H+2.57,.11,white);
-  for(const s of [-.54,0,.54])k.rod(x,z+s,h+.04,X,Z+s,H+.04,.19,s?aqua:foam);
  }
  const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(v,3));
  geo.setIndex(indices);geo.computeVertexNormals();
@@ -87,17 +88,9 @@ export function waterPark(k,group){
    box(x,34.6,17.29,8.1,2.6,.45,red);
    for(let i=0;i<6;i++)box(x-3.64+i*1.33,35.91,17.07,.66,.15,.67,white);
   }
-  for(const x of [17,38]){
-   const u=t*x;
-   box(u,39,.02,4.7,4.7,.72,white);
-   box(u,39,.75,4.41,4.41,.18,0x487037);
-   rod(u,39,.87,u+t,39,10.24,.44,wood);
-   for(let j=0;j<9;j++){
-    const a=j*tau/9;
-    oval(u+t+Math.cos(a)*2.3,39+Math.sin(a)*2.3,10.3+j%2*.67,6.9,1.85,.89,j%2?0x91b837:0x206940,-a);
-   }
-  }
  }
+ perch(k);
+ const flow=lagoon(k);
  for(let i=0;i<3;i++){
   chute(k,i);
   const z=-20+i*10;
@@ -113,10 +106,9 @@ export function waterPark(k,group){
    rod(i,v+5,20.81,i,v+10,18.6,.1,steel);
   }
  }
- for(const [x,z,w,d] of [[26,-10,13,29],[39,-19,12,15],[36,11,12,16],[0,15,20,9]]){
+ for(const [x,z,w,d] of pools){
   box(x,z,.1,w+.72,d+.72,.34,white);
   box(x,z,.44,w,d,.16,aqua);
-  for(let i=0;i<32;i++)box(x+(k.rng()-.5)*(w-1.8),z+(k.rng()-.5)*(d-1),.604,1.13,.08,.01,foam,k.rng()*.7);
  }
  for(let j=0;j<150;j++){
   const a=j*tau/150,[x,z]=current(a);
@@ -126,24 +118,16 @@ export function waterPark(k,group){
  }
  for(let i=3;i<8;i++){
   const [x,z]=docks[i];
-  label(i===3?-12:x,z-3,i===4?6.94:3.6,7,1.21,rides[i],0x144e65);
+  if(i===4)continue;
+  const [u,v]=i===3?[-21,18.3]:i===5?[26,-25.4]:[x,z-3];
+  label(u,v,3.6,7,1.21,rides[i],0x144e65);
+  for(const t of sides)rod(u+t*3.19,v-.12,.12,u+t*3.19,v-.12,4,.09,wood);
  }
  for(const t of sides){
   for(let m=0;m<5;m++){
    const u=t*(8+m*3.7);
    box(u,27,.2,2.64,4,.49,m%2?white:0x34acaa);
    box(u,28.7,.68,2.64,.4,.8,m%2?white:0x34acaa);
-  }
-  for(let j=0;j<10;j++){
-   box(-6+j*1.32,15+t*2.9,6,.13,.13,2,red);
-   box(-6+j*1.32,15+t*2.9,7.9,1.33,.16,.13,white);
-  }
-  for(const [x,z] of [[-43,-19],[-42,15],[13,14],[43,24],[17,-26]]){
-   rod(x,z,0,x+.8,z,8,.37,wood);
-   for(let j=0;j<7;j++){
-    const a=j*tau/7;
-    oval(x+.8+2*Math.cos(a),z+2*Math.sin(a),8.2+t*.49,5.2,1.54,.73,t>0?0x80b742:0x247d50,-a);
-   }
   }
  }
  label(0,32.46,9.8,26,4.18,'COCO KEY    /    WATERBURY',0xb32a33,pi);
@@ -192,6 +176,7 @@ export function waterPark(k,group){
  const bucket=new Group();bucket.position.set(0,10.5,14);root.add(bucket);
  piece(bucket,new CylinderGeometry(2.43,1.79,3.5,16),sun,0,0,0);
  piece(bucket,new TorusGeometry(2.42,.14,6,32),red,0,1.71,0).rotation.x=pi/2;
+ for(const y of [-1.54,-.88,.95])piece(bucket,new TorusGeometry(2.11+y*.18,.091,6,32),y>0?red:steel,0,y,0).rotation.x=pi/2;
  const raft=piece(root,new TorusGeometry(.91,.29,8,32),sun,0,0,0);
  raft.rotation.x=pi/2;
  const target=piece(root,new TorusGeometry(.94,.22,8,26),red,0,0,0);
@@ -201,6 +186,7 @@ export function waterPark(k,group){
  group.userData.waterTick=(s,t)=>{
   const i=s?.active?s.index:-1;
   const spill=i===4&&s.splash>.42;
+  flow(t,spill);
   bucket.rotation.x=spill?2.2:Math.sin(t*1.4)*.2;
   for(const [j,l] of lamps.entries())l.scale.setScalar(i===8&&s.lit===j?1.35:.45);
   raft.visible=i>=0&&i<8&&i!==4&&i!==5;
@@ -226,10 +212,16 @@ export function rideView(s,c){
  const [x,z,h,a]=s.pose;
  const [u,v]=at(s.park,x,z);
  const yaw=a+s.park.yaw;
- const [X,Z]=at(s.park,x-7*Math.sin(a),z-7*Math.cos(a));
- if(s.index===4){
-  const [a,b]=at(s.park,9,26),[x,z]=at(s.park,0,14);
-  c.position.set(a,s.park.y+5,b);c.lookAt(x,s.park.y+5,z);c.fov=58;
+ if(s.index<3){
+  // Sample the chute itself. A tangent chase camera cuts through the outside
+  // wall on tight bends, especially when the raft changes direction quickly.
+  const backX=x-4.8,[,backZ,backH]=slide(s.index,Math.max(0,(backX+34)/55));
+  const [X,Z]=at(s.park,backX,backZ);
+  c.position.set(X,s.park.y+Math.min(17.45,backH+3.07),Z);
+  c.lookAt(u+.51*Math.sin(yaw),s.park.y+h+.93,v+.51*Math.cos(yaw));c.fov=68;
+ }else if(s.index===4){
+  const [a,b]=at(s.park,1.34,27),[x,z]=at(s.park,0,14);
+  c.position.set(a,s.park.y+4.12,b);c.lookAt(x,s.park.y+5.98,z);c.fov=60;
  }else if(s.index===8){
   const [a,b]=at(s.park,-32.6,17.4),[x,z]=at(s.park,-32.6,26);
   c.position.set(a,s.park.y+3.3,b);c.lookAt(x,s.park.y+2.1,z);c.fov=45;
@@ -237,6 +229,7 @@ export function rideView(s,c){
   const [a,b]=at(s.park,39,11),[x,z]=at(s.park,42.7,11);
   c.position.set(a,s.park.y+5,b);c.lookAt(x,s.park.y+5,z);c.fov=91;
  }else{
+  const [X,Z]=at(s.park,x-7*Math.sin(a),z-7*Math.cos(a));
   c.position.set(X,s.park.y+h+(s.index===5?11:4.1),Z);
   c.lookAt(u+1.5*Math.sin(yaw),s.park.y+h+1,v+1.5*Math.cos(yaw));c.fov=69;
  }

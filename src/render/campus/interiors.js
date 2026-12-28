@@ -1,3 +1,4 @@
+import {assembly} from './assembly.js';
 import {waterPark} from './water.js';
 import {furnishing} from '../sports/parks/kit.js';
 import {labels} from './labels.js';
@@ -15,7 +16,7 @@ export function interiors(group,items,land){
   if(a.waterPark)waterPark(k,group);
   else if(!c)resort(k,a);
   else if(c.kind==='school')classrooms(k,c);
-  else if(['library','dining','theater'].includes(c.kind))commons(k,c);
+  else if(['library','dining','theater'].includes(c.kind)){commons(k,c);assembly(k,c);}
   else athletics(k,c);
   atlas.finish();k.finish();
  }

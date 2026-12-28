@@ -17,7 +17,7 @@ Drive down CoCo Key Drive from East Main Street or use the Waterbury start. The 
 | Splash Arcade | Hit Horn as the middle light turns green. Wrong hits cost a point. The cabinet saves your high score. |
 | Key West Grill | Walk to the counter and use Horn to restore up to one quarter of your armor. Meals have a 45-second cooldown. |
 
-This is a historical game reconstruction at the mapped former street address. The [developer’s description](https://horizondbm.com/portfolio/coco-key-waterbury/) informed the theming and attractions. The building, ride geometry, pool interactions, scenery and camera paths are original. The resort is a water park experience. It does not simulate hotel bookings or reproduce the historical building plan. Slide physics follow a constrained channel with gravity, drag and player boost. The flat water surfaces and splashes are visual effects.
+This is a historical game reconstruction at the mapped former street address. The [developer’s description](https://horizondbm.com/portfolio/coco-key-waterbury/) informed the theming and attractions. The building, ride geometry, pool interactions, scenery and camera paths are original. The resort is a water park experience. It does not simulate hotel bookings or reproduce the historical building plan. Slide physics follow a constrained channel with gravity, drag and player boost. The pools, current and slide streams share animated water shading. Sprays, foam and the bucket cascade are visual effects. Climb the two side stairways to explore the Parrot’s Perch bridge. Start the bucket game from the splash pad or lobby.
 
 ## Schools
 
@@ -25,6 +25,8 @@ The New Haven and East Haven school starts each include 40 teaching rooms over t
 
 - [Hillhouse school](https://jameshillhouse.nhps.net/) and [school counseling photo gallery](https://hillhouseschoolcounseling.weebly.com/photo-gallery.html)
 - [East Haven architect](https://www.kba-architects.com/projects/education/east-haven-high-school/), [cafeteria](https://ehhscomet.org/5052/features/the-hidden-kitchen-behind-the-scenes-of-the-ehhs-cafeteria/) and [Writing Center](https://easthaven.highschool.news/g/east-haven-ct/n/159/ehhs-english-department-sets-out-help-students-writing-new-writing-center)
+
+Follow the floor medallions through the trophy lobby to the signed corridors. Classrooms have subject displays, work surfaces, projectors and storage. The arts stage, cafeteria counters, classroom equipment and infield hurdles are scenery. The gym wall boards show the school basketball score and reset after the match.
 
 Use the in-world sports controls at a court or field. Hillhouse adds five match sites, including Bowen Field, and the separate Floyd Little track. East Haven adds ten match sites, including four tennis courts. Running tracks are open surfaces without timed race rules. Other corridor schools have neighborhood-scale treatment. They do not all have custom classrooms.
 
@@ -47,10 +49,11 @@ python tools/valley/pack.py /tmp/connecticut.jsonl
 python tools/valley/routes.py /tmp/connecticut.jsonl
 python tools/valley/water.py "$CT_PBF"
 node tools/valley/test.mjs
+node tools/valley/flume-camera.mjs
 node tools/river/games.mjs
 node tools/river/displays.mjs
 node tools/river/test.mjs
 node --max-old-space-size=2790 --max-semi-space-size=4 --memory-reducer --optimize-for-size tools/test-park-sports.mjs
 ```
 
-Run a static server on port 8746 and set CHROMIUM_PATH when needed. Run `RIDES=1 node tools/valley/capture.cjs` with Playwright and Three.js installed. This captures actual WebGL gameplay frames. The slide uses four simulation ticks per image at 60 ticks per second. Playing these frames at 15 fps preserves game timing and does not measure hardware throughput.
+Run a static server on port 8746 and set CHROMIUM_PATH when needed. Run `CAP_SCALE=1.6 RIDES=1 node tools/valley/capture.cjs` with Playwright and Three.js installed. This captures actual WebGL gameplay frames. The slide uses four simulation ticks per image at 60 ticks per second. Playing these frames at 15 fps preserves game timing and does not measure hardware throughput.

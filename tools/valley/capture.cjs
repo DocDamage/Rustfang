@@ -28,13 +28,13 @@ async function run(){
     await page.addInitScript(()=>localStorage.setItem('rustfang.admission.v1','true'));
     await page.goto((process.env.GAME_URL||'http://127.0.0.1:8746')+'/?hook&smallArenaTest&arena=Empty%20yard');
     await page.waitForFunction(()=>window.__omGame?.game?.match?.view,null,{timeout:180000});
-    await page.evaluate(quality=>{
+    await page.evaluate(([quality,resolution])=>{
       const game=window.__omGame.game;
       game.play();game.loop.stop();
-      Object.assign(game.input.options,{quality,resolution:1});
+      Object.assign(game.input.options,{quality,resolution});
       game.stage.configure();
       document.querySelector('#ui').style.display='none';
-    },process.env.COAST_QUALITY||'low');
+    },[process.env.COAST_QUALITY||'low',Number(process.env.CAP_SCALE||1)]);
     await page.evaluate(async()=>{
       const {loadElmWorld,elmWorld}=await import('/src/stages/elm-city/world-data.js');
       await loadElmWorld();
@@ -43,21 +43,35 @@ async function run(){
       await m.choose('hellblock',false);
     });
     for(const [i,name,x,y,z,tx,ty,tz] of [
+      ['water','Perch',2,6,31,0,6,15],
+      ['water','Lagoon',28,3,24,0,5,14],
+      ['water','Launch',-18,6,8,-35,7,-8],
       ['water','Outside',18,9,69,0,8,32],
+      ['water','Spa',60.9,3.7,4.8,55,.4,0],
       ['water','Patio',64,7,11,54,.4,0],
       ['water','Waterpark',-11,12,26,1,4,-4],
       ['water','Island',-10,5,24,0,5,14],
       ['water','Flumes',24,6,5,-15,6,-11],
       ['school0','Hillhouse',-20,7,44,0,5.6,14],
+      ['school0','Entry',1,4,35,0,5,16],
+      ['school0','Honors',1.2,1.74,13,-3,1.72,8],
+      ['school0','Studio',-46,7.2,5.12,-49,6.6,11],
       ['school0','Hall',-2,2,0,15,1.8,.3],
       ['school0','Manufacturing',34.1,7.3,-5.02,29,6.2,-10],
       ['indoorTrack0','Floyd',-48,8,23,6,3,-4],
+      ['indoorTrack0','Infield',33,3.6,8,13,1.3,4],
       ['gym0','Academics',-9,4.1,19,1,3,-4],
+      ['gym0','Scorer',7,3.2,6,20,6.1,0],
       ['school1','East-Haven',-12,9,46,0,4,15],
+      ['school1','Lockers',-16,1.72,1,-10,1.98,-3],
+      ['school1','Atrium',-1.32,2.3,14,1.4,1.55,5],
+      ['school1','Piano',45.61,7.4,5.1,51,6.25,10.7],
       ['school1','Writing',-46,2.2,-5.1,-50,1.5,-11],
       ['school1','Chemistry',-45.86,7.6,-5.03,-50,6.4,-12],
+      ['library0','Stacks',.7,2.9,13,-7,1.4,1],
       ['dining1','Dining',3,2.9,7,-2,1.5,-9],
       ['gym1','Yellowjackets',-8,5.4,17,3,3,-4],
+      ['dining1','Servery',8,2.32,-4,10,1.9,-10],
       ['theater1','Theater',0,3.7,12,0,2,-10],
       ['football1','Stadium',-51,46,66,3,0,0],
       [2,'Mohegan',50,4,-16,41,5,-39],
@@ -96,6 +110,23 @@ async function run(){
         for(let j=0;j<5;j++)m.scenery.view.update(c.position,[],1/60,w.time,-1,null,true);
         await new Promise(r=>setTimeout(r,450));
         m.scenery.view.update(c.position,[],1/60,w.time,-1,null,true);
+        if(a.school?.kind==='gym'){
+          const {updateBoard}=await import('/src/render/sports/parks/signs.js');
+          const boards=[],visible=new Set();
+          m.scenery.view.root.traverseVisible(o=>{
+            if(o.userData.parkScore)visible.add(o);
+            for(const b of o.userData.parkBoards||[]){
+              if(b.userData.parkScore.title===a.school.title)boards.push(b);
+            }
+          });
+          if(boards.length<2||boards.some(b=>!visible.has(b)))throw Error('Missing gym boards at '+a.school.title);
+          for(const b of boards){
+            updateBoard(b,{site:a.school,kind:'basketball',score:[7,11]});
+            if(b.userData.parkScore.last!=='7/11')throw Error('Gym board ignored score');
+            updateBoard(b,null);
+            if(b.userData.parkScore.last!=='0/0')throw Error('Gym board did not reset');
+          }
+        }
         g.stage.draw();
         p.blocks.trim(true);window.gc?.();
         return g.stage.renderer.domElement.toDataURL('image/jpeg',.94).split(',')[1];

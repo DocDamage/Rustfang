@@ -49,11 +49,12 @@ export function poseDriver(rig,f,m,now,dt){
   if(rig.bones)perform(rig,pose,now,dt,hurt,down,run,special);
 }
 // A guest uses the selected driver's rig even when a vehicle brought them to the deck.
-function ridePose(rig,m,s,now,dt){
+function ridePose(rig,f,s,now,dt){
  const {root,hips,chest,face,limbs}=rig;
  const swim=s.index===5,standing=s.index===4,fast=s.index<3;
  const rock=Math.sin(s.time*4),pump=Math.min(1,s.splash*3);
- root.position.set(m.x,m.y,m.z);root.rotation.y=m.yaw;
+ // Match the raft on the entry tick and on every switch between attractions.
+ root.position.set(f.body.x,f.body.y,f.body.z);root.rotation.y=f.yaw;
  hips.position.y=standing?(rig.stand??1):swim?.18:.47+rock*.055;
  hips.rotation.set(swim?1.24:0,0,fast?rock*.11:0);
  chest.rotation.set(swim?0:standing?.2*pump:-.24,0,.04*rock);
@@ -111,7 +112,7 @@ export function driverLayer(scene){
       rig.root.visible=view.group.visible;view.group.visible=false;
       // Someone playing a sport moves by its book instead of the fighting one.
       if(water?.active){
-        rig.actor?.hide();ridePose(rig,view.motion,water,now,dt);
+        rig.actor?.hide();ridePose(rig,f,water,now,dt);
       }else if(f.athlete){
         rig.actor??=createActor(rig,scene);rig.playing=true;
         rig.actor.update(f,view.motion,now,dt);

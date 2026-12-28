@@ -7,6 +7,14 @@ import {bowl,college,terrace} from './stands.js';
 function basketball(k,a,p,sign){
  const {box,oval,rod,flat,rng}=k,street=a.style==='rucker',cage=a.style==='cage',D=a.rim??13.56;
  const w=cage?9.2:street?15:13;
+ // Keep both school boards and their fans on the live match layer so the
+ // software renderer can refresh scores while caching the gym structure.
+ if(a.indoor&&a.campus)for(const s of sides){
+  sign.board(s*20.38,0,9.37,7.58,3.46,-s*pi/2);
+  for(const t of sides)for(let i=0;i<7;i++)for(let j=-6;j<=6;j++){
+   if(rng()<.57)fan(k,s*(11.91+i),t*10+j*.74,.64+i*.6,-s*pi/2,p.primary,true,i>3);
+  }
+ }
  if(a.name){
   sign.mural(0,-16.66,1.79,cage?10.9:13,2.23,0);
   tower(k,0,-18.4,6.45,sign.board);
@@ -146,6 +154,14 @@ export function dressPark(group,a,land){
   tower(k,-12,-a.d-2.23,12.83,sign.board);
  }else{
   college(k,a,p,sign);
+  if(a.campus&&a.sport==='football'){
+   for(const s of sides)for(const t of sides)for(let i=0;i<7;i++){
+    for(let j=-15;j<=15;j++)if(k.rng()<.56){
+     const x=s*(41.96+i),z=18*t+j*.87;
+     fan(k,x,z,.64+i*.48+(i===0&&Math.abs(j)<8?.2:0),-s*pi/2,p.primary,true,i>2);
+    }
+   }
+  }
   const W=p.edge?25.45:a.sport==='football'?26.3:30.22;
   for(const s of sides){
    for(const q of sides)flag(k,W*s,q*a.goal,p.primary,1.78);
