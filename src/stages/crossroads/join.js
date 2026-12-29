@@ -9,6 +9,7 @@ import {installInland} from './inland.js';
 import {installEast} from './east-haven.js';
 import {installInterchanges} from './interchanges.js';
 import {gradeLegacy} from './grade.js';
+import {spanFulton} from './exit-346.js';
 import {installRelief} from './relief.js';
 import {gates,motorway,mountain} from './network.js';
 import {routes} from './routes.js';
@@ -85,6 +86,7 @@ export function joinHighways(p,data,entry,city){
  for(const r of routes)motorway(p,r);
  mountain(p);meriden(p);maintenance(p);lowerCity(p);
  installInterchanges(p,data.inventory,data.extra);
+ spanFulton(p);
  for(const [name,width,path] of data.extra.roads)p.roads.push({name,width,path,localApproach:true});
  for(const [x,z,h] of data.canopy){
   if(set.land.waterAt(x,z)>set.land.heightAt(x,z))continue;

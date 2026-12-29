@@ -14,7 +14,7 @@ for(const [name,dir]of [['95-S',-1],['95-N',1]]){
  const line=p.transit.cars.find(c=>c.path.name===name).path;
  const start=dir>0?12:line.len-12;
  const a=sample(line,start);
- const b=createBody(a.x,Math.max(land.heightAt(a.x,a.z),deckAt(p,a.x,a.z,a.dx,a.dz).y),a.z);
+ const b=createBody(a.x,Math.max(land.heightAt(a.x,a.z),deckAt(p,a.x,a.z,a.dx,a.dz)?.y??-Infinity),a.z);
  for(const key of ['radius','height','axle','step','snap'])b[key]=DRIVE[key];
  let hits=0,peak=0;
  for(let d=.5;d<line.len-24;d+=.5){

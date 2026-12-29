@@ -15,13 +15,16 @@ await loadElmWorld();
 const p=elmWorld('Undercliff Road'),w=createWorld(867,p),f=addFighter(w,'hellblock'),cmd=createCommand();
 const cases=[...routes,...roads.filter(([n])=>/^(691-[EW]|71-N|UNDERCLIFF RD|15-S|91-S|95-S)$/.test(n))
  .map(([name,,path])=>({...route(path,9),name})),...ramps.map(([name,,path])=>({...route(path,7),name}))];
+// Without the New York map the Connecticut roads end at a breakable closure on the state line. Start past the barrier.
+const closures=p.interstate.signs.filter(s=>s.border&&s.sub.endsWith('ROAD ENDS'));
+const opening=({x,z})=>closures.some(s=>Math.hypot(s.x-x,s.z-z)<60)?5:0;
 w.calm=true;
 let fails=0,hits=0;
 console.log('loaded',cases.length,p.structures.length);
 for(const r of process.argv[2]?[]:cases){
  const dist=[];
  for(const fraction of [0,.5,1]){
-  const d=Math.max(0,r.len-12)*fraction,q=sample(r,d),deck=deckAt(p,q.x,q.z,q.dx,q.dz);
+  const d=Math.max(opening(sample(r,0)),Math.max(0,r.len-12)*fraction),q=sample(r,d),deck=deckAt(p,q.x,q.z,q.dx,q.dz);
   const y=deck?.y??p.colliders.land.heightAt(q.x,q.z);
   placeFighter(w,f,q.x,y,q.z,q.yaw);
   cmd.throttle=.82;

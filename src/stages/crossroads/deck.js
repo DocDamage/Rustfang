@@ -1,3 +1,10 @@
+import {sample} from './routes.js';
+// A CTDOT deck already carries this street. Never lay a second bridge on top of it.
+export function bridged(p,line){
+ const q=sample(line,line.len/2);
+ return p.interstate.query(q.x,q.z)?.some(s=>!s.way.kind&&!s.approach&&Math.abs(q.dx*s.u+q.dz*s.v)>.94&&
+  Math.abs((q.x-s.x)*s.v-(q.z-s.z)*s.u)<4&&Math.abs((q.x-s.x)*s.u+(q.z-s.z)*s.v)<s.len*.5+1);
+}
 // Identify the carriageway at multilayer junctions by tangent, lateral distance and previous height.
 export function deckAt(p,x,z,dx,dz,previous){
  let best=null,cost=Infinity;

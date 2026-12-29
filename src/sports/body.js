@@ -257,6 +257,8 @@ function fitHandle(rig, held, p) {
     if (!strength) continue;
     // The keyframe specifies the centre of the handle. Subtract the
     // oriented palm offset from that goal before solving the wrist again.
+    // The end it enters from is chosen once, or the hand ends up beside the goal.
+    let end = 0;
     for (let pass = 0; pass < (firm > .02 ? 3 : 1); pass++) {
       if (pass) {
         const adjust = localAxis.copy(rig.limbs[i].grip).applyQuaternion(sides[i].palmQ)
@@ -265,7 +267,8 @@ function fitHandle(rig, held, p) {
         readPalm(rig,i);
       }
       localAxis.copy(shaft).applyQuaternion(deltaQ.copy(sides[i].palmQ).invert());
-      if (localAxis.z < 0) localAxis.negate();
+      end ||= localAxis.z < 0 ? -1 : 1;
+      localAxis.multiplyScalar(end);
       deltaQ.setFromUnitVectors(offset.set(0,0,1),localAxis);
       rig.bones['wrist'+i].quaternion.multiply(deltaQ.slerp(identity,1-strength));
       readPalm(rig,i);
@@ -296,7 +299,9 @@ function armTo(rig, size, p, i, held, dt, adjust) {
   // An elbow hangs down and behind, and swings out and up as its angle grows.
   pole.set(side * (0.25 + Math.sin(out) * 1.3), -Math.cos(out), -0.55);
   offset.copy(target).sub(part.shoulder);
-  steady(part, pole, dt);
+  // Fitting the hand to a handle moves it a little, and the elbow stays where it was.
+  if (adjust) pole.copy(part.bend);
+  else steady(part, pole, dt);
   let fold = solve(arm, offset, part.upper, part.fore, pole, 1);
   if (b) {
     clav.copy(identity).slerp(arm, 0.14);

@@ -3,6 +3,8 @@ import {section,index} from '../elm-city/interstate.js';
 import {addBlock} from '../../physics/colliders.js';
 import {site} from '../elm-city/region/kit.js';
 import {route} from './routes.js';
+import {bridged} from './deck.js';
+import {touchDown} from './merges.js';
 import {soundTraffic} from './traffic.js';
 
 export const westStarts=[
@@ -141,8 +143,10 @@ export function installSoundRoads(p,data){
  p.baseStreetAt=ribbonIndex(p.soundBase);
  p.roads.push(...data.roads);
  const infill=[];
- for(const record of [...data.highways,...data.legacy]){
+ const records=[...data.highways,...data.legacy],landed=touchDown(records,p.colliders.land,(x,z)=>old(x,z));
+ for(const record of records){
   let [name,type,id,town,lanes,profiles,path]=record;
+  path=landed.get(record)??path;
   const legacy=data.legacy.includes(record);
   // Blend the surveyed fill into the independently simulated bridge ends.
   // Keep the shared survey immutable across matches.
@@ -169,6 +173,7 @@ export function installSoundRoads(p,data){
   }
   const main=type==='M',way={name,type,id:'sound-'+id,town,lanes,main,p:path,piers:[],sound:true};
   const line={...route(path,9),name,type,width:lanes*3.66+2,divided:main,sound:true,way};
+  if(type==='B'&&bridged(p,line))continue;
   if(!legacy)p.roads.push(line);
   line.legacy=legacy;
   lines.push(line);road.ways.push(way);

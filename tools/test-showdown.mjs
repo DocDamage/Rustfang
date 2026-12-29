@@ -232,8 +232,12 @@ for (const [name, act] of [['run out of', (ring) => {
   report.check('Hell on Wheels runs at twice top speed and ends in an explosion', ring.saw('ultEnd') === 1
     && ring.saw('blast') === 1 && near(fastest, ring.a.def.topSpeed * 2, 1), `${say(fastest)} m/s`);
   const walls = ring.saw('wallBreak') + ring.saw('wallSlam');
-  report.check('  54 damage at most, walls aside', ring.lost() - walls * 10 <= 54.1 && ring.lost() >= 27,
-    say(ring.lost()));
+  // Rubble it knocks loose hurts by itself, like the walls do.
+  const rubble = (ring.seen.debrisStrike ?? []).filter((e) => e.data.target === ring.b)
+    .reduce((sum, e) => sum + e.data.damage, 0);
+  const own = ring.lost() - walls * 10 - rubble;
+  report.check('  54 damage at most, walls and rubble aside', own <= 54.1 && own >= 27,
+    `${say(own)} of ${say(ring.lost())}`);
 }
 {
   const ring = ultimate(80, { forms: [CAR, BOT], z: 0 });

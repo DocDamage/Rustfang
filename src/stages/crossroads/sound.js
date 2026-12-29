@@ -3,12 +3,14 @@ import {parcels} from './nightlife.js';
 // Long Island Sound, CT State Plane metres. The shared atlas contains no match state.
 import {makeRoof} from '../../physics/roof-profile.js';
 import {soundDamage} from './sound-damage.js';
+import {slipRoads} from './merges.js';
 import {loadElmFile,loadElmBytes} from '../elm-city/load.js';
 import {buildingStream} from '../vegas/stream.js';
 import {addPrism,addBlock} from '../../physics/colliders.js';
 import {installSoundRoads} from './sound-roads.js';
 const read=k=>loadElmFile('sound/'+k+'.gz'),bytes=k=>loadElmBytes('sound/'+k+'.gz');
 const cell=(x,z)=>Math.floor(x/5000)*100+Math.floor(z/5000);
+const OVERPASS=336376;
 export function indexBuildings(parts,tiles,entries=[],centers=[]){
  for(const buf of parts){
   const v=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
@@ -21,6 +23,8 @@ export function indexBuildings(parts,tiles,entries=[],centers=[]){
    }
    const id=entries.length;
    entries.push({v,at,n,x,z});
+   // The surface survey recorded this Westport overpass as a solid building across the parkway.
+   if(v.getUint32(at,true)===OVERPASS)continue;
    centers.push([id,(l+r)/2,(t+b)/2]);
    for(let i=Math.floor(l/100);i<=Math.floor(r/100);i++)
     for(let j=Math.floor(t/100);j<=Math.floor(b/100);j++){
@@ -90,6 +94,7 @@ export async function loadSound(){
  if(index.entries.length!==spec.total)throw Error('Incomplete Sound footprint index');
  const highways=both('highways'),legacy=both('legacy');
  levelJoints([...highways,...legacy]);
+ slipRoads([...highways,...legacy]);
  return {land,index,spec,highways,legacy,roofs,westStart:east.spec.total,audit:both('audit'),
   canopy:east.canopy,westCanopy:west.canopy,signs:both('signs'),
   roads:both('roads').map(([name,width,path])=>({name,width,path,localApproach:true}))};
@@ -158,10 +163,10 @@ function plant(p,bytes,west){
   // West uses a local origin and unsigned southings beyond 32,767 metres.
   const x=-v.getUint16(i,true)-(west?35000:0);
   const z=west?v.getUint16(i+2,true):v.getInt16(i+2,true),h=v.getUint8(i+4)/5;
-  if(west&&p.sound.westchester&&x< -62000){
-   if(p.interstate.query(x,z)?.some(s=>Math.abs((x-s.x)*s.v-(z-s.z)*s.u)<s.width+6&&
-      Math.abs((x-s.x)*s.u+(z-s.z)*s.v)<s.len*.5+6))continue;
-  }
+  // Imagery finds canopy hanging over the carriageway. The trunk cannot stand in a lane.
+  const verge=west&&p.sound.westchester&&x< -62000?6:.6;
+  if(p.interstate.query(x,z)?.some(s=>s.way.sound&&Math.abs((x-s.x)*s.v-(z-s.z)*s.u)<s.width+verge&&
+     Math.abs((x-s.x)*s.u+(z-s.z)*s.v)<s.len*.5+verge))continue;
   const y=p.colliders.land.heightAt(x,z);
   if(p.colliders.land.waterAt(x,z)>y)continue;
   const shape=addBlock(p.colliders,{x,z,hx:.25,hz:.25,y0:y-.3,y1:y+h*.72});

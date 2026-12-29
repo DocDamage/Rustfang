@@ -25,6 +25,8 @@ function until(run, done, limit = 6) {
 
 {
   const run = start({ x: -90, z: -80 }).pedals(1, 0);
+  // The target is for a dry road. Matches begin with a film of water, which costs grip and has its own test.
+  run.world.air.water = 0;
   const up = until(run, () => run.speed() > run.f.def.topSpeed - 0.2);
   report.check('top speed in about 1.5 s', near(up, 1.5, 0.12), `${up.toFixed(2)} s`);
   const down = until(run.pedals(0, 1), () => run.speed() < 1);

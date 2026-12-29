@@ -1,6 +1,9 @@
-// Run once per map so a full city can be reclaimed between runs.
+// Each map runs in a process of its own, so a full city can be reclaimed. Without a name all of them are checked.
+// Run: node tools/test-map-breaches.mjs [elm|nyc|rio]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {loadNYC} from '../src/stages/nyc/atlas.js';
 import {nycWorld} from '../src/stages/nyc/world.js';
 import {loadRio} from '../src/stages/rio/atlas.js';
@@ -11,6 +14,14 @@ import {worldWreckMesh} from '../src/render/world/world-wreck.js';
 import {buildingMesh} from '../src/render/world/architecture.js';
 import {cityMesh} from '../src/render/world/nyc.js';
 import {Group} from 'three';
+if(!process.argv[2]){
+  for(const map of ['elm','nyc','rio']){
+    const args=[...process.execArgv,fileURLToPath(import.meta.url),map];
+    const {status}=spawnSync(process.execPath,args,{stdio:'inherit'});
+    assert.equal(status,0,map);
+  }
+  process.exit();
+}
 global.fetch=async url=>new Response(fs.readFileSync(url));
 const name=process.argv[2], [load,build]=({elm:[loadElmWorld,elmWorld],nyc:[loadNYC,
   nycWorld],rio:[loadRio,rioWorld]})[name];

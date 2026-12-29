@@ -13,7 +13,9 @@ assert.equal(createHash('sha256').update(data).digest('hex'),digest);
 const old=globalThis.fetch;
 globalThis.fetch=async url=>new Response(await readFile(url));
 try{await loadElmWorld();}finally{globalThis.fetch=old;}
-const plan=elmWorld(),{colliders:set,interstate:{ways}}=plan;
+const plan=elmWorld(),{colliders:set}=plan;
+// The Q Bridge junction from OpenStreetMap. Regional highways carry named ids and have their own tests.
+const ways=plan.interstate.ways.filter(w=>typeof w.id==='number');
 function drive(path,label,limit=22){
   const [x,z,h]=path[0],b=createBody(x,h+.08,z);
   const {radius,height,axle,step,snap,gravity}=DRIVE;
@@ -43,7 +45,7 @@ const terminal=new Set(plan.geo.interstate.joins.map(key));
 assert.equal(terminal.size,21);
 assert.equal(ways.length,188);
 assert.equal(ways.filter(w=>w.t.highway==='motorway_link').length,101);
-assert.equal(plan.interstate.signs.length,10);
+assert.equal(plan.interstate.signs.filter(s=>!s.regional).length,10);
 assert.equal(plan.pearlHarbor.towers.length,6);
 for(const row of plan.pearlHarbor.anchors){
   assert.equal(row.length,16);

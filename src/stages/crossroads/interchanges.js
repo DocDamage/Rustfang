@@ -3,7 +3,7 @@ import {acrossBoundary,meetDecks,continuation,bearings} from './continuations.js
 import {roadside} from './roadside.js';
 import {stitch,junctionGrades,tieIns} from './junction-grades.js';
 // CTDOT route events are indexed by the original segment, including repeated route IDs.
-import {abutments} from './abutments.js';
+import {abutments,carriageways} from './abutments.js';
 import {routes,sample,route} from './routes.js';
 import {roads,ramps} from './connections.js';
 import {section,index} from '../elm-city/interstate.js';
@@ -206,7 +206,7 @@ export function installInterchanges(p,data,extra){
  for(const [i,s] of through.entries()){s.prev=through[i-1];s.next=through[i+1];}
  sections.push(...through);base.ways.push(main);
  const query=index(sections),old=base.query;
- abutments(land,sections,query);junctionGrades(land);
+ abutments(land,sections,query,carriageways(p));junctionGrades(land);
  // These upper paths stay outside the highway routing and deck selector.
  log.other=[];
  for(const [id,kind,width,path] of data.other){

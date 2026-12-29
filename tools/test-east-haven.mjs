@@ -12,6 +12,8 @@ global.fetch=async url=>new Response(fs.readFileSync(url));
 await loadElmWorld();console.log('loaded');
 const p=elmWorld('East Haven Center'),set=p.colliders;
 const w=createWorld(788,p),f=addFighter(w,'hellblock'),cmd=createCommand();
+// Isolate the streets themselves. Traffic would shunt a car that starts in its way.
+p.transit.cars.length=0;
 const {streets,buildings,trees}=p.eastHaven;
 console.log({buildings,trees,pitched:p.eastHaven.pitched,roads:streets.length,starts:p.transit.starts.size});
 assert.equal(streets.length,136);

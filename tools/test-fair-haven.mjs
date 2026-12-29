@@ -32,7 +32,8 @@ assert(crossings.every(c=>signs.some(s=>s.name===c.name)));
 assert.equal(plan.plan.startDistricts.length,1);
 assert.equal(plan.plan.starts.length,6);
 for(const [x,z] of plan.plan.starts)assert(openGround(plan,x,z,2.5));
-const homes=plan.structures.filter(s=>s.poplar);
+// Towns further out use the same house fronts. Only Fair Haven's face a surveyed street line.
+const homes=plan.structures.filter(s=>s.poplar?.streetX!==undefined);
 assert.equal(homes.length,119);
 assert.equal(homes.filter(s=>s.shapes[0].roofProfile).length,77);
 const groups=new Set(plan.colliders.list.filter(s=>!s.rings&&s.hx===.79).map(s=>s.group));

@@ -3,6 +3,7 @@ import {lay} from './interchanges.js';
 import {index,section} from '../elm-city/interstate.js';
 import {route,sample} from './routes.js';
 import {reserved} from './clearance.js';
+import {bridged} from './deck.js';
 
 // Keep the existing CTDOT surveyed decks, exit signs and traffic where the two datasets overlap.
 function existing(p,r){
@@ -38,6 +39,14 @@ function span(p,r,line){
  p.interstate.ways.push(way);
  return parts;
 }
+// The state line lies beyond the edge of the map. Traffic has to stay on this side of it.
+function inside({minX,maxX,minZ,maxZ},path){
+ const ok=([x,z])=>x>minX+60&&x<maxX-60&&z>minZ+60&&z<maxZ-60;
+ const from=path.findIndex(ok);
+ if(from<0)return [];
+ const end=path.findIndex((q,i)=>i>from&&!ok(q));
+ return path.slice(from,end<0?undefined:end);
+}
 function connect(p,ways){
  // OSM splits a carriageway at each change in lane count, name, bridge or ramp.
  const incoming=new Map(),outgoing=new Map();
@@ -58,7 +67,7 @@ function connect(p,ways){
    const candidates=outgoing.get(path.at(-1).join())??[];
    w=candidates.find(o=>o.name===w.name)??(candidates.length===1?candidates[0]:null);
   }
-  const road=route(path,12);road.name=first.name;
+  const road=route(inside(p.colliders.bounds,path),12);road.name=first.name;
   if(road.len<360)continue;
   drives.push(road);
   const n=Math.ceil(road.len/280);
@@ -82,7 +91,7 @@ export function installFreeways(p){
   }
   if(!r.layer&&!r.exit)continue;
   const line=route(r.path,12);
-  if(r.layer)parts.push(...span(p,r,line));
+  if(r.layer&&!bridged(p,line))parts.push(...span(p,r,line));
   if(!r.exit||line.len<35)continue;
   const {x,z,yaw,dx:u,dz:v}=sample(line,18);
   const title=r.exit.split(';')[0].trim();

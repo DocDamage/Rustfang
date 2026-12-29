@@ -40,14 +40,8 @@ export function gradeLegacy(p){
  for(const type of ['heightAt','visualHeightAt']){
   const base=land[type];
   land[type]=(x,z)=>{
-   // Northbound 346 climbs from the approach to the ten-metre deck over the cross street.
    const list=grid.get(key(x,z));
-   let h=base(x,z);
-   const t=(x-1288+z-1919)*Math.SQRT1_2,cross=Math.abs(x-1288-z+1919)*Math.SQRT1_2;
-   if(t>-58&&t<10&&cross<9){
-    const blend=Math.min(1,(9-cross)/4,(10-t)/8,(58+t)/12);
-    h+=Math.max(0,Math.min(10.05,10.05+(t+13)*.20)-h)*blend;
-   }
+   const h=base(x,z);
    if(!list)return h;
    let sum=0,w=0,min=225;
    for(const q of list){

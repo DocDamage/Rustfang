@@ -13,6 +13,7 @@ export const SHORE = {
   drive: 0.1,
   far: 34, // metres from the edge beyond which it is quicker to drive
   late: 8, // seconds before the end after which nobody sets foot on one any more
+  clear: 13, // metres it keeps between itself and a block that is about to go
   brake: 0.62, // seconds of driving it looks ahead
   wild: 1.3, // the same during an ultimate
   runUp: 60, // metres of dry land wanted ahead before setting one off in a car

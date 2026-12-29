@@ -42,9 +42,12 @@ const hit=a=>{
   w.ruin.hurt(shape.cx,(shape.minY+shape.maxY)/2,shape.cz,.18,10000,null);
   assert(a.ruin.down,a.asset);
 };
+// The railway is a ride now, so its car belongs to the boarding stops instead of the scenery.
+const train=p.boarding.find(s=>/Corcovado/.test(s.label)).seats[0].car;
+assert.equal(train.asset,'Trem do Corcovado');
 hit(chapel);assert(figure.ruin.down);
 assert(!where('Estação Corcovado').ruin.down);
-for(const a of [where('Estação Corcovado'),where('Café do Corcovado'),where('Trem do Corcovado'),p.trees[0]])hit(a);
+for(const a of [where('Estação Corcovado'),where('Café do Corcovado'),train,p.trees[0]])hit(a);
 for(let i=0;i<190;i++)stepWorld(w,[createCommand()]);
 assert(figure.ruin.down);
 const fresh=worldByName(summit)(),match=createWorld(94,fresh);

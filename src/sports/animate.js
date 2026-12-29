@@ -24,6 +24,7 @@ import { clamp01, damp, smooth, wrapAngle } from '../core/maths.js';
 
 const under = new Float32Array(SIZE), over = new Float32Array(SIZE), goal = new Float32Array(SIZE);
 const MOMENT = 1 / 120, TURNING = 24; // how fast somebody comes round after an instant turn
+const QUICKEST = 7; // strides a second, for legs so short that they would blur
 const holding = { bat: false, radius: 0.12, top: 0 };
 
 export function createActor(rig, scene) {
@@ -99,7 +100,8 @@ export function createActor(rig, scene) {
       look += ((a.look ?? 0) * sign - look) * (fresh ? 1 : damp(9, dt));
       const aside = Math.abs(run.left) / Math.max(0.3, run.speed);
       const stride = Math.max(0.3, strideOf(run.speed, aside) * rig.athlete.leg);
-      const pace = (run.speed * style.cadence) / stride + (run.speed < 0.5 ? Math.min(2.2, Math.abs(pivot) * 0.3) : 0);
+      const pace = Math.min(QUICKEST, (run.speed * style.cadence) / stride)
+        + (run.speed < 0.5 ? Math.min(2.2, Math.abs(pivot) * 0.3) : 0);
       phase += pace * dt;
       const clip = a.move ? clipOf(rig.d.id, a.way || a.move, rig.d.alt) : null;
       const t = clip ? Math.min(a.until ?? Infinity, (now - a.at) * (a.rate ?? 1)) : 0;

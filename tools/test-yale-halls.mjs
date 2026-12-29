@@ -40,7 +40,8 @@ for(const site of plan.structures.filter(s=>s.hospital)){
     console.log(id,inside.geometry.index.count/3,'triangles');
     if(r.court){
       assert.equal(r.court,13.716);
-      for(const [u,v] of [[-9,14],[0,5],[4,11],[8,19]]){
+      // The public balconies take the west side, from -13.1 to -7.8. Everything east of them is open.
+      for(const [u,v] of [[-5,14],[0,5],[4,11],[8,19]]){
         const a=point(u,1.92,v),b=point(u,12.64,v),c=point(u,14,v);
         assert.equal(castSegment(set,...a,...b),1,id+' open above court');
         assert(castSegment(set,...a,...c)<1,id+' skylight');
@@ -69,10 +70,12 @@ const route=(id,...points)=>{
 const main=route('atrium',[0,-5.5],[0,29]),
   west=route('childrens',[0,23],[0,-5.5]),north=route('smilow',[0,25],[0,-5.5]),
   chapel=route('raphael',[0,-5.5],[0,16.9]);
+// Between the public lift and the corner of the lobby wall, into the children's entrance.
+const past=[[-4.95,24.65],[-7.4,27.6],[-11.2,30.2]];
 const paths=[
-  [...main,...route('crossing',[0,6],[-4.26,14],[-4.32,21],[-9.8,28]),...west],
+  [...main,...route('crossing',[0,6],[-4.26,14],[-4.32,21],...past),...west],
   [...main,...route('crossing',[0,6],[4.26,14],[4.32,20],[10,27]),...north],
-  [...west.slice().reverse(),...route('crossing',[-9.8,28],[-5,24],[6,24],[10,27]),...north],
+  [...west.slice().reverse(),...route('crossing',...past.slice().reverse(),[-5,24],[6,24],[10,27]),...north],
   [...chapel,...route('verdi',[-4.5,3.75],[-43,3.75],[28,3.75],[-4.5,3.75]),...chapel.slice().reverse()],
 ];
 let distance=0;

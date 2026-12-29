@@ -46,7 +46,7 @@ globalThis.fetch = async (url, options) => {
   if (url.href === manifest.href) return { ok: true, json: async () => catalog };
   requests.push({ url, signal: options.signal });
   if (miss) { miss = false; return { ok: false }; }
-  return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) };
+  return { ok: true, url: url.href, arrayBuffer: async () => new ArrayBuffer(1) };
 };
 const options = { ...DEFAULTS, radioHosts: false };
 const ctx = { get currentTime() { return now; }, createGain: () => new Node(),

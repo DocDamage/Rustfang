@@ -10,7 +10,9 @@ import { bridgeMesh } from '../src/render/world/bridge-works.js';
 
 const file=new URL('../assets/stages/elm-city/bridge-profiles.json',import.meta.url);
 const bridges=prepareBridges(JSON.parse(readFileSync(file,'utf8')));
-const colliders=createColliders(),plan={geo:{bridges},colliders};
+// Level ground well below the decks: only the bridges are under test.
+const flat=()=>-6,land={heightAt:flat,visualHeightAt:flat,sourceHeight:flat};
+const colliders=createColliders(undefined,land),plan={geo:{bridges},colliders};
 bridgeStructures(plan);
 const grand=plan.bridgeWorks.find(w=>w.b.name==='Grand Avenue Bridge');
 assert.equal(plan.bridgeWorks.find(w=>w.b.name==='Tomlinson Bridge').towers.length,2);

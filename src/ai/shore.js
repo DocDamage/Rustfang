@@ -43,6 +43,16 @@ function closed(world, from, x, z) {
   return block !== from && block.at - world.sinking.clock < SHORE.late + 2;
 }
 
+/** Too near a block that goes any second: one blow or one skid away from being back on it. */
+function brink(world, block, x, z) {
+  for (const { to, dx, dz } of nextTo(block.i)) {
+    const next = world.sinking.blocks[to];
+    if (next.state !== 'warned' || next.at - world.sinking.clock > SHORE.late) continue;
+    if (HALF - (x - block.x) * dx - (z - block.z) * dz < SHORE.clear) return { dx, dz };
+  }
+  return null;
+}
+
 function change(brain, world) {
   if ((world.bout?.rule && world.bout.rule !== 'hybrid') || world.time < brain.flipAfter) return;
   tap(brain.hands, 'transform');
@@ -90,7 +100,13 @@ export function evacuate(brain, world) {
   const block = sinking.at(x, z);
   if (!block || block.state === 'up') {
     brain.goAt = Infinity;
-    return false;
+    const near = block && f.body.grounded && !f.climb.active && brink(world, block, x, z);
+    if (!near) return false;
+    // Off it, but not away from it yet.
+    Object.assign(way, { x: x - near.dx * SHORE.clear, y: f.body.y, z: z - near.dz * SHORE.clear });
+    if (f.form === CAR) driveTo(brain, world, way.x, way.z);
+    else walkTo(brain, world, way);
+    return true;
   }
   if (block.state !== 'warned') {
     if (f.swims && wantsSwim(brain, SHORE.duel)) return false;

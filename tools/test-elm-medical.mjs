@@ -43,12 +43,14 @@ for(const id of [...named,...arrivals]){
   catch(e){throw Error('Way '+id+' '+e.message);}
 }
 console.log(named.length,'street sections,',arrivals.length,'access roads,',length.toFixed(2),'m including returns');
+// Highway, town and campus districts are listed after the last region that takes part in the random start.
+const last=[...plan.regionalStarts.keys()].at(-1),count=plan.districts.findIndex(d=>d.name===last)+1;
 for(const name of ['Yale New Haven Hospital','Saint Raphael Campus','Yale Psychiatric Hospital',
   'Temple Medical Center','One Long Wharf','Sargent Drive Primary Care',
   'Yale Health Center','Yale Physicians Building']){
   const i=plan.districts.findIndex(d=>d.name===name);
   assert(i>=0,name);
-  const starts=plan.plan.startDistricts.at(i-plan.districts.length);
+  const starts=plan.plan.startDistricts.at(i-count);
   assert.equal(starts.length,6);
   for(const [j,[x,z,yaw]] of starts.entries()){
     assert(openGround(plan,x,z,2.5)&&Number.isFinite(yaw),name);

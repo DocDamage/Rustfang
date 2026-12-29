@@ -52,10 +52,14 @@ function drive(points,spec=DRIVE){
   return dist;
 }
 console.log('North drive distances:',drive(route),drive(route.slice().reverse()));
-const school=plan.structures.find(s=>s.id===1215270);
-assert.equal(school.arch.family,'school');
+// Hillhouse is a full campus now. Its surveyed footprint must be gone and the campus must stand on the same block.
+assert(!plan.structures.some(s=>s.id===1215270),'old school footprint');
+const campus=plan.campuses.find(c=>c.title==='James Hillhouse High School');
+assert(plan.coast.some(a=>a.school?.title==='Hillhouse • Academics'));
+const around=plan.structures.filter(s=>Math.hypot(s.polygons[0][0][0][0]-campus.x,s.polygons[0][0][0][1]-campus.z)<350);
+assert(around.length>20);
 for(const detail of [true,false]){
-  for(const mesh of [coastMesh(plan.coast,detail),buildingMesh([school],detail)]){
+  for(const mesh of [coastMesh(plan.coast,detail),buildingMesh(around,detail)]){
     assert(mesh.index.count>0);
     for(const attr of Object.values(mesh.attributes))assert(attr.array.every(Number.isFinite));
     mesh.dispose();
