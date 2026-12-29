@@ -16,7 +16,8 @@ export function parkDetail(group,a,land,adjacent=false){
   v.setXYZ(i,x,land.heightAt(x,z)+(a.name?.065:.047),z);
  }
  geo.computeVertexNormals();
- const map=new CanvasTexture(paint(a,group.userData.compactPark,adjacent));map.userData.parkSurface=true;map.colorSpace=SRGBColorSpace;map.anisotropy=8;
+ const map=new CanvasTexture(paint(a,group.userData.compactPark,adjacent));
+ map.userData.parkSurface=true;map.colorSpace=SRGBColorSpace;map.anisotropy=8;
  const mesh=new Mesh(geo,inked(new MeshLambertMaterial({map,alphaTest:.5,polygonOffset:true,
   polygonOffsetFactor:-2,polygonOffsetUnits:-3}),{lift:.76,line:.08}));
  mesh.name='Playing surface • '+a.sport+' • '+a.title;mesh.receiveShadow=true;group.add(mesh);
@@ -43,6 +44,7 @@ export function parkSurfaces(g,items){
    geo.computeVertexNormals();
   }
   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;map.anisotropy=4;
-  g.add(new Mesh(geo,inked(new MeshLambertMaterial({map,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-3}),{lift:.7,line:.22})));
+  g.add(new Mesh(geo,inked(new MeshLambertMaterial({map,alphaTest:.5,polygonOffset:true,
+    polygonOffsetFactor:-2,polygonOffsetUnits:-3}),{lift:.7,line:.22})));
  }
 }

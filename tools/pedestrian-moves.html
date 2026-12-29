@@ -44,7 +44,7 @@ for(let r=0;r<(crowd?rows*frames:rows);r++){
 const foeOf=(who,r)=>(who+90+r)%FOLK.length;
 const all=crowd?whos:whos.flatMap((w,r)=>Array.from({length:frames*2},(_,i)=>i%2?foeOf(w,r):w));
 const ids=[...new Set(all)].map(w=>FOLK[w]),skins=createSkins();
-const folk=createFolk(stage.scene,ids,0xe0a048,{mark:MARK.props,lift:.8,line:.8},
+const folk=createFolk(stage.scene,ids,0xe0a048,{mark:MARK.people,lift:.8,line:.8},
   {material:createMachineMaterial(skins.map),skins});
 await folk.prepare();
 const cam=new PerspectiveCamera(10,innerWidth/innerHeight,1,900);

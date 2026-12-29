@@ -37,7 +37,8 @@ export function createPool(geometry, material, count, { shape, aim = 'spin', hol
   const cells = cell && new InstancedBufferAttribute(new Float32Array(count), 1);
   if (cells) geometry.setAttribute('cell', cells);
   const bits = Array.from({ length: count }, (_, i) => ({
-    i, slot: -1, tint: 0xffffff, life: 0, span: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, gravity: 0, drag: 0, floor: -1e9,
+    i, slot: -1, tint: 0xffffff, life: 0, span: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+      size: 0, gravity: 0, drag: 0, floor: -1e9,
     ax: 1, ay: 0, az: 0, turn: 0, spin: 0, fresh: false, frame: 0, kind: 0,
   }));
   for (let i = 0; i < count; i++) {

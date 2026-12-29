@@ -17,8 +17,13 @@ def build(sheet):
                        'back right': [(1640, 645, 72), (1640, 700, 66), (1645, 755, 56), (1646, 790, 61), (1650, 825, 53), (1660, 845, 52), (1660, 862, 49), (1663, 876, 54), (1686, 910, 80), (1689, 955, 87)]},
            leg_side=[(645, 838, 1075), (700, 855, 1060), (755, 880, 1034), (790, 900, 1036), (825, 906, 1030), (845, 894, 1030), (862, 890, 1030), (876, 850, 1036), (905, 812, 1038), (955, 800, 1046)],
            neck=322, chin=328, crown=186, head_col=950, face_col=965, shoulder_col=988, waist=545, hip=625, arm_x=216, leg_x=106)
+    red, cream = f.pick(294, 470, 5), f.pick(334, 470, 5)
+    def flank(t, art):
+        """His arms hide the sides of the shirt in every drawing: the stripes go on round him."""
+        a = np.abs(np.degrees((t.get('angle')+np.pi) % (2*np.pi)-np.pi)); s = (a-62)/14; edge = np.abs(s-np.rint(s))*14; c = np.where((np.floor(s) % 2 == 0)[..., None], cream, red); x, y = a*3, t.P[..., 1]/f.k
+        c = ink.over(c, c*.62, ink.hatch(x, y, .7, 21, .9, 1.2)*.6); c = ink.over(c, INK, ink.cover(edge-.55, .35)); return ink.over(art, c, ink.cover(np.abs(a-90)-28, .4)).astype('f')
     gold = f.raw(330, 740, 3); STRIPE = [('front', [(134, 575), (206, 575), (184, 650), (166, 716), (134, 712)], gold), ('front', [(530, 650), (506, 575), (545, 575), (560, 632), (560, 712), (530, 716)], gold), ('back', [(1300, 580), (1376, 580), (1354, 650), (1338, 712), (1300, 710)], gold), ('back', [(1690, 650), (1664, 580), (1730, 580), (1730, 710), (1700, 712)], gold)]
-    f.torso(f.art(side=False, heal=f.sleeves(10, 420, 12)+STRIPE+[('front', circle(383, 452, 19)), ('front', circle(391, 502, 19))])); f.neck(52, 895, 1035, skin); f.arms(deep=[(0, 1.1), (.55, 1.12), (.8, 1.05), (1, 1.1)]); f.legs(); f.hands(1.75, skin, sides=()); w = f.trunk_weights()
+    f.torso(f.art(side=False, over=flank, heal=f.sleeves(10, 420, 12)+STRIPE+[('front', circle(383, 452, 19)), ('front', circle(391, 502, 19))])); f.neck(52, 895, 1035, skin); f.arms(deep=[(0, 1.1), (.55, 1.12), (.8, 1.05), (1, 1.1)]); f.legs(); f.hands(1.75, skin, sides=()); w = f.trunk_weights()
     for q, a, b, c in ((-1, (68, 655), (1791, 655), None), (1, (617, 655), (1252, 655), (920, 652))): glove(f, q, a, b, c, (56, 62, 58), 21, RED if q < 0 else NAVY)
     for q in (-1, 1):
         x, z = q*f.arm_x, f.shoulder_col; f.cuff('arm', q, 494, 528, 6, 3, 'spring ring', density=1.3); f.cuff('arm', q, 576, 602, 6, 0, 'glove ring', density=1.3)

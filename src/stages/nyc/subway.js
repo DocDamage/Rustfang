@@ -89,7 +89,9 @@ export function metroText(a,r){
   const {line,target,next}=r.options[a.option];
   const transfer=target.hall&&a.remaining<180?(a.transfer?'  •  Entering concourse':'  •  Hold brake for concourse'):'';
   const more=next===undefined?'':a.stay?'  •  H / ↑ exit next':'  •  H / ↑ stay to '+target.options[next].target.name;
-  return (r.service?r.service+' '+(a.option+1)+'/'+r.options.length+'  ':'')+line+'  →  '+target.name+(a.boarding>0?'  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+(transfer||more))+status;
+  return (r.service?r.service+' '+(a.option+1)+'/'+r.options.length+'  ':'')+line+'  →  '+target.name+(a.boarding>0?
+    '  •  Steer to select  •  Go in '+Math.ceil(a.boarding)+'s':'  •  '+Math.ceil(a.remaining)+' m'+(transfer||
+    more))+status;
 }
 export function rideTrain(a,dt){
   a.boarding-=dt;

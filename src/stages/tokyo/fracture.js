@@ -37,7 +37,8 @@ function colliders(set,cut){
         const block=addBlock(set,{x:s.cx+dx*u+(deck?dz*k:0),z:s.cz+dz*u-(deck?dx*k:0),
           hx:deck?(d-c)/2:depth/2,hz:r,yaw:Math.atan2(dx,dz),group:s.group,
           y0:deck?top-depth-Math.abs(s.rise)*r:mid+c,y1:deck?top+Math.abs(s.rise)*r:mid+d});
-        if(deck)Object.assign(block,{deckY:top-r*s.rise,rise:s.rise,slopeX:s.slopeX,slopeZ:s.slopeZ,merge:true,crossing:true});
+        if(deck)Object.assign(block,{deckY:top-r*s.rise,rise:s.rise,slopeX:s.slopeX,
+          slopeZ:s.slopeZ,merge:true,crossing:true});
         shapes.push(block);
       }
     }
@@ -72,7 +73,8 @@ export function cutMember(plan,owner,x,y,z,radius,power,restore=null){
     cut.pieces=pieces;cut.holes=holes;cut.at=blow.at;
     if(!restore){
       (owner.breakSpec??=[]).push(blow);
-      plan.tokyo.debris.chips({point:cut.point,depth:mat===materials.glass?.026:cut.depth,deck:cut.deck,mat,holes},power);
+      plan.tokyo.debris.chips({point:cut.point,depth:mat===materials.glass?.026:cut.depth,
+        deck:cut.deck,mat,holes},power);
     }
   }
   if(!changed)return;

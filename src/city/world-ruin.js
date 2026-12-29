@@ -146,7 +146,8 @@ export function createWorldRuin(world){
     // Low, navigable fragments persist and have genuine collision. Don't leave debris in water or
     // replace a tall structure with a single impassable block.
     const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;
-    if(p.kind!=='arena'&&!o.object.interior&&!o.object.tubeFace&&(o.kind==='building'||o.kind==='part'||o.kind==='coast')){
+    if(p.kind!=='arena'&&!o.object.interior&&!o.object.tubeFace&&(o.kind==='building'||
+      o.kind==='part'||o.kind==='coast')){
       const building=o.kind==='building';
       const count=Math.min(building?18:12,Math.max(1,Math.ceil(Math.sqrt(w*d)/(building?1.35:3))));
       for(let i=0;i<count;i++){
@@ -259,7 +260,8 @@ export function createWorldRuin(world){
     punch(b,by){
       const n=queryArea(set,b.x-1,b.z-1,b.x+1,b.z+1,near);
       for(let i=0;i<n;i++)if(Math.abs(near[i].maxY-b.y)<.75&&covers(near[i],b.x,b.z,0)){
-        const o=byShape.get(near[i]);if(o)return strike(o,b.x,b.y,b.z,p.tokyo?1.45:1.8,Math.max(25,Math.abs(b.vy)*3),by);
+        const o=byShape.get(near[i]);
+        if(o)return strike(o,b.x,b.y,b.z,p.tokyo?1.45:1.8,Math.max(25,Math.abs(b.vy)*3),by);
       }
       return false;
     },

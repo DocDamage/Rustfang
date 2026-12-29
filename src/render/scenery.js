@@ -52,7 +52,8 @@ export function createScenery(scene, world, skins, onFurniture, viewOf, quality)
     show() {
       const { place } = world;
       setWorldSky(scene,place.kind==='world'?place.stage.theme:undefined);
-      if (!views.has(place.kind)) views.set(place.kind, KINDS[place.kind](place, skins, world, place.kind === 'world' ? quality : undefined));
+      if (!views.has(place.kind)) views.set(place.kind, KINDS[place.kind](place, skins,
+        world, place.kind === 'world' ? quality : undefined));
       const next = views.get(place.kind);
       if (next.furniture) onFurniture(next.furniture);
       if (shown !== next) {

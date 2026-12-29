@@ -7,7 +7,8 @@ export function storey(q,o,near,labels,windows){
   if(o.interior==='item'){if(near)furniture(q,o,localBox(q,a));return;}
   if(o.interior==='wall'||o.interior==='divider')return panels(q,o,near,windows);
   const {x,z}=o.host.storeys.lift;
-  for(const tri of roofTriangles(o.host.rings,a.maxY))q.face(tri,o.host.use==='home'?0xb08059:level.n%2?0x846353:0x646075);
+  for(const tri of roofTriangles(o.host.rings,a.maxY))q.face(tri,o.host.use==='home'?
+    0xb08059:level.n%2?0x846353:0x646075);
   if(!near)return;
   for(const tri of roofTriangles(o.host.rings,a.minY))q.face(tri,0x494656);
   if(o.host.storeys.core)return;

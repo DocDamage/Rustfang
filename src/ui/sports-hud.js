@@ -25,8 +25,10 @@ export function sportsHud(root,input){
     const pass=desk.has(a),entry=desk.near.entry;
     score.textContent=pass?'GRANDSTAND PASS':'$'+desk.balance;
     prompt.textContent=entry?(pass?button('taunt')+'   Watch live match':'Pick up a pass at TICKETS'):
-      pass?'Pass issued • Go to ENTRY':desk.message||hit+(desk.confirm?'   Confirm purchase':'   Buy season pass')+'   $'+desk.price;
-    help.textContent=desk.confirm?button('jump')+'   Cancel':pass?'Unlimited spectator entry at this stadium':'Team play and solo challenges remain free';
+      pass?'Pass issued • Go to ENTRY':desk.message||hit+(desk.confirm?
+        '   Confirm purchase':'   Buy season pass')+'   $'+desk.price;
+    help.textContent=desk.confirm?button('jump')+'   Cancel':pass?
+      'Unlimited spectator entry at this stadium':'Team play and solo challenges remain free';
     return;
    }
    score.textContent=a.sport.toUpperCase();
@@ -42,6 +44,7 @@ export function sportsHud(root,input){
    needle.style.left=(50+s.meter*49)+'%';
    prompt.textContent=s.label+'   •   '+(s.tries+1)+' of 5';
   }else prompt.textContent=['windup','flight'].includes(s.phase)?s.label:(done?'Final   •   ':'')+s.result;
-  help.textContent=(done?hit+'   Play again':!track.hidden?hit+(aim?'   Lock aim in gold':'   Set power in gold'):'')+'     '+button('jump')+'   Exit';
+  help.textContent=(done?hit+'   Play again':!track.hidden?hit+(aim?
+    '   Lock aim in gold':'   Set power in gold'):'')+'     '+button('jump')+'   Exit';
  };
 }

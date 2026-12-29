@@ -13,7 +13,8 @@ export function withBlenderArmor(id, look, alt = false) {
   if (!data && FORGED[key]) return look;
   if (!data) throw new Error('Missing Blender mesh: '+key);
   const model=look.model;
-  return {...look,model:{...model,colors:{...model.colors,...data.palette},parts:[...model.parts,...(data.shells??[])].map((part,i)=>{
+  return {...look,model:{...model,colors:{...model.colors,...data.palette},parts:[...model.parts,
+    ...(data.shells??[])].map((part,i)=>{
     const shape=data.parts[part.name];
     return !shape&&i!==0?part:{...part,...(shape?{shape:[...part.shape,...shape]}:{}),
       ...(i===0?{blenderArmor:data,blenderArmorKey:key}:{})};

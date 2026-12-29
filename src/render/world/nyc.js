@@ -3,7 +3,8 @@ import {nearPlatform} from '../../stages/nyc/rail-combat.js';
 import {firefight} from './rail-damage.js';
 import {platform,stationHall} from './nyc-stations.js';
 import {streetProp,storefront} from './nyc-streets.js';
-import {BufferGeometry,Float32BufferAttribute,CanvasTexture,MeshBasicMaterial,Mesh,PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
+import {BufferGeometry,Float32BufferAttribute,CanvasTexture,MeshBasicMaterial,Mesh,
+  PlaneGeometry,Group,SRGBColorSpace,DoubleSide} from 'three';
 import {neonBatch} from './vegas-batch.js';
 import {roofTriangles} from './architecture.js';
 const masonry=[0xac6045,0x985541,0xd3ac82,0xb29070,0x956049,0xc78b67,0x8c493c];
@@ -239,7 +240,8 @@ export function subwayView(p){
       }else if(effects.has(f)){discard(effects.get(f));effects.delete(f);}
       if(g&&(g.userData.hall!==a.walk?.hall||g.userData.service!==a.ride.service||
         (a.walk&&g.userData.revision!==((a.walk.hall.state??a.walk.hall).revision??0)))){discard(g);g=null;}
-      if(!g){g=a.walk?stationHall(a.walk.hall):consist(a.ride.service);g.userData.service=a.ride.service;root.add(g);riders.set(f,g);}
+      if(!g){g=a.walk?stationHall(a.walk.hall):consist(a.ride.service);
+      g.userData.service=a.ride.service;root.add(g);riders.set(f,g);}
       if(a.walk)continue;
       const [x,y,z,yaw]=a.pose,t=g.userData;
       g.position.set(x,y,z);g.rotation.y=yaw;t.tube.position.z=-a.distance%9;t.tube.visible=a.tunnel;

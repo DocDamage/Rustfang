@@ -48,8 +48,10 @@ for(const r of stops){
     rideTrain(trip,0);
     assert(trip.pose.every(Number.isFinite),r.id);
     const length=l.arc.at(-1);
-    assert(Math.abs(l.grade(0).y-(l.source??r).deck.floor-2.8)<.001,[r.id,l.target.id,r.deck.floor,l.target.deck.floor,l.grade(0).y].join(","));
-    assert(Math.abs(l.grade(length).y-l.target.deck.floor-2.8)<.001,[r.id,l.target.id,r.deck.floor,l.target.deck.floor,l.grade(0).y].join(","));
+    assert(Math.abs(l.grade(0).y-(l.source??r).deck.floor-2.8)<.001,[r.id,l.target.id,
+      r.deck.floor,l.target.deck.floor,l.grade(0).y].join(","));
+    assert(Math.abs(l.grade(length).y-l.target.deck.floor-2.8)<.001,[r.id,l.target.id,
+      r.deck.floor,l.target.deck.floor,l.grade(0).y].join(","));
     let prev=l.grade(0).y;
     const n=Math.ceil(length/10);
     for(let i=1;i<=n;i++){

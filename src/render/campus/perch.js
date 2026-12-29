@@ -71,7 +71,8 @@ function island(k){
    for(let i=0;i<=8;i++)rod(s*(8.6+i),z,5.86-i*.69,s*(8.6+i),z,7.23-i*.69,.07,coral);
   }
   palm(k,s*19,15,8);
-  for(let j=0;j<11;j++)oval(s*(19+Math.sin(j*1.7)*1.75),15+1.24*Math.cos(j*1.7),.5,2,1.3,1+j%3*.6,j%2?0x697d45:0x42753d,j);
+  for(let j=0;j<11;j++)oval(s*(19+Math.sin(j*1.7)*1.75),15+1.24*Math.cos(j*1.7),.5,2,1.3,
+    1+j%3*.6,j%2?0x697d45:0x42753d,j);
  }
  label(0,18.17,6.84,6.12,1.33,'PARROT’S PERCH',navy,0,0xffe278);
  for(let i=0;i<9;i++)box(-3.6+.9*i,18.02,5.58,.86,.25,.51,paint[i%4]);
@@ -148,7 +149,8 @@ export function perch(k){
  k.label(55,7.26,3.72,6.8,1.12,'PALM GROTTO',navy);
 
  const {box,rod,label,oval}=k;
- for(const [x,z] of [[-43,-19],[-42,15],[43,24],[13,-27],[-17,39],[17,39],[-38,39],[38,39],[50,-6],[50,6]])palm(k,x,z,8.4);
+ for(const [x,z] of [[-43,-19],[-42,15],[43,24],[13,-27],[-17,39],[17,39],[-38,39],[38,
+   39],[50,-6],[50,6]])palm(k,x,z,8.4);
  for(let j=-3;j<4;j++){
   const x=j*12;
   for(let i=0;i<12;i++){

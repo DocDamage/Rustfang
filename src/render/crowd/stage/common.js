@@ -70,12 +70,15 @@ export const stand = (p, name, z = 0.36) => stays(p, name, 0, z);
  * left hand is, `long` where the picking hand is, and `pick` moves that across the strings. Returns the right hand.
  */
 export function neck(p, name, { at = [-0.12, 1.02, 0.27], up = 0.48, far = 0.64, pick = 0, along: down = -0.02,
-  size = 1, off = 0 } = {}) {
+  size = 1, off = 0, fretGrip = false } = {}) {
   const y = at[1] - p.drop;
   const [c, s] = [Math.cos(up), Math.sin(up)];
   const on = (k, z) => [at[0] + c * k, y + s * k, at[2] + z];
-  along(p, name, at[0], y, at[2], ...on(1, 0.05)).size = size;
-  hand(p, L, ...on(far, 0.05), 0.3);
+  const neckTool = along(p, name, at[0], y, at[2], ...on(1, 0.05));
+  neckTool.size = size;
+  // The player sets the fret, and the prop follows the wrist that IK can actually reach.
+  if (fretGrip) neckTool.left = far;
+  hand(p, L, ...on(far, fretGrip ? 0.05 * far : 0.05), 0.3);
   if (off) return;
   const [x, h, z] = on(down, 0.085);
   hand(p, R, x - s * pick, h + c * pick, z, 0.3);

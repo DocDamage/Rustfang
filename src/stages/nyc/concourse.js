@@ -14,7 +14,8 @@ export function linkConcourses(stations){
 export function enterHall(a,hall=a.ride.hall){
   const end=hall.platform?0:a.ride.end;
   const dir=end?-1:1;
-  a.walk={hall,dir,d:hall.platform?hall.spawnZ-hall.start:end?hall.length-6:6,lane:hall.spawnX??0,v:0,index:hall.ends[end].indexOf(a.ride)};
+  a.walk={hall,dir,d:hall.platform?hall.spawnZ-hall.start:end?hall.length-6:6,
+    lane:hall.spawnX??0,v:0,index:hall.ends[end].indexOf(a.ride)};
   a.stay=false;
   driveHall(a,{throttle:0,brake:0,moveX:0},0);
 }
@@ -45,7 +46,8 @@ export function cycleHall(a){
 export function hallText({walk:m}){
   const {hall:h,stop:r}=m;
   if(!r)return h.name+'  •  '+Math.round(m.dir>0?h.length-m.d:m.d)+' m  •  Accelerate / reverse';
-  if(h.platform)return h.name+(r.mezzanines.length?'  •  J level / mezzanine':r.decks.length>1?'  •  J level':'')+(r.hall!==r.deck?'  •  J passage':'')+'  •  H board  •  Jump to street';
+  if(h.platform)return h.name+(r.mezzanines.length?'  •  J level / mezzanine':r.decks.length>1?
+    '  •  J level':'')+(r.hall!==r.deck?'  •  J passage':'')+'  •  H board  •  Jump to street';
   const lines=r.service??[...new Set(r.options.map(o=>o.line))].join(' ');
   return (m.end?'8 Av':'7 Av')+'  •  '+lines+(h.ends[m.end].length>1?'  •  Brake + H change':'')+
     (m.blocked?'  •  Platform unavailable':'  •  H board')+'  •  J platform  •  Jump to street';

@@ -41,7 +41,8 @@ export function shopDetails(room,{box,post,label,fixture}){
   const {W,D,red,gold,title,style}=room.club;
   const lit=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,0,true);
   const tags={diner:'BURGERS   /   SHAKES   /   24 HR',records:'VINYL   /   NEW & USED',ink:'TATTOO   /   PIERCING',
-    cards:'POKER   /   CASHIER',pool:'BILLIARDS   /   OPEN LATE',costume:'COSTUMES   /   FEATHERS',gallery:'NEON   /   STAGE HISTORY'};
+    cards:'POKER   /   CASHIER',pool:'BILLIARDS   /   OPEN LATE',costume:'COSTUMES   /   FEATHERS',
+      gallery:'NEON   /   STAGE HISTORY'};
   label(title,0,5.12,-D+.28,Math.min(12,W*1.4),2.55,red,0,tags[style]);
   box(0,.004,0,W*2,.055,D*2,0x3e2b3d);
   for(const k of [-1,1]){

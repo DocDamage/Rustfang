@@ -12,7 +12,8 @@ function ground([name,sport,x,z,street,X,Z,side=0,style='',tint]){
   w:major?72:w,d:major?72:d,outer:major?105:arena?69:0,major,arena};
 }
 export const newYork=[
- ['Harlem · Holcombe Rucker Park','basketball',4105,-7948,'Frederick Douglass Boulevard',4070,-7968,-1,'rucker',0x166e58],
+ ['Harlem · Holcombe Rucker Park','basketball',4105,-7948,'Frederick Douglass Boulevard',
+   4070,-7968,-1,'rucker',0x166e58],
  ['Bronx · Yankee Stadium','baseball',4934,-7931,'East 161st Street',4872,-7830,0,'bronx',0x192e51],
  ['Bronx · Macombs Dam Park','baseball',4854,-7657,'River Avenue',4934,-7622,0,'heritage'],
  ['Queens · Citi Field','baseball',11763,108,'Seaver Way',11893,55,1,'queens',0x164379],

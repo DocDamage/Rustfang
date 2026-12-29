@@ -18,7 +18,8 @@ assert.deepEqual(new Set(p.thrills.map(a=>a.thrill.type)),new Set(thrills));
 assert(p.orlando&&p.structures.length>69000);
 const approaches=p.roads.filter(r=>r.entrance);
 assert.equal(approaches.length,8);
-console.log('Orlando',p.structures.length,'buildings',p.trees.length,'trees',p.structures.filter(s=>s.arcade).length,'galleries');
+console.log('Orlando',p.structures.length,'buildings',p.trees.length,'trees',
+  p.structures.filter(s=>s.arcade).length,'galleries');
 for(const {path:[start,end]} of approaches){
   const link=p.roads.find(r=>r.name&&r.path.includes(end));
   assert(link);console.log('Connected',start,end,link.name);

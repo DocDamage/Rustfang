@@ -4,7 +4,8 @@ import {roads,ramps} from './connections.js';
 export function gradeLegacy(p){
  const land=p.colliders.land,original=land.heightAt,grid=new Map();
  const key=(x,z)=>Math.floor(x/20)*65536+Math.floor(z/20);
- const lines=[...routes,...[...roads,...ramps].filter(([n])=>/^(91-|95-|15-)/.test(n)).map(([name,,a])=>({...route(a,8),name}))];
+ const lines=[...routes,...[...roads,...ramps].filter(([n])=>/^(91-|95-|15-)/.test(n)).map(([name,
+   ,a])=>({...route(a,8),name}))];
  for(const r of lines){
   const points=[];
   for(let d=0;d<=r.len;d+=2){
@@ -19,7 +20,8 @@ export function gradeLegacy(p){
    for(let j=i-22;j<=i+22;j++){
     const a=points[j];
     if(!a||a.used)continue;
-    if(r.name!=='95-S-327'&&p.interstate?.query(a.x,a.z)?.some(s=>Math.hypot(s.x-a.x,s.z-a.z)<s.len*.5+s.width+12))continue;
+    if(r.name!=='95-S-327'&&p.interstate?.query(a.x,a.z)?.some(s=>Math.hypot(s.x-a.x,
+      s.z-a.z)<s.len*.5+s.width+12))continue;
     a.used=true;
     let sum=0,w=0;
     for(let k=-15;k<=15;k++){

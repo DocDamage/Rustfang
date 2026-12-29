@@ -19,8 +19,8 @@ export const grip = (color, band) => [rod(color, [0.018, 0.015, 0.14, 'y', 9]), 
 export const micStand = (pole, foot, shell, grille) => [rod(foot, [0.05, 0.17, 0.035, 'y', 14], [0, 0.018, 0]),
   rod(pole, [0.013, 0.016, 1.38, 'y', 8], [0, 0.72, 0]), rod(foot, [0.02, 0.02, 0.05, 'y', 8], [0, 0.86, 0]),
   ...vintage(shell, grille, 1.47)];
-export const strings = (low, high, z, w = 0.026) => [-1, 0, 1].map((i) => box('chrome', [0.003, high - low, 0.003],
-  [i * w * 0.5, (low + high) / 2, z]));
+export const strings = (low, high, z, w = 0.026, count = 3) => Array.from({ length: count }, (_, i) =>
+  box('chrome', [0.003, high - low, 0.003], [(i / (count - 1) - 0.5) * w, (low + high) / 2, z]));
 export const pegs = (color, y, x, n = 3) => twin(Array.from({ length: n }, (_, i) => rod(color, [0.009, 0.009, 0.03,
   'x', 6],
   [x, y + i * 0.045, 0.012])));
@@ -49,10 +49,11 @@ export const planed = (points, times = 2) => (times ? planed(points.flatMap(([x,
 export const wider = (points, k) => points.map(([x, y]) => [x * k, y * k]);
 
 /** Everything above the body of a guitar: a neck from 0.14 up to `long`, and whatever `head` is at the end of it. */
-export const fretted = (long, { wood = 'walnut', dots = 'bone', n = 9, wide = 0.05, head = [], low = -0.1 } = {}) => [
+export const fretted = (long, { wood = 'walnut', dots = 'bone', n = 9, wide = 0.05, head = [], low = -0.1,
+  stringCount = 3 } = {}) => [
   box(wood, [wide, long - 0.14, 0.026], [0, (long + 0.14) / 2, 0.018]), ...frets(0.2, long, n, 0.032, wide * 0.9),
   ...[0.3, 0.44, 0.58].map((y) => box(dots, [wide * 0.5, 0.028, 0.004], [0, y, 0.032])),
-  ...head, ...strings(low, long + 0.04, 0.044)];
+  ...head, ...strings(low, long + 0.04, 0.044, 0.026, stringCount)];
 
 /**
  * A set of drums, where OWN in stage/drums.js expects them. `badge` goes on the front of the bass drum, with its

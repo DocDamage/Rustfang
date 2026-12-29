@@ -13,7 +13,7 @@ def build(sheet):
            leg=[('hip', 216, 780, 54), (217, 820, 54), ('knee', 218, 858, 50), (218, 885, 48), ('ankle', 218, 905, 47), (217, 930, 52), (218, 955, 54)], leg_others={'left': [(328, 780, 54), (328, 820, 54), (327, 858, 50), (328, 885, 48), (328, 905, 47), (326, 930, 52), (326, 955, 54)]},
            leg_side=[(780, 632, 812), (820, 642, 812), (858, 668, 808), (885, 688, 802), (905, 664, 800), (930, 648, 800), (955, 652, 800)],
            neck=484, chin=478, crown=318, head_col=752, face_col=744, shoulder_col=766, waist=690, hip=762, arm_x=182, leg_x=56, chest=580)
-    w = f.trunk_weights(); art = f.art(turn=60); f.torso(grown(art, fur, lambda t: (np.abs(t.N[..., 0]) < .66) | (np.abs(f.ground-t.P[..., 1]/f.k-680) > 130))); f.neck(66, 676, 806, rgb(FUR), top=440, paint=fur); f.arms(turn=60, joint=rgb(FUR)); f.legs(paint=f.art(turn=60)); f.hands(1.75, rgb(FUR), wide=1.0, paint=fur, nail=0x4a3c30)
+    w = f.trunk_weights(); f.torso(f.art(turn=60, heal=[('side', [(722, 540), (868, 540), (872, 700), (850, 796), (740, 796), (716, 660)], FUR)])); f.neck(66, 676, 806, rgb(FUR), top=440, paint=fur); f.arms(turn=60, joint=rgb(FUR)); f.legs(paint=f.art(turn=60)); f.hands(1.75, rgb(FUR), wide=1.0, paint=fur, nail=0x4a3c30)
     f.blob('scut', (0, 812, 848), (26, 24, 20), 'hips', fur, n=9, seg=14); head(f, fur); return f
 
 def head(f, fur):

@@ -22,7 +22,8 @@ export function clipFractures(root,cuts,localSpace=false,onPiece=null){
       mesh.geometry=temp.geometry;
       return;
     }
-    if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||(!localSpace&&(mesh.userData.publicGate||mesh.parent?.userData.publicLift)))return;
+    if(!mesh.isMesh||(!localSpace&&mesh.userData.cabin)||mesh.isInstancedMesh||(!localSpace&&
+      (mesh.userData.publicGate||mesh.parent?.userData.publicLift)))return;
     const source=mesh.geometry;
     let geo=source,pos=geo.attributes.position;
     if(!pos?.count)return;

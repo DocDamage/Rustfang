@@ -59,7 +59,8 @@ for(const road of major){
     length+=Math.hypot(x-a,z-b);
   }
 }
-console.log(major.length,'motorway, trunk and link ways',Math.round(length),'m',p.parts.filter(a=>a.pier).length,'piers');
+console.log(major.length,'motorway, trunk and link ways',Math.round(length),'m',
+  p.parts.filter(a=>a.pier).length,'piers');
 for(const type of ['motorway','trunk','motorway_link','trunk_link']){
   const routes=major.filter(r=>r.kind===type&&!r.flag);
   const sections=routes.flatMap(r=>r.path.slice(1).map(([x,z],i)=>{

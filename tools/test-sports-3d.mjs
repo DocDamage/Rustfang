@@ -31,9 +31,11 @@ for(const kind of ['basketball','football','soccer','tennis','pickleball','baseb
 }
 console.log('7 sports â€¢ gravity, elevation, impact radius, rebound and friction OK');
 
-const MOVES={basketball:['pullUp','signature:dunk','crossover','rebound'],football:['signature:pass','snapBall','wrapTackle','tackledBack'],
+const MOVES={basketball:['pullUp','signature:dunk','crossover','rebound'],football:['signature:pass',
+  'snapBall','wrapTackle','tackledBack'],
  soccer:['instepDrive','insidePass','slideTackle','keeperDive'],tennis:['tennisServe','forehand','overheadSmash'],
- pickleball:['pickleServe','dink'],baseball:['signature:swing','signature:pitch','groundBall'],softball:['windmillPitch','slapHit']};
+ pickleball:['pickleServe','dink'],baseball:['signature:swing','signature:pitch',
+   'groundBall'],softball:['windmillPitch','slapHit']};
 let count=0;
 for(const id of Object.keys(DRIVERS))for(const alt of [false,true]){
  const key=id+(alt?'-alt':'');
@@ -65,4 +67,4 @@ for(const id of Object.keys(DRIVERS))for(const alt of [false,true]){
  assert(poses.size>=16,key+' '+poses.size);
  r.release();releaseSculpt(player.driver);count++;
 }
-console.log(count,'driver appearances • full and reduced skinning, movement and the moves of all seven sports OK');
+console.log(count,'driver appearances ï¿½ full and reduced skinning, movement and the moves of all seven sports OK');

@@ -86,7 +86,8 @@ export function fightOnRail(f,w,dt){
   b.side=-side;
   const wall=heavy||back||Math.abs(a.steer)>.3;
   const range=m?.hall.mezzanine?(back?-3:3):back?-9:Math.min(limit+4,14);
-  const [x,y,z]=!wall&&pos?pos:!wall&&e?[e.x,e.y,e.z]:[side*(m?.hall.mezzanine?2:m&&!m.hall.platform?m.hall.width/2-.45:5)-(m&&!m.hall.platform?m.lane*m.dir:0),1.8,range];
+  const [x,y,z]=!wall&&pos?pos:!wall&&e?[e.x,e.y,e.z]:[side*(m?.hall.mezzanine?2:m&&
+    !m.hall.platform?m.hall.width/2-.45:5)-(m&&!m.hall.platform?m.lane*m.dir:0),1.8,range];
   const power=heavy?75:14;
   if(foe&&(!wall||heavy&&Math.abs(pos[2]-z)<10))hit(foe,f,heavy?18:4,w);
   let burst=heavy;

@@ -193,7 +193,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     s.stride = feet.phase;
     placeFoot(footL, feet.left, AT.footL, planted);
     placeFoot(footR, feet.right, AT.footR, planted);
-    solveSkeleton(bones, drawn, rig, footL, footR);
+    solveSkeleton(bones, drawn, rig, footL, footR, dt);
     euler.set(drawn[AT.spin], drawn[AT.spin + 1], drawn[AT.spin + 2]);
     spin.makeTranslation(0, rig.centre, 0).multiply(shift.makeRotationFromEuler(euler));
     spin.multiply(shift.makeTranslation(0, -rig.centre, 0));

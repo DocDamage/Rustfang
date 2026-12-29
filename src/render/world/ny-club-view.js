@@ -25,7 +25,8 @@ function shell({box,led,post,label},o,f,i){
  floor((width-W)/2,0,W+width,2*D);
  if(f.cut)for(const s of [-1,1])floor(W-2.2,s*(D+8.58)/2,4.4,D-8.58);
  if(!i){
-  label(title,0,style==='rick'?7.43:7,D+1.32,11.3,1.92,red,0,style==='rick'?'C A B A R E T   •   S T E A K H O U S E':'N E W   Y O R K     •     2 1 +');
+  label(title,0,style==='rick'?7.43:7,D+1.32,11.3,1.92,red,0,style==='rick'?
+    'C A B A R E T   •   S T E A K H O U S E':'N E W   Y O R K     •     2 1 +');
   for(let n=-15;n<=15;n++){
    const z=D+3.36-.003*n*n;
    post(n*.36,5.56,z,.055,.14,cream,true);

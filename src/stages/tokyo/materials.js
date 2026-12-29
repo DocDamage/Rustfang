@@ -24,7 +24,8 @@ export function fatigue(o,power){
 // Shared panel coordinates keep collision feedback aligned with visible panes.
 export function glazing(o,a){
   const {host,level}=o,L=a.hz,divider=o.interior==='divider';
-  if(host.storeys.core||level.label.startsWith('B')||a.maxY-a.minY<1.65||L<.68||host.use==='industrial'||divider&&o.material!=='glass')return;
+  if(host.storeys.core||level.label.startsWith('B')||a.maxY-a.minY<1.65||L<.68||
+    host.use==='industrial'||divider&&o.material!=='glass')return;
   if(host.okadaya&&!divider){
     const front=o.edge===1||o.edge===2,ground=level.n===1;
     const b=level.y+(ground?.13:front?1.04:2.13);

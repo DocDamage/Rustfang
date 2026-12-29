@@ -26,7 +26,8 @@ console.log('Verified 438 source records, 108 mainline junctions and 13 layouts'
 const probes=JSON.parse(await readFile('docs/i95/probes.json','utf8'));
 assert.equal(probes.length,912);
 assert.equal(new Set(probes.map(row=>row[0])).size,304);
-const positions=(await readFile('docs/i95/drive.csv','utf8')).trim().split('\n').slice(1).map(row=>row.split(',').map(Number));
+const positions=(await readFile('docs/i95/drive.csv','utf8')).trim().split('\n').slice(1)
+  .map(row=>row.split(',').map(Number));
 for(const [i,[tick,time,meters,x,y,z,armor,hits]] of positions.entries()){
  assert.equal(hits,0);
  assert(armor>0&&armor<=340);

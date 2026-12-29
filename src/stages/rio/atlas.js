@@ -87,7 +87,8 @@ async function decode(){
           l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,w);b=Math.max(b,w);
           if(!onCourt&&courts.covers(u/4,w/4))onCourt=true;
         }
-        if(onCourt||missing.has(id)||courts.covers((l+r)/8,(t+b)/8)||replaced((l+r)/8,(t+b)/8)){refs[id]=0xffffffff;continue;}
+        if(onCourt||missing.has(id)||courts.covers((l+r)/8,(t+b)/8)||replaced((l+r)/8,(t+b)/8)){refs[id]=0xffffffff;
+        continue;}
         for(let a=Math.floor(l/400);a<=Math.floor(r/400);a++)for(let c=Math.floor(t/400);c<=Math.floor(b/400);c++){
           const key=a*1000+c;if(!tiles.has(key))tiles.set(key,[]);tiles.get(key).push(id);
         }
@@ -96,7 +97,9 @@ async function decode(){
   }
   if(count!==community.length||count<=spec.count)throw Error('Rio footprint count mismatch');
   const centers={*[Symbol.iterator](){for(let i=0;i<count;i++)if(refs[i]!==0xffffffff)yield [i,xs[i]/4,zs[i]/4];}};
-  atlas={rail,cables,count,courts,green,mask:parts['community-mask'],community,paths,steps,survey,heights,water:parts.water,limits:parts.limits,streets,roads,buildings,xs,zs,refs,index:{tiles,centers}};
+  atlas={rail,cables,count,courts,green,mask:parts['community-mask'],community,paths,
+    steps,survey,heights,water:parts.water,limits:parts.limits,streets,roads,buildings,
+    xs,zs,refs,index:{tiles,centers}};
 }
 function build(p,id){
   const {xs,zs,refs,buildings}=p.rio,ref=refs[id],v=buildings[ref>>>24];
@@ -117,7 +120,8 @@ function build(p,id){
   const inferred=community&&area<500?3.12*(1+((id*31>>>1)%3)+(area>130?1:0)):null;
   const base=low-.35,roof=high+(measured>2?measured:inferred??(area<180?4+id%3:area<650?7+id%6:12+id%10));
   const group=100000+id,shapes=[addPrism(p.colliders,[ring],base,roof,group)];
-  const s={community,id:20000000+id,base,roof,group,shapes,polygons:[[ring]],arch:{family:roof-high>24?'tower':area<200?'house':'urban'}};
+  const s={community,id:20000000+id,base,roof,group,shapes,polygons:[[ring]],arch:{family:roof-high>24?
+    'tower':area<200?'house':'urban'}};
   if(community){s.terrain=p.colliders.land.surfaceHeightAt;rooftop(p,s,area);furnish(p,s,ring,low,high,area);}
   p.structures.push(s);return s;
 }

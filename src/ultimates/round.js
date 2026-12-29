@@ -41,7 +41,8 @@ const inside = ({ body: b }, s) => Math.hypot(b.x - s.x, b.z - s.z) <= round.rin
 /** The bell. Returns whoever is caught: the one it was meant for, or the nearest to the middle. */
 function trap(f, world) {
   const s = f.super;
-  const caught = world.targets.filter((t) => t !== f && t.canBeHit() && !t.tie.kind && inside(t, s) && scriptedContact(world,f,t,{volume:'jab'})!==null);
+  const caught = world.targets.filter((t) => t !== f && t.canBeHit() && !t.tie.kind &&
+    inside(t, s) && scriptedContact(world,f,t,{volume:'jab'})!==null);
   const t = caught.includes(s.target) ? s.target : caught[0];
   if (!t) return null;
   const hit = { from: f, heavy: true, pierce: true, shot: false, vx: 0, vy: 0, vz: 0 };

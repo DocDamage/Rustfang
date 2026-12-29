@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rustfang · Pedestrian review 01</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1216px;padding:24px;background:#171515;color:#f3e8d5;font:16px/1.4 system-ui}header,nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:clamp(23px,4vw,36px);letter-spacing:-.04em}button,a{font:inherit;color:inherit}button{background:#322d29;border:0;cursor:pointer;padding:8px 14px;border-radius:4px}button[aria-pressed=true]{background:#f5b159;color:#241807}nav{margin:18px 0}img,video{display:block;width:100%}.views{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.row{justify-content:space-between;margin:16px 0 5px}small{color:#cfbba2}video{background:#100e0d}figure{margin:0}a{color:#f5b159}details{margin-top:18px}summary{cursor:pointer}
+</style>
+<header><h1>Rustfang / Street cast</h1><small>01 &nbsp;·&nbsp; In review</small></header>
+<nav></nav>
+<div class="row"><strong id="role"></strong><a id="blend">Open Blender file</a></div>
+<section id="compare">
+<div class="row"><label>Sheet <input type="range" min="0" max="100" value="50" aria-label="Sculpt opacity"> Sculpt</label><small>Matched at the crown and soles · Both profiles face the same way as the drawing</small></div>
+<div style="position:relative;overflow:hidden">
+<img src="../../../docs/images/pedestrians/turnarounds/RF117A_Vintage_Collector_F1.png" alt="Vintage Collector sheet">
+<div id="overlay" style="position:absolute;inset:0;opacity:.5"></div>
+</div>
+</section>
+<figure><img id="drawing" alt="Original turnaround sheet"><img id="model" alt="Blender render"></figure>
+<div class="views"></div>
+<h2>In-game motion</h2>
+<p>Vintage Collector, Street Cleaner, Sewer Tech and Office Commuter, from left to right.</p>
+<video controls muted loop playsinline preload="metadata" src="motion.mp4"></video>
+<script>
+const people=['RF117A_Vintage_Collector_F1','RF008A_Street_Cleaner_M1','RF011B_Sewer_Tech_M1','RF018A_Office_Commuter_F1'];
+const nav=document.querySelector('nav');
+const overlay=document.querySelector('#overlay');
+// Only translation and one uniform scale. No stretching individual body regions.
+const scale=(439-24)/(619-51);
+for(const [left,right,centre,source] of [[40,251,145,158],[253,437,350,747],[437,611,523,453],[613,826,721,1041]]){
+ const panel=document.createElement('div');
+ panel.style.cssText='position:absolute;overflow:hidden;top:0;bottom:0;left:'+left/8.64+'%;width:'+(right-left)/8.64+'%';
+ const img=new Image();img.src='rf117a-body.png';img.alt='';
+ img.style.cssText='position:absolute;width:'+120000*scale/(right-left)+'%;left:'+(centre-left-source*scale)*100/(right-left)+'%;top:'+(24-51*scale)/4.58+'%';
+ panel.append(img);overlay.append(panel);
+}
+document.querySelector('input').oninput=e=>overlay.style.opacity=e.target.value/100;
+function show(){
+  let person=people.find(p=>p.startsWith(location.hash.slice(1)))||people[0];
+  let id=person.slice(0,6).toLowerCase();
+  document.querySelector('#compare').hidden=id!=='rf117a';
+  document.querySelector('#drawing').hidden=id==='rf117a';
+  document.querySelector('#drawing').style.display=id==='rf117a'?'none':'block';
+  for(const b of nav.children)b.setAttribute('aria-pressed',b.value===person);
+  document.querySelector('#role').textContent=person.slice(0,-3).replaceAll('_',' ');
+  document.querySelector('#drawing').src='../../../docs/images/pedestrians/turnarounds/'+person+'.png';
+  document.querySelector('#model').src=id+'-body.png';
+  document.querySelector('#blend').href=id+'.blend';
+  document.querySelector('.views').replaceChildren(...[0,1,2,3].map(i=>{
+    let img=new Image();img.src=id+'-head'+i+'.png';img.alt='Head view '+(i+1);return img;
+  }));
+}
+for(const p of people){
+ const b=document.createElement('button');b.value=p;b.textContent=p.slice(7,-3).replaceAll('_',' ');
+ b.onclick=()=>location.hash=p.slice(0,6);nav.append(b);
+}
+window.onhashchange=show;show();
+</script>
+</html>

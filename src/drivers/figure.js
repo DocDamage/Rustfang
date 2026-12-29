@@ -1,8 +1,13 @@
 // RF25 models: two skinned surfaces over one painted atlas, each driver with their own proportions.
-import {BufferAttribute,BufferGeometry,Group,LinearMipmapLinearFilter,MeshLambertMaterial,Skeleton,SkinnedMesh,
-  SRGBColorSpace,Texture,Vector3} from 'three';
+import {BackSide,BufferAttribute,BufferGeometry,DoubleSide,Group,LinearMipmapLinearFilter,MeshLambertMaterial,
+  Skeleton,SkinnedMesh,SRGBColorSpace,Texture,Vector3} from 'three';
 import {inked} from '../render/ink/shared.js';
+import {softly} from '../render/ink/soft-light.js';
 import {design} from './atelier/cast.js';
+import {bindCorrectives} from './correctives.js';
+import {bindFingers,fitDriverHands} from './hand-grip.js';
+import {attachWeapon} from './weapon-grip.js';
+import {optionalPhysics} from './physics-config.js';
 import {growBones} from './skin.js';
 import {joint} from './sculpt.js';
 
@@ -71,11 +76,13 @@ export async function paintFigure(parts){
       needsUpdate:true});
   }
   delete figure.paint;
-  figure.material=inked(new MeshLambertMaterial({map}),{lift:.9,line:.81});
+  // Pouches, ears and hat corners have no back of their own: from behind, their edges alone would hang in the air.
+  figure.material=inked(softly(new MeshLambertMaterial({map,side:DoubleSide,shadowSide:BackSide})),{lift:.9,line:.81});
   for(const geo of Object.values(parts))geo.userData.material=figure.material;
   return parts;
 }
 export function releaseFigure({material}){
+  if(material.userData.dispose)return material.userData.dispose();
   material.map?.image.close();
   material.map?.dispose();
   material.dispose();
@@ -83,11 +90,25 @@ export function releaseFigure({material}){
 
 /** The same controls as every other driver, set at this figure's own joints. */
 export function figureRig(d,parts,tools){
-  const {figure}=parts,{stand,chains=[],grip}=figure;
+  const {figure}=parts,{stand,chains=[]}=figure;
   const root=new Group();
   root.name=d.name;
   root.userData.sculpt=d.id+(d.alt?'-alt':'');
   const {bones,rest,order}=growBones(root,figure.bones);
+  const fitted=fitDriverHands(parts.body,figure,rest);
+  // The wide fur hem extends below both soles. Taper the lower edge on
+  // both sides of the UV seams, including panels shared with the leg bones.
+  if(root.userData.sculpt==='honey-run-alt'&&bones.pelt0&&!fitted.hem){
+    const p=fitted.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const back=Math.max(0,Math.min(1,(-p.getZ(i)-.23)*6));
+      const low=Math.max(0,Math.min(1,(.38-p.getY(i))*2.7));
+      if(back&&low)p.setY(i,p.getY(i)+.04*back*low);
+    }
+    fitted.hem=true;
+  }
+  const hands=bindFingers(fitted,bones,rest,order);
+  bindCorrectives(fitted.geometry,bones,rest,order);
   const control=(parent,name,from)=>{
     const p=rest[name].clone();
     if(from)p.sub(rest[from]);
@@ -98,19 +119,22 @@ export function figureRig(d,parts,tools){
   const limbs=[0,1].map(i=>{
     const arm=control(chest,'arm'+i,'chest'),hand=control(arm,'hand'+i,'arm'+i);
     const leg=control(hips,'leg'+i,'hips'),shin=control(leg,'shin'+i,'leg'+i);
-    const items=tools(hand,d,!i);
-    for(const item of items){
+    const grip=fitted.grips[i];
+    const items=tools(hand,d,!i,grip,size);
+    for(const [slot,item] of items.entries()){
       item.scale.setScalar(size);
-      item.position.fromArray(grip[i]).sub(rest['wrist'+i]);
+      item.position.copy(grip.center);
+      attachWeapon(item,d,i,slot,grip);
       bones['wrist'+i].add(item);
     }
-    return {arm,hand,leg,shin,items};
+    return {arm,hand,leg,shin,items,...hands[i],grip:grip.center.clone(),
+      gripRadius:grip.radius,gripHalfLength:grip.halfLength};
   });
   root.add(bones.hips);
   root.updateMatrixWorld(true);
   const skeleton=new Skeleton(order);
-  const [expression]=['face','body'].map(name=>{
-    const skin=new SkinnedMesh(parts[name],figure.material);
+  const [expression, bodyMesh]=['face','body'].map(name=>{
+    const skin=new SkinnedMesh(name==='body'?fitted.geometry:parts[name],figure.material);
     skin.name=name;
     skin.frustumCulled=false;
     skin.castShadow=skin.receiveShadow=true;
@@ -118,6 +142,7 @@ export function figureRig(d,parts,tools){
     skin.bind(skeleton,skin.matrixWorld);
     return skin;
   });
-  return {root,hips,chest,face,limbs,d,flies:null,bones,skeleton,skins:2,expression,stand,
+  return {root,hips,chest,face,limbs,d,flies:null,bones,skeleton,skins:2,expression,bodyMesh,stand,
+    physics:optionalPhysics(figure, root.userData.sculpt),
     chains:chains.map(chain=>({...chain,tip:new Vector3(...chain.tip).sub(rest[chain.bones.at(-1)])}))};
 }

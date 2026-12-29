@@ -1,6 +1,6 @@
 """Paints a body from its sheet: each spot takes its colour from whichever drawing faces it."""
 import numpy as np
-from page import blur, grow
+from page import blur, grow, label
 from shape import ATLAS, LAYOUT
 from upper_body import ramp
 
@@ -129,7 +129,7 @@ def head_paint(shape, art, y, cols):
     return color
 
 
-def arm_paint(shape, name, art, y, cols):
+def arm_paint(shape, name, art, plain, y, z, cols):
     """Wrap a masked strip of sleeve and skin around this arm. Sampling
     the profile here would also pick up the shirt, bag or apron behind it.
     """
@@ -150,10 +150,13 @@ def arm_paint(shape, name, art, y, cols):
     inside += width*.48*ramp(height, arm['pit']+4, rows[0]+4)
     outside = np.minimum(outer, axis+width)
     span = np.maximum(outside-inside, 1.)
-    offset = np.minimum(2.3, span*.25)
+    offset = np.minimum(3.4, span*.25)
     x = outside-offset-(1-across)*.5*(span-2*offset)
-    face = lookup(art, b.cx+side*x, height+b.top)
-    rear = lookup(art, b.cb-side*x*b.kb, b.at(height+b.top, b.kb))
+    # A slanting outline leaves a notch of ink on every row, like the rungs of a ladder: no ink at the arm's two edges.
+    rim = ramp(np.abs(across), .5, .75)[..., None]
+    both = lambda px, py: mix(lookup(art, px, py), lookup(plain, px, py), rim)
+    face = both(b.cx+side*x, height+b.top)
+    rear = both(b.cb-side*x*b.kb, b.at(height+b.top, b.kb))
     # A mismatch in the rear outline can put a second strap or the side
     # of the coat on the arm. Only use rear paint within the same material.
     difference = np.max(np.abs(blur(face,2)-blur(rear,2)), axis=2)
@@ -166,6 +169,17 @@ def arm_paint(shape, name, art, y, cols):
         near, far = [np.interp(height, rows, other[key][rows]) for key in ('inner','outer')]
         clean = lookup(art, b.cx + (near+far)/2 + .25*across*(far-near), height+b.top)
         color = mix(color, clean, ramp(height, rows[-1]-32, rows[-1]-23)[...,None])
+    seen = getattr(shape, name)['seen']
+    if seen:
+        # The hand as it is drawn from the side, on both faces of it.
+        lo, hi = z.min(1)[:, None], z.max(1)[:, None]; part = ((z-lo)/np.maximum(hi-lo, 1)).clip(.07, .93)
+        wrist = min(max(rows[-1]-b.tall*.085, seen['first']+2), rows[-1]-b.tall*.05); row = np.interp(height, [wrist, rows[-1]-3], [wrist, seen['tip']-3])
+        near, far = [np.interp(row, seen['rows'], seen[key]) for key in ('lo', 'hi')]
+        px = (near+part*(far-near)-seen['z'][0])/(seen['z'][1]-seen['z'][0])+.5; py = row-seen['rows'][0]+.5
+        # Its thin front and back lie along the drawing, where every line would be drawn out into a stripe.
+        edge = ramp(np.abs(np.cos(angle)), .62, .88)[..., None]
+        hand = mix(lookup(seen['art'], px, py), lookup(seen['soft'], px, py), edge)
+        return mix(color, hand, ramp(height, wrist-3, wrist+5)[..., None])
     # Follow the curled tips on the outside of the hand. Leave the watch,
     # cuff, gloves and any tattoos on the original strip.
     along = (height-rows[0])/(rows[-1]-rows[0])
@@ -175,6 +189,66 @@ def arm_paint(shape, name, art, y, cols):
         fingers += np.exp(-((u-seam-.019*np.sin(28*along))/.011)**2)
     crease = ramp(along,.845,.93)*ramp(along,.985,.935)*fingers
     return color*(1-.42*crease[...,None])
+
+
+def pen_lines(art, r=3):
+    """Whatever is dark for less than `2*r` pixels across. Belts, badges and black cloth are not."""
+    light = art.max(2)
+    def slide(v, pick):
+        for axis in (0, 1):
+            pad = [(0, 0), (0, 0)]; pad[axis] = (r, r)
+            v = pick(np.lib.stride_tricks.sliding_window_view(np.pad(v, pad, mode='edge'), 2*r+1, axis=axis), -1)
+        return v
+    return slide(slide(light, np.max), np.min)-light > .07
+
+
+def without_lines(b, art, mask):
+    """`art` without its pen lines. Where that would change how light or dark the cloth is, as on black
+    leather with white glints, it is left alone."""
+    plain = blur(b.page.bleed(mask | pen_lines(b.page.rgb)), 1); gain = blur(plain.max(2), 4)-blur(art.max(2), 4)
+    return mix(art, plain, ramp(np.abs(gain), .18, .09)[..., None])
+
+
+def unrolled(x, z, room):
+    """Where on the front and on the back drawing to look for each spot of the trunk. The drawings end at the outline, and
+    the whole depth of the body is behind it. There the cloth is folded back: it runs in again from the outline, where
+    one stretched column would leave a smear. Not far, or badges and buttons would show up twice."""
+    h, w = x.shape; half = w//2; mid = (x.max(1)+x.min(1))[:, None]/2; reach = (x.max(1)-x.min(1))[:, None]/2
+    lim = np.maximum(np.minimum(reach*.88, reach-room), reach*.5); off = x-mid
+    step = np.hypot(np.diff(x, axis=1, append=x[:, :1]), np.diff(z, axis=1, append=z[:, :1]))*(np.abs(off) > lim)
+    out = []
+    for back in (False, True):
+        past = np.zeros(x.shape)
+        for part, ahead in ((slice(0, half), not back), (slice(half, w), back)):
+            q = step[:, part]; past[:, part] = np.cumsum(q, 1) if ahead else np.cumsum(q[:, ::-1], 1)[:, ::-1]
+        inner = lim-9*np.tanh(past*.5/9)
+        out.append(mid+np.where(np.abs(off) > lim, np.sign(off)*inner, off))
+    return (*out, ramp(np.abs(off), lim-2, lim+1)[..., None])
+
+
+def crotch_paper(b):
+    """Page showing between the legs, which would end up as a white patch at the top of each."""
+    page = b.page; distance = np.abs(page.rgb-page.paper).max(2); out = np.zeros(page.solid.shape, bool); first = b.fork-b.top
+    for i in range(max(first-6, 0), min(first+int(b.tall*.2), len(b.ys))):
+        for c, k in ((b.cx, 1), (b.cb, b.kb)):
+            row = int(b.at(b.ys[i], k)); lo, hi = int(c+min(b.inner[0][i], -3)*k)-5, int(c+max(b.inner[1][i], 3)*k)+6
+            out[row, lo:hi] = distance[row, lo:hi] < .11
+    near = distance < .3
+    for _ in range(3): out |= near & grow(out)
+    return out
+
+
+def heel_paper(b):
+    """Page showing under the arch of a high heel in the side drawings: open to the ground, unlike a pale shoe."""
+    page = b.page; distance = np.abs(page.rgb-page.paper).max(2); out = np.zeros(page.solid.shape, bool); n = len(b.ys)
+    for c, k in ((b.c3, b.k3), (b.c2, b.k2)):
+        x0, x1 = max(int(c-b.tall*.13*k), 0), int(c+b.tall*.13*k); y0, y1 = int(b.at(b.ys[n-int(b.tall*.085)], k)), int(b.at(b.ys[-1], k))+1
+        areas = label(distance[y0:y1, x0:x1] < .08); size = np.bincount(areas.ravel())
+        for part in np.unique(areas[-7:]):
+            if part and size[part] > 24: out[y0:y1, x0:x1] |= areas == part
+    near = distance < .18
+    for _ in range(2): out |= near & grow(out)
+    return out
 
 
 def hand_paper(b):
@@ -195,11 +269,13 @@ def hand_paper(b):
     return out
 
 
-def profile_hands(b):
+def profile_hands(shape):
     """The side drawings with the near hand taken off the coat or trousers behind it, for painting trunk and legs."""
-    page = b.page; gone = np.zeros(page.solid.shape, bool)
+    b = shape.b; page = b.page; gone = np.zeros(page.solid.shape, bool)
     for side, c, k, way in ((1, b.c3, b.k3, -1), (-1, b.c2, b.k2, 1)):
         arm = b.limbs[side]; end = arm['end']; seen = []
+        found = getattr(shape, 'armL' if side > 0 else 'armR')['seen']
+        if found: gone |= grow(found['gone'], 2)
         if arm['palm'] is None: continue
         for i in range(end-int(b.tall*.07), end-6):
             p, q = sorted((b.cx+side*(arm['inner'][i]+3), b.cx+side*(arm['outer'][i]-3)))
@@ -214,11 +290,42 @@ def profile_hands(b):
     return grow(gone, 4)
 
 
+def wrapped(x, z):
+    """Where along the side drawing to look for each spot of a shoe. Going round it from the heel to the toe, a step
+    sideways counts too, so both ends get some of the drawing."""
+    h, w = x.shape; row = np.arange(h)[:, None]
+    lo, hi = z.min(1)[:, None], z.max(1)[:, None]; inset = np.minimum(3., (hi-lo)*.1); mid = (x.max(1)+x.min(1))[:, None]/2
+    step = np.abs(np.diff(z, axis=1, append=z[:, :1]))+.5*np.abs(np.diff(x, axis=1, append=x[:, :1])); round_ = step.sum(1)[:, None]
+    gone = np.cumsum(step, 1)-step; off = np.abs(x-mid)/np.maximum((hi-lo)*.5, 1e-3)
+    def away(end):
+        d = np.abs(gone-gone[row, end[:, None]]); return np.minimum(d, round_-d)
+    toe, heel = away(np.argmax((z-lo)/np.maximum(hi-lo, 1e-3)-off*.35, 1)), away(np.argmin((z-lo)/np.maximum(hi-lo, 1e-3)+off*.35, 1))
+    return lo+inset+(hi-lo-2*inset)*heel/np.maximum(heel+toe, 1e-3)
+
+
+def toe_cap(b, plain, y, z, theirs, ahead):
+    """The front and the back of a shoe, which no side drawing shows: its colours at that end, row by row, without lines
+    and without the stripes that single rows of pixels would leave. A sole stays a sole."""
+    lo, hi = z.min(1), z.max(1); tall = y.mean(1); out = []
+    for toe in (False, True):
+        t = np.linspace(.04, .3, 15)[None]; at = (hi[:, None]-(hi-lo)[:, None]*t) if toe else (lo[:, None]+(hi-lo)[:, None]*t)
+        rows = np.repeat(tall[:, None], 15, 1)
+        seen = lookup(plain, b.c3-at*b.k3, b.at(rows, b.k3)) if theirs else lookup(plain, b.c2+at*b.k2, b.at(rows, b.k2))
+        row = np.median(seen, axis=1)
+        # A median over the height keeps the edge between sole and leather, and drops thin stripes.
+        step = np.maximum(np.median(np.abs(np.diff(tall))), 1e-3); n = max(int(round(b.tall*.012/step)), 1)
+        pad = np.pad(row, ((n, n), (0, 0)), 'edge'); row = np.median(np.stack([pad[i:i+len(row)] for i in range(2*n+1)]), axis=0)
+        k = max(n//3, 1); pad = np.pad(row, ((k, k), (0, 0)), 'edge'); row = np.mean(np.stack([pad[i:i+len(row)] for i in range(2*k+1)]), axis=0)
+        out.append(row[:, None])
+    return np.where(ahead[..., None], out[1], out[0])
+
+
 def paint(shape):
     b = shape.b
-    mask = b.slivers() | hand_paper(b) | profile_hands(b)
+    mask = b.slivers() | hand_paper(b) | crotch_paper(b) | heel_paper(b) | profile_hands(shape)
     for x0, y0, x1, y1 in b.fix.get('hide_profiles', ()):
         mask[y0:y1, x0:x1] = True
+    for _, far in shape.near.values(): mask |= far         # the other leg, looking out from behind
     art = b.page.bleed(mask)
     cloth = art
     if 'bag' in b.fix:
@@ -230,8 +337,8 @@ def paint(shape):
             a, c = sorted(int(b.cx+side*arm[edge][i]) for edge in ('outer','inner'))
             hidden[b.ys[i], a-1:c+2] = True
         cloth = b.page.bleed(hidden | mask)
+    plain = without_lines(b, art, mask)
     strips = {}
-    soft = blur(cloth, 3)
     atlas = np.zeros((ATLAS[1], ATLAS[0], 3), 'f'); rows = np.arange(len(shape.back))
     for name, rings, cols, (left, top, w, h) in LAYOUT:
         P, N = shape.parts[name], shape.normals(name); v = strips[name] = strip(P)
@@ -242,20 +349,35 @@ def paint(shape):
             atlas[top:top+h,left:left+w] = head_paint(shape,art,y,w)
             continue
         if name.startswith('arm'):
-            atlas[top:top+h,left:left+w] = arm_paint(shape,name,art,y,w)
+            atlas[top:top+h,left:left+w] = arm_paint(shape,name,art,plain,y,z,w)
             continue
-        front, back = lookup(cloth, b.cx+x, y), lookup(art, b.cb-x*b.kb, b.at(y, b.kb))
+        if name == 'trunk':
+            fx, bx, fold = unrolled(x, z, 5); by = b.at(y, b.kb)
+            front = mix(lookup(cloth, b.cx+fx, y), lookup(cloth if 'bag' in b.fix else plain, b.cx+fx, y), fold)
+            back = mix(lookup(art, b.cb-bx*b.kb, by), lookup(plain, b.cb-bx*b.kb, by), fold)
+        else: front, back = lookup(cloth, b.cx+x, y), lookup(art, b.cb-x*b.kb, b.at(y, b.kb))
         profile = lambda theirs: lookup(art, b.c3-z*b.k3, b.at(y, b.k3)) if theirs else lookup(art, b.c2+z*b.k2, b.at(y, b.k2))
         if name[:3] == 'leg':
             side = profile(name[3] == 'L'); s = ramp(np.abs(nx), .62, .85)*ramp(y-b.top, shape.palm, shape.palm+10)
+            # One picture to a shoe. The front drawing shows the whole of it as well, toes turned out, and next to the side
+            # drawing that made two shoes of every foot.
+            foot = ramp(y-b.top, b.tall*.905, b.tall*.93)
+            if foot.any():
+                # Toe and heel face along the drawing, where one stretched column would leave stripes: wrap it round them.
+                real, z = z, wrapped(x, z)
+                side = mix(side, profile(name[3] == 'L'), foot[..., None])
+                cap = toe_cap(b, plain, y, real, name[3] == 'L', nz >= 0)
+                # A little of the front or back drawing over it: laces and seams. More would bring the second shoe back.
+                ends = mix(back, front, ramp(nz, -.12, .12)[..., None])
+                cap = mix(cap, ends, mix(.6, .3, ramp(y-b.top, b.tall*.94, b.tall*.98))[..., None])
+                side = mix(side, cap, (foot*ramp(np.abs(nz), .45, .8))[..., None])
+                z = real
+            s = np.maximum(s, foot)
         else:
             side = np.where((x > 0)[..., None], profile(True), profile(False))
             behind = ramp(np.interp(y-b.top, rows, shape.back)-z, 1, 5)*np.interp(y-b.top, rows, (shape.tail[:, 0] > 0)*1.)
             clear = np.maximum(ramp(y-b.top, shape.palm, shape.palm+10), np.maximum(behind, beside(shape, x, y-b.top, z)))
             s = ramp(np.abs(nx), .62, .85)*clear
-            # Where the arm hides the side in every drawing, cloth from just inside the outline is drawn round.
-            mid = (x.max(1)+x.min(1))[:, None]/2; x1 = mid+(x-mid)*.86; hid = ramp(np.abs(nx), .6, .9)[..., None]
-            front = front*(1-hid)+lookup(soft, b.cx+x1, y)*hid; back = back*(1-hid)+lookup(soft, b.cb-x1*b.kb, b.at(y, b.kb))*hid
         f = ramp(nz, -.12, .12)[..., None]; s = s[..., None]
         color = (front*f+back*(1-f))*(1-s)+side*s
         if name == 'trunk' and 'swing' in shape.fix:

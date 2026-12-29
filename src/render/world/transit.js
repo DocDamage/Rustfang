@@ -1,5 +1,6 @@
 import {inked} from "../ink/shared.js";
-import {Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshLambertMaterial,BoxGeometry,CylinderGeometry,OctahedronGeometry} from 'three';
+import {Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshLambertMaterial,BoxGeometry,
+  CylinderGeometry,OctahedronGeometry} from 'three';
 // Simulation maintains a 1150 m margin around the fighters. A detached
 // camera or changed fleet must fall back to the complete list.
 export function visibleFleet(t,eye,other){
@@ -41,7 +42,8 @@ export function transitView(t,cityInk=false){
   const o=new Mesh(geo,paints.get(color));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o;
  }
  function build(a){
-  const g=new Group(),col=a.taxi?0xffbe00:a.police?0x172338:a.tanker?0xc54c27:[0xb93b37,0x5783ac,0xecd082,0x82a67e][a.road%4];
+  const g=new Group(),col=a.taxi?0xffbe00:a.police?0x172338:a.tanker?0xc54c27:[0xb93b37,
+    0x5783ac,0xecd082,0x82a67e][a.road%4];
   const z=a.tanker?3:0;
   part(g,box,col,0,.74,0,2.34,.79,a.tanker?10:4.9);
   part(g,box,0x284353,0,1.45,z,2.08,.78,2.65);

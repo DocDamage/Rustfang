@@ -1,0 +1,20 @@
+// Isolate the individual review models until their art and motion pass review.
+export const realismIds = ['rf117a','rf001b','rf001c','rf001d','rf002a','rf002b','rf002c','rf002d','rf003a','rf003b','rf003c','rf003d','rf004a','rf004b','rf004c','rf004d','rf005a','rf005b','rf005c','rf005d','rf006a','rf006b','rf006c','rf006d','rf007a','rf007b','rf007c','rf007d','rf008a','rf008b','rf008c','rf008d','rf009a','rf009b','rf009c','rf009d','rf010a','rf010b','rf010c','rf010d','mu-gilt-vesper','mu-gilt-knox','mu-gilt-relay','mu-axle-kit','mu-axle-grimm','mu-axle-rook','mu-prism-mio','mu-prism-aza','mu-prism-lux','mu-briar-june','mu-briar-pike','mu-briar-wren','mu-sol-alba','mu-sol-teo','mu-sol-nico'];
+realismIds.push('mu-rites-dirge', 'mu-rites-static', 'mu-rites-seance');
+realismIds.push('mu-curb-rush', 'mu-curb-jinx', 'mu-curb-brick');
+realismIds.push('mu-iron-morga', 'mu-iron-cairn', 'mu-iron-ash');
+realismIds.push('mu-sugar-kip', 'mu-sugar-rio', 'mu-sugar-tizzy');
+realismIds.push('mu-venom-raven', 'mu-venom-dove', 'mu-venom-ruby');
+realismIds.push('mu-mile-marker', 'mu-cherry-toll', 'mu-fog-index');
+realismIds.push('mu-indigo-quill', 'mu-gravel-jack', 'mu-mothbyte');
+export const sewerIds = ['rf011a', 'rf011b', 'rf011c', 'rf011d'];
+export const gasIds = ['rf012a', 'rf012b'];
+export const reviewOverrideIds = ['rf001a', ...sewerIds, ...gasIds];
+realismIds.push(...reviewOverrideIds);
+const selected = new URLSearchParams(globalThis.location?.search).get('sculpt');
+export const reviewCast = [...new Set((selected || '').split(',').filter(id=>realismIds.includes(id)))];
+export const realismPilot = reviewCast[0] || null;
+export const isSewerReview = id => sewerIds.includes(id) && reviewCast.includes(id);
+export const isGasReview = id => gasIds.includes(id) && reviewCast.includes(id);
+export const reviewAssetKey = id => reviewOverrideIds.includes(id) ? id+'-realism' : id;
+export const reviewAssetOf = id => reviewCast.includes(id) ? reviewAssetKey(id) : id;

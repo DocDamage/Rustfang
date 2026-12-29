@@ -8,7 +8,8 @@ async function read(file){
 }
 async function inflate(bytes){
   if(bytes[0]!==31)return bytes;
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return new Uint8Array(await new Response(new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 async function attributes(name){
   const parts=JSON.parse(new TextDecoder().decode(await read(name+'.json')));
@@ -19,7 +20,8 @@ async function attributes(name){
 let index;
 export async function extension(plan){
   const json=async name=>JSON.parse(new TextDecoder().decode(await inflate(await read(name))));
-  index??=Promise.all([json('index.json'),json('tunnels.json.gz'),json('metro.json.gz'),attributes('architecture'),attributes('tenants')])
+  index??=Promise.all([json('index.json'),json('tunnels.json.gz'),json('metro.json.gz'),
+    attributes('architecture'),attributes('tenants')])
     .catch(e=>{index=null;throw e;});
   const [catalog,tubes,metro,details,tenants]=await index,region=plan.region,cache=new Map();
   const {bounds:[minX,minZ,maxX,maxZ],pages}=catalog[region];

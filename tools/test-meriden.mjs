@@ -22,7 +22,8 @@ for(const [name,type,path] of [under,...ramps]){
   }
  }
  if(name===under[0])assert(Math.abs(length-950.539)<.001);
- if(fail.length||name===under[0]||name.startsWith('691'))console.log(name,length.toFixed(1),max.toFixed(2),fail.length,fail[0]);
+ if(fail.length||name===under[0]||name.startsWith('691'))console.log(name,length.toFixed(1),
+   max.toFixed(2),fail.length,fail[0]);
  if(fail.length)blocked++;
 }
 console.log('Blocked',blocked);

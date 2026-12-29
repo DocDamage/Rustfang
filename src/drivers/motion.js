@@ -1,3 +1,6 @@
+import {reducedMotion} from '../core/input/accessibility.js';
+import {physicsTier} from './physics-config.js';
+import {disposeCages} from './cage.js';
 import {perform} from './performance.js';
 import {prepareSculpt,sculptOf,releaseSculpt} from './sculpts.js';
 import {sample} from './choreography.js';
@@ -43,10 +46,13 @@ export function poseDriver(rig,f,m,now,dt){
     blend(hand,elbow,0,0,k);
     items.forEach((item,j)=>{
       item.visible=j===f.driver.index;
-      if(item.visible)blend(item,i?1.18-pose.impact*1.2:-(lift+elbow)*.88,0,0,k);
+      if(item.visible&&!item.userData.palm)blend(item,i?1.18-pose.impact*1.2:-(lift+elbow)*.88,0,0,k);
     });
   }
-  if(rig.bones)perform(rig,pose,now,dt,hurt,down,run,special);
+  if(rig.bones){
+    pose.grounded=!air&&!swim&&!slide&&!climb&&!down&&!pose.wall&&!trick&&!f.gear.on&&!f.swing.kind;
+    perform(rig,pose,now,dt,hurt,down,run,special,true);
+  }
 }
 // A guest uses the selected driver's rig even when a vehicle brought them to the deck.
 function ridePose(rig,f,s,now,dt){
@@ -69,12 +75,13 @@ function ridePose(rig,f,s,now,dt){
  }
  if(rig.bones)perform(rig,{weight:0,shoot:0,impact:0,air:true},now,dt,false,false,swim?.6:0,fast);
 }
-export function driverLayer(scene){
+export function driverLayer(scene,options={}){
   const cache=new Map();
   function retire(key,r){
     cache.delete(key);
     if(!r)return;
     r.actor?.dispose();
+    disposeCages(r);
     scene.remove(r.root);
     r.root.traverse(o=>o.geometry?.dispose());
     r.skeleton?.dispose();
@@ -92,7 +99,7 @@ export function driverLayer(scene){
       }
       frame++;
     },
-    draw(view,now,dt,water){
+    draw(view,now,dt,water,distance2=0,compact=false){
       view.driverRig=null;
       const f=view.fighter;if(!f.driver&&!water?.active)return;
       const key=f.def.id+(f.variant?'-alt':'');
@@ -109,6 +116,8 @@ export function driverLayer(scene){
       }
       const rig=cache.get(key);if(!rig)return;
       rig.lastFrame=frame;
+      rig.physicsQuality=physicsTier(rig.previewQuality??options.physicsQuality,distance2,compact);
+      rig.reducedMotion=reducedMotion(options);
       rig.root.visible=view.group.visible;view.group.visible=false;
       // Someone playing a sport moves by its book instead of the fighting one.
       if(water?.active){

@@ -13,7 +13,8 @@ export function checkpoint(w,goal){
   const intents=new Set(),forms=new Set([f.form]);
   return {brain,bout,intents,forms,tick(){
     const old=w.bout;
-    try{w.bout=bout;crew.think();commands[w.fighters.indexOf(f)]=filterCommand(w,f,crew.commands[0]);}finally{w.bout=old;}
+    try{w.bout=bout;crew.think();commands[w.fighters.indexOf(f)]=filterCommand(w,f,crew.commands[0]);
+    }finally{w.bout=old;}
     if(brain.intent)intents.add(brain.intent);
     stepWorld(w,commands);
     forms.add(f.form);

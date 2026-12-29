@@ -40,7 +40,8 @@ function athlete(d,model){
  rig.setDetail=(low,compact=false,distant=false)=>{
   for(const s of skins){
    const face=s.mesh.name==='face';
-   s.mesh.geometry=!low?s.full:compact&&distant?(s.far??=reduce(s.full,face?12:7)):compact?(s.tiny??=reduce(s.full,face?19:10)):(s.low??=reduce(s.full,face?32:15));
+   s.mesh.geometry=!low?s.full:compact&&distant?(s.far??=reduce(s.full,face?12:7)):compact?
+     (s.tiny??=reduce(s.full,face?19:10)):(s.low??=reduce(s.full,face?32:15));
    s.mesh.material=compact?(fast??=inked(new MeshBasicMaterial({map:model.figure.material.map}))):model.figure.material;
   }
  };

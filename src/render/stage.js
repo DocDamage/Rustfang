@@ -7,14 +7,19 @@ import {
   Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
 import { INK } from '../config/ink.js';
-import { adjustQuality, resetQuality } from './quality.js';
+import { adjustQuality, resetQuality, pixelRatio } from './quality.js';
 import { LOOK, QUALITY } from '../config/look.js';
 import { installInk } from './ink/chunks.js';
+import { localLights } from './local-lights.js';
+import { realismPilot } from '../sculpted/realism.js';
+import { createPage as linearPage } from './ink/gear/page.js';
+import { installInk as installLinear } from './ink/gear/chunks.js';
 import { createPage } from './ink/page.js';
 import { SHARED } from './ink/shared.js';
 import { createSky } from './sky.js';
 
-installInk();
+if (realismPilot) installLinear();
+else installInk();
 
 export function createStage(canvas, options = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -37,13 +42,15 @@ export function createStage(canvas, options = {}) {
   const sun = new DirectionalLight(LOOK.sun, LOOK.sunPower);
   sun.castShadow = true;
   sun.shadow.mapSize.set(LOOK.shadowSize, LOOK.shadowSize);
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.06;
-  const reach = LOOK.shadowReach;
+  // A turntable only needs to cover the platform. Scale the depth offset
+  // with shadow texel size so boot and wheel shadows stay in contact.
+  const reach = options.shadowReach ?? LOOK.shadowReach;
+  sun.shadow.bias = -0.0006 * (reach / LOOK.shadowReach);
+  sun.shadow.normalBias = 0.06 * (reach / LOOK.shadowReach);
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 320 });
   scene.add(sky, fill, sun, sun.target);
 
-  const page = createPage(renderer, scene.fog, options);
+  const page = (realismPilot ? linearPage : createPage)(renderer, scene.fog, options);
   const fixed=software?fixedView(renderer,scene,page):null;
 
   const quality = {};
@@ -53,8 +60,9 @@ export function createStage(canvas, options = {}) {
 
   function applyQuality() {
     const step = QUALITY.steps[quality.step];
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.ratio * (options.resolution ?? 1) / 1.5);
+    renderer.setPixelRatio(pixelRatio(quality.step, options, devicePixelRatio));
     renderer.setSize(width, height, false);
+    page.level = quality.step;
     page.samples = step.samples;
     sun.castShadow = step.shadows;
     page.compact=quality.step===3;
@@ -64,7 +72,7 @@ export function createStage(canvas, options = {}) {
 
   const clubPass=createClubPass(renderer);
   const reflect=createReflection(renderer,scene,compact);
-  let land,override=false;
+  let land,override=false,lighting,source;
   const daylight=outdoorLighting(scene,sky,sun,fill);
   const stage = {
     renderer, scene, camera, quality, page, compact, software,
@@ -94,6 +102,9 @@ export function createStage(canvas, options = {}) {
       if (adjustQuality(quality, options, fps)) applyQuality();
     },
     atmosphere(world){
+      if(realismPilot && source!==world){
+        source=world;lighting=localLights(world,options);
+      }
       land=world.colliders.land;
       daylight.update(world.air,!override);
     },
@@ -154,6 +165,7 @@ export function createStage(canvas, options = {}) {
     /** With a `panel`, draws only that part of a comic page. */
     drawHalf(eye, side) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      lighting?.(eye.position,sun.intensity<1.95,page.machines);
       reflect(eye,land);
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
@@ -165,6 +177,7 @@ export function createStage(canvas, options = {}) {
       if(stage.club&&!panel&&eye===camera)return clubPass.draw(stage.club,eye);
       clubPass.release();
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
+      lighting?.(eye.position,sun.intensity<1.95,page.machines);
       reflect(eye,land);
       page.draw(scene, eye, panel);
     },

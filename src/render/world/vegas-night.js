@@ -12,7 +12,8 @@ const captions={
   glass:'LIGHT SHOW     •     VIP SUITES',factory:'LIVE REVUE     •     BACKSTAGE',
   runway:'BURLESQUE     •     MIDNIGHT SHOW',diner:'DINER     •     24 HOURS',
   pool:'BILLIARDS     •     OPEN LATE',cards:'POKER ROOM     •     21+',ink:'TATTOO     •     PIERCING',
-  costume:'COSTUMES     •     STAGEWEAR',gallery:'EXHIBITIONS     •     NEON ARCHIVE',records:'VINYL     •     RECORD STORE',
+  costume:'COSTUMES     •     STAGEWEAR',gallery:'EXHIBITIONS     •     NEON ARCHIVE',
+    records:'VINYL     •     RECORD STORE',
 };
 // Both faces of the entry arch use the same backing texture.
 function sign(g,at,angle,x,y,z,w,h,title,line,tint,both=false){

@@ -42,7 +42,8 @@ export function advanceAir(a,dt,place){
   a.evaporation=(.026+.011*wind)*vapour*(1-a.humidity)+heat*.36;
   const infiltration=Math.min(a.water,seconds*5*(1-a.soil)/3600);
   a.soil=sat(a.soil+(infiltration-(a.evaporation*.57+.42*a.soil)*seconds/3600)/5);
-  a.water=Math.max(0,Math.min(4,a.water-(place.show&&!place.show.rome?infiltration:0)+(a.rain*16-a.evaporation-.12*a.water*a.water)*seconds/3600));
+  a.water=Math.max(0,Math.min(4,a.water-(place.show&&!place.show.rome?
+    infiltration:0)+(a.rain*16-a.evaporation-.12*a.water*a.water)*seconds/3600));
 }
 
 export function puddleDepth(a,x,z){

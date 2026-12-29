@@ -4,7 +4,8 @@ import {site,brick,cream,steel,glass,wood} from '../elm-city/region/kit.js';
 const courses=[
  'Writing Center','English','Literature','Journalism','Algebra','Geometry','Calculus','Statistics','History','Civics',
  'World History','Geography','Spanish','French','Italian','Psychology','Economics','Business','Media Studies','Film',
- 'Chemistry','Biology','Earth Science','Physics','Anatomy','Environmental Science','Forensics','Astronomy','Health','Nutrition',
+ 'Chemistry','Biology','Earth Science','Physics','Anatomy','Environmental Science',
+   'Forensics','Astronomy','Health','Nutrition',
  'Computing','Web Design','Robotics','Engineering','Manufacturing','Drafting','Studio Art','Design','Orchestra','Piano'
 ];
 export function hall(p,b,w,d,h,col,gate=9,side=0){

@@ -38,6 +38,7 @@ export async function walk(p){
   const missed=[...goal.keys()].filter(k=>!visiting.has(k));
   if(missed.length)failures.push([o.title,missed,queue.length]);
  }
- return {clubs:p.clubs.filter(a=>!a.club.ny).length,failures,exits:p.exitSurvey.length,added:p.exitSurvey.filter(a=>a.added).length,
+ return {clubs:p.clubs.filter(a=>!a.club.ny).length,failures,exits:p.exitSurvey.length,
+   added:p.exitSurvey.filter(a=>a.added).length,
   maxOffset:Math.max(...p.exitSurvey.map(a=>a.offset)),north:p.exitSurvey.filter(a=>a.north).length};
 }

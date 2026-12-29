@@ -90,7 +90,8 @@ function press(story){
     p.beginPath();p.ellipse(0,-77,11,76,0,0,pi*2);pen(n%2?paper:'#db8e4f');p.fill();p.restore();
    }
    const path=(d,col)=>{pen(col);p.fill(new Path2D(d));};
-   path('M64 361 Q154 333 137 282 Q83 166 192 151 Q259 138 264 227 L283 250 L262 254 L252 290 Q249 301 217 296 Q207 333 304 363Z',paper);
+   path('M64 361 Q154 333 137 282 Q83 166 192 151 Q259 138 264 227 L283 250 L262 254 L252 290 ' +
+     'Q249 301 217 296 Q207 333 304 363Z',paper);
    path('M67 358 Q167 307 92 256 C45 135 248 106 266 198 Q208 169 189 261 Q179 322 139 359Z',ink);
    path('M213 214 Q242 222 260 202 Q252 222 243 222Z',ink);
    path('M238 269 L266 264 L260 277Z',red);

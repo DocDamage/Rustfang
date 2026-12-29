@@ -69,7 +69,8 @@ function dining(k,c){
   for(let j=-5;j<=5;j++)box(x+j,-9.03,.31,.06,.08,.69,white);
   for(const t of sides){
    rod(x+t*3.8,-9.5,3.92,x+t*3.8,-9.5,7.87,.07,iron);
-   label(x+t*2.32,-12,4.77,4.39,1.04,s<0?t<0?'FRUIT  •  YOGURT':'GARDEN  BAR':t<0?'PIZZA  •  PASTA':'SOUP  •  RICE',iron);
+   label(x+t*2.32,-12,4.77,4.39,1.04,s<0?t<0?'FRUIT  •  YOGURT':'GARDEN  BAR':t<0?
+     'PIZZA  •  PASTA':'SOUP  •  RICE',iron);
   }
   for(const u of [6,13])for(const v of [0,5,10]){
    for(const t of sides){

@@ -30,7 +30,8 @@ export function tokyoView(plan,content,resident,solid,free,eye,second,first){
     buildings(mesh,c,near,heights);
     if(c.objects.some(o=>o.ruin?.stage))mesh.add(new Mesh(worldWreckMesh(c.objects,near),solid));
     clipFractures(mesh,c.scars);
-    content.add(mesh);resident.set(key,{band,interiors:c.objects.some(o=>o.storeys),mesh,cell:c,near,revision:c.revision});
+    content.add(mesh);resident.set(key,{band,interiors:c.objects.some(o=>o.storeys),mesh,
+      cell:c,near,revision:c.revision});
   }
   fragments(plan.tokyo.debris,content,resident,free,solid);
 }

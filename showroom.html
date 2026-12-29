@@ -7,6 +7,7 @@
   <link rel="icon" href="fang.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/showroom.css">
+  <link rel="stylesheet" href="styles/colors.css">
   <script type="importmap">
     {
       "imports": {
@@ -21,11 +22,14 @@
     <img src="fang.svg" alt="" width="38" height="38"><strong>Rustfang</strong>
     <span>Character showroom</span>
     <a id="back" href="index.html">← Game</a>
+    <a id="street" href="pedestrians.html">Street cast</a>
     <label class="finish" title="Preview prize paint">
       <i aria-hidden="true"></i>
       <select id="paint" aria-label="Preview paint"><option value="">Factory paint</option></select>
     </label>
     <button id="driver">Driver</button>
+    <button id="physics-toggle" aria-controls="physics" aria-expanded="false" hidden>Physics</button>
+    <button id="color-toggle" disabled>Colors</button>
     <button id="clean" title="Toggle clean view (H)">Clean view</button>
   </header>
   <main>
@@ -52,6 +56,15 @@
       <button id="restore" hidden>Show controls</button>
     </section>
     <aside>
+      <section id="physics" hidden>
+        <h3>Secondary motion</h3>
+        <small>Preview only · 100% uses Blender settings</small>
+        <label>Quality<select id="physics-quality"><option value="">Auto</option></select></label>
+        <label>Motion<select id="physics-clip"><option value="">Live</option></select></label>
+        <div id="physics-sliders"></div>
+        <footer><button id="physics-reset">Reset</button><button id="physics-close">Moves</button></footer>
+      </section>
+      <div id="colors" hidden></div>
       <button id="flip" title="Transform (T)">Transform <span></span></button>
       <button id="partner" type="button" aria-pressed="true" hidden>With matching machine</button>
       <div class="sub"><h2 id="mode"></h2><button id="loop" aria-pressed="false">Loop</button>

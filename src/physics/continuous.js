@@ -190,7 +190,8 @@ export function advanceDebris(sim,dt){
       if(travel<=span*.8)continue;
       swept.add(a);
       for(const b of bodies){
-        if(swept.has(b)||!(a.collisionFilterMask&b.collisionFilterGroup)||!(b.collisionFilterMask&a.collisionFilterGroup))continue;
+        if(swept.has(b)||!(a.collisionFilterMask&b.collisionFilterGroup)||
+          !(b.collisionFilterMask&a.collisionFilterGroup))continue;
         if(a.aabbNeedsUpdate)a.updateAABB();
         if(b.aabbNeedsUpdate)b.updateAABB();
         if(!approaching(a,b,step))continue;

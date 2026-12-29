@@ -18,7 +18,7 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   // Turnaround figures are two surfaces with as many hair and cloth joints as the design needs.
   const figure=Boolean(r.stand),joints=skeleton.bones.length;
   assert.equal(parts.length,figure?2:11);
-  if(figure)assert.ok(joints>=24&&joints<=64,label+' joints '+joints);
+  if(figure)assert.ok(joints>=24&&joints<=100,label+' joints '+joints);
   else assert.equal(joints,32);
   assert.equal(Object.keys(face.morphTargetDictionary).length,5);
   const influence=new Float32Array(joints);

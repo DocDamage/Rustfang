@@ -10,7 +10,8 @@ export function diamond(m){
  const order=[0,0];
  let inning=1,bat=1,outs=0,balls=0,strikes=0,age=0,delay,aiSwing,swung;
  let bases=[null,null,null],batter,pitcher,hit,runGoal,runners,field,backup;
- m.period=()=> (bat?'Top ':'Bot ')+inning+'   '+outs+' out   '+balls+'–'+strikes+'   '+bases.map(a=>a?'◆':'◇').join(' ');
+ m.period=()=> (bat?'Top ':'Bot ')+inning+'   '+outs+' out   '+balls+'–'+strikes+'   '+bases.map(a=>a?
+   '◆':'◇').join(' ');
  function setup(){
   m.side=bat;m.phase='windup';age=0;delay=1.1+m.random()*.7;swung=false;
   m.due=bat?null:m.time+delay;
@@ -163,6 +164,7 @@ export function diamond(m){
   }else play(c,dt);
  }
  setup();m.step=tick;
- m.help=()=>m.phase==='pitch'||m.phase==='windup'?(bat?'Aim pitch    @ Fastball    # Changeup':'Aim    @ Swing near plate    # Bunt'):
+ m.help=()=>m.phase==='pitch'||m.phase==='windup'?(bat?
+   'Aim pitch    @ Fastball    # Changeup':'Aim    @ Swing near plate    # Bunt'):
   bat?'Move to ball    @ Throw    # Lead runner':'Auto run    # Take another base';
 }

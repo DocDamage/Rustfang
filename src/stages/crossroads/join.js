@@ -36,7 +36,8 @@ function lowerCity(p){
   s.paint(0,0,10,7,.01,.08,gold);
  }
  underworld(p);
- land.waterAt=(x,z)=>Math.abs(x-offset)<950&&z<2000?t.floods.find(f=>Math.abs(x-f.x)<65&&Math.abs(z-f.z)<65)?.level??-Infinity:water(x,z);
+ land.waterAt=(x,z)=>Math.abs(x-offset)<950&&z<2000?t.floods.find(f=>Math.abs(x-f.x)<65&&
+   Math.abs(z-f.z)<65)?.level??-Infinity:water(x,z);
 }
 function maintenance(p){
  const {x,z,yaw}=p.pearlHarbor,c=Math.cos(yaw),s=Math.sin(yaw);
@@ -59,7 +60,8 @@ export function selectGate(p,name){
  const starts=p.transit.starts.get(name);
  if(!starts)return;
  p.name=name;p.plan={starts,startDistricts:[starts]};
- const poses=starts.map(([x,z,yaw])=>({x,z,yaw,y:groundAt(p.colliders,x,z,p.colliders.land.heightAt(x,z)+1,0,.5,{}).y,spar:''}));
+ const poses=starts.map(([x,z,yaw])=>({x,z,yaw,y:groundAt(p.colliders,x,z,
+   p.colliders.land.heightAt(x,z)+1,0,.5,{}).y,spar:''}));
  p.spawn=poses[0];p.homes=poses.slice(1,4);
 }
 export function joinHighways(p,data,entry,city){

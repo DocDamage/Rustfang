@@ -37,7 +37,8 @@ export function metro(q,o,near,labels){
       beam(7.37*side,.34,7.37*side,1.46,t,.16,0x53647d);
     }
     const sign=side*5.1;
-    labels.board([at(sign,3.3,.28),at(sign+side,3.3,.28),at(sign+side,5.5,.28),at(sign,5.5,.28)],side+2,side<0?station[0]:o.ref);
+    labels.board([at(sign,3.3,.28),at(sign+side,3.3,.28),at(sign+side,5.5,.28),at(sign,
+      5.5,.28)],side+2,side<0?station[0]:o.ref);
     if(entry){
       const [x,y,z]=at(side*6.4,1.57,.77);
       q.box(x,y,z,1.1,2.45,.82,0xe84032);

@@ -35,7 +35,8 @@ export function character(o){
   o.use=use||['home','office','home','industrial','faith'][o.style];
   o.material=o.survey?.material||((o.use==='home'||o.use==='faith')&&o.h<10?'wood':
     o.use==='industrial'?'steel':o.use==='office'&&o.h>=24?'glass':'concrete');
-  o.colour=o.okadaya?0x9da6ae:o.survey?.colour||({brick:0xa16250,wood:0xb29379,steel:0x8897a1,glass:0x506c86})[o.material];
+  o.colour=o.okadaya?0x9da6ae:o.survey?.colour||({brick:0xa16250,wood:0xb29379,steel:0x8897a1,
+    glass:0x506c86})[o.material];
 }
 export function floorCount(o,height){
   const observed=(o.survey?.levels||0)-(o.room?1:0);

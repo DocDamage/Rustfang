@@ -45,17 +45,23 @@ function floor(card,s,reduced){
    for(const [i,n] of triples.entries())add(row,'b',symbols[i]+' '+n+'×');
   }else if(g.type==='Roulette'){
    roulette(card,g,reduced);
-   add(card,'p',(g.bet===9?'Number '+g.pick:bets[g.bet])+'   ·   Returns '+(g.bet===9?36:g.bet>=6?3:2)+'×   ·   Zero is green');
+   add(card,'p',(g.bet===9?'Number '+g.pick:bets[g.bet])+'   ·   Returns '+(g.bet===9?
+     36:g.bet>=6?3:2)+'×   ·   Zero is green');
   }else if(g.player.length&&g.phase!=='ready')cards(card,g);
-  else if(g.type==='Blackjack')add(card,'p','Get closer to 21 than the dealer. Aces count as 1 or 11. The dealer stands on all 17s. Blackjack pays 3 to 2. Double takes one more card.');
-  else add(card,'p','Hold cards and draw once. Jacks or better returns 1×. Two pair 2×, trips 3×, straight 4×, flush 6×, full house 9×, quads 25×, straight flush 50×, royal 250×.');
+  else if(g.type==='Blackjack')add(card,'p',
+    'Get closer to 21 than the dealer. Aces count as 1 or 11. The dealer stands on all ' +
+    '17s. Blackjack pays 3 to 2. Double takes one more card.');
+  else add(card,'p','Hold cards and draw once. Jacks or better returns 1×. Two pair 2×, trips 3×, straight ' +
+    '4×, flush 6×, full house 9×, quads 25×, straight flush 50×, royal 250×.');
   add(card,'div',g.result!==null?g.message+'   ·   '+(g.result>0?'+':'')+g.result+' chips':
-   g.phase==='spin'?'Spinning   ·   '+stake+' chips':g.phase==='hand'?stake+' chips in play':'Choose your stake',g.result>0?'rf-note win':'rf-note');
+   g.phase==='spin'?'Spinning   ·   '+stake+' chips':g.phase==='hand'?
+     stake+' chips in play':'Choose your stake',g.result>0?'rf-note win':'rf-note');
  }else add(card,'p','Choose a game. Your play chips travel between both casino resorts.');
  const actions=g?g.choices():titles;
  const row=add(card,'div','','rf-options');
  actions.forEach((text,i)=>add(row,'span',text,s.selected===i?'chosen':''));
- add(card,'small','Play chips only   ·   No cash value   ·   '+s.wallet.rounds+(s.wallet.rounds===1?' round':' rounds'));
+ add(card,'small','Play chips only   ·   No cash value   ·   '+s.wallet.rounds+(s.wallet.rounds===1?
+   ' round':' rounds'));
 }
 export function riverHud(root,input){
  const card=add(root,'aside','','rf-play');card.hidden=true;
@@ -68,7 +74,8 @@ export function riverHud(root,input){
   root.classList.toggle('river-focus',!!(visible&&s.menu));
   if(!visible){last='';return;}
   const g=s.game,q=s.show,hit=q&&q.beat%8>=6.25&&q.last!==Math.floor(q.beat/8);
-  const hash=[s.bill.venue,s.menu,s.selected,s.target?.label,s.wallet.chips,s.wallet.rounds,input.device,input.bindingVersion,
+  const hash=[s.bill.venue,s.menu,s.selected,s.target?.label,s.wallet.chips,s.wallet.rounds,
+    input.device,input.bindingVersion,
    g?.phase,g?.stake,g?.bet,g?.pick,g?.player.join(),g&&[...g.held].join(),g?.phase==='spin'?Math.floor(g.elapsed*24):0,
    q&&Math.floor(q.beat),q?.view,q?.done,q?.hits,q?.flash>0,hit].join('|');
   if(hash===last&&previous===(g||q))return;

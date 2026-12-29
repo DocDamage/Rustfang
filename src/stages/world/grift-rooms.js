@@ -1,4 +1,4 @@
-import {unit,gold,milk,cyan,red,wood,ink,candy,leaf} from './grift-kit.js';
+import {unit,gold,milk,cyan,wood,ink,candy,leaf} from './grift-unit.js';
 
 function suite(f,y,c){
   for(const side of [-1,1]){

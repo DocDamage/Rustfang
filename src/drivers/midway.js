@@ -42,8 +42,8 @@ const coils=(c,z0,z1,n,R)=>{for(let i=0;i<n;i++)hoop(c,i%2?red:0xd2504a,0,z0+(z1
 const guns={
   punchline:[
     // Horn Blaster: a brass horn on a diamond-check canister, with its rubber bulb behind.
-    (o,r,c)=>{
-      grip(r,c);
+    (o,r,c,t,fitted)=>{
+      if(!fitted)grip(r,c);
       r(brass,0,.06,.06,.09,.09,.2);
       shaft(c,navy,.03,.21,.2,.08);
       round(8,(a,i)=>r(i%2?cream:red,.094*Math.sin(a),.08+.094*Math.cos(a),.12,.05,.024,.1,-a,0));
@@ -53,8 +53,8 @@ const guns={
       shaft(c,gold,-.03,.02,.07,.08);
     },
     // Seltzer: a siphon bottle laid on its side.
-    (o,r,c)=>{
-      grip(r,c);
+    (o,r,c,t,fitted)=>{
+      if(!fitted)grip(r,c);
       shaft(c,glass,.02,.3,.17,.07);
       o(glass,0,.07,.3,.17,.17,.14);
       for(const z of [.05,.16,.27])shaft(c,red,z-.014,z+.014,.18,.07);
@@ -65,8 +65,8 @@ const guns={
       shaft(c,gold,.55,.58,.075,.07);
     },
     // Cross Blaster: a coffin-bodied scattergun.
-    (o,r,c,t)=>{
-      grip(r,c);
+    (o,r,c,t,fitted)=>{
+      if(!fitted)grip(r,c);
       for(const [color,s,x] of [[gold,1,.13],[wine,.84,.15]]){
         r(color,0,.08,.1,x,.22*s,.24*s);
         r(color,0,.08,.23,x*.99,.16*s,.2*s);
@@ -82,8 +82,8 @@ const guns={
   ],
   highwire:[
     // Tumbler: a harlequin tube that throws belled juggling pins.
-    (o,r,c,t)=>{
-      grip(r,c);
+    (o,r,c,t,fitted)=>{
+      if(!fitted)grip(r,c);
       for(let i=0;i<5;i++)shaft(c,i%2?cream:wine,i*.075,(i+1)*.075,.115,.06);
       for(const z of [0,.375])shaft(c,gold,z-.013,z+.013,.142,.06);
       o(cream,0,.06,.45,.085,.085,.15);
@@ -91,8 +91,8 @@ const guns={
       bell(o,r,0,-.045,.37,.06);
     },
     // Ring Toss: hoops stacked on a striped cone.
-    (o,r,c,t)=>{
-      grip(r,c);
+    (o,r,c,t,fitted)=>{
+      if(!fitted)grip(r,c);
       r(wine,0,.05,.08,.09,.1,.24);
       t(cream,0,.06,.39,.13,.4,.13,0,1.57);
       for(let i=0;i<3;i++)hoop(c,i%2?brass:gold,.06,.25+i*.09,.15-i*.022,.024);
@@ -205,12 +205,12 @@ const charm={
   },
 };
 /** Draws signature item `i` (0..2) for a circus driver; false for everybody else. */
-export function midwayTool(id,i,gun,alt,o,r,c,t){
+export function midwayTool(id,i,gun,alt,o,r,c,t,fitted){
   const draw=(gun?guns:arms)[id]?.[i];
   if(!draw)return false;
   const tint=f=>(color,...at)=>f(finish[id][color]??color,...at);
   const pens=alt?[o,r,c,t].map(tint):[o,r,c,t];
-  draw(...pens);
+  draw(...pens,fitted);
   if(alt)charm[id](o,r,c,t);
   return true;
 }

@@ -3,6 +3,8 @@
 Every pedestrian has the same rings, columns, triangles and paint layout (LAYOUT). What differs is where the points are,
 how they hang on the bones, and what is painted on them."""
 import numpy as np
+from feet import near_legs
+from hands import find
 from measure import median, smooth
 from upper_body import arm_surface, head_surface
 
@@ -73,6 +75,7 @@ class Shape:
         self.neck = b.neck-T
         self.palm = max(b.hands.values())+4
         self.zb, self.zf = b.zb.copy(), b.zf.copy()
+        self.near = near_legs(b)
 
     def _behind(self):
         """Hair, packs and cases carried behind: splits the back of the profile into the body's own and what it carries."""
@@ -147,34 +150,47 @@ class Shape:
             overlap = np.clip(arm['sleeve']*.14, 3, 6)
             limit = shoulder + overlap + np.maximum(0, at-tip-22)*.45
             edge[side] = smooth(np.minimum(e, limit), 3)
+            if not self.coat:                            # flared trousers start as wide as the legs under them
+                t = np.clip((at-self.end+b.tall*.09)/(b.tall*.09), 0, 1); t = t*t*(3-2*t)
+                edge[side] += np.clip(smooth(b.edges[side], 1)-edge[side], 0, b.tall*.05)*t
         lo, hi = -edge[-1][i], edge[1][i]
         throat_ring = self.head_surface[first]
-        collar = np.clip((i-first)/10., 0., 1.)
-        lo = np.maximum(lo, throat_ring[:,0].min()*.83-45*collar)
-        hi = np.minimum(hi, throat_ring[:,0].max()*.83+45*collar)
+        # Room round the throat. Below the shoulders it must not hold anybody in, however broad.
+        collar = np.clip((i-first)/10., 0., 1.); free = np.maximum(i-first-30, 0)*1.
+        lo = np.maximum(lo, throat_ring[:,0].min()*.83-45*collar-free)
+        hi = np.minimum(hi, throat_ring[:,0].max()*.83+45*collar+free)
         zb, zf = smooth(self.back, 2)[i], smooth(self.zf, 2)[i]
         # The chin overhangs the chest in profile; the collar does not start out there.
         throat = float(np.min(self.zf[self.neck-1:self.neck+9])); q = min(8, len(i)-1)
         zf[:q] = np.minimum(zf[:q], np.linspace(throat, max(zf[q], throat), q))
-        zb = np.maximum(zb, throat_ring[:,2].min()+3-40*collar)
-        zf = np.minimum(zf, throat_ring[:,2].max()-3+40*collar)
+        zb = np.maximum(zb, throat_ring[:,2].min()+3-40*collar-free)
+        zf = np.minimum(zf, throat_ring[:,2].max()-3+40*collar+free)
         self._tube('trunk', i, lo, hi, zb, zf, 2.45, self.tail[i])
+
+    def _hands(self):
+        """Both hands as the side drawings show them. One that is lost against the clothes is a copy of the other."""
+        if not hasattr(self, 'hands'):
+            self.hands = h = {side: find(self.b, side) for side in (1, -1)}
+            for side in h:
+                if h[side] is None and h[-side]: h[side] = dict(h[-side], gone=np.zeros_like(h[-side]['gone']))
+        return self.hands
 
     def _arm(self, name, side):
         arm = self.b.limbs[side]
         x, y = arm['joint']
         y -= self.b.top
         z = (self.back[y]+self.zf[y])/2-1.5
-        points, profile, hand = arm_surface(self.b, side, z)
+        seen = self._hands()[side]
+        points, profile, hand = arm_surface(self.b, side, z, seen)
         self.parts['arm'+name] = points
-        setattr(self, 'arm'+name, dict(joint=(side*x, y, z), hand=hand, profile=profile))
+        setattr(self, 'arm'+name, dict(joint=(side*x, y, z), hand=hand, profile=profile, seen=seen))
 
     def _leg(self, name, side):
         b = self.b; n = len(b.ys); k = side > 0; gap = smooth(b.inner[1 if k else 0], 1)*side
         out = smooth(b.edges[side], 1); seen = self.end+3 if self.coat else self.end
         seen = max(seen, b.fork-b.top+1) if not self.coat else seen
         top = self.hip-int(b.tall*.02); i = np.arange(top, n)
-        inner, outer, zb, zf = (np.interp(i, np.arange(n), q) for q in (gap, out, smooth(self.zb, 1), smooth(self.zf, 1)))
+        inner, outer, zb, zf = (np.interp(i, np.arange(n), q) for q in (gap, out, smooth(self.zb, 1), smooth(self.zf-self.near[side][0], 1)))
         hid = i < seen; q = seen+2-top; t = np.clip((i-top)/max(seen-top, 1), 0, 1)
         if self.coat:                                   # out of sight under the cloth
             legw = max(outer[q]-max(inner[q], 1), 14); axis = b.tall*.048
@@ -211,7 +227,7 @@ class Shape:
                 h = ramp(y, self.neck+8, self.neck-3); W[..., HEAD], W[..., CHEST] = h, 1-h
             elif name == 'trunk':
                 up = ramp(y, self.hip+2, self.hip-tall*.13); W[..., CHEST] = up; W[..., HIPS] = 1-up
-                low = ramp(y, self.hip, max(self.end, self.hip+tall*.09))*(.78 if self.coat else .72)
+                low = ramp(y, self.hip, max(self.end, self.hip+tall*.09))*(.78 if self.coat else .96)
                 left = ramp(x, -9, 9)
                 for s, part in (('L', left), ('R', 1-left)): W[..., BONES.index('thigh'+s)] = low*part*(1-up)
                 W[..., HIPS] *= 1-low
@@ -221,9 +237,15 @@ class Shape:
                 hold = .55*ramp(y, j+13, j-17)
                 W[..., BONES.index('arm'+s)] = (1-bend)*(1-hold); W[..., BONES.index('fore'+s)] = bend; W[..., CHEST] = hold*(1-bend)
             else:
-                s = name[3]; k = J['shin'+s][1]; bend = ramp(y, k-11, k+11); hold = .35*ramp(y, self.hip+4, self.hip-10)
+                s = name[3]; k = J['shin'+s][1]; bend = ramp(y, k-11, k+11)*self._slack(P); hold = .35*ramp(y, self.hip+4, self.hip-10)
                 W[..., BONES.index('thigh'+s)] = (1-bend)*(1-hold); W[..., BONES.index('shin'+s)] = bend; W[..., HIPS] = hold*(1-bend)
             self.pulls[name] = W
+
+    def _slack(self, P):
+        """How closely each ring of a leg follows the shin. Wide cloth hangs from the thigh; the shoe in it does not."""
+        y = P[:, 0, 1]; deep = np.ptp(P[..., 2], axis=1); cloth = y < self.b.tall*.9
+        slim = self.b.tall*.075; wide = np.clip((deep/slim-1.25)/.9, 0, 1)*cloth
+        return (1-.45*wide)[:, None]
 
     def normals(self, name):
         """Smooth across the seam and over the caps."""

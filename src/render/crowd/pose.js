@@ -19,6 +19,8 @@ export const createPose = () => ({ ...ANGLES, plant: false, swaps: false, mode: 
   feet: [L, R].map(() => ({ x: 0, y: 0, z: 0 })) });
 
 export function clearPose(p, mode = '') {
+  p.ankleL = p.ankleR = undefined;
+  if (p.fab117) p.fab117 = null;
   Object.assign(p, ANGLES);
   Object.assign(p, { plant: false, swaps: false, mode, count: 0 });
   for (const i of [L, R]) {
@@ -30,6 +32,9 @@ export function clearPose(p, mode = '') {
 
 /** Everything but the tools. */
 export function copyPose(from, to) {
+  to.ankleL = from.ankleL;
+  to.ankleR = from.ankleR;
+  if (from.fab117 || to.fab117) to.fab117 = from.fab117;
   for (const key of Object.keys(ANGLES)) to[key] = from[key];
   Object.assign(to, { plant: from.plant, swaps: from.swaps, mode: from.mode, count: 0 });
   for (const i of [L, R]) {
@@ -49,8 +54,8 @@ export function mixPose(p, other, k) {
 }
 
 /** Left, up and forward of their feet, in metres for somebody 1.77 tall. `out` keeps the elbow up and out. */
-export function hand(p, side, x, y, z, out = 0) {
-  Object.assign(p.hands[side], { on: true, x, y, z, out });
+export function hand(p, side, x, y, z, out = 0, poleZ) {
+  Object.assign(p.hands[side], { on: true, x, y, z, out, poleZ });
 }
 
 export function step(p, side, x, y, z) {
@@ -61,7 +66,8 @@ export function step(p, side, x, y, z) {
 function take(p, name, by) {
   const tool = p.tools[p.count] ??= {};
   p.count += 1;
-  return Object.assign(tool, { name, by, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, aimed: false, size: 1, about: 0 });
+  return Object.assign(tool, { name, by, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, aimed: false, size: 1, about: 0,
+    left: 0, right: 0, pick: null, pickBy: R, haul: null, wrenchGrip: 0 });
 }
 
 /**
@@ -84,5 +90,5 @@ export function pole(p, name, x, y, z, tx, ty, tz, left, right, ry = 0) {
   for (const [side, k] of [[L, left / long], [R, right / long]]) {
     if (k > 0) hand(p, side, x + dx * k, y + dy * k, z + dz * k);
   }
-  return along(p, name, x, y, z, tx, ty, tz, ry);
+  return Object.assign(along(p, name, x, y, z, tx, ty, tz, ry), { left, right });
 }

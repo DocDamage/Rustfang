@@ -28,7 +28,9 @@ function scoreboard(c,m,button,move){
  }
  box(c,18,660,1244,44,'#0a1427f5');box(c,18,660,5,44,gold);
  label(c,m.watching?'GRANDSTAND   '+(m.seat+1):(m.user.driver?.name||'YOU')+'    /    '+move,39,683,16,gold,'left',213);
- const help=m.final?button('taunt')+'   Play again':m.watching?button('horn')+'   Change view     •     Computer vs computer':m.help().replace('@',button('transform')).replace('#',button('shield')).replace('$',button('super'));
+ const help=m.final?button('taunt')+'   Play again':m.watching?
+   button('horn')+'   Change view     •     Computer vs computer':m.help().replace('@',
+   button('transform')).replace('#',button('shield')).replace('$',button('super'));
  label(c,help,653,682,19,paper,'center',791);
  label(c,button('jump')+'   Exit',1238,682,17,paper,'right');
 }

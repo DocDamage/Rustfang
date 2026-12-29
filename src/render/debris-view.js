@@ -1,6 +1,7 @@
 import {inked} from './ink/shared.js';
 import {MARK} from '../config/ink.js';
-import {BufferGeometry,BufferAttribute,Mesh,DoubleSide,BoxGeometry,InstancedMesh,MeshLambertMaterial,Object3D,Color} from 'three';
+import {BufferGeometry,BufferAttribute,Mesh,DoubleSide,BoxGeometry,InstancedMesh,
+  MeshLambertMaterial,Object3D,Color} from 'three';
 import {LIMIT} from '../physics/debris.js';
 
 export function debrisView(scene,world){
@@ -11,7 +12,8 @@ export function debrisView(scene,world){
     p.setXYZ(i,x*(.88+.21*y-.14*z),y*(.91+.16*x+.19*z),z*(.9-.2*y));
   }
   geo.computeVertexNormals();
-  const mesh=new InstancedMesh(geo,inked(new MeshLambertMaterial({flatShading:true}),{mark:MARK.effects,line:.45}),LIMIT);
+  const mesh=new InstancedMesh(geo,inked(new MeshLambertMaterial({flatShading:true}),
+    {mark:MARK.effects,line:.45}),LIMIT);
   mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;
   mesh.count=0;scene.add(mesh);
   const pose=new Object3D(),color=new Color();
@@ -32,7 +34,8 @@ export function debrisView(scene,world){
           g.setAttribute('position',new BufferAttribute(piece.fragment,3));
           if(piece.rgb)g.setAttribute('color',new BufferAttribute(piece.rgb,3));
           g.computeVertexNormals();
-          part=new Mesh(g,inked(new MeshLambertMaterial({color:piece.rgb?0xffffff:tint,vertexColors:!!piece.rgb,flatShading:true,side:DoubleSide}),{mark:MARK.effects,line:.45}));
+          part=new Mesh(g,inked(new MeshLambertMaterial({color:piece.rgb?0xffffff:tint,
+            vertexColors:!!piece.rgb,flatShading:true,side:DoubleSide}),{mark:MARK.effects,line:.45}));
           part.castShadow=part.receiveShadow=true;
           scene.add(part);shards.set(piece,part);
         }

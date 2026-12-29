@@ -31,7 +31,8 @@ export function turnBy(f, cmd, rate, dt) {
 }
 
 /** Lands one blow of the part at work on somebody, along `dirX, dirZ`. */
-export function strike(f, t, { reach, radius, height, damage, knock, stop, heavy = true, down, pierce = false }, dirX, dirZ, world, name, contact) {
+export function strike(f, t, { reach, radius, height, damage, knock, stop, heavy = true,
+  down, pierce = false }, dirX, dirZ, world, name, contact) {
   const hit = { reach, radius, height, damage, knock, stop, heavy, down, pierce, kind: 'signature' };
   const answer = deliver(world, f, t, hit, dirX, dirZ,1,contact);
   if (landed(answer)) {

@@ -26,7 +26,8 @@ export function hitAround(world, f, spec, x, y, z, radius, done = null) {
     const [dx, dz] = [t.body.x - x, t.body.z - z];
     const gap = Math.hypot(dx, dz);
     const near = gap < 0.4;
-    if (landed(deliver(world, f, t, spec, near ? Math.sin(f.yaw) : dx / gap, near ? Math.cos(f.yaw) : dz / gap,1,contact))) {
+    if (landed(deliver(world, f, t, spec, near ? Math.sin(f.yaw) : dx / gap, near ?
+      Math.cos(f.yaw) : dz / gap,1,contact))) {
       count += 1;
     }
   }

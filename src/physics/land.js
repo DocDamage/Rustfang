@@ -25,4 +25,5 @@ export function floorOf(land, x, z) {
 
 /** Where anything thrown or dropped ends up at the latest: the ground, or the water where the ground has gone. */
 export const waterAt=(land,x,z)=>land?.heightAt ? (land.waterAt?.(x,z)??-Infinity) : land ? CITY.water : -Infinity;
-export const bottomAt = ({ land }, x, z, y) => land?.tubeAt?.(x,z,y)?.at(x,z) ?? (land ? Math.max(floorOf(land, x, z), waterAt(land,x,z)) : 0);
+export const bottomAt = ({ land }, x, z, y) => land?.tubeAt?.(x,z,y)?.at(x,z) ?? (land ?
+  Math.max(floorOf(land, x, z), waterAt(land,x,z)) : 0);

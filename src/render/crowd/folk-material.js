@@ -1,16 +1,17 @@
 // Ink for the whole crowd at once: points, bones and paint all come out of textures, by person.
+import { SPRING_MASK } from './folk-spring.js';
 import {faceVertex,moveJaw,faceFragment} from './folk-face.js';
 import { Color, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking } from 'three';
 import { inked } from '../ink/shared.js';
+import { SHADING, SOFT_CALL, SOFT_LIGHT } from '../ink/soft-light.js';
 
-const TOP = `
+export const TOP = SPRING_MASK + `
 attribute vec2 strip;
 attribute vec3 who;
 attribute vec3 drape;
 uniform highp sampler2D folkPoints;
 uniform highp sampler2D folkBones;
 varying vec3 vPaint;
-varying vec3 vRest;
 flat varying float vTube;
 flat varying float vBatter;
 mat4 folkBone(float bone) {
@@ -27,7 +28,7 @@ vec3 folkFacing(float code) {
 }
 `;
 // Bones first: the normal is needed before the point is.
-const SKIN = `
+export const SKIN = `
 ivec2 folkAt = ivec2(int(position.x + 0.5) * 2, int(who.x + 0.5));
 vec4 folkPoint = texelFetch(folkPoints, folkAt, 0);
 vec4 folkHang = texelFetch(folkPoints, folkAt + ivec2(1, 0), 0);
@@ -35,8 +36,13 @@ vec3 folkIds = vec3(floor(folkHang.y / 256.0), floor(mod(folkHang.y, 256.0) / 16
 mat4 folkSkin = folkBone(folkIds.x) * folkHang.z + folkBone(folkIds.y) * folkHang.w
   + folkBone(folkIds.z) * max(0.0, 1.0 - folkHang.z - folkHang.w);
 `;
-const PLACE = `
+export const PLACE = `
 vec3 transformed = (folkSkin * vec4(folkPoint.xyz, 1.0)).xyz;
+vec3 boneWeights = vec3(folkHang.zw, max(0., 1. - folkHang.z - folkHang.w));
+float chestWeight = dot(boneWeights, vec3(equal(folkIds, vec3(1.))));
+float keepShift = position.z < .5 ? torsoMotion(folkPoint.y) : 0.;
+if (torsoShift.w < 0. && position.z == 2.) keepShift = 1.;
+transformed -= torsoShift.xyz * chestWeight * (1. - keepShift);
 // The front of a robe spans both knees. Interpolating left and right
 // weights across the centre instead folds one panel through the other.
 // Use the displacement of the leading leg in front, trailing leg behind.
@@ -72,17 +78,13 @@ if (position.z < .5 && drape.x > 0. && folkPoint.y < drape.x) {
   transformed = (folkSkin*vec4(folkPoint.x*scale.x,folkPoint.y,folkPoint.z*scale.y,1.)).xyz;
 }
 vPaint = vec3(position.y, strip.x + folkPoint.w * strip.y, who.x);
-vRest = folkPoint.xyz;
 vTube = position.z;
 vBatter = who.z;
 `;
 const FRAGMENT_TOP = `
-#define INK_SPOT vRest
-#define INK_FACE cross(dFdx(vRest), dFdy(vRest))
 uniform lowp sampler2DArray folkPaint;
 uniform vec3 folkBatter;
 varying vec3 vPaint;
-varying vec3 vRest;
 flat varying float vTube;
 flat varying float vBatter;
 `;
@@ -119,6 +121,8 @@ diffuseColor.rgb = mix(folkArt, folkBatter * (0.55 + 0.9 * folkTone), vBatter);
 inkPart = 0.1 + 0.02 * vTube;
 `;
 
+const HOUSE = 'diffuseColor.rgb * vec3(1.12, 0.94, 0.86)'; // the warm lamps of the clubs, for faces that talk
+
 /** `store` holds the textures; `batter` is the colour of anybody who has been fried. */
 export function createFolkMaterials(store, bones, batter, ink) {
   const uniforms = { folkPoints: { value: store.points }, folkPaint: { value: store.paint },
@@ -134,16 +138,16 @@ export function createFolkMaterials(store, bones, batter, ink) {
         `${SKIN}\nvec3 objectNormal = mat3(folkSkin) * folkFacing(folkHang.x);`)
       .replace('#include <begin_vertex>', place);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `${FRAGMENT_TOP}${SAMPLE}${faces?faceFragment:''}\nvoid main() {`)
-      .replace('#include <color_fragment>', paint);
-    if(faces)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
-      'outgoingLight=mix(outgoingLight,diffuseColor.rgb*vec3(1.12,.94,.86),.74);\n#include <opaque_fragment>');
+      .replace('void main() {', `${FRAGMENT_TOP}${SAMPLE}${SOFT_LIGHT}${faces?faceFragment:''}\nvoid main() {`)
+      .replace('#include <color_fragment>', paint)
+      .replace(SHADING, faces ? HOUSE : SOFT_CALL);
   };
   material.customProgramCacheKey = () => faces?'folk-face':'folk';
   const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   shadow.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = (faces?faceVertex:'') + TOP + shader.vertexShader.replace('#include <begin_vertex>', SKIN + place);
+    shader.vertexShader = (faces?faceVertex:'') + TOP + shader.vertexShader.replace('#include <begin_vertex>',
+      SKIN + place);
   };
   shadow.customProgramCacheKey = () => faces?'folk-shadow-face':'folk-shadow';
   return { material: inked(material, ink), shadow };

@@ -99,7 +99,8 @@ function promenade(p){
 }
 export function griftworld(name='Griftworld'){
   const land=resortGround();
-  const p=createWorldPlan(name,'griftworld','circus',orlandoReady()?orlandoBounds:{minX:-townEdge,maxX:townEdge,minZ:-townEdge,maxZ:townEdge},land);
+  const p=createWorldPlan(name,'griftworld','circus',orlandoReady()?orlandoBounds:{minX:-townEdge,
+    maxX:townEdge,minZ:-townEdge,maxZ:townEdge},land);
   p.resort=true;p.coast=[];p.streamTerrain=true;p.viewDistance=410;
   circus(p);backlot(p);orbit(p,310,-363);spinner(p,240,-294,true);spinner(p,380,-294);
   wild(p,-310,260);splash(p,-310,0,false);splash(p,310,0,true);hotels(p);promenade(p);

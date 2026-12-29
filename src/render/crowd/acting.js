@@ -1,9 +1,13 @@
 // Puts what somebody is up to into a pose.
 import { charge, flail, panic, walk } from './gait.js';
 import { jobOf } from './jobs/index.js';
-import { clearPose } from './pose.js';
+import { clearPose, R } from './pose.js';
 import { idle, sway } from './moves.js';
 import { FOLK } from '../../config/folk.js';
+import { gait117, usesFab } from './rf117-motion.js';
+import { isGasReview, isSewerReview, reviewCast } from '../../sculpted/realism.js';
+import { sewerHaul } from './jobs/sewer.js';
+import { carryGasWrench, gasValve } from './jobs/gas.js';
 
 // These hands already carry a prop. Use their free posture instead of
 // reaching for the unrelated tool of a shared job.
@@ -22,7 +26,20 @@ export function actWork(p, who, t) {
     p.elbowR = .12;
     return;
   }
-  jobOf(who).work(p, Math.max(0, t));
+  const time = Math.max(0, t);
+  if (isSewerReview(FOLK[who])) sewerHaul(p,time);
+  else if (isGasReview(FOLK[who])) gasValve(p,time);
+  else {
+    jobOf(who).work(p,time);
+    if(FOLK[who]==='rf001a'&&reviewCast.includes('rf001a')) {
+      const wrist = p.hands[R];
+      const call = Math.max(0,Math.min(1,(wrist.y-.98)/.4));
+      // Bring the crossing hand to the side of this officer's actual shoulder mic.
+      wrist.x -= .022 * call;
+      wrist.y += .020 * call;
+      wrist.z -= .039 * call;
+    }
+  }
 }
 
 /** On the move, `beat` radians through a pair of steps, with whatever they take along. */
@@ -30,6 +47,12 @@ export function actWalk(p, who, beat, speed, t, scared = false) {
   const job = jobOf(who);
   const keeps = !scared || job.flee;
   clearPose(p, keeps ? 'walk' : 'run');
+  if (usesFab(FOLK[who])) {
+    gait117(p, beat, speed);
+    if (keeps && isGasReview(FOLK[who])) carryGasWrench(p);
+    else if (keeps) job.walk?.(p, t, beat);
+    return;
+  }
   if (occupied(who)) {
     walk(p, beat, Math.min(speed,1.5));
     p.look = sway(t,5.8)*.24;

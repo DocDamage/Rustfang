@@ -108,7 +108,7 @@ export function clubCast(skins,rooms){
   }
  }
  const props=createMachineMaterial(skins.map);
- const people=createFolk(root,names,0x872628,{mark:MARK.props,lift:.8,line:.8,faces:true},{material:props,skins});
+ const people=createFolk(root,names,0x872628,{mark:MARK.people,lift:.8,line:.8,faces:true},{material:props,skins});
  pose.face={};
  const ready=people.prepare();
  root.name='Club regulars';root.userData.loaded=ready;

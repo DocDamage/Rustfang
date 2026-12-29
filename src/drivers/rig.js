@@ -1,3 +1,4 @@
+import {fitHandle} from './weapon-grip.js';
 import {figureRig} from './figure.js';
 import {bindDriver} from './skin.js';
 import {sculptOf,mount} from './sculpts.js';
@@ -11,20 +12,21 @@ import {Group} from 'three';
 import {suit} from './roster.js';
 import {head,ink,ivory,joint,sculpt} from './sculpt.js';
 
-function tools(hand,d,gun){
+function tools(hand,d,gun,grip,scale=1){
   const {color:a,trim:b,coat:k}=d;
   return Array.from({length:6},(_,i)=>{
     const n=i%3,paint=i<3?a:0x84888a, size=i<3?d.width:1;
     const g=joint(hand,0,-.295,.04);
-    sculpt(g,(o,r,c,t)=>{
-      if(midwayTool(d.id,i,gun,d.alt,o,r,c,t)||nightTool(d.id,i,gun,d.alt,o,r,c,t))return;
+    sculpt(g,(...pens)=>{
+      const [o,r,c,t]=grip?fitHandle(pens,grip,scale,gun,d,i):pens;
+      if(midwayTool(d.id,i,gun,d.alt,o,r,c,t,grip)||nightTool(d.id,i,gun,d.alt,o,r,c,t,grip))return;
       if(i>=3&&!gun)return streetTool(n,d.alt,o,r,c,t);
-      if(d.alt)return rewardWeapon(d,i,gun,o,r,c,t);
+      if(d.alt)return rewardWeapon(d,i,gun,o,r,c,t,grip);
       if(gun){
         const len=.37+n*.13;
         r(k,0,.062,.095,.139,.155,len);
         r(paint,0,.135,.112,.15,.069,len*.88);
-        r(ink,0,-.064,.139,.086,.208,.097,-.08,-.23);
+        if(!grip)r(ink,0,-.064,.139,.086,.208,.097,-.08,-.23);
         for(let j=0;j<=n;j++){
           const x=(j-n/2)*.079;
           c(b,x,.066,len*.57,.079,.193,.079,0,1.57);

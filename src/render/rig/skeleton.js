@@ -4,7 +4,7 @@ import { AT } from '../../robots/pose.js';
 import { solveLimb } from './limb.js';
 
 export const BONES = ['pelvis', 'chest', 'head', 'upperArmL', 'upperArmR', 'foreArmL', 'foreArmR', 'handL', 'handR',
-  'thighL', 'thighR', 'calfL', 'calfR', 'footL', 'footR'];
+  'thighL', 'thighR', 'calfL', 'calfR', 'footL', 'footR', 'wristL', 'wristR'];
 
 const ONE = new Vector3(1, 1, 1);
 const euler = new Euler(0, 0, 0, 'YXZ');
@@ -14,6 +14,8 @@ const local = new Matrix4();
 const root = new Vector3();
 const target = new Vector3();
 const pole = new Vector3();
+const swivel = new Matrix4();
+const directions = new WeakMap();
 
 function setLocal(x, y, z, pitch, yaw, roll) {
   euler.set(pitch, yaw, roll);
@@ -23,6 +25,9 @@ function setLocal(x, y, z, pitch, yaw, roll) {
 export function createSkeleton() {
   const bones = {};
   for (const name of [...BONES, 'grip']) bones[name] = new Matrix4();
+  directions.set(bones, {
+    upperArmL: new Vector3(), upperArmR: new Vector3(), thighL: new Vector3(), thighR: new Vector3(),
+  });
   return bones;
 }
 
@@ -41,7 +46,7 @@ function placeTorso(bones, p, rig) {
   bones.head.multiplyMatrices(bones.chest, setLocal(...rig.neck, pitch, yaw, roll));
 }
 
-function placeArm(bones, p, rig, name, side, handAt, elbowAt) {
+function placeArm(bones, p, rig, name, side, handAt, elbowAt, history, dt) {
   const { chest } = bones;
   const arm = rig.arms[name];
   root.set(...arm.shoulder).applyMatrix4(chest);
@@ -49,16 +54,22 @@ function placeArm(bones, p, rig, name, side, handAt, elbowAt) {
   target.y = Math.max(target.y, rig.handFloor);
   pole.set(side * (0.5 + p[elbowAt]), -0.8, -0.55).transformDirection(chest);
   const lower = bones[`foreArm${name}`];
-  solveLimb(bones[`upperArm${name}`], lower, root, target, pole, arm.upper, arm.fore, -1);
-  bones[`hand${name}`].copy(lower).setPosition(target);
+  solveLimb(bones[`upperArm${name}`], lower, root, target, pole, arm.upper, arm.fore, -1, history?.[`upperArm${name}`], dt);
+  // The wrist carrier follows the forearm. Swivel the fist slightly toward
+  // the chest's facing direction about its long axis. Neither the wrist nor
+  // the palm socket on local -Y moves when the armour turns.
+  const wrist = bones[`wrist${name}`].copy(lower).setPosition(target);
+  const right = root.setFromMatrixColumn(wrist, 0);
+  const facing = pole.setFromMatrixColumn(chest, 2);
+  bones[`hand${name}`].multiplyMatrices(wrist, swivel.makeRotationY(.16 * right.dot(facing)));
 }
 
 /** `foot` is { x, y, z, yaw, pitch } in the robot's space, measured at the sole. */
-function placeLeg(bones, rig, name, side, foot) {
+function placeLeg(bones, rig, name, side, foot, history, dt) {
   root.set(rig.hipJoint[0] * side, rig.hipJoint[1], rig.hipJoint[2]).applyMatrix4(bones.pelvis);
   target.set(foot.x, foot.y + rig.ankle, foot.z);
   pole.set(side * 0.22 + Math.sin(foot.yaw) * 0.6, 0.1, 1);
-  solveLimb(bones[`thigh${name}`], bones[`calf${name}`], root, target, pole, rig.thigh, rig.calf, 1);
+  solveLimb(bones[`thigh${name}`], bones[`calf${name}`], root, target, pole, rig.thigh, rig.calf, 1, history?.[`thigh${name}`], dt);
   bones[`foot${name}`].copy(setLocal(target.x, target.y, target.z, foot.pitch, foot.yaw, 0));
 }
 
@@ -81,11 +92,16 @@ function placeGrip({ chest, handL, handR, grip }) {
   grip.makeBasis(across, along, out).setPosition(root.lerp(target, 0.5));
 }
 
-export function solveSkeleton(bones, p, rig, footL, footR) {
+export function solveSkeleton(bones, p, rig, footL, footR, dt) {
+  // Offline poses are independent samples. Live animation owns its own
+  // hinge history and resets on long stalls.
+  const saved = directions.get(bones);
+  const history = dt >= 0 && dt <= .125 ? saved : null;
+  if (!history && saved) for (const v of Object.values(saved)) v.setScalar(0);
   placeTorso(bones, p, rig);
-  placeArm(bones, p, rig, 'L', 1, AT.handL, AT.elbowL);
-  placeArm(bones, p, rig, 'R', -1, AT.handR, AT.elbowR);
+  placeArm(bones, p, rig, 'L', 1, AT.handL, AT.elbowL, history, dt);
+  placeArm(bones, p, rig, 'R', -1, AT.handR, AT.elbowR, history, dt);
   placeGrip(bones);
-  placeLeg(bones, rig, 'L', 1, footL);
-  placeLeg(bones, rig, 'R', -1, footR);
+  placeLeg(bones, rig, 'L', 1, footL, history, dt);
+  placeLeg(bones, rig, 'R', -1, footR, history, dt);
 }

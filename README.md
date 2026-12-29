@@ -242,6 +242,11 @@ node tools/balance.mjs 72    # whole matches between bots, and who wins
 The street roster includes 1,508 pedestrians across 380 roles and 36 musicians.
 See [how they are built and moved](tools/pedestrians/README.md).
 
+Open the [street cast showroom](pedestrians.html) to compare 192 procedural looks per pedestrian.
+Both showrooms include **Colors** for part-by-part editing and randomization. The
+[character showroom](showroom.html) keeps separate designs for each driver, robot and car.
+The [review guide](docs/PEDESTRIAN-REMIX.md) covers model repairs, exclusions and catalog exports.
+
 `node tools/test-audio.mjs` checks generated sounds and cue logic. It also checks the local effects pack when
 `assets/sfx/` is installed. `node tools/test-soundtracks.mjs` verifies all 60 bundled Ogg tracks and playback.
 

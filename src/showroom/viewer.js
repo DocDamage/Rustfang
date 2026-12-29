@@ -18,7 +18,7 @@ import { booth } from './booth.js';
 import { createDemo, rivalOf } from './demo.js';
 
 export function viewer(canvas) {
-  const options = { flashes: false, gore: 'confetti', outline: 0.9, quality: 'medium', resolution: 1.5 };
+  const options = { flashes: false, gore: 'confetti', outline: 0.9, quality: 'medium', resolution: 1.35, shadowReach: 16 };
   const stage = createStage(canvas, options);
   stage.configure();
   const { camera, scene } = stage;
@@ -27,7 +27,7 @@ export function viewer(canvas) {
   const partnership = createPartnership(world, hero);
   const rehearsal = createRehearsal(world, hero);
   const skins = createSkins();
-  const cast = createCast(stage, world, skins);
+  const cast = createCast(stage, world, skins, options);
   const arms = createArmsView(scene, world, skins);
   const crowd = createCrowdView(scene, world, skins, stage.compact, options);
   crowd.folk.prepare();
@@ -133,14 +133,26 @@ export function viewer(canvas) {
     const blend = human && partnership.human?.visible ? 0 : hero.flip.p;
     const gap = combat ? Math.hypot(x - enemy.x, z - enemy.z) : 0;
     const part = gap ? Math.min(0.48, 3.3 / gap) : 0;
-    focus.set(x + part * (enemy.x - x), y + (pedestrian?1.19:1.13 + blend * 1.33), z + part * (enemy.z - z));
+    // Bring the unposed driver closer while leaving space for raised
+    // weapons, jumps and the second fighter during move previews.
+    const standing = pedestrian && !move && !combat;
+    focus.set(x + part * (enemy.x - x), y + (standing ? 1.08 : pedestrian ? 1.19 : 1.13 + blend * 1.33), z + part * (enemy.z - z));
     if (combat && gap < 9) focus.y += (enemy.y - y) * 0.26;
     if (orbit.rotate) orbit.angle += dt * 0.48;
-    const yaw = orbit.angle + (combat || move?.key === 'wall' ? 0.81 : 0);
-    const tilt = orbit.pitch + (1 - blend) * 0.13;
+    const driver=cast.views[0].driverRig;
+    const inspect=pedestrian&&orbit.portrait&&!move&&driver?.bones?.face;
+    if(inspect){
+      inspect.getWorldPosition(focus);
+      inspect.getWorldDirection(offset);
+      focus.y+=.108;
+      for(const limb of driver.limbs)for(const item of limb.items)item.visible=false;
+    }
+    const yaw = orbit.angle + (inspect?Math.atan2(offset.x,offset.z)-.64:combat || move?.key === 'wall' ? 0.81 : 0);
+    const tilt = inspect?orbit.pitch-.18:orbit.pitch+(1-blend)*.13;
     const wide = Math.max(1, (1.22 - blend * 0.36) / stage.aspect);
-    const base = human ? paired ? 8.15 : 5.5 : pedestrian ? 5.35 : 8.65;
-    const distance = (base + blend * 2.1 + Math.min(gap, 10) * 0.62 + (move?.height ? 2 : 0)) * wide * orbit.zoom;
+    const base = human ? paired ? 8.15 : 5.5 : standing ? 4.55 : pedestrian ? 5.35 : 8.65;
+    const normal = (base + blend * 2.1 + Math.min(gap, 10) * 0.62 + (move?.height ? 2 : 0)) * wide * orbit.zoom;
+    const distance=inspect?Math.max(.64,1.02*orbit.zoom):normal;
     camera.position.set(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt));
     camera.position.multiplyScalar(distance).add(focus);
     camera.position.y = Math.max(camera.position.y, 0.35);
@@ -175,5 +187,6 @@ export function viewer(canvas) {
     stage.draw();
   }
   function paint(job = FACTORY) { hero.paint = job; }
-  return { equip, choose, play, draw, transform, orbit, resetCamera, paint, get elapsed() { return elapsed; } };
+  return { equip, choose, play, draw, transform, orbit, resetCamera, paint,
+    get view(){return cast.views[0];},get elapsed() { return elapsed; } };
 }

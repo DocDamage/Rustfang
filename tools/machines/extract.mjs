@@ -33,8 +33,10 @@ for(const id of ALL_IDS.filter((id)=>!GUESTS.includes(id))){
    data.push({start:offset,count:a.length/3,color:shape.color,glow:Boolean(shape.glow),decal:shape.decal??null});
    offset+=buf.length;geo.dispose();
   }
-  list.push({name:p.name,side:p.side,sign:p.sign??null,bone:p.bone,host:p.host??null,when:p.when??null,axle:p.axle??null,
-   car:p.car??null,bot:p.bot??null,gear:p.gear??null,work:p.work??null,shapes:data,target:targets.has(p.name)?(d.weapon.includes(p.name)?'weapon':'armor'):null});
+  list.push({name:p.name,side:p.side,sign:p.sign??null,bone:p.bone,host:p.host??null,
+    when:p.when??null,axle:p.axle??null,
+   car:p.car??null,bot:p.bot??null,gear:p.gear??null,work:p.work??null,shapes:data,
+     target:targets.has(p.name)?(d.weapon.includes(p.name)?'weapon':'armor'):null});
  }
  for(const name of targets)if(!parts.some(p=>p.name===name))throw Error(key+' missing '+name);
  const mesh={bones:parts.map(()=>({matrixWorld:new Matrix4()})),marks:{tint(){}}};
@@ -51,9 +53,13 @@ for(const id of ALL_IDS.filter((id)=>!GUESTS.includes(id))){
  for(let f=1;f<=25;f++)sample(f,(f-1)/24,0);
  for(let f=26;f<=49;f++)sample(f,1-(f-25)/24,0);
  for(let f=50;f<=62;f++)sample(f,(f-50)/12,0);
- for(let i=0;i<3;i++){const s=SOCKETS[i];const start=63+i*24;for(let j=0;j<=24;j++)sample(start+j,1,0,s,Math.sin(j*Math.PI/24));}
+ for(let i=0;i<3;i++){const s=SOCKETS[i];const start=63+i*24;
+   for(let j=0;j<=24;j++)sample(start+j,1,0,s,Math.sin(j*Math.PI/24));}
  for(let j=0;j<=24;j++)sample(136+j,1,Math.sin(j*Math.PI/24));
- const metadata={id,key,alt,shells,colors,parts:list,frames,style:alt?d.alternate:d.original,baseCount:model.parts.length,reference:`docs/images/vehicles/turnarounds/${String(ALL_IDS.indexOf(id)+1).padStart(2,'0')}-${id}.webp`};
- fs.writeFileSync(path.join(dir,key+'.bin'),Buffer.concat(chunks));fs.writeFileSync(path.join(dir,key+'.json'),JSON.stringify(metadata));console.log(key,parts.length,offset,'bytes');
+ const metadata={id,key,alt,shells,colors,parts:list,frames,style:alt?d.alternate:d.original,
+   baseCount:model.parts.length,reference:
+     `docs/images/vehicles/turnarounds/${String(ALL_IDS.indexOf(id)+1).padStart(2,'0')}-${id}.webp`};
+ fs.writeFileSync(path.join(dir,key+'.bin'),Buffer.concat(chunks));
+ fs.writeFileSync(path.join(dir,key+'.json'),JSON.stringify(metadata));console.log(key,parts.length,offset,'bytes');
  }
 }

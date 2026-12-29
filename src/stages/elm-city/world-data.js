@@ -3,13 +3,12 @@ import {replace} from './region/kit.js';
 import {installValley} from '../valley/install.js';
 import {installSchools} from '../schools/install.js';
 import {installParks,sportStarts} from '../sports/map.js';
-import {loadRegion} from '../crossroads/relief.js';
 import {joinHighways} from '../crossroads/join.js';
 import {northExtension} from './region/north.js';
 import {regionalLandmarks,regionStarts} from './region/index.js';
-import { paintWestHavenBeaches,mapWestHavenShore } from './westhaven-shore.js';
+import { mapWestHavenShore } from './westhaven-shore.js';
 import { mapWestHavenPlaces } from './westhaven-places.js';
-import { loadWestHaven,whTile,whHeight,addWestHaven,inMilford } from './westhaven.js';
+import { whTile, whHeight, addWestHaven, inMilford } from './westhaven.js';
 import { mapUpperPublic } from './upper-public.js';
 import { mapCoast,addOuterDistricts } from './coast.js';
 import { mapYaleHalls } from './yale-halls.js';
@@ -19,7 +18,7 @@ import { mapSatellites } from './yale-satellites.js';
 import { mapRaphael } from './yale-raphael.js';
 import { mapUnhSports } from './unh-sports.js';
 import { mapVenues } from './rooms/venues.js';
-import { loadSouth,addSouth } from './south.js';
+import { addSouth } from './south.js';
 import { mapAllingtown } from './allingtown.js';
 import { mapUnhEntry } from './unh-entry.js';
 import { mapUnhCore } from './unh-core.js';
@@ -30,7 +29,7 @@ import { addYorkPassage } from './york-passage.js';
 import { mapSundial } from './sundial.js';
 import { mapEdgewood } from './edgewood.js';
 import { neighborhoodStarts,clearStreets } from './neighborhoods.js';
-import { addWest,loadWest } from './west.js';
+import { addWest } from './west.js';
 import { addYork } from './york.js';
 import { mapWooster } from './wooster.js';
 import { mapChapelPark } from './chapel-park.js';
@@ -38,9 +37,8 @@ import { addFairLibrary } from './fair-library.js';
 import { mapFairHaven,fairStarts } from './fair-haven.js';
 import { mapRiverPark } from './river-park.js';
 import { collegeStreet } from './college-street.js';
-// Loads authoritative New Haven layers once, then supplies fresh simulation plans without network fetches.
 import { mapGreen } from './green.js';
-import { decodeTerrain, loadElmFile, loadElmBytes, openElmCity, terrainHeight } from './load.js';
+import { decodeTerrain, terrainHeight } from './load.js';
 import { addFootprint, addSite, createWorldPlan, setCombatSites } from '../world/plan.js';
 import { addBlock } from '../../physics/colliders.js';
 import { bridgeAt, prepareBridges } from './bridges.js';
@@ -50,6 +48,8 @@ import { addPublicHall, BEINECKE_ID } from './public-hall.js';
 import { elmStreets } from './streetscape.js';
 import { addChurchCrowns } from './crown.js';
 import { addUnitedChurch, UNITED_ID } from './united-church.js';
+import {readElmLayers} from './world-layers.js';
+// Loads authoritative New Haven layers once, then supplies fresh simulation plans without network fetches.
 
 let data=null;
 export const elmReady=()=>Boolean(data);
@@ -68,38 +68,7 @@ export function setElmData(value) {
   data={...value,grids,covers,bridges};
 }
 export async function loadElmWorld(){
-  const regionalData=loadRegion();
-  const manifest=await openElmCity();
-  const coverManifest=await loadElmFile('cover-manifest.json');
-  const tiles=[],cover=[];
-  for(let i=0;i<manifest.tiles.length;i+=8){
-    tiles.push(...await Promise.all(manifest.tiles.slice(i,i+8).map(async meta=>
-      ({meta,tile:await loadElmFile(meta.file)}))));
-  }
-  for(let i=0;i<coverManifest.tiles.length;i+=8){
-    cover.push(...await Promise.all(coverManifest.tiles.slice(i,i+8).map(async meta=>
-      ({meta,bytes:await loadElmBytes(meta.file)}))));
-  }
-  const dsm=await loadElmBytes(coverManifest.surfaceFile);
-  const osm=await loadElmFile(manifest.osm.file);
-  const canopy=await loadElmFile(coverManifest.canopy.file);
-  const bridgeProfiles=await loadElmFile('bridge-profiles.json');
-  const architecture=await loadElmFile('architecture.json.gz');
-  const ortho=await loadElmFile('ortho-manifest.json');
-  const [west,south,campus,medical]=await Promise.all([
-    loadWest(),loadSouth(),loadSouth(true),loadElmFile('hospital-streets.json.gz')]);
-  const [east,heights,interstate,north,point,wh]=await Promise.all([
-    loadSouth(false,'shore'),loadSouth(false,'heights'),loadElmFile('interstate.json.gz'),
-    loadSouth(false,'north'),loadSouth(false,'point'),loadWestHaven()]);
-  paintWestHavenBeaches(wh);
-  for(const part of [campus,south,west,east,heights,north,point,...wh.parts]){
-    cover.push(...part.tiles);
-    ortho.tiles.push(...part.manifest.photos);
-    architecture.push(...part.architecture);
-    canopy.push(...part.canopy);
-  }
-  setElmData({regionalData:await regionalData,manifest,coverManifest,tiles,cover,dsm,osm,canopy,bridgeProfiles,
-    architecture,ortho,west,south,campus,medical,east,heights,interstate,north,point,wh});
+  setElmData(await readElmLayers());
 }
 function atTile(x,z){
   const wh=whTile(data?.wh,x,z);if(wh)return wh.meta.x+','+wh.meta.z;

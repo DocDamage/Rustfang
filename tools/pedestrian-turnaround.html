@@ -19,6 +19,7 @@ import {MARK} from './src/config/ink.js';
 import {createFolk} from './src/render/crowd/folk.js';
 import {createPose} from './src/render/crowd/pose.js';
 import {restOf} from './src/render/crowd/folk-pose.js';
+import {panic,phaseOf,walk} from './src/render/crowd/gait.js';
 import {createStage} from './src/render/stage.js';
 const q=new URLSearchParams(location.search),num=(k,v)=>Number(q.get(k)??v);
 const from=num('from',0),ids=q.get('id')?.split(',')??FOLK.slice(from,from+num('count',1));
@@ -26,7 +27,7 @@ const stage=createStage(document.querySelector('canvas'),{quality:'high',resolut
 stage.scene.userData.stageSky.visible=false;
 stage.scene.background=new Color(q.has('dark')?0x4a4250:0xc9c7c6);
 stage.scene.fog.near=9000;stage.scene.fog.far=9999;
-const folk=createFolk(stage.scene,ids,0xe0a048,{mark:MARK.props,lift:.8,line:.8});
+const folk=createFolk(stage.scene,ids,0xe0a048,{mark:MARK.people,lift:.8,line:.8});
 await folk.prepare();
 const kind=q.get('pose')??'drawn',views=num('views',4),cols=num('cols',Math.min(ids.length,3)),
   rows=Math.ceil(ids.length/cols),step=1.06,wide=step*views+.12,high=2.02;
@@ -38,14 +39,12 @@ function frame(now){
   folk.begin(q.has('thin')?undefined:cam.position.clone().set(0,0,0),now);
   ids.forEach((_,i)=>{
     const x=((i%cols)-(cols-1)/2)*wide,y=((rows-1)/2-Math.floor(i/cols))*high-.93,pose=createPose();
-    const info=folk.store.infos[i],rest=restOf(info),beat=now*6;
+    const info=folk.store.infos[i],rest=restOf(info);
     if(kind==='drawn')Object.assign(pose,{out:rest.arms[0].drawn-rest.arms[0].hang,apart:rest.legs[0].drawn*.58});
     if(kind==='walk'||kind==='run'){
-      Object.assign(pose,{beat,travel:now*(kind==='run'?2.3:1.25),moving:1,mode:kind});
-      const s=Math.sin(beat)*(kind==='run'?1:.5),c=Math.cos(beat);
-      Object.assign(pose,{legL:s,legR:-s,kneeL:Math.max(0,c)*.9+.08,kneeR:Math.max(0,-c)*.9+.08,armL:-s*.8,armR:s*.8,
-        elbowL:.35,elbowR:.35,twist:s*.15});
-      if(kind==='run')Object.assign(pose,{armL:2.6,armR:2.6,lean:.24,out:.35});
+      const speed=kind==='run'?5.5:1.5,metres=now*speed;
+      (kind==='run'?panic:walk)(pose,phaseOf(metres,speed),speed,now);
+      Object.assign(pose,{travel:metres,mode:kind});
     }
     if(kind==='fly')Object.assign(pose,{armL:2.9,armR:1.6,legL:.8,legR:-.7,out:.6,apart:.25,kneeL:.9,kneeR:.3});
     yaws.forEach((yaw,v)=>folk.at(i,x+(v-(yaws.length-1)/2)*step,y,0,yaw+num('turn',0)*Math.PI/180,0,0,pose));

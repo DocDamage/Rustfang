@@ -13,6 +13,7 @@ import { actFight, actMob } from './fights/index.js';
 import { createFolk } from './folk.js';
 import { strideScale } from './folk-pose.js';
 import { phaseOf } from './gait.js';
+import { phase117, usesFab } from './rf117-motion.js';
 import { createContestantFigures } from './contestant-figure.js';
 import { drawContestant } from './contestant-poses.js';
 import { launchProgress, shapeLaunch } from './launch-animation.js';
@@ -25,7 +26,7 @@ const FLAT = Math.PI / 2;
 const FLYING = { body: 1, sling: 1, snack: 1, tyre: 1,
   roundtrip: 1, skydiver: 1, spitfire: 1, nonstop: 1, conscript: 1, tomb: 1 }; // the rest arrive in a box
 const ROLL = 15; // how fast a tyre turns, and whoever is in it
-const LOOK = { mark: MARK.props, lift: 0.8, line: 0.8 }; // how the ink treats them
+const LOOK = { mark: MARK.people, lift: 0.8, line: 0.8 }; // how the ink treats them
 const LEAP = 2; // metres in one go: somebody else's place rather than a step
 const batter = new Color(BATTER);
 
@@ -71,7 +72,9 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
     else if (dt > 0) {
       path.speed = lerp(path.speed, ahead / dt, Math.min(1, dt * 9));
       const info = folk.store.infos[p.id % names.length];
-      path.beat += phaseOf(ahead, Math.abs(path.speed)) / (info ? strideScale(info) : 1);
+      path.beat += usesFab(FOLK[p.who]) && !p.prey
+        ? phase117(ahead, Math.abs(path.speed))
+        : phaseOf(ahead, Math.abs(path.speed)) / (info ? strideScale(info) : 1);
       path.travel += ahead;
     }
     path.yaw = lerpAngle(path.yaw, p.yaw, Math.min(1, dt * 12));
@@ -178,13 +181,13 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
         folk.prepare();
       }
       figures = folk.ready ? folk : plain;
-      for (const all of [plain, folk]) all.begin(eye, now);
+      const calm = reducedMotion(options);
+      for (const all of [plain, folk]) all.begin(eye, now, calm);
       for (const p of people) {
         if (p.state === 'gone' || Math.abs(p.x - eye.x) > SEEN || Math.abs(p.z - eye.z) > SEEN) continue;
         inTheStreet(p, alpha, now, dt);
       }
       for (const view of views) if (view.fighter.alive && MEAT[view.fighter.def.id]) onBoard(view, now);
-      const calm = reducedMotion(options);
       for (const s of world.flyers) {
         if (s.life <= 0 || !Object.hasOwn(FLYING, s.kind)) continue;
         inFlight(s, alpha, now, calm);

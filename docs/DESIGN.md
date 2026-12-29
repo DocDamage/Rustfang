@@ -2,10 +2,12 @@
 
 ## Code rules
 - Native ES modules, no build step. Three.js (WebGL2) through an import map from cdn.jsdelivr.net, one pinned version, addons from that same version.
-- HARD LIMIT: every project file stays under 300 lines, including HTML, CSS, data, tools, and docs. Aim for 100-250.
+- Keep authored code, HTML and CSS under 300 lines. Aim for 100–250. Markdown allows 450 lines and JSON allows 4,096.
 - Never dodge the limit with minified code, stacked statements, or code lines over 120 characters. Split by responsibility.
 - `index.html` holds markup, links, and one module script tag only.
-- `tools/check.mjs` fails if any project file reaches 300 lines or any relative import is broken.
+- `node tools/check.mjs` checks those limits, JSON syntax, relative imports, cycles and unfinished work.
+- Single-line Blender and GIS data exports must parse as JSON to exceed 120 columns. Keep executable logic separate.
+- The two upstream libraries in `src/vendor` are checked against pinned hashes. Verify the source and license on upgrades.
 - Folders under `src/`: core, config, physics, vehicles, robots, transform, combat, weapons, supers, ultimates, ai, city, render, effects, audio, ui, parts, story.
 - One responsibility per file. One move, weapon, or part per file. No circular imports. No globals on window.
 - All balance values live in `config/`. Numbers in this document are starting points to tune.

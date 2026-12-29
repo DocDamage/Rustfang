@@ -115,7 +115,8 @@ export function streetLife(p){
     b.box(0,0,2.85,1.66,y-.24,2.7,0x244e50);
     b.paint(0,0,3.11,1.95,y+2.46,.27,cream);
     b.banner(z>100?'NEWS':'TICKETS',y+2.94,.66,3,.63,red);
-    for(let j=0;j<6;j++)for(let i=0;i<3;i++)b.paint(-1.11+j*.45,.88,.39,.1,y+.48+i*.59,.5,[red,cream,0x42aabb,yellow][(i+j)%4]);
+    for(let j=0;j<6;j++)for(let i=0;i<3;i++)
+      b.paint(-1.11+j*.45,.88,.39,.1,y+.48+i*.59,.5,[red,cream,0x42aabb,yellow][(i+j)%4]);
   }
   for(const [x,z] of [[-77,45],[-27,-56],[-33,-40],[7,-147],[-132,153]]){
     const y=land.heightAt(x,z),b=unit(p,x,z,'Steam stack',-.51);

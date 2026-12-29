@@ -47,7 +47,7 @@ def arm_profile(body, side):
     return rows, center, radius, depth
 
 
-def arm_surface(body, side, z0):
+def arm_surface(body, side, z0, seen=None):
     arm = body.limbs[side]
     rows, center, radius, depth = arm_profile(body, side)
     start, end = rows[0], rows[-1]
@@ -78,6 +78,12 @@ def arm_surface(body, side, z0):
         dx, dz = np.array(outline).T
         x[i, :10] = mid[9] + palm*dx
         front[i, :10] = z[i] + palm*dz
+        if seen:
+            # As broad as it is drawn from the side, and where it is drawn.
+            row = min(y[i], seen['tip']-2)
+            lo, hi = [np.interp(row, seen['rows'], smooth(seen[key], 2)) for key in ('lo', 'hi')]
+            breadth = np.clip((hi-lo)/2, .75*palm, 2.1*palm)
+            front[i, :10] = (lo+hi)/2 + breadth*dz/np.abs(dz).max()
     down[10, 7:10] += np.array([-.42, .36, .27])*palm
     down[11, :10] += np.array([.17,.1,.02,-.07,-.16,-.24,-.21,-.09,.02,.12])*palm*.5
     # Blunt fingertips: the last full ring keeps most of the palm's breadth instead of closing to a point.

@@ -8,6 +8,8 @@ the arm is there, and the side of the coat.
 between limbs that would be taken for cloth, and `keep` boxes of cloth that would be taken for paper; `hair` turns
 off looking for hair hanging behind, `swing` is how far to their left it hangs, `mane` paints its sides from the profile, and
 `hands` is the fingertip row where a bag, long cuff or skirt obscures the space between hand and body.
+`far` says whether a second foot looks out from behind the near one in the side drawings, where feet.py gets it wrong;
+'leg' is for a leg that does without its foot, and a pair is how far ahead leg and shoe are, for a wide stance.
 `span` traces a specific arm over a bag or hair. Each entry gives the page row and the inner and outer
 distances from the centre. Use -1 for the viewer's left and 1 for the viewer's right.
 `bag` traces a bag behind the right hand by page row and distance from the centre."""
@@ -234,3 +236,20 @@ for who in (
     'RF293C', 'RF296C', 'RF302A', 'RF333C', 'RF356A', 'RF358D', 'RF362A', 'RF366B',
 ):
     FIXES.setdefault(who, {})['hue'] = True
+
+# Glossy black boots on black ones, and shoes too busy to follow.
+for who in ('RF010A', 'RF010B', 'RF070B', 'RF109C', 'RF161C', 'RF243C'):
+    FIXES.setdefault(who, {})['far'] = True
+for who in ('RF052A', 'RF083B', 'RF105A', 'RF188C', 'RF331B', 'RF343A', 'RF347B'):
+    FIXES.setdefault(who, {})['far'] = 'leg'
+# One shoe only: straps, laces, toe caps and wheels.
+for who in ('RF082A', 'RF089A', 'RF096A', 'RF101A', 'RF102B', 'RF160A', 'RF160C', 'RF165D', 'RF168A', 'RF231A', 'RF269C',
+            'RF270A', 'RF270C', 'RF288A', 'RF314A', 'RF333C', 'RF337C', 'RF338C', 'RF347A', 'RF347C', 'RF355A', 'RF355B', 'RF355C',
+            'RF356C', 'RF368A', 'RF373C', 'RF376A', 'RF376B', 'RF376C'):
+    FIXES.setdefault(who, {})['far'] = False
+for who, ahead in dict(
+        RF026C=(17, 22), RF030D=(None, 4), RF031A=(None, 7), RF066D=(None, 19), RF075B=(19, 22), RF091C=(16, 18),
+        RF092A=(5, 5), RF097D=(21, 23), RF098B=(9, 6), RF110D=(16, 21), RF113B=(None, 16), RF113D=(None, 15),
+        RF153D=(11, 8), RF155C=(11, 10), RF173B=(11, 11), RF174A=(12, 9), RF174B=(10, 17), RF174C=(5, 8),
+        RF307D=(8, 5), RF343C=(5, 5)).items():
+    FIXES.setdefault(who, {})['far'] = ahead

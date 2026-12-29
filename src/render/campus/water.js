@@ -176,7 +176,8 @@ export function waterPark(k,group){
  const bucket=new Group();bucket.position.set(0,10.5,14);root.add(bucket);
  piece(bucket,new CylinderGeometry(2.43,1.79,3.5,16),sun,0,0,0);
  piece(bucket,new TorusGeometry(2.42,.14,6,32),red,0,1.71,0).rotation.x=pi/2;
- for(const y of [-1.54,-.88,.95])piece(bucket,new TorusGeometry(2.11+y*.18,.091,6,32),y>0?red:steel,0,y,0).rotation.x=pi/2;
+ for(const y of [-1.54,-.88,.95])piece(bucket,new TorusGeometry(2.11+y*.18,.091,6,32),y>0?
+   red:steel,0,y,0).rotation.x=pi/2;
  const raft=piece(root,new TorusGeometry(.91,.29,8,32),sun,0,0,0);
  raft.rotation.x=pi/2;
  const target=piece(root,new TorusGeometry(.94,.22,8,26),red,0,0,0);

@@ -4,7 +4,7 @@ import numpy as np
 from kit import *
 from actor import *
 from actor import curve_rows, spread
-import ink
+import ink, seam
 
 VIEWS = ('front', 'back', 'side')
 INK = rgb(0x120d13)
@@ -89,23 +89,42 @@ class Driver(Figure):
     def art(self, heal=(), base=None, over=None, turn=62., side=True, only=None):
         """Lays the drawing on. `heal` lists (view, outline) to paint out; `only` {view: outline} keeps the drawing
         inside an outline and uses `base` elsewhere; `side` False leaves the side view out, 'lit' uses it on one side."""
-        layer = self.sheet.heal([h[1] if len(h) == 2 else (h[1], hexed(h[2])) for h in heal]) if len(heal) else None; base = None if base is None else hexed(base)
-        edge = 1/np.tan(np.radians(turn))
+        layer = self.sheet.heal([h[1] if len(h) == 2 else (h[1], hexed(h[2])) for h in heal], cloth=True) if len(heal) else self.sheet.cloth(); base = None if base is None else hexed(base)
+        filled = (np.abs(layer-self.sheet.cloth()).max(2) > 1e-4).astype('f') if layer is not None else None
         def paint(t):
-            a = t.get('angle'); s = np.abs(np.sin(a))*edge
-            if side is False: s = s*0-9
-            elif side == 'lit': s = np.where(np.sin(a)*self.lit > 0, s, -9)
-            pick = np.argmax(np.stack([np.cos(a), -np.cos(a), s]), 0); out = np.zeros(t.P.shape, 'f')
-            for i, v in enumerate(VIEWS):
-                m = pick == i
-                if not m.any(): continue
-                q = t.get(v)[m]; c = self.tone(self.sheet.sample(q[:, 0], q[:, 1], art=layer))
+            views, holes = [], []; far = np.abs(np.median(t.P[..., 0]))/self.k; in_front = self.forearms() if far < getattr(self, 'arm_x', 0)*.6 else None
+            drawn = self.sheet.fill if layer is None else layer
+            def inside(v, q, c):
                 if only and base is not None:
-                    if v in only: c = ink.over(np.broadcast_to(base, c.shape), c, ink.shape(q[:, 0], q[:, 1], only[v], 2.))
-                    elif only.get('*'): c = np.broadcast_to(base, c.shape)
-                out[m] = c
+                    if v in only: return ink.over(np.broadcast_to(base, c.shape), c, ink.shape(q[..., 0], q[..., 1], only[v], 2.))
+                    if only.get('*'): return np.broadcast_to(base, c.shape)
+                return c
+            at = [t.get(v) for v in VIEWS]
+            for v, q in zip(VIEWS, at):          # the nearest pixels are enough to choose by
+                look = lambda m: m[np.clip(q[..., 1].astype(int), 0, len(m)-1), np.clip(q[..., 0].astype(int), 0, m.shape[1]-1)]
+                hole = np.zeros(q.shape[:2], 'f') if filled is None else look(filled)
+                hole = np.where(look(self.sheet.solid), hole, 4)      # past the drawing's edge there are only streaks
+                if in_front is not None: hole = np.maximum(hole, look(in_front)*np.where(hole > 0, 1, 3))
+                views.append(inside(v, q, self.tone(look(drawn)))); holes.append(hole)
+            share = seam.weights(t.get('angle'), views, holes, turn, side, self.lit); out = np.zeros(t.P.shape, 'f')
+            for v, q, part in zip(VIEWS, at, share):
+                m = part > 0
+                if m.any(): out[m] += inside(v, q[m], self.tone(self.sheet.sample(q[m][:, 0], q[m][:, 1], art=layer)))*part[m][:, None]
             return over(t, out) if over else out
         return paint
+    def forearms(self):
+        """Where the drawings show forearms and hands: whatever lies behind them was never drawn."""
+        if getattr(self, 'forearms_', None) is None:
+            h, w = self.sheet.solid.shape; m = np.zeros((h, w), 'f'); X, Y = np.meshgrid(np.arange(w)+.5, np.arange(h)+.5); from_ = self.rows_['elbow']-self.arm_top
+            paths = [(A['c'][A['s'] >= from_], (A['L']+A['R'])[A['s'] >= from_]/2) for A in self.arm_art.values()]
+            if self.arm_side is not None: s = np.asarray(self.arm_side, 'f'); s = s[len(s)//2:]; paths.append((s[:, :2], s[:, 2]))
+            for c, r in paths:
+                if len(c) < 2: continue
+                way = unit(c[-1]-c[-2]); wide = float(np.max(r)); pts = [(p, q, u) for p, q, u in zip(c[:-1], c[1:], r)]+[(c[-1], c[-1]+way*wide*1.9, wide*.95)]
+                for p, q, u in pts:
+                    x0, y0 = np.maximum(np.minimum(p, q)-u-4, 0).astype(int); x1, y1 = (np.maximum(p, q)+u+5).astype(int); b = slice(y0, max(y1, y0)), slice(x0, max(x1, x0)); m[b] = np.maximum(m[b], ink.segment(X[b], Y[b], p, q)[0] < u+3)
+            self.forearms_ = (m > 0).astype('f')
+        return self.forearms_
     def pick(self, x, y, r=5):
         """The main lit colour round a pixel of the sheet, as it will look on the model."""
         p = self.tone(self.sheet.fill[y-r:y+r+1, x-r:x+r+1]).reshape(-1, 3); m = p.max(1); return np.median(p[m >= np.quantile(m, .45)], axis=0).astype('f')

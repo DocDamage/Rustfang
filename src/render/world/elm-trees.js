@@ -12,7 +12,8 @@ function limb(q,A,B,r,R){
 }
 export function elmTree(q,{x,y,z,w,h,evergreen},detail){
   const rng=createRng(Math.floor(x*2631)^Math.floor(z*12803));
-  const r=w*rng.range(1.1,1.48),angle=rng.range(0,TAU),color=evergreen?rng.pick([0x2d5939,0x3f703c,0x3e714d,0x598349,0x66894d]):rng.pick(leaves);
+  const r=w*rng.range(1.1,1.48),angle=rng.range(0,TAU),color=evergreen?rng.pick([0x2d5939,
+    0x3f703c,0x3e714d,0x598349,0x66894d]):rng.pick(leaves);
   const Y=y+h*rng.range(.24,.38),trunk=Math.min(.47,.09+h*.014);
   const root=[x,y-.5,z],joint=[x+.12,Y,z-.06];
   limb(q,root,joint,trunk*1.22,trunk*.83);

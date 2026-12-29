@@ -77,14 +77,16 @@ async function decode(){
   const m=await read('manifest',1,true);
   const blocks=buildings(await read('build',m.build),m.stats.buildings);
   const roads=network(await read('road',m.road),m);
-  const [mask,terrain,transit,tracks]=await Promise.all(['mask','terrain','transit','tracks'].map((k,i)=>read(k,m[k],i>1)));
+  const [mask,terrain,transit,tracks]=await Promise.all(['mask','terrain','transit',
+    'tracks'].map((k,i)=>read(k,m[k],i>1)));
   const [shops,signals,furniture]=await read('streetlife',3,true),fronts=new Map(),lights=new Map();
   for(const [id,i,d,kind,name] of shops)index(fronts,id,{i,u:d/10,kind,name});
   for(const [x,z] of signals)index(lights,Math.floor(x/10)*10000+Math.floor(z/10),[x,z]);
   furniture.forEach(([x,z],j)=>index(blocks.index.tiles,Math.floor(x/100)*1000+Math.floor(z/100),blocks.refs.length+j));
   const commuter=await read("commuter",1,true);
   const [platforms,mezzanines]=await Promise.all(['platforms','mezzanines'].map(k=>read(k,1,true)));
-  atlas={...m,platforms,mezzanines,commuter,fronts,lights,furniture,...blocks,...roads,mask:new Uint8Array(mask),h:new Uint16Array(terrain),transit,tracks};
+  atlas={...m,platforms,mezzanines,commuter,fronts,lights,furniture,...blocks,...roads,
+    mask:new Uint8Array(mask),h:new Uint16Array(terrain),transit,tracks};
 }
 export function ground({mask,h}){
   function cover(x,z){

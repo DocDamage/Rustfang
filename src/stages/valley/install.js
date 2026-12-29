@@ -172,7 +172,8 @@ export function installValley(p,entry){
  const route80=spines.filter(([,t])=>t.highway).flatMap(([,t,a])=>a);
  for(const [i,[x,z]] of [[9500,-2400],[17000,-5000],[30000,-5900],[39900,-7000],
   [24100,-68700],[31600,-20500],[estates[0][1],estates[0][2]+31]].entries()){
-  const points=i<4?route80:p.river.roads.filter(r=>!r[5]&&r[3]>=4&&Math.abs(x-r[2][0][0])<2500&&Math.abs(z-r[2][0][1])<2500).flatMap(r=>r[2]);
+  const points=i<4?route80:p.river.roads.filter(r=>!r[5]&&r[3]>=4&&Math.abs(x-r[2][0][0])<2500&&
+    Math.abs(z-r[2][0][1])<2500).flatMap(r=>r[2]);
   const dist=([u,v])=>Math.hypot(x-u,z-v);
   const near=points.reduce((a,b)=>dist(a)<dist(b)?a:b,[x+3000,z]);
   district(p,valleyNames[i+2],...(i===6?[x,z]:near),Math.PI/2);

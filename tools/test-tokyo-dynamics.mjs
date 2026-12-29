@@ -9,7 +9,8 @@ import {dynamics} from '../src/stages/tokyo/dynamics.js';
 import {createColliders} from '../src/physics/colliders.js';
 global.fetch=async url=>new Response(readFileSync(url));
 const start=async name=>{
-  const p=await tokyoWorld('Tokyo • '+name).prepare(),w=createWorld(34,p),f=addFighter(w,'hellblock'),cmd=createCommand();
+  const p=await tokyoWorld('Tokyo • '+name).prepare(),w=createWorld(34,p),f=addFighter(w,
+    'hellblock'),cmd=createCommand();
   return {p,w,f,field:p.tokyo.debris,advance(n){for(let i=0;i<n;i++)stepWorld(w,[cmd]);}};
 };
 {

@@ -79,7 +79,8 @@ function surfaces(k,c){
  });
 }
 function posters(k,c){
- const names={science:'ELEMENTS',digital:'PIXEL  /  RGB',music:'SCORE',art:'COLOR STUDY',shop:'ELEVATION',seminar:'READ  •  WRITE'};
+ const names={science:'ELEMENTS',digital:'PIXEL  /  RGB',music:'SCORE',art:'COLOR STUDY',
+   shop:'ELEVATION',seminar:'READ  •  WRITE'};
  for(const [type,name] of Object.entries(names)){
   finish(k,3.49,2.21,384,240,({c:g,rect,type:print,stamp})=>{
    const tone=hex(accents[type]);
@@ -179,12 +180,14 @@ function commonsHall(k,c){
     oval(x,v,h+y+.55,.45,.55,j%2?.56:.39,col);
     rod(x,v,h+y+.7,x,v,h+y+.77,.23,col);
    }
-   label(x-s*.35,z,h+3.42,5.47,.58,east?'YELLOWJACKETS   /   HONORS':'ACADEMICS   /   HONORS',color,-s*pi/2,east?sun:white);
+   label(x-s*.35,z,h+3.42,5.47,.58,east?'YELLOWJACKETS   /   HONORS':'ACADEMICS   /   HONORS',
+     color,-s*pi/2,east?sun:white);
   }
   for(const x of [s*6,s*26,s*46]){
    for(const t of sides)rod(x,t*1.58,h+3.97,x,t*1.58,h+4.69,.033,iron);
    box(x,0,h+3.29,.16,4,.76,color);
-   for(const t of sides)label(x+t*.093,0,h+3.67,3.85,.64,h?'SCIENCE   •   STUDIO':'HUMANITIES   •   MEDIA',color,t*pi/2,east?sun:white);
+   for(const t of sides)label(x+t*.093,0,h+3.67,3.85,.64,h?'SCIENCE   •   STUDIO':'HUMANITIES   •   MEDIA',
+     color,t*pi/2,east?sun:white);
   }
  }
 }

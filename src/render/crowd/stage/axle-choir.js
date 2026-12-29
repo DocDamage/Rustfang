@@ -15,8 +15,8 @@ export const AXLE_CHOIR = {
       const pick = swings(q, 0.5) * 0.07;
       p.aside *= 1 - solo * 0.4;
       stand(p, 'axle-stand', 0.44);
-      neck(p, 'axle-guitar', { up: 0.42 + solo * 0.32 + swings(q, 4) * 0.06, far: 0.6 - solo * swings(q, 1, 0, 0.16),
-        pick });
+      neck(p, 'axle-guitar', { up: 0.42 + solo * 0.32 + swings(q, 4) * 0.06,
+        far: 0.5 - solo * swings(q, 1, 0, 0.115), pick, fretGrip: true });
       if (mill > 0.05) {
         hand(p, R, mix(-0.12, -0.26 - Math.sin(a) * 0.36, mill), mix(1.05, 1.36 - Math.cos(a) * 0.46, mill),
           mix(0.36, 0.24, mill), 0.3);
@@ -30,8 +30,8 @@ export const AXLE_CHOIR = {
       const solo = during(q, 4, 12);
       brace(p, 0.07, 0.1, 0.12);
       tool(p, 'axle-amp', BODY, 0, 0.5, 0, 0.62, 0, -0.1);
-      neck(p, 'axle-guitar', { up: 0.4 + solo * 0.4, far: 0.62 - solo * swings(q, 1, 0, 0.2),
-        pick: swings(q, 0.5) * 0.07 });
+      neck(p, 'axle-guitar', { up: 0.4 + solo * 0.4, far: 0.54 - solo * swings(q, 1, 0, 0.15),
+        pick: swings(q, 0.5) * 0.07, fretGrip: true });
       Object.assign(p, { nod: 0.1 + hit(q) * 0.36, lean: mix(0.14, -0.22, solo), sway: swings(q, 4) * 0.07, twist:
         swings(q, 8) * 0.12 });
     },
@@ -48,15 +48,15 @@ export const AXLE_CHOIR = {
       p.aside *= 0.5;
       if (Math.abs(p.turn) > 1) p.turn = 0;
       p.drop += 0.07;
-      neck(p, 'axle-bass', { at: [-0.15, 0.94, 0.27], up: 0.34 + during(q, 12, 16) * 0.4, far: 0.74 - swings(q, 8, 0,
-        0.14), pick: slap * 0.06 - 0.02 });
+      neck(p, 'axle-bass', { at: [-0.15, 0.94, 0.27], up: 0.34 + during(q, 12, 16) * 0.4,
+        far: 0.49 - swings(q, 8, 0, 0.10), pick: slap * 0.06 - 0.02, fretGrip: true });
       Object.assign(p, { nod: 0.1 + hit(q, 2) * 0.42, lean: 0.12 + hit(q, 2) * 0.1 });
     },
     work(p, t) {
       const q = busk(t, 76, ['sway', 'sway', 'sway', 'sway']);
       brace(p, 0.06, 0.12, 0.04);
-      neck(p, 'axle-bass', { at: [-0.15, 0.95, 0.27], up: 0.36, far: 0.78 - swings(q, 16, 0, 0.2),
-        pick: hit(q, 0.5) * 0.05 - 0.02 });
+      neck(p, 'axle-bass', { at: [-0.15, 0.95, 0.27], up: 0.36, far: 0.49 - swings(q, 16, 0, 0.14),
+        pick: hit(q, 0.5) * 0.05 - 0.02, fretGrip: true });
       Object.assign(p, { nod: 0.24 + swings(q, 2) * 0.12, sway: swings(q, 4) * 0.05, look: swings(q, 32) * 0.3 });
     },
     walk(p) {
@@ -68,7 +68,7 @@ export const AXLE_CHOIR = {
   // Broke the first kit. This is the second. Do not ask about the van.
   'mu-axle-rook': {
     stage(p, q, house) {
-      seated(p, q, house, 'axle-kit', 'axle-stick');
+      seated(p, q, house, 'axle-kit', 'axle-stick', 2, true);
     },
     work(p, t) {
       const q = busk(t, 118, ['snap', 'snap', 'snap', 'snap']);

@@ -67,7 +67,8 @@ assert(w.ruin.owners.every(o=>o.down));
 console.log('All damage owners destroyed',w.ruin.owners.length);
 const active=new Set(p.colliders.list);
 assert(!original.some(s=>active.has(s)));
-console.log('Destroyed',p.coast.length+p.destructibleFixtures.length,'assemblies and removed',original.length,'colliders');
+console.log('Destroyed',p.coast.length+p.destructibleFixtures.length,'assemblies and removed',
+  original.length,'colliders');
 const land=p.colliders.land;
 assert.equal(land.heightAt(155,155),0);
 w.ruin.hurt(155,0,155,9,200,null);

@@ -24,7 +24,8 @@ export function groundAt(set, x, z, y, step, foot, out) {
   for (let i = 0; i < n; i++) {
     const s = near[i];
     const h = surfaceY(s, x, z);
-    if (h > y + (s.merge&&step>0?Math.max(.75,step):step) || h < out.y || (s.turned && !covers(s, x, z, foot))) continue;
+    if (h > y + (s.merge&&step>0?Math.max(.75,step):step) || h < out.y || (s.turned &&
+      !covers(s, x, z, foot))) continue;
     out.y = h;
     out.slopeX = s.slopeX;
     out.slopeZ = s.slopeZ;

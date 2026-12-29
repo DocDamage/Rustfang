@@ -1,7 +1,8 @@
 import {unit,tau} from '../world/grift-kit.js';
 const white=0xf6f2e2,steel=0x566573,glass=0x248aaa;
 export function replaced(x,z){
-  if(x>28950&&x<30200&&z>3200&&z<4050&&[[29029,3981],[29226,3536],[29375,3475],[30087,3301]].some(([u,v])=>Math.hypot(u-x,v-z)<24))return true;
+  if(x>28950&&x<30200&&z>3200&&z<4050&&[[29029,3981],[29226,3536],[29375,3475],[30087,
+    3301]].some(([u,v])=>Math.hypot(u-x,v-z)<24))return true;
   if(Math.hypot(x-24567,z-3555)<77)return true;
   return ((x-22548)/158)**2+((z+846)/144)**2<1||
     Math.abs(z+747)<153&&Math.abs(x-27704+.273*(z+747))<6||

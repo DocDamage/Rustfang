@@ -19,8 +19,8 @@ import { lendPictures } from './skins/lend.js';
 
 // The booth displays one machine. choose() and load() fetch the selected roster on demand.
 const opening = FIGHTER_IDS.slice(0, 1);
-export function createCast({ scene, page, quality }, world, skins) {
-  const drivers=driverLayer(scene);
+export function createCast({ scene, page, quality }, world, skins, options) {
+  const drivers=driverLayer(scene, options);
   const damage=skinDamage(world);
   const debris=debrisView(scene,world);
   const views = new Map();
@@ -66,9 +66,10 @@ export function createCast({ scene, page, quality }, world, skins) {
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
-    const root=drivers.draw(view,now,flow,f===world.hero?world.coco:null)??view.group;
+    const root=drivers.draw(view,now,flow,f===world.hero?world.coco:null,distance2,compact)??view.group;
     sampleHands(world,view);
-    if(view.damageRoot&&(view.damageRoot!==root||view.damageOwner!==f||view.damagePlacement!==f.placement||(!view.wasAlive&&f.alive)))damage.reset(view.damageRoot);
+    if(view.damageRoot&&(view.damageRoot!==root||view.damageOwner!==f||
+      view.damagePlacement!==f.placement||(!view.wasAlive&&f.alive)))damage.reset(view.damageRoot);
     view.damageRoot=root;view.damageOwner=f;view.damagePlacement=f.placement;view.wasAlive=f.alive;
     damage.apply(f,root);
   }

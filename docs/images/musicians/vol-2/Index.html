@@ -2,14 +2,19 @@
 <html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rustfang • Live roster 02</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#191715;color:#f9ead2;font:15px system-ui,sans-serif;display:grid;grid-template:65px 1fr/240px 1fr;height:100dvh}
+*{box-sizing:border-box}body{margin:0;background:#191715;color:#f9ead2;font:15px system-ui,sans-serif;display:grid;
+  grid-template:65px 1fr/240px 1fr;height:100dvh}
 header{grid-column:1/-1;display:flex;align-items:center;gap:15px;padding:0 20px;border-bottom:1px solid #594b41}
-strong,h1{font:bold italic 26px Georgia,serif;text-transform:uppercase;letter-spacing:-.5px;margin:0}strong{color:#ff713d}small,h2{font:bold 12px monospace;letter-spacing:1.4px;color:#d3bba4;text-transform:uppercase}small{margin-left:auto}
+strong,h1{font:bold italic 26px Georgia,serif;text-transform:uppercase;letter-spacing:-.5px;margin:0}strong{
+  color:#ff713d}small,h2{font:bold 12px monospace;letter-spacing:1.4px;color:#d3bba4;text-transform:uppercase}small{
+  margin-left:auto}
 nav{overflow:auto;border-right:1px solid #594b41;padding:0 12px 15px}
-button,a{font:inherit;font-weight:650;border:none;padding:9px 12px;background:#36302b;border-radius:3px;color:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
+button,a{font:inherit;font-weight:650;border:none;padding:9px 12px;background:#36302b;border-radius:3px;
+  color:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
 nav button{background:none;text-align:left;width:100%;padding:9px 10px}button:hover,a:hover{background:#503a2c}
 button:focus-visible,a:focus-visible{outline:2px solid #ffb689}
-b{font:13px monospace;color:#cfb5a0;margin-right:12px}button[aria-current=true]{background:#fa713e;color:#211714}button[aria-current=true] b{color:inherit}h2{margin:22px 10px 8px}
+b{font:13px monospace;color:#cfb5a0;margin-right:12px}button[aria-current=true]{background:#fa713e;color:#211714}
+  button[aria-current=true] b{color:inherit}h2{margin:22px 10px 8px}
 main{display:grid;grid-template-rows:auto 1fr auto;min-height:0;min-width:0;background:#100f0e}
 section,footer{display:flex;align-items:center;padding:13px 20px;gap:8px;flex-wrap:wrap}
 #type{color:#fc966f;font-weight:600;margin-right:auto}#crew{margin-right:auto;color:#dcc9b5}
@@ -18,7 +23,8 @@ img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
 .large img{width:max(145%,1400px);height:auto;cursor:zoom-out}
 @media(max-width:760px){
 body{grid-template:51px auto 1fr/100%;font-size:13px}
-nav{padding:6px;display:flex;align-items:center;gap:4px}h2{margin:6px}h1,strong{font-size:19px}small{font-size:10px}header{padding:0 12px;gap:6px}
+nav{padding:6px;display:flex;align-items:center;gap:4px}h2{margin:6px}h1,strong{font-size:19px}small{font-size:10px}
+  header{padding:0 12px;gap:6px}
 section,footer{padding:10px}h1{width:100%}figure{margin:0 4px}
 }
 </style>
@@ -26,9 +32,77 @@ section,footer{padding:10px}h1{width:100%}figure{margin:0 4px}
 <nav aria-label="Artists"></nav>
 <main><section><h1></h1><span id="type"></span><button id="zoom">Zoom in</button><a>Open PNG</a></section>
 <figure><img alt=""></figure>
-<footer><span id="crew"></span><button id="prev" aria-label="Previous sheet">←</button><button id="next" aria-label="Next sheet">→</button></footer></main>
+<footer><span id="crew"></span><button id="prev" aria-label="Previous sheet">←</button>
+  <button id="next" aria-label="Next sheet">→</button></footer></main>
 <script>
-const data=[{"name": "Last Rites FM", "genre": "Horrorcore", "crew": "Dirge / Static / S\u00e9ance", "file": "Groups/01_Last_Rites_FM.png"}, {"name": "Curb Voltage", "genre": "Rap rock", "crew": "Rush / Jinx / Brick", "file": "Groups/02_Curb_Voltage.png"}, {"name": "Iron Vesper", "genre": "Heavy metal", "crew": "Morga / Cairn / Ash", "file": "Groups/03_Iron_Vesper.png"}, {"name": "Sugar Circuit", "genre": "80s hair metal", "crew": "Kip / Rio / Tizzy", "file": "Groups/04_Sugar_Circuit.png"}, {"name": "Velvet Venom", "genre": "80s hair metal", "crew": "Raven / Dove / Ruby", "file": "Groups/05_Velvet_Venom.png"}, {"name": "Mile Marker", "genre": "Boom bap", "crew": "", "file": "Solo/06_Mile_Marker.png"}, {"name": "Cherry Toll", "genre": "Battle rap", "crew": "", "file": "Solo/07_Cherry_Toll.png"}, {"name": "Fog Index", "genre": "Industrial rap", "crew": "", "file": "Solo/08_Fog_Index.png"}, {"name": "Indigo Quill", "genre": "Jazz rap", "crew": "", "file": "Solo/09_Indigo_Quill.png"}, {"name": "Gravel Jack", "genre": "Southern rap", "crew": "", "file": "Solo/10_Gravel_Jack.png"}, {"name": "Mothbyte", "genre": "Glitch rap", "crew": "", "file": "Solo/11_Mothbyte.png"}],q=s=>document.querySelector(s),nav=q('nav'),pic=q('img'),panel=q('figure');
+const data=[
+  {
+    "name": "Last Rites FM",
+    "genre": "Horrorcore",
+    "crew": "Dirge / Static / Séance",
+    "file": "Groups/01_Last_Rites_FM.png"
+  },
+  {
+    "name": "Curb Voltage",
+    "genre": "Rap rock",
+    "crew": "Rush / Jinx / Brick",
+    "file": "Groups/02_Curb_Voltage.png"
+  },
+  {
+    "name": "Iron Vesper",
+    "genre": "Heavy metal",
+    "crew": "Morga / Cairn / Ash",
+    "file": "Groups/03_Iron_Vesper.png"
+  },
+  {
+    "name": "Sugar Circuit",
+    "genre": "80s hair metal",
+    "crew": "Kip / Rio / Tizzy",
+    "file": "Groups/04_Sugar_Circuit.png"
+  },
+  {
+    "name": "Velvet Venom",
+    "genre": "80s hair metal",
+    "crew": "Raven / Dove / Ruby",
+    "file": "Groups/05_Velvet_Venom.png"
+  },
+  {
+    "name": "Mile Marker",
+    "genre": "Boom bap",
+    "crew": "",
+    "file": "Solo/06_Mile_Marker.png"
+  },
+  {
+    "name": "Cherry Toll",
+    "genre": "Battle rap",
+    "crew": "",
+    "file": "Solo/07_Cherry_Toll.png"
+  },
+  {
+    "name": "Fog Index",
+    "genre": "Industrial rap",
+    "crew": "",
+    "file": "Solo/08_Fog_Index.png"
+  },
+  {
+    "name": "Indigo Quill",
+    "genre": "Jazz rap",
+    "crew": "",
+    "file": "Solo/09_Indigo_Quill.png"
+  },
+  {
+    "name": "Gravel Jack",
+    "genre": "Southern rap",
+    "crew": "",
+    "file": "Solo/10_Gravel_Jack.png"
+  },
+  {
+    "name": "Mothbyte",
+    "genre": "Glitch rap",
+    "crew": "",
+    "file": "Solo/11_Mothbyte.png"
+  }
+],q=s=>document.querySelector(s),nav=q('nav'),pic=q('img'),panel=q('figure');
 let current=0;
 data.forEach((act,i)=>{
  if(!i||(!act.crew&&data[i-1].crew)){
@@ -41,12 +115,17 @@ function show(i){
  current=(i+data.length)%data.length;let a=data[current];zoom(false);
  q('h1').textContent=a.name;q('#type').textContent=a.genre;q('#crew').textContent=a.crew||'Solo artist';
  pic.alt=a.name+' • four-view turnaround with stage equipment';pic.src=q('a').href=a.file;
- nav.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-current',current===j);if(j===current)b.scrollIntoView({block:'nearest',inline:'nearest'})})
+ nav.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-current',current===j);
+  if(j===current)b.scrollIntoView({block:'nearest',inline:'nearest'})})
 }
 q('#zoom').onclick=()=>zoom(!panel.classList.contains('large'));
-pic.onclick=e=>{const r=pic.getBoundingClientRect(),scale=Math.min(r.width/pic.naturalWidth,r.height/pic.naturalHeight),x=0.5+(e.clientX-r.left-r.width/2)/(pic.naturalWidth*scale),y=0.5+(e.clientY-r.top-r.height/2)/(pic.naturalHeight*scale);
- q('#zoom').click();if(panel.classList.contains('large'))panel.scrollTo(pic.width*x-panel.clientWidth/2,pic.height*y-panel.clientHeight/2)}
+pic.onclick=e=>{const r=pic.getBoundingClientRect(),scale=Math.min(r.width/pic.naturalWidth,
+  r.height/pic.naturalHeight),x=0.5+(e.clientX-r.left-r.width/2)/(pic.naturalWidth*scale),
+  y=0.5+(e.clientY-r.top-r.height/2)/(pic.naturalHeight*scale);
+ q('#zoom').click();if(panel.classList.contains('large'))panel.scrollTo(pic.width*x-panel.clientWidth/2,
+  pic.height*y-panel.clientHeight/2)}
 q('#prev').onclick=()=>show(current-1);q('#next').onclick=()=>show(current+1);
-document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}if(e.key==='Escape')zoom(false)}
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();
+  show(current+(e.key==='ArrowRight'?1:-1))}if(e.key==='Escape')zoom(false)}
 show(0)
 </script></html>

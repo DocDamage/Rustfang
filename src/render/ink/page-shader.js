@@ -101,6 +101,7 @@ void main() {
     float z=texture(tDepth,at).r;
     float crease=abs(texture(tDepth,at+sx).r+texture(tDepth,at-sx).r-2.*z)
       +abs(texture(tDepth,at+sy).r+texture(tDepth,at-sy).r-2.*z);
+    if(abs(mark.r*255.-${n(MARK.people)})<.5)crease=0.;
     float line=max(.85*step(.012,edge),.58*mark.b*smoothstep(.001,.006,crease));
     vec3 paint=texture(tColor,at).rgb;
     page=vec4(mix(paint,uPen,min(1.,line*uOutline)),1.);
@@ -162,6 +163,9 @@ void main() {
     strength = max(strength, max(a.b, b.b));
     farthest = min(farthest, 1.0 / max(da, db));
   }
+  // People have their own lines drawn on them. Creases of the model would only cut across those.
+  bool person = abs(me.r * 255.0 - ${n(MARK.people)}) < 0.5;
+  if (person) folds = parts = 0.0;
   float hazy = smoothstep(uHaze.x, uHaze.y, farthest);
   float detail = who >= 0 ? 1.0 - smoothstep(${n(INK.machineNear)}, ${n(INK.machineFar)}, far)
     : 1.0 - smoothstep(${n(INK.detailNear)}, ${n(INK.detailFar)}, far);
@@ -171,6 +175,7 @@ void main() {
   line = max(line, smoothstep(0.3, 1.6, folds) * detail * inner);
   line = max(line, smoothstep(0.8, 2.6, parts) * detail * 0.9 * inner);
   line *= strength * (1.0 - hazy * 0.72);
+  if (person) line *= mix(1.0, 0.45, smoothstep(16.0, 55.0, far)); // or it swallows them down the street
 
   // A rim in its own colour around any machine that is far away.
   vec3 rim = vec3(0.0);

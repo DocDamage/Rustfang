@@ -3,7 +3,7 @@ from night import *
 from cast.whistlestop_alt import ember
 
 SHEET, GROUND = '11_Drivers.webp', 1056
-PAGE = dict(cols=[(22, 233, 440, 583), (812, 975, 1126, 507), (1140, 1316, 1504, 507)], feet=967)
+PAGE = dict(cols=[(22, 233, 440, 583), (812, 975, 1126, 507), (1140, 1316, 1504, 507)], feet=967, bare=520)
 IRON, BONE, RUST, OIL = rgb(0x4b4642), rgb(0xd8c9a8), 0x7a5236, 0x1d1a1a
 
 def build(sheet):
@@ -14,7 +14,7 @@ def build(sheet):
            leg=[('hip', 602, 690, 40), (608, 745, 44), ('knee', 618, 812, 46), (614, 860, 42), ('ankle', 614, 915, 46), (624, 948, 60), (632, 1000, 70), (634, 1055, 73)], leg_others={'left': [(602, 690, 40), (608, 745, 44), (618, 812, 46), (614, 860, 42), (614, 915, 46), (624, 948, 60), (632, 1000, 70), (634, 1055, 73)], 'back right': [(2000, 690, 40), (2000, 745, 44), (1996, 812, 46), (2000, 860, 42), (2004, 915, 46), (2004, 948, 60), (2004, 1000, 68), (2006, 1022, 70)], 'back left': [(1840, 690, 40), (1820, 745, 44), (1800, 800, 46), (1808, 860, 42), (1806, 915, 46), (1790, 948, 70), (1780, 1000, 90), (1780, 1036, 94)]},
            leg_side=[(690, 1200, 1310), (745, 1196, 1314), (812, 1196, 1322), (860, 1214, 1318), (915, 1204, 1326), (948, 1130, 1350), (1000, 1096, 1358), (1055, 1086, 1360)],
            neck=430, chin=520, crown=318, head_col=1066, face_col=1090, shoulder_col=1300, waist=600, hip=690, arm_x=208, leg_x=94, chest=500, loose=('leg', 'arm'))
-    w = f.trunk_weights(); drawn = f.art(turn=66); f.torso(grown(drawn, plates, lambda t: np.cos(t.get('angle')) < .34)); f.arms(turn=54, joint=IRON, paint=f.art(side='lit', turn=54)); f.legs(paint=f.art(turn=56, side=False), tuck=1., side_find=False); f.hands(2.5, 0x4b4642, wide=.95, paint=f.ringed(0x544d48, .55, 5), claw=(104, 0x6d635b))
+    w = f.trunk_weights(); drawn = f.art(turn=66); f.torso(grown(drawn, plates, lambda t: np.cos(t.get('angle')) < .34)); f.arms(turn=54, joint=IRON, paint=f.art(side='lit', turn=54)); f.legs(paint=f.art(turn=56, heal=[('side', [(1090, 690), (1310, 690), (1306, 880), (1240, 906), (1090, 906)])]), tuck=1., side_find=False); f.hands(2.5, 0x4b4642, wide=.95, paint=f.ringed(0x544d48, .55, 5), claw=(104, 0x6d635b))
     f.rod('neck', [(0, 400, 1190), (0, 408, 1150), (0, 404, 1108)], [52, 46, 42], w, pipe, n=12, seg=16)
     for q in (-1, 1):
         j = (q+1)//2; r = f.rows_; f.blob(f'pauldron {q}', (q*(f.arm_x-14), r['shoulder']-4, 1298), (54, 62, 76), {f'clavicle{j}': 1} if False else f'clavicle{j}', plates, n=13, seg=24, density=1.2); f.add(torus(f'pauldron rim {q}', f.at(q*(f.arm_x+4), r['shoulder']+32, 1298), (0, 1, 0), 52*f.k, 7*f.k, 28, 7, bones=f'clavicle{j}', paint=f.metal(0x6a5444, 1.35)))

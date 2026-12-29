@@ -1,5 +1,6 @@
 import {audience} from './crowd.js';
-import {BoxGeometry,Color,CylinderGeometry,Group,IcosahedronGeometry,InstancedMesh,MeshLambertMaterial,Matrix4,Quaternion,Vector3} from 'three';
+import {BoxGeometry,Color,CylinderGeometry,Group,IcosahedronGeometry,InstancedMesh,
+  MeshLambertMaterial,Matrix4,Quaternion,Vector3} from 'three';
 import {inked} from '../../ink/shared.js';
 import {at} from '../../../stages/sports/grounds.js';
 
@@ -17,7 +18,8 @@ export function furnishing(group,a,land){
  group.add(root);
  const fans=[],batches=[[],[],[]],rng=dice(a.title+a.sport);
  const flat=(x,z)=>land.heightAt(...at(a,x,z))-base;
- const mat=new Matrix4(),q=new Quaternion(),pos=new Vector3(),size=new Vector3(),up=new Vector3(0,1,0),axis=new Vector3();
+ const mat=new Matrix4(),q=new Quaternion(),pos=new Vector3(),size=new Vector3(),
+   up=new Vector3(0,1,0),axis=new Vector3();
  function put(kind,x,y,z,w,h,d,color){
   mat.compose(pos.set(x,y,z),q,size.set(w,h,d));
   batches[kind].push(...mat.elements,color);

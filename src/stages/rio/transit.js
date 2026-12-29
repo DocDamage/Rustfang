@@ -2,7 +2,8 @@ import {unit} from '../world/grift-kit.js';
 import {moveCabin,queryArea,covers} from '../../physics/colliders.js';
 import {nearestOpen} from '../world/plan.js';
 const steel=0x233640,cream=0xffefce,red=0xd32730,yellow=0xffc134;
-const names=[['Cosme Velho','Corcovado'],['Praia Vermelha','Urca Sul'],['Urca Norte','Pão de Açúcar'],['Providência Oeste','Providência Leste']];
+const names=[['Cosme Velho','Corcovado'],['Praia Vermelha','Urca Sul'],['Urca Norte',
+  'Pão de Açúcar'],['Providência Oeste','Providência Leste']];
 export const terminals=[['Rio · Trem do Corcovado',25800,2295],['Rio · Bondinho',29029,3981],
   ['Rio · Morro da Urca',29375,3475],['Rio · Teleférico',26038,-2463]];
 

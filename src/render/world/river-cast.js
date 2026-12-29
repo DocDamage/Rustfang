@@ -12,7 +12,8 @@ import {performance} from '../../stages/river/playbill.js';
 import {actOf} from '../../config/musicians.js';
 import {createStageActs} from './stage-act.js';
 
-const roles=['Lounge Singer','Rock Guitarist','Jazz Musician','Stage Dancer','Casino Dealer','Festival Fan','Goth Clubber','Date Night'];
+const roles=['Lounge Singer','Rock Guitarist','Jazz Musician','Stage Dancer','Casino Dealer',
+  'Festival Fan','Goth Clubber','Date Night'];
 function lighting(root){
  const rig=new Group();
  const sources=[-2,-1,1,2].map(i=>{
@@ -47,7 +48,7 @@ export function createRiverCast(skins){
   const k=ROLES.findIndex(r=>r.name===role);
   for(let i=0;i<4;i++)ids.push(firstOf(k)+i%ROLES[k].count);
  }
- const folks=createFolk(root,ids.map(id=>FOLK[id]),0x832a28,{mark:MARK.props,lift:.8,line:.8},
+ const folks=createFolk(root,ids.map(id=>FOLK[id]),0x832a28,{mark:MARK.people,lift:.8,line:.8},
   {material:createMachineMaterial(skins.map),skins});
  root.name='Connecticut live';root.userData.loaded=folks.prepare();
  const light=lighting(root),felt=createFelt(root),acts=createStageActs(skins);

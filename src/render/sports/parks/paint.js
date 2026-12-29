@@ -8,7 +8,8 @@ export function profile(a){
  const d=a.d??(hoop?(a.rim+2.3):small?8:k==='tennis'?17.4:diamond?soft?33:46:(a.goal+2));
  const primary=a.color??(campus||t.includes('Haven')?0x143f79:edge?0x11574c:0x173959);
  const accent='#'+primary.toString(16).padStart(6,'0');
- const abbrev=a.style==='rucker'?'155':a.style==='cage'?'IV':t.replace(/Park|Field|Stadium|Athletic Complex/g,'').trim().split(' ').map(s=>s[0]).join('').slice(0,3);
+ const abbrev=a.style==='rucker'?'155':a.style==='cage'?'IV':t.replace(/Park|Field|Stadium|Athletic Complex/g,
+   '').trim().split(' ').map(s=>s[0]).join('').slice(0,3);
  return {w,d,primary,accent,abbrev,campus,edge,small,diamond,soft,shift:diamond&&!a.name?-(d-7):0};
 }
 

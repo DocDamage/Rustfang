@@ -119,6 +119,13 @@ export function batAt(rig, firm, { at, q }) {
   const size = rig.athlete, hand = size.sides[size.main];
   q.copy(hand.palmQ).multiply(spin.setFromAxisAngle(X, 1.75));
   at.copy(hand.palm);
+  if (rig.limbs?.[size.main]?.grip) {
+    // Main hand is above the support hand. Keep it on the actual shaft
+    // throughout the handoff, including when the second arm cannot reach.
+    q.setFromUnitVectors(Y, size.aim);
+    at.addScaledVector(size.aim, -.115 * firm);
+    return;
+  }
   if (firm < 0.02) return;
   spin.setFromUnitVectors(Y, size.aim);
   q.slerp(spin, firm);

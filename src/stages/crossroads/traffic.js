@@ -220,7 +220,8 @@ export function soundTraffic(plan,lines){
   const count=Math.ceil(len/(path.type==='M'?165:370));
   for(let j=0;j<count;j++){
    const a={plan,road:100+i,path,len,dir,d:len*(j+.35)/count,lane:0,
-    speed:/^95-[NS]$/.test(path.name)?27:path.type==='M'?25+(j%4)*2:15,tanker:path.type==='M'&&len>3000&&j%13===5,police:false,crash:0,chase:0};
+    speed:/^95-[NS]$/.test(path.name)?27:path.type==='M'?25+(j%4)*2:15,tanker:path.type==='M'&&
+      len>3000&&j%13===5,police:false,crash:0,chase:0};
    position(a);plan.transit.cars.push(a);
   }
  }

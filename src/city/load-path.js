@@ -5,8 +5,10 @@ import {facets,cutWall,rebuild,wallPoint} from '../stages/vegas/walls.js';
 function eligible(owner){
   const s=owner.object;
   return owner.shapes.length===1&&s.polygons?.length===1&&
-    owner.shapes[0].rings?.length===s.polygons[0].length&&owner.shapes[0].rings.every((r,i)=>r===s.polygons[0][i])&&s.roof-s.base>2.7&&
-    !s.shapes[0].roofProfile&&!s.hall&&!s.arcade&&!s.room&&!s.stores&&!s.community&&!s.venue&&!s.gate&&!s.hospital&&!s.unhRooms&&
+    owner.shapes[0].rings?.length===s.polygons[0].length&&owner.shapes[0].rings.every((r,
+      i)=>r===s.polygons[0][i])&&s.roof-s.base>2.7&&
+    !s.shapes[0].roofProfile&&!s.hall&&!s.arcade&&!s.room&&!s.stores&&!s.community&&
+      !s.venue&&!s.gate&&!s.hospital&&!s.unhRooms&&
     !s.taft&&!s.church&&!s.crown&&!s.carillon&&!s.poplar&&!s.icon&&!s.outline&&
     !s.fuelRoof&&!s.coastalPavilion;
 }

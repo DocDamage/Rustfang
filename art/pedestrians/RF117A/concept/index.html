@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>RF117A · Vintage Collector A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#231a19;color:#faeddc;font-family:system-ui}main{width:1152px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center}h1{font:italic bold 34px Georgia;margin:0 0 14px}small{color:#e6b573;letter-spacing:2px}article{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{display:grid;grid-template-columns:1fr 1fr;gap:3px}h2{font:600 13px system-ui;letter-spacing:1.5px;margin:4px 0 8px}figure{margin:0;height:558px;overflow:hidden;position:relative}img{position:absolute;max-width:none}a{color:inherit}footer{margin-top:20px}#front{display:none}main:has(#front:target){width:810px}#front:target{display:block}#front:target+article{display:none}#front figure{height:796px}
+</style><main><header><h1>Vintage Collector A</h1><small>RF117A &nbsp; / &nbsp; CASTING STUDY</small></header><div id="front"></div><article></article></main>
+<script>
+function pair(parent,label,x,y,k){
+const s=document.createElement('section');
+s.innerHTML='<h2>'+label+' · SHEET</h2><h2>REALISM CONCEPT</h2>';
+for(const [url,cx,top,height,width] of [['../../../../docs/images/pedestrians/turnarounds/RF117A_Vintage_Collector_F1.png',x,24,415,864],['live-action.png',y,22,876,1728]]){
+ const f=document.createElement('figure'), i=new Image();i.src=url;i.alt=label;
+ const scale=k/height;i.style.width=width*scale+'px';i.style.left='calc(50% - '+cx*scale+'px)';i.style.top='calc(50% - '+(top*scale+k/2)+'px)';if(label.startsWith("PROFILE")){f.style.clipPath="inset(0 27px)"} f.append(i);s.append(f)
+}parent.append(s)}
+pair(document.querySelector('#front'),'FRONT',145,270,753);
+for(const a of [['FRONT',145,270],['PROFILE A',350,674],['PROFILE B',525,1045],['BACK',720,1455]])pair(document.querySelector('article'),...a,526)
+</script><footer><a href="#front">Front detail</a> &nbsp; / &nbsp; <a href="#">All four views</a> &nbsp; / &nbsp; <a href="live-action.png">Full resolution</a></footer></main></html>
+

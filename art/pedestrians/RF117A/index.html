@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Vintage Collector A • RF117A</title>
+<style>
+*{box-sizing:border-box}body{background:#201b1c;color:#f9eddb;font:16px system-ui;margin:0}main{width:960px;margin:auto;padding:20px}header,.labels{display:flex;align-items:center;justify-content:space-between}header{margin:0 0 15px}h1{font:italic bold 30px Georgia;margin:0}a{color:#efc98e}section{display:grid;grid-template-columns:1fr 1fr;gap:4px}figure{position:relative;overflow:hidden;margin:0;height:846px;background:#998e8a}img{position:absolute;max-width:none}h2{font-size:13px;letter-spacing:2px;margin:12px 0;text-transform:uppercase}nav{display:flex;gap:18px}.labels span{width:49.7%}.close figure{height:458px}small{color:#eab880}button{color:inherit;background:none;border:none;cursor:pointer;font:inherit;padding:0}
+</style>
+<main><header><h1>Vintage Collector A <small> / RF117A</small></h1><nav></nav></header><div id="views"></div></main>
+<script>
+const src='../../../docs/images/pedestrians/turnarounds/RF117A_Vintage_Collector_F1.png';
+const views=[['Front','front',145],['Profile A','left',350],['Profile B','right',522],['Back','back',721]];
+function add(label,name,cx,close){
+const s=document.createElement('section');s.className=close?'close':'full';
+const size=close?3.86:1.945;
+const width=close?458:423;
+const y=close?77:231.5;
+s.innerHTML='<h2>'+label+' · Turnaround</h2><h2>'+label+' · Blender</h2><figure><img alt="Drawing" src="'+src+'" style="width:'+864*size+'px;left:'+(229-cx*size)+'px;top:'+((close?229:423)-y*size)+'px"></figure><figure><img alt="Sculpt" src="'+name+(close?'-detail':'')+'.png" style="width:'+width+'px;left:'+((458-width)/2)+'px;top:0"></figure>';
+document.querySelector('#views').append(s);
+}
+for(const [label,name,cx] of views){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>{location.hash=name};document.querySelector('nav').append(b)
+}
+function select(){let [label,name,cx]=views.find(v=>v[1]==location.hash.slice(1))||views[0];document.querySelector('#views').replaceChildren();add(label,name,cx,false);if(name!='back')add('Portrait',name,cx,true)}
+onhashchange=select;select()
+</script></html>
+

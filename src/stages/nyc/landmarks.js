@@ -3,7 +3,8 @@ const grid=-.506,stone=0xc7b599,metal=0x485866,light=0xffdb7a;
 const level=(p,x,z)=>p.colliders.land.surfaceHeightAt(x,z);
 function empire(p){
   const x=-44.6,z=1061.4,y=level(p,x,z);
-  const parts=[[0,22,127,59],[22,53,105,52],[53,69,78,46],[69,197,60,41],[197,259,54,38],[259,311,47,33],[311,320,39,28]];
+  const parts=[[0,22,127,59],[22,53,105,52],[53,69,78,46],[69,197,60,41],[197,259,54,38],
+    [259,311,47,33],[311,320,39,28]];
   for(const [h,H,w,d] of parts){
     const b=unit(p,x,z,'Empire State Building',grid);
     b.box(0,0,w,d,y+h,H-h,stone);
@@ -18,7 +19,8 @@ function empire(p){
     }
   }
   const b=unit(p,x,z,'Empire State · crown',grid);
-  for(const [h,H,r,R,c] of [[320,332,14,11,stone],[332,354,10,5,light],[354,373,5,3,metal],[373,381,3,2,stone],[381,443.2,1.6,.36,metal]]){
+  for(const [h,H,r,R,c] of [[320,332,14,11,stone],[332,354,10,5,light],[354,373,5,3,metal],
+    [373,381,3,2,stone],[381,443.2,1.6,.36,metal]]){
     b.pipe([0,y+h,0],[0,y+H,0],r,c,16,R);b.hit(0,0,2*r,2*r,y+h,H-h);
   }
   for(let j=0;j<12;j++)b.pipe([0,y+389+j*4,0],[0,y+390+j*4,0],1.7,j%2?0xbb3624:light);
@@ -36,7 +38,8 @@ function freedom(p){
     const a=unit(p,x,z,'One World Trade Center · glass',yaw),lo=i/12,hi=(i+1)/12;
     const pt=(k,t)=>{
       const theta=Math.PI/2*Math.floor(k/2)+Math.PI/4,beta=Math.PI/2*Math.ceil(k/2);
-      const [u,v]=a.at(45.96*(1-t)*Math.cos(theta)+32.5*t*Math.cos(beta),45.96*(1-t)*Math.sin(theta)+32.5*t*Math.sin(beta));
+      const [u,v]=a.at(45.96*(1-t)*Math.cos(theta)+32.5*t*Math.cos(beta),
+        45.96*(1-t)*Math.sin(theta)+32.5*t*Math.sin(beta));
       return [u,y+56+361*t,v];
     };
     for(let k=0;k<8;k++){

@@ -46,4 +46,5 @@ assert(versions().every((v,i)=>v===still[i]+1));
 assert.equal(records.filter(t=>t==='01:14').length,2);
 assert.equal(records.filter(t=>t==='4').length,2);
 assert.equal(records.filter(t=>t==='2').length,2);
-console.log('PASS 14 venue batches, 14 LED stages, 288 cabinet faces, three four-sided displays, live counters and pause');
+console.log(
+  'PASS 14 venue batches, 14 LED stages, 288 cabinet faces, three four-sided displays, live counters and pause');

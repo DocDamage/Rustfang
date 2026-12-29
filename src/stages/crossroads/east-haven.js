@@ -11,7 +11,8 @@ export const eastStarts=[
  ['Cosey Beach Avenue',3335,7070,1.85]
 ];
 export async function loadEast(){
- const [town,roofs,...chunks]=await Promise.all(['streets','roofs','ground-0','ground-1','ground-2'].map(n=>loadElmFile('east/'+n+'.gz')));
+ const [town,roofs,...chunks]=await Promise.all(['streets','roofs','ground-0','ground-1',
+   'ground-2'].map(n=>loadElmFile('east/'+n+'.gz')));
  const grids=new Map();
  for(const [i,j,s] of chunks.flat()){
   const b=decodeBytes(s);
@@ -70,7 +71,8 @@ export function installEast(p,data,ids){
  }
  p.eastHaven={streets,buildings,trees,pitched};
  for(const {name,path} of streets){
-  if(!['COSEY BEACH AV','COSEY BEACH RD','SILVER SANDS RD','SORRENTO AV','GEORGE ST','142-E','337-E','100-N'].includes(name))continue;
+  if(!['COSEY BEACH AV','COSEY BEACH RD','SILVER SANDS RD','SORRENTO AV','GEORGE ST',
+    '142-E','337-E','100-N'].includes(name))continue;
   const r=route(path,9);
   for(let d=72,i=0;d<r.len-30;d+=165,i++){
    const dir=i%2?1:-1,lane=dir*1.75,q=sample(r,d,lane);

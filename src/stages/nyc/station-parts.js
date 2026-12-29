@@ -226,7 +226,8 @@ export function damage(h,x,y,z,wide){
   }
   for(const p of parts(h)){
     if(broken.has(p.id))continue;
-    const gap=Math.hypot(Math.max(0,Math.abs(x-p.x)-p.w),Math.max(0,Math.abs(y-p.y)-p.b),Math.max(0,Math.abs(z-p.z)-p.d));
+    const gap=Math.hypot(Math.max(0,Math.abs(x-p.x)-p.w),Math.max(0,Math.abs(y-p.y)-p.b),
+      Math.max(0,Math.abs(z-p.z)-p.d));
     if(wide&&gap<=7)destroy(p);
     else if(gap<best){best=gap;closest=p;}
   }

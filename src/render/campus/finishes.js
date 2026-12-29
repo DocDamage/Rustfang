@@ -1,4 +1,5 @@
-import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,CanvasTexture,DoubleSide,SRGBColorSpace} from 'three';
+import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,CanvasTexture,
+  DoubleSide,SRGBColorSpace} from 'three';
 
 // One canvas per finish. All copies, including opposing walls and upper floors,
 // share a single streamable mesh. Draw in metres with the origin at the centre.

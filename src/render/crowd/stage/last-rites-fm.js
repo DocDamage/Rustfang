@@ -2,13 +2,17 @@
 import { BODY, L, R, along, hand, tool } from '../pose.js';
 import { brace, idle, mix, round, sway } from '../moves.js';
 import { FIRST, LATER, between } from '../jobs/common.js';
-import { busk, during, glides, groove, hit, salutes, sings, stays, swings } from './common.js';
+import { during, glides, groove, hit, salutes, sings, stays, swings } from './common.js';
 
-/** The recorder on its strap at the left hip, with the cord to the microphone that is in the right hand. */
+const RECORDER_HIP = [0.252, 0.853, 0.122];
+
+/** The recorder clipped at the left hip, with the cord to the right-hand microphone. */
 function wired(p) {
-  tool(p, 'rites-recorder', BODY, 0, 0.75, 0, 0.3, 0.92 - p.drop, 0.15).size = 0.82;
+  const [x0, y0, z0] = RECORDER_HIP;
+  tool(p, 'rites-recorder', BODY, 0, 0.61, 0, x0, y0 - p.drop, z0).size = 0.82;
+  tool(p, 'rites-belt-strap', BODY);
   const { x, y, z } = p.hands[R];
-  along(p, 'rites-cord', x, y - 0.08, z, 0.26, 0.98 - p.drop, 0.2);
+  along(p, 'rites-cord', x, y - 0.08, z, x0, y0 + 0.06 - p.drop, z0 + 0.05);
 }
 
 export const LAST_RITES_FM = {
@@ -16,19 +20,18 @@ export const LAST_RITES_FM = {
   'mu-rites-dirge': {
     stage(p, q) {
       groove(p, q, 1, 0.3);
-      if (Math.abs(p.turn) > 1) p.turn = 0;
-      p.aside = 0;
-      p.turn *= 0.3;
+      p.aside = p.turn = p.rise = 0;
       glides(p);
       const [doom, down] = [during(q, 11, 16), hit(q, 2)];
-      const { x, z } = stays(p, 'rites-stand', 0, 0.44);
+      const stand = stays(p, 'rites-stand', 0.151, 0.289);
+      const { x, z } = stand;
       const beckon = during(q, 4, 9);
-      hand(p, R, mix(x - 0.03, -0.62, doom), mix(1.3 - p.drop * 0.4, 1.74 + down * 0.08, doom), mix(z - 0.02, 0.2,
-        doom),
-        0.35);
-      hand(p, L, mix(mix(x + 0.04, 0.34, beckon), 0.62, doom), mix(mix(1.12, 1.4 + swings(q, 1) * 0.05, beckon), 1.74
-        + down * 0.08, doom), mix(mix(z - 0.02, 0.62, beckon), 0.2, doom), 0.35);
-      Object.assign(p, { lean: mix(0.2 + down * 0.07, -0.16, doom), nod: mix(0.08 + down * 0.1, -0.1, doom),
+      hand(p, R, mix(x, -0.53, doom), mix(1.25, 1.69 + down * 0.075, doom), mix(z, 0.17, doom), 0.3, 0.1);
+      hand(p, L, mix(mix(x, 0.37, beckon), 0.53, doom), mix(mix(1.08, 1.39 + swings(q, 1) * 0.06, beckon),
+        1.69 + down * 0.075, doom), mix(mix(z, 0.51, beckon), 0.17, doom), 0.3, 0.1);
+      if (!doom) stand.right = 1.25;
+      if (!doom && !beckon && !(q.flash && q.good)) stand.left = 1.08;
+      Object.assign(p, { lean: mix(0.29 + down * 0.085, -0.16, doom), nod: mix(0.035 + down * 0.06, -0.1, doom),
         tilt: swings(q, 8) * 0.12 });
       salutes(p, q);
     },
@@ -75,12 +78,12 @@ export const LAST_RITES_FM = {
       const { x, y, z } = p.hands[R];
       if (hear > 0.05) {
         hand(p, L, mix(0.24, 0.19, hear), mix(1.02, 1.34, hear), mix(0.3, 0.12, hear), 0.5);
-        tool(p, 'rites-recorder', BODY, 0, mix(0.75, 1.35, hear), 0, mix(0.3, 0.27, hear), mix(0.92, 1.44, hear),
-          mix(0.15,
-          0.07, hear)).size = 0.82;
+        const [x0, y0, z0] = RECORDER_HIP;
+        tool(p, 'rites-recorder', BODY, 0, mix(0.61, 1.35, hear), 0, mix(x0, 0.27, hear),
+          mix(y0, 1.44, hear), mix(z0, 0.07, hear)).size = 0.82;
         along(p, 'rites-cord', x, y - 0.08, z, mix(0.26, 0.22, hear), mix(0.98, 1.36, hear), 0.14);
       } else {
-        hand(p, L, 0.33, 1.05, 0.24, 0.3);
+        hand(p, L, 0.27, 0.99, 0.2, 0.3);
         wired(p);
       }
       Object.assign(p, { lean: 0.16 * ask, tilt: 0.18 * ask + 0.2 * hear + Math.sin(t * 19) * 0.015, nod: 0.12 * hear,
@@ -89,7 +92,7 @@ export const LAST_RITES_FM = {
     walk(p, t, beat) {
       hand(p, R, -0.26, 1.02 + Math.sin(beat) * 0.05, 0.22, 0.2);
       tool(p, 'rites-spine-mic', R, 0.5);
-      hand(p, L, 0.33, 1.05, 0.22, 0.3);
+      hand(p, L, 0.27, 0.99, 0.19, 0.3);
       wired(p);
       Object.assign(p, { sway: Math.cos(beat) * 0.07, tilt: sway(t, 2.6) * 0.14, nod: 0.1 });
     },
@@ -100,18 +103,26 @@ export const LAST_RITES_FM = {
       const [call, drop] = [during(q, 2, 8), during(q, 13, 16)];
       const down = hit(q);
       brace(p, 0.04 + down * 0.04, 0.07, 0.04);
-      tool(p, 'rites-decks', BODY, 0, 0, 0, 0, 0, 0.6);
+      tool(p, 'rites-decks', BODY, 0, 0, 0, 0, 0, 0.52);
       const scratch = swings(q, 0.5) * (q.beat % 4 > 2 ? 1 : 0.2);
+      const bodySway = swings(q, 8) * 0.06;
       const a = q.beat * 0.785;
       for (const [i, k] of [[L, 1], [R, -1]]) {
-        const deck = [k * 0.4 + (i === L ? scratch * 0.05 : 0), 1.09, 0.52 + (i === L ? scratch : -scratch) * 0.07];
+        const mixControl = i === R ? during(q, 8, 12) : 0;
+        // Track the record surface as wrist pitch changes, then cross to the mixer fader.
+        const slide = (i === L ? scratch : -scratch) * 0.069;
+        const palmHeight = i === L
+          ? 1.102 - slide * 0.18 - slide * slide * 4.65 - p.drop * 0.189 + bodySway * 0.024
+          : 1.098 - slide * 0.016 - p.drop * 0.09 - bodySway * 0.051;
+        const deck = [mix(k * 0.41 + (i === L ? scratch * 0.052 : 0), -0.145, mixControl),
+          mix(palmHeight, 1.059, mixControl), mix(0.442 + slide, 0.412, mixControl)];
         // Round and round over the records, without touching them.
         const over = [k * (0.36 + Math.cos(a) * 0.1), 1.3 + Math.sin(a * 2 + i) * 0.05, 0.5 + Math.sin(a) * 0.08];
         const at = deck.map((v, n) => mix(mix(v, over[n], call), [k * 0.5, 1.8 + down * 0.08, 0.16][n], drop));
         hand(p, i, at[0], at[1], at[2], 0.4);
       }
       Object.assign(p, { nod: mix(mix(0.3 + down * 0.12, 0.42, call), -0.22, drop), tilt: swings(q, 8) * 0.14 * call,
-        lean: 0.12 - 0.16 * drop, sway: swings(q, 8) * 0.06 });
+        lean: 0.12 - 0.16 * drop, sway: bodySway });
     },
     work(p, t) {
       // Goes along the wall with a lamp, asking it things.

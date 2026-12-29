@@ -18,7 +18,9 @@ export async function loadRegion(){
  }
  const photos=new Set(await loadElmFile('region/tiles.json'));
  const extra=await loadElmFile('region/continuations.json.gz');
- return {river:await river,inland:await inland,sound:await loadSound(),east:await loadEast(),heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
+ return {river:await river,inland:await inland,sound:await loadSound(),east:await loadEast(),
+   heights,photos,extra,canopy:await loadElmFile('region/canopy.json.gz'),
+   inventory:await loadElmFile('region/interchanges.json.gz'),buildings:await loadElmFile('region/districts.json.gz')};
 }
 function terrain(heights,x,z,fallback){
  const a=Math.floor(x/1000),b=Math.floor(z/1000),h=heights.get(a+','+b);
@@ -104,14 +106,17 @@ export function installRelief(p,data){
   };
  }
  const water=land.waterAt;
- land.waterAt=(x,z)=>has(x,z)?water(x,z):x>=2200&&x<5800&&z>=3400&&z<8000&&raw(x,z)<.05?.05:x< -15900&&x> -17000&&z>10900&&z<12200&&raw(x,z)<-.35?0:-Infinity;
+ land.waterAt=(x,z)=>has(x,z)?water(x,z):x>=2200&&x<5800&&z>=3400&&z<8000&&
+   raw(x,z)<.05?.05:x< -15900&&x> -17000&&z>10900&&z<12200&&raw(x,z)<-.35?0:-Infinity;
  p.isLegacy=has;
  p.extensionTiles=(map,i,j)=>{
   const x=i*250,z=j*250;
   const addTile=(a,b,w,l)=>{
    if(has(a+1,b+1))return;
    const key='ext'+a+','+b,u=Math.floor(a/2000),v=Math.floor(b/2000);
-   const photo=land.newYork?.(a+w/2,b+l/2)?null:soundPhoto(data.sound,a,b,w,l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??townPhoto(a,b,w,l,data.photos.has(u+','+v)?{file:'region/'+u+'_'+v+'.webp',
+   const photo=land.newYork?.(a+w/2,b+l/2)?null:soundPhoto(data.sound,a,b,w,
+     l)??eastPhoto(data.east,a,b,w,l)??photoTile(i,j)??townPhoto(a,b,w,l,data.photos.has(u+','+v)?
+     {file:'region/'+u+'_'+v+'.webp',
     uv:[(a-u*2000)/2000,(b-v*2000)/2000,w/2000,l/2000]}:null);
    map.set(key,{key,x:a,z:b,w,l,north:true,photo});
   };

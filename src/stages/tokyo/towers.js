@@ -30,7 +30,8 @@ export function towerShapes(set,o,group){
     const floors=sides===12?(y===350?[340,345,350]:[445,450]):y===150?[145,150]:[250];
     const room={floors,id:o.id+':deck:'+y,base:o.base+floors[0],roof:o.base+y+5,
       name:o.name+' '+y+' m',host:o,group,observation:true,kind:'building',cell:o.cell,
-      use:'observatory',material:'glass',style:1,h:d*.72,rings:[polygon(r),polygon(sides===4?(r<10?2.1:5.9):11.6).reverse()]};
+      use:'observatory',material:'glass',style:1,h:d*.72,rings:[polygon(r),polygon(sides===4?
+        (r<10?2.1:5.9):11.6).reverse()]};
     room.high=room.base;room.arch={name:room.name};
     o.rooms.push(room);o.cell.objects.push(room);
   }

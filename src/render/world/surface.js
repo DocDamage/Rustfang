@@ -155,7 +155,9 @@ export function tileRibbons(plan,area){
   }
   const base=plan.baseStreetAt&&area.x%250===0&&area.z%250===0&&area.w<=250&&area.l<=250
     ?plan.baseStreetAt(area.x,area.z):plan.soundBase;
-  const {lines,sizes,profiles}=ribbonSegments(plan.soundStreetAt?plan.soundStreetAt(area.x,area.z).concat(base):(plan.rio||plan.nyc)?((plan.nyc??plan.rio).streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
+  const {lines,sizes,profiles}=ribbonSegments(plan.soundStreetAt?plan.soundStreetAt(area.x,
+    area.z).concat(base):(plan.rio||plan.nyc)?
+      ((plan.nyc??plan.rio).streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
   if(plan.nycPlan){
     const {dx,dz,nyc}=plan.nycPlan,x=area.x-dx,z=area.z-dz;
     const local=ribbonSegments(nyc.streets.get(x/250*1000+z/250)??[],{...area,x,z});

@@ -33,7 +33,8 @@ export function createDebris(game){
     const n=queryArea(set,Math.min(x,X)-r,Math.min(z,Z)-r,Math.max(x,X)+r,Math.max(z,Z)+r,near);
     for(let i=0;i<n&&fixed.size<156;i++){
       const s=near[i];
-      if(fixed.has(s)||s.rings||s.easy||!s.hx||!s.hz||s.under||s.rise||s.minY>=top||s.maxY<=floor||s.maxY<=s.minY)continue;
+      if(fixed.has(s)||s.rings||s.easy||!s.hx||!s.hz||s.under||s.rise||s.minY>=top||
+        s.maxY<=floor||s.maxY<=s.minY)continue;
       fixed.set(s,box(s.cx,(s.maxY+s.minY)/2,s.cz,s.hx,(s.maxY-s.minY)/2,s.hz,Math.atan2(s.sin,s.cos)));
     }
   }
@@ -49,7 +50,8 @@ export function createDebris(game){
     floor??=Math.min(y,floorOf(set.land,x,z));
     // Retire distant collision islands during sustained fighting.
     if(fixed.size>=156)for(const [s,b] of fixed){
-      if(pieces.some(p=>Math.hypot(p.body.position.x-b.position.x,p.body.position.z-b.position.z)<16+b.boundingRadius))continue;
+      if(pieces.some(p=>Math.hypot(p.body.position.x-b.position.x,
+        p.body.position.z-b.position.z)<16+b.boundingRadius))continue;
       sim.removeBody(b);fixed.delete(s);
     }
     const key=[Math.round(x/8),Math.round(z/8),Math.round(floor*4),sub].join('/');
@@ -84,6 +86,7 @@ export function createDebris(game){
           body.dusted=true;game.events.emit('debrisContact',body.position);
         }
       });
+      body.owner=source;
       // The detached armor begins inside the fighter's simplified hull.
       if(source)body.collisionFilterMask=~2;
       pieces.push({body,sub,source,origin,color:color&&i%3===0?color:palette[i%palette.length],age:0,

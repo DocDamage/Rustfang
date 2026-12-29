@@ -88,7 +88,8 @@ export function firefight(){
       const {x:X,y:Y,z:Z,life,max,burst}=shot,t=max-life;
       if(t<.095){
         const length=Math.hypot(X,Y-1.35,Z);
-        particle(X/2,(Y+1.35)/2,Z/2,.065,.065,length,0xffe156).quaternion.setFromUnitVectors(forward,direction.set(X,Y-1.35,Z).normalize());
+        particle(X/2,(Y+1.35)/2,Z/2,.065,.065,length,0xffe156).quaternion.setFromUnitVectors(forward,
+          direction.set(X,Y-1.35,Z).normalize());
       }
       if(t>.14)continue;
       for(let i=0;i<7;i++){

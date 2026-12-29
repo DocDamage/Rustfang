@@ -4,7 +4,8 @@ import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {places} from '../../src/stages/river/places.js';
 import {approaches} from '../../src/stages/river/approaches.js';
-const roads=['inland','river'].flatMap(dir=>JSON.parse(gunzipSync(readFileSync('assets/stages/elm-city/'+dir+'/roads.gz')))).concat(approaches);
+const roads=['inland','river'].flatMap(dir=>
+  JSON.parse(gunzipSync(readFileSync('assets/stages/elm-city/'+dir+'/roads.gz')))).concat(approaches);
 const graph=new Map();
 function node(point){
  const key=point.join();

@@ -64,7 +64,8 @@ for(const [ix,{name,path}]of streets.entries()){
    const target=sample(r,Math.min(r.len,start+6+Math.hypot(f.body.x-q.x,f.body.z-q.z)));
    const angle=f.yaw-Math.atan2(target.x-f.body.x,target.z-f.body.z);
    cmd.moveX=Math.max(-1,Math.min(1,2*Math.atan2(Math.sin(angle),Math.cos(angle))));
-   stepWorld(w,[cmd]);if(f.body.wall.hit){if(!j||j%10===0)console.log("hit",ix,t,j,f.body.wall.shape?.group,f.body.wall.shape?.hx);hits++;}
+   stepWorld(w,[cmd]);if(f.body.wall.hit){if(!j||j%10===0)console.log("hit",ix,t,j,
+     f.body.wall.shape?.group,f.body.wall.shape?.hx);hits++;}
   }
   const dist=Math.hypot(f.body.x-q.x,f.body.z-q.z);
   if(!(dist>2)){failures++;console.log('blocked',ix,name,t,dist);}

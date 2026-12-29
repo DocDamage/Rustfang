@@ -105,7 +105,8 @@ export function setWorldSky(scene,theme){
   const p=palettes[theme],sky=scene.userData.stageSky;
   const mist=p?.mist??LOOK.haze;
   if(scene.fog){
-    scene.fog.color.set(mist);scene.fog.near=p?190:LOOK.fogNear;scene.fog.far=theme==='tokyo'?385:p?WORLD_REACH:LOOK.fogFar;
+    scene.fog.color.set(mist);scene.fog.near=p?190:LOOK.fogNear;
+    scene.fog.far=theme==='tokyo'?385:p?WORLD_REACH:LOOK.fogFar;
   }
   if(!sky)return;
   scene.background.set(mist);

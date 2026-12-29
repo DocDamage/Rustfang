@@ -1,4 +1,5 @@
-import {BufferGeometry,Float32BufferAttribute,DoubleSide,Mesh,MeshBasicMaterial,CanvasTexture,SRGBColorSpace} from 'three';
+import {BufferGeometry,Float32BufferAttribute,DoubleSide,Mesh,MeshBasicMaterial,CanvasTexture,
+  SRGBColorSpace} from 'three';
 
 // One atlas and draw call per hall, including all the classroom door plates.
 export function labels(root){

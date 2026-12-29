@@ -14,7 +14,8 @@ const bills=[
  ['INFINITY HALL','Infinity Music Hall','cherry-toll',sky,13,126,'sail sway veil glide','jazz'],
  ['HARTFORD STAGE','Hartford Stage','indigo-quill',sky,8,140,'mirror tick turn fall','dance'],
  ['TOTAL MORTGAGE ARENA','Total Mortgage Arena','sugar-circuit',night,4,123,'twist fan spin snap','guitar'],
- ['HARTFORD HEALTHCARE AMPHITHEATER','Hartford HealthCare Amphitheater','sol-de-cobre',sky,17,124,'glide swell spin mirror','dance'],
+ ['HARTFORD HEALTHCARE AMPHITHEATER','Hartford HealthCare Amphitheater','sol-de-cobre',
+   sky,17,124,'glide swell spin mirror','dance'],
  ['THE KLEIN','The Klein','velvet-venom',crown,17,124,'sail veil bow sway','jazz'],
  ['PARK CITY MUSIC HALL','Park City Music Hall','mile-marker',night,10,120,'snap sway cruise twist','jazz']
 ];

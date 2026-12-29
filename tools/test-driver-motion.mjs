@@ -66,4 +66,5 @@ for(const id of ALL_IDS){
   rig.root.traverse(m=>m.geometry?.dispose());
 }
 for(const set of [fight,jump,titles])assert.equal(set.size,ALL_IDS.length);
-console.log(`PASS ${ALL_IDS.length} distinct strike and leap poses, 18 motion states, ${12*ALL_IDS.length} simulated kit performances`);
+console.log(`PASS ${ALL_IDS.length} distinct strike and leap poses, 18 motion states, ` +
+  `${12*ALL_IDS.length} simulated kit performances`);

@@ -9,6 +9,7 @@ import { KIT } from '../config/paint.js';
 import { createKitMesh } from './kit/kit-mesh.js';
 import { createCoat } from './kit/coat.js';
 import { createMachineMaterial } from './machine-material.js';
+import { createSculptedMachine } from '../sculpted/machine.js';
 import { createLampMaterial } from './marks/lamp-material.js';
 import { createPartMarks } from './marks/part-marks.js';
 import { countFrom, skinned, sortPieces, tie } from './pieces-mesh.js';
@@ -38,7 +39,9 @@ function createPartMesh(parts, { geo: solidGeo, coats }, brightGeo, { counts, pa
   const ink = { mark: MARK.machine, haze: INK.machineHaze, lift: INK.machineLift };
   const marks = createPartMarks(bones);
   const coat = createCoat(palette);
-  const solid = createMachineMaterial(skins.map, ink, marks.map, coat.uniforms);
+  const sculpted = parts.some((part) => part.shape.flat(4).some((piece) => piece.open));
+  const solid = (sculpted ? createSculptedMachine : createMachineMaterial)(skins.map, ink, marks.map, coat.uniforms,
+    parts[0]?.sculptMaps ?? null);
   const bright = createLampMaterial(marks.map, ink);
   const body = skinned(solidGeo, solid, skeleton);
   body.castShadow = true;

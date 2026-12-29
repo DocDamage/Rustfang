@@ -1,8 +1,8 @@
-// Turns one pose into eleven bones for one body. Joints and proportions are that person's own, and so is how far
+// Turns one pose into thirteen bones for one body. Joints and proportions are that person's own, and so is how far
 // they have to reach: hands and feet can be sent to a place instead of being turned to it.
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
-export const BONES = 11;
+export const BONES = 13;
 const REACH = 0.05; // how clear of the hips a hand hangs
 const CLOSE = 0.42; // how much of the wide stance on the sheets is left
 const SHOULDER = 1.36; // metres up, on somebody of the size poses are written for
@@ -27,20 +27,21 @@ export function strideScale({ coat, hem, joints }) {
 
 /** How this person stands at ease, from the way they were drawn. */
 export function restOf(info) {
-  const { joints, hands, feet, wide, deep = BELLY } = info;
+  const { joints, hands, feet, wide, deep = BELLY, stanceWidth = CLOSE } = info;
   const lean = (from, to) => Math.atan2(Math.abs(to[0]) - Math.abs(from[0]), from[1] - to[1]);
   const arms = [joints[3], joints[5]].map((joint, i) => {
     const drawn = lean(joint, hands[i]);
     const long = Math.hypot(hands[i][0] - joint[0], hands[i][1] - joint[1]);
     const clear = Math.asin(Math.min(0.6, Math.max(0, (wide + REACH - Math.abs(joint[0])) / long)));
-    const palm = joint.map((v, axis) => v + (hands[i][axis] - v) * PALM);
+    const palm = info.gripPivots?.[i] ?? joint.map((v, axis) => v + (hands[i][axis] - v) * PALM);
     return { drawn, hang: Math.min(drawn, Math.max(0.05, clear)), palm };
   });
   const legs = [joints[7], joints[9]].map((joint, i) => {
     const drawn = lean(joint, feet[i]);
     const long = Math.hypot(feet[i][0] - joint[0], feet[i][1] - joint[1]);
-    const foot = [joint[0] + (i ? -1 : 1) * Math.sin(drawn * CLOSE) * long, feet[i][1], feet[i][2]];
-    return { drawn, long, foot, ankle: feet[i] };
+    const stance = drawn * stanceWidth;
+    const foot = [joint[0] + (i ? -1 : 1) * Math.sin(stance) * long, feet[i][1], feet[i][2]];
+    return { drawn, stance, long, foot, ankle: feet[i] };
   });
   return { joints, arms, legs, stride: strideScale(info),
     size: (joints[3][1] + joints[5][1]) / 2 / SHOULDER, belly: Math.max(0, deep - BELLY) };
@@ -98,7 +99,7 @@ function reach(upper, parent, joint, middle, tip, target, px, py, pz) {
 }
 
 /** Works out the bones for `pose` about their own feet. `palms` gets where the two hands are. */
-export function bendBones(rest, pose, palms) {
+export function bendBones(rest, pose, palms, bareShoulders = false) {
   const { joints, arms, legs, size } = rest;
   const stride = pose.moving || !pose.mode ? rest.stride : 1;
   bones[HIPS].makeTranslation(0, -pose.drop * size * stride * stride, pose.shift * size);
@@ -111,9 +112,13 @@ export function bendBones(rest, pose, palms) {
     const hand = pose.hands[i];
     if (hand.on) {
       fit(rest, hand.x, hand.y, hand.z, palms[i]);
-      reach(arm, CHEST, joints[arm], joints[arm + 1], palm, palms[i], side * (0.45 + hand.out), -0.6 + hand.out, -0.5);
+      reach(arm, CHEST, joints[arm], joints[arm + 1], palm, palms[i], side * (0.45 + hand.out), -0.6 + hand.out, hand.poleZ ?? -0.5);
     } else {
-      hinge(bones[arm], bones[CHEST], joints[arm], -(i ? pose.armR : pose.armL), 0, side * (hang + pose.out - drawn));
+      // A continuous shoulder mesh loses volume as the upper arm approaches
+      // a half turn. Ease only the extreme overhead swing, never hand IK.
+      let lift = i ? pose.armR : pose.armL;
+      if (bareShoulders && lift > 1.95) lift = 1.95 + .49 * Math.tanh((lift - 1.95) / .49);
+      hinge(bones[arm], bones[CHEST], joints[arm], -lift, 0, side * (hang + pose.out - drawn));
       hinge(bones[arm + 1], bones[arm], joints[arm + 1], -(i ? pose.elbowR : pose.elbowL), 0, 0);
       palms[i].set(...palm).applyMatrix4(bones[arm + 1]);
     }
@@ -124,10 +129,23 @@ export function bendBones(rest, pose, palms) {
       reach(leg, HIPS, joints[leg], joints[leg + 1], legs[i].ankle, sole, side * 0.12, 0.05, 1);
       continue;
     }
-    const stance = legs[i].drawn;
+    const { stance, drawn: legBind } = legs[i];
     hinge(bones[leg], bones[HIPS], joints[leg], -stride * (i ? pose.legR : pose.legL), 0,
-      side * (stance * CLOSE + pose.apart - stance));
+      side * (stance + pose.apart - legBind));
     hinge(bones[leg + 1], bones[leg], joints[leg + 1], stride * (i ? pose.kneeR : pose.kneeL), 0, 0);
+  }
+  // Keep the pivot on the posed shin, but let the sole level independently.
+  // Ankle pitches are in character space. Positive pitch lifts the heel.
+  for (let i=0;i<2;i++) {
+    const shin=bones[8+2*i], foot=bones[11+i], pivot=legs[i].ankle;
+    const pitch=i ? pose.ankleR : pose.ankleL;
+    if (pitch == null && !pose.plant && !pose.moving) {
+      foot.copy(shin);
+      continue;
+    }
+    at.fromArray(pivot).applyMatrix4(shin);
+    foot.makeRotationX(pitch ?? Math.max(0, stride*(i ? pose.kneeR-pose.legR : pose.kneeL-pose.legL))*.48);
+    foot.setPosition(at.sub(sole.fromArray(pivot).applyMatrix4(foot)));
   }
   return bones;
 }

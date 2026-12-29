@@ -8,7 +8,8 @@ export function createSpray(scene){
   const colors=new Float32BufferAttribute(new Float32Array(count*3),3);
   geometry.setAttribute('position',positions);
   geometry.setAttribute('color',colors);
-  const mesh=new Points(geometry,new PointsMaterial({size:.096,vertexColors:true,transparent:true,opacity:.81,depthWrite:false}));
+  const mesh=new Points(geometry,new PointsMaterial({size:.096,vertexColors:true,
+    transparent:true,opacity:.81,depthWrite:false}));
   mesh.material.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec2 drop=(gl_PointCoord-.5)*2.;

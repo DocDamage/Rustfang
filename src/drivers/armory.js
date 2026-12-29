@@ -1,10 +1,10 @@
 import {relic} from './relic.js';
 const ink=0x1b1521,bone=0xffdda2;
-export function rewardWeapon(d,i,gun,o,r,c,t){
+export function rewardWeapon(d,i,gun,o,r,c,t,fitted){
   const a=i<3?d.color:0x475062,b=d.trim,n=i%3;
   if(gun){
     // Braced arc pistol, vented harpoon carbine and drum-fed rotary cannon.
-    r(ink,0,-.046,.09,.083,.222,.101,0,-.32);
+    if(!fitted)r(ink,0,-.046,.09,.083,.222,.101,0,-.32);
     r(a,0,.062,.081,.168,.134,.346);
     const end=.343+.067*n;
     for(const q of [-1,1]){

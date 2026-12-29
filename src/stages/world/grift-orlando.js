@@ -11,7 +11,8 @@ const meters=([x,z])=>[x*.1,z*.1];
 async function decode(){
   const chunks=(name,n,read=loadElmFile)=>Promise.all(Array.from({length:n},(_,i)=>read('../orlando/'+name+i+'.gz')));
   const [roads,blocks,dem,water,trees,[surveys,bridges]]=await Promise.all([chunks('roads',4),chunks('blocks',10),
-    chunks('dem',8,loadElmBytes),loadElmBytes('../orlando/water.gz'),chunks('trees',2),loadElmFile('../orlando/surveys.gz')]);
+    chunks('dem',8,loadElmBytes),loadElmBytes('../orlando/water.gz'),chunks('trees',2),
+      loadElmFile('../orlando/surveys.gz')]);
   const heights=new Int16Array(1501*1601);
   let offset=0;
   for(const a of dem){new Uint8Array(heights.buffer).set(a,offset);offset+=a.byteLength;}
@@ -47,7 +48,8 @@ export function orlando(p){
   if(!data)return;
   const {streets,blocks,trees}=data,land=p.colliders.land;
   p.orlando=true;p.roads.push(...streets);
-  decks(p,data.bridges.map(([name,width,path,layer,oneway])=>({name,width,path,lanes:Math.max(1,Math.round((width-2.7)/3.65)),layer,oneway})));
+  decks(p,data.bridges.map(([name,width,path,layer,oneway])=>({name,width,path,lanes:Math.max(1,
+    Math.round((width-2.7)/3.65)),layer,oneway})));
   const links=p.roads.filter(s=>s.entrance);
   const reserved=new Set();
   for(const {path,width} of links){

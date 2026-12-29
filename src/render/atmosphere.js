@@ -41,6 +41,7 @@ export function outdoorLighting(scene,sky,sun,fill){
   return {
     direction,
     update(a,active){
+      SHARED.climate.value.set(active?a.cloud:0,Math.min(1,a.water*.28+a.rain*.5),a.dx,a.dz);
       SHARED.roadWeather.value.set(a.water,a.rain,a.soil,a.dx*.15);
       scene.userData.air=active?a:null;
       if(!active){u.sun.value.w=0;direction.set(62,118,-74);return;}

@@ -38,5 +38,6 @@ export const horrorClips=[
   'The Inferno',
 ].map(title=>({
   title,
-  url:new URL('../../../assets/videos/vegas/horror/'+title.toLowerCase().replaceAll(' ','-')+'.webm',import.meta.url).href,
+  url:new URL('../../../assets/videos/vegas/horror/'+title.toLowerCase().replaceAll(' ',
+    '-')+'.webm',import.meta.url).href,
 }));

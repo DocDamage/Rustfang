@@ -161,7 +161,8 @@ function grandstand(k,c){
   for(let j=-7;j<=7;j++)rod(48.4*s,z+j*2,3.36,48.4*s,z+j*2,4.52,.063,iron);
   rod(48.4*s,z-14,4.52,48.4*s,z+14,4.52,.074,iron);
   box(48.4*s,z,4.59,1.47,12.66,.19,c.color);
-  label(47.64*s,z,4.15,12.62,1.04,c.east?'EAST HAVEN   •   YELLOWJACKETS':'HILLHOUSE   •   BOWEN FIELD',c.color,-s*pi/2,c.east?sun:white);
+  label(47.64*s,z,4.15,12.62,1.04,c.east?'EAST HAVEN   •   YELLOWJACKETS':'HILLHOUSE   •   BOWEN FIELD',
+    c.color,-s*pi/2,c.east?sun:white);
   for(let j=0;j<7;j++)box(42*s,z+j*2-6,.63,.87,1.81,.22,j%2?c.color:white);
  }
 }

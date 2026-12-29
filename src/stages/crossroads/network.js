@@ -49,7 +49,8 @@ export function motorway(p,r){
    if(Math.floor(d/29)%4===0&&!reserved(x,z,29)&&!reserved(x,z,58,r.name))
     street(p,x,z,3,point.yaw+side*east,true);
   }else{
-   const h=10+7*Math.sin(d),y=p.colliders.land.heightAt(x,z),shape=addBlock(p.colliders,{x,z,hx:.32,hz:.32,y0:y,y1:y+5});
+   const h=10+7*Math.sin(d),y=p.colliders.land.heightAt(x,z),shape=addBlock(p.colliders,
+     {x,z,hx:.32,hz:.32,y0:y,y1:y+5});
    p.trees.push({x,z,y,h,w:h*.23,shape,kind:'pine'});
   }
  }
@@ -107,7 +108,8 @@ export function mountain(p){
 }
 export function network(name){
  const below=rooms.some(([label])=>name===label),floods=[];
- const land={heightAt:below?()=>0:elevation,waterAt:(x,z)=>floods.find(f=>Math.abs(x-f.x)<65&&Math.abs(z-f.z)<65)?.level??-Infinity};
+ const land={heightAt:below?()=>0:elevation,waterAt:(x,z)=>floods.find(f=>Math.abs(x-f.x)<65&&
+   Math.abs(z-f.z)<65)?.level??-Infinity};
  const bounds=below?{minX:-900,maxX:900,minZ:230,maxZ:1160}:
   {minX:-69000,maxX:15400,minZ:-30700,maxZ:40000};
  const p=createWorldPlan(name,below?'lower-city':'crossroads','crossroads',bounds,land);
@@ -127,6 +129,7 @@ export function network(name){
  }
  const poses=starts.map(([x,z,yaw])=>({x,z,y:land.heightAt(x,z),yaw,spar:''}));
  p.spawn=poses[0];p.homes=poses.slice(1,4);p.plan={starts,startDistricts:[starts]};
- for(const [,x,z,r] of entries)for(const s of [-1,1])p.pickups.push([x+s*48*Math.sin(r)+4*Math.cos(r),z+s*48*Math.cos(r)-4*Math.sin(r)]);
+ for(const [,x,z,r] of entries)for(const s of [-1,1])p.pickups.push([x+s*48*Math.sin(r)+4*Math.cos(r),
+   z+s*48*Math.cos(r)-4*Math.sin(r)]);
  p.transit.decks=p.coast.filter(a=>a.deck);return p;
 }

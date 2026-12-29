@@ -14,12 +14,14 @@ for(let i=0;i<r.count;i++)if(r.community[i]&&r.refs[i]!==0xffffffff){
   const code=r.community[i];
   total++;areas.set(code,(areas.get(code)??0)+1);
 }
-console.log(total,'active community buildings in',areas.size,'codes;',r.paths.length,'paths,',r.steps.length,'stairways');
+console.log(total,'active community buildings in',areas.size,'codes;',r.paths.length,
+  'paths,',r.steps.length,'stairways');
 assert(areas.size>850&&total>150000);
 const p=worldByName(hillsideStarts[0][0])(),w=createWorld(41,p),driver=addFighter(w,'hellblock');
 const cmd=createCommand();cmd.throttle=1;
 const level=p.colliders.land.heightAt;
-for(const asset of ['Feira','Poste','Bandeirinhas']){const objects=p.coast.filter(o=>o.asset===asset);console.log(asset,objects.length);assert(objects.length>0);}
+for(const asset of ['Feira','Poste','Bandeirinhas']){const objects=p.coast.filter(o=>o.asset===asset);
+console.log(asset,objects.length);assert(objects.length>0);}
 for(const [i,[name,x,z]] of hillsideStarts.entries()){
   assert(worldByName(name));
   const code=ids[i];

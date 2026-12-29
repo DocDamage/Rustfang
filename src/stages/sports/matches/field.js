@@ -1,4 +1,5 @@
-import {clamp,dir,team,move,steer,pose,place,separate,nearest,gap,launch,fly,finish,players,carry,wait,point,say,aimPass} from './engine.js';
+import {clamp,dir,team,move,steer,pose,place,separate,nearest,gap,launch,fly,finish,
+  players,carry,wait,point,say,aimPass} from './engine.js';
 
 export function field(m){
  const hoops=m.kind==='basketball';
@@ -8,7 +9,9 @@ export function field(m){
  const shape=hoops?[[0,0],[-.72,.27],[.72,.27],[-.45,.58],[.45,.58]]:
   [[0,0],[-.68,.26],[.68,.26],[-.32,-.12],[.32,-.12],[0,-.31],[-.7,-.5],[.7,-.5],[-.25,-.66],[.25,-.66],[0,-.93]];
  let round=1,clock=period,shot=24,steal=0,extra=false,penalties=false,kicks=0;
- m.period=()=>penalties?'Shootout '+(1+Math.floor(kicks/2)):(extra?'OT':(hoops?'Q':'Half ')+round)+'   '+Math.floor(Math.ceil(clock)/60)+':'+String(Math.ceil(clock)%60).padStart(2,'0')+(hoops?'    SC '+Math.ceil(shot):'');
+ m.period=()=>penalties?'Shootout '+(1+Math.floor(kicks/2)):(extra?'OT':(hoops?
+   'Q':'Half ')+round)+'   '+Math.floor(Math.ceil(clock)/60)+':'+String(Math.ceil(clock)%60).padStart(2,
+   '0')+(hoops?'    SC '+Math.ceil(shot):'');
  function receive(p){
   const change=m.side!==p.t;
   if(change)shot=24;
@@ -177,5 +180,6 @@ export function field(m){
   }
  }
  start(0);m.step=tick;
- m.help=()=>penalties?(m.side?'Move to save':'Aim left or right   •   @ Shoot'):m.side?'@ '+(hoops?'Steal':'Tackle')+'    # Switch    $ Sprint':'@ Shoot    # Pass    $ Sprint';
+ m.help=()=>penalties?(m.side?'Move to save':'Aim left or right   •   @ Shoot'):m.side?
+   '@ '+(hoops?'Steal':'Tackle')+'    # Switch    $ Sprint':'@ Shoot    # Pass    $ Sprint';
 }

@@ -24,7 +24,8 @@ for(const [name] of gates.filter(([n])=>!process.argv[2]||n.includes(process.arg
  for(let i=0;i<300;i++){ai.think();stepWorld(w,cmd);}
  for(const {body:b} of w.fighters)assert([b.x,b.y,b.z].every(Number.isFinite));
  if(name==='Q Bridge'){
-  for(const a of p.coast){const g=coastMesh([a],true);assert(g.attributes.position.array.every(Number.isFinite));g.dispose();}
+  for(const a of p.coast){const g=coastMesh([a],true);assert(g.attributes.position.array.every(Number.isFinite));
+  g.dispose();}
   const deck=t.decks[4];w.ruin.hurt(deck.x,8.5,deck.z,1,999,w.hero);
   assert(deck.ruin.down&&!p.colliders.list.includes(deck.collision[0]));
  }

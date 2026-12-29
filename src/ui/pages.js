@@ -37,13 +37,15 @@ export function createPages(input, act, nav) {
     fighting: () => [
       { label: 'Resume', press: act.resume, value: () => (rounds.stale ? 'New match' : '') },
       { label: 'Photo mode', press: act.photo },
-      { label: 'Restart the match', press: () => rounds.mode === 'duel' ? act.duel() : act.fight() }, modes, fighter, level, place, moves, ...settings,
+      { label: 'Restart the match', press: () => rounds.mode === 'duel' ?
+        act.duel() : act.fight() }, modes, fighter, level, place, moves, ...settings,
       { label: 'Practice', note: 'Leaves the match for the dummies.', press: act.practise },
       garage('Leaves the match for Mister Till\'s back lot.'),
     ],
     results: () => [
       ...(rounds.career.current ? [{ label: 'Next championship event', press: act.nextCareer }] : []),
-      { label: 'Rematch', press: () => rounds.mode === 'duel' ? act.duel() : act.fight() }, modes, fighter, level, place,
+      { label: 'Rematch', press: () => rounds.mode === 'duel' ? act.duel() : act.fight() },
+        modes, fighter, level, place,
       garage('Bolt on whatever you have just won.'),
       { label: 'Practice', note: 'Dummies, and nobody gets wrecked.', press: act.practise },
     ],

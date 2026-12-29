@@ -13,13 +13,15 @@ export async function loadRiver(){
   ...['roads','homes','land'].map(n=>loadElmFile('valley/'+n+'.gz')),
   loadElmBytes('valley/water.gz'),loadElmFile('valley/drives.gz')
  ]);
- if(water.length!==1201*2601||shore.length!==7501*6501||cove.length!==1501*2001)throw Error('Invalid Connecticut shore atlas');
+ if(water.length!==1201*2601||shore.length!==7501*6501||
+   cove.length!==1501*2001)throw Error('Invalid Connecticut shore atlas');
  // Hartford's attached Civic Center frontage is rebuilt around the vehicle entrance.
  const entries=blocks.filter(([id,,ring])=>id!==1582426688&&!ring.some(([x,z])=>occupied(x,z,5)));
  const firstHome=entries.length;
  for(const row of homes)if(!occupied(...row[2][0],8))entries.push(row);
  const index=indexBuildings(entries.map(([id,,ring])=>[id,0,0,0,0,0,[ring]]));
- return {roads:roads.concat(approaches,streets,links),trees:trees.concat(land[3]),entries,index,shore,cove,water,land,drives,firstHome};
+ return {roads:roads.concat(approaches,streets,links),trees:trees.concat(land[3]),entries,
+   index,shore,cove,water,land,drives,firstHome};
 }
 // Negative stream ids leave the existing Sound and Westchester indexes intact.
 export function riverIndex(base,data){

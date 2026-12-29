@@ -49,12 +49,14 @@ export function createContestantFigures(root, material, skins) {
       const elbow = join(shoulder, 0, -0.267, 0);
       piece(elbow, model.forearms[i], palette);
       const hand = join(elbow, 0, -0.239, 0);
-      piece(hand, model.hands[i], palette);
+      const glove = piece(hand, model.hands[i], palette);
+      glove.geometry.computeBoundingBox();
+      const face = glove.geometry.boundingBox.max.z;
       const leg = join(base, side * 0.106, 0.89, 0);
       piece(leg, model.legs[i], palette);
       const knee = join(leg, 0, -0.441, 0);
       piece(knee, model.shins[i], palette);
-      return { side, shoulder, elbow, hand, leg, knee };
+      return { side, shoulder, elbow, hand, face, leg, knee };
     });
     const rig = { base, hips, head, tails, sides, held: null, slot: null };
     rigs.set(id, rig);
@@ -79,7 +81,8 @@ export function createContestantFigures(root, material, skins) {
     }
     const { geometry, tint } = gear.get(tool.key);
     rig.held = new Mesh(geometry, tint);
-    rig.held.position.set(0, -0.02, 0.038);
+    // The common handle is 88 mm deep. Seat its back 16 mm into the mitt.
+    rig.held.position.set(0, -.01, rig.sides[0].face + .044 - .016);
     rig.sides[0].hand.add(rig.held);
   }
 

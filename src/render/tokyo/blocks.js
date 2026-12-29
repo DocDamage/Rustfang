@@ -14,7 +14,8 @@ const accents=[0xff4a69,0x32e1da,0xffab37,0x7e9cff,0xffecd1,0xff421f];
 function house(q,o,detail,labels){
   const {base,roof,rings,style,ruin}=o,shape=o.shapes[0];
   const seed=Math.floor(Math.abs(shape.cx*3+shape.cz*13)),damaged=ruin?.stage>0;
-  const glass=o.h>21||style===1,color=damaged?0x49414a:o.colour??(glass?[0x54749a,0x888698,0x55607b][seed%3]:walls[seed%8]);
+  const glass=o.h>21||style===1,color=damaged?0x49414a:o.colour??(glass?[0x54749a,0x888698,
+    0x55607b][seed%3]:walls[seed%8]);
   const trim=accents[seed%6],shop=style===1||o.h>=13&&style!==2;
   if(o.room)drawShop(q,o,detail,trim);
   if(o.cut)remains(q,o);

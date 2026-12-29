@@ -50,7 +50,8 @@ function drag(f, dt, world) {
     t.body.y += (b.y + Math.abs(Math.sin(world.time * 17 + i)) * 0.9 - t.body.y) * Math.min(1, dt * 14);
     Object.assign(t.body, { vx: b.vx, vy: 0, vz: b.vz });
     t.yaw += dt * (i % 2 ? 9 : -9);
-    if (!t.isDummy && scriptedContact(world,f,t,{volume:'chain'})!==null) t.suffer((shareOf(t, impound.drag) * dt) / impound.time, f);
+    if (!t.isDummy && scriptedContact(world,f,t,{volume:'chain'})!==null) t.suffer((shareOf(t,
+      impound.drag) * dt) / impound.time, f);
   });
 }
 

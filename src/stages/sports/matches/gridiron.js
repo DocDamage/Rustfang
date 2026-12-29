@@ -1,10 +1,12 @@
-import {clamp,dir,team,move,steer,pose,place,separate,nearest,gap,launch,fly,finish,players,carry,wait,say,aimPass} from './engine.js';
+import {clamp,dir,team,move,steer,pose,place,separate,nearest,gap,launch,fly,finish,
+  players,carry,wait,say,aimPass} from './engine.js';
 
 export function gridiron(m){
  const yard=.9144,end=50*yard,h=m.h=60*yard,w=m.w=24.38;
  players(m,11);
  let quarter=1,clock=75,down=1,first,line,elapsed,passed,snapDelay,ot=false;
- m.period=()=> (ot?'OT':'Q'+quarter)+'  '+Math.floor(Math.ceil(clock)/60)+':'+String(Math.ceil(clock)%60).padStart(2,'0')+
+ m.period=()=> (ot?'OT':'Q'+quarter)+'  '+Math.floor(Math.ceil(clock)/60)+':'+
+   String(Math.ceil(clock)%60).padStart(2,'0')+
  '   '+['1st','2nd','3rd','4th'][down-1]+' & '+(Math.abs(first)>=end?'goal':Math.ceil(Math.abs(first-line)/yard-.001));
  function set(t,y,fresh=true){
   if(clock<=0){
@@ -83,7 +85,8 @@ export function gridiron(m){
    const f=m.flight;
    if(!fly(m,dt))return;
    if(f.kind==='fg'){
-    if(Math.abs(f.x)+f.radius<2.82&&f.z-f.radius>(m.site.bar??3.11)){m.score[t]+=3;m.won=t;change(d*25*yard,'Field goal!');}
+    if(Math.abs(f.x)+f.radius<2.82&&f.z-f.radius>(m.site.bar??3.11)){m.score[t]+=3;m.won=t;
+    change(d*25*yard,'Field goal!');}
     else change(line,'Wide • missed kick');
    }else if(f.kind==='punt')change(f.y,'Punt');
    else{
@@ -117,5 +120,6 @@ export function gridiron(m){
  }
  set(0,25*yard);m.step=tick;
  m.help=()=>m.phase==='snap'?(m.side?'Defense   •   Watch the snap':'@ Snap    $ '+(h+line<=54?'Field goal':'Punt')):
-  m.side?'@ Tackle    # Switch    $ Sprint':passed?'Run for the end zone    $ Sprint':'@ Pass    # Hand off    $ Sprint';
+  m.side?'@ Tackle    # Switch    $ Sprint':passed?
+    'Run for the end zone    $ Sprint':'@ Pass    # Hand off    $ Sprint';
 }

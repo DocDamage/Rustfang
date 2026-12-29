@@ -1,3 +1,4 @@
+import {poseCorrectives} from '../drivers/correctives.js';
 // Turns a sports pose into joint rotations on a driver, sculpted (32 bones) or drawn (plain joints).
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { AT } from './pose.js';
@@ -215,7 +216,69 @@ export function applyPose(rig, p, held = HOLD, dt = 0) {
   }
   size.grip.applyQuaternion(size.chestQ).add(size.chestAt);
   size.aim.applyQuaternion(size.chestQ);
+  if (b && limbs.every(limb => limb.grip)) {
+    // IK can stop short at full reach. Use the wrist that actually got drawn.
+    for (let i = 0; i < 2; i++) readPalm(rig, i);
+    if (held.bat) fitHandle(rig, held, p);
+    poseCorrectives(rig);
+  }
+  for (const limb of limbs) limb.curl?.(held.bat ? 1 : Math.max(.08,1-held.radius*7));
   for (const limb of limbs) limb.items.forEach((item) => { item.visible = false; });
+}
+
+const localAxis = v(), shaft = v(), deltaQ = q(), inverseRoot = q();
+function readPalm(rig, i) {
+  const wrist = rig.bones['wrist' + i], part = rig.athlete.sides[i];
+  wrist.localToWorld(part.palm.copy(rig.limbs[i].grip));
+  rig.root.worldToLocal(part.palm);
+  rig.root.getWorldQuaternion(inverseRoot).invert();
+  wrist.getWorldQuaternion(part.palmQ).premultiply(inverseRoot);
+}
+
+// A cylindrical handle can enter the fist from either end. Choose the
+// smaller wrist correction, then measure the new palm centres after rotation.
+function fitHandle(rig, held, p) {
+  const { top } = held;
+  const { sides, main, chestQ } = rig.athlete;
+  const firm = Math.min(1, Math.max(0, p[AT.w]));
+  const bat = top === main;
+  if (bat) shaft.set(0,0,1).applyQuaternion(sides[main].palmQ);
+  else shaft.fromArray(p, AT.a).applyQuaternion(chestQ).normalize();
+  if (shaft.lengthSq() < 1e-8) shaft.set(0,0,1).applyQuaternion(sides[main].palmQ);
+  if (bat && firm > 0) {
+    const intended = offset.fromArray(p, AT.a).applyQuaternion(chestQ).normalize();
+    if (intended.lengthSq()>.9) {
+      if (shaft.dot(intended)<0) shaft.negate();
+      shaft.lerp(intended,firm).normalize();
+    }
+  }
+  for (let i = 0; i < 2; i++) {
+    const strength = i === main ? 1 : firm;
+    if (!strength) continue;
+    // The keyframe specifies the centre of the handle. Subtract the
+    // oriented palm offset from that goal before solving the wrist again.
+    for (let pass = 0; pass < (firm > .02 ? 3 : 1); pass++) {
+      if (pass) {
+        const adjust = localAxis.copy(rig.limbs[i].grip).applyQuaternion(sides[i].palmQ)
+          .applyQuaternion(deltaQ.copy(chestQ).invert()).multiplyScalar(-firm);
+        armTo(rig,rig.athlete,p,i,held,0,adjust);
+        readPalm(rig,i);
+      }
+      localAxis.copy(shaft).applyQuaternion(deltaQ.copy(sides[i].palmQ).invert());
+      if (localAxis.z < 0) localAxis.negate();
+      deltaQ.setFromUnitVectors(offset.set(0,0,1),localAxis);
+      rig.bones['wrist'+i].quaternion.multiply(deltaQ.slerp(identity,1-strength));
+      readPalm(rig,i);
+    }
+  }
+  // At full contact both measured palm centres define the handle line,
+  // even for short forearms which stopped at the reach limit.
+  const span = offset.subVectors(sides[top].palm, sides[1-top].palm);
+  if (firm > .8 && span.lengthSq() > 1e-6) {
+    if (span.dot(shaft)<0) span.negate();
+    shaft.lerp(span.normalize(), Math.min(1,(firm-.8)*5)).normalize();
+  }
+  rig.athlete.aim.copy(shaft);
 }
 
 /** Undoes what only sports poses touch, so the fighting ones can take over. */
@@ -224,10 +287,11 @@ export function restBody({ hips, bones }) {
   if (bones) for (const i of [0, 1]) bones['foot' + i].quaternion.identity();
 }
 
-function armTo(rig, size, p, i, held, dt) {
+function armTo(rig, size, p, i, held, dt, adjust) {
   const { bones: b, limbs } = rig, part = size.sides[i], side = i ? 1 : -1, c = i ? AT.L : AT.R;
   const out = p[c + 3] * RAD;
   handGoal(at, size, p, i, held);
+  if (adjust) at.add(adjust);
   const target = part.at.copy(at);
   // An elbow hangs down and behind, and swings out and up as its angle grows.
   pole.set(side * (0.25 + Math.sin(out) * 1.3), -Math.cos(out), -0.55);

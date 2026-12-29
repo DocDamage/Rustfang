@@ -86,7 +86,8 @@ function swing(f, cmd, dt, world) {
     const contact=volumeContact(world,other,t.body.x, b.y + 1.8, t.body.z,whirl.extraRadius);
     if(contact===null)continue;
     s.hits.push(other);
-    if (landed(deliver(world, f, other, clipped, sin, cos, 1, contact))) world.events.emit('whirlClip', { by: f, target: other });
+    if (landed(deliver(world, f, other, clipped, sin, cos, 1, contact))) world.events.emit('whirlClip',
+      { by: f, target: other });
     f.hitstop = 0;
   }
   if (s.time > 0) return;

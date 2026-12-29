@@ -20,7 +20,8 @@ export function summitView(plan,X=summitX,Z=summitZ,compact=false){
       const a=i*Math.PI*2/n,x=X+r*Math.cos(a),z=Z+r*Math.sin(a);
       const y=level(x,z),water=land.waterAt(x,z)>y;
       const bright=Math.max(.56,Math.min(1.5,1+(level(x+30,z-30)-y)*.017));
-      const ink=water?0x438da2:plan.nyc?(land.cover(x,z)&8?0x578650:0x92867b):y>650?0x52604f:y>90?0x346044:y>40?0x577856:0x9e9b84;
+      const ink=water?0x438da2:plan.nyc?(land.cover(x,z)&8?0x578650:0x92867b):y>650?
+        0x52604f:y>90?0x346044:y>40?0x577856:0x9e9b84;
       const k=point(x,Math.max(0,y)-Math.max(0,(430-r)*.18),z,ink,water?.95:bright);
       if(j){
         const l=i===n-1?k+1-n:k+1;
@@ -45,12 +46,14 @@ export function summitView(plan,X=summitX,Z=summitZ,compact=false){
     if(refs[i]===0xffffffff)continue;
     const x=xs[i]/4,z=zs[i]/4,d=(x-X)**2+(z-Z)**2;
     if(d<(city?(plan.viewDistance??440)-30:480)**2||d>10500**2)continue;
-    const step=compact?(d<1400**2?75:d<3800**2?180:420):city?(d<2500**2?40:d<4900**2?88:185):d<3300**2?38:85,key=Math.floor(x/step)*10000+Math.floor(z/step);
+    const step=compact?(d<1400**2?75:d<3800**2?180:420):city?(d<2500**2?40:d<4900**2?
+      88:185):d<3300**2?38:85,key=Math.floor(x/step)*10000+Math.floor(z/step);
     if(occupied.has(key))continue;
     occupied.add(key);
     const h=level(x,z);
     if(h<0||h>300)continue;
-    const top=h+(city?(city.view.getUint16(refs[i]+9,true)/10||11):survey[i]??(h<45?12+i%33:6+i%9)),w=Math.min(compact?54:Infinity,step*.34);
+    const top=h+(city?(city.view.getUint16(refs[i]+9,true)/10||11):survey[i]??(h<45?
+      12+i%33:6+i%9)),w=Math.min(compact?54:Infinity,step*.34);
     const col=[0xe9d4b0,0xb2b9b9,0xdcba98,0xc8c6b8][i%4];
     const k=vertices.length/3;
     for(const y of [h-22,top])for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])point(x+a*w,y,z+b*w,col,y===top?1:.45);

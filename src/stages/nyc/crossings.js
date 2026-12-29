@@ -14,7 +14,8 @@ export function bridgeLevel(road,x,z,base){
   const s=spans.find(a=>road.name.includes(a[0]));
   if(!s)return base;
   const d=(x-s[1])*Math.sin(s[3])+(z-s[2])*Math.cos(s[3]);
-  const lower=road.name.includes('Lower')||s[0]==='Verrazzano'&&road.layer===2||s[0]==='Manhattan Bridge'&&road.layer===2;
+  const lower=road.name.includes('Lower')||s[0]==='Verrazzano'&&road.layer===2||
+    s[0]==='Manhattan Bridge'&&road.layer===2;
   const target=deck(s,d)-(lower?7:0);
   return Math.max(base,target);
 }

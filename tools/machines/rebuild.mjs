@@ -18,11 +18,17 @@ if(!/^Blender 5\.3\./.test(version.stdout??''))throw new Error('Point BLENDER_PA
 run(process.execPath,['tools/machines/extract.mjs',tmp]);
 const keys=ALL_IDS.flatMap(id=>[id,id+'-alt']);
 for(let i=0;i<keys.length;i+=4)
-  run(blender,['-b','--factory-startup','--python-exit-code','1','-t','4','--python','tools/machines/build.py','--',tmp,...keys.slice(i,i+4)]);
+  run(blender,['-b','--factory-startup','--python-exit-code','1','-t','4','--python',
+    'tools/machines/build.py','--',tmp,...keys.slice(i,i+4)]);
 const dir=join(root,'src/vehicles/blender-mesh');
 const names=keys.sort();
-writeFileSync(join(dir,'index.js'),names.map((k,i)=>`import m${i} from './${k}.js';`).join('\n')+
-  '\nexport const MACHINE_MESHES={'+names.map((k,i)=>`'${k}':m${i}`).join(',')+'};\n');
+const imports=names.map((k,i)=>{
+  const path='./'+k+'.js';
+  return `import m${i} from '${path}';`;
+});
+const entries=names.map((k,i)=>`  '${k}': m${i},`);
+const index=[...imports,'','export const MACHINE_MESHES = {',...entries,'};',''].join('\n');
+writeFileSync(join(dir,'index.js'),index);
 run(process.execPath,['tools/machines/test-meshes.mjs']);
 run(process.execPath,['tools/machines/test-moving-shells.mjs']);
 run(process.execPath,['tools/machines/test-outline.mjs',tmp,join(root,'docs/MACHINE-OUTLINE-VALIDATION.json')]);

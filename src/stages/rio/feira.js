@@ -58,7 +58,8 @@ function flags(p,x,z,angle,width){
     const a=pt(j/n),c=pt((j+1)/n);
     b.pipe(a,c,.018,iron,4);
     const corner=(t,y)=>{const [u,h,v]=pt(t),[x,z]=b.at(u,v+y*.32);return [x,h-y,z];};
-    b.a.art.push(['panel',[corner((j+.1)/n,0),corner((j+.91)/n,0),corner((j+.68)/n,.44),corner((j+.35)/n,.44)],palette[j%6]]);
+    b.a.art.push(['panel',[corner((j+.1)/n,0),corner((j+.91)/n,0),corner((j+.68)/n,.44),
+      corner((j+.35)/n,.44)],palette[j%6]]);
   }
 }
 export function feira(p,starts){

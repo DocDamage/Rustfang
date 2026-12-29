@@ -29,7 +29,8 @@ export function details(q,panel,pt,m,y,w,key){
     panel(l,r,y,y+.18,.31,0xb44e30);
     for(let k=0;k<6;k++){
       const x=l+(r-l)*(k+.5)/6;
-      q.quad([pt(x-.05,y+.12,.27),pt(x+.05,y+.12,.27),pt(x+.15,y+.32+k%2*.16,.35),pt(x-.12,y+.42,.36)],k%2?0x367349:0x87a53b);
+      q.quad([pt(x-.05,y+.12,.27),pt(x+.05,y+.12,.27),pt(x+.15,y+.32+k%2*.16,.35),pt(x-.12,
+        y+.42,.36)],k%2?0x367349:0x87a53b);
     }
   }
 }

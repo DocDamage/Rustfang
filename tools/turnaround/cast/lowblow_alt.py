@@ -143,7 +143,7 @@ def build(sheet):
         trim=GOLD,
         lining=0x331A2B,
         thick=3,
-        paint=f.art(side=False, heal=f.sleeves(60, 200, 3, VELVET)),
+        paint=f.art(heal=f.sleeves(60, 200, 3, VELVET)+[('side', [(440, 212), (532, 212), (538, 362), (480, 374), (472, 442), (428, 442), (430, 330)], VELVET)]),
     )
     w = f.trunk_weights()
     f.drape(

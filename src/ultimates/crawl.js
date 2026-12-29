@@ -34,7 +34,8 @@ function stamp(f, world) {
     s.hits.push(t);
     const [dx, dz] = [t.body.x - b.x, t.body.z - b.z];
     const far = Math.hypot(dx, dz) || 1;
-    const answer = land(world, f, t, crawl.part, last ? crawl.last : crawl.knock, crawl.stop, dx / far, dz / far, contact);
+    const answer = land(world, f, t, crawl.part, last ? crawl.last : crawl.knock, crawl.stop,
+      dx / far, dz / far, contact);
     if (landed(answer)) countHit(f, shareOf(t, crawl.part), crawl.name);
   }
   f.hitstop = 0;

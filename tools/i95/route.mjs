@@ -2,7 +2,8 @@ import {route} from '../../src/stages/crossroads/routes.js';
 import {roads} from '../../src/stages/crossroads/connections.js';
 import {bronxApproach} from '../../src/stages/crossroads/bronx-approach.js';
 export function south(p){
- const chain=roads.filter(([name,,a])=>name==='95-S'&&a.at(-1)[0]<2500&&a[0][0]>=-16375).sort((a,b)=>b[2][0][0]-a[2][0][0]);
+ const chain=roads.filter(([name,,a])=>name==='95-S'&&a.at(-1)[0]<2500&&
+   a[0][0]>=-16375).sort((a,b)=>b[2][0][0]-a[2][0][0]);
  const path=[];
  const append=a=>{
   if(path.length){

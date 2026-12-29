@@ -110,7 +110,8 @@ export function shellGeometry(g,oriented=false){
   result.morphTargetsRelative=g.morphTargetsRelative;
   result.setIndex(out);
   const map=i=>prefix[Math.floor(i/3)]??out.length;
-  for(const {start,count,materialIndex} of g.groups)result.addGroup(map(start),map(start+count)-map(start),materialIndex);
+  for(const {start,count,materialIndex} of g.groups)result.addGroup(map(start),
+    map(start+count)-map(start),materialIndex);
   const draw=g.drawRange;
   result.setDrawRange(map(draw.start),map(draw.start+draw.count)-map(draw.start));
   result.userData={...g.userData,fractureSolid:true,fractureRange:prefix};

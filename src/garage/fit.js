@@ -10,6 +10,7 @@ import { scaled } from '../parts/pieces.js';
 import { decal } from './decal.js';
 import { MODELS } from './models.js';
 import { MOUNTS } from './mounts.js';
+import { clearEngine, forgedMounts } from './mounts/forged.js';
 import { SIGN_MODELS } from './signature.js';
 import { stumps } from './stumps.js';
 
@@ -69,7 +70,7 @@ function spread(pieces, parts, first) {
  * `sticker` is a picture from the paint shop, or 'none'. It is left off panels that are not there.
  */
 export function fitKit(id, parts, fit, sticker = 'none') {
-  const mounts = parts[0]?.mounts ?? MOUNTS[id];
+  const mounts = parts[0]?.mounts ? forgedMounts(id, parts[0].mounts) : MOUNTS[id];
   const kit = { pieces: [], groups: [], hides: new Set(), lift: 0, rise: 0, still: false };
   const add = (key, made) => {
     for (const name of made.hides ?? []) for (const end of ['', 'L', 'R']) kit.hides.add(name + end);
@@ -93,7 +94,8 @@ export function fitKit(id, parts, fit, sticker = 'none') {
       .map((piece) => {
         const { extra = [], k, ...own } = mounts.signs?.[piece.name] ?? {};
         const made = { ...piece, ...own, sign: socket, ...(k && { shape: scaled(k, ...piece.shape) }) };
-        return extra.length ? { ...made, shape: [...made.shape, ...extra] } : made;
+        const fitted = id === 'blacktop' && fit.engine && parts[0]?.mounts ? clearEngine(made) : made;
+        return extra.length ? { ...fitted, shape: [...fitted.shape, ...extra] } : fitted;
       }) });
   }
   for (const slot of SLOTS) if (fit[slot]) add(fit[slot], MODELS[fit[slot]](mounts, parts));

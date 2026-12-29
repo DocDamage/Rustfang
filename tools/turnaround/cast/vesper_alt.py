@@ -2,7 +2,7 @@
 from night import *
 
 SHEET, GROUND = '08_Drivers.png', 1056
-PAGE = dict(cols=[(22, 256, 436, 514), (836, 905, 1108, 524), (1109, 1284, 1510, 518)], feet=990)
+PAGE = dict(cols=[(22, 256, 436, 514), (836, 905, 1108, 524), (1109, 1284, 1510, 518)], feet=990, bare=470)
 WHITE, BLACK, RED, BONE = rgb(0xd8d2ce), rgb(0x342c2f), rgb(0x86323a), rgb(0xb79a80)
 
 def build(sheet):

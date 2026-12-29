@@ -92,12 +92,12 @@ def wheel(f, name, c, axis, R, wide, bones, section='face', spokes=12, paddles=1
 def wings(f, name, outline, depth, bones, view='back', thick=3., inner=None, density=1.3, n=80, rings=9, mirror=False):
     """One wing or half of a cloak cut from the back drawing: that drawing on both sides, darker within (or `inner`, a paint).
     `mirror` hangs the same drawing on the other side."""
-    o = np.asarray(outline, 'f'); k = f.k; s = 1 if view == 'front' else -1; hand_ = -1 if mirror else 1
+    o = np.asarray(outline, 'f'); k = f.k; s = 1 if view == 'front' else -1; hand_ = -1 if mirror else 1; drawn = lambda t: f.tone(f.sheet.sample(*f.pixels(t, 'px'), art=f.sheet.cloth()))
     def place(u, v, w): u, v = np.broadcast_arrays(np.asarray(u, 'f'), np.asarray(v, 'f')); x = hand_*s*(u-f.middle(view, v)); return np.stack([x*k, f.Y(v), f.Z(depth(x, v))+s*w*k], -1)
-    g = plate(name, o, thick, place, bevel=.93, rise=0, rings=rings, n=n, bones=bones, paint=lambda t: f.look(t, 'px'), crease=60, density=density)
+    g = plate(name, o, thick, place, bevel=.93, rise=0, rings=rings, n=n, bones=bones, paint=drawn, crease=60, density=density)
     m = normals(g).reshape(-1, 3).mean(0); g.flip = not g.flip if m[2]*s < 0 else g.flip; f.add(g); px = g.attrs['px'][:-1]
     under = Grid(name+' inside', place(px[..., 0], px[..., 1], 0*px[..., 0]), bones=bones, density=density*.8, crease=60, flip=not g.flip, tags=('lining',))
-    under.attrs['px'] = px; under.paint = inner or (lambda t: f.look(t, 'px')*np.array([.8, .74, .82], 'f')); f.grids.append(under); return g
+    under.attrs['px'] = px; under.paint = inner or (lambda t: drawn(t)*np.array([.8, .74, .82], 'f')); f.grids.append(under); return g
 def limb(f, name, pts, half, parent, paint, side, soft=.4, links=3, claw=None, size=1., n=28):
     """A spare arm or leg on its own bones, which lag a little behind the body. `claw` (length, half width, colour) ends it in a hand."""
     p = np.asarray(pts, 'f'); at = np.linspace(0, len(p)-1, links+1); J = [tuple(np.interp(a, np.arange(len(p)), p[:, j]) for j in range(3)) for a in at]; w = chain(f, [f'{name}{i}' for i in range(links)], parent, J, 'hair', side, soft); f.rod(name, pts, half, w, paint, n=n, seg=9)

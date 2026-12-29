@@ -24,11 +24,12 @@ const sheets={
 const tarnish={[cream]:0x8f8068,[gold]:0x9a7430,[brass]:0x6f5228,[red]:0x571c22,[navy]:0x23262f,[wood]:0x3f2c22,
   [mould]:plum,[steel]:0x6d6a70,[glass]:0x7da28a,[0xd6991f]:bone,[0xc8641e]:bone,[0x565a3a]:0x3c3a2c};
 /** Draws signature item `i` (0..2) for a Nightmare; false for everybody else and for the shared street set. */
-export function nightTool(id,i,gun,alt,o,r,c,t){
+export function nightTool(id,i,gun,alt,o,r,c,t,fitted){
   if(!kits[id]||i>2)return false;
   const [at,plain,worse]=sheets[id][gun?'gun':'arm']??[],own=at===i&&(alt?worse:plain);
   const tint=pen=>(color,...rest)=>pen(tarnish[color]??color,...rest);
   const k=bench(...(alt&&!own?[o,r,c,t].map(tint):[o,r,c,t]));
+  if(gun&&fitted)k.grip=()=>{};
   if(own){own(k);return true;}
   if(at===i&&plain)plain(k);
   else (gun?lockerGun:lockerArm)(k,i,kits[id]);

@@ -72,7 +72,8 @@ export function tickTyres(dt, world) {
     const nx = t.x + t.vx * dt;
     const ny = t.y + t.vy * dt;
     const nz = t.z + t.vz * dt;
-    if (ny < bottomAt(world.colliders, nx, nz, ny) + 0.4 || castSegment(world.colliders, t.x, t.y, t.z, nx, ny, nz) < 1) {
+    if (ny < bottomAt(world.colliders, nx, nz, ny) + 0.4 || castSegment(world.colliders,
+      t.x, t.y, t.z, nx, ny, nz) < 1) {
       world.events.emit('tyreHit', t);
       t.life = 0;
       continue;

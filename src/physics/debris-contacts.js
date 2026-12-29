@@ -31,7 +31,8 @@ export function contactBridge(game,sim){
         // Driving through settled litter transfers force but cannot supply
         // falling-rock damage. Count a given fragment once per victim.
         const incoming=other.velocity.dot(contact.ni)*(contact.bi===other?1:-1);
-        if(incoming<2||struck.get(other)?.has(actor))return;
+        // Rubble still shoves whoever knocked it loose, but does not hurt them.
+        if(incoming<2||other.owner===actor||struck.get(other)?.has(actor))return;
         if(!struck.has(other))struck.set(other,new WeakSet());
         struck.get(other).add(actor);
         p.incoming+=Math.min(speed,incoming)*share;

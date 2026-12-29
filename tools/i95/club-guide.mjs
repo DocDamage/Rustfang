@@ -26,7 +26,8 @@ header{padding-bottom:22px;border-bottom:1px solid #51343e}
 h1,h2,p{margin:0} h1,h2{font:italic bold clamp(34px,5vw,58px)/1.07 Georgia,serif}
 h1{color:#ffdc9f} h2{font-size:clamp(28px,3vw,38px)}
 small,.label{font-size:12px;text-transform:uppercase;font-weight:750;letter-spacing:.14em;color:#fa9eaf}
-select,button{font:inherit;color:inherit;background:#241c28;border:1px solid #68505b;border-radius:6px;padding:10px 14px;cursor:pointer}
+select,button{font:inherit;color:inherit;background:#241c28;border:1px solid #68505b;border-radius:6px;
+  padding:10px 14px;cursor:pointer}
 select{max-width:100%} button:hover,select:hover{border-color:#ffe0ab}
 button[aria-pressed=true]{color:#241421;background:#ffd08e;border-color:#ffd08e;font-weight:650}
 nav{margin:20px 0} .pager{justify-content:start;gap:6px}
@@ -40,20 +41,25 @@ li::marker{color:#d09a76}
 .meta{padding:12px 0;font-size:14px;color:#e5cdbb}
 footer{border-top:1px solid #51343e;margin-top:22px;padding-top:16px;color:#c2aebe;font-size:13px}
 kbd{color:#231523;font:bold 13px system-ui;background:#ffe4b7;border-radius:4px;padding:2px 6px;margin-right:4px}
-@media(max-width:900px){article{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}section{margin:0;padding:0;border:0}}
+@media(max-width:900px){article{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  section{margin:0;padding:0;border:0}}
 @media(max-width:550px){aside{display:block}section{margin-top:14px}nav button{font-size:14px;padding:9px 12px}}
 </style>
 <main>
-<header><div><small>Rustfang &nbsp; / &nbsp; 30 clubs &nbsp; • &nbsp; 90 in-game captures</small><h1>After Hours</h1></div><select aria-label="Choose a venue" id="venue"></select></header>
+<header><div><small>Rustfang &nbsp; / &nbsp; 30 clubs &nbsp; • &nbsp; 90 in-game captures</small><h1>After Hours</h1>
+  </div><select aria-label="Choose a venue" id="venue"></select></header>
 <nav><div class="controls" id="tabs"><button>Bar</button><button>Regulars</button><button>Stage</button></div>
-<div class="pager"><button id="back" aria-label="Previous club">←</button><span id="counter"></span><button id="forward" aria-label="Next club">→</button></div></nav>
-<article><div><img id="frame" alt=""><div class="meta"><span id="caption"></span><span>960 × 540 &nbsp; / &nbsp; Game HUD on</span></div></div>
+<div class="pager"><button id="back" aria-label="Previous club">←</button><span id="counter"></span>
+  <button id="forward" aria-label="Next club">→</button></div></nav>
+<article><div><img id="frame" alt=""><div class="meta"><span id="caption"></span>
+  <span>960 × 540 &nbsp; / &nbsp; Game HUD on</span></div></div>
 <aside><div><small id="district"></small><h2 id="title"></h2></div>
 <section><div class="label">Behind the bar</div><p id="host"></p><p id="drink"></p></section>
 <section><div class="label">Regulars by the door</div><p id="regulars"></p><p id="detail"></p></section>
 <section><div class="label">On the playbill</div><ol id="bills"></ol></section></aside></article>
 <footer><p><kbd>H</kbd> Talk, select or cheer &nbsp; <kbd>J</kbd> Next choice &nbsp; <kbd>R</kbd> Cancel or exit</p>
-<p>In the gallery use ← and → to change clubs. Press 1, 2 or 3 to switch views. Names, stories and drinks belong to the fictional game world.</p>
+<p>In the gallery use ← and → to change clubs. Press 1, 2 or 3 to switch views.
+  Names, stories and drinks belong to the fictional game world.</p>
 <p>Map data © OpenStreetMap contributors · openstreetmap.org/copyright &nbsp; / &nbsp; USGS 3DEP</p></footer>
 </main>
 <script>
@@ -71,7 +77,8 @@ function show(i=index,k=view){
  put('district',v.town+(v.seed<=13?' • CT':v.seed<=19?' • NY':' • NV'));put('title',v.title);
  put('host',v.host+' pours the '+v.drink+'.');put('drink',v.recipe+'.');
  put('regulars',v.guests.join(' and '));put('detail','Ask about the '+v.relic.toLowerCase()+'.');
- el('bills').replaceChildren(...v.shows.map(name=>{const li=document.createElement('li');li.textContent=name;return li}));
+ el('bills').replaceChildren(...v.shows.map(name=>{const li=document.createElement('li');li.textContent=name;
+  return li}));
  const cap=[v.host+'   /   '+v.drink,v.guests[0]+'   /   House stories',bill+'   /   Live set'][k];
  put('caption',cap);el('frame').alt=v.title+' — '+cap;
  el('frame').src='data:image/jpeg;base64,'+v.pics[k];

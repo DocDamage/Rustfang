@@ -23,8 +23,9 @@ export const isMeeting = (place) => PLACES.test(place);
 export function racquetAt(rig, pose, { at, q }, turn) {
   const size = rig.athlete, firm = pose[AT.w];
   at.copy(size.sides[size.main].palm);
-  if (firm > 0.02) at.lerp(size.grip, firm);
+  if (!rig.limbs?.[size.main]?.grip && firm > 0.02) at.lerp(size.grip, firm);
   aim.set(pose[AT.a], pose[AT.a + 1], pose[AT.a + 2]).normalize().applyQuaternion(size.chestQ);
+  if (rig.limbs?.[size.main]?.grip && size.aim.lengthSq() > .9) aim.copy(size.aim);
   flat.set(size.main ? -0.25 : 0.25, 0.35, 1).addScaledVector(aim, -flat.dot(aim)).normalize();
   side.crossVectors(aim, flat);
   q.setFromRotationMatrix(turn.makeBasis(side, aim, flat));

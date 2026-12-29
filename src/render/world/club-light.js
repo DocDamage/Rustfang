@@ -98,7 +98,8 @@ export function clubLights(a){
    const beam=key==='beam';
    const geometry=beam?new CylinderGeometry(.1,1,1,24,1,true):
     ['post','lens'].includes(key)?new CylinderGeometry(1,1,1,18):new BoxGeometry();
-   const material=beam?new MeshBasicMaterial({side:DoubleSide,transparent:true,opacity:.038,depthWrite:false,blending:AdditiveBlending}):
+   const material=beam?new MeshBasicMaterial({side:DoubleSide,transparent:true,opacity:.038,
+     depthWrite:false,blending:AdditiveBlending}):
     ['led','lens'].includes(key)?new MeshBasicMaterial():lit;
    const mesh=new InstancedMesh(geometry,material,group.length);
    group.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c);});

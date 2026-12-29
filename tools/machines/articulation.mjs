@@ -44,7 +44,8 @@ export function articulated(id,alt,rig){
   add('Weapon',s,shift(tool),'foreArm'+side,[.30*scale,-arm.fore*(id==="guttermaw"?.16:.42),.09],.21,
     [fast?-.1:0,0,0],[id==='guttermaw'?.87:1.33,.14,-.04]);
   add('Skirt',s,shift(skirt),'pelvis',[rig.hipJoint[0]+(id==="machwraith"?.045:.2)*scale,.13,.07],.16,
-    [id==='blacktop'?1.26:id==='railreaper'?.87:id==='pallbearer'?.66:long?-.04:fast?2.00:1.42,0,.07],[.05,.02,long?.24:.34]);
+    [id==='blacktop'?1.26:id==='railreaper'?.87:id==='pallbearer'?.66:long?-.04:fast?
+      2.00:1.42,0,.07],[.05,.02,long?.24:.34]);
  }
  add('Crest',0,crest,'head',[0,.26*scale,.03],.26,[fast?-.35:0,0,0]);
  if(id==='warbringer')out.at(-1).turret=true;

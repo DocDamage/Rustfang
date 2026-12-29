@@ -110,7 +110,8 @@ function connectTowns(p,sections){
   const u=host.u*flow,v=host.v*flow;
   p.interstate.signs.push({x:host.x,z:host.z,y:host.h,u,v,yaw:Math.atan2(u,v),
    width:host.width,regional:true,border:true,north:flow>0,host,title:flow<0?'NEW YORK':'CONNECTICUT',
-   sub:flow>0?'GREENWICH':p.sound.westchester?(s.way.name.startsWith('95')?'PORT CHESTER':'RYE BROOK'):'STATE LINE  •  ROAD ENDS'});
+   sub:flow>0?'GREENWICH':p.sound.westchester?(s.way.name.startsWith('95')?
+     'PORT CHESTER':'RYE BROOK'):'STATE LINE  •  ROAD ENDS'});
   if(flow>0||p.sound.westchester)continue;
   // A breakable road closure makes the end of the playable bridge visible.
   const [x,z,y]=s.a,bar=site(p,x,z,s.yaw,y);
@@ -127,7 +128,8 @@ export function installSoundRoads(p,data){
  p.soundStreetAt=ribbonIndex(data.roads);
  // A few older interchange approaches have the full path but only a painted ribbon.
  // Upgrade those entries in place; a route ID alone can occur in multiple towns.
- const key=(name,path)=>[name,...path[0].slice(0,2).map(Math.round),...path.at(-1).slice(0,2).map(Math.round)].join(':');
+ const key=(name,path)=>[name,...path[0].slice(0,2).map(Math.round),...path.at(-1).slice(0,
+   2).map(Math.round)].join(':');
  const keys=new Set(data.highways.map(([n,,,,,,path])=>key(n,path)));
  const replaced=new Set();
  p.roads=p.roads.filter(r=>{

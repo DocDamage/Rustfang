@@ -6,7 +6,8 @@ export async function fetchPage(key){
   if(!response.ok)throw Error('Tokyo map page '+key+' unavailable ('+response.status+')');
   const data=new Uint8Array(await response.arrayBuffer());
   if(data[0]!==31)return data;
-  return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return new Uint8Array(await new Response(new Blob([data]).stream()
+    .pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 export function readPage(key,data,details){
   const [i,j]=key.split('_').map(Number),x=i*2000,z=j*2000;

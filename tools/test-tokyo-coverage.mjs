@@ -11,7 +11,8 @@ let posts=0,tenants=0,shops=0,compact=0,count=0,missing=0,floors=0,items=0,short
 for(const [name] of destinations){
   const p=await tokyoWorld(name).prepare(),w=createWorld(721,p);
   const near=o=>Math.hypot(o.shapes[0].cx-p.spawn.x,o.shapes[0].cz-p.spawn.z);
-  const objects=w.ruin.owners.map(o=>o.object).filter(o=>o.rings&&!o.observation&&!seen.has(p.region+o.id)).sort((a,b)=>near(a)-near(b)).slice(0,45);
+  const objects=w.ruin.owners.map(o=>o.object).filter(o=>o.rings&&!o.observation&&
+    !seen.has(p.region+o.id)).sort((a,b)=>near(a)-near(b)).slice(0,45);
   for(const o of objects){
     seen.add(p.region+o.id);count++;
     if(!p.tokyo.activate(o)){

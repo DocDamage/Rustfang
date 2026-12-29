@@ -5,6 +5,8 @@ const dir = new Vector3();
 const bend = new Vector3();
 const joint = new Vector3();
 const reach = new Vector3();
+const previous = new Vector3();
+const cross = new Vector3();
 
 /** Builds a bone matrix at `from`, pointing at `to`, with `front` roughly toward +Z. */
 export function aimBone(out, from, to, front) {
@@ -12,7 +14,8 @@ export function aimBone(out, from, to, front) {
   const yx = from.x - to.x;
   const yy = from.y - to.y;
   const yz = from.z - to.z;
-  const yl = Math.hypot(yx, yy, yz) || 1;
+  const yl = Math.hypot(yx, yy, yz);
+  if (yl < 1e-9) return out.identity().setPosition(from);
   const ux = yx / yl;
   const uy = yy / yl;
   const uz = yz / yl;
@@ -20,16 +23,16 @@ export function aimBone(out, from, to, front) {
   let zx = front.x - ux * along;
   let zy = front.y - uy * along;
   let zz = front.z - uz * along;
-  const zl = Math.hypot(zx, zy, zz);
+  let zl = Math.hypot(zx, zy, zz);
   if (zl < 1e-4) {
-    zx = 0;
-    zy = -uz;
-    zz = uy;
-  } else {
-    zx /= zl;
-    zy /= zl;
-    zz /= zl;
+    // Pick a perpendicular even if the bone runs exactly along X.
+    if (Math.abs(ux) < .8) { zx = 0; zy = -uz; zz = uy; }
+    else { zx = -uy; zy = ux; zz = 0; }
+    zl = Math.hypot(zx, zy, zz);
   }
+  zx /= zl;
+  zy /= zl;
+  zz /= zl;
   e[0] = uy * zz - uz * zy;
   e[1] = uz * zx - ux * zz;
   e[2] = ux * zy - uy * zx;
@@ -54,7 +57,7 @@ export function aimBone(out, from, to, front) {
  * `front` is +1 when the bones' +Z faces the pole (knees) and -1 when it faces away (elbows).
  * `target` moves to the reachable point when it is too far away.
  */
-export function solveLimb(upper, lower, root, target, pole, lengthA, lengthB, front) {
+export function solveLimb(upper, lower, root, target, pole, lengthA, lengthB, front, prior = null, dt = 0) {
   dir.subVectors(target, root);
   let distance = dir.length();
   const longest = (lengthA + lengthB) * 0.996;
@@ -66,8 +69,27 @@ export function solveLimb(upper, lower, root, target, pole, lengthA, lengthB, fr
     target.copy(root).addScaledVector(dir, distance);
   }
   bend.copy(pole).addScaledVector(dir, -pole.dot(dir));
-  if (bend.lengthSq() < 1e-6) bend.set(0, 0, 1);
+  // At a pole crossing the projected direction can reverse by 180 degrees
+  // between frames. Carry the previous hinge plane onto the new reach axis,
+  // then swivel toward the requested bend, preserving both link lengths.
+  if (prior) previous.copy(prior).addScaledVector(dir, -prior.dot(dir));
+  const tracked = prior && previous.lengthSq() > 1e-6;
+  if (bend.lengthSq() < 1e-6) {
+    if (tracked) bend.copy(previous);
+    else {
+      if (Math.abs(dir.z) < .8) bend.set(0, 0, 1);
+      else bend.set(0, 1, 0);
+      bend.addScaledVector(dir, -dir.dot(bend));
+    }
+  }
   bend.normalize();
+  if (tracked) {
+    previous.normalize();
+    const angle = Math.atan2(cross.crossVectors(previous, bend).dot(dir), previous.dot(bend));
+    const limit = 16 * dt;
+    if (Math.abs(angle) > limit) bend.copy(previous).applyAxisAngle(dir, Math.sign(angle) * limit);
+  }
+  if (prior) prior.copy(bend);
   const along = (lengthA * lengthA - lengthB * lengthB + distance * distance) / (2 * distance);
   const out = Math.sqrt(Math.max(0, lengthA * lengthA - along * along));
   joint.copy(root).addScaledVector(dir, along).addScaledVector(bend, out);

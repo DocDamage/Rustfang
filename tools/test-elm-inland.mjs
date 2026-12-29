@@ -15,7 +15,8 @@ await loadElmWorld();
 const p=elmWorld(townStarts[0]),{land}=p.colliders;
 const {streets,blocks,trees,drives,signs,parts}=p.inland;
 assert(p.inland.pitched>3000);
-console.log({pitched:p.inland.pitched,streets:streets.length,blocks,trees,drives:drives.length,signs:signs.length,parts:parts.length});
+console.log({pitched:p.inland.pitched,streets:streets.length,blocks,trees,drives:drives.length,
+  signs:signs.length,parts:parts.length});
 const w=createWorld(122,p),f=addFighter(w,'hellblock'),cmd=createCommand();
 w.calm=true;cmd.throttle=.85;
 function drive(label,x,z,yaw){

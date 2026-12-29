@@ -64,7 +64,8 @@ export function rioWorld(name=rioStarts[0][0]){
   viaducts(p);
   p.districts=rioStarts.map(([name,x,z])=>({name,x,z}));
   const ordered=p.districts.slice().sort((a,b)=>Number(b.name===name)-Number(a.name===name));
-  setCombatSites(p,ordered.map(d=>[d.x,d.z,d.name===summit?summitGrid():hillsideStarts.some(([n])=>n===d.name)?streetGrid(p,d.x,d.z):null]));
+  setCombatSites(p,ordered.map(d=>[d.x,d.z,d.name===summit?summitGrid():hillsideStarts.some(([n])=>n===d.name)?
+    streetGrid(p,d.x,d.z):null]));
   const stop=terminals.findIndex(t=>t[0]===name);
   if(stop>=0){
     const {x,z}=p.services[stop].stops[0];

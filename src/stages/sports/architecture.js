@@ -153,6 +153,7 @@ export function buildGround(p,a){
  }
  if(!a.outer&&sport!=='basketball')for(const k of [-1,1]){
   for(const s of [-1,1])lamp(b,k*(w+1),s*(d-3),sport==='tennis'?9:17);
-  if(sport!=='tennis')for(const s of [-1,1])bleachers(b,k*(w+.5),s*10,k,a.style==='track'||a.style==='quigley'?10:4,color);
+  if(sport!=='tennis')for(const s of [-1,1])bleachers(b,k*(w+.5),s*10,k,a.style==='track'||
+    a.style==='quigley'?10:4,color);
  }
 }

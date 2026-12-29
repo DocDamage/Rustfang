@@ -9,7 +9,7 @@ const TAU = Math.PI * 2;
 /** How far their legs swing at `speed`, and how much ground two steps cover. */
 function reachOf(speed) {
   const fast = clamp01((speed - 2) / 3);
-  const swing = lerp(0.16 + Math.min(speed, 2) * 0.17, 0.92, fast);
+  const swing = lerp(0.16 + Math.min(speed, 2) * 0.17, 0.64, fast);
   return { fast, swing, stride: 4 * (THIGH + SHIN) * Math.sin(swing) * lerp(1, 1.5, fast) };
 }
 

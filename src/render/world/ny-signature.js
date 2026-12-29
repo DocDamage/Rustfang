@@ -220,7 +220,8 @@ export function signature(l,o,f,i){
   }
   if(f.velvet||f.dinner){
    curtains(-12.5,-D+.56,79);
-   label(f.velvet?title:f.name,0,4.72,-D+1,9,2.12,gold,0,f.velvet?'W E S T    3 3 R D    S T R E E T':'N E W    Y O R K');
+   label(f.velvet?title:f.name,0,4.72,-D+1,9,2.12,gold,0,f.velvet?
+     'W E S T    3 3 R D    S T R E E T':'N E W    Y O R K');
    for(let n=-2;n<=2;n++)for(let k=0;k<3;k++)
     arc(n*5,2.94,-D+.89,2.38-k*.17,0,pi,32,k%2?gold:red);
    for(const [x,z]of f.seats){

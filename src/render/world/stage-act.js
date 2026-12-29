@@ -8,7 +8,7 @@ import { createPose } from '../crowd/pose.js';
 import { actStage } from '../crowd/stage/index.js';
 import { createMachineMaterial } from '../machine-material.js';
 
-const LOOK = { mark: MARK.props, lift: 0.8, line: 0.8 };
+const LOOK = { mark: MARK.people, lift: 0.8, line: 0.8 };
 const BATTER = 0x832a28;
 
 export function createStageActs(skins) {

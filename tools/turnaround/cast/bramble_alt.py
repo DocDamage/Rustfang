@@ -3,7 +3,7 @@ from night import *
 from cast.bramble import straws
 
 SHEET, GROUND = '14_Drivers.png', 1056
-PAGE = dict(cols=[(26, 230, 424, 514), (818, 930, 1088, 520), (1118, 1310, 1514, 520)], feet=994)
+PAGE = dict(cols=[(26, 230, 424, 514), (818, 930, 1088, 520), (1118, 1310, 1514, 520)], feet=994, bare=470)
 FUR, DENIM, STRAW, HONEY, CREAMY, BLUE = rgb(0x67402f), rgb(0xb07a2a), rgb(0xb08a4c), 0xd98c1c, rgb(0xb9ad9c), rgb(0x5a5f80)
 
 def build(sheet):

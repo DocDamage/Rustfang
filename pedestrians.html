@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rustfang • Street cast</title>
+  <link rel="icon" href="fang.svg">
+  <link rel="stylesheet" href="styles/pedestrians.css">
+  <link rel="stylesheet" href="styles/colors.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+<header>
+  <a href="showroom.html"><img src="fang.svg" alt="" width="32" height="32"> Rustfang</a>
+  <span>Street cast</span>
+  <div class="numbers" id="numbers"></div>
+  <button id="library">Review list <b id="count">0</b></button>
+</header>
+<main>
+  <section id="studio" aria-label="Pedestrian showroom">
+    <form id="lookup">
+      <input id="search" type="search" placeholder="Search role or ID" list="people" aria-label="Role or ID">
+      <datalist id="people"></datalist>
+      <button>Find</button>
+      <button type="button" id="random">Shuffle</button>
+      <button type="button" id="color-toggle" disabled>Colors</button>
+    </form>
+    <div class="heading">
+      <button id="prev" aria-label="Previous person">‹</button>
+      <div><small id="source"></small><h1 id="role">Street cast</h1></div>
+      <button id="next" aria-label="Next person">›</button>
+    </div>
+    <div id="screen">
+      <canvas id="stage" aria-label="3D pedestrian comparison. Drag to turn."></canvas>
+      <div class="labels"><span id="left">Original</span><span id="right"></span></div>
+      <div id="status" role="status">Loading models…</div>
+    </div>
+    <div class="bar" id="focus" aria-label="Inspect">
+      <button data-focus="body" aria-pressed="true">Full body</button>
+      <button data-focus="face">Face</button>
+      <button data-focus="left">L hand</button>
+      <button data-focus="right">R hand</button>
+      <button data-focus="feet">Feet</button>
+    </div>
+    <div class="bar" id="motion">
+      <select id="pose" aria-label="Animation">
+        <option value="stand">Standing</option><option value="idle">Activity</option>
+        <option value="walk">Walking</option>
+        <option value="work">At work</option><option value="run">Fleeing</option>
+      </select>
+      <button id="pause" disabled>Pause</button>
+      <button id="spin" aria-pressed="false">Spin</button>
+      <button id="turn" title="Turn 90 degrees">Turn 90°</button>
+      <button id="compare" aria-pressed="true">Compare</button>
+      <button id="gear" aria-pressed="true" title="Show added accessories">Gear</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div id="stylist">
+      <label>Accessory<select id="accessory"></select></label>
+      <label>Activity<select id="routine"></select></label>
+      <button id="remix">Mix both</button>
+    </div>
+    <div class="bar" id="review">
+      <select id="issue" aria-label="Source defect">
+        <option value="">Flag original…</option>
+        <option>Face</option><option>Hands</option><option>Feet</option>
+        <option>Multiple defects</option><option>Other</option>
+      </select>
+      <button id="flag">Flag</button>
+      <button id="reload">Reload art</button>
+      <span id="message" role="status"></span>
+    </div>
+  </section>
+  <aside>
+    <div id="colors" hidden></div>
+    <div class="aside-head">
+      <h2>Wardrobe</h2><label class="keep"><input id="keep" type="checkbox">Keep edits</label><small id="range"></small>
+    </div>
+    <nav id="collections" aria-label="Wardrobe collections"></nav>
+    <div id="looks" aria-label="Remixes"></div>
+    <div id="details">
+      <small id="key"></small>
+      <div class="aside-head"><h2 id="style"></h2><div id="chips"></div></div>
+      <div id="traits"></div>
+      <button id="activity" hidden></button>
+      <div id="parts"></div>
+      <button id="donor" hidden></button>
+    </div>
+    <div class="decisions">
+      <button id="save">☆ Save look</button><button id="reject">Reject</button>
+    </div>
+  </aside>
+</main>
+<dialog id="book">
+  <div class="aside-head"><h2>Review list</h2><button id="close">Close</button></div>
+  <div class="bar">
+    <select id="shelf" aria-label="Review filter">
+      <option value="saved">Saved looks</option><option value="rejected">Rejected looks</option>
+      <option value="issues">Flagged originals</option>
+    </select>
+    <button id="export">Export review</button><button id="csv">Catalog CSV</button>
+  </div>
+  <p>Reviews stay in this browser. Flagged originals are excluded from swaps. Reload art after a repair.</p>
+  <div id="records"></div>
+</dialog>
+<script type="module" src="src/pedestrians/showroom.js"></script>
+</body>
+</html>

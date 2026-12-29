@@ -60,7 +60,8 @@ for(const [name,x,z,region,ref] of destinations.filter(d=>d[4]?.length===3)){
   assert.deepEqual(floors[current].walls[0].cut.holes,wall.cut.holes);
   const {lift}=restored.storeys;
   w.ruin.hurt(lift.x,floors[current].y-.08,lift.z,.05,500);
-  assert(floors.slice(current).every(l=>l.slab.ruin.down&&l.items.every(i=>i.ruin.down)&&l.walls.every(i=>i.ruin.down)));
+  assert(floors.slice(current).every(l=>l.slab.ruin.down&&l.items.every(i=>i.ruin.down)&&
+    l.walls.every(i=>i.ruin.down)));
   assert(!floors[current-1].slab.ruin.down);
   assert.equal(restored.roof,floors[current].y);
   console.log('PASS',levels.length,'floors, breach persistence and progressive collapse');

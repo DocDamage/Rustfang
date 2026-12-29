@@ -8,7 +8,8 @@ import {academic,hall} from './academic.js';
 import {approaches} from './streets.js';
 
 export const campusNames=['New Haven · James Hillhouse High School','East Haven · East Haven High School'];
-const dimensions={football:[29,58],soccer:[31,48],basketball:[8.7,16],tennis:[7.35,16.7],softball:[34,33],baseball:[46,46]};
+const dimensions={football:[29,58],soccer:[31,48],basketball:[8.7,16],tennis:[7.35,16.7],
+  softball:[34,33],baseball:[46,46]};
 function field(p,c,title,sport,x,z,yaw,indoor=false){
  const [w,d]=dimensions[sport],y=p.colliders.land.heightAt(x,z);
  const a={title,sport,x,z,yaw,y,w,d,color:c.color,campus:c.name,street:c.east?"East Haven":"New Haven",indoor};

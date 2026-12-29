@@ -65,7 +65,8 @@ export function withPuddles(material,dirt=false,terrain=false){
     before.call(material,s,r);
     Object.assign(s.uniforms,{roadWeather:SHARED.roadWeather,wheelMap:{value:ruts},trackOrigin:origin,
       dirtRoad:{value:+dirt},terrainRoad:{value:+terrain}});
-    s.fragmentShader='uniform vec2 trackOrigin;uniform vec4 roadWeather;uniform sampler2D wheelMap;uniform float dirtRoad,terrainRoad;\n'+
+    s.fragmentShader='uniform vec2 trackOrigin;uniform vec4 roadWeather;uniform sampler2D wheelMap;' +
+      'uniform float dirtRoad,terrainRoad;\n'+
       s.fragmentShader.replace('#include <opaque_fragment>',wetGround+'\n#include <opaque_fragment>');
   };
   material.customProgramCacheKey=()=>key+'-rain-'+dirt+'-'+terrain;

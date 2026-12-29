@@ -125,7 +125,8 @@ export function parkCommand(f,cmd,dt,p){
       }
       return true;
     }
-    if(wasPressed(cmd,ACT.horn|ACT.jump)){exit(f,p,wasPressed(cmd,ACT.jump)||(f.passenger.ride.station&&!f.passenger.ride.docked));return true;}
+    if(wasPressed(cmd,ACT.horn|ACT.jump)){exit(f,p,wasPressed(cmd,ACT.jump)||
+      (f.passenger.ride.station&&!f.passenger.ride.docked));return true;}
     if(f.passenger.ride.bumper)bumperStep(p,f.passenger.ride.bumper,cmd,dt);
     return true;
   }
@@ -152,7 +153,8 @@ export function followPassengers(world,dt){
   for(const f of world.fighters){
     if(!f.passenger)continue;
     const a=f.passenger,{ride:r,seat:s}=a,b=f.body;
-    if(!f.alive||(r.metro&&f.gasp.on)||f.state!=='ok'||r.hosts.some(down)||s.shape?.gone||s.car?.ruin?.down){exit(f,world.place,true);continue;}
+    if(!f.alive||(r.metro&&f.gasp.on)||f.state!=='ok'||r.hosts.some(down)||s.shape?.gone||
+      s.car?.ruin?.down){exit(f,world.place,true);continue;}
     if(r.station&&r.arrived){
       a.ride=world.place.boarding.find(stop=>stop!==r&&stop.seats[0]===s);
       exit(f,world.place,false);

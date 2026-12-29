@@ -151,7 +151,8 @@ export function clubView(a,lights){
  for(const [u,v] of pools){
   box(u,.96,v,1.87,.08,3.12,0x208269);
   for(const k of [-1,1])for(let j=-1;j<=1;j++)post(u+k*.86,1.01,v+1.47*j,.083,.05,coal);
-  for(let i=0;i<5;i++)for(let j=0;j<=i;j++)post(u+(j-i/2)*.139,1.06,v-.78+i*.123,.067,.12,[red,gold,ivory,coal][(i+j)%4]);
+  for(let i=0;i<5;i++)for(let j=0;j<=i;j++)
+    post(u+(j-i/2)*.139,1.06,v-.78+i*.123,.067,.12,[red,gold,ivory,coal][(i+j)%4]);
   post(u,1.07,v+.83,.071,.14,ivory);
   box(u,5.22,v,1.07,.36,1.88,0x244a32);strip(u,5.01,v,.92,.08,1.67,ivory);
   for(const k of [-1,1])post(u,6.67,v+k*.67,.034,2.64,brass);

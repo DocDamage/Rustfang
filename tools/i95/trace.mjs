@@ -8,6 +8,8 @@ for(const [i,[tick,d,x,y,z,armor,hits]]of trail.entries()){
  rows.push([tick,(tick/60).toFixed(3),...[d-start,x,y,z].map(v=>v.toFixed(3)),armor,hits].join(','));
 }
 const q=frames.at(-1);
-rows.push([q.tick,(q.tick/60).toFixed(3),...[q.d-start,q.x,q.y,q.z].map(v=>v.toFixed(3)),trail.at(-1)[5],contacts].join(','));
+rows.push([q.tick,(q.tick/60).toFixed(3),...[q.d-start,q.x,q.y,q.z].map(v=>v.toFixed(3)),
+  trail.at(-1)[5],contacts].join(','));
 await writeFile('docs/i95/drive.csv',rows.join('\n')+'\n');
-console.log({seconds:q.tick/60,meters:q.d-start,error,contacts,count,rows:rows.length,trafficSamples:frames.filter(f=>f.cars.length||f.city.length).length});
+console.log({seconds:q.tick/60,meters:q.d-start,error,contacts,count,rows:rows.length,
+  trafficSamples:frames.filter(f=>f.cars.length||f.city.length).length});

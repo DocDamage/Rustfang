@@ -16,14 +16,16 @@ export function furnish(plan,o,append){
   const fit=layout(o);
   if(!fit){o.post=true;return false;}
   const {lift,sites,partitions,yaw}=fit,above=fit.core?1:o.floors?.length??floorCount(o,height);
-  const basement=o.okadaya?1:Math.max(0,...(o.survey?.tenants??[]).map(t=>-t[2])),count=above+basement,pitch=height/above;
+  const basement=o.okadaya?1:Math.max(0,...(o.survey?.tenants??[]).map(t=>-t[2])),
+    count=above+basement,pitch=height/above;
   o.storeys={lift,levels:[],pitch,count,yaw,basement,compact:!!fit.compact,core:!!fit.core};
   o.shell=o.shapes[0];
   o.shapes[0].minY=o.roof-.18;
   let serial=0;
   function part(type,shape,level,extra={}){
     const child={id:o.id+':floor:'+serial++,kind:type==='item'?'fixture':'coast',host:o,cell:o.cell,
-      material:type==='slab'?'concrete':type==='item'?'wood':o.material,fitting:true,interior:type,shapes:[shape],level,...extra};
+      material:type==='slab'?'concrete':type==='item'?'wood':o.material,fitting:true,
+        interior:type,shapes:[shape],level,...extra};
     append(child);return child;
   }
   for(let n=0;n<count;n++){
@@ -37,7 +39,8 @@ export function furnish(plan,o,append){
     for(const ring of o.rings)for(let j=1;j<ring.length;j++){
       const [x,z]=ring[j-1],[X,Z]=ring[j],length=Math.hypot(X-x,Z-z);
       if(length<.02)continue;
-      const wall=addBlock(set,{x:(x+X)/2,z:(z+Z)/2,hx:Math.min(.13,(fit.clearance??1)*.24),hz:length/2+Math.min(.04,length*.05),
+      const wall=addBlock(set,{x:(x+X)/2,z:(z+Z)/2,hx:Math.min(.13,(fit.clearance??1)*.24),
+        hz:length/2+Math.min(.04,length*.05),
         yaw:Math.atan2(X-x,Z-z),group:o.group,y0:y-.18,y1:top});
       level.walls.push(part('wall',wall,level,{length,edge:j}));
     }
@@ -51,7 +54,8 @@ export function furnish(plan,o,append){
         console:1.2,booth:1.21,meeting:1.12,bench:.9,student:1.26,medical:1.7})[model]??2;
       const shape=addBlock(set,{x,z,yaw,hx:half??(compact?.44:1.04),hz:half?half*.54:recessed?.14:compact?.27:.94,
         y0:recessed?top-.33:y,y1:recessed?top-.02:Math.min(top,y+h),group:o.group});
-      const material=['reinforcement','locker','chiller','treadmill','scope','medical','copier','kitchen','ticket','workbench'].includes(model)?'steel':'wood';
+      const material=['reinforcement','locker','chiller','treadmill','scope','medical',
+        'copier','kitchen','ticket','workbench'].includes(model)?'steel':'wood';
       level.items.push(part('item',shape,level,{model,material}));
     }
   }

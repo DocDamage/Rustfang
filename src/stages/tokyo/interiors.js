@@ -31,7 +31,8 @@ export function fitRoom(set,o,lo,hi){
     const kind=o.style===3?'freight':sign===1?'counter':'shelves';
     const h=kind==='counter'?1.22:2.85;
     const shape=addBlock(set,{...at(u,0),hx:.69,hz,y0:o.base,y1:hi+h});
-    const child={id:o.id+':'+sign,kind:'fixture',fitting:true,host:o,stock:true,material:'wood',shapes:[shape],u,hz,h,top:hi+h,style:kind};
+    const child={id:o.id+':'+sign,kind:'fixture',fitting:true,host:o,stock:true,
+      material:'wood',shapes:[shape],u,hz,h,top:hi+h,style:kind};
     room.stock.push(child);o.cell.objects.push(child);
   }
   return true;

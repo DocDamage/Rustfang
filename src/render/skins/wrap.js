@@ -122,6 +122,20 @@ function sheetPaint(out, { paint, sheet }, layerOf) {
   }
 }
 
+/** Corners mapped into a machine's baked colour/relief atlas; z = -1 flags baked maps over skin layers. */
+function reliefPaint(out, { paint }, backwards) {
+  for (let i = 0; i < paint.length; i += 3) {
+    const tag = paint[i + 2];
+    if (tag === 65535) continue;
+    let u = paint[i] / 65535;
+    if (tag > 0 && backwards) {
+      const mid = (tag - 1) / 32767;
+      u = Math.min(1, Math.max(0, 2 * mid - u));
+    }
+    out.set([u, paint[i + 1] / 65535, -1], i);
+  }
+}
+
 /** Adds the `skin` and `crease` attributes to an unindexed piece. `layerOf` finds a painted layer by name. */
 export function wrapPiece(geo, piece, look, backwards, layerOf) {
   const p = geo.attributes.position.array;
@@ -130,8 +144,14 @@ export function wrapPiece(geo, piece, look, backwards, layerOf) {
   const name = piece.skin ?? look.skin;
   if (piece.decal) fitDecal(skin, p, normals, layerOf(piece.decal), backwards);
   else if (name) tileSurface(skin, p, normals, layerOf(name), SURFACES[name].size, piece.skinAt ?? [0, 0]);
-  if (piece.paint) sheetPaint(skin, piece, layerOf);
+  if (piece.paint) (piece.relief ? reliefPaint(skin, piece, backwards) : sheetPaint(skin, piece, layerOf));
   geo.setAttribute('skin', new BufferAttribute(skin, 3));
+  if (piece.open) {
+    // A sculpt carries how much light gets to every corner instead, told apart by being negative.
+    const open = Float32Array.from(p, (_, i) => -0.02 - piece.open[Math.floor(i / 3)] / 255);
+    geo.setAttribute('crease', new BufferAttribute(open, 3));
+    return;
+  }
   // Painted-on strips, hoses and rings have no corners to knock the paint off.
   const soft = piece.decal || piece.glow || piece.cut === 0 || piece.kind === 'tube' || piece.kind === 'ring';
   const crease = soft ? new Float32Array(p.length).fill(FAR) : edgeDistances(p, normals);

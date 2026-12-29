@@ -1,7 +1,6 @@
 import { arenaPlan } from './places.js';
 import { EMPTY_YARD } from '../arena/plaza.js';
 import { placeIn } from './bout.js';
-// The game's states: title, playing, building, garage, paused, and the results of a match.
 import { CONTESTANTS, PAIRS } from '../contestants/roster.js';
 import { createMatchControls } from './match-controls.js';
 import { ACT, clearCommand, isHeld } from './input/actions.js';
@@ -22,12 +21,13 @@ import { createRadioWheel } from '../ui/radio-wheel.js';
 import { createAudio } from '../audio/audio.js';
 import { createLocker } from '../build/locker.js';
 import { watchSpoils } from '../build/spoils.js';
-import { QUALITY } from '../config/look.js';
 import { SHARED } from '../render/ink/shared.js';
 import { createStage } from '../render/stage.js';
 import { selection } from '../story/progress.js';
 import { createStory } from '../story/story.js';
 import { createUi } from '../ui/ui.js';
+import { startGame } from './game-start.js';
+// The game's states: title, playing, building, garage, paused, and the results of a match.
 
 export function createGame(canvas, uiRoot) {
   const args = new URLSearchParams(location.search);
@@ -289,33 +289,7 @@ export function createGame(canvas, uiRoot) {
   }
   match.world.events.on('boutOver', finish);
   function start() {
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && game.phase === 'playing') pause('');
-    });
-    addEventListener('blur', controls.blur);
-    addEventListener('pagehide', () => shop.keep());
-    // Capture only on a canvas click. Locking during level load can queue mouse events behind a slow first frame.
-    canvas.addEventListener('mousedown', () => {
-      if (game.phase === 'playing' && !input.keys.locked) input.keys.lock();
-    });
-    input.keys.onLockChange = (locked) => {
-      if (!locked && game.phase === 'playing' && !controls.display.hasFocus()) pause('');
-    };
-    // A window in the background is slowed down by the browser, so its frame rate says nothing.
-    loop.onSecond = (fps) => {
-      ui.showFps(fps);
-      if (!controls.focused()) return;
-      stage.watchFrameRate(fps);
-      match.scenery.weather.rain.thin(QUALITY.steps[stage.quality.step].rain);
-    };
-    loop.start();
-    if (!smallTest) audio.load();
-    const wants = new URLSearchParams(location.search);
-    if (wants.has('fighter')) act.pick(wants.get('fighter'));
-    if (arenas.names().includes(wants.get('arena'))) act.pickArena(wants.get('arena'));
-    if (wants.get('mode') === 'practice') rounds.mode = 'practice';
-    if (act.modes().includes(wants.get('rules'))) arenas.rules = wants.get('rules');
-    if (wants.has('hook')) import('./test-hook.js').then((hook) => hook.installHook(game));
+    startGame(game, canvas, controls, smallTest);
   }
   Object.assign(game, { loop, ui, audio, play, build, act, arenas, shop, rounds, begin, garage, locker, workOn });
   return game;

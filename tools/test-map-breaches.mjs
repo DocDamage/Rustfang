@@ -12,7 +12,8 @@ import {buildingMesh} from '../src/render/world/architecture.js';
 import {cityMesh} from '../src/render/world/nyc.js';
 import {Group} from 'three';
 global.fetch=async url=>new Response(fs.readFileSync(url));
-const name=process.argv[2], [load,build]=({elm:[loadElmWorld,elmWorld],nyc:[loadNYC,nycWorld],rio:[loadRio,rioWorld]})[name];
+const name=process.argv[2], [load,build]=({elm:[loadElmWorld,elmWorld],nyc:[loadNYC,
+  nycWorld],rio:[loadRio,rioWorld]})[name];
 await load();
 const p=build(),world=createWorld(21,p),api=world.ruin,checked=[];
 for(let j=0;j<1000&&checked.length<30;j++){
@@ -48,4 +49,5 @@ if(p.blocks&&name!=='elm'){
   p.blocks.trim(true);
   for(const s of checked)assert.equal(p.blocks.get(s.id-20000000),s);
 }
-console.log('PASS',name,checked.length,'live footprint breaches, colliders and mesh attributes',checked.map(s=>s.id).join(','));
+console.log('PASS',name,checked.length,'live footprint breaches, colliders and mesh attributes',
+  checked.map(s=>s.id).join(','));

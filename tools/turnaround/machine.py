@@ -214,6 +214,8 @@ class Sheet:
         for stale in kept.parent.glob(f'rustfang-{Path(path).stem}-{scale}-*.npy'): stale.unlink(missing_ok=True)
         np.save(kept, self.flat)
 
+    def wants(self, x0, y0, x1, y1): return True       # whether there is anything here to paint with
+
     def burns(self, x0, y0, x1, y1):
         q = self.flat[max(0, int(y0*self.k)):int(y1*self.k), max(0, int(x0*self.k)):int(x1*self.k)]; return ((q[..., 0] > .8) & (q[..., 2] < .3)).mean() > .02
 
@@ -249,7 +251,8 @@ class Machine:
     half = None
     paper = {}                                         # how the sheet is read
     draft = False                                      # quick, bulky pictures, for looking at
-    def __init__(self, id, art, **meta): self.id, self.meta, self.parts, self.now, self.sheet, self.atlas = id, meta, {}, None, Sheet(art, **self.paper), []
+    reader = Sheet
+    def __init__(self, id, art, **meta): self.id, self.meta, self.parts, self.now, self.sheet, self.atlas = id, meta, {}, None, self.reader(art, **self.paper), []
 
     def part(self, name, views, origin, car, bone, bot, fold=None, mirror=False, tuck=0, **extra):
         """`origin` is the point of the modelling space that sits at `car` and at `bot`; `fold` is its size on the robot.
@@ -298,7 +301,7 @@ class Machine:
                 for j, w in enumerate(views):
                     m = best == j
                     if m.any(): uses.setdefault((p['name'], id(w)), []).append((i, m, w.at(C[m])+[self._across(w), 0]))
-        for (name, _), some in uses.items(): q = np.concatenate([u[2].reshape(-1, 2) for u in some]); a, b = q.min(0)-1.5, q.max(0)+1.5; boxes.append((name, a, b, self.sheet.k if self.sheet.burns(*a, *b) else self.sheet.k*.6, some))
+        for (name, _), some in uses.items(): q = np.concatenate([u[2].reshape(-1, 2) for u in some]); a, b = q.min(0)-1.5, q.max(0)+1.5; self.sheet.wants(*a, *b) and boxes.append((name, a, b, self.sheet.k if self.sheet.burns(*a, *b) else self.sheet.k*.6, some))
         for shrink in .95**np.arange(24):                      # a machine with a lot of armour is painted a little coarser
             shelves, spots = [], []
             for name, a, b, k, some in sorted(((name, a, b, np.ceil((b-a)*min(k*shrink, 506/max(b-a))).astype(int), some) for name, a, b, k, some in boxes), key=lambda b: -b[3][1]):

@@ -48,4 +48,4 @@ export const INK = {
 };
 
 // Machines take numbers from here up, `step` apart; everything lower is scenery.
-export const MARK = { scenery: 1, props: 24, effects: 44, plain: 60, machine: 200, step: 6, most: 8 };
+export const MARK = { scenery: 1, props: 24, people: 30, effects: 44, plain: 60, machine: 200, step: 6, most: 8 };

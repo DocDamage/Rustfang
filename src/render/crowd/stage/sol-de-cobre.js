@@ -1,8 +1,8 @@
 // Sol de Cobre: nobody has ever stood still for all of it.
 import { BODY, L, R, along, hand, step, tool } from '../pose.js';
-import { brace, mix, round, sway } from '../moves.js';
+import { mix, round, sway } from '../moves.js';
 import { LATER } from '../jobs/common.js';
-import { beats, busk, during, groove, hit, salutes, sings, swings } from './common.js';
+import { busk, during, hit, salutes, swings } from './common.js';
 import { dance } from './phrases.js';
 
 /** Hips first: two steps to one side, two to the other. */
@@ -22,20 +22,53 @@ function shake(p, side, q, y = 1.3, out = 0.3) {
 
 /** Open as `k` goes to 1. The bellows follow from one end to the other. */
 function squeeze(p, k, bend = 0) {
-  const [x, y] = [mix(0.16, 0.33, k), 1.16 - p.drop];
-  const fall = 0.05 * k + bend * 0.05;
-  const z = 0.31;
-  const tilt = 0.12 + 0.3 * k;
-  tool(p, 'sol-treble', BODY, 0, 0, tilt, -x, y - fall, z).ry = Math.PI;
-  tool(p, 'sol-bass', BODY, 0, Math.PI, -tilt, x, y - fall, z);
-  // Both ends face the people in front, so each of them is turned about rather than mirrored.
-  p.tools[p.count - 2].ry = 0;
-  p.tools[p.count - 2].rz = Math.PI + tilt;
-  p.tools[p.count - 1].ry = 0;
-  p.tools[p.count - 1].rz = Math.PI - tilt;
-  along(p, 'sol-bellows', -x + 0.01, y - fall, z, x - 0.01, y - fall, z);
-  hand(p, R, -x - 0.17, y - 0.02 - fall, z + 0.05, 0.4);
-  hand(p, L, x + 0.17, y - 0.02 - fall, z + 0.05, 0.4);
+  const half = mix(0.046, 0.155, k);
+  const y = 1.27 - p.drop - 0.022 * k;
+  const z = 0.278;
+  const tilt = 0.08 + 0.17 * bend;
+  const c = Math.cos(tilt), s = Math.sin(tilt);
+  const tx = -half * c, ty = y - half * s;
+  const bx = half * c, by = y + half * s;
+  tool(p, 'sol-treble', BODY, 0, 0, Math.PI + tilt, tx, ty, z).right = 1;
+  tool(p, 'sol-bass', BODY, 0, 0, Math.PI + tilt, bx, by, z).left = 1;
+  along(p, 'sol-bellows', tx, ty, z, bx, by, z);
+
+  // The keyboard grip and the bass strap are authored at these case-local offsets.
+  const key = 0.017 * bend;
+  hand(p, R, tx - 0.195 * c - key * s, ty - 0.195 * s + key * c, z + 0.070, 0.48, -0.6);
+  hand(p, L, bx + 0.184 * c, by + 0.184 * s, z + 0.030, 0.48, -0.6);
+}
+
+function timbaleStroke(p, side, stroke, bell = 0, flourish = 0) {
+  const s = side === L ? 1 : -1;
+  const lift = 1 - stroke;
+  // Place the bead one radius above the head or the cowbell's shoulder.
+  const transfer = .074 * Math.sin(Math.PI * bell);
+  const tip = [mix(s * .19, .111, bell), mix(1.023, 1.19, bell) + lift * .21 + transfer + flourish * .5,
+    mix(.56, .58, bell) - lift * .025 - flourish * .23];
+  const grip = .064;
+  const reach = .365 - grip;
+  const dx = s * mix(.042, .198, bell);
+  const dy = mix(.133, -.088, lift);
+  const dz = Math.sqrt(reach * reach - dx * dx - dy * dy);
+  const palm = [tip[0] + dx, tip[1] + dy, tip[2] - dz];
+  hand(p, side, ...palm, .48, -.1);
+  const stick = along(p, 'axle-stick', ...palm, ...tip);
+  stick[side === L ? 'left' : 'right'] = grip;
+}
+
+function scrapeGuiro(p, palm, rock, scrape, lift) {
+  hand(p, L, ...palm, .31, -.22);
+  tool(p, 'sol-guiro', L, 0, 0, rock);
+  const y = mix(.103, -.093, scrape);
+  const end = [palm[0] + .1 * Math.cos(rock) - y * Math.sin(rock),
+    palm[1] + .1 * Math.sin(rock) + y * Math.cos(rock), palm[2] + .059 + lift];
+  const size = .74;
+  const from = [end[0] - .205, end[1] + .048, end[2] + .071];
+  hand(p, R, ...from, .39, .12);
+  const scraper = along(p, 'axle-stick', ...from, ...end);
+  scraper.right = .064;
+  scraper.size = size;
 }
 
 export const SOL_DE_COBRE = {
@@ -44,14 +77,17 @@ export const SOL_DE_COBRE = {
     stage(p, q) {
       const { up, arc } = dance(p, q);
       const verse = q.beat % 16 < 10;
-      p.sway += swings(q, 2) * 0.09;
+      const houseTravel = p.aside;
+      cumbia(p, q, 0.22);
+      p.aside += houseTravel * 0.38;
       if (verse) {
-        sings(p, 'sol-mic');
+        hand(p, R, -0.045, 1.405 - p.drop - p.lean * 0.12, 0.205 + p.lean * 0.38, 0.08);
+        tool(p, 'sol-mic', R, -0.64);
         shake(p, L, q, mix(1.24, up + arc, 0.4), 0.4);
       } else {
-        // The break: a maraca in either hand, and all of it above the shoulders.
-        shake(p, L, q, 1.62 + swings(q, 4) * 0.12, 0.38);
-        shake(p, R, q, 1.62 - swings(q, 4) * 0.12, 0.38);
+        // Alternate which maraca leads while the low shoulder stays free to answer.
+        shake(p, L, q, 1.55 + swings(q, 4) * 0.12, 0.36);
+        shake(p, R, q, 1.55 - swings(q, 4) * 0.12, 0.36);
       }
       p.nod = verse ? -0.04 : -0.14;
       salutes(p, q);
@@ -95,33 +131,27 @@ export const SOL_DE_COBRE = {
   'mu-sol-nico': {
     stage(p, q) {
       cumbia(p, q, 0);
-      const [roll, bell] = [during(q, 13, 16), q.beat % 8 > 4];
+      const roll = during(q, 13, 16);
+      const bell = during(q, 4.05, 8, 8) * (1 - roll);
+      const flourish = q.good ? q.flash * .74 : 0;
+      p.sway *= .48;
+      p.twist *= .46;
       tool(p, 'sol-timbales', BODY, 0, 0, 0, 0, 0, 0.56);
-      const [left, right, cow] = [[0.19, 1.02, 0.6], [-0.19, 1.02, 0.6], [0.06, 1.2, 0.6]];
-      beats(p, 'axle-stick', L, hit(q, roll > 0.3 ? 0.25 : 1, 0.5), left);
-      beats(p, 'axle-stick', R, hit(q, roll > 0.3 ? 0.25 : 0.5, roll > 0.3 ? 0.125 : 0),
-        bell && roll < 0.3 ? cow : right);
+      timbaleStroke(p, L, mix(hit(q, 1, .5), hit(q, .25), roll) * (1 - flourish), 0, flourish);
+      timbaleStroke(p, R, mix(hit(q, .5), hit(q, .25, .125), roll), bell);
       Object.assign(p, { nod: 0.1 + hit(q) * 0.12, lean: 0.1 - roll * 0.14, look: swings(q, 8) * 0.25 });
-      salutes(p, q);
     },
     work(p, t) {
       const q = busk(t, 98, ['sway', 'sway', 'sway', 'sway']);
       const laugh = LATER(round(t, 11));
       cumbia(p, q, 0.08);
-      hand(p, L, 0.2, 1.2 - p.drop, 0.34, 0.2);
-      tool(p, 'sol-guiro', L, 0, 0, 0.7);
       const scrape = q.beat % 2 < 1 ? swings(q, 1, 0, 1) : swings(q, 0.5, 0.2, 0.7);
-      const [x, y, z] = [mix(-0.02, 0.16, scrape), 1.36 - scrape * 0.12 - p.drop, 0.44];
-      hand(p, R, x - 0.12, y - 0.02, z, 0.4);
-      along(p, 'axle-stick', x - 0.12, y - 0.02, z, x + 0.2, y - 0.03, z - 0.03).size = 0.7;
+      scrapeGuiro(p, [.15, 1.2 - p.drop, .28], .7, scrape, .007 * hit(q, .5, .2));
       Object.assign(p, { nod: mix(0.08, -0.24, laugh), lean: -0.1 * laugh, look: swings(q, 16) * 0.35 });
     },
     walk(p, t, beat) {
-      hand(p, L, 0.26, 1.06, 0.24, 0.2);
-      tool(p, 'sol-guiro', L, 0, 0, 0.5);
       const tap = Math.max(0, Math.sin(beat * 2)) ** 2;
-      hand(p, R, -0.05, 1.2 + (1 - tap) * 0.1, 0.36, 0.3);
-      along(p, 'axle-stick', -0.05, 1.2 + (1 - tap) * 0.1, 0.36, 0.24, 1.18, 0.3).size = 0.8;
+      scrapeGuiro(p, [.19, 1.13, .24], .49, tap, .031 * (1 - tap));
       p.sway = Math.cos(beat) * 0.09;
     },
   },

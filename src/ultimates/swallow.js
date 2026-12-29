@@ -35,7 +35,8 @@ function gulp(f, felt, world) {
   const { body: b } = f;
   for (const t of felt) {
     if (gapTo(t, b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6) > swallow.close) continue;
-    const contact=mountedContact(world,f,t,b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2, b.z + Math.cos(f.yaw) * 1.6,swallow.close);
+    const contact=mountedContact(world,f,t,b.x + Math.sin(f.yaw) * 1.6, b.y + 1.2,
+      b.z + Math.cos(f.yaw) * 1.6,swallow.close);
     if(contact===null)continue;
     if (!seize(f, t, s.time + 0.25, world, false, contact)) continue;
     s.hits.push(t);

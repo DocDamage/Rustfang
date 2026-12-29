@@ -27,7 +27,8 @@ float lumpy(vec3 p) {
 export const WOUND_VERTEX_DENT = `
 vMark = texelFetch(marks, ivec2(int(skinIndex.x), 0), 0);
 vTint = texelFetch(marks, ivec2(int(skinIndex.x), 3), 0);
-if (vMark.y > 0.) transformed -= objectNormalLocal * smoothstep(0.52, 0.78, lumpy(vLocal * 2.1)) * vMark.y * ${WEAR.deep.toFixed(3)};
+if (vMark.y > 0.) transformed -= objectNormalLocal * smoothstep(0.52, 0.78, lumpy(vLocal * 2.1)) * vMark.y * ${
+  WEAR.deep.toFixed(3)};
 `;
 
 /** Drags the back of anything fast out behind it, in ragged strands. */

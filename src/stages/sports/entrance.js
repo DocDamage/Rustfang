@@ -7,7 +7,8 @@ export function entrance(point,a,v,space){
  for(const s of [-1,1]){
   const u=4.74*s;
   g.box(u,0,1,1.1,-.8,8.38,base);
-  for(const [y,w,h,c] of [[0,1.36,.53,stone],[.53,1.18,.17,cream],[5.22,1.2,.34,cream],[7.56,1.37,.24,trim],[7.8,1.13,.15,steel]]){
+  for(const [y,w,h,c] of [[0,1.36,.53,stone],[.53,1.18,.17,cream],[5.22,1.2,.34,cream],
+    [7.56,1.37,.24,trim],[7.8,1.13,.15,steel]]){
    g.paint(u,0,w,w+.1,y,h,c);
   }
   g.paint(u,0,.46,.46,7.95,.61,0xffefb9);

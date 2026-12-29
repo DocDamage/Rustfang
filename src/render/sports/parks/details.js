@@ -182,7 +182,8 @@ export function dressPark(group,a,land){
   }
  }
  if(a.name&&!a.outer&&!p.small&&!['tennis','basketball'].includes(a.sport)){
-  for(const s of sides)for(const q of sides)terrace(k,(a.w+.5)*s,10*q,s,['track','quigley'].includes(a.style)?10:4,p.primary,sign);
+  for(const s of sides)for(const q of sides)terrace(k,(a.w+.5)*s,10*q,s,['track',
+    'quigley'].includes(a.style)?10:4,p.primary,sign);
  }
  k.finish();
  return k.root;

@@ -16,8 +16,8 @@ else:
     for name in [a for i, a in enumerate(args) if not a.startswith('--') and i not in skip]:
         t = time.time(); cast = importlib.import_module('cast.'+name.replace('-', '_'))
         folder = root/'docs/images/drivers'; drawn = dict(getattr(cast, 'PAGE', {})); sheet = folder/('alternate-turnarounds' if name.endswith('-alt') else 'turnarounds')/cast.SHEET
-        if 'cols' in drawn: sheet, drawn['views'], drawn['split'] = page(folder/'nightmares/Sheets'/cast.SHEET, drawn.pop('cols'), drawn.pop('feet'), cast.GROUND+56, cast.GROUND, under=drawn.pop('under', False))      # two figures on a sheet
-        page_ = Sheet(sheet, cast.GROUND, **drawn); page_.weave = 'cols' in getattr(cast, 'PAGE', {}); figure = cast.build(page_)
+        if 'cols' in drawn: sheet, drawn['views'], drawn['split'] = page(folder/'nightmares/Sheets'/cast.SHEET, drawn.pop('cols'), drawn.pop('feet'), cast.GROUND+56, cast.GROUND, under=drawn.pop('under', False), bare=drawn.pop('bare', None))      # two figures on a sheet
+        page_ = Sheet(sheet, cast.GROUND, **drawn); page_.weave = True; figure = cast.build(page_)
         studio.scene(name, name, figure.grids, figure.bones, figure.meta, out)
         studio.export(out/(name+'.rfm'))
         if '--save' in args or '--blend' in args:

@@ -77,7 +77,8 @@ function classroom(k,c,r){
  }
  box(u,s*14.46,h+.85,6.5,.29,2.57,oak);
  box(u,s*14.28,h+.94,6.3,.12,2.38,slate);
- const text={music:'C   D   E   F   G   A   B',art:'Light   /   Form   /   Value',digital:'for (const pixel of frame)',science:'H₂O   +   CO₂   ⇌   H₂CO₃',shop:'CAD    •    CAM    •    CNC'};
+ const text={music:'C   D   E   F   G   A   B',art:'Light   /   Form   /   Value',
+   digital:'for (const pixel of frame)',science:'H₂O   +   CO₂   ⇌   H₂CO₃',shop:'CAD    •    CAM    •    CNC'};
  label(u,s*14.19,h+2.16,5.4,1.14,text[type]??course,slate,face);
  box(u,s*14.07,h+.91,6.5,.46,.08,ivory);
  oval(u+4,s*14.35,h+3.26,.84,.15,.84,white);

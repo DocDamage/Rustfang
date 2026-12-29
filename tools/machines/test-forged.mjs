@@ -18,12 +18,14 @@ import { prepareForged } from '../../src/vehicles/forged.js';
 import { FORGED } from '../../src/vehicles/forged/index.js';
 import { loadLook } from '../../src/vehicles/roster.js';
 
-const MOST_TRIANGLES = 90000;
+import { SCULPTED } from '../../src/sculpted/switch.js';
+
+const sculpt = process.argv.includes('--sculpt');
+SCULPTED.on = sculpt;
+const MOST_TRIANGLES = sculpt ? 160000 : 90000;
 const MOST_LAYERS = 8;
-// Machines the garage has been fitted to. The others only list the names it still looks for.
-const FITTED = new Set(['hellblock']);
-globalThis.RUSTFANG_MACHINES = Object.fromEntries(Object.entries(FORGED).map(([id, { file = id }]) => [file,
-  readFileSync(new URL(`../../assets/machines/${file}.rfm`, import.meta.url)).toString('base64')]));
+globalThis.RUSTFANG_MACHINES = {};
+const directory = sculpt ? 'sculpted' : 'machines';
 
 /** The smallest a bolted piece can get: its own size times that of everything it hangs from. */
 function smallest(all, i) {
@@ -32,9 +34,16 @@ function smallest(all, i) {
 }
 
 // Every machine by default, or the ones named on the command line.
-const wanted = process.argv.slice(2);
+const wanted = process.argv.slice(2).filter(id => id !== '--sculpt');
 for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
   const base = id.replace(/-alt$/, '');
+  for (const key of [base, base + '-alt']) {
+    const source = FORGED[key]?.file ?? key;
+    if (!FORGED[key] || globalThis.RUSTFANG_MACHINES[source]) continue;
+    if (sculpt) assert.ok(SCULPTED.machines.includes(source), 'missing sculpt ' + source);
+    const url = new URL(`../../assets/${directory}/${source}.rfm`, import.meta.url);
+    globalThis.RUSTFANG_MACHINES[source] = readFileSync(url).toString('base64');
+  }
   const alt = id !== base;
   const native = await loadLook(base);
   await prepareForged(id);
@@ -48,7 +57,9 @@ for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
   assert.equal(names.size, parts.length, 'Two parts share a name');
   for (const name of Object.values(MOUNTS[base].lostWheels).flat()) assert.ok(names.has(name), name);
   const pages = Object.keys(decals).filter((name) => name.startsWith(`${id}-sheet-`)).length;
-  assert.ok(pages > 0 && pages <= MOST_LAYERS, `${pages} pages of paint`);
+  const mapped = parts.some(part => part.shape.some(piece => piece.relief));
+  if (sculpt) assert.ok(mapped, 'No relief-mapped panels on ' + id);
+  assert.ok(sculpt ? pages === 0 : pages > 0 && pages <= MOST_LAYERS, `${pages} pages of paint`);
 
   let triangles = 0;
   const used = new Set();
@@ -73,11 +84,10 @@ for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
       geo.dispose();
     }
   }
-  assert.ok(triangles < MOST_TRIANGLES, `${triangles} triangles`);
+  assert.ok(triangles <= MOST_TRIANGLES, `${triangles} triangles`);
   assert.equal([...used].filter((name) => name.startsWith(`${id}-sheet-`)).length, pages, 'A page nobody uses');
 
   let poses = 0;
-  const toFit = new Set();
   const sets = [{}, ...[0, 1, 2, 3].map((n) => {
     const slots = [...new Set(PART_IDS.map((part) => PARTS[part].slot))];
     return Object.fromEntries(slots.map((slot) => [slot, PART_IDS.filter((part) => PARTS[part].slot === slot)[n]]));
@@ -87,9 +97,7 @@ for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
     const all = [...parts, ...kit.pieces];
     for (const name of kit.hides) {
       const stem = [...kit.hides].find((other) => name === `${other}L` || name === `${other}R`) ?? name;
-      if (['', 'L', 'R'].some((end) => names.has(stem + end))) continue;
-      assert.ok(!FITTED.has(id), `Hides ${stem}, which is not there`);
-      toFit.add(stem);
+      assert.ok(['', 'L', 'R'].some(end => names.has(stem + end)), `${id} hides missing part ${stem}`);
     }
     const bones = all.map(() => ({ matrixWorld: new Matrix4() }));
     const placer = createPlacer(parts, { bones, marks: { tint() {} } }, style.rig, MOUNTS[base].lostWheels);
@@ -125,6 +133,6 @@ for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
       }
     }
   }
-  console.log('PASS', id, parts.length, 'parts,', triangles, 'triangles,', pages, 'pages of paint,', poses, 'poses');
-  if (toFit.size) console.log('  garage still to fit:', ...toFit);
+  const art = mapped ? 'colour + relief' : pages + ' pages of paint';
+  console.log('PASS', id, parts.length, 'parts,', triangles, 'triangles,', art, poses, 'poses');
 }

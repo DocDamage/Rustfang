@@ -51,7 +51,9 @@ export function createHud(world, input) {
   credit.textContent="© OpenStreetMap contributors (ODbL) · openstreetmap.org/copyright";
   credit.hidden=true;root.append(credit);
   const sign=make('div','park-prompt');
-  sign.style.cssText='position:absolute;bottom:14%;left:50%;transform:translateX(-50%);background:#17152dee;border:2px solid #ffbf43;padding:8px 16px;color:#fff1bc;font:bold 16px sans-serif;text-align:center';
+  sign.style.cssText='position:absolute;bottom:14%;left:50%;transform:translateX(-50%);background:#17152dee;' +
+    'border:2px solid #ffbf43;padding:8px 16px;color:#fff1bc;font:bold 16px sans-serif;' +
+    'text-align:center';
   sign.hidden=true;root.append(sign);
   const setRide=textSetter(sign);
   const setLines = classSetter(lines, 'open');
@@ -132,9 +134,15 @@ export function createHud(world, input) {
       const ride=world.place.boarding&&player.alive&&(player.passenger?.ride??closestRide(world.place,player.body));
       sign.hidden=!ride;
       if(ride?.metro)setRide(metroText(player.passenger,ride));
-      else if(ride)setRide(ride.label+'  •  '+(ride.wait&&!player.passenger?'Arrives in '+ride.wait+' s':player.passenger?'H / D-pad ↑ to exit   •   Jump to launch':'H / D-pad ↑ to board'));
+      else if(ride)setRide(ride.label+'  •  '+(ride.wait&&!player.passenger?
+        'Arrives in '+ride.wait+' s':player.passenger?
+        'H / D-pad ↑ to exit   •   Jump to launch':'H / D-pad ↑ to board'));
       const lift=world.place.lifts&&!player.passenger&&liftAt(world.place,player.body);
-      if(lift){sign.hidden=false;setRide(`Floor ${1+Math.round(player.body.y/4)} / ${lift.levels}  •  H / D-pad ↑ to ascend  •  Brake + tap to descend`);}
+      if(lift){
+        sign.hidden=false;
+        setRide(`Floor ${1+Math.round(player.body.y/4)} / ${lift.levels}` +
+          '  •  H / D-pad ↑ to ascend  •  Brake + tap to descend');
+      }
       style.update(player);
       stunt.update();
       status.update(seen, Boolean(world.bout));

@@ -5,7 +5,8 @@ export const triples=[24,14,10,7,5];
 export function slotPay([a,b,c]){
  return a===b&&b===c?triples[a]:a===b||b===c||a===c?1:0;
 }
-export const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+export const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,
+  14,31,9,22,18,29,7,28,12,35,3,26];
 export const color=n=>n===0?'Green':wheel.indexOf(n)%2?'Red':'Black';
 export const bets=['Red','Black','Even','Odd','1–18','19–36','1–12','13–24','25–36','Number'];
 export function roulettePay(i,pick,n){

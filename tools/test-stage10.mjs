@@ -9,7 +9,7 @@ import { mapPad } from '../src/core/input/map-pad.js';
 import { loadOptions, resetOptions, saveOptions } from '../src/core/input/options.js';
 import { createPadReader } from '../src/core/input/pad.js';
 import { createLoop } from '../src/core/loop.js';
-import { adjustQuality, resetQuality } from '../src/render/quality.js';
+import { adjustQuality, resetQuality, pixelRatio } from '../src/render/quality.js';
 import { describe } from '../src/ui/button-icon.js';
 import { warned } from '../src/ui/cue.js';
 import { faceOff } from './duel.mjs';
@@ -130,6 +130,10 @@ import { faceOff } from './duel.mjs';
 {
   const q = {};
   resetQuality(q, {});
+  assert.equal(pixelRatio(2, {quality:'medium',resolution:1}, 1), 1);
+  assert.equal(pixelRatio(2, {quality:'medium',resolution:.75}, 1), .75);
+  assert.equal(pixelRatio(0, {quality:'high',resolution:1.5}, 2), 2);
+  assert.deepEqual(QUALITY.steps.map((_,i)=>pixelRatio(i,{quality:'auto'},1)), [1,1,.85,.65]);
   const feed = (fps, ticks, options = {}) => {
     for (let i = 0; i < ticks; i++) adjustQuality(q, options, fps);
   };

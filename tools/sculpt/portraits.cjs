@@ -33,7 +33,14 @@ const fs=require('node:fs');
         'tall-order-alt':[1.4,.05,.15],'blue-note-alt':[1.6,0,.25],'scent-trail-alt':[1.5,.03,.28],
         'honey-run-alt':[1.35,.05,-.15],'vesper-alt':[1.5,0,.25],'prometheus-alt':[1.8,-.03,.35],
         'baker-street-alt':[1.2,0,0],'whistlestop-ii-alt':[1.35,0,.12],'mayfly-ii-alt':[1.15,0,0],
-        'ranger-alt':[1.4,0,.2],'bramble-alt':[1.6,0,.08]};
+        'ranger-alt':[1.4,0,.2],'bramble-alt':[1.6,0,.08],
+        'blacktop-alt':[1.33,.05,.27],frostbite:[1.9,-.05,.37],graveworm:[1.53,.02,.14],
+        greasetrap:[1.38,.02,.04],'greasetrap-alt':[1.23,.02,.14],guttermaw:[1.58,.01,.24],
+        'guttermaw-alt':[1.3,.07,.09],lowblow:[1.7,.04,.32],'machwraith-alt':[1.35,-.23,.2],
+        pallbearer:[2.13,-.02,.61],'pallbearer-alt':[1.28,-.03,.15],prismwrit:[1.65,.01,.43],
+        railreaper:[1.25,-.07,.15],sawtooth:[1.3,.28,.13],'sawtooth-alt':[1.9,-.07,.46],skidrift:[1.25,.14,.05],
+        'skidrift-alt':[1.53,.29,.21],skyhook:[1.5,-.24,.13],'skyreaver-alt':[1.13,-.38,.13],till:[1.43,.01,.05],
+        tombhaul:[1.2,0,.33],'tombhaul-alt':[1.23,-.03,.16],undertow:[1.2,.04,.03]};
       window.bake=async(id,alt)=>{
         await prepareSculpt(id,alt);
         const d=suit(id,alt),mesh=mount(stage.scene,sculptOf(d).face);

@@ -15,6 +15,7 @@ with `-- skidrift-alt`. `--out folder` writes somewhere else, and `--blend` puts
 | File | Job |
 | --- | --- |
 | `sheet.py` | Reads a sheet: outline, widths, colours |
+| `seam.py` | Where one drawing hands over to the next, off cloth that an arm hides |
 | `kit.py`, `ink.py` | Surfaces, and pen lines for the paint |
 | `actor.py` | Shared anatomy: head, eyes, mouth, hands, bones, swinging hair and cloth |
 | `studio.py` | Paint atlas, Blender scene, export |
@@ -23,6 +24,10 @@ with `-- skidrift-alt`. `--out folder` writes somewhere else, and `--blend` puts
 | `night.py` | What the Nightmares wear, and their creature parts |
 | `cast/NAME.py` | One driver. Numbers are pixels on that driver's sheet |
 | `cast/NAME_alt.py` | That driver's ALT, built from its own sheet in `alternate-turnarounds` |
+
+An arm or a prop drawn in front of the coat must not end up painted on it. A recipe cuts it out with
+`heal=[(view, outline, colour)]`, and the gap is filled with nearby cloth of that colour. `bare` in a recipe's `PAGE` is
+the row below which pale patches are paper seen through torn cloth.
 
 Compare the result with the sheet in the game's own ink at `tools/driver-turnaround.html?id=skidrift` on a local server.
 

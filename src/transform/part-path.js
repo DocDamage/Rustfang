@@ -32,10 +32,14 @@ export function blendPart(out, carMatrix, botMatrix, t, index, look) {
   const arc = lift * lift;
   const latch = t > 0.68 ? Math.sin((t - 0.68) * (Math.PI / 0.32)) ** 2 : 0;
   posA.lerp(posB, k);
-  const reach = Math.hypot(posA.x, posA.z) || 1;
+  // Fade the radial force through the central tunnel. Normalizing a near-zero
+  // direction used to throw panels across the chassis when they crossed it.
+  const reach = Math.hypot(posA.x, posA.z, 0.45);
   const spread = (arc - latch * 0.10) * look.bulge;
   // A machine that splits down the middle sends each half its own way.
-  posA.x += (posA.x / reach) * spread + Math.sign(Math.round(posB.x * 20)) * arc * (look.split ?? 0);
+  // The robot target can cross the centre line as its stance shifts mid-flip.
+  const side = Math.tanh(posB.x * 5);
+  posA.x += (posA.x / reach) * spread + side * arc * (look.split ?? 0);
   posA.z += (posA.z / reach) * spread * 0.7;
   posA.y += arc * look.lift * (0.4 + (index % 5) * 0.2);
   quatA.slerp(quatB, k);

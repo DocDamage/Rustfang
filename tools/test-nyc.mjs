@@ -109,7 +109,8 @@ for(const {road,points} of p.bores.filter(b=>b.road.width>=7).slice(0,6)){
   console.log(road.name||road.kind,'tunnel travel',d.toFixed(1));
   assert(d>4&&Math.abs(f.body.y-a.y)<5);
 }
-for(const asset of ['TKTS · Duffy Square','Statue of Liberty','Grand Central · main concourse','Empire State Building','One World Trade Center · glass','Brooklyn Bridge tower']){
+for(const asset of ['TKTS · Duffy Square','Statue of Liberty','Grand Central · main concourse',
+  'Empire State Building','One World Trade Center · glass','Brooklyn Bridge tower']){
   const a=p.coast.find(s=>s.asset===asset&&!s.ruin?.down);
   const q=a.collision[0];
   w.ruin.hurt(q.cx,(q.minY+q.maxY)/2,q.cz,.35,100000,null);

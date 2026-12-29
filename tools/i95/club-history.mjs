@@ -69,4 +69,5 @@ assert.equal(guests.size,60);
 assert.equal(hosts.size,30);
 assert.equal(new Set([...guests,...hosts]).size,90);
 assert.equal(printed.size,90);
-console.log('Passed',all.length,'venues,',levels,'floors,',printed.size,'unique bills,',actors,'east coast actor placements and',east.length,'archive cuts');
+console.log('Passed',all.length,'venues,',levels,'floors,',printed.size,'unique bills,',
+  actors,'east coast actor placements and',east.length,'archive cuts');

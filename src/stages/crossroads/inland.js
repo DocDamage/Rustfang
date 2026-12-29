@@ -9,7 +9,8 @@ import {installFreeways} from './inland-freeways.js';
 
 export async function loadInland(){
  const [bytes,[blocks,trees],roads,roofs]=await Promise.all([
-  loadElmBytes('inland/ground.gz'),loadElmFile('inland/blocks.gz'),loadElmFile('inland/roads.gz'),loadElmFile('inland/roofs.gz')
+  loadElmBytes('inland/ground.gz'),loadElmFile('inland/blocks.gz'),loadElmFile('inland/roads.gz'),
+    loadElmFile('inland/roofs.gz')
  ]);
  if(bytes.length!==2301*2701*2)throw Error('Bad inland DEM');
  const grid=new Int16Array(bytes.buffer,bytes.byteOffset,bytes.length/2);

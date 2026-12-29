@@ -133,7 +133,8 @@ export function createRounds(match, arenas, eligible = () => FIGHTER_IDS, locker
 
   function preview() {
     if (arenas.coldWorld?.(rounds.arena)) return;
-    if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length) arenas.go(rounds.arena)?.catch(console.error);
+    if (rounds.arena !== arenas.current || arenas.modes(rounds.arena).length)
+      arenas.go(rounds.arena)?.catch(console.error);
   }
   function keep() {
     const { mode, level, arena, fighter, bots, sinking, endless } = rounds;

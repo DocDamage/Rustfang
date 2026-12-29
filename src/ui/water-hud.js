@@ -18,7 +18,8 @@ export function waterHud(root,input){
   title.textContent='COCO KEY    /    '+rides[i].toUpperCase();
   if(!s.active){
    play.textContent=s.message||hit+'   Start'+(best?'     •     Best '+best.toFixed(2)+' s':'');
-   help.textContent=s.lobby?key('taunt')+'   Next attraction   •   '+(i+1)+' / '+rides.length:'Choose any attraction at the entrance';
+   help.textContent=s.lobby?key('taunt')+'   Next attraction   •   '+(i+1)+' / '+
+     rides.length:'Choose any attraction at the entrance';
    return;
   }
   if(i===8){

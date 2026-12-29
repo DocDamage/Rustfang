@@ -2,7 +2,7 @@
 from night import *
 
 SHEET, GROUND = '09_Drivers.png', 1056
-PAGE = dict(cols=[(66, 215, 386, 460), (830, 910, 1086, 460), (1148, 1330, 1476, 460)], feet=996)
+PAGE = dict(cols=[(66, 215, 386, 460), (830, 910, 1086, 460), (1148, 1330, 1476, 460)], feet=996, bare=470)
 HAIR, COAT, BROWN = rgb(0x272324), rgb(0x565032), rgb(0x54433e)
 
 def build(sheet):
@@ -16,7 +16,7 @@ def build(sheet):
     w = f.trunk_weights(); f.torso(f.art(side='lit', heal=side_arm(f, 8, skin*.85, 0))); f.neck(28, 836, 902, skin, top=74); bare = [('side', [(760, 540), (1200, 540), (1200, 640), (760, 640)], BROWN), ('back', [(1300, 460), (1940, 460), (1940, 770), (1300, 770)], BROWN), ('side', [(985, 640), (1240, 640), (1240, 960), (1040, 960), (992, 880)], skin*.8)]
     f.arms(turn=56, joint=skin); f.legs(paint=f.art(turn=60, heal=bare)); f.hands(1.85, skin, wide=.94, nail=0x4a4238)
     # What is left of the coat, and the rags of it round the hips
-    rag = f.folds(COAT, .5, 2.); brown = f.folds(BROWN, .5, 2.); art = f.art(turn=56, heal=f.sleeves(120, 420, 6, COAT)+side_arm(f, 8, COAT, 0)+[('side', [(800, 440), (960, 440), (960, 600), (800, 600)], COAT)])
+    rag = f.folds(COAT, .5, 2.); brown = f.folds(BROWN, .5, 2.); art = f.art(turn=56, heal=f.sleeves(120, 420, 6, COAT)+side_arm(f, 8, COAT, 0)+[('side', [(800, 440), (960, 440), (960, 600), (800, 600)], COAT), ('back', [(1628, 788), (1658, 788), (1658, 834), (1628, 834)], COAT*.6), ('side', [(840, 696), (866, 696), (866, 732), (840, 732)], COAT*.6)])
     J = f.profile([(118, 282, 420, 846, 934), (150, 246, 462, 832, 984), (200, 238, 468, 826, 1000), (280, 252, 456, 824, 996), (360, 264, 446, 818, 970), (420, 250, 456, 806, 980)]); f.drape('jacket', J, [(-180, 176), (-120, 150), (-60, 140), (60, 142), (120, 160), (180, 176)], ragged(-180, 180, 41, 366, 430, 5), f.cape_weights(.3), opening=[(118, 316, 424), (170, 300, 436), (260, 296, 440), (360, 292, 420), (440, 296, 410)], lining=COAT*.5, trim=COAT*.5, thick=6, seg=72, step=11, paint=art, density=1.2)
     f.patch('lapel', 'front', [(300, 146), (262, 160), (240, 214), (262, 262), (286, 200), (298, 170)], J, 6, 3, bones=f.cape_weights(.3), density=1.3)
     tail = chain(f, ['rag0', 'rag1', 'rag2'], 'hips', [(0, 420, 978), (0, 560, 1036), (0, 700, 1100), (0, 900, 1180)], 'cloth', 1, .85); sw = f.skirt_weights(400, 880, .5, tail); S = f.profile([(346, 278, 430, 826, 950), (420, 252, 454, 806, 984), (500, 220, 482, 790, 1012), (600, 182, 508, 780, 1052), (700, 146, 528, 782, 1098), (800, 108, 548, 792, 1146), (900, 72, 562, 806, 1190)])

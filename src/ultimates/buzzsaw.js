@@ -50,7 +50,8 @@ function cut(f, world) {
   for (const t of world.targets) {
     if (t === f || !t.canBeHit() || cutsOf(s, t) > 1 || lately(s, t, world.time)) continue;
     if (gapTo(t, b.x + sin * buzzsaw.reach, b.y + 1.6, b.z + cos * buzzsaw.reach) > buzzsaw.radius) continue;
-    const contact=mountedContact(world,f,t,b.x + sin * buzzsaw.reach, b.y + 1.6, b.z + cos * buzzsaw.reach,buzzsaw.radius);
+    const contact=mountedContact(world,f,t,b.x + sin * buzzsaw.reach, b.y + 1.6,
+      b.z + cos * buzzsaw.reach,buzzsaw.radius);
     if(contact===null)continue;
     s.hits.push({ t, at: world.time });
     const answer = land(world, f, t, buzzsaw.cut, buzzsaw.knock, buzzsaw.stop, sin, cos, contact);

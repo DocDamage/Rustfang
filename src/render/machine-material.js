@@ -120,7 +120,7 @@ export const GOO = { gooColor: { value: new Color(GORE.goo[0]) }, gooParty: { va
  * `skins` is the array texture of painted surfaces, `ink` says how it is outlined, and `marks` is what has happened to
  * each part, for machines that can be hurt. `coat` holds the settings of the paint shop for those.
  */
-export function createMachineMaterial(skins, ink = { mark: MARK.props }, marks = null, coat = {}) {
+export function createMachineMaterial(skins, ink = { mark: MARK.props }, marks = null, coat = {}, sculpt = null) {
   const material = new MeshLambertMaterial({ vertexColors: true });
   if (marks) material.defines = { COATED: '' };
   material.onBeforeCompile = (shader) => {
@@ -137,9 +137,11 @@ export function createMachineMaterial(skins, ink = { mark: MARK.props }, marks =
     if(marks) shader.vertexShader=rigidVertex(shader.vertexShader);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${FRAGMENT_TOP}${only(COAT_TOP)}${only(WOUND_FRAGMENT_TOP)}\nvoid main() {`)
-      .replace('#include <color_fragment>', FRAGMENT_WEAR + only(COAT_PAINT) + only(WOUND_FRAGMENT_PAINT))
-      .replace(OPAQUE, FRAGMENT_SHINE + only(WOUND_FRAGMENT_INK) + OPAQUE);
+      .replace('#include <color_fragment>',
+        (sculpt?.wear ?? FRAGMENT_WEAR) + only(COAT_PAINT) + only(WOUND_FRAGMENT_PAINT))
+      .replace(OPAQUE, (sculpt ? '' : FRAGMENT_SHINE) + only(WOUND_FRAGMENT_INK) + OPAQUE);
+    sculpt?.light(shader);
   };
-  material.customProgramCacheKey = () => (marks ? 'machine-marked' : 'machine');
+  material.customProgramCacheKey = () => (marks ? 'machine-marked' : 'machine') + (sculpt ? '-sculpt' : '');
   return inked(material, ink);
 }

@@ -197,7 +197,8 @@ export function think(brain, world) {
       else if (brain.target) attack(brain, world);
     }
     // A new car move or super would take steering away on the way off a sinking block.
-    if (!['breach','cutoff'].includes(brain.intent) && !escaping && !defending && !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
+    if (!['breach','cutoff'].includes(brain.intent) && !escaping && !defending &&
+      !f.sign.on && !(hands.until.signature > world.time)) shoot(brain, world);
     unstick(brain, world);
     mindTheEdge(brain, world);
     if(!escaping&&!defending)weatherPace(brain,world);

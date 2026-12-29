@@ -69,7 +69,8 @@ export function prepareWorld(name){
   return pending.get(load);
 }
 export const worldNames=()=>entries
-  .filter(([,,elm,vegas,,rio,nyc])=>loaders||(!(elm&&nyc&&!westReady())&&(!elm||elmReady())&&(!vegas||vegasReady())&&(!rio||rioReady())&&(!nyc||nycReady()))).map(([name])=>name);
+  .filter(([,,elm,vegas,,rio,nyc])=>loaders||(!(elm&&nyc&&!westReady())&&(!elm||elmReady())&&
+    (!vegas||vegasReady())&&(!rio||rioReady())&&(!nyc||nycReady()))).map(([name])=>name);
 export function worldByName(name){
   const entry=entries.find(([label])=>label===name);
   return (entry?.[2]||entry?.[6])&&connected()?()=>connectedWorld(name):entry?.[1];

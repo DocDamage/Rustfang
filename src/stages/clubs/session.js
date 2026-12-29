@@ -128,7 +128,8 @@ export function createClubSession(p){
   if(a.floor.stages.length)choices.push(option('Request a show',bills));
   choices.push(bye);
   page(a.script.host,usual?'Good to see you, '+person+'. Another '+usual[0]+'?':
-   'Welcome to '+a.story.title+'. Try the '+a.story.drink+' or ask me about the old days.',choices,'Bartender',usual?'back':'hello');
+   'Welcome to '+a.story.title+'. Try the '+a.story.drink+' or ask me about the old days.',
+     choices,'Bartender',usual?'back':'hello');
  }
  function guest(){
   const j=s.target.index,r=mem.guests[j],who=a.script.guests[j],past=r.visits;
@@ -145,14 +146,17 @@ export function createClubSession(p){
    seen[j]=true;r.choice=choice;
    if(mem.orders)r.last=mem.usual;
    save();
-   const response=choice&&mem.best===4?'You already hit every cue. Ask for '+a.story.shows[2]+' next. That’s the fast one.':
+   const response=choice&&mem.best===4?'You already hit every cue. Ask for '+
+     a.story.shows[2]+' next. That’s the fast one.':
     choice?'Listen for the cue in '+a.story.shows[2]+'. Cheer on the last beat of each phrase.':
     j?a.script.aside:a.script.reply;
    page(who,response,[...(a.floor.stages.length?[option('Pick a show',bills)]:[]),bye],
     r.visits>1?'Old friends':'Introduced • '+person,choice?(mem.best===4?'best':'late'):'story',j+1);
   }
-  page(who,greeting,[option('Tell me an old story',()=>answer(0)),option('I’m here for the late set',()=>answer(1)),bye],
-   past?'Regular • '+past+' prior '+(past===1?'visit':'visits'):'House regular',past?(encore&&mem.best===4?'best':'back'):(!j&&mem.heard?'story':'hello'),j+1);
+  page(who,greeting,[option('Tell me an old story',()=>answer(0)),option('I’m here for the late set',
+    ()=>answer(1)),bye],
+   past?'Regular • '+past+' prior '+(past===1?'visit':'visits'):'House regular',past?(encore&&
+     mem.best===4?'best':'back'):(!j&&mem.heard?'story':'hello'),j+1);
  }
  function bills(){
   page(a.story.title,'Pick a playbill. Cheer near the end of each phrase for a house credit.',

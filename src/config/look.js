@@ -47,10 +47,10 @@ export const DETAIL = { least: [0, 0.13, 0.27], from: [20, 48], shadow: 2 };
 
 export const QUALITY = {
   steps: [
-    { ratio: 1.5, samples: 4, shadows: true, rain: 1 },
-    { ratio: 1.3, samples: 2, shadows: true, rain: 0.8 },
-    { ratio: 1.0, samples: 0, shadows: true, rain: 0.5 },
-    { ratio: 0.8, samples: 0, shadows: false, rain: 0.35 },
+    { ratio: 1, samples: 4, shadows: true, rain: 1 },
+    { ratio: 1, samples: 2, shadows: true, rain: 0.8 },
+    { ratio: 0.85, samples: 0, shadows: true, rain: 0.5 },
+    { ratio: 0.65, samples: 0, shadows: false, rain: 0.35 },
   ],
   startStep: 0,
   lowFps: 55,

@@ -1,4 +1,5 @@
-import {bounce as reflect,clamp,dir,team,move,steer,pose,place,nearest,gap,launch,fly,finish,players,carry,wait,say} from './engine.js';
+import {bounce as reflect,clamp,dir,team,move,steer,pose,place,nearest,gap,launch,fly,
+  finish,players,carry,wait,say} from './engine.js';
 
 export function doubles(m){
  const small=m.kind==='pickleball',w=m.w=small?3.05:5.485,h=m.h=small?6.705:11.885;
@@ -122,7 +123,8 @@ export function doubles(m){
   }
   if(end){
    if(bounce){award(turn,'Winner!');return;}
-   if(serve&&(Math.abs(b.x)>(small?w:4.115)||b.x*side>=0||(small?Math.abs(b.y)<=box||Math.abs(b.y)>h:Math.abs(b.y)>box))){fault();return;}
+   if(serve&&(Math.abs(b.x)>(small?w:4.115)||b.x*side>=0||(small?Math.abs(b.y)<=box||
+     Math.abs(b.y)>h:Math.abs(b.y)>box))){fault();return;}
    if(Math.abs(b.x)>w||Math.abs(b.y)>h){award(1-turn,'Out');return;}
    bounce=true;
    reflect(m,f,small?.51:.72,small?.44:.57);
@@ -137,5 +139,7 @@ export function doubles(m){
   }
  }
  setup();m.step=tick;
- m.help=()=>m.phase==='serve'?(server?'Receive   •   Move to the bounce':(attempt?'Second serve':'Serve')+'    @ Drive    # Lob'):'@ Hit / hold    # Lob    $ Switch'+(small&&rally<=2?'    Let it bounce':'');
+ m.help=()=>m.phase==='serve'?(server?'Receive   •   Move to the bounce':(attempt?
+   'Second serve':'Serve')+'    @ Drive    # Lob'):'@ Hit / hold    # Lob    $ Switch'+(small&&
+   rally<=2?'    Let it bounce':'');
 }

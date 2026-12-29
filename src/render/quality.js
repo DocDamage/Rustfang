@@ -1,6 +1,13 @@
 // Scale only after sustained pressure. A failed quality upgrade needs a longer stable interval before retrying.
 import { QUALITY } from '../config/look.js';
 
+// Fixed Medium drops MSAA, not image resolution. Auto drops samples
+// before reducing the drawing buffer. Keep supersampling bounded on HiDPI.
+export function pixelRatio(step, options, density) {
+  const scale = options.quality === 'medium' ? 1 : QUALITY.steps[step].ratio;
+  return Math.min(2, Math.min(density,2) * scale * (options.resolution ?? 1));
+}
+
 export function resetQuality(q, options) {
   q.step = ({ high: 0, medium: 2, low: 3 })[options.quality] ?? QUALITY.startStep;
   q.high = q.low = q.sinceRaise = 0;

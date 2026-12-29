@@ -72,7 +72,8 @@ function faults() {
     for (let t = 0; t < 24; t += 0.17) {
       actWork(pose, who, t);
       for (const fault of faults()) wrong.add(`${name} at work: ${fault}`);
-      seen.push(JSON.stringify([pose.hands, pose.feet, pose.armL, pose.armR, pose.drop, pose.nod, pose.look, pose.tools.slice(0,
+      seen.push(JSON.stringify([pose.hands, pose.feet, pose.armL, pose.armR, pose.drop,
+        pose.nod, pose.look, pose.tools.slice(0,
         pose.count)]));
       actWalk(pose, who, t * 6, 1.4, t + 300);
       for (const fault of faults()) wrong.add(`${name} walking: ${fault}`);
@@ -140,7 +141,8 @@ function faults() {
   check('fights are over in time', late === 0, `${late}`);
   check('and leave both of them where they stood', astray === 0, `${astray}`);
   check('nobody jumps from one place to another', leap < 0.35, `${leap.toFixed(2)} m in a frame`);
-  check('the moves of a trade get used', own.size > 425, `${own.size} of ${new Set(Object.values(SIGNATURES).flat()).size}`);
+  check('the moves of a trade get used', own.size > 425,
+    `${own.size} of ${new Set(Object.values(SIGNATURES).flat()).size}`);
 }
 
 {

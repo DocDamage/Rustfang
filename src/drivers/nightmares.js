@@ -30,7 +30,7 @@ const rows={
     'Grace Note|Trumpet Blast|Brass Section|Velvet Mic|Slide Trombone|Drum Kit'],
     fallen:['The Howling Diva','Last encore 1934 · still holding it',[2,'Banshee Horn']],
     track:['High note',[-134,-63,81,56,-16],[-61,-26,31,-44,7],[-79,44,-36,-159,31],53,17],
-    stance:[14,-58,51,-29,-77,47,-8,-22],
+    stance:[14,-58,51,-11,-55,36,-8,-22],
     species:[1.13,.173,.131,.027,0x17131a,0x4d4458,0x2b1d22,.186,.094,.184,.05,.086,0x7c1f33,.381]},
   'scent-trail':{row:['Old Yeller Belly','Est. 1930 · chain-gang tracker',1.04,.84,0xc4813c,1.27,5,'cap',
     'Nose Cannon|Bone Launcher|Flea Bomb|Beacon Collar|Leg Bone|Dog House'],

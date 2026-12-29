@@ -67,7 +67,8 @@ export function fixedView(renderer,scene,page){
   if(crowd){
    const t=game.crowdTime,points=game.score.join('/');
    const active=game.crowdCue&&t-game.crowdCue.at<2.72;
-   if(!layer)layer=new WebGLRenderTarget(target.width,target.height,{depthTexture:new DepthTexture(target.width,target.height)});
+   if(!layer)layer=new WebGLRenderTarget(target.width,target.height,
+     {depthTexture:new DepthTexture(target.width,target.height)});
    if(last<0||points!==score||cue!==game.crowdCue||t-last>=(active?1/15:1/4)){
     layer.setSize(target.width,target.height);
     try{

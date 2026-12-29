@@ -1,4 +1,4 @@
-import { portrait,fallbackPortrait } from '../drivers/portrait.js';
+import { portrait } from '../drivers/portrait.js';
 import { driverOf } from '../drivers/roster.js';
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { CONTESTANTS } from '../contestants/roster.js';
@@ -9,6 +9,10 @@ import { ALL_IDS, FIGHTERS } from '../config/fighters.js';
 import { installFont } from '../lettering/font.js';
 import { library,driverLibrary } from './library.js';
 import { viewer } from './viewer.js';
+import { rosterButtonsFor } from './roster-buttons.js';
+import { orbitControls } from './orbit-controls.js';
+import { studio } from '../studio/showroom.js';
+import { physicsPanel } from './physics.js';
 const el = (id) => document.getElementById(id);
 const canvas = el('machine');
 const roster = el('roster');
@@ -24,6 +28,9 @@ const [first, mode, cue] = route.split('/');
 const paint = el('paint');
 for (const p of PRIZES) paint.add(new Option(p.name, p.id));
 const params=new URLSearchParams(query);
+const attachPhysics=physicsPanel(el,params);
+const colors=studio(el,params,share);
+const colorMode=()=>colors.open(app.view,id,alternate,CONTESTANTS[id]?'guest':foot?'driver':form);
 const initial=params.get('paint');
 if (PRIZES.some((p) => p.id === initial)) paint.value = initial;
 const entries = [...appearances(ALL_IDS), ...Object.values(CONTESTANTS).map(human => ({
@@ -39,32 +46,7 @@ let form = mode === 'car' ? 'car' : 'robot';
 let app, active, replay, list, token = 0, last, ready = false;
 let paused = false, loop = false, tour = false, speed = 1;
 const buttons = new Map();
-const rosterButtons=entries.map(entry=>{
-  const button = document.createElement('button');
-  if (entry.human) {
-    button.className = 'contestant-portrait';
-    button.ariaLabel = entry.name;
-    button.textContent = entry.human.short;
-    button.onclick = () => select(entry);
-    roster.append(button);
-    return button;
-  }
-  const image = new Image();
-  button.title=button.ariaLabel=entry.name;
-  button.dataset.appearance=entry.key;
-  image.onerror=()=>{if(foot&&!image.src.startsWith('data:'))image.src=fallbackPortrait(entry.id,entry.alt);};
-  image.alt='';image.src='assets/covers/'+entry.id+'.webp';
-  button.append(image);
-  if(entry.alt){
-    button.classList.add('alternate');
-    button.style.setProperty('--accent',css(entry.edge));
-    const label=document.createElement('small');label.textContent='ALT';
-    button.append(label);
-  }
-  button.onclick=()=>select(entry);
-  roster.append(button);
-  return button;
-});
+const rosterButtons=rosterButtonsFor(entries,roster,select,()=>foot);
 function showMoves() {
   const filter = search.value.trim().toLowerCase();
   moves.replaceChildren();
@@ -123,10 +105,12 @@ function mark(m) {
 function share() {
   const move = list?.includes(replay) ? '/' + replay.key : '';
   const options=new URLSearchParams();
+  colors.write(options);
   if(foot&&slot)options.set('kit',slot);
   if(alternate)options.set('alt','1');
   if(paint.value)options.set('paint',paint.value);
-  const tag='#'+id+'/'+(CONTESTANTS[id] && !paired ? 'solo' : foot ? 'driver' : form)+move+(options.size?'?'+options:'');
+  const tag='#'+id+'/'+(CONTESTANTS[id] && !paired ? 'solo' : foot ? 'driver' : form)+move+(options.size?
+    '?'+options:'');
   if (location.hash !== tag) {
     try { history.replaceState(null, '', tag); } catch { /* Some file viewers disable history. */ }
   }
@@ -139,8 +123,9 @@ function previewPaint() {
   app?.paint(job);
 }
 paint.onchange = () => {
+  colors.release();
   previewPaint();
-  if (ready) share();
+  if (ready) {app.draw(0,0);colorMode();share();}
 };
 function play(m) {
   if (!ready) return;
@@ -173,6 +158,8 @@ async function select(entry, key) {
   const name=entry.id;
   const pending = ++token;
   if (!app) return;
+  colors.release();
+  attachPhysics(null);
   ready = false;
   loading.hidden = false;
   const human = entry.human;
@@ -183,7 +170,8 @@ async function select(entry, key) {
     id=name;alternate=Boolean(entry.alt);
     if (human) foot = false;
     const i=entries.indexOf(entry),def=FIGHTERS[id];
-    el('number').textContent = human ? 'Contestant' : 'Appearance '+number(i)+' / '+(entries.length-Object.keys(CONTESTANTS).length);
+    el('number').textContent = human ? 'Contestant' : 'Appearance '+number(i)+' / '+
+      (entries.length-Object.keys(CONTESTANTS).length);
     el('stage').classList.toggle('contestant-stage', Boolean(human));
     document.querySelector('h1').textContent=foot?driverOf(id,alternate).name:entry.name;
     el('driver').hidden = Boolean(human);
@@ -198,11 +186,14 @@ async function select(entry, key) {
       },j*35);
       button.title=button.ariaLabel=foot?driverOf(e.id,e.alt).name+' / '+e.name:e.name;
     });
-    el('ride').textContent=human ? (paired ? human.style + ' · ' + human.ride : human.style) : foot?entry.name+' • '+driverOf(id,alternate).bio
+    el('ride').textContent=human ? (paired ? human.style + ' · ' + human.ride : human.style) : foot?
+      entry.name+' • '+driverOf(id,alternate).bio
       :def.ride+(alternate?' • '+def.name+' alternate':'');
     rosterButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     rosterButtons[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     ready = true;
+    app.draw(0,0);
+    colorMode();
     refresh();
     mark();
     if (key) {
@@ -210,6 +201,7 @@ async function select(entry, key) {
       if (match) { play(match); buttons.get(match).scrollIntoView({ block: 'nearest' }); }
     }
     app.draw(0, 0);
+    attachPhysics(foot ? app.view.driverRig : null);
     loading.hidden = true;
   } catch (error) { if (pending === token) fail(error); }
 }
@@ -223,6 +215,7 @@ function transform() {
     return;
   }
   app.transform(form);
+  colorMode();
   setTour(false);
   refresh();
   mark({ key: 'transform', form: before, name: word(before) + ' → ' + word(form), seconds: 1.15 });
@@ -236,7 +229,9 @@ function frame(now) {
   last = now;
   if (ready && !document.hidden) {
     try {
+      app.orbit.portrait=colors.inspect();
       app.draw(dt, paused ? 0 : speed);
+      colors.tick();
       if (active) {
         el('time').value = app.elapsed / active.seconds;
         if (app.elapsed >= active.seconds) {
@@ -252,19 +247,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-function clean() {
-  const on = document.body.classList.toggle('clean');
-  el('restore').hidden = !on;
-  canvas.focus();
-}
-function zoom(step) {
-  app.orbit.zoom = Math.min(1.8, Math.max(0.42, app.orbit.zoom * step));
-}
-function spin(value) { pressed('spin', app.orbit.rotate = value); }
-el('spin').onclick = () => spin(!app.orbit.rotate);
-el('home').onclick = () => { spin(false); app.resetCamera(); };
-el('in').onclick = () => zoom(0.85);
-el('out').onclick = () => zoom(1 / 0.85);
+orbitControls(canvas,el,pressed,()=>app);
 el('driver').onclick=()=>{
   if(!ready)return;
   foot=!foot;form='robot';
@@ -294,28 +277,12 @@ el('tour').onclick = () => {
   setTour(!tour);
   play(tour ? buttons.keys().next().value : undefined);
 };
-el('restore').onclick = el('clean').onclick = clean;
 search.oninput = () => { setTour(false); showMoves(); };
 roster.onwheel = (e) => {
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { roster.scrollLeft += e.deltaY; e.preventDefault(); }
 };
-canvas.onwheel = (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); };
-canvas.onpointerdown = (e) => {
-  canvas.setPointerCapture(e.pointerId);
-  spin(false);
-  let x = e.clientX, y = e.clientY;
-  canvas.onpointermove = (event) => {
-    if (event.pointerId !== e.pointerId || !canvas.hasPointerCapture(e.pointerId)) return;
-    const camera = app.orbit;
-    camera.angle -= (event.clientX - x) * 0.011;
-    camera.pitch = Math.min(1.25, Math.max(-0.17, camera.pitch + (event.clientY - y) * 0.008));
-    x = event.clientX;
-    y = event.clientY;
-  };
-};
-canvas.onlostpointercapture = () => { canvas.onpointermove = null; };
 addEventListener('keydown', (e) => {
-  if (e.target === search || e.target === paint || !ready || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest('input,select,#colors,#physics') || !ready || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target.closest('button, a') && ['Enter', 'Space'].includes(e.code)) return;
   const actions = { ArrowLeft: 'previous', ArrowRight: 'next', KeyT: 'flip', Space: 'pause', KeyR: 'spin',
     Enter: 'replay', KeyH: 'clean', Escape: 'restore', Equal: 'in', Minus: 'out' };

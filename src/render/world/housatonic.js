@@ -19,7 +19,8 @@ export function housatonic(q,s,detail){
   for(const d of [-.83,-.50,-.17,.17,.50,.83]){
    const offset=s.width*d;
    q.quad([at(start,offset,-.96),at(end,offset,-.96),at(end,offset,-2.75),at(start,offset,-2.75)],0x536363);
-   q.quad([at(start,offset-.3,-2.75),at(end,offset-.3,-2.75),at(end,offset+.3,-2.75),at(start,offset+.3,-2.75)],0x394648);
+   q.quad([at(start,offset-.3,-2.75),at(end,offset-.3,-2.75),at(end,offset+.3,-2.75),
+     at(start,offset+.3,-2.75)],0x394648);
   }
   const m=Math.ceil(start/8)*8;
   if(m<end)block(m,0,-2.55,s.width*1.72,.16,1.4,0x657779);

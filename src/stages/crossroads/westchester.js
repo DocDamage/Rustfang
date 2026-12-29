@@ -40,7 +40,8 @@ const cache=new WeakMap();
 export function linkSound(base){
  if(cache.has(base))return cache.get(base);
  const {entries,centers,tiles}=base.index;
- const index=indexBuildings(survey.parts,new Map([...tiles].map(([key,ids])=>[key,ids.slice()])),entries.slice(),centers.slice());
+ const index=indexBuildings(survey.parts,new Map([...tiles].map(([key,ids])=>[key,
+   ids.slice()])),entries.slice(),centers.slice());
  if(index.entries.length!==entries.length+survey.count)throw Error('Incomplete Westchester index');
  const sound={...base,index,westchester:survey,spec:{...base.spec,total:index.entries.length}};
  for(const key of ['highways','signs','roads'])sound[key]=base[key].concat(survey[key]);
@@ -63,7 +64,8 @@ export function linkTerrain(p,city){
  land.nyTint=(x,z)=>(cell(x,z)&3)===2?0x689355:cell(x,z)?0xa6ac89:ny.tint(x-DX,z-DZ);
  for(const type of ['heightAt','visualHeightAt','sourceHeight','waterAt']){
   const prev=land[type],water=type==='waterAt';
-  const read=water?ny.waterAt:type==='heightAt'?ny.heightAt:type==='visualHeightAt'?ny.visualHeightAt:ny.surfaceHeightAt;
+  const read=water?ny.waterAt:type==='heightAt'?ny.heightAt:type==='visualHeightAt'?
+    ny.visualHeightAt:ny.surfaceHeightAt;
   land[type]=(x,z)=>{
    if(x> -58000||z<23500)return prev(x,z);
    const k=cell(x,z);

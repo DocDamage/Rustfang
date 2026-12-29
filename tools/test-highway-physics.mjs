@@ -11,7 +11,9 @@ global.fetch=async url=>new Response(fs.readFileSync(url));
 await loadElmWorld();console.log('loaded');
 const p=elmWorld('Undercliff Road'),set=p.colliders;
 console.log('built',set.list.length,p.structures.length,p.transit.starts.size);
-const lines=[...routes.map(r=>[r.name,r]),...roads.filter(([n])=>/^(691-[EW]|71-N|UNDERCLIFF RD|15-S|91-S|95-S)$/.test(n)).map(([n,,a])=>[n,route(a,9)]),...ramps.map(([n,,a])=>[n,route(a,7)])];
+const lines=[...routes.map(r=>[r.name,r]),...roads.filter(([n])=>
+  /^(691-[EW]|71-N|UNDERCLIFF RD|15-S|91-S|95-S)$/.test(n)).map(([n,,a])=>[n,route(a,9)]),
+  ...ramps.map(([n,,a])=>[n,route(a,7)])];
 // Include the geometry on the far side of each former dataset cut.
 for(const {k,id,parts,first,join} of p.crossings.extensions){
  const run=first?parts.slice(0,join):parts.slice(join);
@@ -45,7 +47,8 @@ for(const [name,r] of lines){
   if(Math.hypot(b.x-q.x,b.z-q.z)>3){
    problems++;
    const shape=b.wall.shape;
-   if(d-prev>6)fail.push([d,Math.round(q.x),Math.round(q.z),(shape?.road?'d'+shape.road:shape?.guard?'g'+shape.guard:null)??(shape?.rings?'bld':shape?.hx?.toFixed(1))]);
+   if(d-prev>6)fail.push([d,Math.round(q.x),Math.round(q.z),(shape?.road?'d'+shape.road:shape?.guard?
+     'g'+shape.guard:null)??(shape?.rings?'bld':shape?.hx?.toFixed(1))]);
    prev=d;
    Object.assign(b,{x:q.x,z:q.z,y:lane?.y??groundAt(set,q.x,q.z,set.land.heightAt(q.x,q.z),1,.45,{}).y,vy:0});
   }

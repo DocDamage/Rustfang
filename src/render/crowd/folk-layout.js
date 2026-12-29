@@ -81,6 +81,7 @@ export function crowdGeometry(points, skip, most) {
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute('position', points.attributes.position);
   geometry.setAttribute('strip', points.attributes.strip);
+  geometry.setAttribute('torsoShift', new InstancedBufferAttribute(new Float32Array(most * 4), 4));
   geometry.setAttribute('who', new InstancedBufferAttribute(new Float32Array(most * 3), 3));
   geometry.setAttribute('drape', new InstancedBufferAttribute(new Float32Array(most * 3), 3));
   geometry.setIndex(triangles(skip));

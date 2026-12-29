@@ -53,7 +53,8 @@ function pavement(q,s,detail){
   strip(w,-w,-.98,-.98,0x44414a);
   if(kind==='rail'){
     for(const offset of w>5?[-2.1,2.1]:[0]){
-      for(let j=.7-meters%.7;j<len;j+=.7)strip(offset-1.24,offset+1.24,.035,.035,0x3e3027,j/len,Math.min(1,(j+.23)/len));
+      for(let j=.7-meters%.7;j<len;j+=.7)
+        strip(offset-1.24,offset+1.24,.035,.035,0x3e3027,j/len,Math.min(1,(j+.23)/len));
       for(const k of [-.718,.718])strip(offset+k-.07,offset+k+.07,.105,.105,0xc2bcb5);
     }
   }
@@ -95,7 +96,8 @@ function pavement(q,s,detail){
         if(s.j%7===2&&!s.bridge&&!s.lowClearance)lamp(q,s,d-side*.14,detail);
       }
     }
-    if(detail&&!s.approach&&s.way.id!=='ct-00327'&&s.way.id!=='ct-00135'&&s.h>7&&!s.way.structure?.[2]?.includes('Slab')){
+    if(detail&&!s.approach&&s.way.id!=='ct-00327'&&s.way.id!=='ct-00135'&&s.h>7&&
+      !s.way.structure?.[2]?.includes('Slab')){
       const girder=s.way.structure?.[1]?.includes('Steel')?0x475b62:0x8e8b83;
       const a=d*.64;
       strip(a,a,-.92,-1.53,girder);

@@ -162,6 +162,10 @@ def export(path, quality=88):
     """Reads whatever the open scene holds, so hand edits survive."""
     s = bpy.context.scene; rig = bpy.data.objects['Driver']; rig.data.pose_position = 'REST'
     meta = json.loads(s['meta']); order = [b.name for b in rig.data.bones]
+    if len(order) > 256: raise ValueError('RF25 supports at most 256 bones')
+    # Keep auxiliary cage masks and pin groups out of the skeleton weights.
+    if 'rustfang_physics' in s:
+        meta['physics'] = json.loads(s['rustfang_physics'])
     head = {b.name: game(np.array(b.head_local)) for b in rig.data.bones}
     bones = [[b.name, b.parent.name if b.parent else None, [round(float(v), 5) for v in head[b.name]]] for b in rig.data.bones]
     objects = sorted((o for o in bpy.data.objects if o.type == 'MESH'), key=lambda o: o.name)
@@ -179,10 +183,10 @@ def export(path, quality=88):
             co = np.empty(len(me.vertices)*3, 'f'); me.vertices.foreach_get('co', co); co = game(co.reshape(-1, 3))
             no = np.empty(nl*3, 'f'); me.corner_normals.foreach_get('vector', no); no = game(no.reshape(-1, 3))
             uv = np.empty(nl*2, 'f'); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
-            names = [order.index(g.name) for g in o.vertex_groups]
+            names = [order.index(g.name) if g.name in order else None for g in o.vertex_groups]
             skin = np.zeros((len(me.vertices), 8), 'u1')
             for i, v in enumerate(me.vertices):
-                top = sorted(((g.weight, names[g.group]) for g in v.groups if g.weight > 0), reverse=True)[:4]
+                top = sorted(((g.weight, names[g.group]) for g in v.groups if g.weight > 0 and names[g.group] is not None), reverse=True)[:4]
                 total = sum(a for a, _ in top)
                 if not total: raise ValueError('Unweighted '+o.name)
                 q = [round(255*a/total) for a, _ in top]; q[0] += 255-sum(q)

@@ -9,16 +9,32 @@ export const OWN = { snare: [0.42, 0.9, 0.5], tom: [0.18, 0.98, 0.72], low: [-0.
 export const HOUSE = { snare: [0.42, 1.36, 0.62], tom: [0.46, 1.58, 0.72], low: [-0.46, 1.58, 0.72],
   floor: [-0.5, 1.36, 0.62], hat: [0.8, 1.5, 0.6], crash: [-0.86, 1.58, 0.6] };
 
+function heldBeat(p, stick, side, stroke, target) {
+  beats(p, stick, side, stroke, target);
+  // The IK solver can shorten the reach. Aim from the palm it actually places.
+  Object.assign(p.tools[p.count - 1], { by: side, x: 0, y: 0, z: 0 });
+}
+
+function openBeat(p, q, kit, stick, b, fill, quick, slow, down) {
+  const toward = (from, to, k) => from.map((axis, i) => mix(axis, to[i], k));
+  const left = toward(toward(kit.hat, kit.snare, slow), kit.tom, fill);
+  const right = toward(toward(kit.floor, kit.crash, b < 1 ? down : 0), kit.low, fill);
+  heldBeat(p, stick, L, mix(Math.max(quick, slow), hit(q, 0.5), fill), left);
+  heldBeat(p, stick, R, mix(b < 1 ? down : slow, hit(q, 0.5, 0.25), fill), right);
+}
+
 /**
  * Four to the bar on the right, two and four on the left, and all the way round the drums before every eighth.
  * `busy` is how many of the right hand's strokes there are in a beat.
  */
-export function drums(p, q, kit, stick = 'axle-stick', busy = 2) {
+export function drums(p, q, kit, stick = 'axle-stick', busy = 2, openHanded = false) {
   const b = q.beat % 8;
   const fill = during(q, 5.8, 8, 8);
   const [quick, slow] = [hit(q, 1 / busy), hit(q, 2, 1)];
   const down = hit(q);
-  if (fill > 0.4) {
+  if (openHanded) {
+    openBeat(p, q, kit, stick, b, fill, quick, slow, down);
+  } else if (fill > 0.4) {
     const round = [kit.snare, kit.tom, kit.low, kit.floor][Math.min(3, Math.floor((b - 6) * 2))] ?? kit.snare;
     beats(p, stick, L, hit(q, 0.5), round);
     beats(p, stick, R, hit(q, 0.5, 0.25), round);
@@ -31,11 +47,11 @@ export function drums(p, q, kit, stick = 'axle-stick', busy = 2) {
 }
 
 /** A whole number behind the drums called `name`. Returns the drums they are playing. */
-export function seated(p, q, house, name, stick, busy = 2) {
+export function seated(p, q, house, name, stick, busy = 2, openHanded = false) {
   brace(p, 0.1, 0.14, 0.02);
   if (!house) tool(p, name, BODY, 0, 0, 0, 0, 0, 0.62);
   const kit = house ? HOUSE : OWN;
-  drums(p, q, kit, stick, busy);
+  drums(p, q, kit, stick, busy, openHanded);
   salutes(p, q, R);
   return kit;
 }

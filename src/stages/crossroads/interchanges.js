@@ -13,7 +13,8 @@ const foot=.3048;
 const sum=a=>a.reduce((u,v)=>u+v,0);
 function crossSection([first,feet,shoulder,left=shoulder/2,flow=1]){
  const lanes=feet.map(w=>w*foot);
- return {first,lanes,flow,left:left*foot,right:(shoulder-left)*foot,offset:(shoulder/2-left)*foot,width:sum(lanes)+shoulder*foot};
+ return {first,lanes,flow,left:left*foot,right:(shoulder-left)*foot,offset:(shoulder/2-left)*foot,
+   width:sum(lanes)+shoulder*foot};
 }
 function networks(p,data){
  const byPath=new Map(p.roads.map(r=>[r.path,r]));
@@ -137,11 +138,13 @@ export function installInterchanges(p,data,extra){
   const [x,z,y]=mid,q=sample(line,(from+to)/2);
   const prior=base.query(x,z)?.find(s=>Math.abs(q.dx*s.u+q.dz*s.v)>.82&&Math.abs(s.h-y)<4&&
    Math.hypot(s.x-x,s.z-z)<s.len*.5+s.width+3);
-  const overlaps=points.some(([u,v])=>base.query(u,v)?.some(s=>Math.hypot(s.x-u,s.z-v)<s.width+s.len*.5+1&&Math.abs(q.dx*s.u+q.dz*s.v)>.75));
+  const overlaps=points.some(([u,v])=>base.query(u,v)?.some(s=>Math.hypot(s.x-u,s.z-v)<s.width+s.len*.5+1&&
+    Math.abs(q.dx*s.u+q.dz*s.v)>.75));
   if(prior||overlaps){
    log.existing.push([id,k,from,to]);continue;
   }
-  const ext=extra.extensions[k]&&((from===0&&extra.extensions[k].first)||(!extra.extensions[k].first&&line.len-to<4))?extra.extensions[k]:null;
+  const ext=extra.extensions[k]&&((from===0&&extra.extensions[k].first)||(!extra.extensions[k].first&&
+    line.len-to<4))?extra.extensions[k]:null;
   const run=ext?continuation(points,ext,k):null;
   const before=ext?.first?run:connect(line,from,-1,land,points[0],grades[0],leads[id]).reverse();
   const after=ext&&!ext.first?run:connect(line,to,1,land,points.at(-1),grades[1],leads[id]);
@@ -161,7 +164,8 @@ export function installInterchanges(p,data,extra){
   if(id==='00327'){
    const count=path.length;splitLeaves(path,start);inserted=path.length-count;
   }
-  const way={piers:[],structure:data.structures[id],id:'ct-'+id,lanes:feet?.length??Math.max(1,Math.floor(width/3.7)),main:k<3,p:path};
+  const way={piers:[],structure:data.structures[id],id:'ct-'+id,lanes:feet?.length??Math.max(1,
+    Math.floor(width/3.7)),main:k<3,p:path};
   let length=0;
   for(let j=1;j<path.length;j++){
    const a=path[j-1],b=path[j];
@@ -183,7 +187,8 @@ export function installInterchanges(p,data,extra){
   for(const [i,s] of parts.entries()){
    s.prev=parts[i-1];s.next=parts[i+1];lay(p,s);
   }
-  if(ext)log.extensions.push({id,k,parts,first:ext.first,join:before.length+(ext.first?0:points.length-1)+(id==='00327'?1:0)});
+  if(ext)log.extensions.push({id,k,parts,first:ext.first,join:before.length+(ext.first?
+    0:points.length-1)+(id==='00327'?1:0)});
   sections.push(...parts);base.ways.push(way);log.added.push([id,k,from,to,parts]);
  }
  meetDecks(log);installWashington(p);

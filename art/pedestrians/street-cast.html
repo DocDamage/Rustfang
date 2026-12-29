@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rustfang · Street cast</title>
+<style>
+body{background:#16191e;color:#f3eee3;max-width:1340px;margin:24px auto;padding:0 16px;font:16px system-ui}header,nav,.flex{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:22px;font-weight:550}button,a{color:#efc695;font:inherit}button{background:none;border:1px solid #626972;border-radius:5px;padding:7px 14px;cursor:pointer}button[aria-pressed=true]{background:#efc695;color:#16191e}img{width:100%}section{max-width:1050px;margin:auto}figure{margin:0;flex:1;min-width:230px}video{width:100%;max-height:60vh}figcaption{padding:6px 0 18px}p{color:#c0c5cb}a{margin-right:14px}
+</style>
+<header><h1>Rustfang &nbsp; / &nbsp; Street cast</h1><nav></nav></header>
+<main></main>
+<script>
+const nav=document.querySelector('nav'),main=document.querySelector('main')
+const musicians={
+ 'MU-GILT-VESPER':{name:'Vesper',act:'Gilt Signal',role:'vocals',ensemble:true},
+ 'MU-GILT-KNOX':{name:'Knox',act:'Gilt Signal',role:'MC'},
+ 'MU-GILT-RELAY':{name:'Relay',act:'Gilt Signal',role:'turntables'},
+ 'MU-AXLE-KIT':{name:'Kit',act:'Axle Choir',role:'guitar and vocals',ensemble:true},
+ 'MU-AXLE-GRIMM':{name:'Grimm',act:'Axle Choir',role:'bass'},
+ 'MU-AXLE-ROOK':{name:'Rook',act:'Axle Choir',role:'drums'},
+ 'MU-PRISM-MIO':{name:'Mio',act:'Prism Crush',role:'lead vocals',ensemble:true},
+ 'MU-PRISM-AZA':{name:'Aza',act:'Prism Crush',role:'synth and vocals'},
+ 'MU-PRISM-LUX':{name:'Lux',act:'Prism Crush',role:'dance and vocals'},
+ 'MU-BRIAR-JUNE':{name:'June',act:'Briar County',role:'vocals and guitar',ensemble:true},
+ 'MU-BRIAR-PIKE':{name:'Pike',act:'Briar County',role:'banjo'},
+ 'MU-BRIAR-WREN':{name:'Wren',act:'Briar County',role:'fiddle'},
+ 'MU-SOL-ALBA':{name:'Alba',act:'Sol de Cobre',role:'vocals and maracas',ensemble:true},
+ 'MU-SOL-TEO':{name:'Teo',act:'Sol de Cobre',role:'accordion'},
+ 'MU-SOL-NICO':{name:'Nico',act:'Sol de Cobre',role:'percussion'},
+ 'MU-RITES-DIRGE':{name:'Dirge',act:'Last Rites FM',role:'vocals',ensemble:true},
+ 'MU-RITES-STATIC':{name:'Static',act:'Last Rites FM',role:'MC and tape recorder'},
+ 'MU-RITES-SEANCE':{name:'Séance',act:'Last Rites FM',role:'turntables'},
+ 'MU-CURB-RUSH':{name:'Rush',act:'Curb Voltage',role:'MC and sampler',ensemble:true},
+ 'MU-CURB-JINX':{name:'Jinx',act:'Curb Voltage',role:'electric guitar'},
+ 'MU-CURB-BRICK':{name:'Brick',act:'Curb Voltage',role:'drums'},
+ 'MU-IRON-MORGA':{name:'Morga',act:'Iron Vesper',role:'guitar and vocals',ensemble:true},
+ 'MU-IRON-CAIRN':{name:'Cairn',act:'Iron Vesper',role:'bass',headCircle:true},
+ 'MU-IRON-ASH':{name:'Ash',act:'Iron Vesper',role:'drums'},
+ 'MU-SUGAR-KIP':{name:'Kip',act:'Sugar Circuit',role:'guitar and vocals',ensemble:'MU-SUGAR-KIP',still:['solo-rear-quarter','Behind-the-head solo still']},
+ 'MU-SUGAR-RIO':{name:'Rio',act:'Sugar Circuit',role:'bass',ensemble:'MU-SUGAR-KIP',still:['bass-oblique','Bass and fringe detail']},
+ 'MU-SUGAR-TIZZY':{name:'Tizzy',act:'Sugar Circuit',role:'drums',ensemble:'MU-SUGAR-KIP'},
+ 'MU-VENOM-RAVEN':{name:'Raven',act:'Velvet Venom',role:'guitar and vocals',ensemble:'MU-VENOM-RAVEN'},
+ 'MU-VENOM-DOVE':{name:'Dove',act:'Velvet Venom',role:'bass',ensemble:'MU-VENOM-RAVEN',still:['bass-oblique','Bass grip oblique']},
+ 'MU-VENOM-RUBY':{name:'Ruby',act:'Velvet Venom',role:'drums',ensemble:'MU-VENOM-RAVEN'},
+ 'MU-MILE-MARKER':{name:'Mile Marker',act:'Mile Marker',role:'vocals and sampler',venue:'Park City Music Hall'},
+ 'MU-CHERRY-TOLL':{name:'Cherry Toll',act:'Cherry Toll',role:'battle rap',venue:'Infinity Music Hall',still:['solo-rear-quarter','Rear stage view']},
+ 'MU-FOG-INDEX':{name:'Fog Index',act:'Fog Index',role:'vocals and vocoder',venue:'The Webster'},
+ 'MU-INDIGO-QUILL':{name:'Indigo Quill',act:'Indigo Quill',role:'jazz rap',venue:'Hartford Stage',still:['solo-rear-quarter','Rear stage view']},
+ 'MU-GRAVEL-JACK':{name:'Gravel Jack',act:'Gravel Jack',role:'Southern rap',venue:'Xfinity Theatre'},
+ 'MU-MOTHBYTE':{name:'Mothbyte',act:'Mothbyte',role:'glitch rap',venue:'Mohegan Sun Arena'},
+}
+const residents=['RF001B','RF001C','RF001D','RF002A','RF002B','RF002C','RF002D','RF003A','RF003B','RF003C','RF003D','RF004A','RF004B','RF004C','RF004D','RF005A','RF005B','RF005C','RF005D','RF006A','RF006B','RF006C','RF006D','RF007A','RF007B','RF007C','RF007D','RF008A','RF008B','RF008C','RF008D','RF009A','RF009B','RF009C','RF009D','RF010A','RF010B','RF010C','RF010D']
+const sewers=['RF011A','RF011B','RF011C','RF011D']
+residents.push(...sewers)
+const clip=(id,file,title)=>`<figure><video controls muted playsinline preload="metadata" aria-label="${title}" src="${id}/game/${file}.mp4"></video><figcaption>${title}</figcaption></figure>`
+for(const id of [...residents,...Object.keys(musicians)]){
+ const btn=document.createElement('button')
+ const artist=musicians[id]
+ nav.append(btn)
+ btn.textContent=artist?artist.name:id
+ if(artist) btn.title=`${artist.name} · ${artist.act} · ${id}`
+ if(sewers.includes(id)) btn.title=`Sewer technician · ${id}`
+ btn.onclick=()=>{
+ for(const other of nav.children)other.setAttribute('aria-pressed',String(btn===other))
+ if(artist){
+  const bill=artist.ensemble===true?id:artist.ensemble
+  const ensembleViews=artist.act==='Sugar Circuit'||artist.act==='Velvet Venom'
+  const stageViews=ensembleViews||artist.venue
+  const views=['front','right','left','back']
+  main.innerHTML=`<p>${artist.name} · ${artist.venue||artist.act} · ${artist.role} · ${id} · Meltdown City · gear-redesign lighting</p>
+  <section><div class="flex">${clip(id,'performance',`${artist.name} on stage`)}${bill?clip(bill,'ensemble',`${artist.act} ensemble`):''}</div></section>
+  <img alt="Turnaround, realistic reference, Blender and game" src="${id}/comparison.png">
+  <section><details><summary>Compare all four views</summary><img alt="Realistic reference" src="${id}/concept/live-action.png">
+  ${stageViews?`<div class="flex">${['front','side','reverse','back'].map((view,i)=>`<figure><img alt="Blender ${views[i]}" src="${id}/realism/${view}.png"></figure>`).join('')}</div>`:''}
+  <div class="flex">${views.map(view=>`<figure><img alt="Game ${view}" src="${id}/game/${view}.png"></figure>`).join('')}</div></details>
+  <p><a href="${id}/actions.png">Action stills</a><a href="${id}/realism/${id}.blend">Blender source</a><a href="${id}/pattern/pattern.png">GarmentCode pattern</a></p>
+  <div class="flex">${clip(id,'walk-loop','Fab walk')}${clip(id,'run','Fab run')}</div>
+  <a href="${id}/game/work.png">Street performance pose</a>${artist.headCircle?`<a href="${id}/game/beard-head-circle.png">Head-circle still</a>`:''}
+  ${artist.still?`<a href="${id}/game/${artist.still[0]}.png">${artist.still[1]}</a>`:''}
+  ${ensembleViews?`<a href="${bill}/game/ensemble.png">Ensemble front</a><a href="${bill}/game/ensemble-oblique.png">Ensemble oblique</a>`:''}
+  ${artist.venue?`<a href="${id}/game/stage-front.png">Stage front</a><a href="${id}/game/stage-oblique.png">Stage oblique</a>`:''}
+  <a href="${id}/game/portrait.png">Game portrait</a><a href="${id}/realism/portrait.png">Blender portrait</a><a href="${id}/concept/live-action.png">Realistic reference</a></section>`
+  return
+ }
+ if(sewers.includes(id)){
+  const views=['front','right','left','back']
+  main.innerHTML=`<p>${id} · Sewer technician · Meltdown City · gear-redesign lighting</p>
+  <img alt="Turnaround, realistic reference, Blender and game" src="${id}/comparison.png">
+  <section><details><summary>Compare all four views</summary><img alt="Realistic reference" src="${id}/concept/live-action.png">
+  <div class="flex">${['front','side','reverse','back'].map((view,i)=>`<figure><img alt="Blender ${views[i]}" src="${id}/realism/${view}.png"></figure>`).join('')}</div>
+  <div class="flex">${views.map(view=>`<figure><img alt="Game ${view}" src="${id}/game/${view}.png"></figure>`).join('')}</div></details>
+  <p><a href="${id}/actions.png">Action stills</a><a href="${id}/realism/${id}.blend">Blender source</a><a href="${id}/pattern/pattern.png">GarmentCode pattern</a></p>
+  <div class="flex">${clip(id,'haul','Sewer haul')}${clip(id,'walk-loop','Fab walk')}${clip(id,'run','Fab run')}</div>
+  <a href="${id}/game/work.png">Work pose</a><a href="${id}/game/portrait.png">Game portrait</a><a href="${id}/realism/portrait.png">Blender portrait</a><a href="${id}/concept/live-action.png">Realistic reference</a></section>`
+  return
+ }
+ main.innerHTML='<p>'+id+' · '+(id.startsWith('RF010')?'Water mains':id.startsWith('RF009')?'Power lineworker':id.startsWith('RF008')?'Street cleaner':id.startsWith('RF007')?'Parks gardener':id.startsWith('RF006')?'Road crew':id.startsWith('RF005')?'Sanitation':id.startsWith('RF004')?'Traffic agent':id.startsWith('RF003')?'Paramedic':id.startsWith('RF002')?'Firefighter':'Patrol officer')+' · Meltdown City · gear-redesign lighting</p>'+
+ (id==='RF001B'?'<section><img alt="Facial revision" src="RF001B/faces.png"></section>':'')+
+ '<img alt="Turnaround, realistic reference, Blender and game" src="'+id+'/comparison.png">'+
+ (id>='RF002B'?'<section><details><summary>Compare all four views</summary><img alt="Reference" src="'+id+'/concept/live-action.png"><div class="flex">'+['front','right','left','back'].map(view=>'<figure><img alt="'+view+'" src="'+id+'/game/'+view+'.png"></figure>').join('')+'</div></details><p><a href="'+id+'/actions.png">Action stills</a><a href="'+id+'/realism/'+id+'.blend">Blender source</a>'+(id==='RF002B'||id>='RF004A'?'<a href="'+id+'/pattern/'+(id==='RF004A'?'uniform':'pattern')+'.png">GarmentCode pattern</a>':'')+'</p></section>':'')+
+ '<section><div class="flex">'+[['walk-loop','Fab walk'],['run','Fab run']].map(([file,title])=>'<figure><video controls muted playsinline preload="metadata" src="'+id+'/game/'+file+'.mp4"></video><figcaption>'+title+'</figcaption></figure>').join('')+'</div>'+
+ '<a href="'+id+'/game/work.png">Work pose</a><a href="'+id+'/game/portrait.png">Game portrait</a><a href="'+id+'/realism/portrait.png">Blender portrait</a><a href="'+id+'/concept/live-action.png">Realistic reference</a></section>'
+ }
+}
+nav.children[35].click()
+</script></html>
+

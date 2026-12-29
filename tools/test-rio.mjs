@@ -64,4 +64,5 @@ for(const deck of decks){
   assert(deck.ruin&&deck.width>=4);
   assert(deck.a.concat(deck.b).every(Number.isFinite));
 }
-console.log('PASS: stadium restart,',match.fighters.length,'fighters, 420 ticks,',decks.length,'destructible deck segments');
+console.log('PASS: stadium restart,',match.fighters.length,'fighters, 420 ticks,',
+  decks.length,'destructible deck segments');
