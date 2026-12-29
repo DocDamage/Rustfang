@@ -26,16 +26,15 @@ const path=require('node:path');
   __omGame.game.match.view?.variant==='hellblock',{},{timeout:120000});
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rustfang.scrapbook.v1')).records.hellblock.alt),undefined);
  await page.screenshot({path:path.join(process.env.CAPTURE,'character-select.jpg'),type:'jpeg',quality:88,timeout:120000});
- const locked=page.locator('.cover[data-appearance="sawtooth-alt"]');
- await locked.hover();assert.equal(await page.locator('.accept').isDisabled(),true);
- await locked.click();
- await page.waitForFunction(()=>__omGame.game.match.player.def.id==='sawtooth'&&!__omGame.game.match.player.variant);
- assert.equal(await page.locator('.title').evaluate(e=>e.classList.contains('picking')),true);
- await page.screenshot({path:path.join(process.env.CAPTURE,'locked-alternate.jpg'),type:'jpeg',quality:88,timeout:120000});
+ // Nothing has been won with this one, and it can be chosen all the same.
+ await page.locator('.cover[data-appearance="sawtooth-alt"]').hover();
+ assert.equal(await page.locator('.accept').isDisabled(),false);
+ await page.waitForFunction(()=>__omGame.game.match.player.variant==='sawtooth');
+ await page.screenshot({path:path.join(process.env.CAPTURE,'unearned-alternate.jpg'),type:'jpeg',quality:88,timeout:120000});
  await alt.click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('rustfang.scrapbook.v1')).records.hellblock.alt===true);
  assert.ok(await page.locator('.title').evaluate(e=>e.classList.contains('under')));
- assert.deepEqual(errors,[]);console.log('PASS game preview, lock, selection, save and screenshots');
+ assert.deepEqual(errors,[]);console.log('PASS game preview, selection, save and screenshots');
  await page.close();
  }
  if(process.env.GAME_ONLY)return;

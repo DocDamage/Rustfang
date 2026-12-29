@@ -1,6 +1,5 @@
-import { portrait,fallbackPortrait } from '../drivers/portrait.js';
 import { driverOf } from '../drivers/roster.js';
-// The ticket booth and four racks of original comic covers. The right side stays live during selection.
+// Main menu and the roster. The selected machine stays live during selection.
 import { appearances, appearanceKey } from '../modes/appearance.js';
 import { BOOTH_QUOTES, BOOTH_TICKETS as NAMES } from '../audio/voice-lines.js';
 import { PAIRS } from '../contestants/roster.js';
@@ -10,7 +9,6 @@ import { drivers } from '../core/storage.js';
 import { PAD } from '../core/input/bindings.js';
 import { padButtonName } from '../core/input/pad-type.js';
 import { css, fill, make, textSetter } from './dom.js';
-import { lettered } from './lettered.js';
 import { nightly } from '../config/nightmares.js';
 
 const BIOS = {
@@ -51,23 +49,13 @@ export function createTitleScreen(act, input, pause) {
   const { rounds, locker, profile } = act;
   const root = make('section', 'title open');
   const counter = make('div', 'counter');
-  const fillSign = (name) => fill(make('div', 'sign'), make('span', '', '★'), name, make('span', '', '★'));
-  const sign = fill(make('h1'), lettered('RUSTFANG', '#ff791d', { lean: -0.035, seed: 3 }));
-  const till = make('div', 'till');
-  till.setAttribute('role', 'img');
-  till.setAttribute('aria-label', 'Mister Till at the ticket window');
-  fetch('assets/till.svg').then((res) => res.text()).then((xml) => {
-    const svg = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
-    if (svg.localName === 'svg') till.append(svg);
-  });
-  const quote = make('p', 'quote', BOOTH_QUOTES[0]);
-  const stall = fill(make('div', 'stall'), till, make('b', '', 'MISTER TILL'), quote);
+  const sign = make('h1', '', 'RUSTFANG');
+  const nameplate=fill(make('div','nameplate'),make('b','','01'),make('span','','HELLBLOCK'));
   const board = make('div', 'board');
   const help = make('p', 'ticket-help');
   const setHelp = textSetter(help);
   let index = 0;
   let picking = false;
-  let idle = 0;
   let mode;
   let shown = '', cursor = '', entries = [];
   const tickets = NAMES.map((label, i) => {
@@ -79,8 +67,8 @@ export function createTitleScreen(act, input, pause) {
     ticket.onfocus = () => focus(i);
     return ticket;
   });
-  fill(board, fillSign('ADMIT ONE'), ...tickets);
-  fill(counter, sign, stall, board, help);
+  fill(board, make('div', 'sign', 'Main menu'), ...tickets);
+  fill(counter, sign, nameplate, board, help);
   const rack = make('div', 'rack');
   const covers = make('div', 'covers');
   const chapter = make('h2');
@@ -99,11 +87,8 @@ export function createTitleScreen(act, input, pause) {
   const loading = make('strong', 'preparing');
   fill(root, counter, pick, splash, loading);
   function focus(i) {
-    idle = 0;
     index = (i + tickets.length) % tickets.length;
     tickets.forEach((node, n) => node.classList.toggle('selected', n === index));
-    quote.textContent = index === 3 ? BOOTH_QUOTES[1] : index === 4 && !profile.storyCleared
-      ? BOOTH_QUOTES[2] : BOOTH_QUOTES[0];
   }
 
   function driverTag() {
@@ -126,7 +111,7 @@ export function createTitleScreen(act, input, pause) {
   function punch(i) {
     focus(i);
     if (tickets[i].classList.contains('locked')) {
-      act.speak(quote.textContent);
+      act.speak(BOOTH_QUOTES[2]);
       return;
     }
     const ticket = tickets[i];
@@ -174,12 +159,12 @@ export function createTitleScreen(act, input, pause) {
     const entry=entries.find(e=>e.key===key);
     if(!entry)return;
     cursor=key;
-    act.previewAppearance(entry.id,entry.alt&&!entry.locked);
+    act.previewAppearance(entry.id,entry.alt);
     draw();
   }
   function accept() {
     const entry=entries.find(e=>e.key===cursor);
-    if(!entry||entry.locked||!act.selectAppearance(entry.id,entry.alt))return;
+    if(!entry||!act.selectAppearance(entry.id,entry.alt))return;
     open(mode);
   }
   function change(delta) {
@@ -197,34 +182,28 @@ export function createTitleScreen(act, input, pause) {
     const page=Math.floor(at/6), rackKey=page+'-'+entries.length;
     if(shown!==rackKey){
       shown=rackKey;
-      issue.textContent='VOL. '+(page+1)+' / '+Math.ceil(entries.length/6);
+      issue.textContent='Page '+(page+1)+' / '+Math.ceil(entries.length/6);
       covers.replaceChildren(...entries.slice(page*6,page*6+6).map((e,n)=>{
         const art=make('img');
-        art.src='assets/covers/'+e.id+'.webp';art.alt='';
+        art.src='assets/roster/'+e.key+'.webp';art.alt='';
         const cover=fill(button('cover','',()=>{browse(e.key);accept();}),art,
           make('i','','#'+String(page*6+n+1).padStart(2,'0')),make('b','',e.name));
-        const mug=make('img','driver-mug');
-        mug.onerror=()=>{mug.onerror=null;mug.src=fallbackPortrait(e.id,e.alt);};
-        mug.src=portrait(e.id,e.alt);mug.alt=driverOf(e.id,e.alt).name;cover.append(mug);
         cover.dataset.appearance=e.key;
-        cover.setAttribute('aria-label',e.name+(e.locked?' — Locked':''));
+        cover.setAttribute('aria-label',e.name);
         if(e.alt){
           cover.classList.add('alternate');cover.style.setProperty('--accent',css(e.edge));
-          cover.append(make('small','variant-stamp',e.locked?'LOCKED':'ALT'));
+          cover.append(make('small','variant-stamp','ALT'));
         }
-        cover.classList.toggle('variant-locked',e.locked);
         cover.onmouseenter=()=>browse(e.key);
         return cover;
       }));
     }
     [...covers.children].forEach((node,n)=>node.classList.toggle('selected',n===at%6));
-    choose.disabled=entry.locked;
-    choose.textContent=entry.locked?'Locked':'Choose  ►';
     const partner = PAIRS[f.id];
     const build = partner ? partner.name + ' • U to exit or board' : 'Build '+(locker.at(f.id)+1)+' / 5';
     bio.replaceChildren(fill(make('div'),make('b','',entry.name),
       make('span','',driverOf(f.id,entry.alt).name+' • '+build)),
-      make('p','',entry.locked?entry.unlock:entry.alt?entry.detail:BIOS[f.id]),
+      make('p','',entry.alt?entry.detail:BIOS[f.id]),
       make('strong','',f.armor+' ARMOR     /     '+Math.round(f.topSpeed*3.6)+' KM/H     /     '+f.flipTime+'s FLIP'));
   }
   focus(0);
@@ -242,7 +221,7 @@ export function createTitleScreen(act, input, pause) {
         tickets[0].focus();
       }
     },
-    step(dt) {
+    step() {
       const m = input.menu;
       if (pause.root.classList.contains('open')) return pause.update(false);
       if (!picking) {
@@ -250,8 +229,6 @@ export function createTitleScreen(act, input, pause) {
         if (direction) tickets[(index + direction + tickets.length) % tickets.length].focus();
         if (input.keys.fresh.has('KeyG') || m.button === PAD.Y) punch(2);
         else if (m.confirm) punch(index);
-        idle += dt;
-        stall.classList.toggle('idle', idle > 9);
       } else if (m.back) back();
       else if (m.confirm) accept();
       else if (m.button === PAD.LB || m.button === PAD.RB) {
@@ -262,10 +239,10 @@ export function createTitleScreen(act, input, pause) {
     update() {
       const pad = input.device === 'pad';
       const confirm = input.options.menuNintendo && input.pad.type === 'nintendo' ? PAD.B : PAD.A;
-      setTip(pad ? [PAD.LB, PAD.RB].map((k) => padButtonName(input.padType, k)).join(' / ') + '   Switch cover page'
+      setTip(pad ? [PAD.LB, PAD.RB].map((k) => padButtonName(input.padType, k)).join(' / ') + '   Switch page'
         : 'Tab   /   Browse controls');
-      setHelp(pad ? 'Stick to browse   /   ' + padButtonName(input.padType, confirm) + ' to punch'
-        : 'Arrows to browse   /   Enter to punch');
+      setHelp(pad ? 'Stick to browse   /   ' + padButtonName(input.padType, confirm) + ' to select'
+        : 'Arrows to browse   /   Enter to select');
       loading.textContent = rounds.waiting ? 'Building rivals… ' + Math.round(rounds.ready * 100) + '%' : '';
     },
   };

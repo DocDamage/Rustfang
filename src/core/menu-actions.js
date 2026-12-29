@@ -60,11 +60,11 @@ export function createMenuActions(game, match, arenas, shop, rounds, { resume, b
       if (!inFight()) match.choose(id); // in a match it waits for the next one
     },
     previewAppearance(id,alternate) {
-      if(!act.roster().includes(id)||alternate&&!act.profile.records[id]?.altOwned)return;
+      if(!act.roster().includes(id))return;
       if(!inFight())match.choose(id,alternate);
     },
     selectAppearance(id,alternate) {
-      if(!act.roster().includes(id)||alternate&&!act.profile.records[id]?.altOwned)return false;
+      if(!act.roster().includes(id))return false;
       act.profile.records[id].alt=alternate;
       act.profile.keep();
       act.pick(id);

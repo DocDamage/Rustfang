@@ -2,7 +2,7 @@ import { Group } from 'three';
 import { PARTS } from '../config/parts.js';
 import { FIGHTERS, FIGHTER_IDS } from '../config/fighters.js';
 import { createBook } from '../ui/story-book.js';
-import { eligible, habits, itinerary, selection, tickets } from './progress.js';
+import { eligible, habits, itinerary, tickets } from './progress.js';
 import { SECRET, faceBoss } from './encounter.js';
 import { epilogue, prize, prologue, setback, turnPage } from './script.js';
 
@@ -65,7 +65,7 @@ export function createStory(game, uiRoot, act, profile, locker, setPhase) {
     show(pages, start);
   }
   function enter(id, boss = '', resume = false) {
-    if (busy || !selection(profile).includes(id) || !FIGHTER_IDS.includes(id)) return;
+    if (busy || !FIGHTER_IDS.includes(id)) return;
     if (boss && (!SECRET[boss] || boss === id || !eligible(boss, profile))) return;
     const key = boss ? 'side-' + boss : id;
     run = resume && save.runs[key] || { id, match: boss ? 5 : 0, boss, phase: 0, attempts: 0,

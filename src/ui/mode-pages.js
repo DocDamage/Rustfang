@@ -20,13 +20,12 @@ export function modePages(act, nav) {
   const toggle = (label, name, note) => row(label, name, [true, false], note);
   const alternateRow = v => ({
     label:v.name+' / '+FIGHTERS[v.id].name,
-    value:()=>act.profile.records[v.id].altOwned ? act.profile.records[v.id].alt?'Equipped':'Unlocked':'Locked',
-    note:()=>v.wins ? (v.detail+' '+v.route+' with '+FIGHTERS[v.id].name+
+    value:()=>act.profile.records[v.id].alt?'Equipped':'Available',
+    note:()=>v.wins ? (v.detail+' Award: '+v.route+' with '+FIGHTERS[v.id].name+
       ' or win three matches with them ('+Math.min(3,act.profile.records[v.id].wins)+'/3).'+
       (v.id==='till'?' Requires story completion.':'')) : v.route+' — or defeat this boss in battle.',
     press:()=>{
       const record=act.profile.records[v.id];
-      if(!record.altOwned||!act.roster().includes(v.id))return nav.say('Win an unlock condition first.');
       record.alt=!record.alt;act.profile.keep();act.pick(v.id);
       nav.say(record.alt?'Alternate equipped':'Original equipped');
     },
@@ -72,7 +71,7 @@ export function modePages(act, nav) {
     ]}),
     castVariants: () => ({title:'CAST ALTERNATES',rows:[
       ...CAST_VARIANT_GROUPS.map(group=>({label:group.name,
-        value:()=>group.members.filter(v=>act.profile.records[v.id].altOwned).length+'/'+group.members.length,
+        value:()=>group.members.filter(v=>act.profile.records[v.id].altOwned).length+' won / '+group.members.length,
         press:()=>nav.open(group.id),
       })),back,
     ]}),

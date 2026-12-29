@@ -46,7 +46,7 @@ for(const v of BOSS_VARIANTS)for(const event of v.events){
  const {w,h,profile,tick}=setup(event,{bossTarget:v.id});
  tick(160);finishMode(w,h,'Test victory');tick(150);
  const rec=profile.records[v.id];
- assert.ok(rec.altOwned);assert.ok(selection(profile).includes(v.id));
+ assert.ok(rec.altOwned);assert.ok(selection().includes(v.id));
  rec.alt=true;profile.keep();
  assert.ok(createProfile().equip(v.id,{}).badges.alt);
  rec.alt=false;profile.keep();assert.equal(createProfile().records[v.id].alt,false);

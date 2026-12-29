@@ -1,13 +1,12 @@
-import { FIGHTERS, FIGHTER_IDS, GUESTS } from '../config/fighters.js';
+import { ALL_IDS, FIGHTERS, FIGHTER_IDS } from '../config/fighters.js';
 import { tidyParts } from '../build/builds.js';
 import { recall, remember } from '../core/storage.js';
 
 const KEY = 'rustfang.tickets.v1';
 const secrets = ['iron-tithe', 'prismwrit'];
 export const ordinary = FIGHTER_IDS.filter((id) => !FIGHTERS[id].secret);
-const valid = (id, p) => ordinary.includes(id) || p.secrets.includes(id) || p.records[id]?.altOwned === true;
-export const selection = (p) => FIGHTER_IDS.filter((id) => valid(id, p))
-  .concat(GUESTS, p.storyCleared ? ['till'] : []);
+/** Everybody can be chosen from the first day, secret challengers and guests as well. */
+export const selection = () => [...ALL_IDS];
 
 export function eligible(id, profile) {
   if (profile.secrets.includes(id)) return true;
@@ -26,7 +25,7 @@ export function tickets(profile) {
   const raw = recall(KEY);
   const runs = {};
   for (const [key, run] of Object.entries(raw ?? {})) {
-    if (!run || !valid(run.id, profile) || keyOf(run) !== key) continue;
+    if (!run || !FIGHTER_IDS.includes(run.id) || keyOf(run) !== key) continue;
     if (run.boss && (!secrets.includes(run.boss) || !eligible(run.boss, profile) || run.id === run.boss)) continue;
     if (!Number.isInteger(run.match) || run.match < 0 || run.match > 5) continue;
     if (!Number.isInteger(run.phase) || run.phase < 0 || run.phase > (run.boss ? 2 : 3)) continue;

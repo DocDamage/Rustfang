@@ -47,7 +47,7 @@ export function createGame(canvas, uiRoot) {
   match.world.calm = true;
   const arenas = createArenas(match);
   const shop = createWorkshop(game, canvas, uiRoot, arenas, { test, menu: () => pause('') });
-  const roster = () => selection(profile);
+  const roster = () => selection();
   const rounds = createRounds(match, arenas, roster, locker);
   const garage = createGarage(game, canvas, uiRoot, locker, { roster, test: tryOut,
     leave: toTitle, fight: () => begin('fight'),
