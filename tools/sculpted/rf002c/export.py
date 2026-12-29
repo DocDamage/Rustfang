@@ -1,0 +1,109 @@
+"""RF002C turnout gear to RFS1."""
+import bpy, numpy as np, json, struct, gzip, OpenImageIO as oiio
+from pathlib import Path
+out=Path('art/pedestrians/RF002C/game');out.mkdir(exist_ok=True,parents=True)
+rest=dict(joints=[[0,.908,0],[0,1.119,0],[0,1.57,0],[.191,1.433,0],[.273,1.138,0],[-.191,1.433,0],[-.273,1.138,0],[.113,.908,0],[.145,.512,.013],[-.113,.908,0],[-.145,.512,.013]],
+          hands=[[.323,.833,.046],[-.323,.833,.046]],feet=[[.181,.102,0],[-.181,.102,0]],footBones=[43,44],wide=.235,deep=.172,coat=False)
+hands=[]
+for i,side in enumerate((1,-1)):
+    digits=[]
+    for k,(name,y,length) in enumerate(zip(['index','middle','ring','little','thumb'],[80,57,36,15,81],[75,85,77,61,68])):
+        pts=[[side*(314+k*7+19*t-36*t*t),833-length*t,y-5*t] for t in (0,.45,.76,1)]
+        if k==4:pts=[[side*x,z,d] for x,z,d in [(307,881,59),(295,857,80),(284,832,93),(284,801,97)]]
+        digits.append(dict(index=12+16*i+3*k,name=name,points=(np.array(pts)*.001).tolist()))
+    hands.append(dict(palm=11+16*i,fore=4+2*i,digits=digits))
+def ramp(x,a,b):
+    t=np.clip((x-a)/(b-a),0,1)
+    return t*t*(3-2*t)
+def weights(part,name,q):
+    x,h,z=q.T;i=int(x.mean()<0);arm=3+2*i;leg=7+2*i
+    a=np.zeros((len(x),45))
+    def split(j,k,t):a[:,j]=1-t;a[:,k]=t
+    if part=='head':split(1,2,ramp(h,1.512,1.59))
+    elif part=='boots':split(43+i,leg+1,ramp(h,.10,.18))
+    elif part=='hands':
+        hand=hands[i];key=name.split('.')[0].lower()
+        if key=='palm':split(arm+1,hand['palm'],ramp(h,.916,.872))
+        else:
+            digit=next((d for d in hand['digits'] if d['name']==key),None)
+            if digit is None:digit=min(hand['digits'],key=lambda d:abs(d['points'][-1][2]-z.mean()))
+            j=digit['index'];p=digit['points']
+            a[:,hand['palm']]=1
+            for n in range(3):
+                t=ramp(h,p[n][1]+.009,p[n][1]-.009)
+                a*=1-t[:,None];a[:,j+n]=t
+    elif part=='legs':
+        split(leg,leg+1,ramp(h,.58,.46))
+        t=ramp(h,.788,.9);a*=1-t[:,None];a[:,0]=t
+    elif part=='arm':
+        split(arm,arm+1,ramp(h,1.21,1.07))
+        t=ramp(h,1.33,1.46)*ramp(abs(x),.291,.16);a*=1-t[:,None];a[:,1]=t
+    else:split(0,1,ramp(h,.997,1.189))
+    ids=np.argsort(-a,axis=1)[:,:4]
+    w=np.rint(np.take_along_axis(a,ids,axis=1)*255).astype(int)
+    w[:,0]+=255-w.sum(1)
+    return np.c_[ids,w].astype('u1')
+objs=[]
+atlas=np.full((512,512,3),.45,'f');normal=np.ones_like(atlas);normal[:,:,:2]=.5
+for ob in bpy.context.scene.objects:
+    if 'part' not in ob:continue
+    if ob.name.startswith('Strand'):continue
+    objs.append(ob)
+    n=len(ob.data.polygons)
+    # Preserve panel edges and integrated reflective tape boundaries.
+    if n>48 and len(ob.data.materials)==1:
+        target={'Cheekbones':4500,'Coat':2350,'Sleeve':1300,'Leg':1400,'Tousled':45,'Helmet':1100}.get(ob.name.split('.')[0],350)
+        ob.modifiers.new('Runtime LOD','DECIMATE').ratio=min(.55,target/n)
+    for mod in ob.modifiers:
+        if mod.type=='BEVEL':mod.segments=2
+dg=bpy.context.evaluated_depsgraph_get()
+palette={};pieces=[];tris=[];count=0
+for ob in objs:
+    ev=ob.evaluated_get(dg);m=ev.to_mesh();m.transform(ev.matrix_world);m.update();m.calc_loop_triangles()
+    if not m.loop_triangles:ev.to_mesh_clear();continue
+    def read(coll,key,dtype,width):
+        a=np.empty(len(coll)*width,dtype);coll.foreach_get(key,a);return a.reshape(-1,width)
+    tri=read(m.loop_triangles,'vertices','i',3)
+    idx=read(m.loop_triangles,'material_index','i',1).ravel()
+    P=read(m.vertices,'co','f',3)[:,[0,2,1]]*[1,1,-1]
+    N=read(m.vertices,'normal','f',3)[:,[0,2,1]]*[1,1,-1]
+    skin=weights(ob['part'],ob.name,P)
+    for mi in np.unique(idx):
+        mat=m.materials[mi]
+        if mat.name not in palette:
+            k=len(palette);x=16+k%16*32;y=16+k//16*32
+            sh=mat.node_tree.nodes.get('Principled BSDF').inputs
+            c=np.array(sh['Base Color'].default_value[:3])
+            if mat.name=='001B | Sclera':c*=.68
+            atlas[y-16:y+16,x-16:x+16]=np.clip(1.055*c**(1/2.4)-.055,0,1)
+            palette[mat.name]=[x/512,y/512,sh['Metallic'].default_value,1-sh['Roughness'].default_value,0,0]
+        ids,inv=np.unique(tri[idx==mi].flatten(),return_inverse=True)
+        finish=np.tile(palette[mat.name],(len(ids),1))
+        if ob.name.startswith(('Iris','Sclera','Spec','Pupil')):finish[:,5]=254/255
+        elif ob.name.startswith(('Throat','Cheekbones')):finish[:,5]=178/255
+        elif ob.name.startswith('Tousled'):finish[:,5]=126/255
+        pieces.append(np.c_[P[ids],N[ids],skin[ids],finish])
+        tris.append(inv.reshape(-1,3)+count);count+=len(ids)
+
+    ev.to_mesh_clear()
+V=np.concatenate(pieces);T=np.concatenate(tris);P=V[:,:3]
+lo=P.min(0)-.0001;hi=P.max(0)+.0001
+print('Rig',count,len(T),len(palette),lo,hi,flush=True)
+assert np.isfinite(V).all() and set(V[:,6:10][V[:,10:14]>0])==set(range(45))
+images=[]
+for label,arr in [('color',atlas),('relief',normal)]:
+    img=oiio.ImageBuf(oiio.ImageSpec(512,512,3,'uint8'))
+    assert img.set_pixels(img.roi,arr),img.geterror()
+    img.specmod().attribute('compression','webp:98')
+    file=out/(label+'.webp');assert img.write(str(file));images.append(file.read_bytes())
+info=dict(id='rf002c',portraitSurface=1,tailor=True,rest=rest,fingers=hands,box=[lo.tolist(),hi.tolist()],parts=[dict(name='body',vertices=count,indices=T.size,morphs=[])],images=list(map(len,images)))
+header=json.dumps(info,separators=(',',':')).encode();header+=b' '*(-len(header)%4)
+payload=[b'RFS1',struct.pack('<I',len(header)),header,np.round((P-lo)/(hi-lo)*65535).astype('<u2').tobytes(),bytes(2*(count%2)),np.round(np.c_[V[:,3:6],np.zeros(count)]*127).astype('i1').tobytes(),np.round(V[:,14:16]*65535).astype('<u2').tobytes(),V[:,6:14].astype('u1').tobytes(),np.round(V[:,16:]*255).astype('u1').tobytes(),T.astype('<u4').tobytes(),*images]
+(out/'rf002c.rfs').write_bytes(gzip.compress(b''.join(payload),mtime=0))
+
+
+
+
+
+
+Path('assets/sculpted/rf002c.rfs').write_bytes((out/'rf002c.rfs').read_bytes())

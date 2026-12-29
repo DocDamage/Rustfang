@@ -1,0 +1,398 @@
+{
+  "mu-gilt-vesper": {
+    "act": "gilt-signal",
+    "sheet": "docs/images/musicians/vol-1/01_Gilt_Signal_RnB_Hip_Hop.png",
+    "front": [
+      26,
+      44,
+      254,
+      398
+    ],
+    "height": 1.86
+  },
+  "mu-gilt-knox": {
+    "act": "gilt-signal",
+    "sheet": "docs/images/musicians/vol-1/01_Gilt_Signal_RnB_Hip_Hop.png",
+    "front": [
+      26,
+      409,
+      268,
+      746
+    ],
+    "height": 1.88
+  },
+  "mu-gilt-relay": {
+    "act": "gilt-signal",
+    "sheet": "docs/images/musicians/vol-1/01_Gilt_Signal_RnB_Hip_Hop.png",
+    "front": [
+      26,
+      756,
+      235,
+      1103
+    ],
+    "height": 1.74
+  },
+  "mu-axle-kit": {
+    "act": "axle-choir",
+    "sheet": "docs/images/musicians/vol-1/02_Axle_Choir_Rock.png",
+    "front": [
+      26,
+      42,
+      285,
+      395
+    ],
+    "height": 1.78
+  },
+  "mu-axle-grimm": {
+    "act": "axle-choir",
+    "sheet": "docs/images/musicians/vol-1/02_Axle_Choir_Rock.png",
+    "front": [
+      26,
+      402,
+      283,
+      746
+    ],
+    "height": 1.94
+  },
+  "mu-axle-rook": {
+    "act": "axle-choir",
+    "sheet": "docs/images/musicians/vol-1/02_Axle_Choir_Rock.png",
+    "front": [
+      26,
+      755,
+      290,
+      1104
+    ],
+    "height": 1.9
+  },
+  "mu-prism-mio": {
+    "act": "prism-crush",
+    "sheet": "docs/images/musicians/vol-1/03_Prism_Crush_Pop.png",
+    "front": [
+      26,
+      58,
+      280,
+      396
+    ],
+    "height": 1.72
+  },
+  "mu-prism-aza": {
+    "act": "prism-crush",
+    "sheet": "docs/images/musicians/vol-1/03_Prism_Crush_Pop.png",
+    "front": [
+      26,
+      402,
+      275,
+      741
+    ],
+    "height": 1.84
+  },
+  "mu-prism-lux": {
+    "act": "prism-crush",
+    "sheet": "docs/images/musicians/vol-1/03_Prism_Crush_Pop.png",
+    "front": [
+      26,
+      749,
+      271,
+      1103
+    ],
+    "height": 1.72
+  },
+  "mu-briar-june": {
+    "act": "briar-county",
+    "sheet": "docs/images/musicians/vol-1/04_Briar_County_Country.png",
+    "front": [
+      26,
+      53,
+      290,
+      407
+    ],
+    "height": 1.8
+  },
+  "mu-briar-pike": {
+    "act": "briar-county",
+    "sheet": "docs/images/musicians/vol-1/04_Briar_County_Country.png",
+    "front": [
+      26,
+      423,
+      280,
+      749
+    ],
+    "height": 1.8
+  },
+  "mu-briar-wren": {
+    "act": "briar-county",
+    "sheet": "docs/images/musicians/vol-1/04_Briar_County_Country.png",
+    "front": [
+      26,
+      765,
+      285,
+      1100
+    ],
+    "height": 1.74
+  },
+  "mu-sol-alba": {
+    "act": "sol-de-cobre",
+    "sheet": "docs/images/musicians/vol-1/05_Sol_de_Cobre_Latin.png",
+    "front": [
+      26,
+      50,
+      295,
+      395
+    ],
+    "height": 1.8
+  },
+  "mu-sol-teo": {
+    "act": "sol-de-cobre",
+    "sheet": "docs/images/musicians/vol-1/05_Sol_de_Cobre_Latin.png",
+    "front": [
+      26,
+      404,
+      285,
+      745
+    ],
+    "height": 1.8
+  },
+  "mu-sol-nico": {
+    "act": "sol-de-cobre",
+    "sheet": "docs/images/musicians/vol-1/05_Sol_de_Cobre_Latin.png",
+    "front": [
+      26,
+      752,
+      282,
+      1102
+    ],
+    "height": 1.82
+  },
+  "mu-rites-dirge": {
+    "act": "last-rites-fm",
+    "sheet": "docs/images/musicians/vol-2/Groups/01_Last_Rites_FM.png",
+    "front": [
+      26,
+      44,
+      285,
+      396
+    ],
+    "height": 1.98
+  },
+  "mu-rites-static": {
+    "act": "last-rites-fm",
+    "sheet": "docs/images/musicians/vol-2/Groups/01_Last_Rites_FM.png",
+    "front": [
+      26,
+      399,
+      272,
+      742
+    ],
+    "height": 1.74
+  },
+  "mu-rites-seance": {
+    "act": "last-rites-fm",
+    "sheet": "docs/images/musicians/vol-2/Groups/01_Last_Rites_FM.png",
+    "front": [
+      26,
+      746,
+      271,
+      1104
+    ],
+    "height": 1.84
+  },
+  "mu-curb-rush": {
+    "act": "curb-voltage",
+    "sheet": "docs/images/musicians/vol-2/Groups/02_Curb_Voltage.png",
+    "front": [
+      26,
+      44,
+      275,
+      395
+    ],
+    "height": 1.84
+  },
+  "mu-curb-jinx": {
+    "act": "curb-voltage",
+    "sheet": "docs/images/musicians/vol-2/Groups/02_Curb_Voltage.png",
+    "front": [
+      26,
+      399,
+      272,
+      743
+    ],
+    "height": 1.78
+  },
+  "mu-curb-brick": {
+    "act": "curb-voltage",
+    "sheet": "docs/images/musicians/vol-2/Groups/02_Curb_Voltage.png",
+    "front": [
+      26,
+      746,
+      272,
+      1104
+    ],
+    "height": 1.94
+  },
+  "mu-iron-morga": {
+    "act": "iron-vesper",
+    "sheet": "docs/images/musicians/vol-2/Groups/03_Iron_Vesper.png",
+    "front": [
+      26,
+      44,
+      290,
+      396
+    ],
+    "height": 1.88
+  },
+  "mu-iron-cairn": {
+    "act": "iron-vesper",
+    "sheet": "docs/images/musicians/vol-2/Groups/03_Iron_Vesper.png",
+    "front": [
+      26,
+      399,
+      287,
+      743
+    ],
+    "height": 1.96
+  },
+  "mu-iron-ash": {
+    "act": "iron-vesper",
+    "sheet": "docs/images/musicians/vol-2/Groups/03_Iron_Vesper.png",
+    "front": [
+      26,
+      746,
+      272,
+      1104
+    ],
+    "height": 1.82
+  },
+  "mu-sugar-kip": {
+    "act": "sugar-circuit",
+    "sheet": "docs/images/musicians/vol-2/Groups/04_Sugar_Circuit.png",
+    "front": [
+      26,
+      39,
+      280,
+      396
+    ],
+    "height": 1.9
+  },
+  "mu-sugar-rio": {
+    "act": "sugar-circuit",
+    "sheet": "docs/images/musicians/vol-2/Groups/04_Sugar_Circuit.png",
+    "front": [
+      26,
+      399,
+      280,
+      743
+    ],
+    "height": 1.86
+  },
+  "mu-sugar-tizzy": {
+    "act": "sugar-circuit",
+    "sheet": "docs/images/musicians/vol-2/Groups/04_Sugar_Circuit.png",
+    "front": [
+      26,
+      746,
+      277,
+      1104
+    ],
+    "height": 1.92
+  },
+  "mu-venom-raven": {
+    "act": "velvet-venom",
+    "sheet": "docs/images/musicians/vol-2/Groups/05_Velvet_Venom.png",
+    "front": [
+      26,
+      40,
+      285,
+      396
+    ],
+    "height": 1.86
+  },
+  "mu-venom-dove": {
+    "act": "velvet-venom",
+    "sheet": "docs/images/musicians/vol-2/Groups/05_Velvet_Venom.png",
+    "front": [
+      26,
+      399,
+      281,
+      743
+    ],
+    "height": 1.86
+  },
+  "mu-venom-ruby": {
+    "act": "velvet-venom",
+    "sheet": "docs/images/musicians/vol-2/Groups/05_Velvet_Venom.png",
+    "front": [
+      26,
+      746,
+      275,
+      1104
+    ],
+    "height": 1.84
+  },
+  "mu-mile-marker": {
+    "act": "mile-marker",
+    "sheet": "docs/images/musicians/vol-2/Solo/06_Mile_Marker.png",
+    "front": [
+      14,
+      60,
+      345,
+      1005
+    ],
+    "height": 1.86
+  },
+  "mu-cherry-toll": {
+    "act": "cherry-toll",
+    "sheet": "docs/images/musicians/vol-2/Solo/07_Cherry_Toll.png",
+    "front": [
+      20,
+      60,
+      328,
+      1004
+    ],
+    "height": 1.8
+  },
+  "mu-fog-index": {
+    "act": "fog-index",
+    "sheet": "docs/images/musicians/vol-2/Solo/08_Fog_Index.png",
+    "front": [
+      20,
+      60,
+      338,
+      1006
+    ],
+    "height": 1.88
+  },
+  "mu-indigo-quill": {
+    "act": "indigo-quill",
+    "sheet": "docs/images/musicians/vol-2/Solo/09_Indigo_Quill.png",
+    "front": [
+      20,
+      60,
+      334,
+      1004
+    ],
+    "height": 1.92
+  },
+  "mu-gravel-jack": {
+    "act": "gravel-jack",
+    "sheet": "docs/images/musicians/vol-2/Solo/10_Gravel_Jack.png",
+    "front": [
+      20,
+      62,
+      327,
+      1000
+    ],
+    "height": 1.9
+  },
+  "mu-mothbyte": {
+    "act": "mothbyte",
+    "sheet": "docs/images/musicians/vol-2/Solo/11_Mothbyte.png",
+    "front": [
+      20,
+      56,
+      324,
+      1000
+    ],
+    "height": 1.78
+  }
+}
