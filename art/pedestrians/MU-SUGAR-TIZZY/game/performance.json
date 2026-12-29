@@ -1,0 +1,67 @@
+{
+  "asset": "assets\\sculpted\\mu-sugar-tizzy.rfs",
+  "hash": "05b738d7526ebcbe817f9210ad6855c185413b37896326c4e96995d7d316a2c4",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 66994,
+    "hair": 107565,
+    "skin": 27950,
+    "eyes": 1422,
+    "metal": 5287
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 235,
+  "fps": 30,
+  "tools": [
+    "sugar-kit",
+    "sugar-stick"
+  ],
+  "bpm": 123,
+  "venue": "Total Mortgage Arena",
+  "firstBeat": 0,
+  "contact": {
+    "mu-sugar-tizzy": {
+      "frames": 235,
+      "heldFrames": 444,
+      "tossFrames": 26,
+      "catches": 2,
+      "forearmCrossings": 0,
+      "independentAnkleFrames": 127,
+      "kickContacts": 27,
+      "hiHatPedalContacts": 24,
+      "gripMax": 0.0000034763456677463362,
+      "anklePivotMax": 0.000002929459184718532,
+      "tossHeightMin": 1.4092360341161112,
+      "tossHeightMax": 2.0198472176421505,
+      "throwCatchGapMax": 0.12004985115672029,
+      "hatContacts": 16,
+      "crashContacts": 3,
+      "floorContacts": 9,
+      "snareContacts": 2,
+      "rideContacts": 2,
+      "lowContacts": 6,
+      "highContacts": 6
+    }
+  },
+  "frontFrame": 48,
+  "obliqueFrame": 139,
+  "beats": 16,
+  "lastBeat": 15.99,
+  "members": [
+    "mu-sugar-tizzy"
+  ],
+  "source": "actStage",
+  "vertices": 203931,
+  "gl": true,
+  "uniqueFrames": 235,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.833333"
+  }
+}

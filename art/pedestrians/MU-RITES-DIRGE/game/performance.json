@@ -1,0 +1,56 @@
+{
+  "asset": "assets\\sculpted\\mu-rites-dirge.rfs",
+  "hash": "8cc77d4257edad4391066b6ee6d89c9ee867f3a38d7ad3460348098e4715b119",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 216,
+  "fps": 30,
+  "tools": [
+    "rites-stand"
+  ],
+  "bpm": 138,
+  "venue": "The Bushnell",
+  "firstBeat": 31.93,
+  "contact": {
+    "mu-rites-dirge": {
+      "leftStandGapMin": 9.724649083238845e-8,
+      "leftStandGapMax": 0.0000024607549108905932,
+      "leftStandTipRadiusMin": 0.024559555801050355,
+      "leftStandTipRadiusMax": 0.02456428522902807,
+      "rightStandGapMin": 7.796909810617898e-8,
+      "rightStandGapMax": 0.00000246993861659573,
+      "rightStandTipRadiusMin": 0.024559853362037688,
+      "rightStandTipRadiusMax": 0.02456564295870063,
+      "twoHandFrames": 85,
+      "standMicGapMin": 0.19845923893916279,
+      "standMicGapMax": 0.2449785977606137,
+      "beckonDistanceMin": 0.4794810571274268,
+      "beckonDistanceMax": 0.5703108870264539,
+      "beckonFrames": 47,
+      "releaseSeparationMin": 1.2505003366068386,
+      "releaseSeparationMax": 1.2731722256715035,
+      "releaseHeightMin": 2.0168151504453213,
+      "releaseHeightMax": 2.118474284684844,
+      "releaseFrames": 47
+    }
+  },
+  "frontFrame": 80,
+  "obliqueFrame": 186,
+  "members": [
+    "mu-rites-dirge"
+  ],
+  "source": "actStage",
+  "vertices": 168173,
+  "gl": true,
+  "uniqueFrames": 216,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.200000"
+  }
+}

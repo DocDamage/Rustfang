@@ -1,0 +1,37 @@
+{
+  "asset": "assets\\sculpted\\mu-prism-mio.rfs",
+  "hash": "bc642add9fc960ca111be77d382ba615114179d0048d9234fc119189fa4b531d",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "prism-mic",
+    "prism-keytar",
+    "prism-headset",
+    "prism-heart"
+  ],
+  "bpm": 120,
+  "firstBeat": 7.02,
+  "heartFrames": 25,
+  "keytarSoloFrames": 35,
+  "members": [
+    "mu-prism-mio",
+    "mu-prism-aza",
+    "mu-prism-lux"
+  ],
+  "source": "actStage",
+  "vertices": 39447,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 1024,
+    "height": 576,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

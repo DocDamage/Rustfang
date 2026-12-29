@@ -1,0 +1,78 @@
+{
+  "asset": "assets\\sculpted\\mu-indigo-quill.rfs",
+  "hash": "5cad7e864812e28518840985ae8459f72e89b51828b51df5d03513cf4b0a1421",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 78940,
+    "hair": 87269,
+    "skin": 23089,
+    "eyes": 1388,
+    "metal": 7399
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 206,
+  "fps": 30,
+  "tools": [
+    "quill-stand",
+    "quill-pen",
+    "quill-book"
+  ],
+  "bpm": 140,
+  "venue": "Hartford Stage",
+  "firstBeat": 0,
+  "contact": {
+    "mu-indigo-quill": {
+      "readFrames": 95,
+      "reciteFrames": 111,
+      "nearGrilleFrames": 206,
+      "penFrames": 206,
+      "flourishFrames": 38,
+      "garmentFrames": 206,
+      "coatSamples": 219,
+      "flareSamples": 174,
+      "standDriftMin": 0,
+      "standDriftMax": 0.005035400390625,
+      "standFloorMin": 5.7220459037665705e-8,
+      "standFloorMax": 5.7220459037665705e-8,
+      "mouthToGrilleMin": 0.19283647464707027,
+      "mouthToGrilleMax": 0.23208655620648758,
+      "penGripMin": 1.5287854619271098e-7,
+      "penGripMax": 0.0000035530326880830695,
+      "penIndexRadiusMin": 0.027745145883645777,
+      "penIndexRadiusMax": 0.027751376857432734,
+      "coatHemHeightMin": 0.5446536563416655,
+      "coatHemHeightMax": 0.5835836409943589,
+      "flareHemHeightMin": 0.049797709455207784,
+      "flareHemHeightMax": 0.0671132174594109,
+      "palmToBookMin": 0.058749833003147185,
+      "palmToBookMax": 0.058750543032990994,
+      "bookPalmAcrossMin": 0.01571962734693955,
+      "bookPalmAcrossMax": 0.01572672794457475,
+      "bookPalmAlongMin": 0.024884536522218788,
+      "bookPalmAlongMax": 0.024886200018841016
+    }
+  },
+  "frontFrame": 51,
+  "obliqueFrame": 174,
+  "beats": 16,
+  "lastBeat": 15.944444444444445,
+  "rearVisibleFraction": 0.1604275173611111,
+  "set": "Hartford Stage stage geometry",
+  "members": [
+    "mu-indigo-quill"
+  ],
+  "source": "actStage",
+  "vertices": 190686,
+  "gl": true,
+  "uniqueFrames": 206,
+  "video": {
+    "width": 640,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "duration": "6.866667"
+  }
+}

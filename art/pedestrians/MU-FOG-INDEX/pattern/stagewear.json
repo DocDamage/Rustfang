@@ -1,0 +1,2773 @@
+{
+  "pattern": {
+    "panels": {
+      "right raglan under sleeve": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            -0.7
+          ],
+          [
+            13,
+            2
+          ],
+          [
+            16,
+            22
+          ],
+          [
+            18,
+            47
+          ],
+          [
+            13,
+            52
+          ],
+          [
+            5,
+            52
+          ],
+          [
+            1.4,
+            46
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      "right articulated front leg": {
+        "translation": [
+          0.0,
+          80.69605568445475,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            -7.155452436194892
+          ],
+          [
+            27.809605568445473,
+            -16.533642691415317
+          ],
+          [
+            27.131322505800462,
+            -24.385150812064964
+          ],
+          [
+            24.418190255220416,
+            -32.23665893271462
+          ],
+          [
+            20.348491879350345,
+            -38.77958236658933
+          ],
+          [
+            19.670208816705333,
+            -45.104408352668216
+          ],
+          [
+            21.70505800464037,
+            -52.083526682134575
+          ],
+          [
+            21.026774941995356,
+            -57.31786542923434
+          ],
+          [
+            18.31364269141531,
+            -64.73317865429235
+          ],
+          [
+            19.670208816705333,
+            -68.44083526682135
+          ],
+          [
+            18.991925754060322,
+            -73.02088167053364
+          ],
+          [
+            14.922227378190254,
+            -76.72853828306265
+          ],
+          [
+            12.88737819025522,
+            -80.0
+          ],
+          [
+            0,
+            -80
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              15
+            ]
+          },
+          {
+            "endpoints": [
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      "left turbine back": {
+        "translation": [
+          0.0,
+          13.085846867749419,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.08584686774941908
+          ],
+          [
+            0,
+            60
+          ],
+          [
+            0,
+            90
+          ],
+          [
+            8,
+            94
+          ],
+          [
+            15.7,
+            92
+          ],
+          [
+            19.7,
+            83
+          ],
+          [
+            22,
+            68.1
+          ],
+          [
+            17.3,
+            49
+          ],
+          [
+            18.1,
+            30
+          ],
+          [
+            24.2,
+            1
+          ],
+          [
+            20,
+            -13
+          ],
+          [
+            8,
+            -13.218097447795824
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              0
+            ]
+          }
+        ]
+      },
+      "left storm front": {
+        "translation": [
+          0.0,
+          30.96983758700696,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.9698375870069604
+          ],
+          [
+            2,
+            9.0
+          ],
+          [
+            4.0,
+            25
+          ],
+          [
+            8,
+            45
+          ],
+          [
+            10.5,
+            61
+          ],
+          [
+            13,
+            75
+          ],
+          [
+            21.5,
+            77
+          ],
+          [
+            26,
+            68
+          ],
+          [
+            28.1,
+            51.099999999999994
+          ],
+          [
+            23.4,
+            32
+          ],
+          [
+            24.2,
+            13
+          ],
+          [
+            30.3,
+            -16
+          ],
+          [
+            26.1,
+            -30
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              0
+            ]
+          }
+        ]
+      },
+      "left raglan under sleeve": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            -0.7
+          ],
+          [
+            13,
+            2
+          ],
+          [
+            16,
+            22
+          ],
+          [
+            18,
+            47
+          ],
+          [
+            13,
+            52
+          ],
+          [
+            5,
+            52
+          ],
+          [
+            1.4,
+            46
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      "left articulated front leg": {
+        "translation": [
+          0.0,
+          80.69605568445475,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            -7.155452436194892
+          ],
+          [
+            27.809605568445473,
+            -16.533642691415317
+          ],
+          [
+            27.131322505800462,
+            -24.385150812064964
+          ],
+          [
+            24.418190255220416,
+            -32.23665893271462
+          ],
+          [
+            20.348491879350345,
+            -38.77958236658933
+          ],
+          [
+            19.670208816705333,
+            -45.104408352668216
+          ],
+          [
+            21.70505800464037,
+            -52.083526682134575
+          ],
+          [
+            21.026774941995356,
+            -57.31786542923434
+          ],
+          [
+            18.31364269141531,
+            -64.73317865429235
+          ],
+          [
+            19.670208816705333,
+            -68.44083526682135
+          ],
+          [
+            18.991925754060322,
+            -73.02088167053364
+          ],
+          [
+            14.922227378190254,
+            -76.72853828306265
+          ],
+          [
+            12.88737819025522,
+            -80.0
+          ],
+          [
+            0,
+            -80
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              15
+            ]
+          },
+          {
+            "endpoints": [
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      "right storm front": {
+        "translation": [
+          0.0,
+          18.97447795823666,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.9744779582366583
+          ],
+          [
+            2,
+            21.0
+          ],
+          [
+            4.0,
+            37
+          ],
+          [
+            8,
+            57
+          ],
+          [
+            10.5,
+            73
+          ],
+          [
+            13,
+            87
+          ],
+          [
+            21.5,
+            89
+          ],
+          [
+            26,
+            80
+          ],
+          [
+            28.1,
+            63.099999999999994
+          ],
+          [
+            23.4,
+            44
+          ],
+          [
+            24.2,
+            25
+          ],
+          [
+            30.3,
+            -4
+          ],
+          [
+            26.1,
+            -18
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              0
+            ]
+          }
+        ]
+      },
+      "right high storm collar": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            7.8,
+            -0.45
+          ],
+          [
+            15,
+            -1.6
+          ],
+          [
+            15.5,
+            8.3
+          ],
+          [
+            5.8,
+            9.35
+          ],
+          [
+            -1,
+            7.6
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "right articulated back leg": {
+        "translation": [
+          0.0,
+          80.69605568445475,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            -7.155452436194892
+          ],
+          [
+            27.809605568445473,
+            -16.533642691415317
+          ],
+          [
+            27.131322505800462,
+            -24.385150812064964
+          ],
+          [
+            24.418190255220416,
+            -32.23665893271462
+          ],
+          [
+            20.348491879350345,
+            -38.77958236658933
+          ],
+          [
+            19.670208816705333,
+            -45.104408352668216
+          ],
+          [
+            21.70505800464037,
+            -52.083526682134575
+          ],
+          [
+            21.026774941995356,
+            -57.31786542923434
+          ],
+          [
+            18.31364269141531,
+            -64.73317865429235
+          ],
+          [
+            19.670208816705333,
+            -68.44083526682135
+          ],
+          [
+            18.991925754060322,
+            -73.02088167053364
+          ],
+          [
+            14.922227378190254,
+            -76.72853828306265
+          ],
+          [
+            12.88737819025522,
+            -80.0
+          ],
+          [
+            0,
+            -80
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              15
+            ]
+          },
+          {
+            "endpoints": [
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      "left articulated back leg": {
+        "translation": [
+          0.0,
+          80.69605568445475,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            0.6960556844547483
+          ],
+          [
+            31.201020881670534,
+            -7.155452436194892
+          ],
+          [
+            27.809605568445473,
+            -16.533642691415317
+          ],
+          [
+            27.131322505800462,
+            -24.385150812064964
+          ],
+          [
+            24.418190255220416,
+            -32.23665893271462
+          ],
+          [
+            20.348491879350345,
+            -38.77958236658933
+          ],
+          [
+            19.670208816705333,
+            -45.104408352668216
+          ],
+          [
+            21.70505800464037,
+            -52.083526682134575
+          ],
+          [
+            21.026774941995356,
+            -57.31786542923434
+          ],
+          [
+            18.31364269141531,
+            -64.73317865429235
+          ],
+          [
+            19.670208816705333,
+            -68.44083526682135
+          ],
+          [
+            18.991925754060322,
+            -73.02088167053364
+          ],
+          [
+            14.922227378190254,
+            -76.72853828306265
+          ],
+          [
+            12.88737819025522,
+            -80.0
+          ],
+          [
+            0,
+            -80
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              15
+            ]
+          },
+          {
+            "endpoints": [
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      "left high storm collar": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            7.8,
+            -0.45
+          ],
+          [
+            15,
+            -1.6
+          ],
+          [
+            15.5,
+            8.3
+          ],
+          [
+            5.8,
+            9.35
+          ],
+          [
+            -1,
+            7.6
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "right turbine back": {
+        "translation": [
+          0.0,
+          -12.867749419953595,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            -0.8677494199535953
+          ],
+          [
+            0,
+            85
+          ],
+          [
+            0,
+            115
+          ],
+          [
+            8,
+            119
+          ],
+          [
+            15.7,
+            117
+          ],
+          [
+            19.7,
+            108
+          ],
+          [
+            22,
+            93.1
+          ],
+          [
+            17.3,
+            74
+          ],
+          [
+            18.1,
+            55
+          ],
+          [
+            24.2,
+            26
+          ],
+          [
+            20,
+            12
+          ],
+          [
+            8,
+            3.05800464037123
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              0
+            ]
+          }
+        ]
+      },
+      "right raglan upper sleeve": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            -0.7
+          ],
+          [
+            13,
+            2
+          ],
+          [
+            16,
+            22
+          ],
+          [
+            18,
+            47
+          ],
+          [
+            11.5,
+            56
+          ],
+          [
+            6.4,
+            55
+          ],
+          [
+            1.4,
+            46
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      "right welt cargo pocket": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            11.8,
+            0
+          ],
+          [
+            12.7,
+            14.2
+          ],
+          [
+            0,
+            14.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "left raglan upper sleeve": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            -0.7
+          ],
+          [
+            13,
+            2
+          ],
+          [
+            16,
+            22
+          ],
+          [
+            18,
+            47
+          ],
+          [
+            11.5,
+            56
+          ],
+          [
+            6.4,
+            55
+          ],
+          [
+            1.4,
+            46
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      "left welt cargo pocket": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            11.8,
+            0
+          ],
+          [
+            12.7,
+            14.2
+          ],
+          [
+            0,
+            14.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "stitches": [
+      [
+        {
+          "panel": "left storm front",
+          "edge": 9
+        },
+        {
+          "panel": "left turbine back",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "left storm front",
+          "edge": 10
+        },
+        {
+          "panel": "left turbine back",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "left storm front",
+          "edge": 11
+        },
+        {
+          "panel": "left turbine back",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "left storm front",
+          "edge": 5
+        },
+        {
+          "panel": "left turbine back",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "left raglan upper sleeve",
+          "edge": 2
+        },
+        {
+          "panel": "left raglan under sleeve",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "left raglan upper sleeve",
+          "edge": 3
+        },
+        {
+          "panel": "left raglan under sleeve",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "left raglan upper sleeve",
+          "edge": 6
+        },
+        {
+          "panel": "left raglan under sleeve",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "left raglan upper sleeve",
+          "edge": 7
+        },
+        {
+          "panel": "left raglan under sleeve",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "left storm front",
+          "edge": 7
+        },
+        {
+          "panel": "left raglan upper sleeve",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "left turbine back",
+          "edge": 5
+        },
+        {
+          "panel": "left raglan under sleeve",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "left storm front",
+          "edge": 4
+        },
+        {
+          "panel": "left high storm collar",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "left turbine back",
+          "edge": 2
+        },
+        {
+          "panel": "left high storm collar",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 1
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 2
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 3
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 4
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 5
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 6
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 7
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 8
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 9
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 10
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 10
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 11
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 11
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 12
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 12
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 13
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 13
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 15
+        },
+        {
+          "panel": "left articulated back leg",
+          "edge": 15
+        }
+      ],
+      [
+        {
+          "panel": "left articulated front leg",
+          "edge": 3
+        },
+        {
+          "panel": "left welt cargo pocket",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "right storm front",
+          "edge": 9
+        },
+        {
+          "panel": "right turbine back",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "right storm front",
+          "edge": 10
+        },
+        {
+          "panel": "right turbine back",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "right storm front",
+          "edge": 11
+        },
+        {
+          "panel": "right turbine back",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "right storm front",
+          "edge": 5
+        },
+        {
+          "panel": "right turbine back",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "right raglan upper sleeve",
+          "edge": 2
+        },
+        {
+          "panel": "right raglan under sleeve",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "right raglan upper sleeve",
+          "edge": 3
+        },
+        {
+          "panel": "right raglan under sleeve",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "right raglan upper sleeve",
+          "edge": 6
+        },
+        {
+          "panel": "right raglan under sleeve",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "right raglan upper sleeve",
+          "edge": 7
+        },
+        {
+          "panel": "right raglan under sleeve",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "right storm front",
+          "edge": 7
+        },
+        {
+          "panel": "right raglan upper sleeve",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "right turbine back",
+          "edge": 5
+        },
+        {
+          "panel": "right raglan under sleeve",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "right storm front",
+          "edge": 4
+        },
+        {
+          "panel": "right high storm collar",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "right turbine back",
+          "edge": 2
+        },
+        {
+          "panel": "right high storm collar",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 1
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 2
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 3
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 4
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 5
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 6
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 7
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 8
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 9
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 10
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 10
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 11
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 11
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 12
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 12
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 13
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 13
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 15
+        },
+        {
+          "panel": "right articulated back leg",
+          "edge": 15
+        }
+      ],
+      [
+        {
+          "panel": "right articulated front leg",
+          "edge": 3
+        },
+        {
+          "panel": "right welt cargo pocket",
+          "edge": 3
+        }
+      ]
+    ]
+  },
+  "fit": {
+    "shell": [
+      [
+        139,
+        0,
+        -10,
+        30,
+        29
+      ],
+      [
+        166,
+        0,
+        -12,
+        59,
+        41
+      ],
+      [
+        181,
+        0,
+        -11,
+        85,
+        52
+      ],
+      [
+        206,
+        0,
+        -10,
+        89,
+        55
+      ],
+      [
+        255,
+        0,
+        -11,
+        80,
+        53
+      ],
+      [
+        307,
+        0,
+        -10,
+        78,
+        52
+      ],
+      [
+        354,
+        0,
+        -9,
+        82,
+        55
+      ],
+      [
+        398,
+        0,
+        -11,
+        96,
+        61
+      ],
+      [
+        449,
+        0,
+        -13,
+        102,
+        63
+      ],
+      [
+        512,
+        0,
+        -19,
+        109,
+        68
+      ],
+      [
+        568,
+        0,
+        -25,
+        111,
+        70
+      ],
+      [
+        630,
+        0,
+        -34,
+        119,
+        75
+      ],
+      [
+        690,
+        0,
+        -42,
+        126,
+        78
+      ],
+      [
+        742,
+        0,
+        -48,
+        127,
+        80
+      ],
+      [
+        774,
+        0,
+        -51,
+        121,
+        80
+      ]
+    ],
+    "sleeve": [
+      [
+        171,
+        76,
+        -10,
+        9,
+        16
+      ],
+      [
+        189,
+        88,
+        -10,
+        26,
+        31
+      ],
+      [
+        218,
+        98,
+        -10,
+        30,
+        37
+      ],
+      [
+        250,
+        105,
+        -6,
+        31,
+        34
+      ],
+      [
+        283,
+        108,
+        -6,
+        26,
+        32
+      ],
+      [
+        311,
+        111,
+        -1,
+        23,
+        30
+      ],
+      [
+        344,
+        115,
+        1,
+        29,
+        30
+      ],
+      [
+        369,
+        111,
+        8,
+        26,
+        30
+      ],
+      [
+        392,
+        111,
+        12,
+        21,
+        25
+      ],
+      [
+        422,
+        108,
+        17,
+        15,
+        20
+      ],
+      [
+        435,
+        108,
+        18,
+        13,
+        16
+      ]
+    ],
+    "trouser": [
+      [
+        397,
+        41,
+        -10,
+        46,
+        50
+      ],
+      [
+        433,
+        43,
+        -10,
+        46,
+        51
+      ],
+      [
+        476,
+        46,
+        -9,
+        41,
+        46
+      ],
+      [
+        512,
+        47,
+        -8,
+        40,
+        42
+      ],
+      [
+        548,
+        50,
+        -4,
+        36,
+        39
+      ],
+      [
+        578,
+        54,
+        1,
+        30,
+        36
+      ],
+      [
+        607,
+        58,
+        1,
+        29,
+        32
+      ],
+      [
+        639,
+        58,
+        -3,
+        32,
+        31
+      ],
+      [
+        663,
+        59,
+        -8,
+        31,
+        31
+      ],
+      [
+        697,
+        59,
+        -9,
+        27,
+        27
+      ],
+      [
+        714,
+        58,
+        -8,
+        29,
+        28
+      ],
+      [
+        735,
+        58,
+        -6,
+        28,
+        28
+      ],
+      [
+        752,
+        58,
+        -7,
+        22,
+        23
+      ],
+      [
+        767,
+        57,
+        -6,
+        19,
+        19
+      ]
+    ],
+    "hem": {
+      "left": [
+        476,
+        508,
+        618,
+        756,
+        740,
+        698,
+        695
+      ],
+      "right": [
+        443,
+        481,
+        530,
+        708,
+        768,
+        740,
+        726
+      ]
+    }
+  },
+  "cm": 0.21809744779582366
+}

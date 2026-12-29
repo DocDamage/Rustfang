@@ -1,0 +1,33 @@
+{
+  "asset": "assets\\sculpted\\mu-gilt-vesper.rfs",
+  "hash": "8fcf683dd586cceca42b8f53f16fae3e976ec6b59ad9c24d8d5d388fbf3f594f",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "gilt-mic",
+    "gilt-knox-mic",
+    "gilt-decks"
+  ],
+  "bpm": 112,
+  "members": [
+    "mu-gilt-vesper",
+    "mu-gilt-knox",
+    "mu-gilt-relay"
+  ],
+  "source": "actStage",
+  "vertices": 113148,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 1024,
+    "height": 576,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

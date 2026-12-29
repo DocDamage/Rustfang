@@ -1,0 +1,29 @@
+{
+  "asset": "assets\\sculpted\\mu-gilt-relay.rfs",
+  "hash": "b0fdc236c1b26adc006d8c0b71428af76fc4c52672c7a4c740a1a2d98fd0c736",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "gilt-decks"
+  ],
+  "bpm": 112,
+  "members": [
+    "mu-gilt-relay"
+  ],
+  "source": "actStage",
+  "vertices": 69787,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "asset": "assets\\sculpted\\mu-curb-brick.rfs",
+  "hash": "73bad4c5e07f2b04c33046547f04cd3b99d93c6f0034eb18fe85c2c0259e13b3",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 223,
+  "fps": 30,
+  "tools": [
+    "curb-kit",
+    "curb-stick"
+  ],
+  "bpm": 130,
+  "venue": "Xfinity Theatre",
+  "firstBeat": 0,
+  "contact": {
+    "mu-curb-brick": {
+      "stickGripGapMin": 5.917911026643441e-8,
+      "stickGripGapMax": 0.000003828651740854028,
+      "leftStrokeHeightMin": 0.8739408499837183,
+      "leftStrokeHeightMax": 1.3078672231527038,
+      "hatHits": 10,
+      "drumContactHeightErrorMin": -0.0022600523610434194,
+      "drumContactHeightErrorMax": 0.02140962172734485,
+      "rightStrokeHeightMin": 0.8479999495658396,
+      "rightStrokeHeightMax": 1.6886989288576042,
+      "kitFrames": 223,
+      "crashHits": 3,
+      "snareHits": 3,
+      "floorHits": 9,
+      "tomHits": 3,
+      "lowHits": 2
+    }
+  },
+  "frontFrame": 90,
+  "obliqueFrame": 194,
+  "lastBeat": 16.033333333333335,
+  "members": [
+    "mu-curb-brick"
+  ],
+  "source": "actStage",
+  "vertices": 126318,
+  "gl": true,
+  "uniqueFrames": 223,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.433333"
+  }
+}

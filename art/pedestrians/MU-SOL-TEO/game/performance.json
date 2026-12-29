@@ -1,0 +1,45 @@
+{
+  "asset": "assets\\sculpted\\mu-sol-teo.rfs",
+  "hash": "2d53546e20510f309c7f050d4ef4e99b3b3bffc8d64618ffecd50f73d5918799",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 154,
+  "fps": 30,
+  "tools": [
+    "sol-treble",
+    "sol-bass",
+    "sol-bellows"
+  ],
+  "bpm": 124,
+  "venue": "Hartford HealthCare Amphitheater",
+  "firstBeat": 6.98,
+  "contact": {
+    "mu-sol-teo": {
+      "bellowsLengthMin": 0.09791625804752634,
+      "bellowsLengthMax": 0.32966824125024996,
+      "endDistanceMin": 0.09791518041132864,
+      "endDistanceMax": 0.32966807007273274,
+      "gripGapMin": 9.232305358527087e-8,
+      "gripGapMax": 0.000003603763349497792,
+      "bellowsJointGapMin": 1.1926748300777466e-8,
+      "bellowsJointGapMax": 0.000003740221143126008
+    }
+  },
+  "members": [
+    "mu-sol-teo"
+  ],
+  "source": "actStage",
+  "vertices": 110634,
+  "gl": true,
+  "uniqueFrames": 154,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.133333"
+  }
+}

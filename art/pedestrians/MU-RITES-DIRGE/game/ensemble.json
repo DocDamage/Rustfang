@@ -1,0 +1,97 @@
+{
+  "asset": "assets\\sculpted\\mu-rites-dirge.rfs",
+  "hash": "8cc77d4257edad4391066b6ee6d89c9ee867f3a38d7ad3460348098e4715b119",
+  "requests": 1,
+  "memberAssets": {
+    "mu-rites-dirge": "8cc77d4257edad4391066b6ee6d89c9ee867f3a38d7ad3460348098e4715b119",
+    "mu-rites-static": "d1973bdc58c70bb8eb4ee40b97457c5f2136d682f16297c75b179159e4632197",
+    "mu-rites-seance": "a60811b1011e2d7dd23ed2a7e017c2c2fe63c52bdd6fd48019966c1ca8f0a30e"
+  },
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 216,
+  "fps": 30,
+  "tools": [
+    "rites-stand",
+    "rites-spine-mic",
+    "rites-recorder",
+    "rites-belt-strap",
+    "rites-cord",
+    "rites-decks"
+  ],
+  "bpm": 138,
+  "venue": "The Bushnell",
+  "firstBeat": 31.93,
+  "contact": {
+    "mu-rites-dirge": {
+      "leftStandGapMin": 1.447973392694168e-7,
+      "leftStandGapMax": 0.0000024614247052683663,
+      "leftStandTipRadiusMin": 0.024559555801050355,
+      "leftStandTipRadiusMax": 0.02456428522902807,
+      "rightStandGapMin": 7.796909825363913e-8,
+      "rightStandGapMax": 0.00000247179402082347,
+      "rightStandTipRadiusMin": 0.024559853362037688,
+      "rightStandTipRadiusMax": 0.02456564295870063,
+      "twoHandFrames": 85,
+      "standMicGapMin": 0.1984592310858806,
+      "standMicGapMax": 0.24497860083823533,
+      "beckonDistanceMin": 0.4794811318177882,
+      "beckonDistanceMax": 0.5703109798001098,
+      "beckonFrames": 47,
+      "releaseSeparationMin": 1.2505003366068386,
+      "releaseSeparationMax": 1.2731722256714995,
+      "releaseHeightMin": 2.0168153316434414,
+      "releaseHeightMax": 2.118474227464385,
+      "releaseFrames": 47
+    },
+    "mu-rites-static": {
+      "micGripGapMin": 1.0463153036744608e-7,
+      "micGripGapMax": 0.0000035230250446845074,
+      "recorderSocketGapMin": 1.5456346636248193e-7,
+      "recorderSocketGapMax": 0.0000036461817665506706,
+      "micSocketGapMin": 9.762250993239175e-8,
+      "micSocketGapMax": 0.000003439124166361568,
+      "cableLengthMin": 0.42975595416000595,
+      "cableLengthMax": 0.48849313056166904,
+      "jumpRiseMin": 0.07511992824519854,
+      "jumpRiseMax": 0.1292319416704391,
+      "jumpFrames": 9,
+      "screamFrames": 34
+    },
+    "mu-rites-seance": {
+      "platterTipHeightMin": 0.00017002288535006294,
+      "platterTipHeightMax": 0.010196252956480967,
+      "scratchFrames": 46,
+      "circlingHeightMin": 0.17751861726497098,
+      "circlingHeightMax": 0.28662408180472343,
+      "circlingFrames": 60,
+      "mixerGapMin": 0.0006437938605062541,
+      "mixerGapMax": 0.008924866317854392,
+      "mixerFrames": 34,
+      "releaseHeightMin": 0.7474452498773609,
+      "releaseHeightMax": 0.7559880588733838,
+      "releaseFrames": 21
+    }
+  },
+  "frontFrame": 80,
+  "obliqueFrame": 186,
+  "set": "The Bushnell stage geometry",
+  "members": [
+    "mu-rites-dirge",
+    "mu-rites-static",
+    "mu-rites-seance"
+  ],
+  "source": "actStage",
+  "vertices": 168173,
+  "gl": true,
+  "uniqueFrames": 216,
+  "video": {
+    "width": 1024,
+    "height": 576,
+    "avg_frame_rate": "30/1",
+    "duration": "7.200000"
+  }
+}

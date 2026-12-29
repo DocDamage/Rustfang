@@ -1,0 +1,66 @@
+{
+  "asset": "assets\\sculpted\\mu-fog-index.rfs",
+  "hash": "7b2ba922c7c2ddfb2acb1bf41bd6dc55c0abc1ba9585bbf9d509fcdc8feec7f9",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 127266,
+    "hair": 39718,
+    "skin": 28725,
+    "eyes": 300,
+    "metal": 18055
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 192,
+  "fps": 30,
+  "tools": [
+    "fog-rig",
+    "fog-mic",
+    "fog-cord"
+  ],
+  "bpm": 150,
+  "venue": "The Webster",
+  "firstBeat": 0,
+  "contact": {
+    "mu-fog-index": {
+      "frames": 192,
+      "heldFrames": 192,
+      "filterFrames": 45,
+      "knobContactFrames": 24,
+      "independentAnkleFrames": 160,
+      "armCrossingFrames": 0,
+      "legCrossingFrames": 0,
+      "gripMax": 0.0000032152784628474086,
+      "micMin": 0.1229593969572281,
+      "micMax": 0.16095785937052368,
+      "cableMax": 0.000003402472959799094,
+      "knobMin": 0.004323012477424204,
+      "knobMax": 0.05777132534506978,
+      "anklePivotMax": 0.000003492597174712626,
+      "soleMin": 0.002999942779540854,
+      "rigMovementMax": 0.003452301025390625,
+      "shellFrames": 192
+    }
+  },
+  "frontFrame": 48,
+  "obliqueFrame": 144,
+  "beats": 16,
+  "lastBeat": 15.916666666666664,
+  "set": "The Webster stage geometry",
+  "members": [
+    "mu-fog-index"
+  ],
+  "source": "actStage",
+  "vertices": 204767,
+  "gl": true,
+  "uniqueFrames": 192,
+  "video": {
+    "width": 640,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "duration": "6.400000"
+  }
+}

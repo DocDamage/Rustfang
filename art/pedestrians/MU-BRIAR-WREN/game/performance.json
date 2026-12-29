@@ -1,0 +1,38 @@
+{
+  "asset": "assets\\sculpted\\mu-briar-wren.rfs",
+  "hash": "c690bf7cc42c0ff0ee815c6cb5e2de084ac744178580eee07240ec074dd63c8f",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "briar-fiddle",
+    "briar-bow"
+  ],
+  "bpm": 128,
+  "venue": "Wolf Den",
+  "firstBeat": 7.02,
+  "contact": {
+    "mu-briar-wren": {
+      "gripMax": 0.0000037590126922999083,
+      "bowBridgeMax": 0.000002874635754901825
+    }
+  },
+  "members": [
+    "mu-briar-wren"
+  ],
+  "source": "actStage",
+  "vertices": 78928,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

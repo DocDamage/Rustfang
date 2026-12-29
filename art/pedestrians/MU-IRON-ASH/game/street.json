@@ -1,0 +1,80 @@
+{
+  "asset": "assets\\sculpted\\mu-iron-ash.rfs",
+  "hash": "4c5bf86911c1c9bd2bb0aee3ac80455db29eb5158f036b8b828c5f6242007851",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 92605,
+    "hair": 61442,
+    "skin": 28045,
+    "eyes": 1549,
+    "metal": 21068
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 199,
+  "captures": [
+    {
+      "action": "neutral",
+      "frame": 0,
+      "mode": "",
+      "props": 0,
+      "tools": []
+    },
+    {
+      "action": "walk",
+      "frame": 58,
+      "mode": "walk",
+      "props": 2,
+      "tools": [
+        "iron-stick",
+        "iron-stick"
+      ],
+      "fab": {
+        "source": "M_Neutral_Walk_Loop_F.FBX",
+        "frame": 7.499999999999973,
+        "cycle": 0.2499999999999991,
+        "speed": 1.5,
+        "blend": 0
+      }
+    },
+    {
+      "action": "run",
+      "frame": 104,
+      "mode": "run",
+      "props": 0,
+      "tools": [],
+      "fab": {
+        "source": "M_Neutral_Run_Loop_F.FBX",
+        "frame": 17.831349206349152,
+        "cycle": 0.9384920634920606,
+        "speed": 3.7,
+        "blend": 1
+      }
+    },
+    {
+      "action": "work",
+      "frame": 159,
+      "mode": "work",
+      "props": 3,
+      "tools": [
+        "iron-barrel",
+        "iron-stick",
+        "iron-stick"
+      ]
+    },
+    {
+      "action": "flail",
+      "frame": 198,
+      "mode": "flail",
+      "props": 0,
+      "tools": []
+    }
+  ],
+  "streetSteps": 45,
+  "vertices": 183641,
+  "tris": 358647,
+  "gl": true
+}

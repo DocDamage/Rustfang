@@ -1,0 +1,52 @@
+{
+  "asset": "assets\\sculpted\\mu-sol-nico.rfs",
+  "hash": "4f3214c0a8c3d0bbc3d7f54bb50a95e504b1894949d35812b5bb4ed3b22d98c2",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 154,
+  "fps": 30,
+  "tools": [
+    "sol-timbales",
+    "axle-stick"
+  ],
+  "bpm": 124,
+  "venue": "Hartford HealthCare Amphitheater",
+  "firstBeat": 6.98,
+  "contact": {
+    "mu-sol-nico": {
+      "rollFrames": 35,
+      "cowbellFrames": 15,
+      "gripGapMin": 5.1038862536565845e-8,
+      "gripGapMax": 0.0000033508345885880347,
+      "leftTipLiftMin": 0.003287021517753619,
+      "leftTipLiftMax": 0.215718112885952,
+      "strokeTrackingErrorMin": 1.746739321384433e-7,
+      "strokeTrackingErrorMax": 0.0000019297927544115974,
+      "rightTipLiftMin": 0.003597449064254743,
+      "rightTipLiftMax": 0.39551167696714407,
+      "cowbellGapMin": 0.0000014481147633202867,
+      "cowbellGapMax": 0.000001525977314298395,
+      "leftHeadGapMin": 0.0000014495338599642864,
+      "leftHeadGapMax": 0.000001510749497557046,
+      "rightHeadGapMin": 0.0000014495338599727296,
+      "rightHeadGapMax": 0.0000015089014211563702
+    }
+  },
+  "members": [
+    "mu-sol-nico"
+  ],
+  "source": "actStage",
+  "vertices": 131857,
+  "gl": true,
+  "uniqueFrames": 154,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.133333"
+  }
+}

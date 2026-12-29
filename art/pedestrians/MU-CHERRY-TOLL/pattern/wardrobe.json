@@ -1,0 +1,2487 @@
+{
+  "pattern": {
+    "panels": {
+      "Right jean pocket": {
+        "translation": [
+          0.0,
+          3.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            6,
+            16
+          ],
+          [
+            0,
+            13
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              0
+            ]
+          }
+        ]
+      },
+      "Left tearaway back": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            32,
+            34
+          ],
+          [
+            34,
+            62
+          ],
+          [
+            35,
+            81
+          ],
+          [
+            23,
+            90
+          ],
+          [
+            0,
+            90
+          ],
+          [
+            -5,
+            71
+          ],
+          [
+            -2,
+            40
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              0
+            ]
+          }
+        ]
+      },
+      "Right cut-and-sew sleeve": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            22,
+            0
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            31,
+            36
+          ],
+          [
+            21,
+            45
+          ],
+          [
+            10,
+            45
+          ],
+          [
+            -2,
+            36
+          ],
+          [
+            -3,
+            18
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      "Left jacket back": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            19,
+            24
+          ],
+          [
+            13,
+            30
+          ],
+          [
+            5,
+            31
+          ],
+          [
+            0,
+            28
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      },
+      "Left jean pocket": {
+        "translation": [
+          0.0,
+          3.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            6,
+            16
+          ],
+          [
+            0,
+            13
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              0
+            ]
+          }
+        ]
+      },
+      "Stand collar and lapel": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            22,
+            0
+          ],
+          [
+            29,
+            0
+          ],
+          [
+            29,
+            5.1
+          ],
+          [
+            23,
+            7.5
+          ],
+          [
+            5,
+            7.5
+          ],
+          [
+            0,
+            5.1
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "Jacket rib hem": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            21.5,
+            0
+          ],
+          [
+            43,
+            0
+          ],
+          [
+            64.5,
+            0
+          ],
+          [
+            86,
+            0
+          ],
+          [
+            86,
+            3.9
+          ],
+          [
+            0,
+            3.9
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      },
+      "Left cut-and-sew sleeve": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            22,
+            0
+          ],
+          [
+            29,
+            18
+          ],
+          [
+            31,
+            36
+          ],
+          [
+            21,
+            45
+          ],
+          [
+            10,
+            45
+          ],
+          [
+            -2,
+            36
+          ],
+          [
+            -3,
+            18
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      "Right snap placket": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            54
+          ],
+          [
+            4.6,
+            88
+          ],
+          [
+            0,
+            88
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              0
+            ]
+          }
+        ]
+      },
+      "Ponytail silk bow": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            4.4,
+            24
+          ],
+          [
+            1.2,
+            27
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              0
+            ]
+          }
+        ]
+      },
+      "Right tearaway front": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            32,
+            34
+          ],
+          [
+            34,
+            62
+          ],
+          [
+            35,
+            81
+          ],
+          [
+            23,
+            89
+          ],
+          [
+            0,
+            89
+          ],
+          [
+            -4,
+            71
+          ],
+          [
+            -2,
+            40
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              0
+            ]
+          }
+        ]
+      },
+      "Right ribbed cuff": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            18,
+            4.2
+          ],
+          [
+            0,
+            4.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "Right checker insert": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7.9,
+            20
+          ],
+          [
+            8.4,
+            39
+          ],
+          [
+            4.5,
+            45
+          ],
+          [
+            0,
+            39
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "Right jacket front": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            19,
+            24
+          ],
+          [
+            13,
+            30
+          ],
+          [
+            3,
+            30
+          ],
+          [
+            0,
+            22
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      },
+      "Left snap placket": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            54
+          ],
+          [
+            4.6,
+            88
+          ],
+          [
+            0,
+            88
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              0
+            ]
+          }
+        ]
+      },
+      "Right jacket back": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            19,
+            24
+          ],
+          [
+            13,
+            30
+          ],
+          [
+            5,
+            31
+          ],
+          [
+            0,
+            28
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      },
+      "Left tearaway front": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            32,
+            34
+          ],
+          [
+            34,
+            62
+          ],
+          [
+            35,
+            81
+          ],
+          [
+            23,
+            89
+          ],
+          [
+            0,
+            89
+          ],
+          [
+            -4,
+            71
+          ],
+          [
+            -2,
+            40
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              0
+            ]
+          }
+        ]
+      },
+      "Right tearaway back": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            32,
+            34
+          ],
+          [
+            34,
+            62
+          ],
+          [
+            35,
+            81
+          ],
+          [
+            23,
+            90
+          ],
+          [
+            0,
+            90
+          ],
+          [
+            -5,
+            71
+          ],
+          [
+            -2,
+            40
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              0
+            ]
+          }
+        ]
+      },
+      "Left jacket front": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            19,
+            24
+          ],
+          [
+            13,
+            30
+          ],
+          [
+            3,
+            30
+          ],
+          [
+            0,
+            22
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      },
+      "Left checker insert": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7.9,
+            20
+          ],
+          [
+            8.4,
+            39
+          ],
+          [
+            4.5,
+            45
+          ],
+          [
+            0,
+            39
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "Left ribbed cuff": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            18,
+            4.2
+          ],
+          [
+            0,
+            4.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "Stretch cotton underlayer": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            46,
+            0
+          ],
+          [
+            48,
+            29
+          ],
+          [
+            36,
+            30
+          ],
+          [
+            33,
+            20
+          ],
+          [
+            16,
+            20
+          ],
+          [
+            12,
+            30
+          ],
+          [
+            0,
+            30
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "stitches": [
+      [
+        {
+          "panel": "Left jacket front",
+          "edge": 1
+        },
+        {
+          "panel": "Left jacket back",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Left jacket front",
+          "edge": 2
+        },
+        {
+          "panel": "Left jacket back",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Left jacket front",
+          "edge": 4
+        },
+        {
+          "panel": "Left jacket back",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Left cut-and-sew sleeve",
+          "edge": 3
+        },
+        {
+          "panel": "Left jacket front",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Left cut-and-sew sleeve",
+          "edge": 5
+        },
+        {
+          "panel": "Left jacket back",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Left cut-and-sew sleeve",
+          "edge": 7
+        },
+        {
+          "panel": "Left checker insert",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Left cut-and-sew sleeve",
+          "edge": 1
+        },
+        {
+          "panel": "Left checker insert",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Left ribbed cuff",
+          "edge": 0
+        },
+        {
+          "panel": "Left cut-and-sew sleeve",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Left jean pocket",
+          "edge": 0
+        },
+        {
+          "panel": "Left tearaway back",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "Left tearaway front",
+          "edge": 1
+        },
+        {
+          "panel": "Left tearaway back",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Left tearaway front",
+          "edge": 2
+        },
+        {
+          "panel": "Left tearaway back",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Left tearaway front",
+          "edge": 3
+        },
+        {
+          "panel": "Left tearaway back",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Left tearaway front",
+          "edge": 4
+        },
+        {
+          "panel": "Left tearaway back",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Left tearaway front",
+          "edge": 5
+        },
+        {
+          "panel": "Left tearaway back",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Left snap placket",
+          "edge": 1
+        },
+        {
+          "panel": "Left tearaway front",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Left snap placket",
+          "edge": 2
+        },
+        {
+          "panel": "Left tearaway front",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Right jacket front",
+          "edge": 1
+        },
+        {
+          "panel": "Right jacket back",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Right jacket front",
+          "edge": 2
+        },
+        {
+          "panel": "Right jacket back",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Right jacket front",
+          "edge": 4
+        },
+        {
+          "panel": "Right jacket back",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Right cut-and-sew sleeve",
+          "edge": 3
+        },
+        {
+          "panel": "Right jacket front",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Right cut-and-sew sleeve",
+          "edge": 5
+        },
+        {
+          "panel": "Right jacket back",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Right cut-and-sew sleeve",
+          "edge": 7
+        },
+        {
+          "panel": "Right checker insert",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Right cut-and-sew sleeve",
+          "edge": 1
+        },
+        {
+          "panel": "Right checker insert",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Right ribbed cuff",
+          "edge": 0
+        },
+        {
+          "panel": "Right cut-and-sew sleeve",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Right jean pocket",
+          "edge": 0
+        },
+        {
+          "panel": "Right tearaway back",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "Right tearaway front",
+          "edge": 1
+        },
+        {
+          "panel": "Right tearaway back",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Right tearaway front",
+          "edge": 2
+        },
+        {
+          "panel": "Right tearaway back",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Right tearaway front",
+          "edge": 3
+        },
+        {
+          "panel": "Right tearaway back",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Right tearaway front",
+          "edge": 4
+        },
+        {
+          "panel": "Right tearaway back",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Right tearaway front",
+          "edge": 5
+        },
+        {
+          "panel": "Right tearaway back",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Right snap placket",
+          "edge": 1
+        },
+        {
+          "panel": "Right tearaway front",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Right snap placket",
+          "edge": 2
+        },
+        {
+          "panel": "Right tearaway front",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Stand collar and lapel",
+          "edge": 0
+        },
+        {
+          "panel": "Left jacket front",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Stand collar and lapel",
+          "edge": 1
+        },
+        {
+          "panel": "Left jacket back",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Jacket rib hem",
+          "edge": 0
+        },
+        {
+          "panel": "Left jacket front",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Jacket rib hem",
+          "edge": 1
+        },
+        {
+          "panel": "Left jacket back",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Stand collar and lapel",
+          "edge": 2
+        },
+        {
+          "panel": "Right jacket front",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Stand collar and lapel",
+          "edge": 3
+        },
+        {
+          "panel": "Right jacket back",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Jacket rib hem",
+          "edge": 2
+        },
+        {
+          "panel": "Right jacket front",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Jacket rib hem",
+          "edge": 3
+        },
+        {
+          "panel": "Right jacket back",
+          "edge": 0
+        }
+      ]
+    ]
+  },
+  "fit": {
+    "jacket": [
+      [
+        119,
+        0,
+        -0.9,
+        15,
+        9.2
+      ],
+      [
+        124,
+        0,
+        -1,
+        16,
+        10.6
+      ],
+      [
+        132,
+        0,
+        -0.7,
+        17.5,
+        12.1
+      ],
+      [
+        139,
+        0,
+        -1,
+        17.5,
+        10.4
+      ],
+      [
+        145,
+        0,
+        -1.4,
+        19.2,
+        8.2
+      ],
+      [
+        148,
+        0,
+        -1.4,
+        17.7,
+        7.4
+      ],
+      [
+        151,
+        0,
+        -1.4,
+        8.7,
+        5.5
+      ],
+      [
+        153,
+        0,
+        -1.2,
+        5.1,
+        4.7
+      ]
+    ],
+    "sleeve": [
+      [
+        106,
+        27.7,
+        3.4,
+        2.9,
+        3.1
+      ],
+      [
+        110,
+        27,
+        3,
+        3.8,
+        4.0
+      ],
+      [
+        117,
+        25.3,
+        2.4,
+        4.3,
+        4.7
+      ],
+      [
+        123,
+        23.6,
+        1.0,
+        4.4,
+        4.8
+      ],
+      [
+        133,
+        21.7,
+        -0.25,
+        4.9,
+        5.1
+      ],
+      [
+        143,
+        19.3,
+        -1.3,
+        5.0,
+        5.0
+      ],
+      [
+        147.6,
+        16.8,
+        -1.53,
+        4.22,
+        4.0
+      ],
+      [
+        149.7,
+        14.1,
+        -1.46,
+        2.94,
+        3.39
+      ],
+      [
+        151.2,
+        11.87,
+        -1.43,
+        0.35,
+        0.49
+      ]
+    ],
+    "leg": [
+      [
+        17.9,
+        17.4,
+        -1.9,
+        4.35,
+        4.67
+      ],
+      [
+        20.5,
+        17.15,
+        -1.7,
+        8.1,
+        7.7
+      ],
+      [
+        27.3,
+        17.65,
+        -1.6,
+        10.1,
+        8.8
+      ],
+      [
+        35,
+        17.1,
+        -1.75,
+        9.4,
+        9.0
+      ],
+      [
+        48.3,
+        15.4,
+        -1.4,
+        8.7,
+        9.25
+      ],
+      [
+        59,
+        14.15,
+        -0.8,
+        9.25,
+        9.5
+      ],
+      [
+        72.7,
+        12.85,
+        -0.75,
+        10.25,
+        10.4
+      ],
+      [
+        86.7,
+        12.47,
+        -1.05,
+        11.3,
+        11.5
+      ],
+      [
+        95.9,
+        11.4,
+        -1.3,
+        11,
+        11.1
+      ],
+      [
+        104.6,
+        10.35,
+        -0.75,
+        9.2,
+        9.45
+      ]
+    ]
+  }
+}

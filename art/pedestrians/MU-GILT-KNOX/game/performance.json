@@ -1,0 +1,29 @@
+{
+  "asset": "assets\\sculpted\\mu-gilt-knox.rfs",
+  "hash": "972a0f2e35a58b742bac0d8ccf66ef296e8092bb6d485b49870b1c215a70610c",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "gilt-knox-mic"
+  ],
+  "bpm": 112,
+  "members": [
+    "mu-gilt-knox"
+  ],
+  "source": "actStage",
+  "vertices": 62355,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

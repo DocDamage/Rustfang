@@ -1,0 +1,70 @@
+{
+  "asset": "assets\\sculpted\\mu-venom-ruby.rfs",
+  "hash": "054a2aafae58f3fb2cd065ae4df5fb5813bd508ebd4bcc25ac23c5cdb34ae7fe",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 98501,
+    "hair": 63495,
+    "skin": 36848,
+    "eyes": 2387,
+    "metal": 40688
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 233,
+  "fps": 30,
+  "tools": [
+    "venom-kit",
+    "venom-stick"
+  ],
+  "bpm": 124,
+  "venue": "The Klein",
+  "firstBeat": 0,
+  "contact": {
+    "mu-venom-ruby": {
+      "frames": 233,
+      "heldFrames": 466,
+      "pointFrames": 21,
+      "forearmCrossings": 0,
+      "thighCrossings": 0,
+      "independentAnkleFrames": 117,
+      "kickContacts": 31,
+      "hiHatPedalContacts": 28,
+      "gripMax": 0.0000037990202599868403,
+      "anklePivotMax": 0.000002816512966960085,
+      "stoolGapMax": 0.02004670926902019,
+      "pointReachMax": 0.34792147175842025,
+      "minPedalDistance": [
+        0.0033326129111841494,
+        0.0029333762961516845
+      ],
+      "hatContacts": 15,
+      "crashContacts": 5,
+      "floorContacts": 16,
+      "snareContacts": 3,
+      "rideContacts": 5,
+      "highContacts": 4,
+      "lowContacts": 6
+    }
+  },
+  "frontFrame": 40,
+  "obliqueFrame": 145,
+  "beats": 16,
+  "lastBeat": 15.982222222222223,
+  "members": [
+    "mu-venom-ruby"
+  ],
+  "source": "actStage",
+  "vertices": 201231,
+  "gl": true,
+  "uniqueFrames": 233,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.766667"
+  }
+}

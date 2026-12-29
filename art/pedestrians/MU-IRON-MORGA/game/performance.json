@@ -1,0 +1,65 @@
+{
+  "asset": "assets\\sculpted\\mu-iron-morga.rfs",
+  "hash": "7dd1cf08fb4ee6e88a504148c74388f90d7cd70ffa1b2e8baf17f07710dc5255",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 73303,
+    "hair": 64153,
+    "skin": 11709,
+    "eyes": 988,
+    "metal": 15279
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 214,
+  "fps": 30,
+  "tools": [
+    "iron-stand",
+    "iron-guitar"
+  ],
+  "bpm": 135,
+  "venue": "Premier Theater",
+  "firstBeat": 0,
+  "contact": {
+    "mu-iron-morga": {
+      "vocalFrames": 65,
+      "pickingFrames": 171,
+      "stringContacts": 171,
+      "soloFrames": 56,
+      "saluteFrames": 31,
+      "forearmCrossings": 0,
+      "thighCrossings": 0,
+      "fingerCrossings": 0,
+      "vocalGapMin": 0.12321135289952515,
+      "vocalGapMax": 0.14677470780658528,
+      "fretGapMin": 7.10880565817862e-8,
+      "fretGapMax": 0.000003689516563587801,
+      "fretMin": 0.4823529411764705,
+      "fretMax": 0.6705882352941176,
+      "pickGapMin": 8.70489474019925e-8,
+      "pickGapMax": 0.022966240534955294,
+      "fingerFaceClearanceMin": 0.0063653317180423895,
+      "fingerFaceClearanceMax": 0.13340860367229432
+    }
+  },
+  "frontFrame": 87,
+  "obliqueFrame": 187,
+  "beats": 16,
+  "lastBeat": 15.975,
+  "members": [
+    "mu-iron-morga"
+  ],
+  "source": "actStage",
+  "vertices": 150153,
+  "gl": true,
+  "uniqueFrames": 214,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.133333"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "asset": "assets\\sculpted\\mu-axle-rook.rfs",
+  "hash": "3e9b2ffba646d8e500d2216ec2061aaeaeb59232c5d86bb469f83d687928108d",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "axle-kit",
+    "axle-stick"
+  ],
+  "bpm": 112,
+  "members": [
+    "mu-axle-rook"
+  ],
+  "source": "actStage",
+  "vertices": 84771,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

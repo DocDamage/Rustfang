@@ -1,0 +1,97 @@
+{
+  "asset": "assets\\sculpted\\mu-mothbyte.rfs",
+  "hash": "19c81b4c77cfd83945a9f6a61103c38591b61d71a0c08377dda86a4a5c2f64b6",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 108382,
+    "hair": 26785,
+    "skin": 37959,
+    "eyes": 5715,
+    "metal": 11838
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 225,
+  "fps": 30,
+  "tools": [
+    "moth-rig",
+    "moth-mic",
+    "moth-pad",
+    "moth-moth"
+  ],
+  "bpm": 128,
+  "venue": "Mohegan Sun Arena",
+  "firstBeat": 0,
+  "contact": {
+    "mu-mothbyte": {
+      "padFrames": 225,
+      "tapFrames": 13,
+      "padContacts": 13,
+      "micFrames": 152,
+      "vocalFrames": 152,
+      "mothFrames": 73,
+      "rigDriftMin": 0,
+      "rigDriftMax": 0,
+      "rigHeightMin": -5.7220459037665705e-8,
+      "rigHeightMax": -5.7220459037665705e-8,
+      "strapOffsetMin": 0.04600312345576643,
+      "strapOffsetMax": 0.04600863566720861,
+      "micGripMin": 1.058504313658379e-7,
+      "micGripMax": 0.000003096480631403191,
+      "micGapMin": 0.03849038564946936,
+      "micGapMax": 0.08419054916488018,
+      "tapGapMin": 6.863879900365365e-8,
+      "tapGapMax": 0.000002037479243230559,
+      "strikes": [
+        8.5,
+        9,
+        9.5,
+        10,
+        10.5,
+        11,
+        11.5,
+        12,
+        12.5,
+        13,
+        13.5
+      ],
+      "uniquePads": 8,
+      "glitchHalfBeats": [
+        8,
+        8.5,
+        9,
+        9.5,
+        10,
+        10.5,
+        11,
+        11.5,
+        12,
+        12.5,
+        13,
+        13.5
+      ]
+    }
+  },
+  "frontFrame": 56,
+  "obliqueFrame": 134,
+  "beats": 16,
+  "lastBeat": 15.928888888888888,
+  "reviewBooking": true,
+  "set": "Mohegan Sun Arena stage geometry",
+  "members": [
+    "mu-mothbyte"
+  ],
+  "source": "actStage",
+  "vertices": 178841,
+  "gl": true,
+  "uniqueFrames": 225,
+  "video": {
+    "width": 640,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "duration": "7.500000"
+  }
+}

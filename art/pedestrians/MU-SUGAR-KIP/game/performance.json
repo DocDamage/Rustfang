@@ -1,0 +1,72 @@
+{
+  "asset": "assets\\sculpted\\mu-sugar-kip.rfs",
+  "hash": "1972e2bbc5117f16eedc71b00f3de5122310a41f66d251b9ce38812f04c82a9e",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 56423,
+    "hair": 64287,
+    "skin": 15166,
+    "eyes": 970,
+    "metal": 28228
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 235,
+  "fps": 30,
+  "tools": [
+    "sugar-stand",
+    "sugar-guitar"
+  ],
+  "bpm": 123,
+  "venue": "Total Mortgage Arena",
+  "firstBeat": 0,
+  "contact": {
+    "mu-sugar-kip": {
+      "vocalFrames": 97,
+      "pickingFrames": 168,
+      "stringContacts": 155,
+      "soloFrames": 37,
+      "soloStringContacts": 37,
+      "saluteFrames": 27,
+      "forearmCrossings": 0,
+      "thighCrossings": 0,
+      "fingerCrossings": 0,
+      "vocalGapMin": 0.07642859513845708,
+      "vocalGapMax": 0.12239717324096268,
+      "fretGapMin": 3.721393980485163e-8,
+      "fretGapMax": 0.0000037220519819025226,
+      "fretMin": 0.3258279563619798,
+      "fretMax": 0.6339945169647364,
+      "pickGapMin": 9.647774914212019e-8,
+      "pickGapMax": 0.056315967762833125,
+      "fingerFaceClearanceMin": -0.0004629458835566626,
+      "fingerFaceClearanceMax": 0.14639007914274133,
+      "soloPickGapMin": 9.647774914212019e-8,
+      "soloPickGapMax": 0.056315967762833125,
+      "behindHeadClearanceMin": 0.296283103449523,
+      "behindHeadClearanceMax": 0.3370433060608127,
+      "soloPickingPalmGapMin": 0.1377487143653676,
+      "soloPickingPalmGapMax": 0.1661808933086916
+    }
+  },
+  "frontFrame": 48,
+  "obliqueFrame": 139,
+  "beats": 16,
+  "lastBeat": 15.99,
+  "members": [
+    "mu-sugar-kip"
+  ],
+  "source": "actStage",
+  "vertices": 136846,
+  "gl": true,
+  "uniqueFrames": 235,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.833333"
+  }
+}

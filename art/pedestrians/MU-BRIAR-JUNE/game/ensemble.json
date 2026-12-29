@@ -1,0 +1,65 @@
+{
+  "asset": "assets\\sculpted\\mu-briar-june.rfs",
+  "hash": "8f4eb55f5aafbf012679533267414323c30e02c4df0aa3ba4e1ca5af0f48f9e9",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "briar-stand",
+    "briar-guitar",
+    "briar-banjo",
+    "briar-fiddle",
+    "briar-bow"
+  ],
+  "bpm": 128,
+  "venue": "Wolf Den",
+  "firstBeat": 7.02,
+  "contact": {
+    "mu-briar-june": {
+      "gripMax": 0.0000036101144449109516,
+      "fretMin": 0.5875011661099339,
+      "fretMax": 0.7124980723527993,
+      "clearForearmFrames": 150,
+      "clearThighFrames": 150,
+      "pickTipMin": 0.0011535452780836494,
+      "pickTipMax": 0.14033007525690352,
+      "pickMax": 0.1489299941483882,
+      "micMin": 0.2057685091931228,
+      "micMax": 0.31740268038607405
+    },
+    "mu-briar-pike": {
+      "gripMax": 0.000003743710233344457,
+      "fretMin": 0.47500000000000003,
+      "fretMax": 0.6999890339510467,
+      "clearForearmFrames": 150,
+      "clearThighFrames": 150,
+      "pickTipMin": 0.00008143307895502029,
+      "pickTipMax": 0.0660333432105692,
+      "pickMax": 0.10146905020086325
+    },
+    "mu-briar-wren": {
+      "gripMax": 0.000003724747865193596,
+      "bowBridgeMax": 0.0000028851332814083597
+    }
+  },
+  "members": [
+    "mu-briar-june",
+    "mu-briar-pike",
+    "mu-briar-wren"
+  ],
+  "source": "actStage",
+  "vertices": 127236,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 1024,
+    "height": 576,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

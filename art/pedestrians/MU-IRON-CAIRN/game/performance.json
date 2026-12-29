@@ -1,0 +1,75 @@
+{
+  "asset": "assets\\sculpted\\mu-iron-cairn.rfs",
+  "hash": "367435fa67180f5e60aec6b1822a7a868dcdcb9e9a203f9df025030e95d08678",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 107423,
+    "hair": 25395,
+    "skin": 23017,
+    "eyes": 1092,
+    "metal": 80316
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 214,
+  "fps": 30,
+  "tools": [
+    "iron-bass"
+  ],
+  "bpm": 135,
+  "venue": "Premier Theater",
+  "firstBeat": 0,
+  "contact": {
+    "mu-iron-cairn": {
+      "pickingFrames": 214,
+      "stringContactFrames": 185,
+      "headCircleFrames": 121,
+      "beardSamples": 2540,
+      "beardBassCrossings": 0,
+      "forearmCrossings": 0,
+      "pickingHandOcclusions": 0,
+      "fretGapMin": 1.0297953364783405e-7,
+      "fretGapMax": 0.0000034400003212049336,
+      "fretMin": 0.5882352941176471,
+      "fretMax": 0.7882352941176471,
+      "pickGapMin": 5.043329582747867e-8,
+      "pickGapMax": 0.05134180303290476,
+      "pickingWristDepthMin": 0.08506962005719032,
+      "pickingWristDepthMax": 0.10485099991917224,
+      "pickingPalmDepthMin": 0.07345523739755677,
+      "pickingPalmDepthMax": 0.09259388836409599,
+      "pickingElbowDropMin": 0.2131223041093615,
+      "pickingElbowDropMax": 0.2342384386280587,
+      "pickingElbowAheadMin": 0.07436717278081051,
+      "pickingElbowAheadMax": 0.09398920166003842,
+      "pickingElbowOutsideMin": 0.03677727312796775,
+      "pickingElbowOutsideMax": 0.0966759511198424,
+      "pickingHandDepthMin": 0.04272937598378426,
+      "pickingHandDepthMax": 0.18252754695392617,
+      "beardBassEnvelopeMin": 0.0007265748522561364,
+      "beardBassEnvelopeMax": 0.33918314733635796,
+      "beardChestClearanceMin": 0.016060080136352323,
+      "beardChestClearanceMax": 0.08523115502524162
+    }
+  },
+  "frontFrame": 87,
+  "obliqueFrame": 187,
+  "beats": 16,
+  "lastBeat": 15.975,
+  "members": [
+    "mu-iron-cairn"
+  ],
+  "source": "actStage",
+  "vertices": 190318,
+  "gl": true,
+  "uniqueFrames": 214,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.133333"
+  }
+}

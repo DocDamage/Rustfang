@@ -1,0 +1,52 @@
+{
+  "asset": "assets\\sculpted\\mu-rites-static.rfs",
+  "hash": "d1973bdc58c70bb8eb4ee40b97457c5f2136d682f16297c75b179159e4632197",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 216,
+  "fps": 30,
+  "tools": [
+    "rites-spine-mic",
+    "rites-recorder",
+    "rites-belt-strap",
+    "rites-cord"
+  ],
+  "bpm": 138,
+  "venue": "The Bushnell",
+  "firstBeat": 31.93,
+  "contact": {
+    "mu-rites-static": {
+      "micGripGapMin": 7.461401103877532e-8,
+      "micGripGapMax": 0.0000036739787531431725,
+      "recorderSocketGapMin": 1.319997207377075e-7,
+      "recorderSocketGapMax": 0.0000035741866079593887,
+      "micSocketGapMin": 3.168030295314267e-8,
+      "micSocketGapMax": 0.000003670757022260793,
+      "cableLengthMin": 0.42975595416000595,
+      "cableLengthMax": 0.48849313056166904,
+      "jumpRiseMin": 0.07511992824519854,
+      "jumpRiseMax": 0.1292319416704391,
+      "jumpFrames": 9,
+      "screamFrames": 34
+    }
+  },
+  "frontFrame": 80,
+  "obliqueFrame": 186,
+  "members": [
+    "mu-rites-static"
+  ],
+  "source": "actStage",
+  "vertices": 114629,
+  "gl": true,
+  "uniqueFrames": 216,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "7.200000"
+  }
+}

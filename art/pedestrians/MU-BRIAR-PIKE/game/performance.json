@@ -1,0 +1,43 @@
+{
+  "asset": "assets\\sculpted\\mu-briar-pike.rfs",
+  "hash": "0f1625243448d31376ba405ff1b9c9df25299eed43bb4001d4c2912f7b87bd4c",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "briar-banjo"
+  ],
+  "bpm": 128,
+  "venue": "Wolf Den",
+  "firstBeat": 7.02,
+  "contact": {
+    "mu-briar-pike": {
+      "gripMax": 0.0000032032081176452813,
+      "fretMin": 0.47500000000000003,
+      "fretMax": 0.6999890339510467,
+      "clearForearmFrames": 150,
+      "clearThighFrames": 150,
+      "pickTipMin": 0.00008233244408725354,
+      "pickTipMax": 0.06603321425535412,
+      "pickMax": 0.10146905020086713
+    }
+  },
+  "members": [
+    "mu-briar-pike"
+  ],
+  "source": "actStage",
+  "vertices": 107135,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

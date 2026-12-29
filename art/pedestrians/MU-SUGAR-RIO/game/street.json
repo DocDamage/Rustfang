@@ -1,0 +1,77 @@
+{
+  "asset": "assets\\sculpted\\mu-sugar-rio.rfs",
+  "hash": "503110f8bf96053a672abc1e38df60ab0b343bf66e7a4344a798ec80f15cc65c",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 96906,
+    "hair": 78549,
+    "skin": 36058,
+    "eyes": 1822,
+    "metal": 25669
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 199,
+  "captures": [
+    {
+      "action": "neutral",
+      "frame": 0,
+      "mode": "",
+      "props": 0,
+      "tools": []
+    },
+    {
+      "action": "walk",
+      "frame": 58,
+      "mode": "walk",
+      "props": 1,
+      "tools": [
+        "sugar-bass"
+      ],
+      "fab": {
+        "source": "M_Neutral_Walk_Loop_F.FBX",
+        "frame": 7.499999999999973,
+        "cycle": 0.2499999999999991,
+        "speed": 1.5,
+        "blend": 0
+      }
+    },
+    {
+      "action": "run",
+      "frame": 104,
+      "mode": "run",
+      "props": 0,
+      "tools": [],
+      "fab": {
+        "source": "M_Neutral_Run_Loop_F.FBX",
+        "frame": 17.831349206349152,
+        "cycle": 0.9384920634920606,
+        "speed": 3.7,
+        "blend": 1
+      }
+    },
+    {
+      "action": "work",
+      "frame": 159,
+      "mode": "work",
+      "props": 1,
+      "tools": [
+        "sugar-bass"
+      ]
+    },
+    {
+      "action": "flail",
+      "frame": 198,
+      "mode": "flail",
+      "props": 0,
+      "tools": []
+    }
+  ],
+  "streetSteps": 45,
+  "vertices": 213335,
+  "tris": 398558,
+  "gl": true
+}

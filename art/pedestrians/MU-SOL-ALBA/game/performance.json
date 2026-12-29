@@ -1,0 +1,44 @@
+{
+  "asset": "assets\\sculpted\\mu-sol-alba.rfs",
+  "hash": "5606869e24148dd2a69b17fba397b0981f191f652d0df767b59a0dd05db14efc",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 154,
+  "fps": 30,
+  "tools": [
+    "sol-mic",
+    "sol-maraca"
+  ],
+  "bpm": 124,
+  "venue": "Hartford HealthCare Amphitheater",
+  "firstBeat": 6.98,
+  "contact": {
+    "mu-sol-alba": {
+      "verseFrames": 67,
+      "gripGapMin": 4.5192241103185685e-8,
+      "gripGapMax": 0.0000036703917020946604,
+      "maracaHeightMin": 1.3032147020101548,
+      "maracaHeightMax": 1.9042547732591628,
+      "micDistanceMin": 0.0455088836356289,
+      "micDistanceMax": 0.0981672473949122,
+      "maracaBreakFrames": 87
+    }
+  },
+  "members": [
+    "mu-sol-alba"
+  ],
+  "source": "actStage",
+  "vertices": 133351,
+  "gl": true,
+  "uniqueFrames": 154,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.133333"
+  }
+}

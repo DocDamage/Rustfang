@@ -1,0 +1,69 @@
+{
+  "asset": "assets\\sculpted\\mu-cherry-toll.rfs",
+  "hash": "5ef5519fd56d89262ce6a7c11931a8f21dc00e0dffb4e5b87d39997d1b7bacff",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "finishes": {
+    "unclassified": 71474,
+    "hair": 20092,
+    "skin": 24589,
+    "eyes": 5473,
+    "metal": 7386
+  },
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 229,
+  "fps": 30,
+  "tools": [
+    "cherry-mic",
+    "cherry-watch"
+  ],
+  "bpm": 126,
+  "venue": "Infinity Music Hall",
+  "firstBeat": 0,
+  "contact": {
+    "mu-cherry-toll": {
+      "micFrames": 229,
+      "timerFrames": 55,
+      "timerRaisedFrames": 37,
+      "braidChecks": 229,
+      "braidContacts": 0,
+      "braidVertices": 1006,
+      "wardrobeVertices": 1235,
+      "mouthToGrilleMin": 0.056865799405761995,
+      "mouthToGrilleMax": 0.0971708723242524,
+      "micGripGapMin": 1.5801149215507563e-8,
+      "micGripGapMax": 0.000003525635201234396,
+      "micCurlRadiusMin": 0.027279279316035562,
+      "micCurlRadiusMax": 0.027285699986016005,
+      "braidSurfaceGapMin": 0.031239372380651227,
+      "braidSurfaceGapMax": 0.03297671363893965,
+      "timerGripGapMin": 2.035711617285677e-7,
+      "timerGripGapMax": 0.000001961172829372729,
+      "timerHeightMin": 1.2740818786621095,
+      "timerHeightMax": 1.6609390473365782,
+      "timerFaceFrontMin": 0.9960043717854775,
+      "timerFaceFrontMax": 0.9960043717854775
+    }
+  },
+  "frontFrame": 100,
+  "obliqueFrame": 193,
+  "beats": 16,
+  "lastBeat": 15.959999999999999,
+  "set": "Infinity Music Hall stage geometry",
+  "members": [
+    "mu-cherry-toll"
+  ],
+  "source": "actStage",
+  "vertices": 121628,
+  "gl": true,
+  "uniqueFrames": 229,
+  "video": {
+    "width": 640,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "duration": "7.633008"
+  }
+}

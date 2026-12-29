@@ -1,0 +1,32 @@
+{
+  "asset": "assets\\sculpted\\mu-prism-aza.rfs",
+  "hash": "463ad6df1fb1f808ac9f1784216184bbcb4baa3e6f476131925b95e78fb54f63",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 150,
+  "fps": 30,
+  "tools": [
+    "prism-keytar"
+  ],
+  "bpm": 120,
+  "firstBeat": 7.02,
+  "heartFrames": 0,
+  "keytarSoloFrames": 35,
+  "members": [
+    "mu-prism-aza"
+  ],
+  "source": "actStage",
+  "vertices": 80599,
+  "gl": true,
+  "uniqueFrames": 150,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "5.000000"
+  }
+}

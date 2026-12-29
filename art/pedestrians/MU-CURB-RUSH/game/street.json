@@ -1,0 +1,71 @@
+{
+  "asset": "assets\\sculpted\\mu-curb-rush.rfs",
+  "hash": "2efd4804ec689eceadabe3ee9b55ebee20ab315fc64adc047fa3574c75ca8659",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 199,
+  "captures": [
+    {
+      "action": "neutral",
+      "frame": 0,
+      "mode": "",
+      "props": 0,
+      "tools": []
+    },
+    {
+      "action": "walk",
+      "frame": 58,
+      "mode": "walk",
+      "props": 1,
+      "tools": [
+        "curb-mic"
+      ],
+      "fab": {
+        "source": "M_Neutral_Walk_Loop_F.FBX",
+        "frame": 7.499999999999973,
+        "cycle": 0.2499999999999991,
+        "speed": 1.5,
+        "blend": 0
+      }
+    },
+    {
+      "action": "run",
+      "frame": 104,
+      "mode": "run",
+      "props": 0,
+      "tools": [],
+      "fab": {
+        "source": "M_Neutral_Run_Loop_F.FBX",
+        "frame": 17.831349206349152,
+        "cycle": 0.9384920634920606,
+        "speed": 3.7,
+        "blend": 1
+      }
+    },
+    {
+      "action": "work",
+      "frame": 159,
+      "mode": "work",
+      "props": 2,
+      "tools": [
+        "curb-sampler",
+        "curb-mic"
+      ]
+    },
+    {
+      "action": "flail",
+      "frame": 198,
+      "mode": "flail",
+      "props": 0,
+      "tools": []
+    }
+  ],
+  "streetSteps": 45,
+  "vertices": 125247,
+  "tris": 240275,
+  "gl": true
+}

@@ -1,0 +1,2520 @@
+{
+  "pattern": {
+    "panels": {
+      "Tiger twill back right": {
+        "translation": [
+          16.321219036398904,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0.3212190363989045,
+            0.0
+          ],
+          [
+            3.966839846935386,
+            7.800000000000001
+          ],
+          [
+            5.968713494634706,
+            15.3
+          ],
+          [
+            4.981950789346865,
+            22.900000000000002
+          ],
+          [
+            6.084263367525736,
+            29.099999999999998
+          ],
+          [
+            8.700973047357174,
+            37.3
+          ],
+          [
+            12.587813698635571,
+            47.099999999999994
+          ],
+          [
+            14.301640265146084,
+            57.39
+          ],
+          [
+            14.50229471212543,
+            66.0
+          ],
+          [
+            15.181442769142869,
+            76.7
+          ],
+          [
+            -16,
+            76.7
+          ],
+          [
+            -16.83,
+            68.1
+          ],
+          [
+            -18.4,
+            62.1
+          ],
+          [
+            -16,
+            54
+          ],
+          [
+            -16,
+            0
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              0
+            ]
+          }
+        ]
+      },
+      "Pink boot shaft right": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            30.1,
+            0
+          ],
+          [
+            32.06,
+            16.9
+          ],
+          [
+            23.4,
+            14.2
+          ],
+          [
+            7.15,
+            14.25
+          ],
+          [
+            -1.4,
+            16.26
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "Slash-cut fringe carrier": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            33,
+            0
+          ],
+          [
+            32.04,
+            37.3
+          ],
+          [
+            1.0,
+            31.65
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "Notched lapel right": {
+        "translation": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            9.8,
+            10.6
+          ],
+          [
+            7.2,
+            16.1
+          ],
+          [
+            9.5,
+            17.6
+          ],
+          [
+            5.55,
+            23.3
+          ],
+          [
+            1.1,
+            22.1
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "Leather gauntlet": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            19.1,
+            0
+          ],
+          [
+            20.7,
+            7.89
+          ],
+          [
+            0,
+            7.89
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "Bias-cut headband": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            51.7,
+            0
+          ],
+          [
+            52.3,
+            3.4
+          ],
+          [
+            0,
+            3.4
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "Tapered headband ties": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            4.58,
+            0
+          ],
+          [
+            4.49,
+            17.1
+          ],
+          [
+            2.46,
+            32.3
+          ],
+          [
+            0.53,
+            23.23
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              0
+            ]
+          }
+        ]
+      },
+      "Vest back left": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            19.9,
+            0
+          ],
+          [
+            19.7,
+            18
+          ],
+          [
+            22.6,
+            31.7
+          ],
+          [
+            21.9,
+            38
+          ],
+          [
+            22.5,
+            46.1
+          ],
+          [
+            10.8,
+            50.1
+          ],
+          [
+            1.7,
+            48.4
+          ],
+          [
+            0,
+            31.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "Pink leather vamp left": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            13.42,
+            0
+          ],
+          [
+            22.68,
+            5.12
+          ],
+          [
+            23.15,
+            12.93
+          ],
+          [
+            15.7,
+            19.72
+          ],
+          [
+            6.85,
+            18.33
+          ],
+          [
+            1.19,
+            11.01
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      },
+      "Vest front left": {
+        "translation": [
+          6.4,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0.40000000000000036,
+            0
+          ],
+          [
+            13.899999999999999,
+            0
+          ],
+          [
+            13.7,
+            18
+          ],
+          [
+            16.6,
+            31.7
+          ],
+          [
+            15.899999999999999,
+            38
+          ],
+          [
+            16.5,
+            46.1
+          ],
+          [
+            4.800000000000001,
+            50.1
+          ],
+          [
+            -1.2000000000000002,
+            42.1
+          ],
+          [
+            -2.13,
+            29.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "Leather waistband": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            85.8,
+            0
+          ],
+          [
+            85.8,
+            4.55
+          ],
+          [
+            0,
+            4.55
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              0
+            ]
+          }
+        ]
+      },
+      "Pink boot shaft left": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            30.1,
+            0
+          ],
+          [
+            32.06,
+            16.9
+          ],
+          [
+            23.4,
+            14.2
+          ],
+          [
+            7.15,
+            14.25
+          ],
+          [
+            -1.4,
+            16.26
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "Tiger twill back left": {
+        "translation": [
+          16.321219036398904,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0.3212190363989045,
+            0.0
+          ],
+          [
+            3.966839846935386,
+            7.800000000000001
+          ],
+          [
+            5.968713494634706,
+            15.3
+          ],
+          [
+            4.981950789346865,
+            22.900000000000002
+          ],
+          [
+            6.084263367525736,
+            29.099999999999998
+          ],
+          [
+            8.700973047357174,
+            37.3
+          ],
+          [
+            12.587813698635571,
+            47.099999999999994
+          ],
+          [
+            14.301640265146084,
+            57.39
+          ],
+          [
+            14.50229471212543,
+            66.0
+          ],
+          [
+            15.181442769142869,
+            76.7
+          ],
+          [
+            -16,
+            76.7
+          ],
+          [
+            -16.83,
+            68.1
+          ],
+          [
+            -18.4,
+            62.1
+          ],
+          [
+            -16,
+            54
+          ],
+          [
+            -16,
+            0
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              0
+            ]
+          }
+        ]
+      },
+      "Vest front right": {
+        "translation": [
+          6.4,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0.40000000000000036,
+            0
+          ],
+          [
+            13.899999999999999,
+            0
+          ],
+          [
+            13.7,
+            18
+          ],
+          [
+            16.6,
+            31.7
+          ],
+          [
+            15.899999999999999,
+            38
+          ],
+          [
+            16.5,
+            46.1
+          ],
+          [
+            4.800000000000001,
+            50.1
+          ],
+          [
+            -1.2000000000000002,
+            42.1
+          ],
+          [
+            -2.13,
+            29.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "Tiger twill front left": {
+        "translation": [
+          15.221219036398903,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0.22121903639890306,
+            0.0
+          ],
+          [
+            3.8668398469353846,
+            7.800000000000001
+          ],
+          [
+            5.868713494634704,
+            15.3
+          ],
+          [
+            4.881950789346863,
+            22.900000000000002
+          ],
+          [
+            5.984263367525735,
+            29.099999999999998
+          ],
+          [
+            8.600973047357172,
+            37.3
+          ],
+          [
+            12.48781369863557,
+            47.099999999999994
+          ],
+          [
+            14.201640265146082,
+            57.39
+          ],
+          [
+            14.402294712125428,
+            66.0
+          ],
+          [
+            15.081442769142868,
+            76.7
+          ],
+          [
+            -15,
+            76.7
+          ],
+          [
+            -15.83,
+            68.1
+          ],
+          [
+            -17.4,
+            62.1
+          ],
+          [
+            -15,
+            54
+          ],
+          [
+            -15,
+            0
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              0
+            ]
+          }
+        ]
+      },
+      "Tiger twill front right": {
+        "translation": [
+          15.221219036398903,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0.22121903639890306,
+            0.0
+          ],
+          [
+            3.8668398469353846,
+            7.800000000000001
+          ],
+          [
+            5.868713494634704,
+            15.3
+          ],
+          [
+            4.881950789346863,
+            22.900000000000002
+          ],
+          [
+            5.984263367525735,
+            29.099999999999998
+          ],
+          [
+            8.600973047357172,
+            37.3
+          ],
+          [
+            12.48781369863557,
+            47.099999999999994
+          ],
+          [
+            14.201640265146082,
+            57.39
+          ],
+          [
+            14.402294712125428,
+            66.0
+          ],
+          [
+            15.081442769142868,
+            76.7
+          ],
+          [
+            -15,
+            76.7
+          ],
+          [
+            -15.83,
+            68.1
+          ],
+          [
+            -17.4,
+            62.1
+          ],
+          [
+            -15,
+            54
+          ],
+          [
+            -15,
+            0
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              9
+            ]
+          },
+          {
+            "endpoints": [
+              9,
+              10
+            ]
+          },
+          {
+            "endpoints": [
+              10,
+              11
+            ]
+          },
+          {
+            "endpoints": [
+              11,
+              12
+            ]
+          },
+          {
+            "endpoints": [
+              12,
+              13
+            ]
+          },
+          {
+            "endpoints": [
+              13,
+              14
+            ]
+          },
+          {
+            "endpoints": [
+              14,
+              0
+            ]
+          }
+        ]
+      },
+      "Vest back right": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            19.9,
+            0
+          ],
+          [
+            19.7,
+            18
+          ],
+          [
+            22.6,
+            31.7
+          ],
+          [
+            21.9,
+            38
+          ],
+          [
+            22.5,
+            46.1
+          ],
+          [
+            10.8,
+            50.1
+          ],
+          [
+            1.7,
+            48.4
+          ],
+          [
+            0,
+            31.2
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              7
+            ]
+          },
+          {
+            "endpoints": [
+              7,
+              8
+            ]
+          },
+          {
+            "endpoints": [
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "Notched lapel left": {
+        "translation": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            9.8,
+            10.6
+          ],
+          [
+            7.2,
+            16.1
+          ],
+          [
+            9.5,
+            17.6
+          ],
+          [
+            5.55,
+            23.3
+          ],
+          [
+            1.1,
+            22.1
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "Pink leather vamp right": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            13.42,
+            0
+          ],
+          [
+            22.68,
+            5.12
+          ],
+          [
+            23.15,
+            12.93
+          ],
+          [
+            15.7,
+            19.72
+          ],
+          [
+            6.85,
+            18.33
+          ],
+          [
+            1.19,
+            11.01
+          ]
+        ],
+        "edges": [
+          {
+            "endpoints": [
+              0,
+              1
+            ]
+          },
+          {
+            "endpoints": [
+              1,
+              2
+            ]
+          },
+          {
+            "endpoints": [
+              2,
+              3
+            ]
+          },
+          {
+            "endpoints": [
+              3,
+              4
+            ]
+          },
+          {
+            "endpoints": [
+              4,
+              5
+            ]
+          },
+          {
+            "endpoints": [
+              5,
+              6
+            ]
+          },
+          {
+            "endpoints": [
+              6,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "stitches": [
+      [
+        {
+          "panel": "Vest front left",
+          "edge": 1
+        },
+        {
+          "panel": "Vest back left",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Vest front left",
+          "edge": 2
+        },
+        {
+          "panel": "Vest back left",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Vest front left",
+          "edge": 5
+        },
+        {
+          "panel": "Vest back left",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Vest front left",
+          "edge": 7
+        },
+        {
+          "panel": "Notched lapel left",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 0
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 1
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 2
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 3
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 4
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 5
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 6
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 7
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 8
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 9
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 10
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 10
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 11
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 11
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 12
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 12
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front left",
+          "edge": 13
+        },
+        {
+          "panel": "Tiger twill back left",
+          "edge": 13
+        }
+      ],
+      [
+        {
+          "panel": "Pink leather vamp left",
+          "edge": 4
+        },
+        {
+          "panel": "Pink boot shaft left",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Vest front right",
+          "edge": 1
+        },
+        {
+          "panel": "Vest back right",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Vest front right",
+          "edge": 2
+        },
+        {
+          "panel": "Vest back right",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Vest front right",
+          "edge": 5
+        },
+        {
+          "panel": "Vest back right",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Vest front right",
+          "edge": 7
+        },
+        {
+          "panel": "Notched lapel right",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 0
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 1
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 1
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 2
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 3
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 4
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 5
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 6
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 6
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 7
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 7
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 8
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 9
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 9
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 10
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 10
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 11
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 11
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 12
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 12
+        }
+      ],
+      [
+        {
+          "panel": "Tiger twill front right",
+          "edge": 13
+        },
+        {
+          "panel": "Tiger twill back right",
+          "edge": 13
+        }
+      ],
+      [
+        {
+          "panel": "Pink leather vamp right",
+          "edge": 4
+        },
+        {
+          "panel": "Pink boot shaft right",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Vest back left",
+          "edge": 8
+        },
+        {
+          "panel": "Vest back right",
+          "edge": 8
+        }
+      ],
+      [
+        {
+          "panel": "Bias-cut headband",
+          "edge": 1
+        },
+        {
+          "panel": "Tapered headband ties",
+          "edge": 0
+        }
+      ],
+      [
+        {
+          "panel": "Leather gauntlet",
+          "edge": 1
+        },
+        {
+          "panel": "Leather gauntlet",
+          "edge": 3
+        }
+      ],
+      [
+        {
+          "panel": "Leather waistband",
+          "edge": 1
+        },
+        {
+          "panel": "Leather waistband",
+          "edge": 3
+        }
+      ]
+    ]
+  },
+  "fit": {
+    "vest": [
+      [
+        103.2,
+        0,
+        -0.63,
+        16.09,
+        10.55
+      ],
+      [
+        110,
+        0,
+        -0.68,
+        15.13,
+        9.86
+      ],
+      [
+        117.9,
+        0,
+        -1.18,
+        15.26,
+        9.26
+      ],
+      [
+        128.03,
+        0,
+        -1.53,
+        16.18,
+        10.22
+      ],
+      [
+        136.5,
+        0,
+        -1.81,
+        18.45,
+        11.2
+      ],
+      [
+        143.27,
+        0,
+        -1.78,
+        20.06,
+        12.26
+      ],
+      [
+        150.5,
+        0,
+        -2.04,
+        20.44,
+        11.38
+      ],
+      [
+        155.96,
+        0,
+        -1.89,
+        14.97,
+        8.9
+      ],
+      [
+        159.7,
+        0,
+        -1.78,
+        8.1,
+        6.26
+      ]
+    ],
+    "trousers": [
+      [
+        25.2,
+        18.38,
+        -2.55,
+        4.82,
+        4.87
+      ],
+      [
+        33,
+        17.93,
+        -2.17,
+        5.64,
+        6.35
+      ],
+      [
+        40.5,
+        17.19,
+        -1.51,
+        6.45,
+        6.83
+      ],
+      [
+        48.1,
+        16.06,
+        -0.77,
+        5.9,
+        6.73
+      ],
+      [
+        54.3,
+        14.88,
+        -0.02,
+        6.15,
+        7.17
+      ],
+      [
+        62.5,
+        14.08,
+        -0.43,
+        6.91,
+        8.07
+      ],
+      [
+        72.3,
+        12.88,
+        -0.79,
+        8.46,
+        9.03
+      ],
+      [
+        82.59,
+        11.88,
+        -1.02,
+        8.98,
+        9.6
+      ],
+      [
+        91.2,
+        10.41,
+        -1.28,
+        9.08,
+        9.63
+      ],
+      [
+        101.9,
+        9.45,
+        -1.29,
+        9.51,
+        9.64
+      ]
+    ],
+    "boot": [
+      [
+        2.23,
+        18.87,
+        4.38,
+        5.51,
+        13.67
+      ],
+      [
+        3.92,
+        18.93,
+        4.23,
+        5.76,
+        13.82
+      ],
+      [
+        5.45,
+        18.89,
+        3.89,
+        5.62,
+        13.28
+      ],
+      [
+        7.42,
+        18.74,
+        2.42,
+        5.31,
+        11.33
+      ],
+      [
+        9.55,
+        18.46,
+        -0.4,
+        4.95,
+        8.75
+      ],
+      [
+        11.78,
+        18.42,
+        -2.49,
+        4.69,
+        6.76
+      ],
+      [
+        15.0,
+        18.46,
+        -2.61,
+        4.33,
+        5.65
+      ],
+      [
+        18.28,
+        18.43,
+        -2.49,
+        4.45,
+        5.27
+      ],
+      [
+        21.9,
+        18.31,
+        -2.61,
+        4.73,
+        5.17
+      ],
+      [
+        25.95,
+        18.27,
+        -2.54,
+        5.36,
+        5.72
+      ],
+      [
+        29.26,
+        18.19,
+        -2.48,
+        5.95,
+        6.11
+      ]
+    ],
+    "vestPanels": [
+      "Vest front left",
+      "Vest back left",
+      "Notched lapel left",
+      "Vest front right",
+      "Vest back right",
+      "Notched lapel right"
+    ],
+    "legPanels": [
+      "Tiger twill front left",
+      "Tiger twill back left",
+      "Tiger twill front right",
+      "Tiger twill back right"
+    ],
+    "bootPanels": [
+      "Pink leather vamp left",
+      "Pink boot shaft left",
+      "Pink leather vamp right",
+      "Pink boot shaft right"
+    ]
+  }
+}
