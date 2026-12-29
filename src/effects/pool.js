@@ -18,7 +18,9 @@ const CLOSE = [1.5, 5]; // metres from the camera: bits shrink away between thes
 /** Turns a bit: `eye` faces the camera, `way` points where it is flying, and `spin` tumbles. */
 const AIMS = {
   spin: (b) => quat.setFromAxisAngle(axis.set(b.ax, b.ay, b.az), b.turn),
-  eye: (b, camera) => quat.copy(camera.quaternion).multiply(roll.setFromAxisAngle(AHEAD, b.turn)),
+  eye: (b, camera) => b.driverPlume
+    ? quat.setFromUnitVectors(AHEAD,axis.set(b.vx,b.vy,b.vz).normalize())
+    : quat.copy(camera.quaternion).multiply(roll.setFromAxisAngle(AHEAD, b.turn)),
   way: (b) => quat.setFromUnitVectors(AHEAD, axis.set(b.vx, b.vy + 0.001, b.vz).normalize()),
 };
 

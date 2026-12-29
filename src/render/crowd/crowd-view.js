@@ -155,6 +155,7 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
     if (launch.cross > 0.025) missiles.draw(s, alpha, launch, color);
   }
 
+  const traces=beams.map(()=>({ray:null,origin:new Vector3(),visible:false}));
   return {
     root, folk,
     /** `eye` is where the camera is. */
@@ -162,14 +163,21 @@ export function createCrowdView(scene, world, skins, half = false, options = {})
       contestants.begin();
       [world.partnership, world.rivalPartnership].forEach((pair, index) => {
         drawContestant(contestants, pair, alpha, now);
-        const tracer = pair?.human?.tracer;
-        const beam = beams[index];
-        beam.visible = Boolean(tracer && now < tracer.until && options.flashes);
-        if (!beam.visible) return;
+        const h=pair?.human,tracer=h?.tracer,beam=beams[index],trace=traces[index];
+        if(!tracer||now>=tracer.until){trace.ray=null;beam.visible=false;return;}
         const { x, y, z, dx, dz, length } = tracer;
+        const X=x+dx*length,Z=z+dz*length;
+        if(trace.ray!==tracer){
+          trace.ray=tracer;
+          const run=h.move,origin=trace.origin;
+          trace.visible=run?.move.type==='gun'&&run.frame>=run.start&&
+            !!contestants.muzzle(h.spec.id,run.key,origin)&&(X-origin.x)*dx+(Z-origin.z)*dz>.015;
+        }
+        beam.visible=trace.visible&&options.flashes;
+        if (!beam.visible) return;
         const line = beam.geometry.attributes.position;
-        line.setXYZ(0, x + dx * 0.64, y, z + dz * 0.64);
-        line.setXYZ(1, x + dx * length, y, z + dz * length);
+        line.setXYZ(0,trace.origin.x,trace.origin.y,trace.origin.z);
+        line.setXYZ(1,X,y,Z);
         line.needsUpdate = true;
         beam.material.color.setHex(tracer.color);
       });

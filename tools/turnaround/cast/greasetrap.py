@@ -1,39 +1,46 @@
-"""Gino Gristle."""
-from person import *
+"""Gino Gristle, Grease Trap. Both costumes fit this heavy boar frame."""
+from person import Person
+
+from portrait.boarapron import apron
+from portrait.boarboots import lower
+from portrait.boarcoat import upper
+from portrait.boarfittings import face_fittings
+from portrait.boarhat import helmet, toque
+from portrait.cut import fabric
 
 SHEET, GROUND = '06-grease-trap.webp', 970
-PAGE = dict(views=(251, 667, 1060)); ZOOM = 2.2
-SKIN, WHITE, PINK, HAIR, IVORY = rgb(0xdf8d80), rgb(0xecd9c5), rgb(0xe5377c), rgb(0x7d4058), 0xf0e2c0
+PAGE = dict(views=(251,667,1060))
 
-def build(sheet):
-    f = Person(sheet, 'greasetrap', .00222); f.axis_of_head(256, 1070)
-    trunk = [(340, 188, 326, 622, 752), (362, 150, 360, 596, 775), (395, 132, 378, 572, 792), (435, 126, 386, 545, 796), (480, 108, 398, 512, 793), (520, 102, 401, 499, 783), (560, 104, 398, 501, 765), (592, 108, 394, 515, 752), (640, 108, 396, 535, 765), (700, 106, 398, 545, 775), (760, 118, 385, 560, 772), (790, 160, 345, 590, 740)]
-    f.pose(trunk, arm=[('top', 118, 358, 26), ('shoulder', 105, 392, 38), (88, 430, 46), (80, 465, 48), ('elbow', 66, 495, 46), (62, 530, 46), (56, 565, 44), ('wrist', 52, 596, 42)],
-           leg=[('hip', 172, 700, 70), (152, 750, 84), ('knee', 146, 790, 90), (143, 830, 92), (150, 862, 84), (145, 882, 58), ('ankle', 130, 900, 42), (120, 930, 60), (116, 969, 68)],
-           arm_side=[(715, 358, 50), (715, 392, 58), (710, 430, 60), (705, 465, 58), (692, 495, 54), (688, 530, 54), (678, 565, 52), (668, 596, 50)],
-           leg_side=[(700, 590, 770), (760, 600, 772), (790, 592, 774), (830, 585, 776), (862, 588, 765), (882, 600, 735), (900, 612, 726), (925, 565, 728), (969, 550, 732)],
-           neck=345, chin=366, crown=238, head_col=645, face_col=665, waist=575, hip=650, arm_x=166, leg_x=100)
-    f.torso(f.art(side=False, heal=f.sleeves(10, 400, 4, WHITE))); f.arms(turn=50); f.legs(); f.hands(2.05, PINK, PINK, bare=1, paint=f.quilt(PINK, .6, 15))
-    for q in (-1, 1): f.cuff('arm', q, 428, 480, 5, 3, 'rolled sleeve', seg=24); f.cuff('arm', q, 566, 612, 7, 0, 'mitt cuff', seg=24)
-    A = f.profile([(580, 104, 398, 506, 758), (640, 98, 406, 506, 772), (700, 92, 412, 504, 782), (760, 86, 417, 502, 784), (830, 84, 420, 500, 786)])
-    f.drape('apron', A, 584, ragged(-126, 126, 26, 800, 824, 3), f.skirt_weights(590, 825, .5), span=(-126, 126), out=2, lining=WHITE*.6, thick=4, seg=52, step=12, paint=f.art(turn=74, heal=[('side', [(598, 565), (740, 565), (735, 800), (622, 800)], WHITE), *f.sleeves(120, 400, 4, WHITE), ('front', [(10, 600), (104, 600), (100, 735), (10, 735)], WHITE), ('front', [(400, 600), (490, 600), (490, 735), (404, 735)], WHITE)]))
-    P = A.grown(4)
-    for n, o, l in (('pocket', [(293, 575), (374, 578), (372, 645), (298, 648)], 9), ('towel', [(112, 580), (176, 582), (187, 730), (164, 768), (99, 745), (112, 660)], 12)): f.patch(n, 'front', o, P, l, 3, bones='hips')
-    f.patch('spatula', 'front', [(280, 506), (318, 500), (326, 545), (318, 580), (304, 580), (300, 552), (286, 548)], f.body, 12, bones='spine'); f.patch('ladle', 'front', [(340, 535), (362, 520), (383, 530), (374, 550), (354, 580), (340, 580)], f.body, 12, bones='spine')
-    f.patch('bow', 'back', [(985, 524), (1040, 535), (1062, 512), (1090, 535), (1138, 528), (1130, 592), (1088, 582), (1106, 690), (1085, 712), (1068, 640), (1050, 692), (1028, 680), (1046, 590), (1000, 596)], f.body, 11, 4, bones='spine')
-    f.drape('collar', [(298, 192, 318, 645, 756), (322, 140, 368, 628, 764), (350, 158, 352, 610, 774), (396, 190, 316, 585, 786)], [(30, 335), (48, 322), (64, 316), (90, 308), (180, 299)], [(14, 398), (45, 376), (70, 352), (90, 344), (180, 336)], f.trunk_weights(), opening=[(298, 200, 310), (322, 172, 338), (350, 192, 318), (396, 238, 270)], out=4, lining=PINK*.62, thick=6, seg=40, step=7, paint=f.cloth(PINK, .7, 17))
-    head(f); return f
 
-def head(f):
-    H = [(236, 24, 616, 688), (248, 38, 602, 698), (260, 45, 596, 703), (275, 50, 592, 704), (290, 56, 588, 704), (305, 63, 584, 702), (320, 69, 580, 698), (335, 67, 577, 690), (350, 57, 577, 674), (362, 42, 581, 650), (372, 22, 592, 625)]
-    f.head(H, SKIN, eyes=[(238, 274, 11, 9.5), (274, 273, 11, 9.5)], mouth=dict(x=[221, 235, 256, 277, 291], y=[299, 311, 314, 311, 299], drawn=True, drop=14), bumps=[bulge(17, 273, 11, 10, 3, True), bulge(48, 300, 18, 14, 5, True)],
-           area=[(222, 252), (256, 246), (290, 250), (300, 272), (322, 296), (328, 325), (312, 350), (285, 366), (256, 371), (226, 366), (200, 350), (184, 325), (190, 296), (212, 272)])
-    f.drum('snout', (0, 285, 594), (0, 283, 544), [(0, 27), (.55, 23), (.8, 23.5), (.92, 24.5), (1, 22)], 'face', f.planar(), 'face', squash=.68, seg=22)
-    for q in (-1, 1): f.lock([(q*34, 312, 592), (q*52, 311, 582), (q*67, 298, 573), (q*69, 276, 570)], [9, 11, 8, 1], f.ringed(IVORY, .75, 5), 'face', flat=1., seg=9)
-    for i, (o, a) in enumerate((([(174, 246), (201, 249), (215, 259), (208, 280), (194, 275), (183, 261)], 1), ([(332, 232), (328, 266), (311, 281), (297, 267), (297, 250), (311, 240)], 1))): f.cutout(f'ear {i}', 'front', o, 656, 7, 'face', 'face', lean=.35)
-    f.cap([(0, 238), (56, 244), (76, 262), (94, 300), (120, 320), (180, 330)], 3, paint=f.combed(HAIR, 0x3b1a2a, 26)); hat(f); mane = f.strands(HAIR, 0x3b1a2a, 0xb06a80)
-    f.fur('mane', [(-50, 262, 668), (-52, 268, 690), (-32, 268, 712), (0, 268, 718), (32, 268, 712), (52, 268, 690), (50, 262, 668)], lambda t, r: (1, .1+.35*r), 56, 10, 14, 'face', mane, section='face', rows=4, droop=.15)
-
-def hat(f):
-    art = f.planar(); t = f.stack('hat', [(247, 205, 294, 608, 706, 2.2, 0, -4), (232, 201, 288, 612, 706, 2.2, 0, -5), (213, 201, 279, 618, 700, 2.2, 0, -6), (196, 204, 272, 620, 694), (180, 206, 270, 622, 690)], 'face', density=1.5)
-    for i, (x, y, z, r) in enumerate(((240, 160, 650, (44, 33, 48)), (212, 176, 625, (36, 27, 38)), (186, 196, 606, (32, 27, 32)), (166, 214, 594, (26, 23, 24)))): f.blob(f'puff {i}', (x-f.face_axis, y, z), r, 'face', art, 'face', roll=-18, density=1.4)
+def build(sheet,alt=False):
+    f=Person(sheet,'greasetrap',.002)
+    body=[(136,170,332,609,749),(175,127,375,590,760),(227,99,403,562,777),(276,88,414,544,791),
+          (330,88,414,519,793),(388,77,425,505,796),(454,86,416,517,791),(507,99,403,548,779),
+          (552,112,390,556,771),(589,143,359,571,741)]
+    arm=[('top',85,149,21),('shoulder',85,201,48),(85,260,51),('elbow',85,342,50),
+         (85,381,48),(85,438,40),('wrist',85,487,33)]
+    leg=[('hip',177,511,75),(170,584,72),(164,674,68),('knee',163,735,63),
+         (157,804,61),(156,849,49),('ankle',155,899,43),(155,934,53),(155,970,62)]
+    # Both costumes share the same physical rig and anatomy. The left profile drawings
+    # have different column origins, so translate the canonical side measurements only.
+    offset=f.side-667
+    leg_side=[(511,542,782),(580,549,775),(640,557,765),(735,574,758),
+              (806,591,754),(849,602,740),(899,612,721),(933,568,735),(970,539,736)]
+    f.pose([(y,x0,x1,z0+offset,z1+offset) for y,x0,x1,z0,z1 in body],
+           arm=arm,leg=leg,neck=139,chin=137,crown=-24,face_col=664+offset,head_col=657+offset,
+           shoulder_col=663+offset,chest=239,waist=386,hip=493,arm_x=166,leg_x=82,
+           arm_side=[(y,667+offset,53) for y in (149,201,260,342,381,438,487)],
+           leg_side=[(y,z0+offset,z1+offset) for y,z0,z1 in leg_side],
+           loose=('arm','leg'))
+    tag='greasetrap-alt' if alt else 'greasetrap'
+    wardrobe=fabric(tag+'-wardrobe.png')
+    ref=fabric('greasetrap-reference.png')
+    face_fittings(f,ref,alt)
+    if alt:
+        helmet(f,wardrobe)
+    else:
+        toque(f,wardrobe)
+    upper(f,wardrobe,ref,alt)
+    lower(f,wardrobe,alt)
+    apron(f,wardrobe,alt)
+    return f

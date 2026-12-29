@@ -1,7 +1,10 @@
 // Four instanced batches per venue. Clearing a match reuses the buffers and forgets its actors.
-import { BoxGeometry, Color, CylinderGeometry, Group, InstancedMesh, MeshBasicMaterial, Object3D } from 'three';
+import { BoxGeometry, Color, CylinderGeometry, Group, InstancedMesh, MeshLambertMaterial, Object3D } from 'three';
 import { inked } from '../ink/shared.js';
 import { createBoards } from './boards.js';
+import { spectators } from './speedway-crowd.js';
+import { raceWorks } from './race-works.js';
+import { badlands } from './badlands.js';
 import { grandstand } from './canyon.js';
 import { marble } from './forum.js';
 import { station } from '../../config/track.js';
@@ -14,7 +17,7 @@ const BANNER = 0x921e39;
 const RAD = Math.PI / 180;
 
 function batch(root, capacity) {
-  const mat = inked(new MeshBasicMaterial(), { line: 0.8 });
+  const mat = inked(new MeshLambertMaterial(), { line: 0.8 });
   const box = new InstancedMesh(new BoxGeometry(), mat, capacity);
   const round = new InstancedMesh(new CylinderGeometry(0.5, 0.5, 1, 12), mat, capacity);
   const color = new Color();
@@ -22,6 +25,7 @@ function batch(root, capacity) {
   for (const m of [box, round]) {
     m.frustumCulled = false;
     m.receiveShadow = true;
+    m.castShadow = true;
     m.count = 0;
     root.add(m);
   }
@@ -117,7 +121,19 @@ function moving(draw, world, items) {
   const goal = s.scores.get(world.hero);
   if (goal && ['Time trial', 'Chariot competition'].includes(s.mode)) {
     const p = course[goal.checkpoint];
-    draw(p.x, 6 + Math.sin(t * 3), p.z, 2, 2, 2, 0x80f8bf, t, 0, Math.PI / 4);
+    const next=course[(goal.checkpoint+1)%course.length];
+    const yaw=Math.atan2(next.x-p.x,next.z-p.z);
+    const c=Math.cos(yaw),d=-Math.sin(yaw);
+    for(const side of [-1,1]){
+      const x=p.x+c*side*(rome?8:18),z=p.z+d*side*(rome?8:18);
+      draw(x,.17,z,.82,.34,.82,0x34353a,yaw,0,0,true);
+      draw(x,1.54,z,.125,2.76,.125,0x77787d,yaw,0,0,true);
+      draw(x,2.62,z,1.06,1.36,.085,0x192321,yaw);
+      for(const k of [-1,1])for(const j of [-1,1]){
+        const off=k*.167;
+        draw(x+c*off,2.62+j*.26,z+d*off,.49,.134,.114,0x76dfac,yaw,0,k*.76);
+      }
+    }
   }
   for (const a of s.actors) if (a.active) extras(draw, a, t);
 }
@@ -136,6 +152,7 @@ export function createTheatre(world) {
       if (!plan.show) return;
       if (!boards.has(plan.show.rome)) {
         const board = createBoards(plan.show.rome);
+        if(!plan.show.rome)board.add(badlands(),raceWorks(),spectators());
         root.add(board);
         boards.set(plan.show.rome, board);
       }

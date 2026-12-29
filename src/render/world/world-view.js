@@ -17,10 +17,12 @@ import {tokyoView} from '../tokyo/view.js';
 import {transitView} from './transit.js';
 import { updateUpperView } from './upper-view.js';
 import { WORLD_REACH as REACH } from '../../config/look.js';
+import {palmFinish,setPalmWind} from './palms.js';
+import {foliage} from './foliage.js';
 import { DoubleSide, Group, MeshLambertMaterial } from 'three';
 import { createArenaAtlas } from '../arena/arena-atlas.js';
 import { createZoneView } from '../arena/zone-view.js';
-import { inked } from '../ink/shared.js';
+import { architecture } from '../architecture.js';
 import { terrainTile, groundWindow } from './terrain.js';
 import { attachOrthophoto } from './orthophoto.js';
 import {createWorldIndex,visibleGroups} from './world-index.js';
@@ -32,8 +34,13 @@ function free(root,shared){
   root.userData.released=true;
   root.traverse(o=>{
     if(o.isInstancedMesh)o.dispose();
+    if(o.userData.sharedConifers||o.userData.sharedPalmGeometry)return;
     o.geometry?.dispose();
-    if(o.material&&o.material!==shared){if(o.material.map)maps.add(o.material.map);o.material.dispose();}
+    const material=o.material;
+    if(material&&material!==shared&&material!==foliage&&material!==palmFinish&&!material.userData?.worldStreet){
+      if(material.map)maps.add(material.map);
+      material.dispose();
+    }
   });
   for(const map of maps){
     map.dispose();
@@ -52,7 +59,17 @@ export function createWorldView(place,skins,world,quality){
     const x=part.x-a.x,z=part.z-a.z,v=x*s+z*c;
     return !(v>0&&v<14&&Math.abs(x*c-z*s)<part.l*.5+3&&Math.abs(Math.cos(a.yaw-part.yaw))<.3);
   }
-  const solid=inked(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}));
+  const surface=options=>architecture(new MeshLambertMaterial({map:atlas,vertexColors:true,side:DoubleSide}),options);
+  const solid=surface();
+  let street;
+  // One street material is kept through rebuilt chunks and changes of place.
+  function streetSolid(){
+    if(!street){
+      street=surface({street:true});
+      street.userData.worldStreet=true;
+    }
+    return street;
+  }
   const rooms=[],content=new Group();root.add(content,zones.root);
   let riverCast=null,clubPlayers=null,cast=null,trains=null,transit=null,plan=null,
     resident=new Map(),seen=0;
@@ -95,6 +112,7 @@ export function createWorldView(place,skins,world,quality){
     update(start,[],0,0,-1,null,true);
   }
   function update(eye,points,dt,now,ridden,otherEye,first=false){
+    setPalmWind(world?.air);
     zones.update(dt,now);
     if(plan.tokyo)return tokyoView(plan,content,resident,solid,free,eye,otherEye,first);
     if(world?.place===plan&&world.sports?.here&&!play){play=parkPlay();root.add(play.root);}
@@ -173,6 +191,7 @@ export function createWorldView(place,skins,world,quality){
             // Ground deformation and road reconstruction still rebuild the tile.
             // Ordinary object damage only changes its projected shadow.
             if(!object.ruin||plan.vegas)item.rebuildGround=true;
+            if(object.ruin?.down&&a.roofs?.some(roof=>roof.host===object))item.refreshPhotoRoof=true;
           }
           continue;
         }
@@ -202,14 +221,21 @@ export function createWorldView(place,skins,world,quality){
       const old=resident.get(key);
       if(old?.terrain&&!old.rebuildGround&&old.mesh.material?.refreshShadow){
         old.mesh.material.refreshShadow();
+        if(old.refreshPhotoRoof){
+          old.mesh.userData.refreshPhotoRoof?.();
+          old.refreshPhotoRoof=false;
+        }
         dirty.delete(key);
         continue;
       }
-      if(old){content.remove(old.mesh);free(old.mesh,solid);}
+      const keepSigns=old?.mesh.userData.tenantSigns&&old.detail===item.detail&&!item.terrain;
+      if(old&&!keepSigns){content.remove(old.mesh);free(old.mesh,solid);}
       const scarred=plan.vegas&&item.terrain&&plan.colliders.land.scars.get(item.area.x,item.area.z).length;
       const step=plan.resort?2:plan.vegas?(scarred?2.5:10):item.area.cover||item.area.north?4:5;
       const mesh=item.night?nightInterior(item.night):item.terrain?terrainTile(plan,item.area,step,low):
-        makeGroup(item.area,item.detail,{plan,quality,solid,world,damage,interiors,field,inShot});
+        makeGroup(item.area,item.detail,{plan,quality,solid,streetSolid,world,damage,interiors,
+          field,inShot,previous:keepSigns?old.mesh:null,palmDistance:nearest(item.area)});
+      if(keepSigns){content.remove(old.mesh);free(old.mesh,solid);}
       if(item.night){
         interiors.set(item.night,mesh);
         const cuts=damage.query(mesh);
@@ -219,7 +245,11 @@ export function createWorldView(place,skins,world,quality){
       content.add(mesh);resident.set(key,{mesh,step,detail:item.detail,area:item.area,terrain:item.terrain});
       dirty.delete(key);
     }
-    for(const {mesh} of resident.values())if(mesh.userData.parkBoards){
+    let palmUpdates=first?Infinity:3;
+    for(const {mesh,area} of resident.values()){
+      if(palmUpdates>0&&mesh.userData.syncPalms?.(quality?.step??0,nearest(area)))palmUpdates--;
+      mesh.userData.firs?.(eye,otherEye,low);
+      if(!mesh.userData.parkBoards)continue;
       for(const crowd of mesh.userData.crowds)respond(crowd,world?.sports,now);
       for(const board of mesh.userData.parkBoards)updateBoard(board,game);
     }

@@ -1,7 +1,7 @@
 import {drivers,recall,remember} from '../../core/storage.js';
 import {ACT,createCommand} from '../../core/input/actions.js';
 import {cabinetNames,gameRound,titles} from './games.js';
-import {playbill} from './playbill.js';
+import {billFor,playbill} from './playbill.js';
 
 export function locate(rooms,body){
  for(const a of rooms){
@@ -33,6 +33,7 @@ export function createRiverSession(place){
  if(!place.riverVenues)return null;
  const rooms=place.riverVenues.map(b=>b.a).filter(a=>a.concertRig);
  const neutral=createCommand();
+ const visits=new Map();
  let savedKey='',arrival,anchor;
  const s={rooms,room:null,target:null,bill:null,menu:null,selected:0,game:null,show:null,wallet:null,tick,close};
  function read(){
@@ -100,9 +101,12 @@ export function createRiverSession(place){
   if(!near||arrival!==f.placement||s.room!==near.a){
    close();s.room=s.bill=s.target=null;arrival=f?.placement;
    if(!near)return cmd;
-   read();s.room=near.a;s.bill=near.bill;
+   read();s.room=near.a;
+   const title=near.a.destination.title,visit=visits.get(title)??0;
+   s.bill=billFor(title,visit);visits.set(title,visit+1);
   }
   s.distance=near.distance;
+  if(near.target?.type==='concert')near.target.label='Watch '+s.bill.artist;
   if(s.menu&&Math.hypot(f.body.x-anchor[0],f.body.z-anchor[1])>4)close();
   if(!s.menu){
    s.target=near.target;

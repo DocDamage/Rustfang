@@ -12,7 +12,7 @@ export function createClubPass(renderer){
   fragmentShader:`uniform sampler2D wall,depth;
    void main(){
     ivec2 p=ivec2(gl_FragCoord.xy);
-    gl_FragColor=texelFetch(wall,p,0);
+    gl_FragColor=linearToOutputTexel(texelFetch(wall,p,0));
     gl_FragDepth=texelFetch(depth,p,0).r;
    }`
  }));

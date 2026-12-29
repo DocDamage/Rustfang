@@ -9,7 +9,7 @@ export function pixelRatio(step, options, density) {
 }
 
 export function resetQuality(q, options) {
-  q.step = ({ high: 0, medium: 2, low: 3 })[options.quality] ?? QUALITY.startStep;
+  q.step = ({ ultra: 0, high: 0, medium: 2, low: 3 })[options.quality] ?? QUALITY.startStep;
   q.high = q.low = q.sinceRaise = 0;
   q.trial = false;
   q.wait = QUALITY.raiseAfter;

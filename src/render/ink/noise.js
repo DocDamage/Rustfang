@@ -1,6 +1,5 @@
-// One small repeating picture of noise that everything hand-drawn leans on: r and g wander slowly for the wobble of the
-// pen, b is paper fibre, and a is the pressure of the hand.
-import { DataTexture, LinearFilter, RepeatWrapping, RGBAFormat } from 'three';
+// Periodic channels used for wind, density fields and grain. Mip filtering limits shimmer at speed.
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat } from 'three';
 import { createRng } from '../../core/rng.js';
 import { smooth } from '../../core/maths.js';
 
@@ -39,7 +38,8 @@ export function createNoise() {
   const map = new DataTexture(data, SIZE, SIZE, RGBAFormat);
   map.wrapS = RepeatWrapping;
   map.wrapT = RepeatWrapping;
-  map.minFilter = LinearFilter;
+  map.generateMipmaps=true;
+  map.minFilter = LinearMipmapLinearFilter;
   map.magFilter = LinearFilter;
   map.needsUpdate = true;
   return map;

@@ -15,7 +15,7 @@ export function fixedView(renderer,scene,page){
   layout(location=0) out vec4 pixel;
   void main(){
    ivec2 p=ivec2(gl_FragCoord.xy);
-   pixel=texelFetch(colorMap,p,0);
+   pixel=linearToOutputTexel(texelFetch(colorMap,p,0));
    gl_FragDepth=texelFetch(depthMap,p,0).r;
   }`}));
  copy.frustumCulled=false;

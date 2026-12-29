@@ -6,7 +6,10 @@ import {suit} from './roster.js';
 const cache=new Map();
 export function portrait(id,alt){
   const name=id+(alt?'-alt':'');
-  return globalThis.RUSTFANG_PORTRAITS?.[name]??('assets/drivers/'+name+'.webp');
+  const revised=['hellblock','sawtooth','pallbearer','gallows','guttermaw','greasetrap',
+    'skidrift','tombhaul','skyreaver','blacktop','machwraith','railreaper','earthmover'];
+  const revision=revised.includes(id)?'?v=4':'';
+  return globalThis.RUSTFANG_PORTRAITS?.[name]??('assets/drivers/'+name+'.webp'+revision);
 }
 export function fallbackPortrait(id,alt){
   const key=id+Boolean(alt);

@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { widePath, wideStreets } from '../src/ai/wide-route.js';
 import { covers, queryArea } from '../src/physics/colliders.js';
-import { gildedDetail, gildedPiece, gildedTrees } from '../src/render/world/gilded-view.js';
+import { Group } from 'three';
+import { gildedDetail, gildedPiece } from '../src/render/world/gilded-view.js';
+import { plantPalms } from '../src/render/world/palms.js';
 import { gildedWorld } from '../src/stages/world/gilded-world.js';
 
 const plan=gildedWorld(),set=plan.colliders,land=set.land,streets=wideStreets(set);
@@ -63,11 +65,11 @@ for(const shape of set.list){
 }
 assert.equal(levels.size,0,'tower tiers missing colliders');
 
-function check(geometry){
+function check(geometry,shared=false){
   if(!geometry)return;
   for(const attr of Object.values(geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
   assert.ok(geometry.index.array.every(i=>i<geometry.attributes.position.count));
-  geometry.dispose();
+  if(!shared)geometry.dispose();
 }
 for(const group of chunks.values())for(const detail of [true,false]){
   for(const part of group.parts){
@@ -75,7 +77,18 @@ for(const group of chunks.values())for(const detail of [true,false]){
     if(part.tower)assert.ok(geometry?.index.count>0);
     check(geometry);
   }
-  check(gildedTrees(group.trees,detail));
+  if(group.trees.length){
+    const cell=new Group();
+    plantPalms(cell,group.trees,detail,detail?0:3,0);
+    const [batch]=cell.children;
+    assert.equal(batch.isInstancedMesh===true,!detail);
+    assert.equal(batch.userData.palmCount,group.trees.length);
+    check(batch.geometry,batch.isInstancedMesh);
+    if(batch.isInstancedMesh){
+      assert.ok(batch.instanceMatrix.array.every(Number.isFinite));
+      batch.dispose();
+    }
+  }
   check(gildedDetail(group,plan,detail));
 }
 console.log(plan.name,routes+' routes',samples+' street samples',chunks.size+' chunks, both detail levels');

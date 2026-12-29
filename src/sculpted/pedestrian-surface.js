@@ -36,7 +36,8 @@ const lens = `
   }
 `;
 
-export function createLinearPedestrian({colour,relief,portrait,portraitFill,emissiveLenses,smokeFilm,silverHair,matteHair},ink,pose) {
+export function createLinearPedestrian({colour,relief,portrait,portraitFill,emissiveLenses,smokeFilm,
+  silverHair,matteHair},ink,pose) {
   const material=new MeshLambertMaterial({map:colour,side:DoubleSide,shadowSide:BackSide});
   if(smokeFilm) Object.assign(material,{transparent:true,depthWrite:false,opacity:.34});
   material.onBeforeCompile=shader=>{

@@ -29,7 +29,7 @@ export function createClashEffects(world, kit, { rings, words, feel, backdrops }
 
   world.events.on('clashEnd', (e) => {
     const { x, y, z, by } = e;
-    if (by) backdrops.burst(x, y + 0.6, z, 15, by.def.signature);
+    if (by) backdrops.burst(x, y + 0.6, z, 15);
     else rings.star(x, y, z, 7, 0.28, EFFECTS.star);
     rings.ring(x, y - 2, z, 0, 1, 0, 14, 0.45, EFFECTS.star);
     dust(16, x, y - 2.4, z, 16, 2);

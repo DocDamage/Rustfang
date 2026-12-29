@@ -120,33 +120,33 @@ function dials(c, rng, w, h) {
 /** Raised lettering round a tyre wall. */
 function tyre(c) {
   c.translate(256, 256);
-  for (const [r, wide, alpha] of [[247, 4, 0.5], [172, 5, 0.6]]) {
-    c.globalAlpha = alpha;
-    c.strokeStyle = '#8b8490';
-    c.lineWidth = wide;
+  c.fillStyle = '#fff';
+  c.strokeStyle = '#fff';
+  for (const r of [181, 185, 226, 229]) {
+    c.lineWidth = r===185 ? 1 : 2;
     c.beginPath();
-    c.arc(0, 0, r, 0, 7);
+    c.arc(0,0,r,0,Math.PI*2);
     c.stroke();
   }
-  c.globalAlpha = 0.92;
-  const words = 'MUDHOG 13  *  MUDHOG 13  *  ';
-  [...words].forEach((letter, i) => {
-    c.save();
-    c.rotate((i / words.length) * Math.PI * 2);
-    text(c, letter, 0, -209, 50, CREAM);
-    c.restore();
-  });
-  c.globalAlpha = 0.5;
-  c.strokeStyle = DARK;
-  c.lineWidth = 4;
-  for (let i = 0; i < 40; i++) {
-    c.rotate(Math.PI / 20);
-    c.beginPath();
-    c.moveTo(0, -238);
-    c.lineTo(0, -252);
-    c.stroke();
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  const arc=(word,angle,size,spacing)=>{
+    c.font = 'bold '+size+'px Arial, sans-serif';
+    for (const [i,letter] of [...word].entries()) {
+      c.save();
+      c.rotate(angle + (i-(word.length-1)*.5)*spacing);
+      c.fillText(letter,0,-206);
+      c.restore();
+    }
+  };
+  arc('MUDHOG',0,26,.125);
+  arc('TUBELESS  •  RADIAL',Math.PI,14,.067);
+  arc('RF  0819',1.56,12,.057);
+  arc('ROTATION  →',-1.56,12,.055);
+  for (let i=0;i<120;i++){
+    c.rotate(Math.PI/60);
+    c.fillRect(-.75,-238,1.5,6);
   }
-  c.globalAlpha = 1;
 }
 
 /** Slanted streaks of sky across glass. */

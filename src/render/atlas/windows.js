@@ -1,5 +1,5 @@
 // What sits inside a window opening. Four moods each: dark glass, blinds or curtains, lit, and smashed.
-import { fill, frame, glare, INK, shape, stroke } from './ink.js';
+import { fill, frame, INK, shape, stroke } from './ink.js';
 
 const FULL = 256;
 const GLASS = ['#39434c', '#3b4644', '#40394d', '#333d49', '#434846', '#39404a'];
@@ -7,7 +7,7 @@ const FRAMES = ['#b9b2a0', '#c6c0ae', '#8d8794', '#a39a88', '#8f979a', '#a6a08c'
 const CLOTH = ['#8a8471', '#6f7a64', '#7a6c84', '#8b7f70', '#707779', '#7e7466'];
 
 // Glazing bars as fractions of the opening: upright positions, then level ones.
-const BARS = [
+export const BARS = [
   [[0.5], [0.45]], [[0.5], [0.5]], [[0.33, 0.67], []], [[0.25, 0.5, 0.75], [0.3]], [[0.5], [0.3, 0.6]],
   [[0.25, 0.5, 0.75], [0.25, 0.5, 0.75]],
 ];
@@ -68,16 +68,23 @@ function smashed(c, rng) {
 
 export function paintWindow(c, rng, style, mood) {
   fill(c, GLASS[style], 0, 0, FULL, FULL);
-  fill(c, '#00000030', 0, 150, FULL, 106);
+  const shade = c.createLinearGradient(0, 0, 0, FULL);
+  shade.addColorStop(0, '#000b');
+  shade.addColorStop(.16, '#16191025');
+  shade.addColorStop(.95, '#01080955');
+  shade.addColorStop(1, '#0c1018aa');
+  fill(c, shade, 0, 0, FULL, FULL);
   if (mood === 1) curtains(c, rng, style);
   if (mood === 2) lamplight(c, rng, style);
   if (mood === 3) smashed(c, rng);
-  if (mood < 2) glare(c, 0, 0, FULL, FULL, mood ? '#ffffff16' : '#ffffff2c');
   if (mood === 3) return frame(c, rng, 6, 6, 244, 244, 12, '#6b655b');
   const [uprights, levels] = BARS[style];
   const bar = (x, y, w, h) => {
-    fill(c, INK, x - 3, y - 3, w + 6, h + 6);
+    fill(c, '#080c10c9', x - 1, y - 1, w + 3, h + 4);
     fill(c, FRAMES[style], x, y, w, h);
+    fill(c, '#fff6', x, y, w, 1);
+    fill(c, '#14192780', x, y + h - 2, w, 2);
+    fill(c, '#282d3566', x + w - 2, y, 2, h);
   };
   for (const at of levels) bar(0, at * FULL - 5, FULL, 9);
   for (const at of uprights) bar(at * FULL - 5, 0, 9, FULL);

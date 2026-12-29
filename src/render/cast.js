@@ -1,9 +1,10 @@
+import {driverShots} from './arms/driver-shots.js';
 import {sampleHands} from './strike-pose.js';
 import {shellGeometry} from './world/sheet-shell.js';
 import {skinDamage} from './skin-damage.js';
 import {debrisView} from './debris-view.js';
 import { syncWater } from "./water-surface.js";
-import { driverLayer } from '../drivers/motion.js';
+import { driverLayer,presentDriverGun } from '../drivers/motion.js';
 // Everyone on stage. Each machine is built once, a little at a time while the title is up, and then kept.
 import { DETAIL } from '../config/look.js';
 import { FIGHTER_IDS } from '../config/fighters.js';
@@ -20,7 +21,7 @@ import { lendPictures } from './skins/lend.js';
 // The booth displays one machine. choose() and load() fetch the selected roster on demand.
 const opening = FIGHTER_IDS.slice(0, 1);
 export function createCast({ scene, page, quality }, world, skins, options) {
-  const drivers=driverLayer(scene, options);
+  const drivers=driverLayer(scene, options),shots=driverShots(world);
   const damage=skinDamage(world);
   const debris=debrisView(scene,world);
   const views = new Map();
@@ -66,12 +67,17 @@ export function createCast({ scene, page, quality }, world, skins, options) {
     const f = view.fighter;
     const away = view.style.vanishes && f.dash.time > 0 && f.form === BOT;
     view.group.visible = !away && !(view.wreck.on && view.wreck.gone);
-    const root=drivers.draw(view,now,flow,f===world.hero?world.coco:null,distance2,compact)??view.group;
+    const shot=f.driver?shots.aim(f):null,guest=f===world.hero?world.coco:null;
+    const root=drivers.draw(view,now,flow,guest,{shot,distance2,compact})??view.group;
     sampleHands(world,view);
     if(view.damageRoot&&(view.damageRoot!==root||view.damageOwner!==f||
       view.damagePlacement!==f.placement||(!view.wasAlive&&f.alive)))damage.reset(view.damageRoot);
     view.damageRoot=root;view.damageOwner=f;view.damagePlacement=f.placement;view.wasAlive=f.alive;
     damage.apply(f,root);
+    if(f.driver){
+      presentDriverGun(view.driverRig,shot,now);
+      shots.capture(f,view.driverRig);
+    }
   }
 
   const cast = {
@@ -94,6 +100,7 @@ export function createCast({ scene, page, quality }, world, skins, options) {
       for (const view of shown) if (!next.includes(view)) scene.remove(view.group);
       for (const view of next) scene.add(view.group);
       shown = next;
+      page.machines=next;
     },
     /** Spends a few milliseconds on machines nobody has asked for yet. */
     prepare(budget) {
@@ -146,6 +153,7 @@ export function createCast({ scene, page, quality }, world, skins, options) {
         page.setBurn(i, alive && gasp.on ? 2 - clamp01((gasp.until - now) / GASP.time) : 0);
       }
       for (const view of held) pose(view, cast.viewOf(view.fighter.tie.with), alpha, flow, now, eye);
+      shots.finish(flow);
       debris();
     },
   };

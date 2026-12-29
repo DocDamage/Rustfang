@@ -28,7 +28,7 @@ function ignite(f, t, gun, world) {
 }
 
 /** One round. The first of a few that leave together is the one that gets heard. */
-function round(f, gun, first, world) {
+function round(f, gun, first, world, visual) {
   let { target } = aim;
   const wobble = gun.spread + (f.aimError ?? 0) * gun.shake;
   const dx = aim.x + world.rng.range(-wobble, wobble);
@@ -78,6 +78,7 @@ function round(f, gun, first, world) {
     else if (gun.burn && answer !== 'dodged') ignite(f, target, gun, world);
   }
   shootMines(world, f, muzzle, shot);
+  if(visual)shot.driverGun=visual;
   world.events.emit('bullet', shot);
 }
 
@@ -101,5 +102,9 @@ export function tickGuns(f, cmd, trigger, dt, world) {
   a.side = -a.side;
   muzzleOf(f, a.side, muzzle);
   aimFrom(f, cmd, world, muzzle, gun.range, gunCone(f, gun), aim);
-  for (let i = 0; i < gun.rounds; i++) round(f, gun, i === 0, world);
+  const visual=f.driver&&{
+    slot:f.driver.index,variant:!!f.variant,placement:f.placement,at:a.firedAt,side:a.side,
+    x0:muzzle.x,y0:muzzle.y,z0:muzzle.z,dx:aim.x,dy:aim.y,dz:aim.z,range:Math.max(4,gun.range),
+  };
+  for (let i = 0; i < gun.rounds; i++) round(f, gun, i === 0, world, visual);
 }

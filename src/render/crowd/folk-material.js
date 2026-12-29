@@ -3,7 +3,6 @@ import { SPRING_MASK } from './folk-spring.js';
 import {faceVertex,moveJaw,faceFragment} from './folk-face.js';
 import { Color, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking } from 'three';
 import { inked } from '../ink/shared.js';
-import { SHADING, SOFT_CALL, SOFT_LIGHT } from '../ink/soft-light.js';
 
 export const TOP = SPRING_MASK + `
 attribute vec2 strip;
@@ -138,9 +137,10 @@ export function createFolkMaterials(store, bones, batter, ink) {
         `${SKIN}\nvec3 objectNormal = mat3(folkSkin) * folkFacing(folkHang.x);`)
       .replace('#include <begin_vertex>', place);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `${FRAGMENT_TOP}${SAMPLE}${SOFT_LIGHT}${faces?faceFragment:''}\nvoid main() {`)
-      .replace('#include <color_fragment>', paint)
-      .replace(SHADING, faces ? HOUSE : SOFT_CALL);
+      .replace('void main() {', `${FRAGMENT_TOP}${SAMPLE}${faces?faceFragment:''}\nvoid main() {`)
+      .replace('#include <color_fragment>', paint);
+    if (faces) shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+      `outgoingLight = mix(outgoingLight, ${HOUSE}, 0.74);\n#include <opaque_fragment>`);
   };
   material.customProgramCacheKey = () => faces?'folk-face':'folk';
   const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });

@@ -84,6 +84,7 @@ export function secondary(rig, dt, now) {
   const fresh = !rig.dynamics, sim = rig.dynamics ??= create(rig);
   const reset = fresh || dt > .12 || now < sim.time || now - sim.time > .3 ||
     sim.previous.distanceToSquared(rig.root.position) > 4;
+  sim.reset = reset;
   sim.previous.copy(rig.root.position);
   sim.time = now;
   const quality = Object.hasOwn(qualityLevels, rig.physicsQuality) ? rig.physicsQuality : 'medium';

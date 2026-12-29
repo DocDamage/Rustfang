@@ -1,5 +1,5 @@
 // Ground floor fronts: shop windows, doors, shutters and garage doors.
-import { fill, frame, glare, hatch, INK, shape, stroke } from './ink.js';
+import { fill, frame, INK, shape, stroke } from './ink.js';
 
 const FULL = 256;
 
@@ -18,14 +18,13 @@ function slats(c, rng, color) {
     fill(c, '#ffffff22', 0, y + 2, FULL, 4);
     fill(c, '#00000040', 0, y + 14, FULL, 4);
   }
-  hatch(c, rng, 30, 6, 90, 9, '#00000050');
 }
 
 function scrawl(c, text, x, y, size, color, lean) {
   c.save();
   c.translate(x, y);
   c.rotate(lean);
-  c.font = `${size}px Rustfang, Impact, "Arial Black", sans-serif`;
+  c.font = `${size}px Impact, "Arial Black", sans-serif`;
   c.textAlign = 'center';
   c.lineWidth = 12;
   c.lineJoin = 'round';
@@ -50,10 +49,9 @@ const PAINT = {
         x += w + rng.range(5, 16);
       }
     }
-    glare(c, 0, 0, FULL, 196, '#ffffff2e');
     shape(c, '#d9cfa2', [[150, 20], [236, 14], [240, 50], [154, 56]]);
     c.fillStyle = INK;
-    c.font = '27px Rustfang, Impact, sans-serif';
+    c.font = '27px Impact, sans-serif';
     c.fillText('SALE?', 164, 46);
   },
   diner: (c, rng) => {
@@ -68,7 +66,6 @@ const PAINT = {
       shape(c, '#43394b', [[x - 20, 196], [x - 18, 156], [x - 8, 146], [x - 11, 124], [x, 112], [x + 11, 124],
         [x + 8, 146], [x + 18, 156], [x + 20, 196]]);
     }
-    glare(c, 0, 0, FULL, 196, '#ffffff24');
   },
   shutter: (c, rng) => {
     slats(c, rng, '#85888a');
@@ -84,7 +81,6 @@ const PAINT = {
   door: (c, rng) => {
     fill(c, '#5b6552', 0, 0, FULL, FULL);
     fill(c, '#37424a', 60, 24, 136, 74);
-    glare(c, 60, 24, 136, 74);
     frame(c, rng, 60, 24, 136, 74, 7);
     for (const y of [118, 184]) {
       fill(c, '#4a5343', 50, y, 156, 54);
@@ -95,13 +91,12 @@ const PAINT = {
   },
   glassDoor: (c, rng) => {
     fill(c, '#4a555c', 0, 0, FULL, FULL);
-    glare(c, 0, 0, FULL, FULL, '#ffffff30');
     for (const x of [8, 132]) frame(c, rng, x, 8, 116, 240, 12, '#9a958a');
     fill(c, '#cfc39a', 108, 100, 8, 70);
     fill(c, '#cfc39a', 140, 100, 8, 70);
     shape(c, '#d9cfa2', [[30, 56], [90, 52], [92, 92], [32, 96]]);
     c.fillStyle = INK;
-    c.font = '25px Rustfang, Impact, sans-serif';
+    c.font = '25px Impact, sans-serif';
     c.fillText('SHUT', 38, 84);
   },
   garage: (c, rng) => {

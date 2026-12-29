@@ -50,28 +50,35 @@ export function createFlames(scene) {
   const gustCore = look(EFFECTS.wisp);
   const group = new Group();
   scene.add(group);
-  const burner = (jet) => {
+  const burner = (jet, owner) => {
     const big = new Mesh(shapes[0], jet.air ? gust : outer);
     const core = new Mesh(shapes[1], jet.air ? gustCore : inner);
     for (const mesh of [big, core]) {
       mesh.matrixAutoUpdate = false;
       mesh.frustumCulled = false;
       mesh.renderOrder = 2;
+      mesh.visible = false;
       group.add(mesh);
     }
-    return { jet, big, core, heat: 0 };
+    return { jet, owner, big, core, heat: 0 };
   };
   let items = [];
 
   return {
-    /** Moves the flames to another machine's nozzles. */
-    follow(jets) {
+    /** Attaches the shared flame meshes to each visible machine's nozzles. */
+    follow(views) {
       group.clear();
-      items = jets.map(burner);
+      items = views.flatMap(({jets,group:owner}) => jets.map(jet => burner(jet, owner)));
     },
     update(dt, now) {
       const frame = Math.floor(now / EFFECTS.hold.flame);
       items.forEach((item, i) => {
+        // Nozzle effects are drawn separately from the machine and have to follow its visibility.
+        if(!item.owner.visible||item.owner.parent!==scene){
+          item.heat = 0;
+          item.big.visible = item.core.visible = false;
+          return;
+        }
         item.heat += (item.jet.power - item.heat) * damp(item.jet.power > item.heat ? 45 : 14, dt);
         const lit = item.heat > 0.06;
         item.big.visible = lit;

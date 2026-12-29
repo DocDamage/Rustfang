@@ -19,13 +19,23 @@ const bills=[
  ['THE KLEIN','The Klein','velvet-venom',crown,17,124,'sail veil bow sway','jazz'],
  ['PARK CITY MUSIC HALL','Park City Music Hall','mile-marker',night,10,120,'snap sway cruise twist','jazz']
 ];
+// Two of the houses share their stage: every other visit it belongs to one of these.
+const guests=new Map([
+ ['XFINITY THEATRE',{act:'gravel-jack',bpm:70,steps:['sway','cruise','sway','bow'],style:'guitar'}],
+ ['MOHEGAN SUN ARENA',{act:'mothbyte',bpm:128,steps:['tick','cross','tick','snap'],style:'dance'}]
+]);
 export const playbill=new Map(bills.map(([key,venue,booked,album,id,bpm,steps,style],index)=>{
  const [song,path]=ALBUMS[album][id-1];
  const act=actOf(booked);
  return [key,{venue,artist:act?.name??booked,act:act?.id,album,song,path,bpm,steps:steps.split(' '),style,index}];
 }));
+/** Who plays at `title` on somebody's visit number `visit`, counted from nought. */
+export function billFor(title,visit){
+ const bill=playbill.get(title),guest=visit%2?guests.get(title):null;
+ return guest?{...bill,...guest,artist:actOf(guest.act).name}:bill;
+}
 export function performance(a,time,session){
  if(session?.show&&session.room===a)return session.show;
- const bill=playbill.get(a.destination.title);
+ const bill=session?.room===a&&session.bill||playbill.get(a.destination.title);
  return {...bill,beat:time*bill.bpm/60%32};
 }

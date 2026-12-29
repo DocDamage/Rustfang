@@ -1,3 +1,4 @@
+import {driverShots} from '../render/arms/driver-shots.js';
 // Gunfire, missiles, bombs, fire and lightning.
 import { BLAST_HUES, EFFECTS, SHAKE } from '../config/effects.js';
 import { WEAPONS } from '../config/weapons.js';
@@ -5,8 +6,9 @@ import { WEAPONS } from '../config/weapons.js';
 const TRAIL_EVERY = 0.028;
 const hueOf = (id) => BLAST_HUES[id] ?? WEAPONS[id]?.color ?? EFFECTS.flame;
 
-export function createArmsEffects(world, kit, { rings, words, feel }, viewOf) {
+export function createArmsEffects(world, kit, { rings, words, feel, options, muzzleBursts }, viewOf) {
   const { rng, sparks, chunks, dust, jet, flame } = kit;
+  const shots=driverShots(world);
   const tilt = () => rng.range(-0.2, 0.2);
   let wait = 0;
 
@@ -14,9 +16,18 @@ export function createArmsEffects(world, kit, { rings, words, feel }, viewOf) {
   function spew(s) {
     const [dx, dy, dz] = [s.x - s.x0, s.y - s.y0, s.z - s.z0];
     const long = Math.hypot(dx, dy, dz) || 1;
+    if(s.driverGun)shots.flash(s,muzzleBursts.add(s,true));
     for (let i = 1; i <= 4; i++) {
       const t = Math.min(1, (i * 2.4) / long) * rng.range(0.7, 1);
-      flame(s.x0 + dx * t, s.y0 + dy * t, s.z0 + dz * t, 0.4 + i * 0.32, 0.24, (dx / long) * 14, (dz / long) * 14);
+      const size=(.4+i*.32)*(s.driverGun?.47:1);
+      const bit=flame(s.x0+dx*t,s.y0+dy*t,s.z0+dz*t,size,.24,(dx/long)*14,(dz/long)*14);
+      if(s.driverGun&&bit){
+        if(i===1)bit.life=0;
+        else{
+          bit.driverPlume=true;
+          shots.particle(s,bit,i,t);
+        }
+      }
     }
     if (rng.next() < 0.25) jet(s.x, s.y + 0.6, s.z, 0, 4, 0, 1, EFFECTS.soot, 0.6);
     feel.own(s.by, 0.02, 'gun');
@@ -26,7 +37,14 @@ export function createArmsEffects(world, kit, { rings, words, feel }, viewOf) {
   const on = {
     bullet(s) {
       if (s.gun === 'flamer') return spew(s);
-      if (s.first) flame(s.x0, s.y0, s.z0, s.gun === 'shotgun' ? 1.5 : s.gun === 'nailgun' ? 0.3 : 0.55, 0.09);
+      if(s.first){
+        const radius=s.gun==='shotgun'?1.5:s.gun==='nailgun'?.3:.55;
+        const bit=flame(s.x0,s.y0,s.z0,radius,.09);
+        if(s.driverGun){
+          if(bit)bit.life=0;
+          if(options.flashes!==false)shots.flash(s,muzzleBursts.add(s));
+        }
+      }
       if (s.target) sparks(3, s.x, s.y, s.z, 0, 0.3, 0, 7, EFFECTS.spark, 0.2);
       else if (s.wall && feel.near(s.x, s.z) > 0.2) {
         dust(1, s.x, s.y, s.z, 2, 0.6);
@@ -105,6 +123,7 @@ export function createArmsEffects(world, kit, { rings, words, feel }, viewOf) {
 
   /** Exhaust behind everything in flight, and flames over every burning pool. */
   return (dt) => {
+    shots.finish(dt);
     wait -= dt;
     if (wait > 0 || dt <= 0) return;
     wait = TRAIL_EVERY;

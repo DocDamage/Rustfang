@@ -6,6 +6,7 @@ import { createPickupsView } from './pickups-view.js';
 import { createShieldsView } from './shields-view.js';
 import { createShotsView } from './shots-view.js';
 import { createStreaks } from './streaks.js';
+import {driverShots} from './driver-shots.js';
 
 export function createArmsView(scene, world, skins, quality) {
   const root = new Group();
@@ -14,7 +15,7 @@ export function createArmsView(scene, world, skins, quality) {
   const shots = createShotsView(root, material, skins);
   const pickups = createPickupsView(root, material, skins);
   const spectacle = createSpectacle(root, world, material, skins);
-  const streaks = createStreaks(root, world.events);
+  const streaks = createStreaks(root, world.events,driverShots(world));
   const shields = createShieldsView(root);
   return {
     /** Builds one more of the big props. Returns false when all of them are ready. */

@@ -1,3 +1,4 @@
+import {forestFloor} from './timber-forest.js';
 // Evaluating road ribbons at the fragment's world position avoids decal flicker on banks and hills.
 // Only upload segments intersecting this tile. Neighbouring tiles share the same arc-length origin.
 import { Vector4,DataTexture,FloatType,RGBAFormat } from 'three';
@@ -29,6 +30,7 @@ uniform int segments;
 float stripe(float d,float r,float aa){
   return 1.-smoothstep(r-aa*.6,r+aa*.6,d);
 }
+float wildGround=0.;
 vec3 pavement(vec3 paint,vec2 p,vec4 noise){
   int row=0;float side=0.,kind=0.;
   float edge=100.,second=100.,s=0.,d=0.,w=1.;
@@ -66,6 +68,7 @@ vec3 pavement(vec3 paint,vec2 p,vec4 noise){
     float gutter=1.6+noise.r*1.3;
     float lanes=1.;
   #endif
+  wildGround=smoothstep(gutter-.57,gutter+.85,edge);
   vec3 ground=mix(verge,grit,smoothstep(gutter-aa,gutter+aa,edge));
   float clear=smoothstep(-1.,1.,second);
   float divider=abs(fract(d*lanes/w+.5)-.5)*w/lanes;
@@ -155,9 +158,10 @@ export function tileRibbons(plan,area){
   }
   const base=plan.baseStreetAt&&area.x%250===0&&area.z%250===0&&area.w<=250&&area.l<=250
     ?plan.baseStreetAt(area.x,area.z):plan.soundBase;
-  const {lines,sizes,profiles}=ribbonSegments(plan.soundStreetAt?plan.soundStreetAt(area.x,
-    area.z).concat(base):(plan.rio||plan.nyc)?
-      ((plan.nyc??plan.rio).streets.get(area.x/250*1000+area.z/250)??[]):plan.roads,area);
+  const city=plan.nyc??plan.rio;
+  const source=city?(city.streets.get(area.x/250*1000+area.z/250)??[]):plan.roads;
+  const roads=plan.soundStreetAt?plan.soundStreetAt(area.x,area.z).concat(base):source;
+  const {lines,sizes,profiles}=ribbonSegments(roads,area);
   if(plan.nycPlan){
     const {dx,dz,nyc}=plan.nycPlan,x=area.x-dx,z=area.z-dz;
     const local=ribbonSegments(nyc.streets.get(x/250*1000+z/250)??[],{...area,x,z});
@@ -203,12 +207,14 @@ export function paintSurface(material,area,plan){
   if(plan.stage.theme==='gilded'||plan.streamTerrain)material.defines.BOULEVARD=1;
   if(plan.stage.theme==='vegas')material.defines.VEGAS=1;
   if(plan.resort)material.defines.GRIFTWORLD=1;
+  const forest=plan.stage.theme==='timber'&&typeof document!=='undefined';
   material.onBeforeCompile=shader=>{
     shader.uniforms.ribbons={value:texture};shader.uniforms.segments={value:count};
     shader.vertexShader='attribute float wet; varying float worldWet;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\nworldWet=wet;');
+    if(forest)shader.fragmentShader=shader.fragmentShader.replace('// RF_FINISH',forestFloor+'\n// RF_FINISH');
     shader.fragmentShader=top+shader.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+body);
   };
-  material.customProgramCacheKey=()=>'road-ribbons';
+  material.customProgramCacheKey=()=>forest?'timber-floor':'road-ribbons';
 }

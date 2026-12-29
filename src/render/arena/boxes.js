@@ -87,8 +87,9 @@ export function drawBeam(q, spec, hex = HUE.steel, tile = 'truss', size = null) 
 }
 
 /** A straight ramp: planked slope with arrows, dark sides and a striped top edge. */
-export function drawWedge(q, spec, rome = false) {
-  const faceHue = rome ? 0xb97c46 : HUE.teal;
+export function drawWedge(q, spec, rome = false, track = false) {
+  const bank=track&&spec.y1-spec.y0<6;
+  const faceHue = rome ? 0xb97c46 : track ? bank ? 0x887966 : 0x656260 : HUE.teal;
   const { hx, hz, y0, y1 } = spec;
   const place = framed(spec);
   const height = (k) => y0 + (y1 - y0) * k;
@@ -99,11 +100,11 @@ export function drawWedge(q, spec, rome = false) {
     for (let j = 0; j < cols; j++) {
       const x1 = hx - (hx * 2 * j) / cols;
       const x0 = hx - (hx * 2 * (j + 1)) / cols;
-      const last = i === rows - 1;
-      const arrow = !last && j === (cols - 1) / 2 && i % 2 === 0;
+      const last = i === rows - 1&&!bank;
+      const arrow = !bank && !last && j === (cols - 1) / 2 && i % 2 === 0;
       q.quad([at(x1, i / rows), at(x0, i / rows), at(x0, (i + 1) / rows), at(x1, (i + 1) / rows)],
         last ? 0xffffff : faceHue, { shade: 1 - ((i + j) % 2) * 0.08,
-        uv: TILE[last ? (rome ? 'planks' : 'hazard') : arrow ? 'arrow' : 'planks'] });
+        uv: TILE[last ? (rome ? 'planks' : 'hazard') : arrow ? 'arrow' : track ? 'panel' : 'planks'] });
     }
   }
   for (const side of [1, -1]) {
@@ -117,7 +118,7 @@ export function drawWedge(q, spec, rome = false) {
   }
   for(let j=0;j<cols;j++){
     const x0=hx-2*hx*(j+1)/cols,x1=hx-2*hx*j/cols;
-    q.quad([place(x0,y0,hz),place(x1,y0,hz),at(x1,1),at(x0,1)],HUE.plum,{shade:.9,uv:TILE.panel});
+    q.quad([place(x0,y0,hz),place(x1,y0,hz),at(x1,1),at(x0,1)],track?0x544940:HUE.plum,{shade:.9,uv:TILE.panel});
   }
   cap(q,place,hx,hz,y0,cols,rows,faceHue,true);
 }

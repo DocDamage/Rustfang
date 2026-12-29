@@ -14,6 +14,7 @@ import { wideStreets,widePath } from '../src/ai/wide-route.js';
 import { buildingMesh } from '../src/render/world/architecture.js';
 import { terrainTile } from '../src/render/world/terrain.js';
 import { treeMesh } from '../src/render/world/dressing.js';
+import { palmGeometry } from '../src/render/world/palm-shape.js';
 const dir=new URL('../assets/stages/elm-city/',import.meta.url);
 const read=name=>readFileSync(new URL(name,dir));
 const manifest=JSON.parse(read('manifest.json')),coverManifest=JSON.parse(read('cover-manifest.json'));
@@ -68,7 +69,8 @@ for(const factory of [elmWorld,timberWorld,gildedWorld]){
     assert.ok(geometry.attributes.position.array.every(Number.isFinite));geometry.dispose();
   }
   if(p.trees.length){
-    const geometry=treeMesh(p.trees.slice(0,50));
+    const trees=p.trees.slice(0,50),palms=trees.filter(t=>t.kind==='palm');
+    const geometry=palms.length?palmGeometry(palms,2):treeMesh(trees);
     assert.ok(geometry.attributes.position.count>100);
     assert.ok(geometry.attributes.position.array.every(Number.isFinite));geometry.dispose();
   }

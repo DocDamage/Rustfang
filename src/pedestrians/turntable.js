@@ -48,7 +48,7 @@ function center({info,head},focus,p) {
 }
 
 export function turntable(canvas) {
-  const stage=createStage(canvas,{quality:'high',resolution:1.5,outline:1,shadowReach:12});
+  const stage=createStage(canvas,{quality:'high',resolution:1.5,outline:1});
   const {scene,renderer}=stage;
   scene.userData.stageSky.visible=false;
   scene.background=new Color(0xe4dac5);

@@ -1,7 +1,7 @@
 // Smooth cross-sections, tapered sweeps and ink planes, baked once per animated joint.
-import {BufferGeometry,Color,Float32BufferAttribute,Mesh,MeshLambertMaterial,Vector3} from 'three';
-import {inked} from '../../render/ink/shared.js';
-const material=inked(new MeshLambertMaterial({vertexColors:true}),{lift:.37,line:.76});
+import {BufferGeometry,Color,Float32BufferAttribute,Mesh,Vector3} from 'three';
+import {driverMaterial} from '../surfaces.js';
+const material=driverMaterial({vertexColors:true});
 export const black=0x191225,white=0xfff1dc,gold=0xf8b34c;
 const V=(x,y,z)=>new Vector3(x,y,z);
 export function form(parent,build,scale=[1,1,1]){

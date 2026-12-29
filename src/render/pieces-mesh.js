@@ -1,5 +1,9 @@
 // Shared by everything drawn as one skinned mesh of rigid parts: building the pieces, sorting them and joining them.
 import * as THREE from 'three';
+import { windowDetail } from './window-detail.js';
+import { blowerDetail } from './blower-detail.js';
+import { hubDetail } from './hub-detail.js';
+import { prepareFinishes } from './machine-finishes.js';
 import { buildEach, joinGeometry } from './shapes.js';
 
 /** Roughly how much of the picture a piece can fill: the middle of its two longest sides. */
@@ -13,11 +17,20 @@ function spanOf(geo) {
 /** One part's pieces as geometry, painted ones apart from lit ones. */
 export function sortPieces(part, palette, skins) {
   const out = {};
+  const expanded=[...part.shape.flat(4),...hubDetail(part),...windowDetail(part,palette.owner),
+    ...blowerDetail(part,palette.owner)];
   for (const [name, wanted] of [['solid', false], ['bright', true]]) {
-    const pieces = part.shape.flat(4).filter((piece) => Boolean(piece.glow) === wanted);
+    const pieces = expanded.filter((piece) => Boolean(piece.glow) === wanted);
     out[name] = buildEach(pieces, palette, skins.layerOf, part.side < 0)
-      .map((geo, i) => ({ geo, span: spanOf(geo) * Math.max(1, part.fold ?? 1), key: pieces[i].color }));
+      .map((geo, i) => {
+        const piece=pieces[i];
+        let span=spanOf(geo)*Math.max(1,part.fold??1);
+        // A whole wheel still needs spokes at chase distance, even on a small vehicle.
+        if(part.axle&&piece.color!=='rubber'&&span>.062)span=Math.max(span>.124?.28:.15,span);
+        return {geo,span:piece.detail??span,key:piece.color,finish:piece.finish,sweep:piece.sweep};
+      });
   }
+  prepareFinishes(part,out,skins);
   return out;
 }
 

@@ -16,7 +16,7 @@ export function createCarMotion() {
   return {
     frame: new Matrix4(), body: new Matrix4(), rolled: 0, steer: 0, slopePitch: 0, slopeRoll: 0,
     squat: 0, lean: 0, heave: 0, heaveSpeed: 0, jack: 0, lastSpeed: 0, push: 0,
-    bank: 0, rear: 0,
+    bank: 0, rear: 0, induction: 0,
   };
 }
 
@@ -104,6 +104,7 @@ export function updateCarMotion(m, f, forward, alpha, dt, now, lean, bike) {
   const wait = (now + m.steer) % 6;
   const blip = pace < 0.05 && onGround ? Math.max(0, Math.sin(clamp(wait, 0, 0.9) / 0.9 * Math.PI * 2)) * 0.035 : 0;
 
+  m.induction = f.car.boosting ? 1 : Math.max(pace, blip * 18);
   const idle = Math.sin(now * 74) * 0.006 * (1 - pace * 0.6);
   m.body.copy(m.frame);
   m.body.multiply(move.makeTranslation(0, 0.4 + m.heave + m.jack + hop + idle - 0.19 * jolt, 0));

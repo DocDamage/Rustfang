@@ -12,6 +12,9 @@ import {guardMesh} from './guardrails.js';
 import { drawVegas } from './vegas-city.js';
 import { vegasView } from './vegas-view.js';
 import {worldWreckMesh} from './world-wreck.js';
+import {evergreen,plantFirs} from './conifers.js';
+import {isResortPalm,plantPalms,resortPalm} from './palms.js';
+import {foliage,leafDepth} from './foliage.js';
 import { westHavenSigns } from './westhaven-signs.js';
 import { upperView } from './upper-view.js';
 import { coastMesh,coastLabels } from './coast-view.js';
@@ -40,13 +43,14 @@ import { Group, Mesh } from 'three';
 import { drawPiece } from '../arena/draw-piece.js';
 import { buildingMesh } from './architecture.js';
 import { bridgeMesh } from './bridge-works.js';
-import { timberTrees,timberDetail,timberPiece } from './timber-view.js';
-import { gildedDetail,gildedPiece,gildedTrees } from './gilded-view.js';
+import { timberDetail,timberPiece } from './timber-view.js';
+import { gildedDetail,gildedPiece } from './gilded-view.js';
 import { mappedMarkMesh, treeMesh } from './dressing.js';
 
 const alive=o=>!o.ruin?.down&&!o.coastOwner?.ruin?.down&&!o.host?.ruin?.down;
 
-export function makeGroup(group,detail,{plan,quality,solid,world,damage,interiors,field,inShot}){
+export function makeGroup(group,detail,{plan,quality,solid,streetSolid,world,damage,interiors,field,inShot,
+  previous,palmDistance}){
   if(group.indices)group={...group,structures:group.structures.concat(group.indices.map(plan.blocks.get))};
   // Damage lives in match coordinates. The child renders local geometry,
   // including breached walls and rubble, under a translated parent.
@@ -79,25 +83,32 @@ export function makeGroup(group,detail,{plan,quality,solid,world,damage,interior
   else if((plan.nyc||plan.rio||plan.orlando)&&group.parts.some(p=>p.vegas))drawVegas(g,
     {structures:[],parts:group.parts.filter(p=>p.vegas)},detail);
   else if(theme==='vegas')vegasView(g,group.parts,detail);
-  const palms=theme==='vegas'||theme==='gilded';
-  const trees=theme==='timber'?timberTrees:palms?gildedTrees:treeMesh;
   const piece=theme==='timber'?timberPiece:theme==='gilded'?gildedPiece:part=>drawPiece(part);
   const extra=theme==='timber'?timberDetail:theme==='gilded'?gildedDetail:null;
   const geo=extra?.(group,plan,detail);
   if(geo)g.add(new Mesh(geo,solid));
   for(const site of group.upper??[])g.add(upperView(site,solid,world));
-  if(group.whSigns&&detail)g.add(westHavenSigns(group.whSigns));
+  if(group.whSigns&&detail){
+    const items=group.whSigns,prior=previous?.userData.tenantSigns;
+    const keep=prior?.clean&&prior.items.length===items.length&&prior.items.every((s,i)=>s===items[i])
+      &&!damage.query(prior.node).length;
+    const node=keep?prior.node:westHavenSigns(items);
+    g.userData.tenantSigns={items,node,clean:true};
+    g.add(node);
+  }
   if(group.coast&&typeof document!=='undefined'){
     parkSurfaces(g,group.coast);
     decorateCampus(g,group.coast,plan.colliders.land);
   }
+  const resortPalms=plan.resort?group.coast?.filter(isResortPalm):null;
   if(group.coast){
-    g.add(new Mesh(coastMesh(plan.resort?group.coast.filter(a=>!a.bumper):group.coast,detail),solid));
+    const coast=plan.resort?group.coast.filter(a=>!a.bumper&&!isResortPalm(a)):group.coast;
+    g.add(new Mesh(coastMesh(coast,detail),solid));
     const labels=detail?group.coast:group.coast.filter(a=>a.bill?.parkGate);
     if(labels.length)g.add(coastLabels(labels));
   }
   if(detail&&plan.riverVenues&&group.coast)installDisplays(g,group.coast,world);
-  if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world);
+  if((plan.nyc||plan.resort||plan.rio)&&group.coast)griftShow(g,group.coast,detail,solid,world,!!plan.resort);
   if(group.poles)g.add(new Mesh(serviceMesh(group.poles,detail),solid));
   if(group.signs)poplarSigns(g,group.signs,solid,detail);
   for(const s of group.fuel??[])g.add(new Mesh(fuelMesh(s,detail),solid));
@@ -137,12 +148,21 @@ export function makeGroup(group,detail,{plan,quality,solid,world,damage,interior
     if(signs)g.add(signs);
   }
   if(plan.nyc&&group.structures.length)cityMesh(g,group.structures,detail,lowDetail);
-  else if(!plan.vegas&&group.structures.length)g.add(new Mesh(buildingMesh(group.structures,detail),solid));
+  else if(!plan.vegas&&group.structures.length){
+    const street=theme==='elm';
+    const buildings=buildingMesh(group.structures,detail,{street,compact:lowDetail});
+    g.add(new Mesh(buildings,street?streetSolid():solid));
+  }
   if(group.marks.length&&!plan.geo?.ortho)g.add(new Mesh(mappedMarkMesh(group.marks,plan.colliders.land),solid));
   for(const work of group.bridges)g.add(new Mesh(bridgeMesh(work),solid));
-  if(group.trees.length){
+  const firs=group.trees.filter(evergreen);
+  const palms=group.trees.filter(t=>t.kind==='palm'),rest=group.trees.filter(t=>t.kind!=='palm'&&!evergreen(t));
+  if(resortPalms?.length)palms.push(...resortPalms.map(resortPalm));
+  if(rest.length){
     const near=!lowDetail&&detail&&(!(plan.extensionTiles||plan.rio)||group.trees.length<100);
-    g.add(new Mesh(trees(group.trees,near),solid));
+    const canopy=new Mesh(treeMesh(rest,near),foliage);
+    canopy.customDepthMaterial=leafDepth;
+    g.add(canopy);
   }
   for(const part of group.parts){
     if(part.vegas)continue;
@@ -152,7 +172,10 @@ export function makeGroup(group,detail,{plan,quality,solid,world,damage,interior
   // batches built in their own local coordinates.
   if(plan.renderChild)g.position.set(plan.dx,0,plan.dz);
   const cuts=damage.query(g);
-  if(cuts.length)clipFractures(g,cuts,false,fragmentSink(world));
+  if(cuts.length){
+    if(g.userData.tenantSigns)g.userData.tenantSigns.clean=false;
+    clipFractures(g,cuts,false,fragmentSink(world));
+  }
   if(detail)for(const o of group.coast??[])if(o.club){
     const room=clubView(o);
     g.add(room);interiors.set(o,room);
@@ -162,6 +185,9 @@ export function makeGroup(group,detail,{plan,quality,solid,world,damage,interior
     if(strikes?.length||cuts.length)batchVenueCuts(room);
   }
   if(plan.renderChild)g.position.set(0,0,0);
+  // Trees fall as units. Keep the shared meshes out of the building fracture pass.
+  if(firs.length)plantFirs(g,firs,detail);
+  if(palms.length)plantPalms(g,palms,detail,quality?.step??0,palmDistance);
   g.traverse(o=>{if(o.isMesh){o.castShadow=detail;o.receiveShadow=true;}});
   if(group.parks&&typeof document!=='undefined'){
     g.userData.compactPark=quality?.step===3;

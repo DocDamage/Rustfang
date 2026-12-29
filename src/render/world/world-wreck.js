@@ -25,7 +25,7 @@ export function worldWreckMesh(objects,detail){
     if(o.down){
       if(detail&&o.kind==='building'&&o.debris.length&&a.polygons){
         const base=o.debris.reduce((sum,v)=>sum+v.y0,0)/o.debris.length;
-        for(const rings of a.polygons)foundation((pts,hex,shade)=>q.quad(pts,hex,{shade}),rings,base,o.slot);
+        for(const rings of a.polygons)foundation((pts,hex,shade)=>q.quad(pts,hex,{shade}),rings,base,o.index??0);
       }
       for(const b of o.debris){
         rubble((pts,hex,shade)=>q.quad(pts,hex,{shade}),b,detail);

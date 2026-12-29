@@ -6,7 +6,6 @@
 #ui.list-open :is(.practice, .callout, .contact, .marker, .reticle) {
   visibility: hidden;
 }
-
 .status {
   position: absolute;
   left: var(--edge);
@@ -15,26 +14,22 @@
   gap: 10px;
   text-shadow: 0 2px 0 #0008;
 }
-
 .speed {
   display: flex;
   align-items: baseline;
   gap: 6px;
   font: 400 18px/1 var(--display);
 }
-
 .speed-value {
   min-width: 1.6em;
   font: 400 clamp(26px, 4.6vmin, 46px) / 0.9 var(--display);
   font-variant-numeric: tabular-nums;
 }
-
 .form-name {
   color: var(--dim);
   font: 400 18px/1 var(--display);
   letter-spacing: 0.06em;
 }
-
 .cap i {
   display: block;
   height: 100%;
@@ -54,7 +49,6 @@
   right: auto;
   left: var(--edge);
 }
-
 .fps {
   position: absolute;
   top: var(--edge);
@@ -64,7 +58,6 @@
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #000a;
 }
-
 .callout {
   position: absolute;
   top: var(--shelf);
@@ -76,22 +69,18 @@
   transition: opacity 0.25s;
   text-shadow: 0 3px 0 #0009;
 }
-
 .callout.open {
   opacity: 1;
 }
-
 .callout strong {
   color: var(--hot);
   font: 400 clamp(26px, 5.4vmin, 52px) / 1 var(--display);
   text-transform: uppercase;
 }
-
 .callout span {
   font: 400 clamp(16px, 2.8vmin, 24px) / 1 var(--display);
   white-space: pre;
 }
-
 .callout.bump strong {
   animation: bump 0.16s ease-out;
 }
@@ -101,7 +90,6 @@
     transform: scale(1.22);
   }
 }
-
 .reticle,
 .contact {
   position: absolute;
@@ -115,22 +103,18 @@
   paint-order: stroke fill;
   pointer-events: none;
 }
-
 .contact[data-tone="hard"] {
   color: var(--hot);
 }
-
 .contact[data-tone="gold"] {
   color: var(--slime);
 }
-
 .marker {
   position: absolute;
   left: 0;
   top: 0;
   opacity: 0;
 }
-
 .reticle {
   left: 50%;
   top: 50%;
@@ -141,7 +125,6 @@
   background: var(--paper);
   box-shadow: 0 0 0 2px var(--ink);
 }
-
 .marker::before {
   content: "";
   position: absolute;
@@ -162,9 +145,10 @@
   position: absolute;
   left: var(--edge);
   top: var(--edge);
-  width: 236px;
+  width: min(22vw, 218px);
   padding: 12px 14px 14px;
-  border-radius: 4px;
+  border-left: 2px solid var(--hot);
+  border-radius: 1px;
   background: var(--panel);
 }
 
@@ -180,7 +164,7 @@
 
 .combo-string {
   min-height: 24px;
-  font: 400 20px/24px var(--display);
+  font: 650 15px/22px var(--display);
   letter-spacing: 0.08em;
 }
 
@@ -238,13 +222,36 @@
 
 @media (max-width: 700px), (max-height: 520px) {
   .practice {
-    width: 168px;
+    width: 142px;
     padding: 8px 10px 10px;
   }
 
+  .practice h2 { font-size: 15px; }
+  .practice .stat b { font-size: 17px; }
+  .practice .stat span { font-size: 10px; }
+  .practice .combo-string { font-size: 13px; min-height: 15px; }
+  .practice .inputs { margin: 4px 0; }
+  .status { gap: 4px; }
+}
+@media (max-width: 920px), (max-height: 520px) {
   .prompts {
-    gap: 6px 10px;
-    font-size: 12px;
+    inset: var(--edge) var(--edge) auto auto;
+    margin: 0;
+    width: min(29vw, 220px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 5px;
+    padding: 7px;
+    transform: none;
+    font-size: clamp(9px, 1.45vw, 12px);
+    background: #090e15cc;
+  }
+  .prompt { gap: 4px; }
+  .prompt .icon { min-width: 15px; height: 16px; padding: 2px 4px; font-size: 9px; }
+  #ui[data-mode=fight] .prompts {
+    inset: auto 50% var(--edge) auto;
+    transform: translateX(50%);
   }
 }
 
@@ -256,15 +263,14 @@
   padding: 9px 15px; background: var(--ink); color: var(--paper);
   border-left: 4px solid var(--hot); text-shadow: none; min-width: 180px;
 }
-.mode-hud[hidden] { display: none; }
+#ui:not([data-phase=playing], [data-phase=paused]) .mode-hud, .mode-hud[hidden] { display: none; }
 .mode-hud b { grid-column: 1 / -1; font: 400 22px / 1 var(--display); color: var(--hot); }
 .mode-hud span { font-size: 12px; font-weight: 700; }
 .mode-hud small { grid-column: 1 / -1; font-size: 12px; }
 .boss-cinema {
   position: fixed; left: 50%; top: 15%; transform: translateX(-50%); min-width: 240px;
-  background: #171416ed; color: #f5dfb6; border: 2px solid #e8a853; padding: 12px 22px;
-  box-shadow: 5px 5px 0 #060606; text-align: center; pointer-events: none; z-index: 8;
-  clip-path: polygon(0 0, 96% 0, 100% 20%, 100% 100%, 4% 100%, 0 80%);
+  background: #11171ee8; color: #e3e8ec; border-left: 3px solid var(--hot); padding: 12px 22px;
+  text-align: center; pointer-events: none; z-index: 8;
 }
 .boss-cinema[hidden] { display: none; }
 .boss-title { display: block; font: 400 29px / 1 var(--display); color: var(--hot); }

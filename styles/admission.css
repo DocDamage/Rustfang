@@ -27,16 +27,19 @@
   left: 50%;
   top: 5%;
   display: grid;
-  width: min(44vw, 74vh);
+  box-sizing: border-box;
+  width: min(37vw, 74vh);
   padding: 1.35vmin 2vmin;
-  color: var(--ink);
-  background: #ffdc85;
-  border: .45vmin solid var(--ink);
-  box-shadow: .5vmin .55vmin var(--ink);
-  transform: translateX(-50%) rotate(-1deg);
-  font: bold 2vmin/1.3 var(--body);
+  color: var(--paper);
+  background: #10151ce6;
+  border-top: 2px solid var(--hot);
+  transform: translateX(-50%);
+  font: bold max(9px, 1.75vmin)/1.3 var(--body);
 }
-.lesson b { font: 3vmin/1.2 var(--display); text-transform: uppercase; }
+@media (max-width: 920px) {
+  .lesson { left: 47%; width: 34vw; }
+}
+.lesson b { font: 2.6vmin/1.25 var(--display); text-transform: uppercase; padding-right: 7vmin; }
 .lesson button {
   position: absolute;
   right: .6vmin;

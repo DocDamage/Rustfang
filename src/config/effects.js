@@ -35,8 +35,8 @@ export const EFFECTS = {
 // Lettered sounds. Moments smaller than `least` (a share of the view) go without one.
 export const WORDS = { pool: 4, least: 0.24, life: 0.72, quiet: 0.5, behind: 2.2 };
 
-// Ink thrown up behind the machines. Sizes in metres.
-export const BACKDROP = { pool: 18, hold: 0.06, lines: 10, lock: 8.5, burst: 0.34, wave: 11 };
+// Simultaneous vent trails, seconds between puffs and sparks per latch.
+export const BACKDROP = { pool: 18, hold: 0.06, lock: 9 };
 
 // How much each moment shakes the view, from 0 to 1.
 export const SHAKE = {

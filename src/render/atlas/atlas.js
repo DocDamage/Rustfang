@@ -65,6 +65,7 @@ export function createCityAtlas() {
     () => (i < SIGNS.length ? paintSign : paintNeon)(c, rng, sign)));
   EXTRAS.forEach((name, i) => paintCell(i, ROWS.extra, 1, 1, () => paintExtra(c, rng, name)));
   const map = new CanvasTexture(el);
+  map.userData.cityFacade = true;
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
   return map;

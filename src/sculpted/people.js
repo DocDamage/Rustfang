@@ -6,8 +6,7 @@ import { BackSide, DataArrayTexture, DataTexture, FloatType, InstancedBufferAttr
 import { writeTorsoShift } from '../render/crowd/folk-spring.js';
 import { PLACE, SKIN, TOP } from '../render/crowd/folk-material.js';
 import { inked } from '../render/ink/shared.js';
-import { SHADING } from '../render/ink/soft-light.js';
-import { RELIEF, SCULPT_LIGHT } from './light.js';
+import { finishWith, RELIEF } from './light.js';
 import { splitPerson, unfold } from './people-file.js';
 import { POINTS, SIZE, sharedBody } from './people-layout.js';
 
@@ -53,7 +52,7 @@ function createShelf(count, half) {
   return { points, colour, relief, size };
 }
 
-export function createSculptedPeople(root, names, layers, bones, most, { line = 0.42, ...ink }, half) {
+export function createSculptedPeople(root, names, layers, bones, most, ink, half) {
   const shelf = createShelf(names.length, half);
   const uniforms = { folkPoints: { value: shelf.points }, folkBones: { value: bones },
     peopleColour: { value: shelf.colour }, peopleRelief: { value: shelf.relief }, sculptDepth: { value: 1 } };
@@ -64,13 +63,13 @@ export function createSculptedPeople(root, names, layers, bones, most, { line = 
       .replace('#include <beginnormal_vertex>', `${HANG}\nvec3 objectNormal = mat3(folkSkin) * folkFacing(folkHang.x);`)
       .replace('#include <begin_vertex>', PUT);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `${FRAGMENT}uniform float sculptDepth;\n${SCULPT_LIGHT}\nvoid main() {`)
+      .replace('void main() {', `${FRAGMENT}uniform float sculptDepth;\nvoid main() {`)
       .replace('#include <color_fragment>', PAINT)
-      .replace('#include <normal_fragment_maps>', DEPTHS)
-      .replace(SHADING, 'inkSculpt(diffuseColor.rgb, normal, sculptMap.z, vec2(0.0, vPeopleGloss))');
+      .replace('#include <normal_fragment_maps>', DEPTHS);
+    finishWith(shader, 'rough = clamp(1.0 - vPeopleGloss, 0.3, 0.95);\nao = clamp(sculptMap.z, 0.04, 1.0);');
   };
   material.customProgramCacheKey = () => 'sculpt-people';
-  inked(material, { line, lift: 0.9, ...ink });
+  inked(material, { ...ink, line: 0 });
   const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: BackSide });
   shadow.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);

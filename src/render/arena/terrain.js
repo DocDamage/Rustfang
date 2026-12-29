@@ -9,7 +9,7 @@ const TAU = Math.PI * 2;
 const SAND = '#e5ad69';
 const INK = '#502930';
 const GOLD = '#ffcc57';
-const IVORY = '#ffedba';
+const IVORY = '#eee3ca';
 
 function oval(c, x, z, w, h, tone, line = 0, a = 0, b = TAU) {
   c.beginPath();
@@ -126,15 +126,15 @@ function speedway(c, rng) {
     c.setLineDash([]);
   }
   line(0, 48, '#55272a');
-  line(0, 44, '#ec9a45');
-  line(0, TRACK.width, '#a64827');
-  line(0, 35, '#bf5929');
-  line(0, 19, '#ce7039');
+  line(0, 44, '#b69876');
+  line(0, TRACK.width, '#714a33');
+  line(0, 35, '#785238');
+  line(0, 19, '#886244');
   for (let i = 0; i < 155; i++) {
     const d = rng.range(-19, 19);
-    line(d, rng.range(0.15, 0.68), i % 3 ? '#3c16202d' : '#ffd98952', [rng.range(26, 95), rng.range(4, 50)]);
+    line(d, rng.range(0.15, 0.68), i % 3 ? '#39272116' : '#c9aa8122', [rng.range(26, 95), rng.range(4, 50)]);
   }
-  line(0, 0.44, '#fee6a5', [7, 6]);
+  line(0, 0.44, '#ddd5bb', [7, 6]);
   for (const s of [-1, 1]) {
     line(s * 20, 2.6, '#a2181a');
     line(s * 20, 2.6, IVORY, [6, 6]);
@@ -227,7 +227,7 @@ function painted(rome, deck) {
   const c = el.getContext('2d');
   const rng = createRng(983);
   c.setTransform(el.width / width, 0, 0, el.height / width, el.width / 2, el.height / 2);
-  soil(c, width / 2, rng, deck ? SAND : rome ? '#865137' : '#bd794b');
+  soil(c, width / 2, rng, deck ? SAND : rome ? '#865137' : '#835b41');
   if (deck) sand(c);
   else circuit(c, rng, rome);
   scuff(c, width / 2, rng);
@@ -255,7 +255,7 @@ export function surface(rome) {
   mesh.receiveShadow = true;
   // Continue the earth under the skyline beyond the track. The boundary walls contain play.
   const apron = new Mesh(new PlaneGeometry(2300, 2300),
-    inked(new MeshLambertMaterial({ color: rome ? 0x9a6339 : 0xa15130 })));
+    inked(new MeshLambertMaterial({ color: rome ? 0x9a6339 : 0x634232 })));
   apron.position.z = -0.15;
   mesh.add(apron);
   return mesh;

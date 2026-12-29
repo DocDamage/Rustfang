@@ -19,11 +19,14 @@ export const SHARED = {
   inkStroke: { value: INK.stroke }, // pixels between strokes on this screen
   inkNeon: { value: 1 }, // how hard the signs burn, with the music
   inkTime: { value: 0 },
+  bladeSweep: { value: 0 },
+  probeMap: { value: null },
+  probeStrength: { value: 0 },
+  climate: { value: new Vector4() },
   contactCount: { value: 0 },
   contactPoint: { value: Array.from({ length: 8 }, nowhere) },
   contactAxis: { value: Array.from({ length: 8 }, nowhere) },
   floodPower: { value: 0 },
-  climate: { value: new Vector4() },
   lampCount: { value: 0 },
   lightPos: { value: Array.from({ length: 8 }, nowhere) },
   lightRGB: { value: Array.from({ length: 8 }, nowhere) },

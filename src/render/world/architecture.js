@@ -24,6 +24,7 @@ import { TILE } from '../arena/arena-atlas.js';
 import { createMeshBuilder } from '../arena/mesh-builder.js';
 
 import { facade, styleOf } from './facades.js';
+import {streetFacade,streetFront,streetGable} from './street-facades.js';
 import { hallMesh } from './hall-view.js';
 import { roofHeight } from '../../physics/roof-profile.js';
 import { crownMesh } from './crown-view.js';
@@ -60,7 +61,7 @@ export function roofTriangles(rings,y,profile=null){
 function roof(q,rings,y,color,profile=null){
   for(const v of roofTriangles(rings,y,profile))q.quad([...v,v[2]],color,{uv:TILE.panel});
 }
-export function buildingMesh(structures,detail=true){
+export function buildingMesh(structures,detail=true,{street=false,compact=false}={}){
   const q=createMeshBuilder();
   for(const s of structures){
     if(s.coastalPavilion)continue;
@@ -108,6 +109,9 @@ export function buildingMesh(structures,detail=true){
       continue;
     }
     if(s.hall){hallMesh(q,s,detail);for(const rings of s.polygons)roof(q,rings,s.roof,p[3]);continue;}
+    const everyday=street&&!s.venue&&!s.gate&&!s.poplar
+      &&['house','urban','retail','industrial'].includes(s.arch?.family);
+    const streetEntry=everyday?streetFront(s):null;
     for(const [index,rings] of s.polygons.entries()){
       const profile=s.shapes[index]?.roofProfile;
       roof(q,rings,s.roof,p[3],profile);
@@ -123,6 +127,7 @@ export function buildingMesh(structures,detail=true){
           if(grandWall(q,a,b,s,hi,normal,detail))continue;
           if(isCenterFront(s,a,b)){centerChurchFront(q,a,b,s.base,hi,profile);continue;}
           if(s.id===1191443)trinityWall(q,a,b,s,hi,normal,detail);
+          else if(everyday)streetFacade(q,a,b,s.base,hi,s,detail&&!compact,normal,a===streetEntry);
           else if(!s.poplar||!houseWall(q,a,b,s,hi,normal,detail,profile))facade(q,a,b,s.base,hi,s,detail,normal);
           if(profile){
             const points=[a,b],u=a[0]*profile.nx+a[1]*profile.nz,v=b[0]*profile.nx+b[1]*profile.nz;
@@ -136,7 +141,8 @@ export function buildingMesh(structures,detail=true){
               if(Math.max(ya,yb)<=hi+.001)continue;
               const v=[[A[0],hi,A[1]],[B[0],hi,B[1]],[B[0],yb,B[1]],[A[0],ya,A[1]]];
               if(ya<=hi+.001)v.push(v.shift());
-              q.quad(v,s.id===1191443?0x936442:s.poplar?.wall??p[0]);
+              if(everyday&&s.id!==1191443)streetGable(q,v,s,a);
+              else q.quad(v,s.id===1191443?0x936442:s.poplar?.wall??p[0]);
             }
           }
         }

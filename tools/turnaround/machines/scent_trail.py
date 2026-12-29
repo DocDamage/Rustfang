@@ -9,7 +9,58 @@ def build(art, out, alt=False):
     car = dict(K=112, f=158, s=555, b=917, g=433, t=(1298, 104, 258, 118)) if alt else dict(K=116, f=159, s=551, b=917, g=428, t=(1291, 108, 285, 116))
     bot = dict(K=107, f=230, s=930, b=1300, g=473, arm=[(320, 98), (337, 160), (350, 228)], sarm=[(945, 98), (960, 150), (940, 235)], leg=[(262, 220), (290, 295), (322, 425)], sleg=[(935, 225), (915, 290), (950, 420)]) if alt else dict(K=92, f=226, s=930, b=1289, g=460, arm=[(312, 150), (325, 205), (325, 265)], sarm=[(940, 150), (945, 195), (920, 260)], leg=[(262, 240), (283, 310), (300, 420)], sleg=[(930, 245), (910, 320), (940, 420)])
     m = Coach('scent-trail'+('-alt' if alt else ''), art, car, bot, den=(0, .96, -.2, .11)); (raker if alt else buggy)(m); m.frame(arm=1., leg=1., body=1., steel='steel', fist='iron', skip=('neck',)); (ossuary if alt else tracker)(m)
+    if not alt: controls(m)
     return m.finish(out, [('door', 'side'), ('fenderF', 'side'), ('fenderR', 'side'), ('bonnet', 'top')], RAKER if alt else TRAIL)
+
+
+def controls(m):
+    # The driver sits on +X and looks down +Z. From the hub the column runs forward
+    # and down through the dash, clear of the seat and the driver's knees.
+    wheel = np.array([.30, 1.56, .078])
+    rake = .37
+    axis = np.array([0, -math.sin(rake), math.cos(rake)])
+    def shaft(t): return wheel+t*axis
+    m.back('cockpit')
+    m.add('shade', box((0, 1.17, .52), (1.14, .46, .16), .024),
+          box((0, 1.085, -.1), (.14, .19, .81), .026))
+    for x in (.30, -.30):
+        for sign in (1, -1):
+            m.add('cloth', box((x+sign*.188, 1.217, -.193), (.077, .108, .41), .029, (.06, 0, 0)))
+            m.add('red', tube([(x+sign*.184, 1.256, -.31), (x+sign*.184, 1.276, -.09),
+                              (x+sign*.184, 1.277, -.022)], .004, 5, 1))
+    m.add('rubber', rod((0, 1.184, .103), (0, 1.23, .103), .065, .023, 16))
+    m.add('steel', rod((0, 1.22, .103), (0, 1.381, .058), .012, seg=10))
+    m.add('black', orb((0, 1.388, .056), .035, 12, 8))
+    m.add('iron', rod(shaft(.012), shaft(.52), .018, seg=16),
+          rod(shaft(.059), shaft(.28), .034, .041, 16),
+          box((0, 1.413, .51), (1.17, .174, .198), .029),
+          box((.30, 1.50, .49), (.34, .109, .147), .033))
+    m.add('steel', rod(shaft(.042), shaft(.066), .037, seg=16),
+          rod(shaft(.279), shaft(.29), .042, seg=16))
+    m.add('rubber', rod(shaft(.30), shaft(.39), .049, .069, 16))
+    for x, r in ((.30, .054), (.198, .036), (.402, .036)):
+        m.add('steel', ring(r-.006, r, .009, (x, 1.482, .41), 'z', 20))
+        m.add('hollow', disc(r-.006, .004, (x, 1.482, .411), 'z', 20, .002))
+        for a in np.linspace(-.88, math.pi+.88, 11):
+            def tick(t): return (x+math.cos(a)*r*t, 1.482+math.sin(a)*r*t, .405)
+            m.add('red' if a < 0 else 'white', rod(tick(.62), tick(.78), .00115, seg=4))
+        m.add('red', rod((x, 1.482, .403), (x-r*.48, 1.482+r*.45, .403), .002, seg=5))
+    for x in (.194, .30, .398):
+        m.add('steel', rod((x, 1.24, .43), (x, 1.056, .358), .009, seg=7))
+        m.add('rubber', box((x, 1.056, .352), (.06, .081, .02), .006, (-.4, 0, 0)))
+
+    wheel_joint(m, 'cockpit', wheel, rake)
+    def at(a, r=.166, z=0.): return (r*math.cos(a), r*math.sin(a), z)
+    m.add('rubber', tube([at(a) for a in np.linspace(0, math.tau, 49)], .015, 10, 1),
+          disc(.034, .011, (0, 0, -.023), 'z', 20, .004))
+    m.add('body', tube([at(math.pi/2+a) for a in (-.052, 0, .052)], .016, 10, 1))
+    m.add('steel', disc(.054, .012, (0, 0, 0), 'z', 24, .003))
+    m.add('red', disc(.028, .014, (0, 0, .023), 'z', 24, .004))
+    for a in (math.pi*1.5, -.13, math.pi+.13):
+        m.add('iron', H([at(a+side*w, r, z) for side in (-1, 1) for z in (-.005, .005)
+                         for r, w in ((.032, .79), (.165, .097))], .003))
+        m.add('hollow', *[disc(.008, .001, at(a, r, -.0055), 'z', 10, .0005) for r in (.087, .122)])
+    m.add('trim', *[disc(.004, .003, at(a, .043, -.013), 'z', 6, .001) for a in round_(6, .14)])
 
 
 def strut(m, x, z, y, lift, coil_='red', w=.62):
@@ -34,7 +85,7 @@ def buggy(m):
     m.put('lightBar', 'head', (0, 2.33, .35), (0, .59, .14), [0, 0, 0], .92, delay=.1); [floodlight(m, (x, 2.34, .36), .125, .15) for x in (-.405, -.135, .135, .405)]; m.add('iron', rod((-.52, 2.18, .28), (.52, 2.18, .28), .035, seg=8), *twice([rod((.40, 2.18, .28), (.40, 2.16, .06), .028, seg=7)]))
     m.put('cockpit', 'pelvis', (0, 1.2, -.2), (0, 0, -.1), [0, 0, 0], .12)
     for x in (.30, -.30): m.add('cloth', H([(x+s*a, y, z) for s in (1, -1) for a, y, z in ((.20, 1.20, -.38), (.24, 1.62, -.50), (.15, 2.02, -.62), (.22, 1.20, -.52), (.2, 1.62, -.64), (.13, 2.0, -.70))], .04), H([(x+s*a, y, z) for s in (1, -1) for a, y, z in ((.22, 1.06, .02), (.22, 1.18, .02), (.22, 1.06, -.5), (.22, 1.22, -.5))], .04)); m.add('red', *[H([(x+s*.10+d, y, z) for d in (-.028, .028) for y, z in ((1.24, -.34), (1.62, -.45), (1.94, -.565), (1.22, -.38), (1.92, -.62))], .003) for s in (1, -1)], box((x, 1.36, -.36), (.34, .05, .03), .004)); m.add('trim', box((x, 1.36, -.335), (.06, .07, .02), .004))
-    steer(m, (.30, 1.60, .22), .16, .9, 'nose', 3, .34, -1); m.add('shade', q2([(.60, 1.44, .62), (.60, 1.30, .42), (.60, 1.1, .7), (.56, .7, .6), (.56, .7, -.6), (.56, 1.05, -.6)], .02)); m.add('iron', q2([(.60, .78, 1.0), (.56, .66, -.9), (.60, .66, .9), (.50, .80, -.9)], .02))
+    m.add('shade', q2([(.60, .97, .62), (.60, .98, .42), (.60, .91, .7), (.56, .7, .6), (.56, .7, -.6), (.56, 1.06, -.6)], .02)); m.add('iron', q2([(.60, .78, 1.0), (.56, .66, -.9), (.60, .66, .9), (.50, .80, -.9)], .02))
     m.put('mirrors', 'chest', (.8, 1.7, .5), (.4, .3, -.1), [0, 0, 0], .4, mirror=True); m.add('iron', rod((.66, 1.58, .56), (.80, 1.70, .52), .016, seg=6), box((.82, 1.73, .52), (.18, .16, .06), .02))
     # the engine and the spare on top of it
     m.put('engine', 'pelvis', (0, 1.1, -1.4), (0, 0, -.2), [0, 0, 0], .14); m.add('iron', box((0, 1.02, -1.42), (.62, .62, .72), .04), q2([(.20, 1.36, -1.2), (.34, 1.52, -1.2), (.20, 1.36, -1.7), (.34, 1.52, -1.66)], .02), art='b'); m.add('steel', *[box((0, 1.24-.11*i, -1.80), (.44-.03*i, .05, .06), .01) for i in range(5)], disc(.10, .05, (.24, .94, -1.80), 'z', 14)); m.add('steel', tube([(-.30, 1.1, -1.5), (-.34, .84, -1.70), (-.36, .80, -1.92)], .055, 9, 3), disc(.085, .06, (-.36, .80, -1.96), 'z', 14)); m.add('hollow', disc(.06, .065, (-.36, .80, -1.962), 'z', 12))

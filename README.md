@@ -9,7 +9,7 @@ In a brawl, each machine gets four lives.
 
 ## Drivers on foot
 
-Open **Game Modes → Drivers on foot** to fight on foot as one of 39 drivers. Choose a machine or its unlocked ALT
+Open **Game Modes → Drivers on foot** to fight on foot as one of 39 drivers. Choose any machine or its ALT
 in character select. Each alternate changes the driver, headgear and weapon models while keeping combat stats.
 Use **Transform** to cycle three signature weapon pairs and three shared pairs while free to act.
 Fire uses the gun. Light and heavy attacks use the melee kit.
@@ -143,13 +143,11 @@ You can also use the [standalone showroom](https://docdamage.github.io/Rustfang-
 Every fighter and all 39 alternates (78 appearances) are available there, without unlock requirements.
 Select an original or ALT portrait, press **T** to transform and pick a move to play it.
 
-In the game, choose an ALT cover on the character select screen after earning its unlock.
-Locked covers explain their challenge; browsing an unlocked model previews it without equipping it.
+The character select screen has all 78 of them from the first match, secret challengers and guests included.
+Browsing previews a model without equipping it. Winning with a chassis still earns its alternate as an award.
 The original and alternate share the same chassis, moves, progression and garage builds.
 
-![Unlocked alternate selected in Quick Match](docs/images/alternates/character-select.jpg)
-
-![Locked alternate with its unlock condition](docs/images/alternates/locked-alternate.jpg)
+![Alternate selected in Quick Match](docs/images/alternates/character-select.jpg)
 
 ![Showroom alternate robot](docs/images/alternates/showroom-robot.jpg)
 

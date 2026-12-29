@@ -47,7 +47,7 @@ export const DEFAULTS = {
   icons: 'auto', stickSwap: false, southpaw: false, invertY: false, boostToggle: false, aimToggle: false,
   rumble: true, carSensitivity: 1, robotSensitivity: 1, aimAssist: true, deadzone: 0.16, curve: 'normal',
   gore: 'full', flashes: true, volume: 0.9, musicVolume: 0.7, effectVolume: 1, voiceVolume: 0.7,
-  hints: true, cameraDistance: 1, quality: 'auto', resolution: 1, cap: 0, outline: 1, fov: 68,
+  hints: true, cameraDistance: 1, quality: 'auto', resolution: 1, cap: 0, exposure: 1, fov: 68,
   reducedMotion: false, holdUltimate: false, triggerPress: 0.35,
   impactFX: 0.25, comicWords: false, comicPanels: false,
   shake: 1, blur: false, palette: 'standard', textScale: 1, holdMash: false,
@@ -57,14 +57,14 @@ export const CHOICES = {
   localPlayers: [1, 2],
   station: CODES, album: Object.keys(ALBUMS), track: Array.from({ length: 21 }, (_, i) => i),
   icons: ['auto', 'xbox', 'playstation', 'nintendo', 'generic'], curve: ['normal', 'linear', 'precise'],
-  quality: ['auto', 'high', 'medium', 'low'], cap: [0, 30, 60, 90, 120, 144],
+  quality: ['auto', 'ultra', 'high', 'medium', 'low'], cap: [0, 30, 60, 90, 120, 144],
   motion: ['system', 'reduced', 'full'],
   palette: ['standard', 'deuteranopia', 'protanopia', 'tritanopia'], gore: GORE_CHOICES,
 };
 export const LIMITS = {
   aimSensitivity: [0.2, 2], gyroSensitivity: [0.2, 2], triggerPress: [0.1, 0.85],
   carSensitivity: [0.4, 2], robotSensitivity: [0.4, 2], cameraDistance: [0.7, 1.5], deadzone: [0, 0.4],
-  resolution: [0.5, 1.5], outline: [0.5, 2], textScale: [0.85, 2], fov: [48, 100],
+  resolution: [0.5, 1.5], exposure: [0.5, 2], textScale: [0.85, 2], fov: [48, 100],
 };
 export function loadOptions() {
   const saved = recall(KEY) ?? {};

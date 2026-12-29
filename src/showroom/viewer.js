@@ -18,7 +18,7 @@ import { booth } from './booth.js';
 import { createDemo, rivalOf } from './demo.js';
 
 export function viewer(canvas) {
-  const options = { flashes: false, gore: 'confetti', outline: 0.9, quality: 'medium', resolution: 1.35, shadowReach: 16 };
+  const options = { flashes: false, gore: 'confetti', outline: 0.9, quality: 'medium', resolution: 1.35 };
   const stage = createStage(canvas, options);
   stage.configure();
   const { camera, scene } = stage;

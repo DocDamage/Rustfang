@@ -84,10 +84,19 @@ export function attachOrthophoto(terrain,area,compact=false){
     // Photograph contains the actual water colour, so remove the semantic water tint.
     if(terrain.material.map!==terrain.material.userData.semanticMap)terrain.material.map?.dispose();
     terrain.material.map=texture;terrain.material.vertexColors=false;terrain.material.needsUpdate=true;
-    const geo=photoRoofGeometry(area);
-    if(!geo.getAttribute('position').count){geo.dispose();return;}
-    const material=inked(new MeshLambertMaterial({map:texture,polygonOffset:true,
-      polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
-    const roof=new Mesh(geo,material);roof.receiveShadow=true;terrain.add(roof);
+    let roof;
+    terrain.userData.refreshPhotoRoof=()=>{
+      if(terrain.userData.released)return;
+      const geo=photoRoofGeometry(area),visible=geo.getAttribute('position').count>0;
+      if(roof){
+        roof.geometry.dispose();roof.geometry=geo;roof.visible=visible;
+        return;
+      }
+      if(!visible){geo.dispose();return;}
+      const material=inked(new MeshLambertMaterial({map:texture,polygonOffset:true,
+        polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+      roof=new Mesh(geo,material);roof.receiveShadow=true;terrain.add(roof);
+    };
+    terrain.userData.refreshPhotoRoof();
   }
 }

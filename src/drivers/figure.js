@@ -1,8 +1,10 @@
+import {impactMotion} from './impact-motion.js';
+import {setRegions} from './regions.js';
+import {addDistanceIndices,distanceDraw} from './distance.js';
 // RF25 models: two skinned surfaces over one painted atlas, each driver with their own proportions.
-import {BackSide,BufferAttribute,BufferGeometry,DoubleSide,Group,LinearMipmapLinearFilter,MeshLambertMaterial,
-  Skeleton,SkinnedMesh,SRGBColorSpace,Texture,Vector3} from 'three';
-import {inked} from '../render/ink/shared.js';
-import {softly} from '../render/ink/soft-light.js';
+import {BufferAttribute,BufferGeometry,Group,LinearMipmapLinearFilter,Skeleton,SkinnedMesh,SRGBColorSpace,Texture,
+  Vector3} from 'three';
+import {driverMaterial} from './surfaces.js';
 import {design} from './atelier/cast.js';
 import {bindCorrectives} from './correctives.js';
 import {bindFingers,fitDriverHands} from './hand-grip.js';
@@ -58,6 +60,16 @@ export function decodeFigure(buffer){
       });
     }
   }
+  if(info.distance){
+    if(info.distance.length!==info.parts.length)throw Error('Missing distance surface');
+    for(const [i,n] of info.distance.entries()){
+      const geo=parts[info.parts[i].name];
+      if(!Number.isInteger(n)||n<=0||n>geo.index.count||n%3)throw Error('Invalid distance surface');
+      const indices=take(Uint16Array,n);
+      if(indices.some(k=>k>=geo.attributes.position.count))throw Error('Invalid distance index');
+      geo.userData.distance=indices;
+    }
+  }
   const paint=take(Uint8Array,info.texture).slice();
   if(cursor!==buffer.byteLength)throw Error('Unexpected figure bytes');
   Object.defineProperty(parts,'figure',{value:{...info,paint}});
@@ -65,7 +77,7 @@ export function decodeFigure(buffer){
 }
 
 /** Unpacks the painted atlas. Without a browser the figure keeps its shape and goes unpainted. */
-export async function paintFigure(parts){
+export async function paintFigure(parts,name=parts.figure.driver){
   const {figure}=parts;
   let map=null;
   if(globalThis.createImageBitmap&&globalThis.document){
@@ -76,9 +88,28 @@ export async function paintFigure(parts){
       needsUpdate:true});
   }
   delete figure.paint;
-  // Pouches, ears and hat corners have no back of their own: from behind, their edges alone would hang in the air.
-  figure.material=inked(softly(new MeshLambertMaterial({map,side:DoubleSide,shadowSide:BackSide})),{lift:.9,line:.81});
-  for(const geo of Object.values(parts))geo.userData.material=figure.material;
+  figure.material=driverMaterial({map},true);
+  if(figure.driver==='hellblock'&&figure.portrait){
+    figure.material.defines={...figure.material.defines,RF_BELLOWS:1};
+    if(name==='hellblock-alt')figure.material.defines.RF_DERBY=1;
+  }
+  if(figure.driver==='pallbearer'&&figure.portrait)figure.material.defines={...figure.material.defines,RF_WAKE:1};
+  if(figure.driver==='tombhaul'&&figure.portrait)figure.material.defines={...figure.material.defines,RF_CRYPT:1};
+  if(figure.portrait)figure.material.defines.RF_FACE_ATLAS=1;
+  if(figure.driver==='skyreaver'&&figure.portrait)figure.material.defines.RF_KITE=1;
+  if(figure.driver==='blacktop'&&figure.portrait)figure.material.defines.RF_LACQUER=1;
+  if(figure.driver==='warbringer'&&figure.portrait)figure.material.defines.RF_BARRAGE=1;
+  if(figure.driver==='railreaper'&&figure.portrait)figure.material.defines.RF_DELAY=1;
+  if(figure.driver==='machwraith'&&figure.portrait)figure.material.defines.RF_JET=1;
+  if(figure.driver==='earthmover'&&figure.portrait)figure.material.defines.RF_GRADE=1;
+  setRegions(parts,name);
+  for(const geo of Object.values(parts)){
+    if(geo.userData.distance){
+      addDistanceIndices(geo,geo.userData.distance);
+      delete geo.userData.distance;
+    }
+    geo.userData.material=figure.material;
+  }
   return parts;
 }
 export function releaseFigure({material}){
@@ -91,14 +122,16 @@ export function releaseFigure({material}){
 /** The same controls as every other driver, set at this figure's own joints. */
 export function figureRig(d,parts,tools){
   const {figure}=parts,{stand,chains=[]}=figure;
+  // Rebuilt drivers have hands modelled around their own weapons. Every other hand is fitted to its grip here.
+  const modelled=Boolean(figure.portrait);
   const root=new Group();
   root.name=d.name;
   root.userData.sculpt=d.id+(d.alt?'-alt':'');
   const {bones,rest,order}=growBones(root,figure.bones);
-  const fitted=fitDriverHands(parts.body,figure,rest);
+  const fitted=modelled?null:fitDriverHands(parts.body,figure,rest);
   // The wide fur hem extends below both soles. Taper the lower edge on
   // both sides of the UV seams, including panels shared with the leg bones.
-  if(root.userData.sculpt==='honey-run-alt'&&bones.pelt0&&!fitted.hem){
+  if(root.userData.sculpt==='honey-run-alt'&&bones.pelt0&&fitted&&!fitted.hem){
     const p=fitted.geometry.attributes.position;
     for(let i=0;i<p.count;i++){
       const back=Math.max(0,Math.min(1,(-p.getZ(i)-.23)*6));
@@ -107,8 +140,8 @@ export function figureRig(d,parts,tools){
     }
     fitted.hem=true;
   }
-  const hands=bindFingers(fitted,bones,rest,order);
-  bindCorrectives(fitted.geometry,bones,rest,order);
+  const hands=fitted?bindFingers(fitted,bones,rest,order):[];
+  if(fitted)bindCorrectives(fitted.geometry,bones,rest,order);
   const control=(parent,name,from)=>{
     const p=rest[name].clone();
     if(from)p.sub(rest[from]);
@@ -119,23 +152,25 @@ export function figureRig(d,parts,tools){
   const limbs=[0,1].map(i=>{
     const arm=control(chest,'arm'+i,'chest'),hand=control(arm,'hand'+i,'arm'+i);
     const leg=control(hips,'leg'+i,'hips'),shin=control(leg,'shin'+i,'leg'+i);
-    const grip=fitted.grips[i];
+    const grip=fitted?.grips[i];
     const items=tools(hand,d,!i,grip,size);
     for(const [slot,item] of items.entries()){
       item.scale.setScalar(size);
-      item.position.copy(grip.center);
-      attachWeapon(item,d,i,slot,grip);
+      if(grip)attachWeapon(item,d,i,slot,grip);
+      else item.position.fromArray(figure.grip[i]).sub(rest['wrist'+i]);
       bones['wrist'+i].add(item);
     }
+    if(!grip)return {arm,hand,leg,shin,items};
     return {arm,hand,leg,shin,items,...hands[i],grip:grip.center.clone(),
       gripRadius:grip.radius,gripHalfLength:grip.halfLength};
   });
   root.add(bones.hips);
   root.updateMatrixWorld(true);
   const skeleton=new Skeleton(order);
-  const [expression, bodyMesh]=['face','body'].map(name=>{
-    const skin=new SkinnedMesh(name==='body'?fitted.geometry:parts[name],figure.material);
+  const [expression,bodyMesh]=['face','body'].map(name=>{
+    const skin=new SkinnedMesh(name==='body'&&fitted?fitted.geometry:parts[name],figure.material);
     skin.name=name;
+    distanceDraw(skin,bones.chest);
     skin.frustumCulled=false;
     skin.castShadow=skin.receiveShadow=true;
     root.add(skin);
@@ -143,6 +178,7 @@ export function figureRig(d,parts,tools){
     return skin;
   });
   return {root,hips,chest,face,limbs,d,flies:null,bones,skeleton,skins:2,expression,bodyMesh,stand,
+    impactMotion:impactMotion(bodyMesh,figure.impact),
     physics:optionalPhysics(figure, root.userData.sculpt),
     chains:chains.map(chain=>({...chain,tip:new Vector3(...chain.tip).sub(rest[chain.bones.at(-1)])}))};
 }

@@ -8,7 +8,7 @@ import { decodeFolk } from '../src/render/crowd/folk-store.js';
 import { createPose, pole, hand, tool, clearPose } from '../src/render/crowd/pose.js';
 import { TAILOR } from '../src/sculpted/folk.js';
 import { actWalk, actWork } from '../src/render/crowd/acting.js';
-import { realismPilot } from '../src/sculpted/realism.js';
+import { isRealistic } from '../src/sculpted/realism.js';
 
 const names = [...TAILOR];
 const root = new Group();
@@ -101,7 +101,7 @@ for (const [i, name] of names.entries()) {
   assert.deepEqual(joints.slice(0,12), body.slice(48,60));
   draw(i, 2, -35);
   assert(!mesh.visible && root.getObjectByName('folk-far').visible);
-  if (name === realismPilot && /^rf0(0[4-9]|10)/.test(name)) {
+  if (isRealistic(name) && /^rf0(0[4-9]|10)/.test(name)) {
     const sack = name.startsWith('rf005');
     const who = FOLK.indexOf(name);
     const palm = side => {

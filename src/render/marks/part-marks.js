@@ -1,22 +1,18 @@
 // What has happened to each part of a machine. The parts are the same in both forms, so their dents, scribbles and
 // stains go with them. Four rows of numbers per part, read by the shaders:
-//   row 0: scribbles, dents, goo, soot      row 1: the way it smears, in metres      row 2: lamps knocked out
+//   row 0: scribbles, dents, goo, soot      row 1: reserved      row 2: lamps knocked out
 //   row 3: the colour of whatever it was replaced with, and how much of it shows
-import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector3 } from 'three';
-import { SMEAR, WEAR } from '../../config/marks.js';
+import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
+import { WEAR } from '../../config/marks.js';
 import { clamp01 } from '../../core/maths.js';
-
-const way = new Vector3();
 
 export function createPartMarks(bones) {
   const count = bones.length;
   const data = new Float32Array(count * 16);
   const map = new DataTexture(data, count, 4, RGBAFormat, FloatType);
   Object.assign(map, { minFilter: NearestFilter, magFilter: NearestFilter, needsUpdate: true });
-  const last = Array.from({ length: count }, () => new Vector3());
   const order = bones.map((_, i) => i);
   const gaps = new Float32Array(count);
-  let fresh = true;
   let stained = 0; // time until the texture has to be sent again for slow changes
 
   /** Runs `change(part, share)` on the parts nearest a point, the nearest one most. */
@@ -73,30 +69,8 @@ export function createPartMarks(bones) {
       stained = 0.2;
       map.needsUpdate = true;
     },
-    /** `local` is where each part sits on the machine, and `base` where the machine stands. */
-    smear(local, base, dt) {
-      if (dt <= 0) return;
-      let any = false;
-      local.forEach(({ elements: e }, i) => {
-        const at = (count + i) * 4;
-        way.set(last[i].x - e[12], last[i].y - e[13], last[i].z - e[14]).divideScalar(dt);
-        last[i].set(e[12], e[13], e[14]);
-        const speed = way.length();
-        const pull = fresh ? 0 : clamp01((speed - SMEAR.from) / (SMEAR.full - SMEAR.from));
-        if (pull === 0 && data[at + 3] === 0) return;
-        any = true;
-        way.transformDirection(base).multiplyScalar(Math.min(SMEAR.most, speed * SMEAR.time) * pull);
-        data[at] = way.x;
-        data[at + 1] = way.y;
-        data[at + 2] = way.z;
-        data[at + 3] = pull;
-      });
-      fresh = false;
-      if (any) map.needsUpdate = true;
-    },
     clear() {
       data.fill(0, 0, count * 12);
-      fresh = true;
       map.needsUpdate = true;
     },
   };

@@ -11,7 +11,7 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   await prepareSculpt(id,alt);
   const parts=sculptOf({id,alt});
   if(!parts||Object.keys(parts).length!==(parts.figure?2:11))throw Error('Missing '+key);
-  counts.push(Object.values(parts).reduce((n,geo)=>n+geo.index.count/3,0));
+  counts.push(Object.values(parts).reduce((n,geo)=>n+Math.min(geo.index.count,geo.drawRange.count)/3,0));
   delete globalThis.RUSTFANG_SCULPTS[key];
 }
 delete globalThis.RUSTFANG_SCULPTS;

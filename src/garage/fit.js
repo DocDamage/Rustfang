@@ -98,7 +98,10 @@ export function fitKit(id, parts, fit, sticker = 'none') {
         return extra.length ? { ...fitted, shape: [...fitted.shape, ...extra] } : fitted;
       }) });
   }
-  for (const slot of SLOTS) if (fit[slot]) add(fit[slot], MODELS[fit[slot]](mounts, parts));
+  for (const slot of SLOTS) if (fit[slot]) {
+    const mount = slot === 'guns' ? { ...mounts, driver: id } : mounts;
+    add(fit[slot], MODELS[fit[slot]](mount, parts));
+  }
   if (sticker !== 'none') {
     const pieces = decal(mounts, sticker).pieces.filter(({ on }) => !kit.hides.has(on));
     add(`decal-${sticker}${pieces.map(({ on }) => on)}`, { pieces });

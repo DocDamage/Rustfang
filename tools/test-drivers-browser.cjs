@@ -64,14 +64,15 @@ const path=require('node:path');
   });
   if(process.env.DRIVER_MATRIX){
    const ids=await page.evaluate(async()=>(await import('/src/config/fighters.js')).ALL_IDS);
-   assert.equal(ids.length,25);
+   const roster=await page.evaluate(async()=>Object.keys((await import('/src/drivers/roster.js')).DRIVERS));
+   assert.deepEqual([...ids].sort(),roster.sort());
    for(const id of ids)for(const alt of [false,true]){
     if(process.env.CLIP_ID&&process.env.CLIP_ID!==id+(alt?'-alt':''))continue;
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(id))continue;
     const state=await page.evaluate(async({id,alt})=>{
      const g=__omGame.game,m=g.match,w=m.world,place=g.arenas.plan('Empty yard');
      const {rulesFor}=await import('/src/modes/catalog.js');
-     const {DRIVERS}=await import('/src/drivers/roster.js');
+     const {driverOf}=await import('/src/drivers/roster.js');
      m.go(place);await m.choose(id,false);
      // Grant this session's test fighter the reward without writing to the save.
      m.wear(id,{badges:{...m.player.badges,altOwned:true}},alt);
@@ -80,16 +81,17 @@ const path=require('node:path');
      for(let j=0;j<12;j++)m.draw(1,.065,.065,false);
      g.stage.page.samples=0;g.stage.draw();
      const gl=g.stage.renderer.getContext();gl.finish();
-     const model=g.stage.scene.getObjectsByProperty('name',DRIVERS[id].name).find(o=>o.visible);
+     const model=g.stage.scene.getObjectsByProperty('name',driverOf(id,alt).name).find(o=>o.visible);
      if(model?.userData.sculpt!==id+(alt?'-alt':''))throw Error('Missing Blender model '+id);
      return [w.hero.def.id,!!w.hero.variant,!!w.hero.driver,!m.view.group.visible,!!model,!gl.isContextLost()];
     },{id,alt});
     console.log('Game',id,alt,state);
+    const label=id+(alt?'-alt':'');
+    const clip=label===process.env.CLIP_ID;
+    const record=clip||!!process.env.RECORD_IDS?.split(',').includes(label);
+    let frames;
     if(process.env.MOTION_MATRIX){
-     const label=id+(alt?'-alt':'');
-     const clip=label===process.env.CLIP_ID;
-     const record=clip||!!process.env.RECORD_IDS?.split(',').includes(label);
-     const frames=await page.evaluate(require('./sculpt/exercise.cjs'),{id,alt,record,clip});
+     frames=await page.evaluate(require('./sculpt/exercise.cjs'),{id,alt,record,clip});
      for(const [name,data] of Object.entries(frames)){
       const file=path.join(process.env.CAPTURE,label+'-'+name+'.jpg');
       require('node:fs').writeFileSync(file,Buffer.from(data,'base64'));
@@ -97,7 +99,6 @@ const path=require('node:path');
      console.log('PASS skinned motion',label);
     }
     if(process.env.SCULPT_PHOTOS){
-     const label=id+(alt?'-alt':'');
      for(const close of [true,false]){
       const snap=await page.evaluate(({label,close})=>{
        const {stage}=__omGame.game;
@@ -120,6 +121,12 @@ const path=require('node:path');
       const file=path.join(process.env.SCULPT_PHOTOS,label+(close?'-detail':'')+'.jpg');
       require('node:fs').writeFileSync(file,Buffer.from(snap,'base64'));
      }
+    }
+    // Give the real blink another chance without advancing the matched portraits or clip.
+    if(frames&&record&&!frames.blink){
+     const blink=await page.evaluate(require('./sculpt/exercise.cjs'),{id,alt,record:true,blinkOnly:true});
+     require('node:fs').writeFileSync(path.join(process.env.CAPTURE,label+'-blink.jpg'),
+       Buffer.from(blink.blink,'base64'));
     }
     assert.deepEqual(state,[id,alt,true,true,true,true]);assert.deepEqual(errors,[]);
    }

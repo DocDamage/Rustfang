@@ -1,37 +1,26 @@
+import { cloudVolume } from './cloud-volume.js';
+import { CLOUDS } from './clouds.js';
 import { Color, Vector3, Vector4 } from 'three';
 import { SHARED } from './ink/shared.js';
 import { INK } from '../config/ink.js';
 import { LOOK } from '../config/look.js';
 
 export function skyWeather(material) {
-  const air={value:new Vector4()},sun={value:new Vector4()};
+  const air={value:new Vector4(0,0,.27,0)},sun={value:new Vector4(.4,.78,-.48,1)};
+  const layers={value:12},timber={value:0};
+  material.userData.timber=timber;
   material.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{air,sun,cloudMap:SHARED.inkNoise});
+    Object.assign(s.uniforms,{air,sun,cloudMap:SHARED.inkNoise,layers,timber,vaporCells:{value:cloudVolume()}});
     s.vertexShader='varying vec3 skyRay;\n'+s.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nskyRay=position;');
-    s.fragmentShader='varying vec3 skyRay;uniform vec4 air,sun;uniform sampler2D cloudMap;\n'+
-      s.fragmentShader.replace('#include <opaque_fragment>',`
-      if(sun.w>0.){
-        vec3 r=normalize(skyRay);
-        vec2 uv=(r.xz/max(.085,r.y+.06)-air.xy*.0018)*.122;
-        float detail=texture2D(cloudMap,uv*2.4).a;
-        float billow=texture2D(cloudMap,uv+detail*.025).r*.56+detail*.27+texture2D(cloudMap,uv*5.).g*.17;
-        float cover=smoothstep(.62-air.z*.39,.79-air.z*.39,billow)*smoothstep(-.02,.15,r.y);
-        float warm=1.-smoothstep(.0,.36,abs(sun.y));
-        float alignment=max(0.,dot(r,sun.xyz));
-        vec3 horizon=mix(vec3(.58,.73,.88),vec3(1.,.36,.12),warm);
-        vec3 sky=mix(horizon,vec3(.07,.27,.57),smoothstep(.0,.68,r.y));
-        sky=mix(vec3(.009,.016,.06),sky,smoothstep(-.14,.09,sun.y));
-        sky+=vec3(1.,.63,.26)*(pow(alignment,35.)*.8+smoothstep(.9997,.99994,alignment)*5.);
-        sky+=smoothstep(.9998,.99998,dot(r,-sun.xyz))*vec3(.78,.86,1.);
-        vec3 vapor=mix(vec3(.39,.48,.59),vec3(1.,.94,.85),detail);
-        sky=mix(sky,vapor*sun.w,cover);
-        sky=mix(sky,vec3(.62,.68,.75)*sun.w,air.w*.72);
-        outgoingLight=mix(outgoingLight*sun.w,sky,smoothstep(-.075,.05,r.y));
-      }
+      '#include <begin_vertex>\nskyRay=position;').replace('#include <project_vertex>',`
+      vec4 mvPosition=vec4(mat3(viewMatrix)*position,1.);
+      gl_Position=projectionMatrix*mvPosition;
+      gl_Position.z=gl_Position.w;`);
+    s.fragmentShader=CLOUDS+s.fragmentShader.replace('#include <opaque_fragment>',`
+      outgoingLight=diffuseColor.rgb*atmosphere(normalize(skyRay));
       #include <opaque_fragment>`);
   };
-  return {air,sun};
+  return {air,sun,layers};
 }
 
 const gold=new Color(0xff9a52),day=new Color(0xfef6df),moon=new Color(0x90afff);
@@ -40,11 +29,19 @@ export function outdoorLighting(scene,sky,sun,fill){
   const haze=new Color(),light=new Color();
   return {
     direction,
+    setSteps(level,ultra){ u.layers.value=ultra?22:[16,14,11,7][level]; },
     update(a,active){
       SHARED.climate.value.set(active?a.cloud:0,Math.min(1,a.water*.28+a.rain*.5),a.dx,a.dz);
       SHARED.roadWeather.value.set(a.water,a.rain,a.soil,a.dx*.15);
+      SHARED.climate.value.set(active?a.cloud:0,Math.min(1,a.water*.28+a.rain*.5),a.dx,a.dz);
       scene.userData.air=active?a:null;
-      if(!active){u.sun.value.w=0;direction.set(62,118,-74);return;}
+      if(!active){
+        direction.set(62,118,-74);
+        u.air.value.set(a.dx,a.dz,.42,.28);
+        u.sun.value.set(.4,.78,-.48,1);
+        sun.color.copy(SHARED.inkSun.value).multiplyScalar(1/INK.sunGain);
+        return;
+      }
       u.air.value.set(a.dx,a.dz,a.cloud,a.fog);
       u.sun.value.set(a.sx,a.sy,a.sz,a.light);
       direction.set(a.sx,a.sy,a.sz).multiplyScalar(a.sy<0?-150:150);

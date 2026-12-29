@@ -235,6 +235,7 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     feelLanding();
     climbHolds(dt);
     updateCarMotion(car, f, s.forward, alpha, dt, time, rig.carLean, rig.bike);
+    mesh.solid.userData.induction.value = car.induction * (1 - f.flip.p);
     habits.update(s, f, dt, world.time, world);
     unfold.update(f, s, time, dt);
     gear += ((f.gear.on ? 1 : 0) - gear) * damp(16, dt);
@@ -273,7 +274,6 @@ export function createFighterView(first, world, mesh, { model, style }, owner = 
     keepClear(base, motion.y, shown > 0.99 && f.body.grounded && !f.body.afloat && !curved
       && time - f.trick.at < f.trick.time, dt);
     if (hook.has) hook.update(f, style.reels, world.time, dt);
-    mesh.marks.smear(placer.local, base, dt);
     mesh.marks.settle(dt, f.armor / f.def.armor, f.gasp.on || f.arms.burn > 0,
       Boolean(world.ruin?.hulls.roomAt(f.body.x, f.body.y, f.body.z)));
     flash *= 1 - damp(11, dt);

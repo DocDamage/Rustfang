@@ -8,15 +8,6 @@ function tree(q,t,detail){
   if(kind==='broadleaf')return elmTree(q,t,detail);
   drawBlock(q,{x,z,hx:.26,hz:.26,y0:y,y1:y+h*.82,yaw:.12},
     {hex:0x64513c,top:0x9a7953,band:false,size:4});
-  if(kind==='palm'){
-    for(let i=0;i<9;i++){
-      const a=i*Math.PI*2/9,dx=Math.sin(a),dz=Math.cos(a);
-      const p=(r,side,up)=>[x+dx*r+dz*side,y+up,z+dz*r-dx*side];
-      const mid=h*.9,tip=mid-2.4;
-      q.quad([p(0,-.15,h),p(w*.65,-.9,mid+.7),p(w*1.7,0,tip),p(w*.65,.9,mid+.7)],0x4c795a);
-      q.quad([p(w*.65,.9,mid+.7),p(w*1.7,0,tip),p(w*.65,-.9,mid+.7),p(0,-.15,h)],0x527d5d);
-    }return;
-  }
   const n=7;
   for(let k=0;k<4;k++){
     const base=y+h*(.22+k*.15),top=y+h*(.65+k*.12),r=w*(1-k*.2);

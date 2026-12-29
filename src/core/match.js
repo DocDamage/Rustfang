@@ -33,6 +33,7 @@ import { loadLook } from '../vehicles/roster.js';
 import { randomParts } from '../build/builds.js';
 import { randomSign } from '../build/signature.js';
 import { dress } from '../build/dress.js';
+import { variantOf } from '../modes/variants.js';
 import { paceOf } from './slow.js';
 import { createWatch } from './watch.js';
 import { createMatchView } from './match-view.js';
@@ -140,7 +141,7 @@ export function createMatch(stage, input, buildOf, testPlace = undefined) {
     wear(id = player.def.id, { parts, paint, sign, badges } = buildOf(id), alternate) {
       const before=player.variant;
       player.badges = badges ?? buildOf(id).badges;
-      player.variant = player.badges?.altOwned && (alternate ?? player.badges.alt) ? id : null;
+      player.variant = (alternate ?? player.badges?.alt) && variantOf(id) ? id : null;
       dress(player, id, parts, paint, sign);
       if (before!==player.variant && cast.views.length) show();
     },

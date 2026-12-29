@@ -47,5 +47,6 @@ export const INK = {
   paper: 0.085,
 };
 
-// Machines take numbers from here up, `step` apart; everything lower is scenery.
-export const MARK = { scenery: 1, props: 24, people: 30, effects: 44, plain: 60, machine: 200, step: 6, most: 8 };
+// Drivers and machines each take a separate range, `step` apart; everything lower is scenery.
+export const MARK = { scenery: 1, props: 24, people: 30, effects: 44, plain: 60, driver: 80, machine: 200, step: 6,
+  most: 8 };

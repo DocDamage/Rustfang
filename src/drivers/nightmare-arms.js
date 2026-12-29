@@ -2,6 +2,7 @@
 // hand weapons cut from the same stuff. Grips are at the origin; barrels, shafts and blades run along +Z.
 import {bench,iron,steel,brass,gold,cream,bone,red,wood,navy,blue,glass,plum,mould} from './nightmare-arms/bench.js';
 import {kits,lockerArm,lockerGun} from './nightmare-arms/locker.js';
+import {longArms} from './nightmare-arms/longarms.js';
 import {whistleMaul,furnaceBell,daisyFoil,briarShears,capstanFist,abyssAnchor,spoolLance,gallowsHook,velvetMic,
   bansheeHorn,beaconCollar,jawTrap} from './nightmare-arms/heirlooms.js';
 import {honeyDipper,hiveFlail,vesperCane,wingGuillotine,stormYoke,spinebreaker,lensRifle,
@@ -27,13 +28,18 @@ const tarnish={[cream]:0x8f8068,[gold]:0x9a7430,[brass]:0x6f5228,[red]:0x571c22,
 export function nightTool(id,i,gun,alt,o,r,c,t,fitted){
   if(!kits[id]||i>2)return false;
   const [at,plain,worse]=sheets[id][gun?'gun':'arm']??[],own=at===i&&(alt?worse:plain);
+  const form=!gun&&i===1&&!own&&longArms[id];
   const tint=pen=>(color,...rest)=>pen(tarnish[color]??color,...rest);
-  const k=bench(...(alt&&!own?[o,r,c,t].map(tint):[o,r,c,t]));
+  const k=bench(...(alt&&!own&&!form?[o,r,c,t].map(tint):[o,r,c,t]));
   if(gun&&fitted)k.grip=()=>{};
   if(own){own(k);return true;}
+  if(form){form(k,alt);return true;}
   if(at===i&&plain)plain(k);
   else (gun?lockerGun:lockerArm)(k,i,kits[id]);
-  if(alt)for(let j=0;j<4;j++)for(const q of [-1,1])
-    k.spike(iron,[q*.03,.05,.14+j*.075],[q*.075,.12,.17+j*.075],.034);
+  if(alt){
+    const rootX=gun?.03:.015,rootY=gun?.05:.012;
+    for(let j=0;j<4;j++)for(const q of [-1,1])
+      k.spike(iron,[q*rootX,rootY,.14+j*.075],[q*.075,.12,.17+j*.075],.034);
+  }
   return true;
 }

@@ -3,31 +3,47 @@ import {driverHead} from './atelier/face.js';
 import {grotesque} from './grotesque.js';
 import { faceDetails } from './details.js';
 // Bake each articulated segment into a single inked vertex-colour mesh.
-import {BoxGeometry,Color,CylinderGeometry,Float32BufferAttribute,Group,Mesh,MeshLambertMaterial,
-  SphereGeometry,BufferGeometry,Matrix4,Euler,Vector3} from 'three';
-import {inked} from '../render/ink/shared.js';
+import {BoxGeometry,Color,CylinderGeometry,Float32BufferAttribute,Group,Mesh,
+  SphereGeometry,BufferGeometry,Matrix3,Matrix4,Euler,Vector3} from 'three';
+import {driverMaterial} from './surfaces.js';
 const shapes=[new SphereGeometry(.5,12,8),new BoxGeometry(),new CylinderGeometry(.5,.5,1,10),
   new CylinderGeometry(.015,.5,1,9)].map(g=>g.toNonIndexed());
-const mat=inked(new MeshLambertMaterial({vertexColors:true,flatShading:true}));
+const mat=driverMaterial({vertexColors:true});
 export function joint(parent,x=0,y=0,z=0){
   const g=new Group();g.position.set(x,y,z);parent.add(g);return g;
 }
-export function sculpt(parent,draw){
+const turned=[new SphereGeometry(.5,24,16),null,new CylinderGeometry(.5,.5,1,20)]
+  .map(g=>g?.toNonIndexed());
+export function sculpt(parent,draw,polished=false){
+  const normals=[],rotation=new Matrix3();
   const p=[],c=[],m=new Matrix4(),v=new Vector3(),t=new Color();
   function shape(which){
     return (color,x,y,z,w,h,d,roll=0,pitch=0,yaw=0)=>{
-      const a=shapes[which].attributes.position;
+      const attrs=((polished&&turned[which])||shapes[which]).attributes;
+      const a=attrs.position;
       m.makeRotationFromEuler(new Euler(pitch,yaw,roll)).scale(v.set(w,h,d)).setPosition(x,y,z);
+      if(polished)rotation.getNormalMatrix(m);
       t.setHex(color);
       for(let i=0;i<a.count;i++){
+        if(polished){
+          v.fromBufferAttribute(attrs.normal,i).applyNormalMatrix(rotation);normals.push(v.x,v.y,v.z);
+        }
         v.fromBufferAttribute(a,i).applyMatrix4(m);p.push(v.x,v.y,v.z);c.push(t.r,t.g,t.b);
       }
     };
   }
-  draw(...shapes.map((_,i)=>shape(i)));
+  function stamp(color,positions,normal){
+    t.setHex(color);
+    for(let i=0;i<positions.count;i++){
+      if(polished){v.fromBufferAttribute(normal,i);normals.push(v.x,v.y,v.z);}
+      v.fromBufferAttribute(positions,i);p.push(v.x,v.y,v.z);c.push(t.r,t.g,t.b);
+    }
+  }
+  draw(...shapes.map((_,i)=>shape(i)),stamp);
   const g=new BufferGeometry();
   g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('color',new Float32BufferAttribute(c,3));
-  g.computeVertexNormals();
+  if(polished)g.setAttribute('normal',new Float32BufferAttribute(normals,3));
+  else g.computeVertexNormals();
   const mesh=new Mesh(g,mat);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
 export const ink=0x19131e,ivory=0xffebbd,red=0x8c2132;

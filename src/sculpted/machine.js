@@ -1,8 +1,7 @@
-// Machines as sculpts: clean paint and real metal under the sculpts' light, in place of grime, chips and pen shading.
+// Machines as sculpts: clean paint and real metal under the shared linear light, in place of grime and chips.
 import { Color, SRGBColorSpace } from 'three';
 import { createMachineMaterial } from '../render/machine-material.js';
-import { SHADING } from '../render/ink/soft-light.js';
-import { SCULPT_LIGHT, SCULPT_PAINT } from './light.js';
+import { SCULPT_PAINT } from './light.js';
 
 /** What every machine is built with. `shine` is how glossy a colour is and `wear` how metallic. */
 const COMMON = {
@@ -47,7 +46,7 @@ const CLEAN = `
 vec4 art = texture(skins, vec3(vSkin.xy, floor(vSkin.z + 0.5)));
 diffuseColor.rgb = diffuseColor.rgb * (1.0 - art.a) + art.rgb;
 float worn = grain(vLocal * 9.0) * 0.62 + grain(vLocal * 27.0) * 0.38;
-float chipped = 0.0;
+float chipped = 0.0, filthy = 0.0;
 // Parts from the garage have their edges here and no openness.
 float sculptOpen = vCrease.x < 0.0 ? clamp(-vCrease.x - 0.02, 0.0, 1.0) : 1.0;
 vec2 sculptFinish = vec2(vCrease.x < 0.0 ? vFinish.y : min(vFinish.y, 0.5) * step(vPaint, 0.5), vFinish.x);
@@ -65,7 +64,7 @@ if (vSkin.z < -0.5) {
   diffuseColor.rgb = diffuseColor.rgb * (1.0 - art.a) + art.rgb;
 }
 float worn = grain(vLocal * 9.0) * 0.62 + grain(vLocal * 27.0) * 0.38;
-float chipped = 0.0;
+float chipped = 0.0, filthy = 0.0;
 // Parts from the garage have their edges here and no openness.
 float sculptOpen = vCrease.x < 0.0 ? clamp(-vCrease.x - 0.02, 0.0, 1.0) : 1.0;
 vec2 sculptFinish = vec2(vCrease.x < 0.0 ? vFinish.y : min(vFinish.y, 0.5) * step(vPaint, 0.5), vFinish.x);
@@ -91,10 +90,27 @@ const RELIEF_NORMAL = `
 }
 `;
 
+// Lacquer over paint, bare metal where the sculpt has it, and wounds and goo as on every other machine.
+const FINISH = `
+float gone = 0.0, wet = room ? 0.0 : climate.y * smoothstep(-0.26, 0.68, N.y);
+#ifdef COATED
+  gone = hurt.y;
+  wet = max(wet, goo);
+  ao *= 1.0 - hurt.x * 0.62;
+#endif
+float shine = clamp(sculptFinish.y, 0.0, 1.0) * (1.0 - gone * 0.6);
+metal = mix(clamp(sculptFinish.x, 0.0, 1.0), 0.95, gone);
+rough = clamp(1.0 - 0.82 * shine - wet * 0.2, 0.125, 0.95);
+coat = max(wet * 0.82, (1.0 - metal) * smoothstep(0.76, 0.92, shine) * 0.9);
+ao *= clamp(sculptOpen, 0.04, 1.0);
+surfaceReflect = clamp(0.32 * metal + 0.27 * coat + 0.28 * wet, 0.0, 0.73);
+`;
+
 export function createSculptedMachine(skins, ink, marks, coat, sculptMaps = null) {
   const relief = Boolean(sculptMaps?.colour && sculptMaps?.relief);
-  const material = createMachineMaterial(skins, { line: relief ? 0.68 : 0.5, ...ink, lift: 0.9 }, marks, coat, {
+  const material = createMachineMaterial(skins, { ...ink, line: 0 }, marks, coat, {
     wear: relief ? RELIEF_WEAR : CLEAN,
+    finish: FINISH,
     light(shader) {
       if (relief) {
         shader.uniforms.sculptColour = { value: sculptMaps.colour };
@@ -104,8 +120,7 @@ export function createSculptedMachine(skins, ink, marks, coat, sculptMaps = null
       const maps = relief
         ? 'uniform sampler2D sculptColour;\nuniform sampler2D sculptRelief;\nuniform float sculptDepth;\n' : '';
       let frag = shader.fragmentShader
-        .replace('void main() {', `${maps}${SCULPT_LIGHT}\n${SCULPT_PAINT}\nvoid main() {`)
-        .replace(SHADING, 'inkSculpt(diffuseColor.rgb, normal, sculptOpen, sculptFinish)');
+        .replace('void main() {', `${maps}${SCULPT_PAINT}\nvoid main() {`);
       if (relief) frag = frag.replace('#include <normal_fragment_maps>', RELIEF_NORMAL);
       shader.fragmentShader = frag;
     },

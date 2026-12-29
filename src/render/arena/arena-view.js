@@ -13,7 +13,7 @@ import { createTheatre } from './theatre.js';
 import { createYard } from './yard.js';
 import { createStageSurround } from '../stages/stage-surround.js';
 import { createZoneView } from './zone-view.js';
-import { inked } from '../ink/shared.js';
+import { architecture } from '../architecture.js';
 
 const keyOf = (part) => JSON.stringify([part.piece, part.style ?? '']);
 
@@ -21,7 +21,7 @@ const keyOf = (part) => JSON.stringify([part.piece, part.style ?? '']);
 export function createArenaView(place, skins, world, surround = createYard) {
   const atlas = createArenaAtlas();
   const root = new Group();
-  const solid = inked(new MeshLambertMaterial({ map: atlas, vertexColors: true, polygonOffset: true,
+  const solid = architecture(new MeshLambertMaterial({ map: atlas, vertexColors: true, polygonOffset: true,
     polygonOffsetFactor: -1, polygonOffsetUnits: -6 }));
   const zones = createZoneView();
   const inTheWay = new Set();

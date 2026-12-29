@@ -1,5 +1,5 @@
 // One painted sheet per venue. Signs face traffic on both sides of the gantry.
-import { CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
+import { CanvasTexture, DoubleSide, Mesh, MeshLambertMaterial, SRGBColorSpace } from 'three';
 import { createRng } from '../../core/rng.js';
 import { station } from '../../config/track.js';
 import { inked } from '../ink/shared.js';
@@ -30,17 +30,60 @@ function crowd(c, rng) {
   }
 }
 
+function racingBanner(c,rng,label,i){
+  const bg=c.createLinearGradient(0,0,0,256);
+  bg.addColorStop(0,i===1?'#874533':'#293238');
+  bg.addColorStop(.67,i===1?'#642617':'#111518');
+  bg.addColorStop(1,'#333432');
+  c.fillStyle=bg;
+  c.fillRect(0,0,1024,256);
+  c.fillStyle='#c25828';
+  c.fillRect(0,234,1024,8);
+  c.fillRect(0,14,1024,4);
+  c.save();
+  c.transform(1,0,-.16,1,20,0);
+  for(let j=0;j<4;j++){
+    c.fillStyle=j%2?'#c2602d':'#bead89';
+    c.fillRect(48+j*19,65,11,128);
+  }
+  c.fillStyle='#ede9de';
+  c.textBaseline='middle';
+  c.font='bold 152px "Arial Black", sans-serif';
+  c.fillText(label,143,142,830);
+  c.restore();
+  c.fillStyle='#b6aca1';
+  c.font='bold 19px Arial, sans-serif';
+  c.fillText(['R U S T F A N G    /    M O T O R    S P E E D W A Y','R U S T F A N G','S E R V I C E'][i],167,47);
+  for(let j=0;j<15;j++){
+    const x=j*72+8;
+    for(const y of [8,248]){
+      c.beginPath();c.arc(x,y,3,0,7);c.fill();
+    }
+    c.fillStyle='#00000026';c.fillRect(x,0,2,256);
+    c.fillStyle='#d2c7af';
+  }
+  for(let j=0;j<1380;j++){
+    c.fillStyle=j%2?'#1b14104a':'#a492753e';
+    c.fillRect(rng.range(0,1024),rng.range(0,256),rng.range(1,6),rng.range(.2,2));
+  }
+}
+
 function artwork(rome) {
   const el = document.createElement('canvas');
   el.width = el.height = 1024;
   const c = el.getContext('2d');
   const rng = createRng(86);
-  crowd(c, rng);
+  if(rome)crowd(c,rng);
   const words = rome ? ['BLOOD AND GLORY', 'VICTORIA', 'ARENA  •  XII']
     : ['WASTELAND GP', 'FULL THROTTLE', 'PIT LANE'];
   for (const [i, label] of words.entries()) {
     c.save();
     c.translate(0, 256 * (i + 1));
+    if(!rome){
+      racingBanner(c,rng,label,i);
+      c.restore();
+      continue;
+    }
     c.fillStyle = [BLACK, RED, TEAL][i];
     c.fillRect(0, 0, 1024, 256);
     c.strokeStyle = i === 0 ? GOLD : CREAM;
@@ -48,7 +91,7 @@ function artwork(rome) {
     c.strokeRect(12, 12, 1000, 232);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = rome ? 'bold 145px Georgia, serif' : '176px Rustfang, Impact, sans-serif';
+    c.font = 'bold 145px Georgia, serif';
     c.fillStyle = CREAM;
     c.fillText(label, 512, 142, 795);
     for (const s of [-1, 1]) {
@@ -98,9 +141,6 @@ export function createBoards(rome) {
     for (const s of [-1, 1]) {
       for (const k of [-1, 1]) sign(-63 * s + k * 1.38, 19.7, s * 200, 29.9, 6.6, k * Math.PI / 2, 1);
       const yaw = s > 0 ? Math.PI : 0;
-      for (let i = 0; i < 3; i++) {
-        for (const x of [-15, 15]) sign(x, 13.5 + i * 7, s * (231 + i * 4), 29.9, 7, yaw, 0, 2);
-      }
       sign(0, 32.2, 219 * s, 58, 4, yaw, 2);
       sign(s * 63, 8, s * -231.05, 28, 2, Math.PI + yaw, 3);
       for (const i of [22, 30, 46, 54]) {
@@ -109,6 +149,17 @@ export function createBoards(rome) {
       }
     }
   }
-  const material = inked(new MeshBasicMaterial({ map: artwork(rome), side: DoubleSide }));
+  const material=new MeshLambertMaterial({map:artwork(rome),side:DoubleSide});
+  material.onBeforeCompile=s=>{
+    s.fragmentShader='uniform float floodPower;\n'+s.fragmentShader.replace('// RF_FINISH',`
+      float light=smoothstep(.25,.965,vMapUv.y);
+      float paper=texture2D(inkNoise,plane*.127).b;
+      base*=.8+.33*paper;
+      totalEmissiveRadiance+=base*(.16+light*.39+floodPower*.96);
+      rough=.49+.31*paper;
+    `);
+  };
+  material.customProgramCacheKey=()=>'arena-boards';
+  inked(material);
   return new Mesh(q.build(), material);
 }

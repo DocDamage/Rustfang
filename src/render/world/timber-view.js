@@ -4,7 +4,7 @@ import { TILE } from '../arena/arena-atlas.js';
 import { slab,rod } from './timber-kit.js';
 import { timberShore } from './timber-shore.js';
 import { timberLoading } from './timber-loading.js';
-export { timberTrees,timberColor } from './timber-forest.js';
+export { timberColor } from './timber-forest.js';
 export { timberPiece } from './timber-mill.js';
 
 const steel=0x37464d,rust=0x9f412e,primer=0xd56c3e,cream=0xe4ddbb,zinc=0x849790;

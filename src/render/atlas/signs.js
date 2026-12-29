@@ -1,5 +1,5 @@
 // Shop signs, posters, roof grit and other surfaces that are not walls or windows.
-import { fill, frame, hatch, INK, shape, stroke } from './ink.js';
+import { fill, frame, INK, shape, stroke } from './ink.js';
 
 const FULL = 256;
 
@@ -22,7 +22,7 @@ export function paintSign(c, rng, [name, board, letters]) {
   fill(c, '#00000026', 0, 96, FULL * 2, 32);
   frame(c, rng, 10, 10, 492, 108, 5, letters);
   frame(c, rng, 2, 2, 508, 124, 8);
-  c.font = '78px Rustfang, Impact, "Arial Black", sans-serif';
+  c.font = '78px Impact, "Arial Black", sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillStyle = INK;
@@ -39,7 +39,7 @@ export function paintNeon(c, rng, [name, gas]) {
   fill(c, '#1b1724', 0, 0, FULL * 2, 128);
   frame(c, rng, 2, 2, 508, 124, 8);
   Object.assign(c, { textAlign: 'center', textBaseline: 'middle', lineJoin: 'round', strokeStyle: gas, lineWidth: 5 });
-  c.font = '74px Rustfang, Impact, "Arial Black", sans-serif';
+  c.font = '74px Impact, "Arial Black", sans-serif';
   c.lineWidth = 11;
   c.strokeText(name, 256, 67, 430);
   c.fillStyle = '#1b1724'; // leaves only the outside of each letter
@@ -63,7 +63,7 @@ function posters(c, rng) {
     fill(c, '#00000055', -w * 0.32, -h * 0.18, w * 0.64, h * 0.46);
     frame(c, rng, -w / 2, -h / 2, w, h, 4);
     c.fillStyle = INK;
-    c.font = '24px Rustfang, Impact, sans-serif';
+    c.font = '24px Impact, sans-serif';
     c.textAlign = 'center';
     c.fillText(text, 0, -h * 0.28, w * 0.86);
     c.restore();
@@ -126,7 +126,6 @@ const EXTRA = {
       fill(c, '#00000012', x + 8, 0, 8, FULL);
     }
     for (let i = 0; i < 7; i++) fill(c, '#5a42343c', rng.range(0, 230), rng.range(0, 120), rng.range(5, 14), 130);
-    hatch(c, rng, 20, 200, 160, 12, '#00000040');
   },
   hazard: (c, rng) => {
     fill(c, '#b8a04e', 0, 0, FULL, FULL);
@@ -136,7 +135,7 @@ const EXTRA = {
     stroke(c, rng, 0, 252, FULL, 252, 8);
   },
   graffiti: (c, rng) => {
-    c.font = '120px Rustfang, Impact, "Arial Black", sans-serif';
+    c.font = '120px Impact, "Arial Black", sans-serif';
     c.textAlign = 'center';
     c.lineJoin = 'round';
     c.lineWidth = 16;

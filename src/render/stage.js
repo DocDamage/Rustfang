@@ -1,3 +1,8 @@
+import { reducedMotion } from '../core/input/accessibility.js';
+import { environmentProbe } from './environment-probe.js';
+import { sunShadows } from './sun-shadows.js';
+import { localLights } from './local-lights.js';
+import { waterAt, floorOf } from '../physics/land.js';
 import {fixedView} from "./sports/depth.js";
 import {createClubPass} from './club-pass.js';
 import { outdoorLighting } from './atmosphere.js';
@@ -10,16 +15,11 @@ import { INK } from '../config/ink.js';
 import { adjustQuality, resetQuality, pixelRatio } from './quality.js';
 import { LOOK, QUALITY } from '../config/look.js';
 import { installInk } from './ink/chunks.js';
-import { localLights } from './local-lights.js';
-import { realismPilot } from '../sculpted/realism.js';
-import { createPage as linearPage } from './ink/gear/page.js';
-import { installInk as installLinear } from './ink/gear/chunks.js';
 import { createPage } from './ink/page.js';
 import { SHARED } from './ink/shared.js';
 import { createSky } from './sky.js';
 
-if (realismPilot) installLinear();
-else installInk();
+installInk();
 
 export function createStage(canvas, options = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -40,17 +40,10 @@ export function createStage(canvas, options = {}) {
   scene.userData.stageSky = sky;
   const fill = new HemisphereLight(LOOK.skyLight, LOOK.groundLight, LOOK.fillPower);
   const sun = new DirectionalLight(LOOK.sun, LOOK.sunPower);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(LOOK.shadowSize, LOOK.shadowSize);
-  // A turntable only needs to cover the platform. Scale the depth offset
-  // with shadow texel size so boot and wheel shadows stay in contact.
-  const reach = options.shadowReach ?? LOOK.shadowReach;
-  sun.shadow.bias = -0.0006 * (reach / LOOK.shadowReach);
-  sun.shadow.normalBias = 0.06 * (reach / LOOK.shadowReach);
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 320 });
-  scene.add(sky, fill, sun, sun.target);
-
-  const page = (realismPilot ? linearPage : createPage)(renderer, scene.fog, options);
+  scene.add(sky,fill);
+  const shadows=sunShadows(scene,sun);
+  let lighting,source;
+  const page = createPage(renderer, scene.fog, options);
   const fixed=software?fixedView(renderer,scene,page):null;
 
   const quality = {};
@@ -62,18 +55,29 @@ export function createStage(canvas, options = {}) {
     const step = QUALITY.steps[quality.step];
     renderer.setPixelRatio(pixelRatio(quality.step, options, devicePixelRatio));
     renderer.setSize(width, height, false);
-    page.level = quality.step;
     page.samples = step.samples;
-    sun.castShadow = step.shadows;
+    page.level=quality.step;
+    page.ultra=options.quality==='ultra';
+    daylight.setSteps(quality.step,page.ultra);
+    shadows.configure(quality.step);
     page.compact=quality.step===3;
     scene.userData.lowRoad=page.compact;
     SHARED.inkCompact.value=page.compact?1:0;
   }
 
   const clubPass=createClubPass(renderer);
+  const probe=environmentProbe(renderer,scene,page);
   const reflect=createReflection(renderer,scene,compact);
-  let land,override=false,lighting,source;
+  let land,override=false;
   const daylight=outdoorLighting(scene,sky,sun,fill);
+  function prepareView(eye,key){
+    lighting?.(eye.position,sun.intensity<1.95,page.machines);
+    probe(eye,key,source?.place);
+    reflect(eye,land,page.ultra);
+    const {x,y,z}=eye.position;
+    const water=waterAt(land,x,z);
+    page.uniforms.uSubmerged.value=water>y&&floorOf(land,x,z)<water?water-y:0;
+  }
   const stage = {
     renderer, scene, camera, quality, page, compact, software,
     releaseTeamView() {
@@ -102,11 +106,15 @@ export function createStage(canvas, options = {}) {
       if (adjustQuality(quality, options, fps)) applyQuality();
     },
     atmosphere(world){
-      if(realismPilot && source!==world){
-        source=world;lighting=localLights(world,options);
+      if(source!==world){
+        source=world;
+        lighting=localLights(world,options);
       }
       land=world.colliders.land;
       daylight.update(world.air,!override);
+      const rain=world.air.rain;
+      const wipe=!override&&!reducedMotion(options)&&!options.reducedMotion&&rain>.06;
+      SHARED.bladeSweep.value=wipe?(.5-.5*Math.cos(world.time*6.2))*Math.min(1,rain*4):0;
     },
     vegasTime(minutes) {
       const hour=minutes/60;
@@ -148,12 +156,7 @@ export function createStage(canvas, options = {}) {
     /** Keeps the sky and the sun's shadow window around the action. */
     follow(x, y, z, eye = camera) {
       sky.position.copy(eye.position);
-      const snap = (reach * 2) / LOOK.shadowSize * 8;
-      const sx = Math.round(x / snap) * snap;
-      const sy = Math.round(y / snap) * snap;
-      const sz = Math.round(z / snap) * snap;
-      sun.target.position.set(sx, sy, sz);
-      sun.position.copy(sun.target.position).add(daylight.direction);
+      shadows.follow(x,y,z,daylight.direction);
     },
     /** Thins the haze, so the arena editor can see from one end to the other. */
     clearAir(on) {
@@ -162,23 +165,21 @@ export function createStage(canvas, options = {}) {
     },
     /** Width of the screen over its height. */
     get aspect() { return width / Math.max(1, height); },
-    /** With a `panel`, draws only that part of a comic page. */
+    /** A finisher camera can replace just one panel of the previous frame. */
     drawHalf(eye, side) {
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
-      lighting?.(eye.position,sun.intensity<1.95,page.machines);
-      reflect(eye,land);
+      prepareView(eye,side+1);
       page.draw(scene, eye, { x: side * 0.5, y: 0, w: 0.5, h: 1, split: true });
     },
     draw(panel = null, eye = camera) {
       if(fixed){
-        if(stage.fixedTeam&&!panel&&eye===camera)return fixed(stage.fixedTeam,eye);
+        if(stage.fixedTeam&&!panel&&eye===camera){page.resetMotion();return fixed(stage.fixedTeam,eye);}
         fixed(null);
       }
-      if(stage.club&&!panel&&eye===camera)return clubPass.draw(stage.club,eye);
+      if(stage.club&&!panel&&eye===camera){page.resetMotion();return clubPass.draw(stage.club,eye);}
       clubPass.release();
       SHARED.inkTime.value = (performance.now() / 1000) % 600;
-      lighting?.(eye.position,sun.intensity<1.95,page.machines);
-      reflect(eye,land);
+      prepareView(eye,0);
       page.draw(scene, eye, panel);
     },
   };

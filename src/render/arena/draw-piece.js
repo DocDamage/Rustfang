@@ -22,10 +22,13 @@ export function drawPiece(part, theme) {
   const q = createMeshBuilder();
   if (theme && k === 'block') {
     const p = part.piece;
-    const hex = theme.rome ? (p.y === 7 ? 0xbd8e57 : 0xb68e75) : (p.x < 0 ? 0x964927 : 0x75637f);
-    const top = theme.rome ? (p.y === 7 ? 0xdeaf68 : 0xdbc18c) : 0xb8915f;
-    for (const block of part.blocks) drawBlock(q, block, { hex, top, tile: 'plain', band: !theme.rome });
-  } else if (theme?.rome && k === 'wedge') part.blocks.forEach((b) => drawWedge(q, b, true));
+    const hex = theme.rome ? (p.y === 7 ? 0xbd8e57 : 0xb68e75) : (p.x < 0 ? 0x928576 : 0x81786a);
+    const top = theme.rome ? (p.y === 7 ? 0xdeaf68 : 0xdbc18c) : 0xa69983;
+    for (const block of part.blocks) {
+      const tile=theme.rome?'plain':'panel';
+      drawBlock(q,block,{hex,top,tile,band:!theme.rome&&p.h<6});
+    }
+  } else if (theme && k === 'wedge') part.blocks.forEach((b) => drawWedge(q, b, theme.rome, !theme.rome));
   else if (k === 'block' && part.style) part.blocks.forEach(b => drawStageBlock(q, b, part.style));
   else if (draw) draw(q, part, part.piece);
   else part.blocks.forEach((b) => drawBeam(q, b));

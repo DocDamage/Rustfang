@@ -14,8 +14,7 @@ import { canFade, drawGroup, joinedTo, outlineOf } from './city/groups.js';
 import { createLandView } from './city/land-view.js';
 import { createWheelView } from './city/wheel-view.js';
 import { createFadeMaterial } from './fade-material.js';
-import { inked } from './ink/shared.js';
-import { withNeon } from './neon.js';
+import { architecture } from './architecture.js';
 import { createQuadBuilder } from './quad-builder.js';
 import { createRuinView } from './ruin/ruin-view.js';
 
@@ -30,10 +29,10 @@ export function createCityView(place, atlas, skins, world) {
   const root = new Group();
   const roots = Array.from({ length: BLOCKS }, () => new Group());
   root.add(...roots);
-  const solid = inked(withNeon(new MeshLambertMaterial({ map: atlas, vertexColors: true })));
+  const solid = architecture(new MeshLambertMaterial({ map: atlas, vertexColors: true }));
   const line = new LineBasicMaterial({ color: LOOK.edge });
   const rideAtlas = createArenaAtlas();
-  const rideSolid = inked(new MeshLambertMaterial({ map: rideAtlas, vertexColors: true, polygonOffset: true,
+  const rideSolid = architecture(new MeshLambertMaterial({ map: rideAtlas, vertexColors: true, polygonOffset: true,
     polygonOffsetFactor: -1, polygonOffsetUnits: -6 }));
   const buildings = [];
   const turning = [];

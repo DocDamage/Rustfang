@@ -1,5 +1,6 @@
 // Bespoke contestant models. Parts start at their own joints and share only the renderer's solid primitives.
 import { box, lathe, loft, plate, ring, rod, tube, twin } from '../../parts/pieces.js';
+import {glove} from './contestant-hands.js';
 
 const coat = (hex, shine = 0.02, wear = 0) => ({ hex, shine, wear });
 const bevel = (color, size, at, cut = 0.018) => box(color, size, at, { cut });
@@ -32,6 +33,7 @@ const femur = (suit, armor, side) => [
 const neck = (skin) => rod(skin, [0.078, 0.085, 0.145, 'y', 9], [0, 0, 0]);
 
 const maraColors = {
+  gloveFold:coat(0x371b21,.08,.1),
   orange: coat(0xeb5f26, 0.18, 0.14), hot: coat(0xff9438, 0.28, 0.07), leather: coat(0x571f22, 0.04, 0.12),
   ink: coat(0x23202b, 0.09), skin: coat(0xbf8268), lip: coat(0x73383a), hair: coat(0x2b2023, 0.08),
   strand: coat(0x562b23, 0.17), white: coat(0xffe8c7), tape: coat(0xe4c8a3), steel: coat(0xbba692, 0.42, 0.2),
@@ -88,11 +90,8 @@ const mara = {
     ...[-0.107,-0.147,-0.191].map((y) => box('white', [0.127, 0.016, 0.019], [0, y, 0.074],
       { cut: 0.005, turn: [0, 0, side * 0.2] })),
   ]),
-  hands: [-1, 1].map((side) => [
-    bevel('leather', [0.122, 0.132, 0.102], [0, -0.041, 0.014], 0.035),
-    bevel('hot', [0.137, 0.063, 0.082], [0, -0.09, 0.045], 0.022),
-    bevel('leather', [0.049, 0.085, 0.079], [0.047 * side, -0.033, 0.023], 0.018),
-  ]),
+  hands: [-1,1].map(side=>glove('mara',side)),
+  grips: [glove('mara',-1,'tool'),glove('mara',-1,'gun')],
   legs: [-1, 1].map((side) => [
     ...femur('ink', 'leather', side),
     box('orange', [0.027, 0.359, 0.088], [side * 0.082, -0.185, 0], { cut: 0.008 }),
@@ -112,6 +111,7 @@ const mara = {
 };
 
 const luzColors = {
+  gloveFold:coat(0x302432,.08,.1),
   red: coat(0xda284b, 0.45, 0.11), flare: coat(0xff5f6f, 0.32), gold: coat(0xf2b547, 0.46, 0.12),
   ink: coat(0x252335, 0.18), plum: coat(0x4d2c49, 0.12), white: coat(0xffe6d2, 0.08),
   skin: coat(0xc88d70), lip: coat(0x854653), hair: coat(0x28243a, 0.12),
@@ -164,11 +164,8 @@ const luz = {
       bevel('red', [0.132, 0.143, 0.143], [0, -0.164, 0], 0.025),
       bar('gold', 0, -0.169, 0.081, 0.11, 0.037)],
   ],
-  hands: [-1, 1].map((side) => [
-    bevel('plum', [0.094, 0.113, 0.066], [0, -0.043, 0], 0.019),
-    bevel('skin', [0.084, 0.053, 0.066], [side * 0.003, -0.078, 0.008], 0.017),
-    bar('gold', 0, -0.045, 0.041, 0.081, 0.025),
-  ]),
+  hands: [-1,1].map(side=>glove('luz',side)),
+  grips: [glove('luz',-1,'tool'),glove('luz',-1,'gun')],
   legs: [-1, 1].map((side) => [
     ...femur('ink', side < 0 ? 'gold' : 'red', side),
     box(side < 0 ? 'gold' : 'red', [0.038, 0.31, 0.08], [side * 0.076, -0.172, 0],

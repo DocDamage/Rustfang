@@ -57,7 +57,10 @@ export const wingGuillotine=k=>{
   k.shaft(dark,-.34,.5,.05);
   for(let i=0;i<7;i++)k.c(rust,0,0,-.2+i*.07,.056,.01,.056,i%2?.7:-.7,Q);
   for(const z of [-.27,.22,.3])k.collar(steel,z,.075,0,.04);
-  k.ring(steel,0,-.4,.06,.022);k.o(ruby,0,0,-.4,.05,.05,.05);
+  k.ring(steel,0,-.4,.06,.022);
+  round(3,a=>k.line(steel,[[0,.016*Math.sin(a),-.4+.016*Math.cos(a)],
+    [0,.061*Math.sin(a),-.4+.061*Math.cos(a)]],.012));
+  k.o(ruby,0,0,-.4,.05,.05,.05);
   round(5,a=>k.spike(steel,[0,.06*Math.sin(a+Math.PI),-.4+.06*Math.cos(a+Math.PI)],[0,.12*Math.sin(a+Math.PI),
     -.4+.12*Math.cos(a+Math.PI)],.035,.03));
   k.o(ruby,0,0,.53,.09,.09,.15);
@@ -113,6 +116,8 @@ export const spinebreaker=k=>{
     k.spike(cream,[0,p[1]-w*.4,p[2]+.03],[0,p[1]-w*.4-.11+u*.03,p[2]+.045],.048,.026);
     for(const q of [-1,1])k.r(red,q*(.027-u*.01),p[1],p[2],.006,w*.55,.014);
   }
+  k.span(k.r,brass,at(.92),[0,.09,.885],.042,.047);
+  k.collar(brass,.862,.055,.088,.035);
   k.arc(bone,-.03,.76,.16,.75,-1.5,12,u=>.012+.075*Math.sin(Math.PI*(.15+u*.85)),0,.45);
 };
 export const lensRifle=k=>{

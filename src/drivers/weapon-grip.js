@@ -6,20 +6,25 @@ export function attachWeapon(item, d, i, slot, grip) {
   if (!i) item.children[0].rotation.x = Math.PI / 2;
 }
 
+/** How far a fitted handle moves a kit's gun, so that its bores can move along. */
+export function reachOf(grip, scale, d, slot) {
+  const bow = d.id === 'highwire' && slot === 2;
+  return [0, grip.halfLength / scale + (bow ? .14 : .056), bow ? -.14 : -.05];
+}
+
 const gripColour = 0x251e27;
 
 // Emit handle geometry into the existing weapon mesh, preserving a single
 // draw per visible prop. Authoring dimensions precede the driver's uniform
 // prop scale. The knuckle clearance is based on the hand, not weapon width.
-export function fitHandle(pens, grip, scale, gun, d, slot) {
+// `dry` only returns the shifted pens, for finding out whether a kit draws this slot at all.
+export function fitHandle(pens, grip, scale, gun, d, slot, dry = false) {
   const radius = grip.radius / scale, half = grip.halfLength / scale;
-  const cylinder = pens[2], diameter = 2 * radius;
+  const cylinder = dry ? () => {} : pens[2], diameter = 2 * radius;
   if (gun) {
     // +Y runs along the handle, +Z along the bore. The receiver sits above
     // the thumb with a tang that reaches through its underside.
-    const bow = d.id === 'highwire' && slot === 2;
-    const lift = half + (bow ? .14 : .056);
-    const reach = bow ? .14 : .05;
+    const [, lift, back] = reachOf(grip, scale, d, slot), reach = -back;
     const top = lift + .056, bottom = -half - .017;
     cylinder(gripColour,0,(top+bottom)/2,0,diameter,top-bottom,diameter);
     cylinder(d.trim,0,bottom,0,diameter*1.16,.014,diameter*1.16);

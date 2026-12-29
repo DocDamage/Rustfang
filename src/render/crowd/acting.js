@@ -5,7 +5,7 @@ import { clearPose, R } from './pose.js';
 import { idle, sway } from './moves.js';
 import { FOLK } from '../../config/folk.js';
 import { gait117, usesFab } from './rf117-motion.js';
-import { isGasReview, isSewerReview, reviewCast } from '../../sculpted/realism.js';
+import { isGasWorker, isSewerWorker, isRealistic } from '../../sculpted/realism.js';
 import { sewerHaul } from './jobs/sewer.js';
 import { carryGasWrench, gasValve } from './jobs/gas.js';
 
@@ -27,11 +27,11 @@ export function actWork(p, who, t) {
     return;
   }
   const time = Math.max(0, t);
-  if (isSewerReview(FOLK[who])) sewerHaul(p,time);
-  else if (isGasReview(FOLK[who])) gasValve(p,time);
+  if (isSewerWorker(FOLK[who])) sewerHaul(p,time);
+  else if (isGasWorker(FOLK[who])) gasValve(p,time);
   else {
     jobOf(who).work(p,time);
-    if(FOLK[who]==='rf001a'&&reviewCast.includes('rf001a')) {
+    if(FOLK[who]==='rf001a'&&isRealistic('rf001a')) {
       const wrist = p.hands[R];
       const call = Math.max(0,Math.min(1,(wrist.y-.98)/.4));
       // Bring the crossing hand to the side of this officer's actual shoulder mic.
@@ -49,7 +49,7 @@ export function actWalk(p, who, beat, speed, t, scared = false) {
   clearPose(p, keeps ? 'walk' : 'run');
   if (usesFab(FOLK[who])) {
     gait117(p, beat, speed);
-    if (keeps && isGasReview(FOLK[who])) carryGasWrench(p);
+    if (keeps && isGasWorker(FOLK[who])) carryGasWrench(p);
     else if (keeps) job.walk?.(p, t, beat);
     return;
   }

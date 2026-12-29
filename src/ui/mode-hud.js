@@ -9,6 +9,7 @@ export function createModeHud() {
   const title=make('strong','boss-title'), caption=make('small','boss-caption');
   const cinema=fill(make('div','boss-cinema'),title,caption);
   const root = fill(make('div', 'mode-hud'), name, info, clock, note, cinema);
+  root.hidden = cinema.hidden = true;
   const setName = textSetter(name), setInfo = textSetter(info);
   const setClock = textSetter(clock), setNote = textSetter(note);
   const setTitle=textSetter(title),setCaption=textSetter(caption);

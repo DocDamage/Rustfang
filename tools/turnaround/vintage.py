@@ -110,6 +110,32 @@ def steer(m, c, r, lean=.9, rim='brass', spokes=4, column=.4, face=1, handles=0)
     if column: m.add('iron', rod(c-n*.02, c-n*column, r*.12, seg=8))
 
 
+def wheel_joint(m, host, centre, rake):
+    # The same local wheel and rake follow the host's entire path through the fold.
+    parent = m.parts[host]['info']
+    delta = np.array(centre)-parent['car']['p']
+    folded = np.array(parent['bot']['p'])+parent.get('fold', 1.)*delta
+    home = dict(p=list(centre), r=[rake, 0., 0.])
+    packed = dict(p=folded.tolist(), r=home['r'])
+    m.part('steeringWheel', m.CAR, (0, 0, 0), home, parent['bone'], packed,
+           handwheel=-4.8, column=host, delay=parent['delay'])
+
+
+def coach_wheel(m, host, c, r, rake, length, spokes):
+    axis = np.array([0, -math.sin(rake), math.cos(rake)])
+    def at(t): return np.array(c)+axis*t
+    m.back(host)
+    m.add('iron', rod(at(.012), at(length), .019, seg=12))
+    m.add('brass', rod(at(.027), at(.062), .029, seg=12),
+          rod(at(length*.65), at(length*.92), .022, .034, 12))
+    wheel_joint(m, host, c, rake)
+    m.add('wood', tube([(r*math.cos(a), r*math.sin(a), 0) for a in np.linspace(0, math.tau, 41)], .014, 9, 1))
+    m.add('trim', disc(.041, .016, (0, 0, 0), 'z', 20, .005))
+    m.add('brass', disc(.026, .009, (0, 0, -.02), 'z', 20, .003))
+    for a in round_(spokes, -math.pi/2):
+        m.add('trim', rod((0, 0, 0), (r*math.cos(a), r*math.sin(a), 0), .011, .007, 8))
+
+
 def rail(m, pts, h, color='brass', r=.014, ball=.035, rope='rope', sag=.05):
     """Posts with a ball on each, and a rope or a bar from one to the next."""
     tops = [(x, y+h, z) for x, y, z in pts]; m.add(color, *[rod(p, q, r, seg=7) for p, q in zip(pts, tops)], *[orb(q, ball, 9, 7) for q in tops], *[disc(r*2.2, .012, p, 'y', 9, .004) for p in pts])

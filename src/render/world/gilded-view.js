@@ -215,35 +215,3 @@ export function gildedDetail(group,plan,detail=true){
   if(geo.attributes.position.count)return geo;
   geo.dispose();return null;
 }
-export function gildedTrees(trees,detail=true){
-  const q=createMeshBuilder();
-  for(const t of trees){
-    const {x,y,z,h,w}=t,spin=x*.31+z*.41,dx=Math.cos(spin),dz=Math.sin(spin);
-    const joint=(a,b,r)=>[x+Math.cos(a)*r+dx*b*b*.58,y+b*h,z+Math.sin(a)*r+dz*b*b*.58];
-    const sides=detail?7:5,steps=detail?9:2;
-    for(let i=0;i<sides;i++)for(let j=0;j<steps;j++){
-      const a=i*tau/sides,b=(i+1)*tau/sides,u=j/steps,v=(j+1)/steps;
-      const p=(a,t)=>joint(a,t,.4-.16*t+.11*Math.pow(t,7));
-      q.quad([p(a,u),p(a,v),p(b,v),p(b,u)],j%2?0x8c6842:0x755438);
-    }
-    const n=detail?17:10,splits=detail?5:2;
-    for(let i=0;i<n;i++){
-      const a=spin+i*2.399,c=Math.cos(a),s=Math.sin(a),t=i/n;
-      const len=w*(1.51-.9*t+.1*Math.sin(i)),drop=4.6-7.2*t;
-      const tip=(f,side,ridge)=>{
-        const r=len*f,b=(.05+.63*Math.sin(f*Math.PI))*side;
-        return [x+dx*.58+c*r-s*b,y+h+4.4*f*(1-f)-f*drop+ridge,z+dz*.58+s*r+c*b];
-      };
-      for(let j=0;j<splits;j++){
-        const r=j/splits,v=(j+1)/splits;
-        const col=t<.22?0x687442:t>.63?0x84a457:0x4d8552;
-        if(!detail)q.quad([tip(r,-1,0),tip(r,1,0),tip(v,1,0),tip(v,-1,0)],col);
-        else for(const sign of [-1,1]){
-          const pts=[tip(r,0,.16),tip(r+.05,sign,0),tip(v,sign,-.16),tip(v,0,.16)];
-          q.quad(sign===1?pts:pts.reverse(),col,{shade:sign===1?1:.83});
-        }
-      }
-    }
-  }
-  return q.build();
-}

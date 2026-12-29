@@ -1,4 +1,4 @@
-/* Slanted bars: armor, turbo, heat, super and Rage. */
+/* Gauges for armor, turbo, heat, super and Rage. */
 .bar-row {
   display: flex;
   align-items: center;
@@ -10,10 +10,10 @@
   position: relative;
   box-sizing: border-box;
   width: clamp(130px, 24vmin, 230px);
-  height: 14px;
-  padding: 3px;
+  height: 12px;
+  padding: 2px;
   background: var(--ink);
-  transform: skewX(-18deg);
+  transform: skewX(-6deg);
 }
 
 .bar-track :is(i, u) {
@@ -25,7 +25,7 @@
 
 .bar-track u {
   position: absolute;
-  inset: 3px;
+  inset: 2px;
   height: auto;
   background: var(--paper);
   transition: transform 0.45s ease-in 0.35s;
@@ -77,11 +77,11 @@
 
 @keyframes nope {
   25% {
-    transform: skewX(-18deg) translateX(-7px);
+    transform: skewX(-6deg) translateX(-7px);
   }
 
   75% {
-    transform: skewX(-18deg) translateX(7px);
+    transform: skewX(-6deg) translateX(7px);
   }
 }
 

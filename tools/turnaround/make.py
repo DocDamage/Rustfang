@@ -17,8 +17,20 @@ else:
         t = time.time(); cast = importlib.import_module('cast.'+name.replace('-', '_'))
         folder = root/'docs/images/drivers'; drawn = dict(getattr(cast, 'PAGE', {})); sheet = folder/('alternate-turnarounds' if name.endswith('-alt') else 'turnarounds')/cast.SHEET
         if 'cols' in drawn: sheet, drawn['views'], drawn['split'] = page(folder/'nightmares/Sheets'/cast.SHEET, drawn.pop('cols'), drawn.pop('feet'), cast.GROUND+56, cast.GROUND, under=drawn.pop('under', False), bare=drawn.pop('bare', None))      # two figures on a sheet
+        if name in ('guttermaw-alt', 'tombhaul-alt', 'skyreaver-alt', 'machwraith-alt',
+                    'railreaper-alt', 'earthmover-alt'):
+            sheet = folder/'turnarounds'/cast.SHEET
         page_ = Sheet(sheet, cast.GROUND, **drawn); page_.weave = True; figure = cast.build(page_)
         studio.scene(name, name, figure.grids, figure.bones, figure.meta, out)
+        portraits = ('hellblock', 'hellblock-alt', 'sawtooth', 'sawtooth-alt',
+                     'pallbearer', 'pallbearer-alt', 'gallows', 'gallows-alt',
+                     'guttermaw', 'guttermaw-alt', 'greasetrap', 'greasetrap-alt',
+                     'skidrift', 'skidrift-alt', 'tombhaul', 'tombhaul-alt',
+                     'skyreaver', 'skyreaver-alt', 'blacktop', 'blacktop-alt', 'warbringer', 'warbringer-alt',
+                     'machwraith', 'machwraith-alt', 'railreaper', 'railreaper-alt', 'earthmover', 'earthmover-alt')
+        if name in portraits:
+            from portrait.bake import apply_portrait
+            apply_portrait()
         studio.export(out/(name+'.rfm'))
         if '--save' in args or '--blend' in args:
             folder = out if '--blend' in args else root/'art/drivers'

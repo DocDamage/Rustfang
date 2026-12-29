@@ -1,8 +1,8 @@
 // Launch pads, boost strips and hoops: the bright, moving parts of the arena.
 import {
-  BoxGeometry, CanvasTexture, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   PlaneGeometry,
-  RepeatWrapping, RingGeometry, SRGBColorSpace, TorusGeometry,
+  RingGeometry, TorusGeometry,
 } from 'three';
 import { ARENA_LOOK as HUE } from '../../config/arena-look.js';
 import { damp } from '../../core/maths.js';
@@ -11,22 +11,41 @@ import { inked } from '../ink/shared.js';
 const lit = new Color();
 const base = new Color();
 
-function chevrons() {
-  const el = document.createElement('canvas');
-  el.width = 128;
-  el.height = 64;
-  const c = el.getContext('2d');
-  c.fillStyle = '#2c4a4a';
-  c.fillRect(0, 0, 128, 64);
-  c.fillStyle = '#ffffff';
-  c.beginPath();
-  for (const [x, y] of [[8, 60], [64, 26], [120, 60], [120, 38], [64, 4], [8, 38]]) c.lineTo(x, y);
-  c.fill();
-  const map = new CanvasTexture(el);
-  map.wrapT = RepeatWrapping;
-  map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 8;
-  return map;
+// Inlaid moving chevrons above a wet tread plate. The rails remain fixed as boost engages.
+function accelerator(zone){
+  const m=new MeshLambertMaterial({polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  const advance={value:0};
+  m.userData.advance=advance;
+  m.defines={USE_UV:''};
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.slide=advance;
+    shader.uniforms.lengthM={value:zone.hz*2};
+    shader.fragmentShader='uniform float slide,lengthM;\n'+shader.fragmentShader.replace('// RF_FINISH',`
+      vec2 p=vUv;
+      float across=abs(p.x-.5)*2.;
+      float distance=p.y*lengthM;
+      float seam=abs(fract(distance*.721)-.5);
+      float pulse=fract(distance*.26-.49*across-slide);
+      float aa=clamp(fwidth(pulse)*.47,.006,.115);
+      float band=1.-smoothstep(.05-aa,.05+aa,abs(pulse-.5));
+      float strip=smoothstep(.895,.93,across)*(1.-smoothstep(.948,.973,across));
+      float arrows=band*(1.-smoothstep(.77,.83,across));
+      float bolted=abs(fract(p.x*7.)-.5);
+      float gap=1.-smoothstep(.006,.037,min(seam,bolted));
+      float metalGrain=(fleck.b-.5)*.091;
+      vec3 light=base;
+      base=vec3(.116,.127,.127)+metalGrain;
+      base*=1.-.69*gap;
+      base*=1.-.44*smoothstep(.84,.87,across);
+      metal=.79;
+      rough=.45+metalGrain-climate.y*.236;
+      coat=climate.y;
+      totalEmissiveRadiance+=light*(arrows*1.6+strip*.93)*(.93-.45*gap);
+      surfaceReflect=.45;
+    `);
+  };
+  m.customProgramCacheKey=()=>'acceleration-plate';
+  return inked(m);
 }
 
 const glow = (hex) => new MeshBasicMaterial({ color: hex });
@@ -57,11 +76,9 @@ const MAKE = {
       spring.scale.set(pulse, 1, pulse);
     };
   },
-  strip(z, group, shared) {
-    const map = shared.chevrons.clone();
-    map.repeat.set(1, Math.max(1, Math.round(z.hz * 0.8)));
-    const plate = new Mesh(new PlaneGeometry(z.hx * 2, z.hz * 2), new MeshBasicMaterial({ map, color: HUE.strip,
-      polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+  strip(z, group) {
+    const plate = new Mesh(new PlaneGeometry(z.hx*2,z.hz*2),accelerator(z));
+    plate.receiveShadow=true;
     plate.rotation.set(-Math.PI / 2, 0, Math.PI);
     plate.position.y = 0.04;
     group.add(plate);
@@ -71,7 +88,8 @@ const MAKE = {
       group.add(rail);
     }
     return (item, now, dt, since) => {
-      map.offset.y -= dt * (since < 0.7 ? 7 : 2.2);
+      const u=plate.material.userData.advance;
+      u.value=(u.value+dt*(since<.7?4.1:1.13))%1;
       plate.material.color.copy(base.setHex(HUE.strip)).lerp(lit.setHex(0xffffff), Math.max(0, 1 - since * 2) * 0.7);
     };
   },
@@ -107,7 +125,6 @@ const REST = { pad: 0.4, strip: 0.6, hoop: 1.2 };
 
 export function createZoneView() {
   const root = new Group();
-  const shared = { chevrons: chevrons() };
   let items = [];
 
   function clear() {
@@ -128,7 +145,7 @@ export function createZoneView() {
         group.position.set(zone.x, zone.y, zone.z);
         group.rotation.y = zone.yaw;
         root.add(group);
-        return { zone, move: MAKE[zone.kind](zone, group, shared) };
+        return { zone, move: MAKE[zone.kind](zone, group) };
       });
     },
     update(dt, now) {

@@ -1,3 +1,4 @@
+import {isResortPalm} from './palms.js';
 import {localFragmentSink} from './fragment-body.js';
 import {clipFractures} from './fracture-clip.js';
 import {coastMesh} from './coast-view.js';
@@ -125,7 +126,19 @@ export function parkTrains(plan,solid,world){
   };
   return g;
 }
-export function griftShow(g,items,detail,solid,world){
+function coconuts(q,a,detail){
+  const count=a.art.filter(part=>part[0]==='ball');
+  const top=a.collision[0].maxY;
+  for(let i=0;i<count.length;i++){
+    const [,[x,y,z]]=count[i];
+    const u=a.x+(x-a.x)*.79,v=a.z+(z-a.z)*.81;
+    const h=y-(.11+i*.071),tint=[0x817144,0x71683f,0x8d7d4b][i];
+    tube(q,[a.x,top-.13,a.z],[u,h+.29,v],detail?.074:.088,0x756940,detail?6:4,.045);
+    oval(q,[u,h,v],.3+i*.028,.38-i*.019,.29+(i%2)*.036,tint,detail?12:8);
+    if(detail)oval(q,[u,h+.289,v],.128,.104,.14,0x6f5639,8);
+  }
+}
+export function griftShow(g,items,detail,solid,world,replacePalms=false){
   const q=createMeshBuilder(),motions=[];
   for(const a of items){
     if(a.bumper){
@@ -145,6 +158,7 @@ export function griftShow(g,items,detail,solid,world){
     if(a.thrill)motions.push(thrillView(g,a,solid,world));
     if(a.motion)motions.push(carousel(g,a,solid,world));
     if(a.board&&(detail||a.board.w>7))board(g,a);
+    if(replacePalms&&isResortPalm(a)){coconuts(q,a,detail);continue;}
     for(const [kind,...args] of a.art??[]){
       if(kind==='pipe')tube(q,...args);
       if(kind==='panel')q.quad(...args);

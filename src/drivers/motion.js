@@ -1,6 +1,8 @@
 import {reducedMotion} from '../core/input/accessibility.js';
 import {physicsTier} from './physics-config.js';
 import {disposeCages} from './cage.js';
+import {Euler,Quaternion} from 'three';
+import {aimDriverGun,resetGunAim,saveGunJoint} from './muzzle-pose.js';
 import {perform} from './performance.js';
 import {prepareSculpt,sculptOf,releaseSculpt} from './sculpts.js';
 import {sample} from './choreography.js';
@@ -13,7 +15,9 @@ const blend=(joint,x,y,z,k)=>{
   const r=joint.rotation;
   r.set(smooth(r.x,x,k),smooth(r.y,y,k),smooth(r.z,z,k));
 };
-export function poseDriver(rig,f,m,now,dt){
+export function poseDriver(rig,f,m,now,dt,shot){
+  resetGunAim(rig);
+  if(rig.gunRaise)rig.gunRaise.blend=0;
   const {root,hips,chest,face,d,limbs}=rig;
   if(rig.flies)rig.flies.rotation.set(Math.sin(now*6)*.31,now*2.8,Math.cos(now*8)*.22);
   const k=rig.ready?1-Math.exp(-19*dt):1;rig.ready=true;
@@ -26,6 +30,9 @@ export function poseDriver(rig,f,m,now,dt){
   const turn=trick?spin*Math.PI*2*f.trick.way:0;
   const landing=sat(1-(now-f.marks.land)*5),down=f.state==='down'||!f.alive;
   const hurt=f.state==='stagger'||f.state==='air',dive=f.dash.time>0||f.evade.time>0;
+  const raise=shot&&now-shot.at<.12&&!down&&!hurt&&!air&&!slide&&!swim&&!climb&&!dive&&
+    !f.tie.kind&&!f.hold.target&&!f.swing.kind&&!f.gear.on&&f.shield.until<=now;
+  rig.gunCanAim=!down&&!f.tie.kind&&!f.hold.target;
   const special=f.super.on||f.sign.on;
   const swing=special?Math.sin(now*15):0, sway=(d.style-2.5)*.045;
   root.position.set(m.x,m.y,m.z);root.rotation.y=m.yaw;
@@ -44,18 +51,62 @@ export function poseDriver(rig,f,m,now,dt){
     blend(shin,knee+landing*.6,0,0,k);
     blend(arm,lift,twist,flare,k);
     blend(hand,elbow,0,0,k);
+    if(i===0&&raise&&!special){
+      const target=rig.gunRaise??={};
+      target.blend=.76*(1-Math.max(0,now-shot.at)/.12);
+      target.arm=lift;target.twist=twist;target.flare=flare;target.elbow=elbow;
+    }
     items.forEach((item,j)=>{
       item.visible=j===f.driver.index;
-      if(item.visible&&!item.userData.palm)blend(item,i?1.18-pose.impact*1.2:-(lift+elbow)*.88,0,0,k);
+      if(!item.visible)return;
+      const kick=.044*Math.min(1,pose.shoot)**3,held=item.userData.palm;
+      // A held gun lies along the forearm, so its slide travels up the arm.
+      if(!i)item.children[0].position[held?'y':'z']=held?kick:-kick;
+      if(!held)blend(item,i?1.18-pose.impact*1.2:-(lift+elbow)*.88,0,0,k);
     });
   }
   if(rig.bones){
     pose.grounded=!air&&!swim&&!slide&&!climb&&!down&&!pose.wall&&!trick&&!f.gear.on&&!f.swing.kind;
     perform(rig,pose,now,dt,hurt,down,run,special,true);
   }
+  rig.impactMotion?.(f.state==='stagger'&&f.alive,now,rig.dynamics?.reset);
 }
+const turnEuler=new Euler(),previewArm=new Quaternion(),previewHand=new Quaternion(),previewClavicle=new Quaternion();
+const neutral=new Quaternion(),goal=new Quaternion();
+const setJoint=(rig,node,value)=>{
+  saveGunJoint(rig,node);
+  node.quaternion.copy(value);
+};
+
+// Presentation happens after the rider's original pose has supplied gameplay hand contacts.
+export function presentDriverGun(rig,shot,now){
+  if(!shot||!rig?.gunCanAim||!rig.root.visible)return;
+  const target=rig.gunRaise,bones=rig.bones;
+  if(target?.blend>0){
+    const {arm,hand,items}=rig.limbs[0],w=target.blend,mesh=items[shot.slot];
+    previewArm.copy(arm.quaternion).slerp(goal.setFromEuler(turnEuler.set(target.arm,target.twist,target.flare)),w);
+    previewHand.copy(hand.quaternion).slerp(goal.setFromEuler(turnEuler.set(target.elbow,0,0)),w);
+    if(bones){
+      previewClavicle.copy(neutral).slerp(previewArm,.13);
+      setJoint(rig,bones.clavicle0,previewClavicle);
+      setJoint(rig,bones.arm0,previewClavicle.invert().multiply(previewArm));
+      setJoint(rig,bones.hand0,previewHand);
+      setJoint(rig,bones.elbow0,goal.copy(neutral).slerp(previewHand,.5));
+    }else{
+      setJoint(rig,arm,previewArm);
+      setJoint(rig,hand,previewHand);
+    }
+    saveGunJoint(rig,mesh);
+    if(!mesh.userData.palm)
+      mesh.quaternion.slerp(goal.setFromEuler(turnEuler.set(-(target.arm+target.elbow)*.88,0,0)),w);
+  }
+  aimDriverGun(rig,shot,now);
+}
+
 // A guest uses the selected driver's rig even when a vehicle brought them to the deck.
 function ridePose(rig,f,s,now,dt){
+ resetGunAim(rig);
+ rig.gunCanAim=false;
  const {root,hips,chest,face,limbs}=rig;
  const swim=s.index===5,standing=s.index===4,fast=s.index<3;
  const rock=Math.sin(s.time*4),pump=Math.min(1,s.splash*3);
@@ -73,6 +124,7 @@ function ridePose(rig,f,s,now,dt){
   shin.rotation.set(swim?.36:standing?.11:.55,0,0);
   for(const item of items)item.visible=false;
  }
+ rig.impactMotion?.(false,now,true);
  if(rig.bones)perform(rig,{weight:0,shoot:0,impact:0,air:true},now,dt,false,false,swim?.6:0,fast);
 }
 export function driverLayer(scene,options={}){
@@ -95,11 +147,11 @@ export function driverLayer(scene,options={}){
       for(const [key,r] of cache){
         const unused=cache.size>8&&(!r||r.lastFrame<frame-1);
         if(unused&&!fighters.some(f=>f.driver&&f.def.id+(f.variant?"-alt":"")===key))retire(key,r);
-        else if(r){r.root.visible=false;r.actor?.hide();}
+        else if(r){resetGunAim(r);r.root.visible=false;r.actor?.hide();}
       }
       frame++;
     },
-    draw(view,now,dt,water,distance2=0,compact=false){
+    draw(view,now,dt,water,{shot,distance2=0,compact=false}={}){
       view.driverRig=null;
       const f=view.fighter;if(!f.driver&&!water?.active)return;
       const key=f.def.id+(f.variant?'-alt':'');
@@ -123,12 +175,14 @@ export function driverLayer(scene,options={}){
       if(water?.active){
         rig.actor?.hide();ridePose(rig,f,water,now,dt);
       }else if(f.athlete){
+        resetGunAim(rig);
+        rig.gunCanAim=false;
         rig.actor??=createActor(rig,scene);rig.playing=true;
         rig.actor.update(f,view.motion,now,dt);
         if(!rig.root.visible)rig.actor.hide();
       }else{
         if(rig.playing){restBody(rig);rig.playing=false;}
-        poseDriver(rig,f,view.motion,now,dt);
+        poseDriver(rig,f,view.motion,now,dt,shot);
       }
       view.driverRig=rig;
       return rig.root;

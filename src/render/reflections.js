@@ -1,9 +1,11 @@
-import { Matrix4, PerspectiveCamera, Plane, Vector3, Vector4, WebGLRenderTarget } from 'three';
+import { DepthTexture, HalfFloatType, Matrix4, PerspectiveCamera, Plane, Vector3, Vector4,
+  WebGLRenderTarget } from 'three';
 import { floorOf,waterAt } from '../physics/land.js';
 
 export const reflectedScene = {
   mirrorImage:{value:null}, mirrorMatrix:{value:new Matrix4()}, mirrorLevel:{value:0},
-  mirrorActive:{value:0},
+  mirrorActive:{value:0},throughImage:{value:null},throughDepth:{value:null},
+  throughMatrix:{value:new Matrix4()},throughClip:{value:new Vector4()},
 };
 
 // Pick one local water plane per view. Avoid a second scene pass far inland.
@@ -20,13 +22,21 @@ function nearest(land,eye) {
 export function createReflection(renderer,scene,compact) {
   const camera=new PerspectiveCamera(),aim=new Vector3(),plane=new Plane(),clip=new Vector4(),q=new Vector4();
   const up=new Vector3(0,1,0),size=compact?384:768;
-  let target;
-  return (eye,land)=>{
+  let target,transmitted;
+  function buffer(depth=false){
+    const t=new WebGLRenderTarget(size,Math.round(size*.625),{count:2});
+    if(renderer.extensions.has('EXT_color_buffer_float'))t.textures[0].type=HalfFloatType;
+    if(depth)t.depthTexture=new DepthTexture(t.width,t.height);
+    return t;
+  }
+  return (eye,land,ultra=false)=>{
     const u=reflectedScene;
     u.mirrorActive.value=0;
+    u.throughClip.value.z=0;
+    u.throughImage.value=u.throughDepth.value=null;
     const level=nearest(land,eye.position);
     if(!Number.isFinite(level))return;
-    target??=new WebGLRenderTarget(size,Math.round(size*.625),{count:2});
+    target??=buffer();
     eye.updateMatrixWorld();
     camera.position.copy(eye.position);
     camera.position.y=2*level-eye.position.y;
@@ -53,6 +63,15 @@ export function createReflection(renderer,scene,compact) {
       renderer.shadowMap.autoUpdate=false;
       renderer.setRenderTarget(target);
       renderer.render(scene,camera);
+      if(ultra){
+        transmitted??=buffer(true);
+        renderer.setRenderTarget(transmitted);
+        renderer.render(scene,eye);
+        u.throughMatrix.value.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
+        u.throughClip.value.set(eye.near,eye.far,1,0);
+        u.throughImage.value=transmitted.textures[0];
+        u.throughDepth.value=transmitted.depthTexture;
+      }
     } finally {
       renderer.setRenderTarget(old);
       renderer.shadowMap.autoUpdate=shadows;

@@ -1,5 +1,5 @@
 // Bare wall surfaces, one per building style. Painted near white: the building's own colour tints them.
-import { fill, hatch, stroke } from './ink.js';
+import { fill, stroke } from './ink.js';
 
 const FULL = 256;
 const LINE = '#00000030';
@@ -77,9 +77,8 @@ const SURFACES = [
 
 export function paintWall(c, rng, style) {
   SURFACES[style](c, rng);
-  // Soot, rain streaks and a few inked shading strokes.
+  // Dark patches beneath the dry mineral deposits.
   for (let i = 0; i < 6; i++) {
     fill(c, '#0000000e', rng.range(0, 230), rng.range(0, 150), rng.range(6, 22), rng.range(50, 130));
   }
-  hatch(c, rng, rng.range(10, 150), rng.range(190, 214), 60, 6, '#00000038');
 }

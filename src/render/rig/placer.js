@@ -91,6 +91,8 @@ export function createPlacer(own, mesh, rig, lostWheels) {
     if (work > 0 && workHome[i]) glide(slide, botHome[i], workHome[i].at, work);
     else slide.copy(botHome[i]);
     local[i].multiplyMatrices(local[part.host], slide);
+    // The steering wheel follows the cockpit through every frame of a transformation.
+    if (part.handwheel) local[i].multiply(slide.makeRotationZ(car.steer * part.handwheel * (1 - t)));
     if (part.slide && t > 0) {
       const [x, y, z] = part.slide;
       local[i].multiply(slide.makeTranslation(x * t, y * t, z * t));

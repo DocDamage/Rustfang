@@ -4,10 +4,8 @@ import { BackSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Mesh
   RGBADepthPacking } from 'three';
 import { SPRING_MASK, writeTorsoShift } from '../render/crowd/folk-spring.js';
 import { fetchSculpted } from './file.js';
-import { portraitLighting } from './rf117-light.js';
-import { realismPilot, reviewAssetOf, reviewCast } from './realism.js';
+import { REALISTIC, realisticAsset } from './realism.js';
 import { createLinearPedestrian } from './pedestrian-surface.js';
-import { createSculptMaterial } from './light.js';
 import { createSculptedPeople } from './people.js';
 import { handPalette, poseFingers } from './hand-pose.js';
 import { isSculpted } from './switch.js';
@@ -60,8 +58,8 @@ export const TAILOR = new Set([
   'rf126b', 'rf134b', 'rf157b', 'rf171d', 'rf197a', 'rf203c', 'rf239a', 'rf245b',
 ]);
 
-// Realism review stays opt-in while the regular cast uses its existing assets.
-for (const id of reviewCast) TAILOR.add(id);
+// The finished realistic people have such rigs as well, and take their own places in the crowd.
+for (const id of REALISTIC) TAILOR.add(id);
 
 // The two approved portraits use their original pedestrian bind pivots.
 export const hasStreetSculpt = name => TAILOR.has(name) || name === 'rf001a' || name === 'rf035b';
@@ -70,17 +68,18 @@ export const hasStreetSculpt = name => TAILOR.has(name) || name === 'rf001a' || 
 export function createSculptedFolk(root, names, bones, most, ink, half) {
   const people = new Map();
   let palette, animated, loading;
-  const crowd = names.map((name, layer) => ({ name, layer })).filter(({ name }) => !hasStreetSculpt(name) && isSculpted('crowd', name));
+  const about = names.map((name, layer) => ({ name, layer }));
+  const crowd = about.filter(({ name }) => !hasStreetSculpt(name) && isSculpted('crowd', name));
   const many = crowd.length && createSculptedPeople(root, crowd.map(({ name }) => name),
     crowd.map(({ layer }) => layer), bones, most, ink, half);
-  const wanted = names.map((name, layer) => ({ name, layer })).filter(({ name }) => hasStreetSculpt(name) || isSculpted('people', name));
+  const wanted = about.filter(({ name }) => hasStreetSculpt(name) || isSculpted('people', name));
 
   async function load({ name, layer }) {
-    const { parts, colour, relief, info } = await fetchSculpted(reviewAssetOf(name));
+    const { parts, colour, relief, info } = await fetchSculpted(realisticAsset(name));
     if (TAILOR.has(name) && (info.id !== name || !info.tailor || !info.rest)) throw Error('Wrong Tailor rig');
     if (info.fingers) palette ??= handPalette(most);
     const uniforms = { folkBones: { value: bones }, fingerBones: { value: info.fingers ? palette : bones } };
-    const surface = realismPilot ? createLinearPedestrian : createSculptMaterial;
+    const surface = createLinearPedestrian;
     const maps = { colour, relief, portrait: info.portraitSurface === 1,
       portraitFill: info.portraitFill === true, emissiveLenses: info.emissiveLenses === true,
       silverHair:name === 'mu-fog-index', matteHair:info.matteHair === true };
@@ -91,11 +90,11 @@ export function createSculptedFolk(root, names, bones, most, ink, half) {
         .replace('#include <begin_vertex>', PUT);
     };
     const material = surface(maps, ink, posed, '-folk');
-    if (!realismPilot && info.portraitSurface === 1) portraitLighting(material);
     const shadow = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: BackSide });
     shadow.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
-      shader.vertexShader = 'attribute vec4 finish;\n' + ATTRIBUTES + TOP + shader.vertexShader.replace('#include <begin_vertex>', HANG + PUT);
+      shader.vertexShader = 'attribute vec4 finish;\n' + ATTRIBUTES + TOP +
+        shader.vertexShader.replace('#include <begin_vertex>', HANG + PUT);
     };
     shadow.customProgramCacheKey = () => 'sculpt-folk-shadow';
     const geometry = new InstancedBufferGeometry();
@@ -117,7 +116,6 @@ export function createSculptedFolk(root, names, bones, most, ink, half) {
       geometry.setDrawRange(0, info.smokeFrom);
       film.instanceCount = 0;
       const filmMaterial = surface({ ...maps, smokeFilm:true }, ink, posed, '-folk-film');
-      if (!realismPilot) Object.assign(filmMaterial,{transparent:true,depthWrite:false,opacity:.37});
       filmMaterial.userData.dispose = () => filmMaterial.dispose();
       const shell = new Mesh(film, filmMaterial);
       Object.assign(shell,{name:'fog-index-smoke-shell',frustumCulled:false,receiveShadow:true});

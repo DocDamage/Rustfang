@@ -32,6 +32,12 @@ function onto(part, suffix, flip) {
 
 /** Finds what each of those is bolted to. Hosts are never turned on the vehicle, so adding up is enough there. */
 function hosted(part, i, parts) {
+  if (part.column) {
+    const host = parts.findIndex(({ name }) => name === part.column);
+    if (host < 0 || host >= i) throw new Error("Missing steering column for " + part.name);
+    const { car } = parts[host];
+    return { ...part, host, at: { p: part.car.p.map((v, j) => v - car.p[j]), r: part.car.r } };
+  }
   if (!part.on) return part;
   const host = parts.findIndex(({ name }) => name === part.on);
   const { car, bone, bot, delay } = parts[host];

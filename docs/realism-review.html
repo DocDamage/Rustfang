@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Rustfang • Graphics review</title>
+<link rel="icon" href="../fang.svg" type="image/svg+xml">
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#edece7; background:#0d1014; font:16px/1.55 system-ui,sans-serif; color-scheme:dark }
+main { margin:auto; max-width:1180px; padding:26px clamp(16px,4vw,52px) 70px }
+header,nav,.bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap }
+header { border-bottom:1px solid #3c4249; padding-bottom:18px }
+strong,h1,h2 { font-family:Impact,"Arial Narrow",sans-serif; font-weight:400; text-transform:uppercase }
+strong { font-size:28px; letter-spacing:.045em } strong i { color:#ff8b50 }
+a { color:#b4c0cb; text-decoration:none }
+a:hover { color:#fca068 }
+nav { font-size:14px }
+h1,h2 { letter-spacing:.02em; line-height:1.03; margin:0 }
+h1 { font-size:clamp(38px,6vw,70px) } h2 { font-size:clamp(29px,4vw,46px) }
+p { color:#b5c0cd; max-width:72ch; margin:12px 0 20px }
+small { text-transform:uppercase; color:#ff945c; font-size:12px; letter-spacing:.14em; font-weight:700 }
+.scenes .compare { aspect-ratio:16/9 }
+#cast .compare,.driver-review .compare { aspect-ratio:1; max-width:600px; margin:auto }
+#driver-index { justify-content:flex-start; padding:6px 4px 10px }
+.scenes .bar div { display:flex; gap:5px; flex-wrap:wrap; min-width:0; max-width:100% }
+.scenes .bar button { max-width:100%; overflow-wrap:anywhere }
+#gear-index { justify-content:flex-start }
+.gear-review .compare img,#tools .compare img,.full-frame .compare img { object-fit:contain; background:#0d1014 }
+#duel .compare { aspect-ratio:942/408 }
+#duel-fire .compare { aspect-ratio:660/490; max-width:660px; margin-inline:auto }
+section { margin-top:44px; scroll-margin:20px }
+button,input { border:1px solid #444e58; background:#181e25; color:inherit; padding:10px 16px; font:inherit }
+button { cursor:pointer }
+button[aria-pressed=true] { color:#111419; background:#ff9256; border-color:#ff9256 }
+:focus-visible { outline:3px solid #ffd7af; outline-offset:3px }
+.compare { width:100%; aspect-ratio:1.6; position:relative; --at:38%; margin-top:18px }
+img { display:block; width:100%; height:auto }
+.compare img { position:absolute; inset:0; height:100% }
+.compare .earlier { clip-path:inset(0 calc(100% - var(--at)) 0 0) }
+.compare b { position:absolute; top:12px; padding:4px 10px; background:#10151bdd; font-size:13px }
+.left { left:12px } .right { right:12px }
+.divider { position:absolute; left:var(--at); background:white; height:100%; width:2px }
+.divider::after {
+  content:'‹  ›'; position:absolute; top:50%; left:1px; transform:translate(-50%,-50%);
+  background:#fff; color:#171e25; white-space:pre; font:bold 22px/40px sans-serif;
+  width:40px; height:40px; text-align:center; border-radius:100%
+}
+.compare input { width:100%; padding:0; position:absolute; inset:0; height:100%; margin:0; opacity:0; cursor:ew-resize }
+.compare:focus-within { outline:2px solid #ff955f }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 16px; margin-top:20px }
+figure { margin:0; background:#191f26 }
+figcaption { padding:12px 16px; color:#bec9d3; font-size:14px }
+figcaption b { color:#f3f1ed; display:block }
+#vehicles { grid-template-columns:repeat(auto-fill,minmax(215px,1fr)) }
+#vehicles figcaption { display:flex; gap:8px; justify-content:space-between; align-items:center; font-size:13px }
+#vehicles b { text-transform:uppercase }
+footer { margin-top:44px; border-top:1px solid #39414a; padding-top:18px; color:#aeb8c5; font-size:14px }
+@media(max-width:640px) { .grid { grid-template-columns:1fr } nav { gap:10px } }
+</style><main><header><strong><i>RUSTFANG</i></strong><nav>
+<a href="#track">Track</a><a href="#forest">Forest</a><a href="#palms">Palms</a><a href="#scattering">Backlight</a>
+<a href="#badlands">Canyon</a><a href="#action">Combat</a><a href="#west-haven">West Haven</a>
+<a href="#water">Water</a><a href="#machine">Cockpit</a><a href="#front">Menus</a><a href="#cast">Drivers</a>
+<a href="#streets">Streets</a><a href="#gear">Armory</a><a href="#tools">Tool redesigns</a>
+<a href="#duel">Duel equipment</a><a href="#duel-fire">Duel firing</a><a href="#driver-fire">Driver firing</a>
+<a href="#grid">Roster</a></nav></header>
+<section id="track"><small>01 &nbsp; / &nbsp; Graphics review</small>
+<div class="bar"><h1>On the track</h1>
+<div><button aria-pressed="true" id="dry">Dry</button> <button aria-pressed="false" id="mud">Mud</button></div></div>
+<p>Drag across the frame to compare the same course, camera and low graphics setting.
+Watch the ground under the tires, the rear glass and the edges of the wing.</p>
+<div class="compare">
+<img id="now" alt="New track render" src="images/realism/new-dry.jpg">
+<img id="was" class="earlier" alt="Original track render" src="images/realism/old-dry.jpg">
+<b class="left">Before</b><b class="right">After</b><span class="divider"></span>
+<input id="position" type="range" aria-label="Before and after divider" min="0" max="100" value="38">
+</div></section>
+<section class="scenes" id="forest"><small>02 &nbsp; / &nbsp; Timberfall</small>
+<div class="bar"><h2>Through the firs</h2><div></div></div>
+<p>Compare both builds from the same camera on Ultra. Look through the gaps in the branches,
+then follow the color of the ground from the base of a trunk up the slope.</p>
+<div class="grid"></div></section>
+<section id="palms" class="scenes full-frame"><div class="bar"><h2>Palm-lined routes</h2><div></div></div>
+<p>Six matched views on High show the new crowns, splayed fronds and shadows along streets and shorelines.</p>
+</section>
+<section class="scenes" id="scattering"><small>03 &nbsp; / &nbsp; Controlled lighting test</small>
+<div class="bar"><h2>Backlighting</h2><div></div></div>
+<p>One lamp, fixed exposure and the same pose. Drag over the needles, the oak leaves or Sal’s cheek.
+The left side shows scattering off. The right side shows scattering on.</p></section>
+<section class="scenes" id="badlands"><small>04 &nbsp; / &nbsp; Wasteland GP</small>
+<div class="bar"><h2>From the banking</h2><div></div></div>
+<p>Switch between the canyon and the starting straight to compare the rock layers, cloud cover,
+track barriers and overhead lights. Both views use Ultra.</p>
+<div class="grid"></div></section>
+<section id="action"><small>05 &nbsp; / &nbsp; Ultra graphics</small><h2>Light and motion</h2>
+<div class="grid"></div></section>
+<section id="west-haven" class="scenes"><div class="bar"><h2>West Haven Beach</h2><div></div></div>
+<p>Compare debris at the end of a collision burst and after it settles. Each pair uses the same
+camera, light and simulation tick. Both versions include the roof removal fix.</p></section>
+<section id="streets" class="scenes"><div class="bar"><h2>Elm City streets</h2><div></div></div>
+<p>Matched High settings in daylight, dusk and rain. Look for recessed windows, brick headers and thresholds,
+then follow the changing glass and curtains down Wooster Street.</p></section>
+<section id="water"><small>06 &nbsp; / &nbsp; Controlled test</small><h2>At the waterline</h2>
+<p>This test adds a water plane and a single tree to the track. It isolates reflections, waves, foliage
+and underwater shading. The course itself stays dry during normal play.</p><div class="grid"></div></section>
+<section id="machine"><small>07 &nbsp; / &nbsp; Inside the machines</small><h2>Behind the wheel</h2>
+<p>Scent Trail and Ranger share the rebuilt buggy cockpit. The old column ran back into the
+footwell. The new one runs forward to the gauges. Follow the yellow stripe as the driver turns.</p>
+<div class="grid"></div></section>
+<section id="front"><small>08 &nbsp; / &nbsp; Interface</small><h2>Opening screens</h2>
+<div class="grid"></div></section>
+<section id="cast" class="scenes"><small>09 &nbsp; / &nbsp; Driver close-ups</small>
+<details open><summary>Jump to a driver</summary><nav id="driver-index" aria-label="Driver reviews">
+<a href="#cast">Sal Bellows</a></nav></details><div class="bar"><h2>Sal Bellows</h2><div></div></div>
+<p>Drag across Sal’s face to compare the previous and updated portraits in the same arena pose.
+The size tabs show the earlier fit changes in each outfit. The studio and outfit tabs compare with the original.</p>
+<div class="grid"></div></section>
+<template id="driver-review"><section class="scenes driver-review"><div class="bar"><h2></h2><div></div></div>
+<p></p><div class="grid"></div></section></template>
+<section id="gear"><h2>Signature armory</h2>
+<p>Compare the six signature pieces for each outfit. The matched workshop views show grip shape,
+mounts, fasteners and material details.</p>
+<nav id="gear-index" aria-label="Armory comparisons"></nav></section>
+<section id="tools" class="scenes"><div class="bar"><h2>Other redesigned tools</h2><div></div></div>
+<p>Nine new signature shapes replace a shared shovel in these base outfits.</p>
+<p data-comparison-note aria-live="polite"></p></section>
+<section id="duel" class="scenes full-frame"><div class="bar"><h2>Duel equipment</h2><div></div></div>
+<p>Twelve rebuilt Duel weapons in matched workshop views. The contestants keep their stylized faces and bodies.</p>
+</section>
+<section id="duel-fire" class="scenes full-frame"><div class="bar"><h2>Duel firing effects</h2><div></div></div>
+<p>Follow the first visible line of each shot from the weapon’s bore in the live firing pose.</p></section>
+<section id="driver-fire" class="scenes full-frame"><div class="bar"><h2>Driver firing effects</h2><div></div></div>
+<p>Each pair uses the same arena camera on Medium and the same first firing tick. Watch where the shot starts.</p>
+<p data-comparison-note aria-live="polite"></p></section>
+<section id="grid"><small>10 &nbsp; / &nbsp; 39 machines</small>
+<div class="bar"><h2>Vehicle roster</h2>
+<input id="search" type="search" placeholder="Search machine or driver" aria-label="Search machine or driver"></div>
+<p>Each preview comes from the game model. Select a preview to open the full capture.</p>
+<output id="count" aria-live="polite"></output><div class="grid" id="vehicles"></div></section>
+<footer>Rustfang · Local development build · <a href="REALISM.md">Capture and hardware test conditions</a>.
+<a href="#track">Back to top ↑</a></footer>
+</main><script src="realism-drivers.js"></script><script src="realism-roster.js"></script><script>
+const get=id=>document.getElementById(id),path='images/realism/';
+function comparison(id,labels,notes={}){
+  const section=get(id);
+  const panel=get('track').querySelector('.compare').cloneNode(true);
+  panel.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  const [now,was]=panel.querySelectorAll('img'),range=panel.querySelector('input');
+  const controls=section.querySelector('.bar div');
+  const caption=section.querySelector('[data-comparison-note]');
+  range.value=50; panel.style.setProperty('--at','50%');
+  if(id==='tools'||section.matches('.gear-review,.full-frame'))now.loading=was.loading='lazy';
+  const light=id==='scattering';
+  if(light){
+    panel.querySelector('.left').textContent='Off';
+    panel.querySelector('.right').textContent='On';
+  }
+  for(const [file,title] of Object.entries(labels)){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=title;
+    button.onclick=()=>{
+      was.src=path+'old-'+file+'.jpg';
+      now.src=path+'new-'+file+'.jpg';
+      was.alt=title+(light?' without scattering':' before');
+      now.alt=title+(light?' with scattering':' after');
+      range.setAttribute('aria-label',title+' comparison');
+      if(caption)caption.textContent=notes[file]??'';
+      for(const item of controls.children)item.setAttribute('aria-pressed',String(item===button));
+    };
+    controls.append(button);
+  }
+  controls.firstElementChild.click(); section.insertBefore(panel,section.querySelector('.grid'));
+}
+comparison('forest',{woods:'Hillside',highway:'Road'});
+comparison('palms',{'palm-vegas-tree':'Vegas sidewalk','palm-neon-strip':'Neon Strip',
+  'palm-gilded-grove':'Gilded Grove','palm-rio-shore':'Rio shore',
+  'palm-orlando-verge':'Orlando verge','palm-grift-resort':'Grift Resort'});
+comparison('scattering',{'light-pine':'Needles','light-oak':'Leaves','light-hellblock':'Skin'});
+comparison('badlands',{bank:'Canyon',bridge:'Start'});
+comparison('west-haven',{'west-haven-settled-close':'Settled close-up','west-haven-burst-end':'End of burst'});
+comparison('streets',{'streets-entry-day':'Entry','streets-dense-dusk':'Wooster at dusk',
+  'streets-west-wet':'West Haven in rain','streets-close-day':'Wooster in daylight'});
+comparison('cast',{'sal-arena':'Arena face','sal-size':'Size · Robe','ash-size':'Size · Derby',
+  'sal-outfit':'Ring robe','sal-front':'Front','sal-angle':'Three-quarter',
+  'sal-side':'Profile','sal-Shout':'Shout','ash-outfit':'Ash Marauder','ash-face':'Derby face'});
+renderDriverReviews(driverReviews,{comparison,frame,path});
+renderGearReviews(comparison);
+comparison('tools',toolRepairs,toolNotes);
+comparison('duel',Object.fromEntries([
+  'Rope Mitts','Bell Clapper','Count Nine','Last Call','Rail Blades','Hairpin Hook',
+  'Lane Laser','Slipstream','Bumper Bar','Signal Buckler','Pit Stinger','Flare Popper',
+].map((name,i)=>['duel-'+(i+25),name])));
+comparison('duel-fire',{'duel-fire-count-nine':'Count Nine','duel-fire-last-call':'Last Call',
+  'duel-fire-lane-laser':'Lane Laser','duel-fire-slipstream':'Slipstream'});
+comparison('driver-fire',{'fire-bramble':'Bramble','fire-flak-choir':'Flak Choir',
+  'fire-dive-bell':'Dive Bell','fire-sal':'Sal Bellows','fire-leon':'Leon Lacquer','fire-muck':'Muck Mulligan'},{
+  'fire-bramble':'Bramble’s eight shotgun pellets leave a shared muzzle. The smaller streaks show the spread.',
+  'fire-flak-choir':'Major Kite’s flamer sends a hot core through the first metre. The fuel curls into softer billows.',
+  'fire-dive-bell':'Major Kite’s three-barrel gun uses one bore per volley and cycles through all three.',
+  'fire-sal':'Sal’s Yard Pistol shows the short flash at the bore instead of at the chest.',
+  'fire-leon':'Leon’s Wet Paint fires a thin trace from the bore alongside his handheld tool.',
+  'fire-muck':'Muck’s shared Breaker Rifle traces its first shot from the end of the long barrel.',
+});
+for(const slider of document.querySelectorAll('.compare input')){
+  slider.oninput=()=>slider.parentElement.style.setProperty('--at',slider.value+'%');
+}
+for(const name of ['dry','mud']){
+  get(name).onclick=()=>{
+    get('was').src=path+'old-'+name+'.jpg';
+    get('now').src=path+'new-'+name+'.jpg';
+    for(const id of ['dry','mud'])get(id).setAttribute('aria-pressed',String(name===id));
+  };
+}
+function frame(target,file,title,note){
+  const fig=document.createElement('figure'),a=document.createElement('a'),img=new Image();
+  img.alt=title;img.loading='lazy';img.src=file;a.href=file;a.append(img);
+  const caption=document.createElement('figcaption'),heading=document.createElement('b');
+  heading.textContent=title;caption.append(heading,note);
+  fig.append(a,caption);document.querySelector('#'+target+' .grid').append(fig);
+}
+for(const [group,file,title,note] of [
+  ['forest','timber-ridge','Above the road','Layers of distant trees recede into the valley mist.'],
+  ['forest','timber-dusk','Low sunlight','A warm rim picks out the needles at the edge of the canopy.'],
+  ['badlands','gp-stands','From the stands','Cantilevered roof, spectators, track fencing and a concrete ramp.'],
+  ['badlands','gp-floodlights','After dark','Start lamps, illuminated signs and light falling onto the dirt.'],
+  ['action','day','Daylight','Body paint, track roughness and shadow contact.'],
+  ['action','night','Rain','Headlights on the wet racing line.'],
+  ['action','blast','Impact','Transient light and smoke during a blast.'],
+  ['action','robot','Robot form','The moving body panels share the vehicle finish.'],
+  ['water','water','Above water','Leaf clusters, reflected sky and ripples.'],
+  ['water','submerged','Below water','The camera sits 24 cm below the surface.'],
+  ['machine','cockpit-before.webp','Before','The old shaft extended into the driver’s lap.'],
+  ['machine','cockpit-after.webp','After','The shaft clears the seat and runs down into the dash.'],
+  ['machine','steering-straight.webp','Straight ahead','The yellow stripe sits at twelve o’clock.'],
+  ['machine','steering-turned.webp','Full turn','The rim turns around the column while the instruments stay put.'],
+  ['machine','buggy.webp','Scent Trail','The new wheel seen through the roll cage.'],
+  ['machine','buggy-cabin.webp','The cabin','Bucket seats, shift lever, dashboard and space for the pedals.'],
+  ['machine','wheel-before.webp','Hellblock · Earlier','Front wheel before the brake and tire work.'],
+  ['machine','wheel-after.webp','Hellblock · Current','Rotor wear, wheel weight, valve stem and molded sidewall.'],
+  ['machine','throttle-closed.webp','At idle','Three brass butterflies and a row of pulley bolts.'],
+  ['machine','throttle-open.webp','On boost','The plates rotate to admit air. The center shafts stay in place.'],
+  ['machine','hellblock-body.webp','Hellblock','Studio reflections across clearcoat, chrome and sealed glass.'],
+  ['machine','gallows-body.webp','Gallows','Windshield wipers at the top of their sweep.'],
+  ['front','title','Title','Hellblock captured in the game at dusk.'],
+  ['front','picker','Quick match','Base and alternate machines use separate renders.'],
+  ['cast','new-sal-arena','In the arena','The playable model in daylight during Street Free Roam.'],
+  ['cast','sal-stance','Full figure','An open robe with racing stripes and a flame hem over a ribbed singlet.'],
+  ['cast','sal-waist','Championship belt','Raised chrome grille bars and fluted amber lenses on the buckle.'],
+  ['cast','sal-back','Rear view','The striped hood moves with a cloth simulation baked in Blender.'],
+  ['cast','sal-boot','Boxing boots','Raised laces, calf straps, steel buckles and individual tread blocks.'],
+  ['cast','sal-jump','Jump','The knee now bends above the boot cuff.'],
+  ['cast','sal-blink','Blink','The eyelids close during play.'],
+  ['cast','sal-strike','Strike','A light attack opens the jaw and moves the hem of his robe.'],
+  ['cast','ash-angle','Ash Marauder','A shortened crest, soot on his cheek and a raised scar through his left brow.'],
+  ['cast','ash-upper','Right shoulder','Five overlapping plates with rolled edges and rivets.'],
+  ['cast','ash-back','Pit vest','Checkered flag and weathered flaming skull across the back.'],
+  ['cast','ash-boot','Derby boots','Scuffed steel toes, leather straps and individual tread blocks.'],
+  ['cast','ash-strike','Strike','The shoulder plates follow the movement of the upper arm.']
+])frame(group,path+(file.endsWith('.webp')?file:file+'.jpg'),title,note);
+renderVehicleRoster(frame);
+</script></html>

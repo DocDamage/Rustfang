@@ -1,7 +1,7 @@
 // Checks every rebuilt machine: its file, how it stands, folds and loses parts, and that the garage fits.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { createLoss } from '../../src/build/dress.js';
 import { PART_IDS, PARTS } from '../../src/config/parts.js';
 import { SOCKETS } from '../../src/config/signature.js';
@@ -53,6 +53,18 @@ for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
   }
   const { model: { parts, colors, decals }, style } = look;
   assert.ok(parts[0].mounts, `${id} was not loaded`);
+  const wheel = parts.findIndex(p => p.handwheel);
+  if (['scent-trail', 'ranger', 'blue-note', 'baker-street', 'baker-street-alt'].includes(id)) {
+    assert(wheel >= 0, id+' needs a steering wheel');
+    const part = parts[wheel];
+    assert(part.host >= 0 && part.host < wheel);
+    const [x, y, z] = part.car.p;
+    assert(part.car.r[0] > 0 && part.car.r[0] < .8, 'The column should aim down toward the hood');
+    if (id === 'scent-trail' || id === 'ranger') {
+      assert.equal(x,.30);
+      assert(y > 1.49 && y < 1.63 && z > .02 && z < .15);
+    }
+  }
   const names = new Set(parts.map((part) => part.name));
   assert.equal(names.size, parts.length, 'Two parts share a name');
   for (const name of Object.values(MOUNTS[base].lostWheels).flat()) assert.ok(names.has(name), name);
@@ -114,8 +126,19 @@ for (const id of wanted.length ? wanted : Object.keys(FORGED)) {
         loss.sign = Object.fromEntries(SOCKETS.map((socket) => [socket, damaged]));
         for (let shown = 0; shown <= 1; shown += 0.125) {
           const work = Object.fromEntries(SOCKETS.map((socket) => [socket, damaged ? 0 : shown]));
+          car.steer = damaged ? .4 : -.4;
           placer.place(new Matrix4(), new Matrix4(), skeleton,
             { car, shown, gear: shown, loss, drawn: pose, boosting: false, work });
+          if (wheel >= 0) {
+            const { host, at, handwheel } = parts[wheel];
+            const relative = bones[host].matrixWorld.clone().invert().multiply(bones[wheel].matrixWorld);
+            const pivot = new Vector3().setFromMatrixPosition(relative);
+            assert(pivot.distanceTo(new Vector3(...at.p)) < 1e-6, 'Wheel left the column');
+            if (!shown) {
+              const top = new Vector3(0,1,0).transformDirection(relative);
+              assert(Math.abs(top.x+Math.sin(car.steer*handwheel)) < 1e-6, 'Wheel failed to turn');
+            }
+          }
           bones.forEach(({ matrixWorld }, i) => {
             assert.ok(matrixWorld.elements.every(Number.isFinite), all[i].name);
             const size = Math.cbrt(Math.abs(matrixWorld.determinant()));

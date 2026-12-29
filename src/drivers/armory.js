@@ -1,73 +1,82 @@
-import {relic} from './relic.js';
-const ink=0x1b1521,bone=0xffdda2;
-export function rewardWeapon(d,i,gun,o,r,c,t,fitted){
-  const a=i<3?d.color:0x475062,b=d.trim,n=i%3;
-  if(gun){
-    // Braced arc pistol, vented harpoon carbine and drum-fed rotary cannon.
-    if(!fitted)r(ink,0,-.046,.09,.083,.222,.101,0,-.32);
-    r(a,0,.062,.081,.168,.134,.346);
-    const end=.343+.067*n;
-    for(const q of [-1,1]){
-      r(b,.083*q,.071,.065,.027,.081,.19);
-      if(!n){
-        r(a,q*.12,.068,.236,.067,.106,.26,0,0,-q*.26);
-        t(b,q*.085,.068,.389,.066,.125,.069,0,1.57);
-      }else if(n===1){
-        r(a,.129*q,.057,.247,.065,.061,.41,0,0,q*.59);
-        t(b,.219*q,.057,.43,.077,.193,.075,0,1.57);
-      }else{
-        c(a,q*.095,.018,.05,.247,.126,.247,1.57);
-        c(b,q*.164,.018,.05,.176,.025,.176,1.57);
-      }
+import {SOLIDS} from '../render/solids.js';
+import {signatures} from '../config/workshops.js';
+import {sidearm} from './sidearm.js';
+import {bellowsGear} from './bellows-gear.js';
+import {gnashGear} from './gnash-gear.js';
+import {wakeGear} from './wake-gear.js';
+import {hitchGear} from './hitch-gear.js';
+import {mulliganGear} from './mulligan-gear.js';
+import {gristleGear} from './gristle-gear.js';
+import {edge} from './edges.js';
+import {switchGear} from './switch-gear.js';
+import {cryptGear} from './crypt-gear.js';
+import {kiteGear} from './kite-gear.js';
+import {lacquerGear} from './lacquer-gear.js';
+import {idaGear} from './ida-gear.js';
+import {jetGear} from './jet-gear.js';
+import {delayGear} from './delay-gear.js';
+import {gradeGear} from './grade-gear.js';
+
+// Plates repeat across slots and across both costumes. Cache only the immutable source arrays.
+const plates=new Map();
+const signatureForge={hellblock:bellowsGear,sawtooth:gnashGear,pallbearer:wakeGear,gallows:hitchGear,
+  guttermaw:mulliganGear,greasetrap:gristleGear};
+export function workshop(d,o,c,stamp){
+  const [style,paint,length]=signatures[d.id];
+  const ink=0x23252b,metal=0x646b70,ivory=0xb6b6ae,a=d.alt?0x46484b:paint,b=d.alt?paint:0xb08a52,hot=0x6e5143;
+  function p(color,outline,w=.08){
+    const key=JSON.stringify([w,outline]);
+    let attrs=plates.get(key);
+    if(!attrs){
+      const geo=SOLIDS.plate({outline,size:[w,Math.min(.0015,w*.065),'x']});
+      attrs=geo.attributes;
+      if(plates.size>=1024)plates.delete(plates.keys().next().value);
+      plates.set(key,attrs);
+      geo.dispose();
     }
-    c(ink,0,.072,.265,.115+n*.048,end-.08,.115+n*.048,0,1.57);
-    for(let j=0;j<4;j++)c(j%2?b:a,0,.072,end-.045*j,.148+n*.05,.024,.148+n*.05,0,1.57);
-    if(n===1)t(bone,0,.072,.516,.107,.247,.107,0,1.57);
-    if(n===2)for(let j=0;j<6;j++){
-      const x=.073*Math.sin(j*1.047),y=.072+.073*Math.cos(j*1.047);
-      c(b,x,y,.526,.068,.131,.068,0,1.57);c(ink,x,y,.594,.047,.01,.047,0,1.57);
-    }
-    if(i<3)r(b,0,.164,.077,.086,.108,.067);
-    if(i<3)relic(d,o,r,c,t,0,.207,.077,.093);
-  }else{
-    c(ink,0,0,.131,.069,.61,.069,0,1.57);
-    for(let j=0;j<4;j++)c(b,0,0,j*.049,.088,.023,.088,0,1.57);
-    if(!n){
-      o(a,0,0,.427,.32,.32,.32);
-      for(let j=0;j<8;j++)t(b,0,.16*Math.sin(j*.785),.427+.16*Math.cos(j*.785),.09,.21,.09,0,1.57-j*.785);
-    }else if(n===1){
-      r(a,0,0,.561,.066,.207,.662,0,-.12);
-      for(let j=0;j<8;j++)t(b,0,-.14+j*.009,.311+j*.078,.059,.137,.105,0,2.68);
-      t(bone,0,.052,.924,.078,.268,.21,0,1.57);
-    }else{
-      for(const q of [-1,1]){
-        r(a,0,q*.135,.443,.101,.331,.127,0,q*.53);
-        t(b,0,q*.254,.491,.107,.512,.178,0,1.57+q*.17);
-      }
-    }
-    if(i<3)relic(d,o,r,c,t,0,n===1?.17:.024,n===1?.53:.45,.142);
+    stamp(color,attrs.position,attrs.normal);
   }
+  const disc=(col,z,y,r,w)=>c(col,0,y,z,2*r,w,2*r,Math.PI/2);
+  const sphere=(col,z,y,r)=>o(col,0,y,z,r,r,r);
+  function wire(col,points,r){
+    for(let i=1;i<points.length;i++){
+      const [z,y]=points[i-1],[u,v]=points[i];
+      c(col,0,(y+v)/2,(z+u)/2,r*2,Math.hypot(u-z,v-y)+r*.52,r*2,0,Math.atan2(u-z,v-y));
+    }
+  }
+  function loop(col,z,y,r,t){
+    wire(col,Array.from({length:13},(_,i)=>[z+r*Math.cos(i*.524),y+r*Math.sin(i*.524)]),t);
+  }
+  const shaft=(col,start,end,r,y=0,x=0,r2=r)=>c(col,x,y,(start+end)/2,r*2,end-start,r2*2,0,Math.PI/2);
+  return {id:d.id,style,length,ink,metal,ivory,a,b,hot,p,disc,sphere,wire,loop,shaft};
 }
-export function streetTool(n,alt,o,r,c,t){
-  const steel=0x95999a,paint=alt?0xf3b12e:0xa33034;
-  c(steel,0,0,.188,.073,.674,.073,0,1.57);
-  c(ink,0,0,-.032,.081,.193,.081,0,1.57);
-  if(n===0){
-    c(steel,0,.059,.5,.098,.203,.098);
-    c(ink,0,.163,.5,.071,.009,.071);
-    if(alt)for(const q of [-1,1])t(paint,0,q*.121,.365,.083,.227,.083,0,q<0?3.14:0);
-  }else if(n===1){
-    c(steel,0,0,.616,.062,.49,.062,0,1.57);
-    r(steel,0,0,.727,.058,.416,.416,0,alt?.785:0);
-    for(const q of [-1,1]){
-      r(paint,q*.031,0,.727,.018,.38,.38,0,alt?.785:0);
-      r(ink,q*.043,0,.727,.015,.068,.291,0,alt?-.78:0);
-      if(alt)r(ink,q*.043,0,.727,.015,.068,.291,0,.78);
-    }
-  }else{
-    c(paint,0,0,.33,.076,.658,.076,0,1.57);
-    c(paint,0,.071,.695,.078,.199,.078,0,.56);
-    for(const q of [-1,1])t(steel,q*.027,.174,.663,.049,.192,.089,0,-.98);
-    if(alt)for(let i=0;i<4;i++)r(ink,0,0,.329+i*.077,.107,.144,.03);
-  }
+
+export function forge(d,i,gun,o,c,stamp){
+  const k=workshop(d,o,c,stamp);
+  const signature=i<3&&signatureForge[d.id];
+  if(signature)return {...signature(d,i,gun,k,stamp),marked:true};
+  if(d.id==='skidrift'&&i<3)return switchGear(d,i,gun,k);
+  if(d.id==='tombhaul'&&i<3)return cryptGear(d,i,gun,k,stamp);
+  if(d.id==='skyreaver'&&i<3)return kiteGear(d,i,gun,k,stamp);
+  if(d.id==='blacktop'&&i<3)return lacquerGear(d,i,gun,k,stamp);
+  if(d.id==='warbringer'&&i<3)return idaGear(d,i,gun,k,stamp);
+  if(d.id==='machwraith'&&i<3)return jetGear(d,i,gun,k,stamp);
+  if(d.id==='railreaper'&&i<3)return delayGear(d,i,gun,k,stamp);
+  if(d.id==='earthmover'&&i<3)return gradeGear(d,i,gun,k,stamp);
+  if(gun)return sidearm(d,i,k);
+  const {shaft,ink,b}=k;
+  shaft(ink,-.136,.147,.024);
+  for(let j=0;j<18;j++)shaft(j===0?b:0x472e22,j*.014-.13,j*.014-.117,.026);
+  guard(k);
+  if(d.alt)k.loop(b,-.141,0,.028,.005);
+  edge(i>=3?['Pipe','Street Sign','Crowbar'][i-3]:d.items[i+3],k,i%3);
+}
+export function guard(k){
+  const {style,wire,loop,shaft,metal,ink,b}=k;
+  shaft(metal,.111,.138,.03);
+  shaft(ink,.113,.121,.031);
+  if(style==='winch'||style==='tank'){
+    wire(ink,[[-.117,0],[-.099,.072],[-.059,.094],[.068,.094],[.121,.054],[.127,0]],.009);
+    for(let j=0;j<6;j++)shaft(b,j*.019-.06,j*.019-.053,.011,.094);
+  }else if(style==='gothic')loop(metal,-.137,0,.026,.005);
 }

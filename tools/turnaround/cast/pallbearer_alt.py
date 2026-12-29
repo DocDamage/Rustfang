@@ -1,49 +1,15 @@
-"""Silas Wake, the black requiem."""
-from person import *
+"""Silas Wake in his Black Requiem robes."""
+from pathlib import Path
+from sheet import Sheet
+from portrait.wake_costume import wardrobe
+from .pallbearer import pose, SHEET as NEUTRAL, GROUND as FLOOR, PAGE as VIEW
 
 SHEET, GROUND = '03-pallbearer.webp', 980
 PAGE = dict(views=(205, 495, 794))
-BONE, PLUM, ROBE, DARK, HAIR = rgb(0xd4bfa8), rgb(0x5c3a5c), rgb(0x5b4c54), rgb(0x2b2329), rgb(0xcfc3c0)
 
-def build(sheet):
-    f = Person(sheet, 'pallbearer', .00236, tone=graded(1.12)); f.axis_of_head(204, 787, 0, -4); skin = f.pick(204, 220, 3); robe = f.raw(700, 600); bone = f.cloth(BONE, .6, 9)
-    trunk = [(235, 188, 222, 470, 512), (255, 170, 240, 452, 525), (280, 150, 260, 440, 530), (310, 145, 265, 430, 530), (340, 150, 260, 425, 525), (380, 158, 250, 420, 522), (420, 158, 250, 414, 525), (450, 158, 250, 412, 530), (480, 148, 262, 420, 540), (520, 140, 275, 425, 545), (560, 150, 262, 435, 535)]
-    f.pose(trunk, arm=[('top', 150, 262, 16), ('shoulder', 142, 285, 22), (132, 340, 24), ('elbow', 115, 420, 26), (102, 480, 30), (95, 525, 26), ('wrist', 90, 552, 13)],
-           others={'left': [(262, 262, 16), (270, 285, 22), (280, 340, 24), (292, 420, 26), (302, 480, 30), (305, 525, 26), (302, 552, 13)], 'back left': [(738, 262, 16), (730, 285, 22), (718, 340, 24), (700, 420, 26), (690, 480, 30), (684, 525, 26), (683, 552, 13)], 'back right': [(850, 262, 16), (858, 285, 22), (870, 340, 24), (886, 420, 26), (896, 480, 30), (902, 525, 26), (903, 552, 13)]},
-           leg=[('hip', 172, 520, 30), (165, 650, 28), ('knee', 160, 740, 24), (150, 850, 17), (146, 890, 17), ('ankle', 144, 930, 18), (132, 955, 27), (125, 979, 36)],
-           leg_others={'left': [(238, 520, 30), (246, 650, 28), (252, 740, 24), (262, 850, 17), (264, 890, 17), (266, 930, 18), (278, 955, 27), (286, 979, 40)], 'back left': [(766, 520, 30), (756, 650, 28), (748, 740, 24), (738, 850, 17), (735, 890, 17), (734, 930, 19), (730, 955, 22), (728, 979, 25)], 'back right': [(822, 520, 30), (832, 650, 28), (840, 740, 24), (850, 850, 17), (852, 890, 17), (852, 930, 19), (852, 955, 22), (850, 979, 25)]},
-           leg_side=[(520, 440, 535), (650, 450, 535), (740, 460, 530), (850, 470, 515), (890, 470, 512), (930, 465, 510), (955, 425, 512), (979, 398, 512)],
-           neck=242, chin=235, crown=150, head_col=472, face_col=468, waist=400, hip=470, arm_x=82, leg_x=48)
-    f.torso(f.art(side=False)); f.neck(11, 450, 482, skin); f.arms(paint=f.art(side=False), joint=f.pick(700, 600)); f.legs(paint=f.art(turn=58, heal=[('front', [(20, 500), (390, 500), (390, 872), (20, 872)], DARK), ('side', [(400, 500), (620, 500), (620, 880), (400, 880)], DARK), ('back', [(620, 500), (940, 500), (940, 868), (620, 868)], DARK)])); f.hands(1.5, skin, nail=0x3a2c34); w = f.trunk_weights()
-    hide = [('front', [(68, 518), (116, 518), (114, 642), (70, 642)], robe), ('front', [(282, 518), (326, 518), (322, 642), (278, 642)], robe), ('side', [(400, 425), (448, 425), (474, 505), (470, 645), (396, 645)], robe), ('back', [(664, 526), (702, 526), (700, 648), (664, 648)], robe), ('back', [(884, 526), (916, 526), (916, 648), (884, 648)], robe)]
-    R = f.profile([(400, 122, 290, 414, 545), (470, 108, 302, 412, 556), (560, 92, 314, 414, 570), (650, 78, 324, 414, 580), (750, 60, 330, 412, 588), (850, 46, 332, 414, 600), (965, 40, 330, 420, 614)]); tail = chain(f, ['cloth0', 'hem0', 'train0'], 'hips', [(0, 480, 545), (0, 620, 570), (0, 780, 590), (0, 940, 608)], 'cloth', 1, .9); cw = f.skirt_weights(450, 950, .45, tail)
-    art = f.art(turn=56, heal=hide)
-    for i, (y0, a, b, out) in enumerate(((455, 632, 676, 9), (620, 748, 792, 6), (730, 840, 876, 3))): f.drape(f'tier {i}', R, y0, ragged(-180, 180, 27, a, b, 4+i), cw, out=out, lining=DARK, thick=3, seg=72, step=11, paint=art)
-    f.drape('tier 3', R, 820, [(a, (868 if i % 2 else 895) if abs(a) < 40 else (925 if i % 2 else 958)) for i, a in enumerate(np.linspace(-180, 180, 29))], cw, lining=DARK, thick=3, seg=72, step=11, paint=art)
-    S = f.profile([(258, 158, 254, 446, 532), (290, 128, 284, 428, 546), (330, 104, 306, 420, 556), (400, 72, 332, 416, 564), (480, 36, 352, 420, 572)])
-    f.drape('mantle', S, 260, ragged(20, 180, 15, 432, 482, 3), f.cape_weights(.5), opening=[(258, 184, 228), (300, 168, 244), (360, 152, 256), (420, 134, 278), (480, 112, 300)], out=4, lining=DARK, thick=3, seg=64, step=9, paint=f.art(turn=56, heal=[('side', [(462, 252), (540, 252), (540, 350), (462, 350)], robe), ('back', [(645, 195), (936, 195), (936, 330), (890, 372), (792, 408), (690, 372), (645, 330)], robe)]))
-    for q in (-1, 1):
-        j = int(q > 0); f.cuff('arm', q, 444, 538, 5, 10, 'sleeve', paint=f.cloth(PLUM, .55, 11)); f.cuff('arm', q, 530, 556, 3, 3, 'shirt cuff', paint=bone)
-        for i, (dx, dz, L) in enumerate(((-8, 14, 96), (6, 24, 150), (16, 4, 118))): f.ribbon(f'sleeve tatter {q} {i}', [(q*(90+dx), 500, 482+dz), (q*(94+dx), 560, 486+dz), (q*(98+dx*1.4), 540+L*.7, 492+dz), (q*(98+dx*1.6), 540+L, 496+dz)], [14, 15, 11, 1], f'hand{j}', f.folds(PLUM*.9), up=(q*.3, 0, 1), flat=.14)
-        a, b = ((55, 152), -9) if q < 0 else ((250, 344), 7); rail = lambda P, g, j=j: {f'clavicle{j}': np.full(P.shape[:2], .55), f'arm{j}': np.full(P.shape[:2], .45)}; g = f.stack(f'balustrade {q}', [(290, *a, 456, 540, 3, 0, b), (296, a[0]-4, a[1]+4, 452, 544, 3, 0, b), (340, a[0]-6, a[1]+6, 450, 546, 3, 0, b), (352, a[0]-2, a[1]+2, 454, 542, 3, 0, b)], rail, f.art(turn=46), section='body', seg=26, crease=30, density=1.4, caps=(True, False))
-        for i, (x, z) in enumerate(((a[0], 498), (a[0]+8, 456), (a[1]-10, 452), (a[0]+8, 540), (a[1]-10, 543))): y = b*(1 if x > sum(a)/2 else -1); f.rod(f'spear {q} {i}', [(x-205, 372+y, z), (x-205, 356+y, z), (x-205, 300+y, z), (x-205, 284+y, z), (x-205, 276+y, z), (x-205, 260+y, z)], [.5, 4, 3.4, 3, 6.5, .4], rail, bone, n=18, seg=6)
-    lid = [(794, 232), (892, 196), (934, 236), (890, 352), (794, 404), (694, 352), (648, 238), (694, 196)]; shear = lambda g: g.P.__setitem__((..., 2), g.P[..., 2]-(f.Y(404) and (g.P[..., 1]-f.Y(404))*.24)); cb = 'chest'
-    shear(f.cutout('coffin lid', 'back', lid, 516, 46, cb, rise=2, bevel=.96)); inner = f.cutout('coffin quilt', 'front', [(2*205-(x-794)-205, y) for x, y in lid], 524, 5, cb, paint=f.quilt(PLUM, .55, 15), bevel=.97); shear(inner)
-    e = [((x-794)*-1, y) for x, y in lid]; e = e+e[:1]; f.rod('coffin rim', [(x, y, 556-(y-404)*.24) for p, q in zip(e, e[1:]) for x, y in ((p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t) for t in (0, .33, .67))]+[(e[0][0], e[0][1], 556-(e[0][1]-404)*.24)], [5.5]*25, cb, bone, n=72, seg=6); g = f.grids[-1]; f.rod('coffin rim front', [(p[0]/f.k, f.ground-p[1]/f.k, f.side-p[2]/f.k-38) for p in g.P.mean(1)], [5]*len(g.P), cb, bone, n=len(g.P), seg=6)
-    f.ribbon('stole right', f.lie(S, 'front', [(154, 320), (150, 400)], 11)+f.lie(R, 'front', [(148, 470), (138, 560), (118, 650), (108, 742)], 16), [13, 14, 15, 17, 18, .5], cw, f.planar(side=False), n=26); f.ribbon('stole left', f.lie(S, 'front', [(248, 330), (252, 400)], 11)+f.lie(R, 'front', [(256, 470), (262, 560), (266, 640), (272, 708)], 16), [13, 14, 15, 17, 18, .5], cw, f.planar(side=False), n=26)
-    f.ribbon('stole back', f.lie(R, 'back', [(794, 405), (794, 500), (794, 600), (794, 695), (794, 770)], 14), [20, 22, 25, 29, .5], cw, f.planar(side=False), up=(0, 0, -1), n=26)
-    f.patch('cravat', 'front', [(190, 262), (222, 262), (225, 300), (215, 350), (205, 336), (195, 346), (187, 300)], f.body, 13, 5, bones='chest'); beads = [(-18, 448, 408), (-14, 500, 402), (4, 530, 400), (20, 548, 400), (24, 500, 402), (30, 448, 408)]
-    for i, p in enumerate(curve([f.at(*b) for b in beads], 24)): f.blob(f'bead {i}', (p[0]/f.k, f.ground-p[1]/f.k, f.side-p[2]/f.k), (4.2, 4.2, 4.2), 'hips', bone, n=5, seg=8)
-    f.patch('cross', 'front', [(219, 552), (231, 552), (231, 565), (241, 565), (241, 577), (231, 577), (229, 612), (221, 612), (219, 577), (209, 577), (209, 565), (219, 565)], f.body.grown(18), 5, 2, bones='hips', paint=bone)
-    head(f, skin, bone); return f
 
-def head(f, skin, bone):
-    H = [(150, 6, 450, 490), (156, 18, 441, 500), (165, 22, 438, 505), (176, 23, 437, 505), (186, 22, 436, 500), (196, 20, 433, 490), (206, 16, 430, 476), (216, 13, 429, 462), (226, 9, 428, 448), (235, 4, 430, 440)]
-    f.head(H, skin, eyes=[(196, 184, 8, 5), (215, 181, 8, 5)], mouth=dict(x=[194, 199, 204, 209, 213], y=[212, 209, 208.5, 209, 212], open=0, drop=9), bumps=[nose(184, 201, 207, 14, 4.5, 3)], area=[(184, 178), (204, 170), (226, 178), (226, 195), (218, 215), (205, 231), (192, 215), (184, 196)])
-    f.ear([(472, 202), (470, 188), (475, 180), (481, 184), (481, 196), (477, 206)], 21); f.cap([(0, 160), (45, 168), (75, 190), (95, 205), (180, 214)], 3, paint=f.combed(DARK*1.4, DARK*.6, 20))
-    f.patch('bird mask', 'front', [(174, 168), (180, 153), (196, 146), (204, 143), (213, 146), (227, 152), (232, 165), (216, 170), (207, 167), (197, 178), (186, 188), (177, 198), (178, 184)], f.skull.grown(4), 8, 4, bones='face', section='face', density=1.8)
-    f.stack('mitre', [(79, 201, 207, 494, 500, 2, 2), (100, 187, 221, 478, 503, 2.4, 4), (120, 174, 234, 466, 506, 2.6, 6), (138, 162, 245, 456, 509, 2.6, 7), (152, 166, 241, 451, 506, 2.4, 6), (164, 172, 236, 446, 502, 2.2, 0), (164, 178, 230, 452, 496, 2.2, 0)], 'face', f.art(turn=46), seg=36, crease=34, density=1.5)
-    veil = chain(f, ['veil0', 'veil1'], 'face', [(0, 150, 510), (0, 195, 535), (0, 245, 540)], 'cloth', 1, .7); f.drape('veil', f.profile([(130, 170, 236, 478, 510), (150, 164, 242, 472, 526), (170, 159, 247, 470, 545), (200, 155, 252, 472, 542), (250, 149, 258, 478, 536)], head=True), 134, ragged(62, 180, 9, 212, 250, 5), veil, span=(62, 298), section='face', lining=DARK, thick=2, seg=48, step=8, paint=f.art(turn=44, base=None))
-    hair = f.strands(HAIR, 0x7d7078, 0xf0e6e0)
-    for q in (-1, 1):
-        for x, z, y in ((21, 446, 272), (26, 454, 290), (28, 464, 262)): f.lock([(q*(x-2), 166, z), (q*(x+2), 200, z), (q*(x+1), 235, z+1), (q*(x+4), y, z+2)], [4.5, 5, 4], hair, flat=.5)
+def build(_sheet):
+    root = Path(__file__).resolve().parents[3]
+    f = pose(Sheet(root/'docs/images/drivers/turnarounds'/NEUTRAL, FLOOR, **VIEW))
+    wardrobe(f, True)
+    return f

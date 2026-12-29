@@ -49,6 +49,7 @@ export const furnaceBell=(teeth)=>k=>{
 export const daisyFoil=(barbs)=>k=>{
   k.shaft(red,-.15,.1,.05);
   for(let i=0;i<6;i++)k.c(ruby,0,0,-.12+i*.036,.054,.008,.054,i%2?.5:-.5,Q);
+  k.shaft(brass,-.188,-.136,.04);
   k.daisy(0,0,-.18,.05,-1);
   k.spike(gold,[0,0,.12],[0,0,1.02],.042);
   for(let i=0;i<barbs;i++)for(const q of [-1,1])k.spike(gold,[0,0,.8-i*.05],[0,q*.028,.86-i*.05],.016);
@@ -70,7 +71,8 @@ export const briarShears=(long)=>k=>{
     k.arc(ruby,C+q*.012,.55,R,q>0?2.3:-2.3,q>0?1.1:-1.1,11,u=>.016*(1-u*.7),x,2.6);
     for(let i=0;i<4;i++){
       const p=q*(2.05-i*.33),at=[x,C+(R-.05)*Math.sin(p),.55+(R-.05)*Math.cos(p)];
-      k.spike(steel,at,[x,at[1]-q*(.075-i*.01),at[2]-.03],.05,.018);
+      const root=[x,C+(R-.008)*Math.sin(p),.55+(R-.008)*Math.cos(p)];
+      k.spike(steel,root,[x,at[1]-q*(.075-i*.01),at[2]-.03],.05,.018);
     }
     k.span(k.r,iron,[x,0,.24],[x,q*.1,.05],.03,.07);
     k.ring(gold,q*.15,-.05,.1,.032,x,16);

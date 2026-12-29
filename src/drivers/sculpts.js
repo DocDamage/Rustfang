@@ -1,10 +1,10 @@
 import {FIGURE,decodeFigure,paintFigure,releaseFigure} from './figure.js';
 import {readBones,readWeights} from './skin.js';
-import {BufferGeometry,BufferAttribute,Mesh,MeshLambertMaterial,Color} from 'three';
-import {inked} from '../render/ink/shared.js';
-import {isSculpted} from '../sculpted/switch.js';
+import {BufferGeometry,BufferAttribute,Mesh,Color} from 'three';
+import {driverMaterial} from './surfaces.js';
+import {REBUILT,isSculpted} from '../sculpted/switch.js';
 import {sculptedDriver} from '../sculpted/driver.js';
-const material=inked(new MeshLambertMaterial({vertexColors:true}),{lift:.62,line:.81});
+const material=driverMaterial({vertexColors:true});
 const models=new Map(),pending=new Map();
 const key=(id,alt)=>id+(alt?'-alt':'');
 export function decodeSculpt(buffer){
@@ -49,14 +49,15 @@ async function load(name){
       console.warn('Loading original driver',name,error);
     }
   }
+  const version=REBUILT.includes(name.replace(/-alt$/,''))?'25.4':'25';
   const response=embedded?new Response(Uint8Array.from(atob(embedded),c=>c.charCodeAt(0))):
-    await fetch(new URL('assets/drivers/'+name+'.rfm?v=25',document.baseURI));
+    await fetch(new URL('assets/drivers/'+name+'.rfm?v='+version,document.baseURI));
   if(!response.ok)throw Error(name+' '+response.status);
   const body=response.body.pipeThrough(new DecompressionStream('gzip'));
   const data=await new Response(body).arrayBuffer();
   const type=new DataView(data).getUint32(0);
   if(type===0x52465331)models.set(name,await sculptedDriver(name,data));
-  else models.set(name,type===FIGURE?await paintFigure(decodeFigure(data)):decodeSculpt(data));
+  else models.set(name,type===FIGURE?await paintFigure(decodeFigure(data),name):decodeSculpt(data));
 }
 
 export function prepareSculpt(id,alt=false){

@@ -12,6 +12,10 @@ export function arc(c,color,y,z,R,a,b,n,thick,x=0,flat=.55){
 /** A hoop facing down the barrel. */
 export const hoop=(c,color,y,z,R,w,n=14)=>round(n,a=>c(color,R*Math.cos(a),y+R*Math.sin(a),z,w,R*7/n,w,a));
 export const shaft=(c,color,z0,z1,w,y=0)=>c(color,0,y,(z0+z1)/2,w,z1-z0,w,0,1.57);
+function stay(c,color,a,b,w){
+  const d=b.map((v,i)=>v-a[i]),length=Math.hypot(...d);
+  c(color,...a.map((v,i)=>v+d[i]*.5),w,length,w,-Math.asin(d[0]/length),Math.atan2(d[2],d[1]));
+}
 function trumpet(c,y,z,long,from,to){
   for(let i=0;i<7;i++){
     const u=i/6,w=from+(to-from)*u**2.4;
@@ -88,6 +92,7 @@ const guns={
       for(const z of [0,.375])shaft(c,gold,z-.013,z+.013,.142,.06);
       o(cream,0,.06,.45,.085,.085,.15);
       t(wine,0,.06,.55,.05,.12,.05,0,1.57);
+      stay(c,brass,[0,.035,.37],[0,-.038,.37],.017);
       bell(o,r,0,-.045,.37,.06);
     },
     // Ring Toss: hoops stacked on a striped cone.
@@ -108,7 +113,8 @@ const guns={
           const u=(i+.5)/8,lean=.05*Math.PI*Math.cos(Math.PI*u)-.34*u,w=.016+.05*Math.sin(Math.PI*u);
           c(bone,0,.05+q*(.15+.25*u),.14+.05*Math.sin(Math.PI*u)-.17*u*u,w*.6,.047,w,0,q*Math.atan2(lean,.25));
         }
-        c(cream,0,.05+q*.2,-.03,.007,.4,.007);
+        c(cream,0,.05+q*.22,-.03,.007,.447,.007);
+        c(brass,0,.05+q*.424,-.03,.018,.02,.018);
         bell(o,r,0,.05+q*.44,-.03,.055);
       }
       shaft(c,wine,-.12,.52,.02,.05);
@@ -165,6 +171,7 @@ const arms={
       shaft(c,bone,.56,.63,.09);
       arc(c,bone,-.2,.62,.21,1.5,-.95,13,u=>.1*(1-u)**.7+.008);
       arc(c,cyan,-.2,.62,.175,1.35,-.75,11,u=>.032*(1-u)+.006,0,1.1);
+      stay(c,steel,[0,-.009,-.124],[0,-.11,-.16],.012);
       for(const q of [-1,1])t(plum,0,-.1-q*.045,-.16,.05,.09,.05,q>0?3.14:0);
     },
     // Telescoping Scythe, drawn out.
@@ -189,15 +196,17 @@ const finish={
 const charm={
   // A little coffin on a nail, swinging from the grip.
   punchline(o,r,c){
-    c(steel,0,-.1,-.03,.01,.1,.01);
+    c(steel,0,-.079,-.03,.011,.158,.011);
     r(gold,0,-.18,-.03,.03,.09,.06);
     r(dark,0,-.18,-.03,.036,.07,.04);
     r(cream,0,-.175,-.03,.042,.05,.01);
     r(cream,0,-.165,-.03,.042,.01,.03);
   },
   // A pair of crystal drops.
-  highwire(o,r,c,t){
+  highwire(o,r,c,t,i,gun){
+    const mount=gun?(i===2?[0,.05,-.04]:[0,-.065,.045]):[0,0,-.04];
     for(const q of [-1,1]){
+      stay(c,steel,mount,[q*.03,-.104,-.04],.01);
       c(steel,q*.03,-.09,-.04,.008,.08,.008);
       t(q<0?plum:cyan,q*.03,-.115,-.04,.035,.04,.035);
       t(q<0?plum:cyan,q*.03,-.165,-.04,.035,.06,.035,3.14);
@@ -211,6 +220,6 @@ export function midwayTool(id,i,gun,alt,o,r,c,t,fitted){
   const tint=f=>(color,...at)=>f(finish[id][color]??color,...at);
   const pens=alt?[o,r,c,t].map(tint):[o,r,c,t];
   draw(...pens,fitted);
-  if(alt)charm[id](o,r,c,t);
+  if(alt)charm[id](o,r,c,t,i,gun);
   return true;
 }

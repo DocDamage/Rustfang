@@ -1,10 +1,13 @@
-import {fitHandle} from './weapon-grip.js';
+import {driverSocket} from './muzzle-layouts.js';
+import {proofMarks} from './proof-marks.js';
+import {fitHandle,reachOf} from './weapon-grip.js';
 import {figureRig} from './figure.js';
 import {bindDriver} from './skin.js';
 import {sculptOf,mount} from './sculpts.js';
 import {design} from "./atelier/cast.js";
 import {driverBody} from "./atelier/body.js";
-import {rewardWeapon,streetTool} from './armory.js';
+import {finishGear} from './crests.js';
+import {forge,workshop,guard} from './armory.js';
 import {midwayTool} from './midway.js';
 import {nightTool} from './nightmare-arms.js';
 import { outfit } from './details.js';
@@ -12,38 +15,39 @@ import {Group} from 'three';
 import {suit} from './roster.js';
 import {head,ink,ivory,joint,sculpt} from './sculpt.js';
 
+// Where the authored sidearms are held, in their own space. A fitted hand closes around this point.
+const HELD=[0,.053,.04];
 function tools(hand,d,gun,grip,scale=1){
-  const {color:a,trim:b,coat:k}=d;
   return Array.from({length:6},(_,i)=>{
-    const n=i%3,paint=i<3?a:0x84888a, size=i<3?d.width:1;
     const g=joint(hand,0,-.295,.04);
-    sculpt(g,(...pens)=>{
-      const [o,r,c,t]=grip?fitHandle(pens,grip,scale,gun,d,i):pens;
-      if(midwayTool(d.id,i,gun,d.alt,o,r,c,t,grip)||nightTool(d.id,i,gun,d.alt,o,r,c,t,grip))return;
-      if(i>=3&&!gun)return streetTool(n,d.alt,o,r,c,t);
-      if(d.alt)return rewardWeapon(d,i,gun,o,r,c,t,grip);
-      if(gun){
-        const len=.37+n*.13;
-        r(k,0,.062,.095,.139,.155,len);
-        r(paint,0,.135,.112,.15,.069,len*.88);
-        if(!grip)r(ink,0,-.064,.139,.086,.208,.097,-.08,-.23);
-        for(let j=0;j<=n;j++){
-          const x=(j-n/2)*.079;
-          c(b,x,.066,len*.57,.079,.193,.079,0,1.57);
-          c(ink,x,.066,len*.57+.102,.05,.021,.05,0,1.57);
+    let legacy=false,authored;
+    const mesh=sculpt(g,(o,r,c,t,stamp)=>{
+      const [fo,fr,fc,ft]=grip?fitHandle([o,r,c,t],grip,scale,gun,d,i,true):[o,r,c,t];
+      if(midwayTool(d.id,i,gun,d.alt,fo,fr,fc,ft,grip)||nightTool(d.id,i,gun,d.alt,fo,fr,fc,ft,grip)){
+        legacy=true;
+        if(grip){
+          fitHandle([o,r,c,t],grip,scale,gun,d,i);
+          return;
         }
-        for(let j=0;j<3;j++)r(b,.077,.083,.089*j,.016,.045,.033);
-        if(i<3)c(paint,0,.19,-.05,.087*size,.215,.087*size,0,1.57);
+        const k=workshop(d,o,c,stamp);
+        if(gun){
+          k.wire(k.ink,[[0,-.06],[.083,-.063],[.103,-.046],[.111,.037]],.006);
+          for(let j=0;j<3;j++)k.disc(k.metal,j*.032,.04,.007,.131);
+        }else{
+          guard(k);
+          for(let j=0;j<11;j++)k.shaft(0x492f1f,-.106+.018*j,-.09+.018*j,.041);
+        }
       }else{
-        c(ink,0,0,.162,.065,.7,.065,0,1.57);
-        r(b,0,0,.15,.297,.065,.051);
-        if(n===0){r(paint,0,0,.421,.289,.198,.231);for(const q of [-1,1])c(b,q*.155,0,.42,.156,.06,.156,1.57);}
-        if(n===1)t(ivory,0,0,.612,.18,.882,.061,0,1.57);
-        if(n===2){c(paint,0,0,.507,.426,.075,.426,1.57);
-          for(let j=0;j<12;j++)t(b,0,.212*Math.sin(j*.524),.507+.212*Math.cos(j*.524),.084,.119,.084,0,1.57-j*.524);}
-        if(i<3)for(let j=0;j<=d.style;j++)r(b,.049,0,.193+j*.044,.02,.071,.02);
+        authored=forge(d,i,gun,o,c,stamp);
+        if(!authored?.marked)proofMarks(d,i,gun,stamp);
       }
-    });
+    },true);
+    finishGear(mesh,legacy);
+    if(gun){
+      const socket=driverSocket(d,i,authored),shift=grip&&(legacy?reachOf(grip,scale,d,i):HELD);
+      if(shift&&!legacy)mesh.geometry.translate(...shift);
+      mesh.userData.driverSocket=shift?{...socket,bores:socket.bores.map(p=>p.map((v,k)=>v+shift[k]))}:socket;
+    }
     return g;
   });
 }

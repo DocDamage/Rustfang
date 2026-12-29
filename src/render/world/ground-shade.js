@@ -1,7 +1,8 @@
 // Ground contact across the whole streaming radius, including quality steps without shadow maps.
 // Project the silhouettes once per loaded tile. Store occlusion, not a second copy of the colour map.
-import { CanvasTexture } from 'three';
+import {CanvasTexture,DataTexture,LinearFilter,LinearMipmapLinearFilter,RGBAFormat} from 'three';
 import { queryArea } from '../../physics/colliders.js';
+import { palmSeed } from './palm-shape.js';
 
 function footprint({rings,cx,cz,hx,hz,cos,sin}){
   if(rings)return rings[0];
@@ -29,10 +30,26 @@ export function* shadeTrees(trees,x,z,w,l){
       if(bucket)for(const t of bucket)if(!t.ruin?.down&&t.x>=x-45&&t.x<=x+w+45&&t.z>=z-45&&t.z<=z+l+45)yield t;
     }
 }
+// Rasterize Elm masks on one shared CPU canvas. A resident tile owns only its uploaded bytes.
+let scratch;
+// Past the live shadow volumes keep a cheap spread of actual frond-shaped silhouettes.
+function palmShade(ctx,t,u,v){
+  const seed=palmSeed(t.x,t.z),turn=seed/4294967296*Math.PI*2;
+  for(let i=0;i<9;i++){
+    const a=turn+i*2.399963,c=Math.cos(a),s=Math.sin(a),w=t.w*(.8+.5*((seed>>>i)&7)/7);
+    const reach=(f,side)=>[u+w*(f*c-.24*side*s),v+w*(f*s+.24*side*c)];
+    ctx.moveTo(u,v);
+    ctx.quadraticCurveTo(...reach(.44,-.79),...reach(1,0));
+    ctx.quadraticCurveTo(...reach(.57,.83),u,v);
+    ctx.closePath();
+  }
+}
 function shadowTile(plan,{x,z,w,l},texture){
-  const map=texture?.image??document.createElement('canvas'),scale=plan.geo||plan.vegas?1:2;
+  const cpu=plan.stage?.theme==='elm';
+  const map=cpu?(scratch??=document.createElement('canvas')):texture?.image??document.createElement('canvas');
+  const scale=plan.geo||plan.vegas?1:2;
   map.width=scale*w;map.height=scale*l;
-  const c=map.getContext('2d',{alpha:false}),items=[];
+  const c=map.getContext('2d',{alpha:false,willReadFrequently:cpu}),items=[];
   c.setTransform(scale,0,0,scale,-x*scale,-z*scale);
   c.lineJoin='round';c.lineCap='round';
   const count=queryArea(plan.colliders,x-45,z-45,x+w+45,z+l+45,items);
@@ -56,16 +73,20 @@ function shadowTile(plan,{x,z,w,l},texture){
     c.lineWidth=.44;c.strokeStyle='#8a0000';c.beginPath();c.moveTo(t.x,t.z);c.lineTo(u,v);c.stroke();
     c.fillStyle='#980000';c.beginPath();
     if(t.kind==='broadleaf')c.ellipse(u,v,t.w*1.21,t.w*1.47,.58,0,2*Math.PI);
-    else if(t.kind==='palm'){
-      for(let k=0;k<24;k++){
-        const a=k*Math.PI/12,r=t.w*(k%2?.28:1.64);
-        c.lineTo(u+r*Math.cos(a),v+r*Math.sin(a));
-      }
-    }else{
+    else if(t.kind==='palm')palmShade(c,t,u,v);
+    else{
       c.moveTo(t.x-t.h*.13-t.w*.74,t.z+t.h*.15-t.w*.61);
       c.lineTo(t.x-t.h*.49,t.z+t.h*.6);c.lineTo(t.x-t.h*.13+t.w*.74,t.z+t.h*.15+t.w*.61);
     }
     c.closePath();c.fill();
+    if(t.kind==='fir'){
+      // Store the extent of the drip line in the remaining channel of the streamed shadow tile.
+      const r=t.w*1.38;
+      const layer=c.createRadialGradient(t.x,t.z,.01,t.x,t.z,r);
+      layer.addColorStop(0,'#0000ff');layer.addColorStop(.53,'#0000b8');layer.addColorStop(1,'#000000');
+      c.fillStyle=layer;
+      c.fillRect(t.x-r,t.z-r,2*r,2*r);
+    }
     c.fillStyle='#00d000';c.beginPath();c.ellipse(t.x,t.z,1.25,.95,.2,0,Math.PI*2);c.fill();
   }
   c.strokeStyle='#00ae00';c.lineWidth=1.9;
@@ -73,14 +94,34 @@ function shadowTile(plan,{x,z,w,l},texture){
     if(Math.min(s.hx,s.hz)<.45||s.maxY-s.minY<1.05||s.minY>plan.colliders.land.heightAt(s.cx,s.cz)+2)continue;
     c.beginPath();for(const a of footprint(s))c.lineTo(...a);c.stroke();
   }
-  const mask=texture??new CanvasTexture(map);mask.flipY=false;mask.needsUpdate=true;
+  if(!cpu){
+    const mask=texture??new CanvasTexture(map);
+    mask.flipY=false;mask.needsUpdate=true;
+    return mask;
+  }
+  const {data,width,height}=c.getImageData(0,0,map.width,map.height);
+  if(texture){
+    texture.image.data.set(data);
+    texture.needsUpdate=true;
+    return texture;
+  }
+  const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+  const mask=new DataTexture(bytes,width,height,RGBAFormat);
+  mask.generateMipmaps=true;
+  mask.magFilter=LinearFilter;
+  mask.minFilter=LinearMipmapLinearFilter;
+  mask.needsUpdate=true;
   return mask;
 }
 export function shadeGround(material,plan,area){
   if(typeof document==='undefined')return;
   const mask=shadowTile(plan,area),before=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.refreshShadow=()=>shadowTile(plan,area,mask);
-  material.addEventListener('dispose',()=>{mask.dispose();mask.image.width=1;});
+  material.addEventListener('dispose',()=>{
+    mask.dispose();
+    if(mask.isDataTexture)mask.image.data=null;
+    else mask.image.width=1;
+  });
   material.customProgramCacheKey=()=>'shadow-tile-'+key;
   material.onBeforeCompile=(shader,renderer)=>{
     before.call(material,shader,renderer);

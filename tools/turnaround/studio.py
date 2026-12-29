@@ -106,6 +106,7 @@ def mesh_of(g, material, rig, size=SIZE):
     bm.to_mesh(me); bm.free()
     obj = bpy.data.objects.new(g.name, me); bpy.context.collection.objects.link(obj)
     obj['section'] = g.section
+    obj['rf_grid'] = [int(R), int(C), int(g.flip)]
     weights = g.bones(g.P, g) if callable(g.bones) else {g.bones: np.ones((R, C))}
     for bone, wt in weights.items():
         wt = np.broadcast_to(wt, (R, C)).reshape(-1)[used]
@@ -158,7 +159,7 @@ def scene(label, name, grids, bones, meta, folder):
     bpy.context.view_layer.update()
     return rig
 
-def export(path, quality=88):
+def export(path, quality=None):
     """Reads whatever the open scene holds, so hand edits survive."""
     s = bpy.context.scene; rig = bpy.data.objects['Driver']; rig.data.pose_position = 'REST'
     meta = json.loads(s['meta']); order = [b.name for b in rig.data.bones]
@@ -174,8 +175,13 @@ def export(path, quality=88):
             for k in o.data.shape_keys.key_blocks[1:]: k.value = 0
     bpy.context.view_layer.update(); graph = bpy.context.evaluated_depsgraph_get()
     parts, body = [], bytearray()
+    distant = bytearray()
+    if meta.get('portrait'):
+        from portrait.distance import coarse
+        meta['distance'] = []
     for section in ('face', 'body'):
         rows, tris, first, deltas = [], [], 0, {}
+        reduced = []
         for o in objects:
             if o.get('section') != section: continue
             ev = o.evaluated_get(graph); me = ev.to_mesh(); me.calc_loop_triangles()
@@ -183,10 +189,12 @@ def export(path, quality=88):
             co = np.empty(len(me.vertices)*3, 'f'); me.vertices.foreach_get('co', co); co = game(co.reshape(-1, 3))
             no = np.empty(nl*3, 'f'); me.corner_normals.foreach_get('vector', no); no = game(no.reshape(-1, 3))
             uv = np.empty(nl*2, 'f'); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
-            names = [order.index(g.name) if g.name in order else None for g in o.vertex_groups]
+            # Pin groups and cage masks are not deform bones.
+            names = {g.index: order.index(g.name) for g in o.vertex_groups if g.name in order}
             skin = np.zeros((len(me.vertices), 8), 'u1')
             for i, v in enumerate(me.vertices):
-                top = sorted(((g.weight, names[g.group]) for g in v.groups if g.weight > 0 and names[g.group] is not None), reverse=True)[:4]
+                weights = ((g.weight, names[g.group]) for g in v.groups if g.weight > 0 and g.group in names)
+                top = sorted(weights, reverse=True)[:4]
                 total = sum(a for a, _ in top)
                 if not total: raise ValueError('Unweighted '+o.name)
                 q = [round(255*a/total) for a, _ in top]; q[0] += 255-sum(q)
@@ -199,6 +207,8 @@ def export(path, quality=88):
             t = np.empty(len(me.loop_triangles)*3, 'i'); me.loop_triangles.foreach_get('loops', t)
             t = back[t].reshape(-1, 3); t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
             rows.append(keep); tris.append(t+first)
+            if meta.get('portrait'):
+                reduced.append(coarse(o, uv[where], t)+first)
             if o.data.shape_keys:
                 basis, *keys = o.data.shape_keys.key_blocks
                 a = np.empty(len(co)*3, 'f'); basis.data.foreach_get('co', a)
@@ -219,13 +229,20 @@ def export(path, quality=88):
             if section == 'face': morphs.append([k, len(e)]); chunk += e.tobytes()
         parts.append(dict(name=section, vertices=first, indices=int(i.size), morphs=morphs)); body += chunk
         print(section, first, 'vertices', i.size//3, 'triangles')
+        if reduced:
+            far = np.concatenate(reduced).astype('<u2')
+            distant += far.tobytes()
+            meta['distance'].append(int(far.size))
+            print(section, far.size//3, 'triangles at distance')
     img = next(i for i in bpy.data.images if i.name.endswith(' paint'))
     tmp = Path(bpy.app.tempdir)/'paint.webp'
+    if quality is None:
+        quality = 96 if meta.get('portrait') else 88
     f = s.render.image_settings; f.file_format = 'WEBP'; f.quality = quality; f.color_mode = 'RGB'
     s.view_settings.view_transform = 'Standard'; img.save_render(str(tmp), scene=s)
     webp = tmp.read_bytes(); tmp.unlink()
     info = json.dumps(dict(bones=bones, parts=parts, texture=len(webp), **meta), separators=(',', ':')).encode()
     info += b' '*(-(len(info)+8) % 4)
-    raw = b'RF25'+struct.pack('<I', len(info))+info+bytes(body)+webp
+    raw = b'RF25'+struct.pack('<I', len(info))+info+bytes(body)+bytes(distant)+webp
     Path(path).write_bytes(gzip.compress(raw, compresslevel=6, mtime=0))
     print('Exported', path, Path(path).stat().st_size, 'texture', len(webp))

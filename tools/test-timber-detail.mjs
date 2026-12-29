@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { timberWorld } from '../src/stages/world/timber-world.js';
 import { openGround } from '../src/stages/world/plan.js';
 import { covers, queryArea, surfaceY } from '../src/physics/colliders.js';
-import { timberDetail, timberPiece, timberTrees } from '../src/render/world/timber-view.js';
+import { Group } from 'three';
+import { conifers,plantFirs } from '../src/render/world/conifers.js';
+import { timberDetail, timberPiece } from '../src/render/world/timber-view.js';
 
 const plan=timberWorld(),set=plan.colliders,land=set.land;
 assert.equal(plan.plan.startDistricts.length,8);
@@ -55,8 +57,36 @@ for(const part of roofs){
 }
 assert.ok(plan.trees.length>10000);
 const firs=plan.trees.slice(0,150);
-const small=triangles(timberTrees(firs,false)),full=triangles(timberTrees(firs,true));
-assert.ok(small>0&&full>small*2);
+const close=conifers(firs),far=conifers(firs,false),again=conifers(firs.slice(7));
+assert.ok(close.isInstancedMesh&&close.count===firs.length&&far.count===close.count);
+assert.equal(again.geometry,close.geometry);
+assert.equal(again.customDepthMaterial,far.customDepthMaterial);
+assert.deepEqual(close.instanceMatrix.array,far.instanceMatrix.array);
+assert.deepEqual(again.instanceColor.array,close.instanceColor.array.slice(21));
+for(const [i,t] of firs.entries()){
+  const m=close.instanceMatrix.array.subarray(16*i,16*i+16);
+  assert.ok(Math.hypot(m[12]-t.x,m[13]-t.y,m[14]-t.z)<.001);
+  assert.ok(m.every(Number.isFinite)&&Math.abs(m[5]-t.h)<.001);
+}
+const stand=new Group();
+const row=[0,81,117,282].map(x=>({...firs[0],x,z:0}));
+plantFirs(stand,row,true);
+const grade=(x,low=false,other=null)=>{
+  stand.userData.firs({x,z:0},other,low);
+  return stand.children.map(o=>o.count);
+};
+assert.deepEqual(grade(0),[1,1,2]);
+assert.deepEqual(grade(11),[1,2,1]);
+assert.deepEqual(grade(0),[1,2,1]);
+assert.deepEqual(grade(0,false,{x:280,z:0}),[0,3,1]);
+assert.deepEqual(grade(0,true),[1,0,3]);
+const stable=stand.children[2].instanceMatrix.version;
+grade(0,true);
+assert.equal(stand.children[2].instanceMatrix.version,stable);
+const small=triangles(far.geometry),full=triangles(close.geometry),middle=triangles(stand.children[2].geometry);
+assert.ok(middle>small&&middle<full);
+assert.ok(small>0&&small<=12&&full>small*2&&full<=640);
+console.log(firs.length,'instances per draw,',full,middle,small,'triangles by detail level');
 let high=0,low=0;
 for(let x=-1400;x<1400;x+=200)for(let z=-1400;z<1400;z+=200){
   const area={x,z,w:200,l:200};

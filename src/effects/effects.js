@@ -11,6 +11,7 @@ import { createBoutEffects } from './bout-effects.js';
 import { createClashEffects } from './clash-effects.js';
 import { createClutterEffects } from './clutter-effects.js';
 import { createCrowdEffects } from './crowd-effects.js';
+import { createDriverMuzzleBursts } from './driver-muzzle-bursts.js';
 import { createFeel } from './feel.js';
 import { createFinishEffects } from './finish-effects.js';
 import { createFlames } from './flames.js';
@@ -43,9 +44,10 @@ export function createEffects({ scene, page }, world, { cast, rig, rumble, optio
   const words = createWords(scene);
   tuneImpacts(options, kit, rings, words);
   const flames = createFlames(scene);
-  const backdrops = createBackdrops(scene);
+  const muzzleBursts = createDriverMuzzleBursts(scene,world.events);
+  const backdrops = createBackdrops(kit);
   const gore = createGore(scene, world, kit, { viewOf: cast.viewOf, options, isThin: scenery.isThin });
-  const out = { options, rings, words, backdrops, gore, feel: createFeel(world, rig, rumble, getLocal) };
+  const out = { options, rings, words, backdrops, gore, muzzleBursts, feel: createFeel(world, rig, rumble, getLocal) };
   createBlowEffects(world, kit, out, cast.viewOf);
   createArenaEffects(world, kit, out, cast.viewOf);
   createBoutEffects(world, kit, out, cast.viewOf);
@@ -114,11 +116,12 @@ export function createEffects({ scene, page }, world, { cast, rig, rumble, optio
     /** Follows whoever is on stage now. */
     follow() {
       for (const view of cast.views) Object.assign(view, { onHold, onShake });
-      flames.follow(cast.views.flatMap((view) => view.jets));
+      flames.follow(cast.views);
     },
     update(dt, now, camera) {
       for (const view of cast.views) trail(view, dt);
       armsTrail(dt);
+      muzzleBursts.update(dt,options.flashes!==false);
       ruinTrail(dt);
       thrownTrail();
       if (dt > 0) {
@@ -137,7 +140,7 @@ export function createEffects({ scene, page }, world, { cast, rig, rumble, optio
       kit.update(dt, camera);
       gore.update(dt, camera);
       teeth(dt, camera);
-      backdrops.update(dt, camera);
+      backdrops.update(dt);
       rings.update(dt, camera);
       words.update(dt, camera);
     },

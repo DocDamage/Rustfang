@@ -1,5 +1,7 @@
+import {AUTO_TOP,AUTO_ART,AUTO_FINISH,AUTO_ENVIRONMENT} from './automotive-shader.js';
+import { motionMaterial } from './motion-vectors.js';
 import {rigidVertex} from './rigid-shader.js';
-// Comic-book metal: hard-edged reflections, painted surface detail, grime, and paint chipped back along edges.
+// Layered paint, exposed alloy, abrasions and wet dirt. Coating follows the local panel frame.
 import { Color, MeshLambertMaterial } from 'three';
 import { MARK } from '../config/ink.js';
 import { GORE } from '../config/marks.js';
@@ -7,10 +9,13 @@ import { LOOK } from '../config/look.js';
 import { inked } from './ink/shared.js';
 import { COAT_PAINT, COAT_TOP } from './kit/ink-shader.js';
 import {
-  WOUND_FRAGMENT_INK, WOUND_FRAGMENT_PAINT, WOUND_FRAGMENT_TOP, WOUND_VERTEX_DENT, WOUND_VERTEX_SMEAR, WOUND_VERTEX_TOP,
+  WOUND_FRAGMENT_PAINT, WOUND_FRAGMENT_TOP, WOUND_VERTEX_DENT, WOUND_VERTEX_TOP,
 } from './marks/wound-shader.js';
 
 const VERTEX_TOP = `
+flat varying float vFamily;
+varying vec3 vRest;
+uniform float bladeSweep,induction;
 attribute vec2 finish;
 attribute vec3 skin;
 attribute vec3 crease;
@@ -21,24 +26,47 @@ varying vec3 vCrease;
 flat varying float vPart;
 flat varying float vPaint;
 `;
+const SWEEP_NORMAL = `
+#include <beginnormal_vertex>
+float movingKind=floor(finish.x*.5);
+vec3 hinge=vec3(0.);
+mat3 turn=mat3(1.);
+if(movingKind==14.||movingKind==15.){
+  bool wipe=movingKind==14.;
+  vec3 n=wipe?normalize(vec3(0.,-skin.x,1.)):vec3(1.,0.,0.);
+  hinge=wipe?crease:vec3(0.,0.,.31);
+  float a=wipe?bladeSweep*skin.y:.21+induction*1.21;
+  float c=cos(a);
+  mat3 skew=mat3(0.,n.z,-n.y,-n.z,0.,n.x,n.y,-n.x,0.);
+  turn=c*mat3(1.)+sin(a)*skew+(1.-c)*outerProduct(n,n);
+  objectNormal=turn*objectNormal;
+}
+vec3 objectNormalLocal = objectNormal;
+`;
 const VERTEX_BODY = `
 vPaint = step(1.5, finish.y);
-vFinish = vec2(finish.x, finish.y - 2.0 * vPaint);
+vFamily = floor(finish.x*.5);
+vFinish = vec2(finish.x-2.*vFamily, finish.y - 2.0 * vPaint);
+vRest = position;
 vSkin = skin;
 vCrease = crease;
 vLocal = position;
 vPart = 0.0;
+if(vFamily==14.||vFamily==15.){
+  transformed=hinge+turn*(position-hinge);
+  vCrease=vec3(9.);
+  vRest=transformed;
+}
 #ifdef USE_SKINNING
 vPart = fract(skinIndex.x * 0.381966 + 0.2);
 vLocal += vec3(skinIndex.x * 3.7, skinIndex.x * 1.3, skinIndex.x * 2.1);
 #endif
 `;
-const FRAGMENT_TOP = `
+const FRAGMENT_TOP = AUTO_TOP+`
 #define INK_SPOT vLocal
 #define INK_FACE cross(dFdx(vLocal), dFdy(vLocal))
-uniform vec3 chromeSky;
-uniform vec3 chromeGround;
-uniform vec3 chromeLine;
+uniform samplerCube probeMap;
+uniform float probeStrength;
 uniform vec3 grime;
 uniform vec3 bareMetal;
 uniform sampler2DArray skins;
@@ -73,8 +101,7 @@ float edge(float at, float value) {
 `;
 const FRAGMENT_WEAR = `
 #include <color_fragment>
-vec4 art = texture(skins, vec3(vSkin.xy, floor(vSkin.z + 0.5)));
-diffuseColor.rgb = diffuseColor.rgb * (1.0 - art.a) + art.rgb;
+${AUTO_ART}
 #ifdef COATED
 float filthy = min(1.0, vFinish.y * filth);
 #else
@@ -91,28 +118,59 @@ diffuseColor.rgb = mix(diffuseColor.rgb, grime, edge(1.0 - filthy * 0.42, worn) 
 diffuseColor.rgb *= 1.0 - edge(0.56, grain(vLocal * 3.1)) * filthy * 0.14;
 float rim = min(vCrease.x, min(vCrease.y, vCrease.z));
 float soft = fwidth(vLocal.x) + fwidth(vLocal.y) + fwidth(vLocal.z);
-float reach = 0.034 * smoothstep(0.3, 0.8, grain(vLocal * 7.0)) * grain(vLocal * 38.0 + 7.0);
+float reach = 0.012 * smoothstep(0.3, 0.8, grain(vLocal * 7.0)) * grain(vLocal * 38.0 + 7.0);
 chipped = (1.0 - smoothstep(reach - soft * 0.5, reach + soft * 0.5, rim)) * step(0.05, vFinish.x);
 diffuseColor.rgb = mix(diffuseColor.rgb, bareMetal * (0.4 + 0.6 * diffuseColor.rgb), chipped * 0.7);
 }
 float gloss = vFinish.x * (1.0 - art.a * 0.7);
 inkPart = vPart;
 `;
-const FRAGMENT_SHINE = `
-vec3 bounce = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-vec3 mirrored = mix(chromeGround, chromeLine, edge(-0.12, bounce.y));
-mirrored = mix(mirrored, chromeGround * 1.7, edge(0.1, bounce.y));
-mirrored = mix(mirrored, chromeSky, edge(0.3, bounce.y));
-mirrored = mix(mirrored, chromeLine, edge(0.82, bounce.y));
-float glint = edge(0.93, dot(bounce, normalize(vec3(0.41, 0.78, -0.48))));
-float open = 1.0 - inkDark;
-float polish = smoothstep(0.45, 1.0, gloss) * 0.72 * open;
-outgoingLight = mix(outgoingLight, mirrored * (diffuseColor.rgb * 0.7 + 0.35), polish);
-outgoingLight += chromeLine * glint * gloss * 0.55 * open;
-outgoingLight += diffuseColor.rgb * edge(0.62, 1.0 - abs(dot(normal, normalize(vViewPosition)))) * gloss * 0.16;
+const ENVIRONMENT=`
+if(probeStrength>0.){
+  vec3 incident=textureLod(probeMap,R,mix(rough,.145,coat)*6.5).rgb;
+  skyRadiance=mix(skyRadiance,incident,.82);
+  vec3 bounce=textureLod(probeMap,N,6.).rgb;
+  diffuseSky=mix(diffuseSky,bounce,.27);
+}
+${AUTO_ENVIRONMENT}
 `;
-const OPAQUE = '#include <opaque_fragment>';
-
+const FINISH = `
+float clean=1.-clamp(filthy*worn*.9,0.,1.);
+float exposed=chipped;
+float wet=room?0.:climate.y*smoothstep(-.26,.68,N.y);
+#ifdef COATED
+  exposed=max(hurt.y,chipped);
+  clean*=1.-vMark.w*.89;
+  wet=max(wet,goo);
+  ao*=1.-hurt.x*.62;
+#endif
+float polished=clamp(gloss,0.,1.);
+float paint=vPaint*(1.-exposed);
+metal=mix(smoothstep(.22,.84,polished)*.94,.23,paint);
+metal=mix(metal,.95,exposed)*clean;
+rough=mix(.81,.245,sqrt(polished));
+rough=mix(rough,.36,paint*.85);
+rough=clamp(rough+(fleck.r-.5)*.13+(1.-clean)*.35-wet*.28,.125,.95);
+coat=max(wet*.82,paint*clean*.92);
+vec2 screenFootprint=fwidth(plane);
+float resolve=1.-smoothstep(.001,.011,max(screenFootprint.x,screenFootprint.y));
+if(resolve>.001 && inkCompact<.5){
+  vec3 grit=texture2D(inkNoise,plane*1.82).rgb;
+  float spark=smoothstep(.66,.92,grit.b)*resolve;
+  metal=mix(metal,.95,spark*paint);
+  base*=1.+spark*paint*.46;
+  rough*=1.-spark*paint*.45;
+  vec3 grainDir=normalize(grit-vec3(.501)+vec3(.0001));
+  N=normalize(N+grainDir*resolve*(.012+.054*spark));
+}
+float glass=float(vFamily==0.)*(1.-paint)*smoothstep(.35,.85,polished)
+  *(1.-smoothstep(.034,.14,max(base.r,max(base.g,base.b))));
+metal*=1.-glass;
+coat=max(coat,glass);
+rough=mix(rough,.121,glass);
+${AUTO_FINISH}
+surfaceReflect=clamp(.32*metal+.27*coat+.28*wet,0.,.73);
+`;
 /** What every machine's goo is made of; the settings can turn it into something friendlier. */
 export const GOO = { gooColor: { value: new Color(GORE.goo[0]) }, gooParty: { value: 0 } };
 
@@ -122,25 +180,28 @@ export const GOO = { gooColor: { value: new Color(GORE.goo[0]) }, gooParty: { va
  */
 export function createMachineMaterial(skins, ink = { mark: MARK.props }, marks = null, coat = {}, sculpt = null) {
   const material = new MeshLambertMaterial({ vertexColors: true });
+  material.userData.induction={value:0};
   if (marks) material.defines = { COATED: '' };
   material.onBeforeCompile = (shader) => {
-    for (const name of ['chromeSky', 'chromeGround', 'chromeLine', 'grime', 'bareMetal']) {
+    for (const name of ['grime', 'bareMetal']) {
       shader.uniforms[name] = { value: new Color(LOOK[name]) };
     }
+    shader.uniforms.induction=material.userData.induction;
     shader.uniforms.skins = { value: skins };
     if (marks) Object.assign(shader.uniforms, GOO, coat, { marks: { value: marks } });
     const only = (text) => (marks ? text : '');
     shader.vertexShader = VERTEX_TOP + only(WOUND_VERTEX_TOP) + shader.vertexShader
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 objectNormalLocal = objectNormal;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX_BODY}${only(WOUND_VERTEX_DENT)}`)
-      .replace('#include <skinning_vertex>', `#include <skinning_vertex>${only(WOUND_VERTEX_SMEAR)}`);
+      .replace('#include <beginnormal_vertex>', SWEEP_NORMAL)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX_BODY}${only(WOUND_VERTEX_DENT)}`);
     if(marks) shader.vertexShader=rigidVertex(shader.vertexShader);
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', `${FRAGMENT_TOP}${only(COAT_TOP)}${only(WOUND_FRAGMENT_TOP)}\nvoid main() {`)
       .replace('#include <color_fragment>',
         (sculpt?.wear ?? FRAGMENT_WEAR) + only(COAT_PAINT) + only(WOUND_FRAGMENT_PAINT))
-      .replace(OPAQUE, (sculpt ? '' : FRAGMENT_SHINE) + only(WOUND_FRAGMENT_INK) + OPAQUE);
+      .replace('// RF_FINISH', sculpt?.finish ?? FINISH)
+      .replace('// RF_ENVIRONMENT',ENVIRONMENT);
     sculpt?.light(shader);
+    if(marks)motionMaterial(material,shader);
   };
   material.customProgramCacheKey = () => (marks ? 'machine-marked' : 'machine') + (sculpt ? '-sculpt' : '');
   return inked(material, ink);

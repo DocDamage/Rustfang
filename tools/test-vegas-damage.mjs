@@ -62,6 +62,6 @@ assert(car.ruin.down&&set.list[shape.index]!==shape);
 for(let i=0;i<440;i++)stepWorld(w,[cmd]);
 assert(!cars.includes(car)&&!byShape.has(shape));
 assert(cars.length<=14);
-assert(owners.every((o,i)=>o.slot===i));
+assert(owners.every((o,i)=>o.index===i));
 assert(set.list.every((s,i)=>s.index===i));
 console.log('Moving traffic took damage, released collision and retired the wreck.');

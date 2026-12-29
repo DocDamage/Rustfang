@@ -1,69 +1,69 @@
-/* Fighter rack, paused comic page and results */
+/* Match selection, admission and pause share the same panel. */
 .rack, .menu-box, .admission article {
   box-sizing: border-box;
   padding: 2.6vmin;
   color: var(--paper);
-  background: radial-gradient(#171420 18%, transparent 20%) 0 0 / .8vmin .8vmin, #292634;
-  border: .55vmin solid var(--ink);
-  outline: .54vmin solid #f6d793;
-  box-shadow: 1.1vmin 1.3vmin #120e18;
+  background: linear-gradient(140deg, #1b222bf7, #0b1016fa);
+  border: 1px solid #8697aa60;
+  box-shadow: 0 1.4vmin 4vmin #04060866;
 }
-.rack { position: absolute; top: 5vh; left: 3.5vw; width: 51vw; transform: rotate(-1deg); }
+.rack { position: absolute; top: 5vh; left: 3.5vw; width: 51vw; max-height: 88vh; overflow: auto; }
 .volume, .browse, .bio div, .pick-bar { display: flex; align-items: center; justify-content: space-between; }
 .volume { padding: 0 0 2.2vmin; }
-.volume h2, .menu-box h2 { font-size: 5vmin; color: var(--hot); }
-.browse { font-size: 2vmin; font-weight: bold; gap: 1.5vmin; }
-.title .browse button { font-size: 2vmin; padding: 1vmin; background: var(--paper); }
-.covers { display: grid; gap: 1.4vmin; grid-template-columns: repeat(3,1fr); }
+.volume h2, .menu-box h2 { font-size: 4.2vmin; color: var(--paper); letter-spacing: .05em; }
+.browse { font-size: 1.9vmin; font-weight: bold; gap: 1.5vmin; }
+.title .browse button { font-size: 2vmin; padding: 1vmin 1.35vmin; background: #38434e; color: white; }
+.covers { display: grid; gap: 1.3vmin; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .title .cover {
-  display: block;
+  display: grid;
   position: relative;
-  background: #171420;
-  padding: .4vmin;
-  color: var(--paper);
-  font-size: 3.5vmin;
-  box-shadow: .5vmin .5vmin #100e16;
+  background: #242b35;
+  min-width: 0;
+  padding: 0;
+  color: #dce2e8;
+  font-size: min(2.3vmin, 1.25vw);
+  border: 2px solid transparent;
 }
-.cover img { width: 100%; height: 18vh; object-fit: cover; display: block; }
-.cover b { display: block; padding: .65vmin .1vmin; font-weight: normal; }
+.cover img { width: 100%; height: min(16vh, 9.2vw); object-fit: contain; display: block; }
+.cover b { display: block; padding: 1vmin .1vmin; font-weight: normal; letter-spacing: .03em; }
 .cover i {
   position: absolute;
   top: .4vmin;
   left: .4vmin;
-  font: 900 1.9vmin/1.2 var(--body);
-  background: #f4db99;
-  color: var(--ink);
+  font: 700 1.45vmin/1.2 var(--body);
+  color: #d4dbe0;
   padding: .4vmin;
 }
-.title .cover.selected {
-  background: var(--hot);
-  color: var(--ink);
-  outline: .44vmin solid #ffe490;
-  transform: rotate(-2deg) scale(1.04);
-  z-index: 1;
-}
+.title .cover.selected { background: var(--hot); color: #141518; border-color: var(--hot); }
+.title .cover.selected img { background: #2a3039; }
 .bio {
   margin-top: 2.4vh;
-  padding: 1.4vmin 2vmin;
-  font: 700 calc(2vmin * var(--words, 1))/1.25 var(--body);
-  background: #fae3af;
-  color: var(--ink);
+  padding: 1.8vmin 0 0;
+  border-top: 1px solid #8f9dad55;
+  font: 500 calc(2vmin * var(--words, 1))/1.35 var(--body);
+  color: #d0d8df;
 }
-.bio b { font: 4vmin/1 var(--display); }
-.bio p { margin-top: .55vmin; }
-.bio strong { display: block; margin-top: .85vmin; color: #892334; white-space: pre; }
-.pick-bar { position: absolute; bottom: 6vh; right: 5vw; gap: 2vmin; }
+.bio b { font: 3.3vmin/1 var(--display); letter-spacing: .03em; color: white; }
+.bio span { text-align: right; font-size: .93em; }
+.bio p { margin-top: .8vmin; }
+.bio strong { display: block; margin-top: 1vmin; color: #ffa067; white-space: pre-wrap; }
+.pick-bar { position: absolute; bottom: 6vh; right: 5vw; gap: 1vmin; }
 .title .pick-bar button, .admission button, .page-close {
-  padding: 1.4vmin 3vmin;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: .6vmin .6vmin var(--ink);
-  border: .45vmin solid var(--ink);
-  transform: rotate(-2deg);
+  padding: 1.65vmin 3.6vmin;
+  background: #141a21;
+  color: var(--paper);
+  border: 1px solid #8a97a455;
+  font-size: 2.9vmin;
+  letter-spacing: .05em;
 }
-.title .accept, .title .pick-bar button:hover, .title .browse button:hover,
-.admission .selected, .page-close:hover { background: var(--hot); }
-.pause { padding: 3vh 5vw; background: radial-gradient(#1a101b55 15%, transparent 18%) 0 0 / .7vh .7vh, #140e2040; }
+.title .pick-bar .accept, .title .pick-bar button:hover, .title .browse button:hover,
+.admission .selected, .page-close:hover { background: var(--hot); color: var(--ink); }
+.pause { padding: 3vh 5vw; background: #070d17a3; }
+@media (orientation: portrait) {
+  .rack { top: 3vh; left: 4vw; width: 92vw; max-height: 61vh; }
+  .title .cover { font-size: 2.5vw; }
+  .cover img { height: 16vw; }
+}
 .pause.reading { background: none; }
 .pause.open { z-index: 3; }
 .moves.open { z-index: 4; pointer-events: auto; }
@@ -134,18 +134,10 @@ body:has([data-phase="paused"]) #view { filter: saturate(.35) contrast(1.35); }
   background: var(--ink);
 }
 
-/* The original comic art identifies the chassis; the actual alternate is rendered live beside the rack. */
-.title .cover.alternate { box-shadow: inset 0 -.8vmin var(--accent), .5vmin .5vmin #100e16; }
-.title .cover.alternate b { font-size: .84em; }
+.title .cover.alternate b { border-bottom: 2px solid var(--accent); }
 .variant-stamp { position: absolute; top: .5vmin; right: .5vmin; padding: .45vmin .7vmin;
   background: var(--accent); color: #151219; font: 900 1.65vmin/1 var(--body); }
-.title .cover.variant-locked img { filter: grayscale(.8) brightness(.65); }
-.title .cover.variant-locked .variant-stamp { background: var(--ink); color: var(--paper); }
 .title .pick-bar button:disabled { opacity: .58; cursor: not-allowed; }
-.title .cover .driver-mug {
-  position: absolute; left: .4vmin; bottom: 4.2vmin; width: 7.2vmin; height: 7.2vmin;
-  border: .32vmin solid var(--ink); transform: rotate(-5deg); background: var(--paper);
-}
 /* Accessible pause menus keep their controls readable when text wraps. */
 .pause .menu-row {
   grid-template: "label label label label" auto "less value value more" auto / 2rem 1fr 1fr 2rem;

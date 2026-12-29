@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
-import {gasIds,realismIds,reviewAssetKey,reviewOverrideIds,sewerIds} from '../../src/sculpted/realism.js';
+import {gasIds,realismIds,realismAsset,renewed,sewerIds} from '../../src/sculpted/realism.js';
 
 const sheets='docs/images/pedestrians/turnarounds/';
 const references=new Map(fs.readdirSync(sheets).filter(n=>n.endsWith('.png')).map(n=>[n.split('_')[0].toLowerCase(),n]));
@@ -14,8 +14,8 @@ for (const id of FOLK) {
   const sewer=sewerIds.includes(id);
   const gas=gasIds.includes(id);
   const patrol=id==='rf001a';
-  const override=reviewOverrideIds.includes(id);
-  const assetName=reviewAssetKey(id);
+  const override=renewed.includes(id);
+  const assetName=realismAsset(id);
   const asset='assets/sculpted/'+assetName+'.rfs';
   const dir='art/pedestrians/'+id.toUpperCase()+'/game/';
   const exists=fs.existsSync(asset);

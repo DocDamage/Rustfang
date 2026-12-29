@@ -1,47 +1,54 @@
-"""Ida Barrage."""
-from person import *
+"""Ida's olive field coat and crimson siege uniform share the same body and wrist sockets."""
+from actor import chain
+from person import Person
+from portrait.barra_coat import upper
+from portrait.barra_hair import hair, pixels
+from portrait.barra_helmet import hat
+from portrait.barra_mouth import teeth
+from portrait.barra_skirt import skirt, boots
+from portrait.cut import fabric
 
-SHEET, GROUND = '12-warbringer.webp', 965
-PAGE = dict(views=(248, 640, 1011)); ZOOM = 2.3
-GREEN, DARK, TAN, LEATHER, GOLD = rgb(0x5c5f33), rgb(0x2f3020), rgb(0xc3a06b), rgb(0x54434a), 0xd2a64c
+SHEET,GROUND='12-warbringer.webp',965
+PAGE=dict(views=(248,640,1011))
 
-def build(sheet):
-    f = Person(sheet, 'warbringer', .00209); f.axis_of_head(255, 1014, 0, -5); skin = f.pick(256, 234, 4)
-    trunk = [(258, 222, 290, 588, 665), (276, 190, 318, 572, 690), (300, 166, 345, 552, 705), (330, 152, 350, 535, 714), (360, 148, 350, 520, 712), (390, 147, 350, 511, 700), (420, 155, 346, 520, 690), (450, 160, 346, 526, 690), (480, 152, 352, 524, 698), (540, 132, 372, 530, 712), (600, 125, 380, 540, 715), (650, 170, 335, 570, 690)]
-    f.pose(trunk, arm=[('top', 130, 325, 28), ('shoulder', 118, 352, 36), (104, 395, 38), (90, 430, 48), (86, 465, 46), ('elbow', 80, 482, 38), (68, 510, 35), (52, 540, 30), ('wrist', 47, 562, 27)],
-           leg=[('hip', 185, 610, 46), (175, 700, 45), ('knee', 162, 770, 44), (152, 850, 45), (150, 880, 50), ('ankle', 147, 895, 48), (135, 925, 60), (132, 964, 66)],
-           arm_side=[(665, 325, 40), (665, 352, 44), (658, 395, 46), (650, 430, 52), (645, 465, 52), (642, 482, 40), (640, 510, 36), (630, 540, 30), (618, 562, 30)],
-           leg_side=[(610, 570, 700), (700, 570, 696), (780, 580, 690), (850, 590, 692), (880, 595, 690), (895, 580, 690), (915, 530, 692), (935, 520, 694), (964, 520, 696)],
-           neck=268, chin=248, crown=150, head_col=625, face_col=635, waist=455, hip=540, arm_x=142, leg_x=86)
-    f.torso(f.art(side=False, heal=f.sleeves(10, 400, 3, GREEN))); f.neck(29, 590, 655, skin); f.arms(turn=50); f.legs(); f.hands(1.6, skin, 0x4a3b43, bare=.45)
-    for q in (-1, 1): f.cuff('arm', q, 412, 470, 6, 3, 'rolled sleeve', seg=24); f.cuff('arm', q, 532, 562, 4, 0, 'glove cuff'); f.cuff('leg', q, 846, 868, 3, 0, 'boot top')
-    S = f.profile([(470, 158, 350, 524, 700), (520, 130, 376, 512, 722), (580, 100, 402, 500, 742), (640, 72, 422, 490, 758), (690, 46, 438, 486, 774), (740, 40, 442, 480, 778), (800, 36, 446, 472, 780), (864, 42, 440, 492, 766)])
-    T = f.profile([(660, 66, 424, 512, 762), (700, 52, 434, 506, 770), (764, 38, 446, 500, 778), (820, 30, 452, 494, 782), (864, 44, 440, 500, 768)]); w = f.skirt_weights(480, 850, .4, chain(f, ['cloth0', 'hem0'], 'hips', [(0, 520, 720), (0, 660, 760), (0, 850, 775)], 'cloth', 1, .7)); art = f.art(turn=56, heal=[('side', [(560, 480), (690, 480), (690, 640), (640, 680), (560, 680)], GREEN)])
-    f.drape('underskirt', T, 780, 860, w, out=-6, lining=DARK, thick=4, seg=48, step=12, paint=art); wave = lambda y: [(a, y+(5 if i % 2 else -5)) for i, a in enumerate(range(-180, 181, 12))]
-    f.drape('ruffle low', T, 745, wave(818), w, out=3, lining=0x2c242a, thick=5, seg=60, step=11, paint=art); f.drape('ruffle high', T, 672, wave(766), w, out=1, lining=0x2c242a, thick=5, seg=60, step=11, paint=art)
-    f.drape('coat', S, 470, {'front': [(40, 704), (88, 692), (138, 712), (144, 795), (212, 808), (240, 816), (374, 768), (379, 712), (412, 700), (440, 698)], 'back': [(822, 704), (862, 690), (932, 716), (937, 780), (1010, 792), (1070, 778), (1076, 714), (1145, 700), (1204, 704)]}, w, out=7, lining=DARK, trim=TAN, thick=5, seg=72, step=10,
-            paint=f.art(turn=58, heal=f.sleeves(120, 420, 3, GREEN)+[('side', [(585, 350), (705, 350), (720, 480), (752, 560), (700, 672), (560, 672), (520, 585), (524, 480)], GREEN), ('front', [(94, 484), (204, 482), (204, 584), (94, 584)], GREEN), ('front', [(328, 482), (420, 482), (420, 586), (340, 586)], GREEN)]))
-    P = S.grown(8)
-    for n, o in (('pouch', [(108, 490), (196, 488), (196, 577), (104, 574)]), ('pouch left', [(336, 490), (398, 488), (412, 574), (350, 580)])): f.patch(n, 'front', o, P, 22, 4, bones='hips')
-    f.drape('belt', f.body, {'front': [(158, 432), (248, 436), (350, 434)], 'back': [(925, 438), (1011, 434), (1100, 438)]}, {'front': [(158, 474), (248, 480), (350, 478)], 'back': [(925, 476), (1011, 472), (1100, 476)]}, 'spine', out=6, thick=6, lining=DARK, seg=38, step=8, paint=f.art(side=False, heal=f.sleeves(60, 420, 3, LEATHER)))
-    f.patch('buckle', 'front', [(233, 422), (294, 424), (294, 478), (233, 476)], f.body, 14, 3, bones='spine'); f.patch('medals', 'front', [(310, 322), (362, 322), (370, 352), (366, 386), (326, 396), (312, 352)], f.body, 6, bones=f.trunk_weights())
-    gold = f.ringed(GOLD, .6, 22)
-    for i, p in enumerate(([(-36, 312, 543), (-82, 340, 546), (-86, 372, 534), (-52, 392, 512), (-32, 350, 524)], [(-36, 312, 543), (-68, 338, 540), (-70, 362, 530), (-48, 374, 516), (-32, 344, 526)])): f.rod(f'cord {i}', p, [4]*5, f.trunk_weights(), gold, n=26, seg=7)
-    C = f.profile([(262, 192, 312, 578, 700), (285, 132, 370, 562, 724), (310, 92, 410, 550, 740), (345, 62, 438, 545, 752), (396, 50, 446, 548, 754)])
-    f.drape('capelet', C, 264, {'front': [(50, 394), (100, 364), (165, 340), (216, 312), (310, 312), (370, 350), (410, 372), (446, 396)], 'back': [(824, 382), (836, 386), (872, 396), (922, 342), (1010, 366), (1108, 338), (1132, 398), (1190, 384), (1202, 380)]}, f.cape_weights(.4), opening=[(262, 224, 288), (290, 214, 306), (330, 206, 316), (396, 200, 322)], out=8, lining=DARK, trim=TAN, thick=8, seg=60, step=8, paint=f.art(turn=54))
-    f.drape('collar', [(256, 192, 318, 590, 706), (292, 212, 300, 583, 692)], [(24, 268), (60, 262), (180, 260)], 292, f.trunk_weights(), opening=[(256, 218, 288), (292, 240, 268)], out=4, lining=DARK, trim=TAN, thick=5, seg=32, step=6, paint=f.cloth(GREEN))
-    head(f, skin); return f
 
-def head(f, skin):
-    H = [(150, 12, 600, 660), (160, 28, 590, 676), (172, 35, 584, 682), (188, 38, 580, 684), (204, 39, 577, 680), (220, 39, 574, 672, 2.3), (234, 38, 570, 655, 2.5), (244, 35, 567, 635, 2.6), (249, 28, 570, 622)]
-    f.head(H, skin, eyes=[(236, 192, 9, 4.5), (276, 192, 9, 4.5)], mouth=dict(x=[234, 244, 256, 268, 277], y=[222, 216, 214, 216, 222], open=0, drop=12), bumps=[nose(180, 205, 212, 10, 6)],
-           area=[(222, 175), (255, 168), (288, 175), (296, 195), (294, 235), (275, 244), (235, 244), (216, 235), (212, 205), (214, 185)])
-    f.ear([(637, 221), (634, 208), (640, 201), (650, 203), (651, 212), (644, 220)], 37); f.hoop(42, 238, 638, 11, 2.4, GOLD, 1.25)
-    white = f.strands(0xe6e0e2, 0x9a90a0, 0xffffff); f.cap([(0, 168), (50, 176), (70, 200), (92, 220), (130, 240), (180, 244)], 3, paint=f.combed(0xe6e0e2, 0x9a90a0, 24))
-    f.fur('hair', [(-36, 190, 604), (-39, 200, 640), (-32, 206, 672), (0, 208, 688), (32, 206, 672), (39, 200, 640), (36, 190, 604)], lambda t, r: (.75, .55+.3*r), 50, 9.5, 14, 'face', white, section='face', rows=2, droop=-.12, jitter=.25)
-    HAT = [(108, 214, 296, 606, 696), (121, 193, 316, 592, 714), (140, 183, 326, 585, 728), (160, 176, 334, 580, 740)]
-    f.patch('emblem', 'front', [(222, 116), (246, 108), (276, 110), (294, 122), (297, 144), (270, 152), (238, 152), (220, 142)], f.profile(HAT, head=True), 5, 2, bones='face', section='face')
-    f.stack('helmet', [(104, 243, 268, 634, 662), (108, 214, 296, 606, 696), (121, 193, 316, 592, 714), (140, 183, 326, 585, 728), (156, 178, 331, 582, 736, 2.2, -4), (162, 176, 334, 580, 740, 2.2, -6), (184, 152, 354, 560, 754, 2.1, -16), (206, 134, 368, 543, 768, 2.1, -22), (207, 140, 360, 550, 760, 2.1, -22), (174, 188, 320, 592, 724, 2.2, -8)], 'face', paint=f.under(f.cloth(GREEN, .5, 17)), seg=36, density=1.5, crease=40)
-    f.rod('seam', [(0, 158, 578), (0, 124, 590), (0, 106, 630), (0, 108, 676), (0, 130, 722), (0, 160, 740)], [2.6]*6, 'face', f.cloth(DARK), section='face')
-    for q in (-1, 1): f.blob(f'plate {q}', (q*73, 142, 672), (8, 17, 19), 'face', f.metal(TAN, 1.15), 'face', power=5); f.blob(f'bolt {q}', (q*80, 142, 672), (5, 5, 6), 'face', f.metal(0x4a454a), 'face', n=6, seg=10)
-    f.blob('button', (0, 104, 648), (9, 5, 10), 'face', f.metal(TAN, 1.15), 'face', n=6, seg=12)
+def build(sheet,alt=False):
+    f=Person(sheet,'warbringer',.002)
+    def Y(mm):
+        return f.ground-.5*mm
+    def Z(mm):
+        return f.side-.5*mm
+
+    form=[(1421,76,68,-87),(1402,98,86,-94),(1383,139,112,-102),(1353,164,122,-112),
+          (1320,180,139,-121),(1276,181,153,-117),(1228,177,156,-115),(1174,168,142,-109),
+          (1121,161,128,-109),(1070,154,120,-111),(1024,154,114,-114),(976,158,116,-120),
+          (932,167,119,-122),(885,175,114,-127),(833,179,103,-119),(790,134,84,-107)]
+    torso=[(Y(h),f.front-.5*w,f.front+.5*w,Z(a),Z(b)) for h,w,a,b in form]
+    arm=[('top',1408,29),('shoulder',1349,56),(1302,56),(1233,53),('elbow',1148,46),
+         (1091,46),(1030,43),(977,36),('wrist',927,29)]
+    leg=[('hip',905,81),(841,78),(752,72),(670,69),(604,64),('knee',532,61),
+         (467,56),(387,53),(305,50),(246,48),('ankle',164,39),(86,55),(7,62)]
+    line_z=[(905,110,-118),(841,107,-116),(752,100,-105),(670,94,-98),(604,87,-91),(532,85,-87),
+            (467,79,-91),(387,71,-96),(305,62,-88),(246,58,-73),(164,53,-68),(86,123,-69),(7,173,-68)]
+
+    def rows(marks,pos):
+        return [(*r[:-2],f.front-.5*pos,Y(r[-2]),.5*r[-1]) for r in marks]
+    f.pose(torso,arm=rows(arm,208),leg=rows(leg,105),neck=Y(1404),chin=Y(1425),crown=Y(1660),
+           arm_x=104,leg_x=52.5,face_col=Z(3),head_col=Z(-7),shoulder_col=Z(14),
+           chest=Y(1315),waist=Y(1038),hip=Y(924),toe=Z(145),loose=('arm','leg'),
+           arm_side=[(Y(h),Z(14),w*.5) for *_,h,w in arm],leg_side=[(Y(y),Z(a),Z(b)) for y,a,b in line_z])
+    portrait=fabric('warbringer-reference.png')
+    sample=fabric('warbringer-alt-wardrobe.png' if alt else 'warbringer-wardrobe.png')
+    teeth(f,alt)
+    hair(f,portrait,alt)
+    hat(f,sample,alt)
+    tails={}
+    for q in (-1,1):
+        knots=[(98*q,925,-83),(133*q,747,-95),(156*q,563,-115),
+               (164*q,350 if alt else 376,-113)]
+        names=[f'coat hang {q}',f'coat fold {q}',f'coat hem {q}']
+        tails[q]=chain(f,names,'hips',pixels(f,knots),'cloth',q,.92 if alt else .83)
+    upper(f,portrait,sample,alt)
+    boots(f,portrait,sample,alt)
+    skirt(f,sample,alt,tails)
+    return f

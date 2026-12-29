@@ -1,4 +1,4 @@
-// Changing shape: speed lines rushing in, then a burst of ink as the last parts lock.
+// Vent pressure on the way through, throw sparks when the latches engage.
 import { BACKDROP } from '../config/effects.js';
 
 export function createShapeEffects(world, { backdrops, feel }, viewOf) {
@@ -7,10 +7,7 @@ export function createShapeEffects(world, { backdrops, feel }, viewOf) {
   world.events.on('flip', (f) => {
     if (world.calm) return;
     if (feel.near(f.body.x, f.body.z) > 0.25) {
-      backdrops.lines((out) => {
-        const view = viewOf(f);
-        if (view) Object.assign(out, { x: view.motion.x, y: view.motion.y + 1.9, z: view.motion.z });
-      }, BACKDROP.lines, f.def.flipTime + 0.05, f.def.signature);
+      backdrops.vent(() => viewOf(f)?.motion, f.def.flipTime + 0.05);
     }
     changing.add(f);
   });
@@ -18,13 +15,12 @@ export function createShapeEffects(world, { backdrops, feel }, viewOf) {
   /** The drawn-out change in menus and intros: `moment` is start, or the form it has just locked into. */
   function showcase(view, moment) {
     const { x, y, z } = view.motion;
-    const { signature } = view.fighter.def;
     if (moment === 'start') {
-      backdrops.lines((out) => Object.assign(out, { x, y: y + 1.9, z }), BACKDROP.lines, 1.5, signature);
+      backdrops.vent(() => view.motion, 1.5);
       return;
     }
-    backdrops.burst(x, y + (moment === 'robot' ? 2.4 : 1.1), z, BACKDROP.lock, signature, world.time * 7);
-    view.flash(0.35);
+    backdrops.burst(x, y + (moment === 'robot' ? 2.4 : 1.1), z, BACKDROP.lock);
+    view.flash(0.05);
   }
 
   return { showcase, update() {
@@ -34,9 +30,8 @@ export function createShapeEffects(world, { backdrops, feel }, viewOf) {
       changing.delete(f);
       if (!f.alive || feel.near(f.body.x, f.body.z) < 0.25) continue;
       const tall = p === 1;
-      backdrops.burst(f.body.x, f.body.y + (tall ? 2.4 : 1.1), f.body.z, BACKDROP.lock * (tall ? 1 : 0.8),
-        f.def.signature, world.time * 7);
-      viewOf(f)?.flash(0.35);
+      backdrops.burst(f.body.x, f.body.y + (tall ? 2.4 : 1.1), f.body.z, BACKDROP.lock * (tall ? 1 : 0.8));
+      viewOf(f)?.flash(0.05);
     }
   } };
 }

@@ -53,6 +53,17 @@ vec3 waveField(vec2 p) {
 }
 `;
 
+// Short wind waves affect reflected light without changing the long waves that drive flotation.
+const capillaries=Array.from({length:7},(_,i)=>{
+  const k=2*Math.PI/(2.4*.69**i),theta=.21+Math.sin(i*2.39)*1.12;
+  const x=(k*Math.cos(theta)).toFixed(5),y=(k*Math.sin(theta)).toFixed(5);
+  const amp=(.016*.78**i).toFixed(6),omega=Math.sqrt(9.81*k).toFixed(4);
+  return `{
+    vec2 k=vec2(${x},${y});
+    slope+=nearSea*${amp}*k*cos(dot(k,p)-${omega}*seaTime)*smoothstep(.18,.95,nearSea);
+  }`;
+}).join('\n');
+
 const shade = `
 if (seaMask > .02) {
   if(mirrorActive<0.)discard;
@@ -67,6 +78,7 @@ if (seaMask > .02) {
   vec2 ripple = texture2D(seaNoise, p*vec2(.037,.105) - drift).rg - .5;
   vec2 grain = texture2D(seaNoise, p.yx*vec2(.075,.19) + drift*1.7 + ripple*.023).ga - .5;
   vec2 slope = field.yz + ripple*.24 + grain*.21*nearSea;
+  ${capillaries}
   float spray = 0.;
   for (int i = 0; i < ${MAX_RINGS}; ++i) {
     if (i >= ringCount) break;
@@ -95,13 +107,32 @@ if (seaMask > .02) {
     vec2 uv=uvw.xy/uvw.w*.5+.5+slope*.087;
     vec2 edge=min(uv,1.-uv);
     vec3 capture=texture2D(mirrorImage,uv).rgb;
-    sky=mix(sky,pow(capture,vec3(2.2)),smoothstep(.0,.045,min(edge.x,edge.y)));
+    sky=mix(sky,capture,smoothstep(.0,.045,min(edge.x,edge.y)));
   }
-  vec3 sea = mix(body*seaAir.w,sky,.18+.82*fresnel);
+  vec3 transmitted=body*seaAir.w;
+  float column=12.;
+  if(throughClip.z>.5 && abs(cameraPosition.y+ray.y-mirrorLevel)<.6){
+    vec4 uvw=throughMatrix*vec4(cameraPosition+ray,1.);
+    vec2 center=.5+.5*uvw.xy/uvw.w;
+    vec2 hit=clamp(center+slope*.045,vec2(.001),vec2(.999));
+    float z=texture2D(throughDepth,hit).r;
+    float d=throughClip.x*throughClip.y/(throughClip.y-z*(throughClip.y-throughClip.x));
+    if(d>vViewPosition.z){
+      column=clamp(d-vViewPosition.z,0.,32.);
+      vec3 bottom=texture2D(throughImage,hit).rgb;
+      float caustic=1.-smoothstep(.02,.155,abs(ripple.x+grain.y));
+      bottom*=1.+.36*caustic*seaAir.w;
+      transmitted=mix(transmitted,bottom,exp(-vec3(.86,.48,.39)*column));
+    }
+  }
+  vec3 sea=mix(transmitted,sky,.063+.937*fresnel);
   sea += seaAir.w*vec3(1.,.78,.47)*(.34*pow(glint,34.) + 2.8*pow(glint,410.));
   float froth = texture2D(seaNoise,p*.074+drift*.52+grain*.016).b;
   float bubbles = clamp(.4 + 1.4*(froth-.42) + grain.x*.58, .09, .96);
   float foam = smoothstep(.27, 1.12, spray + bank*.84 + grain.x*.71 + ripple.y*.36) * bubbles;
+  float whitecap=smoothstep(.33,.59,length(slope))*.58;
+  float shore=(1.-smoothstep(.04,.56,column))*.6;
+  foam=max(foam,(whitecap+shore)*bubbles);
   sea = mix(sea,seaAir.w*vec3(.78,.92,.92),foam*.89);
   outgoingLight = mix(outgoingLight,sea,smoothstep(.18,.54,seaMask));
 }
@@ -118,7 +149,10 @@ export function waterShader(shader, city = false) {
       transformed.${city ? 'z' : 'y'} += seaMask * waveField(seaPoint).x;
     }`);
   shader.fragmentShader = waves + varying + `
-    uniform sampler2D mirrorImage;
+    uniform sampler2D mirrorImage,throughImage;
+    uniform highp sampler2D throughDepth;
+    uniform vec4 throughClip;
+    uniform mat4 throughMatrix;
     uniform mat4 mirrorMatrix;
     uniform float mirrorActive,mirrorLevel;
     uniform vec4 seaAir;

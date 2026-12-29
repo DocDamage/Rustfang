@@ -3,8 +3,8 @@
 import { WALK, RUN } from './rf117-samples.js';
 
 const TAU = 2 * Math.PI;
-import { reviewCast } from '../../sculpted/realism.js';
-export const usesFab = name => reviewCast.includes(name);
+import { isRealistic } from '../../sculpted/realism.js';
+export const usesFab = name => isRealistic(name);
 function mix(a, b, t) { return a + (b-a)*t; }
 function smooth(t) { t = Math.min(1,Math.max(0,t)); return t*t*(3-2*t); }
 function running(speed) { return smooth((speed-1.8)/1.5); }

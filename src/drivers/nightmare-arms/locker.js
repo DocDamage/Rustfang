@@ -60,6 +60,7 @@ export function lockerArm(k,n,{stuff,metal,trim,end}){
     k.shaft(stuff,.1,.72,.052);
     for(const z of [.25,.45,.62])k.collar(trim,z,.068,0,.03);
     k.r(metal,0,0,.8,.03,.17,.24);k.spike(metal,[0,0,.9],[0,0,1.1],.17,.03);
+    k.span(k.c,metal,[0,.008,.631],[0,.094,.632],.027);
     ends[end](k,.62,.06,.09);
   }else{
     k.shaft(stuff,.1,.46,.066);

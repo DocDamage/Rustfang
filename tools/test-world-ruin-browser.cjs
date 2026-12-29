@@ -8,11 +8,18 @@ const root=path.resolve(__dirname,'..');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
   const page=await browser.newPage({viewport:{width:640,height:360},deviceScaleFactor:1});
-  const errors=[];page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('CONSOLE',m.text().slice(0,400));});page.on('pageerror',e=>{errors.push(e.message);console.log('ERROR',e.message)});
+  const errors=[];
+  page.on('console',m=>{
+    if(/radius is NaN|Shader Error|GL_INVALID/.test(m.text()))errors.push(m.text().slice(0,240));
+  });
+  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('CONSOLE',m.text().slice(0,400));});page.on('pageerror',e=>{errors.push(e.message);console.log('ERROR',e.message)});
   if(process.env.THREE_DIR)await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({path:path.join(process.env.THREE_DIR,r.request().url().split('three@0.170.0/')[1]),contentType:'application/javascript'}));
   await page.route('http://127.0.0.1:8877/**',r=>{
     const file=path.resolve(root,'.'+new URL(r.request().url()).pathname.replace(/\/$/,'/index.html'));
-    if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return r.fulfill({status:404,body:''});
+    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){
+      console.log('Missing',new URL(r.request().url()).pathname);
+      return r.fulfill({status:404,body:''});
+    }
     return r.fulfill({path:file,contentType:/\.(mjs|js)$/.test(file)?'application/javascript':undefined});
   });
   await page.goto('http://127.0.0.1:8877/?hook&mode=practice',{waitUntil:'domcontentloaded',timeout:120000});

@@ -17,6 +17,29 @@ for(const id of ALL_IDS)for(const alt of [false,true]){
   const rig=buildDriver(id,alt),f=createFighter(FIGHTERS[id],0,0,0,0);
   const parts=[rig.face,...rig.limbs.flatMap(l=>l.items)];
   const meshes=parts.map((part,i)=>(i||!rig.stand?part.children[0]:rig.expression).geometry.attributes.position.array);
+  for(const item of parts.slice(1)){
+    const {position,normal,color,uv}=item.children[0].geometry.attributes;
+    assert.ok(position.count>0&&position.count%3===0,id+' empty tool');
+    for(const attr of [position,normal,color,uv]){
+      assert.equal(attr.count,position.count);
+      assert.ok(attr.array.every(Number.isFinite),id+' invalid tool attribute');
+    }
+  }
+  if(id==='warbringer'||id==='railreaper')for(const [i,item] of rig.limbs[0].items.slice(0,3).entries()){
+    const mesh=item.children[0],{bores}=mesh.userData.driverSocket;
+    const {position}=mesh.geometry.attributes;
+    assert.equal(bores.length,id==='railreaper'?i+1:i===2?4:1,id+' bore count');
+    for(const [j,[x,y,z]] of bores.entries()){
+      assert(j===0||x>=bores[j-1][0],id+' bore order');
+      let lip=0;
+      for(let k=0;k<position.count;k++){
+        if(Math.abs(position.getZ(k)-z)>.00015)continue;
+        const radius=Math.hypot(position.getX(k)-x,position.getY(k)-y);
+        if(radius>.009&&radius<.028)lip++;
+      }
+      assert(lip>=18,id+' modeled opening '+j);
+    }
+  }
   if(alt)meshes.forEach((mesh,i)=>assert.notDeepEqual(mesh,baseMeshes.get(id)[i],id+' geometry '+i));
   else baseMeshes.set(id,meshes);
   for(let i=0;i<6;i++){

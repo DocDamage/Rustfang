@@ -7,7 +7,7 @@ const CELL = 256;
 const EDGE = 1.5 / SIZE;
 const DARK = '#2f2b35';
 const CREAM = '#efe3c2';
-const FONT = '92px Rustfang, Impact, "Arial Black", sans-serif';
+const FONT = '92px Impact, "Arial Black", sans-serif';
 const TILES = ['plain', 'panel', 'arrow', 'hazard', 'checker', 'truss', 'planks', 'crowd'];
 const BANNERS = ['RUST BOWL', 'NO REFUNDS', 'DENTIST ON SITE', 'IT HOLDS. MOSTLY.', 'LAND IT OR WEAR IT',
   'OLD CARS, NEW HOLES', 'HOLD MY WRENCH', 'GRAVITY PAYS RENT'];

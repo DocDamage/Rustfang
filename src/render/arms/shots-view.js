@@ -1,5 +1,6 @@
 // Missiles, bombs and mines, drawn from the simulation's pool with one call for each kind of weapon.
 import { InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
+import {finishGear} from '../../drivers/crests.js';
 import { ARMS, WEAPON_IDS } from '../../config/weapons.js';
 import { lerp } from '../../core/maths.js';
 import { buildPieces } from '../shapes.js';
@@ -23,6 +24,7 @@ export function weaponMeshes(id, material, count, skins) {
     const geometry = buildPieces(pieces.filter((p) => Boolean(p.glow) === glow), ARMS_COLORS, skins.layerOf);
     if (!geometry) return [];
     const mesh = new InstancedMesh(geometry, look, count);
+    if(!glow)finishGear(mesh);
     mesh.count = 0;
     mesh.frustumCulled = false;
     mesh.castShadow = !glow;

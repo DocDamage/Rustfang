@@ -146,7 +146,9 @@ export function createFolk(root, names, batter, ink, props, half = false) {
     if (kind) supportPose(rest, info, pose);
     writeBones(bones.image.data, drawn * ROW, base, mood.last, fade);
     if (fab) {
-      if (!shoePoints.has(layer)) shoePoints.set(layer,soles117(root.getObjectByName('sculpted-'+names[layer]).geometry));
+      if (!shoePoints.has(layer)) {
+        shoePoints.set(layer,soles117(root.getObjectByName('sculpted-'+names[layer]).geometry));
+      }
       // writeBones blends in place. Offset the final palette and held
       // object together, leaving the next frame's blend history unshifted.
       const lift = -floor117(bent, shoePoints.get(layer));

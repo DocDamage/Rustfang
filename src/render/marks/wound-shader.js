@@ -31,16 +31,6 @@ if (vMark.y > 0.) transformed -= objectNormalLocal * smoothstep(0.52, 0.78, lump
   WEAR.deep.toFixed(3)};
 `;
 
-/** Drags the back of anything fast out behind it, in ragged strands. */
-export const WOUND_VERTEX_SMEAR = `
-vec4 pull = texelFetch(marks, ivec2(int(skinIndex.x), 1), 0);
-if (pull.w > 0.0) {
-  float behind = max(0.0, dot(normalize(objectNormal), normalize(pull.xyz)));
-  float strand = 0.35 + 0.9 * fract(sin(dot(floor(position * 5.0), vec3(3.1, 7.7, 5.3))) * 4375.85);
-  transformed += pull.xyz * behind * strand;
-}
-`;
-
 export const WOUND_FRAGMENT_TOP = `
 flat varying vec4 vMark;
 flat varying vec4 vTint;
@@ -112,9 +102,4 @@ if (vMark.z > 0.01) {
   diffuseColor.rgb = mix(diffuseColor.rgb, wet, goo);
   hurt.x = max(hurt.x * (1.0 - goo), goo * (1.0 - edge(line + 0.035, pool)));
 }
-`;
-
-/** Lays the ink over the finished colour. */
-export const WOUND_FRAGMENT_INK = `
-outgoingLight = mix(outgoingLight, inkPen, hurt.x * 0.92);
 `;

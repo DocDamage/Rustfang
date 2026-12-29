@@ -136,6 +136,18 @@ function traversal(h, pose, mara) {
   }
 }
 
+function sight(h,now){
+  const run=h.move;
+  if(run?.move.type!=='gun')return {};
+  const ray=h.tracer,on=ray&&now<ray.until&&run.frame>=run.start;
+  const blend=on?1:run.frame<run.start?smooth(clamp01(run.frame/run.start)):
+    1-smooth(clamp01((run.frame-run.start-run.active)/run.recovery));
+  const x=on?ray.x:h.body.x,y=on?ray.y:h.body.y+1.16,z=on?ray.z:h.body.z;
+  const dx=on?ray.dx:Math.sin(h.yaw),dz=on?ray.dz:Math.cos(h.yaw);
+  const reach=on?Math.max(2.5,ray.length):Math.max(2.5,run.move.reach);
+  return {aim:[x+dx*reach,y,z+dz*reach],blend};
+}
+
 export function drawContestant(figures, pair, alpha, now) {
   const h = pair?.human;
   if (!h?.visible) return;
@@ -160,7 +172,7 @@ export function drawContestant(figures, pair, alpha, now) {
   const b = h.body, prev = h.prev;
   const y = lerp(prev.y, b.y, alpha) - (h.mode === 'slide' ? 0.24 : h.mode === 'land' ? 0.14 : 0);
   const key = h.move?.move.type ? h.move.key : equipped(h);
-  const gear = key && !handoff && !h.perch ? { key, color: h.armory.items[key].color } : null;
+  const gear = key && !handoff && !h.perch ? { key, color: h.armory.items[key].color, ...sight(h,now) } : null;
   figures.at(h.spec.id, lerp(prev.x, b.x, alpha), y, lerp(prev.z, b.z, alpha), h.yaw, pitch, roll,
     pose, gear);
 }

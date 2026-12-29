@@ -1,10 +1,11 @@
+import {driverShots} from './arms/driver-shots.js';
 import { MASTS } from '../config/floodlights.js';
 import { muzzleOf } from '../weapons/aim.js';
 import { SHARED } from './ink/shared.js';
 
 // Rank visible light sources per camera, including the second player's independent view.
 export function localLights(world,options){
-  const flashes=[],pool=[],tip={};
+  const flashes=[],pool=[],tip={},shots=driverShots(world);
   world.events.on('blast',({x,y,z,size})=>{
     flashes.push({x,y:y+.65,z,size,time:world.time});
     if(flashes.length>16)flashes.shift();
@@ -55,9 +56,11 @@ export function localLights(world,options){
       }
       const age=world.time-f.arms.firedAt;
       if(age>=0&&age<.092 && options.flashes!==false){
-        muzzleOf(f,f.arms.side??0,tip);
-        const v=22*(1-age/.092);
-        put(eye,tip.x,tip.y,tip.z,v,v*.48,v*.16,5.5);
+        const driver=shots.light(f);
+        if(driver!==false){
+          const origin=driver??muzzleOf(f,f.arms.side??0,tip),v=22*(1-age/.092);
+          put(eye,origin.x,origin.y,origin.z,v,v*.48,v*.16,5.5);
+        }
       }
       if(f.form!=='car'||f.driver||(!night&&world.air.light>.58&&world.air.rain<.35))continue;
       const dx=Math.sin(yaw),dz=Math.cos(yaw);

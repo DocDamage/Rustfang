@@ -1,10 +1,11 @@
 // Things to collect: each floats and turns over a painted disc, with a tall thin marker that shows from far away.
 import {
-  AdditiveBlending, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, RingGeometry,
+  CylinderGeometry, InstancedMesh, Matrix4, Quaternion, RingGeometry,
   Vector3, Color,
 } from 'three';
 import { WEAPON_IDS, WEAPONS } from '../../config/weapons.js';
 import { WORLD_REACH } from '../../config/look.js';
+import { beacon } from './pickup-light.js';
 import { weaponMeshes } from './shots-view.js';
 
 const INITIAL = 32;
@@ -29,11 +30,10 @@ export function createPickupsView(root, material, skins) {
   for (const meshes of kinds.values()) root.add(...meshes);
   const discShape = new RingGeometry(1.15, 1.5, 28);
   discShape.rotateX(-Math.PI / 2);
-  let disc = plain(root, discShape, new MeshBasicMaterial({ side: DoubleSide }));
-  const beamShape = new CylinderGeometry(0.22, 0.5, 1, 12, 1, true);
-  beamShape.translate(0, 0.5, 0);
-  let beam = plain(root, beamShape, new MeshBasicMaterial({ transparent: true, opacity: 0.2, depthWrite: false,
-    side: DoubleSide, blending: AdditiveBlending }));
+  let disc = plain(root, discShape, beacon(false));
+  const beamShape = new CylinderGeometry(.21,.62,1,16,1,true);
+  beamShape.translate(0,.5,0);
+  let beam = plain(root,beamShape,beacon(true));
 
   // Grow once on entering a larger map. Any weapon can return at a different spot.
   function reserve(count) {
