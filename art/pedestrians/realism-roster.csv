@@ -1,5 +1,5 @@
 "ID","Turnaround sheet","RFS file","Independent foot joints","Realism review"
-"rf001a","docs/images/pedestrians/turnarounds/RF001A_Patrol_Officer_F1.png","assets/sculpted/rf001a.rfs","","Pending"
+"rf001a","docs/images/pedestrians/turnarounds/RF001A_Patrol_Officer_F1.png","assets/sculpted/rf001a-realism.rfs","Yes","Pending"
 "rf001b","docs/images/pedestrians/turnarounds/RF001B_Patrol_Officer_M1.png","assets/sculpted/rf001b.rfs","Yes","Opt-in game test captured"
 "rf001c","docs/images/pedestrians/turnarounds/RF001C_Patrol_Officer_F2.png","assets/sculpted/rf001c.rfs","Yes","Opt-in game test captured"
 "rf001d","docs/images/pedestrians/turnarounds/RF001D_Patrol_Officer_M2.png","assets/sculpted/rf001d.rfs","Yes","Opt-in game test captured"
