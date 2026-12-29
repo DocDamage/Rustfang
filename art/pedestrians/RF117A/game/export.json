@@ -1,0 +1,26 @@
+{
+  "vertices": 42868,
+  "triangles": 76548,
+  "sourcePolygons": 1711559,
+  "bones": 45,
+  "maxInfluences": 4,
+  "bytes": 1155512,
+  "actions": {
+    "Idle": [
+      1.0,
+      151.0
+    ],
+    "Run": [
+      1.0,
+      19.0
+    ],
+    "Walk": [
+      1.0,
+      28.0
+    ],
+    "Walk - Fab Neutral": [
+      1.0,
+      31.0
+    ]
+  }
+}

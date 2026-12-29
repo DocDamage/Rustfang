@@ -1,0 +1,31 @@
+{
+  "asset": "assets\\sculpted\\rf117a.rfs",
+  "hash": "eaaab73e33811211dc37ab8e272e0962fd1005a460d0b87d62f7f83d4ca2da74",
+  "requests": 1,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 135,
+  "fps": 30,
+  "speed": 1.5,
+  "startZ": -10,
+  "endZ": -3.3,
+  "source": "M_Neutral_Walk_Loop_F.FBX",
+  "fabFrames": 135,
+  "vaseFrames": 135,
+  "wraps": 5,
+  "expected": 0.03546099290780142,
+  "maxPhaseError": 1.2698175844150228e-15,
+  "maxStep": 0.03546099290780269,
+  "minAngularStep": 2.4863383150763174,
+  "maxAngularStep": 8.634580525225177,
+  "vertices": 35464,
+  "tris": 62460,
+  "gl": true,
+  "uniqueFrames": 135,
+  "video": {
+    "width": 512,
+    "height": 672,
+    "avg_frame_rate": "30/1",
+    "duration": "4.500000"
+  }
+}

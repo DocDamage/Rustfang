@@ -1,0 +1,46 @@
+{
+  "Idle": {
+    "frames": 150,
+    "loopError": 0.0,
+    "lowest": -2.7328496798872948e-08,
+    "highestFloor": -2.7328496798872948e-08,
+    "maxMotion": 0.1346646547317505,
+    "ankleExcursion": [
+      0.0,
+      0.0006905339541845024
+    ]
+  },
+  "Run": {
+    "frames": 18,
+    "loopError": 0.0,
+    "lowest": -3.831228241324425e-07,
+    "highestFloor": 0.053179964423179626,
+    "maxMotion": 0.7520213723182678,
+    "ankleExcursion": [
+      0.9612978100776672,
+      0.56749427318573
+    ]
+  },
+  "Walk": {
+    "frames": 27,
+    "loopError": 0.0,
+    "lowest": -3.2462412491440773e-07,
+    "highestFloor": 3.781169652938843e-07,
+    "maxMotion": 0.43400439620018005,
+    "ankleExcursion": [
+      0.507718563079834,
+      0.30026230216026306
+    ]
+  },
+  "Walk - Fab Neutral": {
+    "frames": 30,
+    "loopError": 0.0,
+    "lowest": -2.1148298401385546e-07,
+    "highestFloor": 2.3655593395233154e-07,
+    "maxMotion": 0.673974871635437,
+    "ankleExcursion": [
+      0.7386555671691895,
+      0.6931710839271545
+    ]
+  }
+}

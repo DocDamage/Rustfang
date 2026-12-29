@@ -1,0 +1,70 @@
+{
+  "asset": "assets\\sculpted\\rf005a.rfs",
+  "hash": "d4b9da93eac870ea6756f7f77d5840f50e58b54b9a32ede0c21350db0f440bbc",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 199,
+  "captures": [
+    {
+      "action": "neutral",
+      "frame": 0,
+      "mode": "",
+      "props": 0,
+      "tools": []
+    },
+    {
+      "action": "walk",
+      "frame": 58,
+      "mode": "walk",
+      "props": 1,
+      "tools": [
+        "sack"
+      ],
+      "fab": {
+        "source": "M_Neutral_Walk_Loop_F.FBX",
+        "frame": 7.499999999999973,
+        "cycle": 0.2499999999999991,
+        "speed": 1.5,
+        "blend": 0
+      }
+    },
+    {
+      "action": "run",
+      "frame": 104,
+      "mode": "run",
+      "props": 0,
+      "tools": [],
+      "fab": {
+        "source": "M_Neutral_Run_Loop_F.FBX",
+        "frame": 17.831349206349152,
+        "cycle": 0.9384920634920606,
+        "speed": 3.7,
+        "blend": 1
+      }
+    },
+    {
+      "action": "work",
+      "frame": 159,
+      "mode": "work",
+      "props": 1,
+      "tools": [
+        "sack"
+      ]
+    },
+    {
+      "action": "flail",
+      "frame": 198,
+      "mode": "flail",
+      "props": 0,
+      "tools": []
+    }
+  ],
+  "streetSteps": 45,
+  "vertices": 60927,
+  "tris": 109719,
+  "gl": true
+}

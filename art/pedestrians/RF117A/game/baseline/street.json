@@ -1,0 +1,44 @@
+{
+  "asset": "art\\pedestrians\\review-01\\rf117a.rfs",
+  "hash": "66973fa1b658630c1d1b95f23fb844840d6304caa511607484e0142e6d45d1d2",
+  "requests": 1,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 199,
+  "captures": [
+    {
+      "action": "neutral",
+      "frame": 0,
+      "mode": "",
+      "props": 0
+    },
+    {
+      "action": "walk",
+      "frame": 58,
+      "mode": "walk",
+      "props": 1
+    },
+    {
+      "action": "run",
+      "frame": 104,
+      "mode": "run",
+      "props": 0
+    },
+    {
+      "action": "work",
+      "frame": 159,
+      "mode": "work",
+      "props": 1
+    },
+    {
+      "action": "flail",
+      "frame": 198,
+      "mode": "flail",
+      "props": 0
+    }
+  ],
+  "streetSteps": 45,
+  "vertices": 53974,
+  "tris": 80684,
+  "gl": true
+}

@@ -1,0 +1,114 @@
+{
+  "asset": "assets\\sculpted\\rf011d-realism.rfs",
+  "hash": "d25993f3499ed60147f7420fe0999b14bcf7f7430c8a786b0c0972449dc403c7",
+  "requests": 1,
+  "renderer": "gear-redesign",
+  "hdr": true,
+  "exposure": 0.79,
+  "place": "Meltdown City",
+  "phase": "playing",
+  "frames": 256,
+  "captures": [
+    {
+      "action": "neutral",
+      "frame": 0,
+      "mode": "",
+      "props": 0,
+      "tools": []
+    },
+    {
+      "action": "walk",
+      "frame": 58,
+      "mode": "walk",
+      "props": 1,
+      "tools": [
+        "torch"
+      ],
+      "fab": {
+        "source": "M_Neutral_Walk_Loop_F.FBX",
+        "frame": 7.499999999999973,
+        "cycle": 0.2499999999999991,
+        "speed": 1.5,
+        "blend": 0
+      }
+    },
+    {
+      "action": "run",
+      "frame": 104,
+      "mode": "run",
+      "props": 0,
+      "tools": [],
+      "fab": {
+        "source": "M_Neutral_Run_Loop_F.FBX",
+        "frame": 17.831349206349152,
+        "cycle": 0.9384920634920606,
+        "speed": 3.7,
+        "blend": 1
+      }
+    },
+    {
+      "action": "work",
+      "frame": 216,
+      "mode": "work",
+      "props": 2,
+      "tools": [
+        "line",
+        "cover"
+      ]
+    },
+    {
+      "action": "flail",
+      "frame": 255,
+      "mode": "flail",
+      "props": 0,
+      "tools": []
+    }
+  ],
+  "streetSteps": 45,
+  "vertices": 151920,
+  "tris": 267635,
+  "sewerHaul": {
+    "frames": 90,
+    "oneHandFrames": 82,
+    "bothHandsFrames": 8,
+    "left": {
+      "closes": 49,
+      "releases": 41,
+      "palmToAxisMin": 4.931538983377513e-8,
+      "palmToAxisMax": 0.0000034072489276624483,
+      "haulTravelMin": 0.9977798984517816,
+      "haulTravelMax": 1.3518308403383639,
+      "fingerToAxisMin": 0.024349491895602426,
+      "fingerToAxisMax": 0.02435132682150943,
+      "releaseClearanceMin": 0.000005579161279597232,
+      "releaseClearanceMax": 0.14694649228445744
+    },
+    "right": {
+      "closes": 49,
+      "releases": 41,
+      "palmToAxisMin": 5.7057589407737175e-8,
+      "palmToAxisMax": 0.000003418938559364987,
+      "haulTravelMin": 0.9977799418302088,
+      "haulTravelMax": 1.3518309184329953,
+      "fingerToAxisMin": 0.02434929447217665,
+      "fingerToAxisMax": 0.024350644174370478,
+      "releaseClearanceMin": 0.000006790812944393716,
+      "releaseClearanceMax": 0.14695031091173158
+    },
+    "lineDriftMin": 0,
+    "lineDriftMax": 0,
+    "coverDriftMin": 0,
+    "coverDriftMax": 0,
+    "lineLengthMin": 1.5127631330187734,
+    "lineLengthMax": 1.5127631330187734,
+    "video": {
+      "width": 768,
+      "height": 1000,
+      "avg_frame_rate": "30/1",
+      "duration": "1.500000"
+    },
+    "videoFrames": 45,
+    "uniqueVideoFrames": 45
+  },
+  "gl": true
+}
